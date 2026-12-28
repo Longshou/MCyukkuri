@@ -51,6 +51,11 @@ public final class StatusStrip {
         }
         if (view.malnourished())
             readouts.append(" · ").append(Component.translatable("magnifier.mcyukkuri.malnourished"));
+        if (view.stalkCut())
+            readouts.append(" · ").append(Component.translatable("magnifier.mcyukkuri.cut_stalk"));
+        if (view.bellyCut())
+            readouts.append(" · ").append(Component.translatable(
+                    view.profile().houseBody() ? "magnifier.mcyukkuri.cut_egg" : "magnifier.mcyukkuri.cut_belly"));
         if (view.visibleSyndromePrevention())
             readouts.append(" · ").append(Component.translatable("magnifier.mcyukkuri.syndrome_prevention"));
         return new Readout(Component.literal(view.getDisplayName().getString()), stage(view), view.identityTranslationKey(), readouts);

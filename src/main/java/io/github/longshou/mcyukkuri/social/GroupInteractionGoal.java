@@ -71,6 +71,7 @@ public final class GroupInteractionGoal {
     }
     private final YukkuriEntity entity;
     private final PeerDefense defense;
+    private final StrikeWindup bullyWindup = new StrikeWindup();
     private final GoTo.Travel approach = new GoTo.Travel();
     private final CareScan scan = new CareScan();
     private Bout bout;
@@ -307,6 +308,7 @@ public final class GroupInteractionGoal {
     /** The bout ended while this body was in it: it lets go of its own part (the relation, the face-off hand-off), on its own tick. */
     private void leave(Bout ended) {
         if(bout!=ended)return;
+        bullyWindup.cancel();
         if(joined)entity.life().personality().releaseRelation((entity==ended.first?ended.second:ended.first).getUUID());
         bout=null;defending=false;joined=false;
         entity.getNavigation().stop();
@@ -451,7 +453,8 @@ public final class GroupInteractionGoal {
         }
         var tussle=current.tussle;
         double contact=tussle!=null?tussle.stance():(entity.getBbWidth()+peer.getBbWidth())*.5+.15;
-        boolean touching = entity.distanceToSqr(peer) <= contact * contact;
+        boolean windingBully = current.kind == Kind.BULLY && entity == current.first && bullyWindup.active();
+        boolean touching = windingBully || entity.distanceToSqr(peer) <= contact * contact;
         if(tussle!=null){
             tussle.act(entity,feet);
             if(!tussle.closing(entity)){approach.stop();touching=true;}
@@ -477,9 +480,36 @@ public final class GroupInteractionGoal {
         }
         if(entity!=current.first)return;
         current.ticks++;
-        if(entity.distanceToSqr(peer)>contact*contact&&current.contactTicks<20)return;
-        current.contactTicks++;
-        if(current.contactTicks<20)return;
+        boolean canReach = entity.distanceToSqr(peer) <= contact * contact;
+        if (current.kind == Kind.BULLY || current.kind == Kind.PROTECT) {
+            boolean facing = StrikeCheck.inFront(peer.getX() - entity.getX(), peer.getZ() - entity.getZ(), entity.yBodyRot);
+            if (windingBully) {
+                var stage = bullyWindup.tick(entity, peer);
+                if (stage == StrikeCheck.Windup.WINDING) return;
+                if (stage == StrikeCheck.Windup.ABORTED
+                        || !StrikeCheck.landsAtImpact(canReach, facing, Senses.sees(entity, peer))) {
+                    current.contactTicks = 0;
+                    return;
+                }
+            } else {
+                if (!canReach || !Senses.sees(entity, peer) || (current.kind == Kind.BULLY && !facing)) return;
+                int windupAt = Math.max(1, 20 - StrikeWindup.IMPACT_TICKS);
+                if (current.contactTicks < (current.kind == Kind.BULLY ? windupAt : 20)) current.contactTicks++;
+                if (current.kind == Kind.BULLY) {
+                    if (current.contactTicks >= windupAt) {
+                        var band = entity.life().personality().temperament().is(Gate.HARSH) ? "harsh" : "plain";
+                        if (bullyWindup.prepare(entity, peer) && Performances.play(entity, "anger.bully_strike", Facts.of("").band(band)))
+                            bullyWindup.commit(entity, peer, false);
+                    }
+                    return;
+                }
+                if (current.contactTicks < 20) return;
+            }
+        } else {
+            if (!canReach && current.contactTicks < 20) return;
+            current.contactTicks++;
+            if (current.contactTicks < 20) return;
+        }
         if(current.kind==Kind.BULLY) {
             entity.life().personality().decided("bully_peer");
             stop();

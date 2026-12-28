@@ -118,7 +118,7 @@ def hoop(center,r,t,c): return {'hoop':[center,r,t], 'color':c}
 def band(a,b,c,width=.8): return {'band':[a,b,width,.14], 'color':c}
 
 RECIPE = {
- 'brood_bottle':[hoop([0,.15,0],2.4,.13,4),hoop([0,4,0],2.1,.14,4),{**rod([0,.1,0],[0,3.5,0],2.4,11),'caps':'bottom'},{**rod([0,3.5,0],[0,4,0],2.4,11,2.1),'caps':'none'},rod([0,.18,0],[0,.75,0],2.27,12)],
+ 'brood_bottle':[hoop([0,.15,0],2.4,.13,4),hoop([0,4,0],2.1,.14,4),{**rod([0,.1,0],[0,3.5,0],2.4,11),'caps':'bottom'},{**rod([0,3.5,0],[0,4,0],2.4,11,2.1),'caps':'none'},rod([0,.2,0],[0,2.05,0],2.27,12)],
 }
 
 def sub(a,b): return [a[i]-b[i] for i in range(3)]
@@ -222,7 +222,7 @@ def fitted(bare=False, previous_sources=None):
         if not bare:
             lo=[min(p[i] for p in points)-.6 for i in range(3)];hi=[max(p[i] for p in points)+.6 for i in range(3)]
             left,right,front,back,top=lo[0],hi[0],lo[2],hi[2],hi[1]
-            recipes['iron_enclosure_'+name]=[box([left,-.12,front],[right,0,back],3),box([left,0,front],[left+.18,top,back],3),box([right-.18,0,front],[right,top,back],3),box([left,0,back-.18],[right,top,back],3),box([left,top,front],[right,top+.18,back],3)]+[rod([left+(right-left)*i/6,0,front],[left+(right-left)*i/6,top,front],.07,4) for i in range(7)]
+            recipes['iron_enclosure_'+name]=[box([left,-.12,front],[right,0,back],3),box([left,0,front],[left+.18,top,back],3),box([right-.18,0,front],[right,top,back],3),box([left+.09,0,back-.23],[right-.09,top,back-.05],3),box([left,top,front],[right,top+.18,back],3)]+[rod([left+(right-left)*i/6,0,front],[left+(right-left)*i/6,top,front],.07,4) for i in range(7)]
     return recipes,sockets,sources
 
 def outputs():
@@ -230,7 +230,7 @@ def outputs():
     previous=json.loads(manifest_path.read_bytes()) if manifest_path.is_file() else {}
     image=Image.new('RGBA',(16,16),'#ffffff')
     for x,color in enumerate(PALETTE):
-        for y in range(16):image.putpixel((x,y),tuple(bytes.fromhex(color[1:]))+((50 if x==11 else 150 if x==12 else 255),))
+        for y in range(16):image.putpixel((x,y),tuple(bytes.fromhex(color[1:]))+((50 if x==11 else 70 if x==12 else 255),))
     stream=io.BytesIO();image.save(stream,format='PNG')
     texture=preserve_representation(SNAPSHOT/'selected/brood_bottle/texture.png',stream.getvalue())
     result={};index={}
@@ -257,7 +257,7 @@ def outputs():
         bounds=[[min(vertices[i::8]),max(vertices[i::8])] for i in range(3)]
         mesh={'format':1,'units_per_block':16,'vertices':[round(x,6) for x in vertices],'parts':parts,'bounds':bounds}
         if name in sockets:mesh['socket']=sockets[name]
-        if name=='brood_bottle':mesh['socket']=[0,4.6,0];mesh['root_socket']=[0,.64,0]
+        if name=='brood_bottle':mesh['socket']=[0,4.6,0];mesh['root_socket']=[0,.36,0]
         bb={'meta':{'format_version':'4.10','model_format':'free'},'name':name,'resolution':{'width':16,'height':16},'elements':elements,'outliner':[x['uuid'] for x in elements], 'textures':[{'name':'texture','source':'data:image/png;base64,'+base64.b64encode(texture).decode(),'width':16,'height':16,'uv_width':16,'uv_height':16,'id':'0'}]}
         emit(HERE/'assembled'/name/f'{name}.bbmodel',bb);emit(HERE/'assembled'/name/f'{name}.mesh.json',mesh);result[HERE/'assembled'/name/'texture.png']=texture
         if name not in IN_WORLD and name not in fitting:continue   # item-only tools are drawn by their item sprite; the mesh stays a source

@@ -1148,6 +1148,44 @@ add('shell_life', 'meadow', '螺壳与本体两套生命值', '螺壳与本体�
                    r'\[headwear\][^\n]* shell shattered[^\n]* shards=0'],
                forbid=[r'\[body\][^\n]* invariant', r'\[headwear\][^\n]* accessory destroyed']))
 
+add('shell_water', 'meadow', '螺壳魔理沙水下生活与水边往返', '螺壳魔理沙水下生活与水边往返',
+    '两格深的小水塘长着水草、荷叶，东岸有花和浆果丛。两只螺壳魔理沙在水下：一只饿着啃水底海草、发出含糊气泡声并冒泡泡，一只困了直接在水底睡着；第三只吃饱后从东岸自己走回水里，全程不掉血、不化、不溺水。',
+    '约 1 分钟', [
+        box(-6, -2, -3, -1, -1, 3, 'minecraft:water'),
+        box(-1, -2, -3, -1, -2, 3, 'minecraft:sand'),
+        box(-4, -2, -1, -4, -2, -1, 'minecraft:seagrass'),
+        box(-3, -2, 0, -3, -2, 0, 'minecraft:seagrass'),
+        box(-2, -2, 1, -2, -2, 1, 'minecraft:seagrass'),
+        box(-5, -2, 0, -5, -2, 0, 'minecraft:seagrass'),
+        box(-3, -2, 2, -3, -2, 2, 'minecraft:seagrass'),
+        box(-4, -2, 2, -4, -2, 2, 'minecraft:seagrass'),
+        box(-5, 0, -2, -5, 0, -2, 'minecraft:lily_pad'),
+        box(1, 0, -2, 1, 0, -2, 'minecraft:dandelion'),
+        box(1, 0, 2, 1, 0, 2, 'minecraft:sweet_berry_bush[age=3]'),
+        yk('marisa', -3, 0, 'eater', yaw=90, lead=True, form='SHELL_MARISA', label='觅食螺壳', uuid=uid('shell_water', 'eater'),
+           boldness=55, attachment=55, nutrition=30, energy=90, hygiene=90),
+        yk('marisa', -5, 1, 'sleeper', yaw=90, form='SHELL_MARISA', label='眠螺壳', uuid=uid('shell_water', 'sleeper'),
+           boldness=50, attachment=50, nutrition=85, energy=12, hygiene=90),
+        yk('marisa', 2, 0, 'walker', yaw=90, form='SHELL_MARISA', label='岸边螺壳', uuid=uid('shell_water', 'walker'),
+           boldness=65, attachment=65, nutrition=90, energy=90, hygiene=90)],
+    env=DAY, vantage=(-2, 7),
+    reads=[('读觅食螺壳', f'yukkuri status {sel("eater")} raw'),
+           ('读眠螺壳', f'yukkuri status {sel("sleeper")} raw'),
+           ('读岸边螺壳', f'yukkuri status {sel("walker")} raw')],
+    smoke=dict(ticks=1800,
+               expect=[
+                   rf'\[forage\][^\n]*uuid={_uuid_text("shell_water", "eater")} [^\n]* gathered item=minecraft:seagrass\b',
+                   rf'\[sleep\][^\n]*uuid={_uuid_text("shell_water", "sleeper")} [^\n]* begin source=',
+                   rf'\[aquatic\][^\n]*uuid={_uuid_text("shell_water", "walker")} [^\n]* shell_water enter done\b'],
+               forbid=[
+                   r'\[body\][^\n]* invariant\b',
+                   r'\[body\][^\n]* death settled into remains',
+                   r'\[body\][^\n]* cause=drown',
+                   r'\[needs\][^\n]* soaking damage',
+                   r'\[water\][^\n]* escape start',
+                   r'\[water\][^\n]* phase\.STRUGGLE'],
+               readout=[f'yukkuri status {sel(n)} raw' for n in ('eater', 'sleeper', 'walker')]))
+
 add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木棍或折树枝当剑',
     '两只还没有楼观剑的妖梦：右边脚下有根木棍，马上捡起来当楼观剑，很开心；左边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
     '立即／约 20 秒', [
@@ -1193,7 +1231,7 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
 
 
 add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙的蘑菇煲',
-    '雪原围栏里三只：暖桌魔理沙开着暖（桌沿和被子底下透橙光），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。大约一分钟后她吃得够饱的话，桌上长出一碗蘑菇煲：有的开口讨，有的直接抢，抢时鼓脸比拼；拿空碗右键她也能舀走。她饿到一定程度，光就熄了、自己也冷',
+    '雪原围栏里三只：暖桌魔理沙开着暖（桌板下的发热框和被子里子像萤石一样亮，照亮脚边的雪地），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。她吃得够饱时桌上慢慢长出一口冒热气的蘑菇煲，大约一分钟煮好：别的油走到桌前看着，开口讨或者抢，跳起来从锅里叼一口，在旁边吃，锅里跟着见底；拿空碗右键她也能舀走。她快饿时火变小变暗，再饿就熄了、自己也冷',
     '约 2–3 分钟', [
         'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains', *_snow_pen(-6, 6, 4),
         yk('marisa', 0, 0, 'kotatsu', yaw=180, lead=True, form='KOTATSU_MARISA', label='暖桌魔理沙', nutrition=100, energy=95),
@@ -1202,7 +1240,9 @@ add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙
     env=DAY, spot='kotatsu', note=NEW, vantage=(0, 9),
     reads=[('读暖桌', f'yukkuri status {sel("kotatsu")} raw'), ('读魔理沙', f'yukkuri status {sel("plain")} raw'),
            ('读灵梦', f'yukkuri status {sel("greedy")} raw')],
-    smoke=dict(ticks=2800, expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
+    demo_offset=(-1.35, 1.4, 1.75), demo_ticks=2500,
+    smoke=dict(ticks=2800, commands=[(2150, 'time set 18000')],
+               expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
                forbid=[r'\[body\][^\n]* invariant', r'\[meal\][^\n]* container_returned item=minecraft:mushroom_stew']))
 kotatsu('kotatsu_summer', '暖桌魔理沙在沙漠躲热', '暖桌魔理沙在沙漠躲热', 'minecraft:desert',
         '沙漠：暖桌魔理沙嫌热，白天也回棚下睡（先避暑）；普通魔理沙照常活动，不另说话', roofed=True)

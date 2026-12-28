@@ -521,10 +521,12 @@ final class HabitatHomes {
         }
         int foodNear = 0;
         if (roof != HomesteadScore.Roof.NONE) {
+            var diet = o.entity().profile().diet();
+            boolean amphibious = o.entity().profile().amphibious();
             for (var p : BlockPos.betweenClosed(origin.offset(-10, -2, -10), origin.offset(11, 2, 11))) {
                 if (!level().hasChunkAt(p)) continue;
                 var st = level().getBlockState(p);
-                if (Grazing.edible(st) || st.is(Blocks.SWEET_BERRY_BUSH)) {
+                if (amphibious ? diet.grows(level(), p) : Grazing.edible(st) || st.is(Blocks.SWEET_BERRY_BUSH)) {
                     if (++foodNear >= 8) break;
                 }
             }
@@ -554,7 +556,7 @@ final class HabitatHomes {
             if (!refusedSurfaceSites.contains(pos) && Departure.allowsAddress(entity, pos) && ShelterPlacement.surfaceGround(level(), pos)) {
                 var eval = evaluateSurface(pos);
                 if (!HomesteadScore.acceptableHome(eval)) continue;
-                sites.add(new SurfaceSite(pos.immutable(), eval.roof(), HomesteadScore.score(eval)));
+                sites.add(new SurfaceSite(pos.immutable(), eval.roof(), HomesteadScore.score(eval, entity.profile().amphibious())));
             }
         }
         // Solid roof (windfall/rock ledge) beats leaf canopy; wind banks, food and spacing from other families all count.

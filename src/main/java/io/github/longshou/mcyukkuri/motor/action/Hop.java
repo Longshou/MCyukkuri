@@ -58,7 +58,7 @@ public final class Hop implements Action {
     public static float carriedClock(CompoundTag motion, double now) { return CarriedHop.clock(motion, now); }
     public static float carriedFacing(CompoundTag motion, double now, float outward) { return CarriedHop.facing(motion, now, outward); }
     public static final String ID = "hop";
-    private static final String CLIP = YukkuriAction.HOP_LEG.id();
+    static final String CLIP = YukkuriAction.HOP_LEG.id();
     static final int SETTLE = 10;
     private static final double TOUCH = .05;
     /** How far (blocks) a carried young may graze a block once its carrier's hop is under way: the arc was admitted with it
@@ -294,15 +294,30 @@ public final class Hop implements Action {
     /** The nearest stop whose own arc from {@code from} is admitted at the enclosing call's delay: a planned stand and the hop
      *  from it are weighed in the same pose, a real takeoff (delay 0) in the one the body stands in. */
     private Vec3 entryFrom(YukkuriEntity body, Vec3 from, HostFrame frame, List<Vec3> stops, int delay) {
+        var ability = BodyAbility.of(body);
         var ordered = stops.stream().sorted(Comparator.comparingDouble(p -> frame.toWorld(p).distanceToSqr(entryNear == null ? from : entryNear)))
                 .toList();
         int clear = 0;
         ArcSolver.Result refusal = null;
         for (var p : ordered) {
+            var world = frame.toWorld(p);
+            // Match ArcSolver.lowest's standing budget checks before block collision and entity AABB sweeps.
+            if (runUp == null) {
+                double dx = world.subtract(from).horizontalDistance();
+                double dy = world.y - from.y;
+                if (dx > ability.hopReach() + ArcSolver.REACH_SLACK) {
+                    if (refusal == null) refusal = new ArcSolver.Blocked(ArcSolver.Kind.TOO_FAR, dx - ability.hopReach() - ArcSolver.REACH_SLACK);
+                    continue;
+                }
+                if (dy > ability.hopHeight()) {
+                    if (refusal == null) refusal = new ArcSolver.Blocked(ArcSolver.Kind.TOO_HIGH, dy - ability.hopHeight());
+                    continue;
+                }
+            }
             if (body.level().getBlockCollisions(body,
-                    body.getBoundingBox().move(frame.toWorld(p).subtract(body.position()))).iterator().hasNext()) continue;
+                    body.getBoundingBox().move(world.subtract(body.position()))).iterator().hasNext()) continue;
             clear++;
-            var answer = arc(body, vec(from), null, hosts(body, from, frame.toWorld(p)), vec(frame.toWorld(p)), delay);
+            var answer = arc(body, vec(from), null, hosts(body, from, world), vec(world), delay);
             if (answer instanceof ArcSolver.Plan) return p;
             if (refusal == null) refusal = answer;
         }

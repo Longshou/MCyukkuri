@@ -8,6 +8,8 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.CloseIn;
 import io.github.longshou.mcyukkuri.social.Provocation;
+import io.github.longshou.mcyukkuri.social.StrikeCheck;
+import io.github.longshou.mcyukkuri.social.StrikeWindup;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -104,6 +106,7 @@ public final class Sanction {
     private Vec3 ground = Vec3.ZERO;
     private int ticks, declareTicks, scanWait, acts;
     private final CloseIn closeIn;
+    private final StrikeWindup sanctionWindup = new StrikeWindup();
     private boolean declared, snatched;
     /** The case this body carried out last (its accused and the case's start): it does not take the same case up again. */
     private UUID servedTarget;
@@ -326,20 +329,37 @@ public final class Sanction {
             return;
         }
         if (declareTicks > 0) { declareTicks--; return; }
+        if (sanctionWindup.active()) {
+            boolean isDrive = sanctionWindup.isDriveOff();
+            var stage = sanctionWindup.tick(entity, target);
+            if (stage != StrikeCheck.Windup.IMPACT) return;
+            boolean lands = seen != null && StrikeCheck.landsAtImpact(closeIn.reaches(target), closeIn.inFront(target),
+                    seen.perceived() && entity.hasLineOfSight(target));
+            if (!lands) { closeIn.breathe(StrikeWindup.RECOVERY_TICKS); return; }
+            closeIn.breathe(ACT_INTERVAL);
+            act((ServerLevel) entity.level(), isDrive);
+            return;
+        }
         var chase = closeIn.tick(seen, declared ? 1.25 : 1.15);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) { finish(false); return; }
-        closeIn.breathe(ACT_INTERVAL);
-        act((ServerLevel) entity.level());
+        if (acts + 1 >= ACTS) {
+            String line = hatlessReason() ? "hatless_sanction_drive" : "settlement_drive";
+            if (sanctionWindup.prepare(entity, target) && Performances.play(entity, "anger.sanction_drive", Facts.of(line))) {
+                sanctionWindup.commit(entity, target, true);
+                entity.beat("sanction_drive", line);
+            }
+        } else if (sanctionWindup.prepare(entity, target) && Performances.play(entity, "anger.sanction_act", Facts.of(""))) {
+            sanctionWindup.commit(entity, target, false);
+        }
     }
     /** One act of bullying; the last one tries to drive the accused away. */
-    private void act(ServerLevel level) {
+    private void act(ServerLevel level, boolean drive) {
         acts++;
         var relations = YukkuriWorldData.get(level);
         target.life().personality().relationshipChanged(entity.getUUID(), -5, 0);
         relations.relate(entity.getUUID(), target.getUUID(), -2);
-        if (acts >= ACTS) { driveOff(); return; }
-        Performances.play(entity, "anger.sanction_act", Facts.of(""));
+        if (drive || acts >= ACTS) { driveOff(drive); return; }
         // What it shouts can call a defender out, who ends the case on the spot.
         if (target == null) return;
         String what;
@@ -398,10 +418,9 @@ public final class Sanction {
     private boolean mustSpareTarget() {
         return target.body().healthRatio() <= HEALTH_FLOOR || target.body().weak() || target.body().dying() || !target.body().coreIntact();
     }
-    private void driveOff() {
+    private void driveOff(boolean played) {
         String line = hatlessReason() ? "hatless_sanction_drive" : "settlement_drive";
-        var drive = Facts.of(line);
-        if (Performances.play(entity, "anger.sanction_drive", drive))
+        if (!played && Performances.play(entity, "anger.sanction_drive", Facts.of(line)))
             entity.beat("sanction_drive", line);
         target.life().personality().relationshipChanged(entity.getUUID(), 0, PunishmentReaction.PEER_FEAR_GAIN);
         boolean resisted = target.respondToBullying(entity);
@@ -412,12 +431,14 @@ public final class Sanction {
     }
     /** Ends this body's part in the case, whoever asks (the cover answered the grounds, the accused escaped, a fight began). */
     public void halt() {
+        sanctionWindup.cancel();
         if (target != null) finish(false);
         closeIn.stop();
         entity.getNavigation().stop();
     }
     /** {@code done}: the full round was carried out and the accused driven off. */
     private boolean finish(boolean done) {
+        sanctionWindup.cancel();
         int performed = acts;
         var victim = target; String why = reason; target = null; declared = false; acts = 0;
         if (victim != null && entity.level() instanceof ServerLevel served) {

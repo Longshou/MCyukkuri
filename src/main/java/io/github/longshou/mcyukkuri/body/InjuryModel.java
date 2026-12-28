@@ -62,7 +62,6 @@ public final class InjuryModel {
         }
         if (source.is(DamageTypes.ARROW) || source.is(DamageTypes.TRIDENT) || source.is(DamageTypes.STING)) return WoundShape.PUNCTURE;
         if (source.is(DamageTypes.CACTUS)) return WoundShape.FINE_PRICK;
-        if (source.is(DamageTypes.SWEET_BERRY_BUSH)) return WoundShape.ABRASION;
         if (source.is(DamageTypes.STALAGMITE) || source.is(DamageTypes.FALLING_STALACTITE)) return WoundShape.CONE;
         if (source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypes.FIREWORKS) || source.is(DamageTypes.BAD_RESPAWN_POINT)) return WoundShape.BLAST;
         if (source.is(DamageTypes.FALL) || source.is(DamageTypes.FLY_INTO_WALL) || crush(source)
@@ -92,7 +91,7 @@ public final class InjuryModel {
             default -> shape(entity, source);
         };
         if (shape == WoundShape.NONE) return null;
-        boolean plant=source.is(DamageTypes.CACTUS)||source.is(DamageTypes.SWEET_BERRY_BUSH);
+        boolean plant=source.is(DamageTypes.CACTUS);
         boolean ground=shape==WoundShape.ABRASION&&entity.operations().settlingDamage();
         var hit = underfoot(source) ? soleSite(entity) : plant ? plantSite(entity,source)
                 : ground ? WoundPlacement.groundContact(entity) : WoundPlacement.hit(entity, source, false);
@@ -108,9 +107,8 @@ public final class InjuryModel {
     /** Contact extent is one real plant block, not invented individual thorn strikes. */
     private static WoundSurface.Hit plantSite(YukkuriEntity entity,DamageSource source) {
         var box=entity.getBoundingBox();var center=box.getCenter();Vec3 closest=null;double distance=Double.MAX_VALUE;
-        var plant=source.is(DamageTypes.CACTUS)?Blocks.CACTUS:Blocks.SWEET_BERRY_BUSH;
         for(var pos:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){
-            if(!entity.level().getBlockState(pos).is(plant)||!box.intersects(pos.getX(),pos.getY(),pos.getZ(),pos.getX()+1,pos.getY()+1,pos.getZ()+1))continue;
+            if(!entity.level().getBlockState(pos).is(Blocks.CACTUS)||!box.intersects(pos.getX(),pos.getY(),pos.getZ(),pos.getX()+1,pos.getY()+1,pos.getZ()+1))continue;
             double y=(Math.max(box.minY,pos.getY())+Math.min(box.maxY,pos.getY()+1))/2;
             var contact=new Vec3(pos.getX()+.5,y,pos.getZ()+.5);double d=contact.distanceToSqr(center);
             if(d<distance){closest=contact;distance=d;}

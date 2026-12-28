@@ -12,7 +12,7 @@ public enum CareAction {
     TRIM_HAIR(17,CareAction.SHEARS), CUT_LEFT(18,CareAction.SHEARS), CUT_RIGHT(19,CareAction.SHEARS),
     COLD(21,0), DISLIKE(23,0), SHOW_RUMP(24,0), LIE_COMMAND(25,0),
     TAKE_ACCESSORY(26,0), RELEASE(30,0), CUT_ACCESSORY(31,CareAction.SHEARS),
-    VIBRATE(32,Tool.VIBRATOR), STERILIZE(33,CareAction.SHEARS), ENCLOSE(34,Tool.BOX), CUT_STEM(35,CareAction.SHEARS), BOTTLE_STEM(36,CareAction.SHEARS),
+    VIBRATE(32,Tool.VIBRATOR), ENCLOSE(34,Tool.BOX), CUT_STEM(35,CareAction.SHEARS), BOTTLE_STEM(36,CareAction.SHEARS),
     SING(37,0), EXERCISE(38,0), ADOPT(39,0), ABANDON(40,0), DECLINE_EVENT(41,0),
     /** Stable wire IDs are independent of enum declaration order. "Ask how it is" (docs/FEATURES.md). */
     ASK(44,0), UNWRAP(46,0),
@@ -27,8 +27,10 @@ public enum CareAction {
     ALLOW_EAT(59,0),
     /** Finger pointing at the crosshair's place (pet/PetCommands): requires sight to begin, never heard through walls. */
     CMD_POINT(60,0),
+    /** Site-specific shears cuts replacing the old single sterilize action: forehead stalk root and navel birth opening. */
+    STERILIZE_STALK(61,CareAction.SHEARS), STERILIZE_BELLY(62,CareAction.SHEARS),
     /** Takes a worn raincoat off the owner's pet and returns the item. */
-    REMOVE_RAINCOAT(61,0);
+    REMOVE_RAINCOAT(63,0);
 
     /** The care wheel's actions are group 0; the shop card's are group SHOP. */
     public static final int SHOP = 3;
@@ -49,6 +51,7 @@ public enum CareAction {
     public String key(){return name().toLowerCase(Locale.ROOT);}
     /** A cut made with the shears in the main hand; each use costs one durability. */
     public boolean shears(){return group==SHEARS;}
+    public boolean sterilizes(){return this==STERILIZE_STALK||this==STERILIZE_BELLY;}
     public boolean harmful() {
         return tool != null || shears() || switch (this) {
             case GRIP, FLICK, ROLL, DISLIKE -> true;

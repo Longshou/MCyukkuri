@@ -294,7 +294,7 @@ public final class Kindness {
             // Chewing is visible. Wait for the bite to finish before asking the child about adoption.
             if (!helping || !peer(target) || target.life().mealTicks() > 0) continue;
             if (helpedByOther(target)) continue;
-            if (giver.family().canAdopt(target) && !hungry(target)) options.add(offer(Act.ADOPT, target));
+            if (giver.family().canAdopt(target) && (!hungry(target) || source(target) == null)) options.add(offer(Act.ADOPT, target));
             if (hungry(target) && giver.component(YukkuriComponents.MOUTH).freeForExternalWork() && source(target) != null)
                 options.add(offer(Act.BITE, target));
             if (needsCompany(target) && !bandMarching(giver)) options.add(offer(Act.COMPANY, target));

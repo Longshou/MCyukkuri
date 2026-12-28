@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 182,
+  "count": 181,
   "entries": [
     {
       "id": "neutral",
@@ -730,13 +730,6 @@
       "note": "filed from drafts/face-parts after user review 2026-12-17"
     },
     {
-      "id": "fond_look",
-      "code": "F29",
-      "label": "不舍地微笑",
-      "preset": "expressions/presets/fond_look.json",
-      "note": "filed from drafts/face-parts after user review 2026-12-17"
-    },
-    {
       "id": "annoyed",
       "code": "F30",
       "label": "不乐意",
@@ -825,13 +818,6 @@
       "code": "F40",
       "label": "冷眼看着",
       "preset": "expressions/presets/cold_look.json",
-      "note": "filed from drafts/face-parts after user review 2026-12-26"
-    },
-    {
-      "id": "sulky_loser",
-      "code": "F41",
-      "label": "输了憋着气",
-      "preset": "expressions/presets/sulky_loser.json",
       "note": "filed from drafts/face-parts after user review 2026-12-26"
     },
     {
@@ -1484,8 +1470,6 @@
     "expressions/presets/proud_beam.json": "1e1921cdd0f7173d3ef709c87a95236e28b6a3340d206b11cc7e88c3b5a8a6eb",
     "expressions/thumbnails/proud_beam.png": "4c6c3f1f076db387b81721035289aa8d1723535c9ee85a04223f240ec2401685",
     "expressions/parts/288585a94cbd62122fb1.png": "7438fc5d159e9181990e03838939b9c23421ca99aba3d7c1a9a38d78243945fa",
-    "expressions/presets/fond_look.json": "a10bf366fcdaf67e86a2561603a974f9c8e71cbda23d21d94b255d41452c5f23",
-    "expressions/thumbnails/fond_look.png": "aa17917c61410ce446e3a3681ecb8f706ce9ddaabb41032bf66712a67107a249",
     "expressions/parts/c262a2e61df5ef1c0312.png": "e17e68c40f4389a55c5ba6d3ba13826b4befdf3af45876bf450128afc22873e2",
     "expressions/presets/annoyed.json": "22222de62a3d6d2adec7966af6919d4ccbd95312ce5c38b3467c6aa7eadcac70",
     "expressions/thumbnails/annoyed.png": "b8c347fd7c46e1b2d5a85f7507a51175d268e130451395956e07446aaba2fbb4",
@@ -1517,8 +1501,6 @@
     "expressions/thumbnails/bluster.png": "01638e6ef09083844d515d4e20a5c56255a97ae9d56d7ebe75ac73b6466c2539",
     "expressions/presets/cold_look.json": "15751437cf6c7d836a48db6de46ea03b0b45746dc89aefa2d30afc30b281632b",
     "expressions/thumbnails/cold_look.png": "f4dfc2c1a5e8d2a8da3f6dc0059871c7eb80d1d569bef97fc0d60473deb27802",
-    "expressions/presets/sulky_loser.json": "f227b2e2db57e0aa761174b573854d34e4f7d182514fc7dc694c6f9f9855a700",
-    "expressions/thumbnails/sulky_loser.png": "852d6990be73115b0a99f41724936ac71f53ab61a1798297aa2aa972a6a4b3ad",
     "expressions/presets/dread_for.json": "009be5a465363dda7e3dd254537f9f256699193ce8907d3e164a93056411c53d",
     "expressions/thumbnails/dread_for.png": "1b0be84252ad2e69cd94375514cdaa33958fd35c66c6ee0f0161473c176defdb",
     "expressions/presets/holding_tears.json": "0931d9bbeee6be193345b8b4251312c0b92e4614c144c1421e2815fe027327b8",

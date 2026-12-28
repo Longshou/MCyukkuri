@@ -185,6 +185,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -311,6 +312,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private String reactionEntry = "";
     /** The running reaction is a decorative flourish (an ambient sparkle, a meal's face, a passing blink): its face yields to an activity face. */
     private boolean reactionDecorative;
+    /** The running reaction is a fixed physical reflex (e.g. lifted sky wonder): it owns the face over discomfort without mood lead-in. */
+    private boolean reactionReflex;
     /**
      * The hold behind the face of the last signal reaction (the arbiter's LINGER rank, see {@link FaceRules}): the face stays until
      * {@code holdEnd} (the tier hold, floored by the line spoken over it); after it the body's own background face shows, kept within
@@ -460,6 +463,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public CompoundTag courtshipState() { return sync().courtshipState(); }
     public int aftermathDrain() { return sync().aftermathDrain(); }
     @Override public int conditionMask() { return sync().componentData(Conditions.ACTIVE_MASK); }
+    @Override public int sterilization() { return sync().sterilization(); }
     public boolean stemDepletionWarning() { return sync().stemDepletionWarning(); }
     public String waterDistressPhase() { return sync().waterDistressPhase(); }
     public long waterDistressStartTick() { return sync().waterDistressStartTick(); }
@@ -708,8 +712,20 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             super.travel(Vec3.ZERO); // Vanilla move still resolves collision, gravity and steps.
         } else {
             if (!level().isClientSide) Motor.brakeFledglingFall(this);
-            super.travel(!level().isClientSide && family.freeFalling() ? Vec3.ZERO : input);
+            Vec3 move = !level().isClientSide && family.freeFalling() ? Vec3.ZERO
+                    : !level().isClientSide && profile().amphibious() && isInWaterOrBubble() && !isPassenger()
+                    ? calmWaterMove(input) : input;
+            super.travel(move);
         }
+    }
+
+    /** Scales fluid travel input so amphibious bodies walk calmly across the bed at ~half their land pace (vanilla 0.02 accel / 0.8 drag). */
+    private Vec3 calmWaterMove(Vec3 input) {
+        double len = Math.hypot(input.x, input.z);
+        if (len <= 1e-6) return input;
+        double desired = BodyAbility.groundTravel(this, Math.max(0.2, moveControl.getSpeedModifier())) * 0.5;
+        double factor = Math.min(0.95, desired * 10.0) / len;
+        return new Vec3(input.x * factor, input.y, input.z * factor);
     }
 
     /** While {@link Motor#dismount} runs the passenger stays where it actually stands; vanilla must not move it to the carrier centre. */
@@ -845,7 +861,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public boolean isInWater() { return super.isInWater() && !Attach.sheltered(this); }
     /** Raw fluid query for observation, without the host shelter override. */
     public boolean rawInWater() { return super.isInWater(); }
-    @Override public boolean canDrownInFluidType(FluidType type) { return !Attach.sheltered(this) && super.canDrownInFluidType(type); }
+    /** In water that harms or drives out this body (false for amphibious bodies that live underwater). */
+    public boolean inHostileWater() { return isInWaterOrBubble() && !profile().amphibious(); }
+    @Override public boolean canDrownInFluidType(FluidType type) {
+        return !Attach.sheltered(this) && !(profile().amphibious() && type == net.minecraft.world.level.material.Fluids.WATER.getFluidType())
+                && super.canDrownInFluidType(type);
+    }
     public ChildhoodLife childhood() { return childhood; }
     public CareApproach careApproach() { return careApproach; }
     /** A newborn crossing from its mother's outlet to the hat is not shoved off its arc by the body it overlaps; a pinned body stays on its pin. */
@@ -1027,6 +1048,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean repeatHitIgnored(DamageSource source,float amount){ return damage().repeatHitIgnored(source, amount); }
     public float growthScale() { return sync().growthScale(); }
     public int lifeStage() { return sync().lifeStage(); }
+    public List<YukkuriView.StalkView> stalks(float partialTick) { return sync().stalks(partialTick); }
     public int broodCount() { return sync().broodCount(); }
     public int broodBornMask() { return sync().broodBornMask(); }
     public float broodProgress() { return sync().broodProgress(); }
@@ -1256,6 +1278,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 family.takeFosterHome();
                 family.noticeAftermath();
                 kinWitness.tickPending();
+                sulkTurn();
             }
             super.aiStep();
         } finally { BodyDriver.deciding(wasDeciding); }
@@ -1384,7 +1407,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A reaction whose line is spoken after a delay. */
     public void showReactionDelayed(String expression, String event, int ticks, int speechDelayTicks) {
-        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(event))) return;
+        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(event), false, false, expression)) return;
         startReaction(expression, event, ticks);
         sayAfter(asked(event, null, 0, null, null), speechDelayTicks);
     }
@@ -1428,7 +1451,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int hold = personalHold(tier, face);
         long now = level().getGameTime(), due = Math.max(notBefore, nextSpeech(priorityFloor, listener, now + hold - 2)) + 2;
         boolean fits = due <= now + hold;
-        if (!displaces(tier, urgent(line), clip != null, fits)) return false;
+        if (!displaces(tier, urgent(line), clip != null, fits, face)) return false;
         // The clip owns the reaction ticks, the face its whole hold. Only a timed beat keeps its event over the clip.
         startReaction(face, fits && (clip == null || notBefore != 0) ? line : "", clip == null ? hold : clipTicks, tier, hold, presentation.lead(face));
         reactionAction = clip;
@@ -1515,6 +1538,19 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String gladFace(String want) { return presentation.gladFace(want); }
     private YukkuriAction reactionAction, reactionAfter;
     private long reactionStartedAt = -1;
+    private long lastSulkStart = Long.MIN_VALUE;
+    private UUID reactionListenerId;
+
+    /** Turns the body smoothly away via shared {@link io.github.longshou.mcyukkuri.motor.action.Face} once per sulk clip start. */
+    private void sulkTurn() {
+        if (!YukkuriAction.SULK.id().equals(getAnimationId())) return;
+        long start = getAnimationStartTick();
+        if (start == lastSulkStart) return;
+        lastSulkStart = start;
+        UUID fromId = Behaviors.MEAL_GRUDGE.equals(getBehaviorId()) ? life.swallowGiver() : reactionListenerId;
+        Entity from = fromId != null && level() instanceof ServerLevel server ? server.getEntity(fromId) : null;
+        io.github.longshou.mcyukkuri.motor.action.Face.turnAway(this, from, 150f, "sulk");
+    }
     public YukkuriAction reactionAction() { return reactionTicks > 0 ? reactionAction : null; }
     public boolean reactingTo(String event) { return reactionTicks > 0 && reactionEvent.equals(event); }
     /** The row a semantic performance selected for the running reaction ("" when the dialogue event chooses it). */
@@ -1630,6 +1666,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         holdFace = "";
         reactionLead = List.of();
         faceBound = false;
+        reactionReflex = false;
         if (reactionTicks > 0) reactionExpression = "";
     }
 
@@ -1652,6 +1689,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int clipTicks = Math.max(1, (int) Math.ceil(action.duration() * 20));
         if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(clipTicks), urgent(dialogue), true, false, expression)) return false;
         startReaction(expression, dialogue, clipTicks);
+        reactionListenerId = listener == null ? null : listener.getUUID();
         speakTo(reactionEvent, listener);
         reactionAction = action;
         return true;
@@ -1671,6 +1709,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, int clipTicks, FaceRules.Tier tier, Entity listener, String style) {
         if (level().isClientSide || !displaces(tier, urgent(dialogue), true, false, expression)) return false;
         startReaction(expression, dialogue, clipTicks, tier, personalHold(tier, expression), presentation.lead(expression));
+        reactionListenerId = listener == null ? null : listener.getUUID();
         sayNow(asked(reactionEvent, style, 0, listener, null));
         reactionAction = action;
         return true;
@@ -1690,7 +1729,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      */
     public boolean showAmbient(String expression, String dialogue, int ticks) {
         if (ambientDropped(expression) || !presentation.admits(expression)) return false;
-        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(dialogue))) return false;
+        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(dialogue), false, false, expression)) return false;
         startReaction(expression, dialogue, ticks);
         speak(reactionEvent);
         decorate(); // only a signal's face lingers through its line
@@ -1700,7 +1739,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** As {@link #showAmbient(String, String, int)}, as a clip with a timed line at its start. */
     public boolean showAmbientCue(YukkuriAction action, String expression, String event) {
         if (ambientDropped(expression) || !presentation.admits(expression) || level().isClientSide
-                || !displaces(FaceRules.Tier.ofTicks(action.durationTicks()), urgent(event), true)) return false;
+                || !displaces(FaceRules.Tier.ofTicks(action.durationTicks()), urgent(event), true, false, expression)) return false;
         showReactionCue(action, expression, event);
         decorate();
         return true;
@@ -1729,7 +1768,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** A reaction whose line is picked in {@code style} when non-null and addressed to {@code listener}. */
     public boolean showReaction(String expression, String dialogue, FaceRules.Tier tier, Entity listener, String style) {
-        if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
+        if (level().isClientSide || !displaces(tier, urgent(dialogue), false, false, expression)) return false;
         // Topping up an active face-only reaction with the same face extends its hold without restarting its admit-time lead-in.
         if ((dialogue == null || dialogue.isEmpty()) && reactionEvent.isEmpty()
                 && reactionAction == null && reactionAfter == null && reactionMoment.isEmpty()
@@ -1747,9 +1786,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** A reaction whose line uses a pre-settled {@code tone} (never re-derived in DialogueStyle.preferences) and is addressed to {@code listener}. */
     public boolean showReactionTone(String expression, String dialogue, FaceRules.Tier tier, Entity listener, String tone) {
-        if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
+        if (level().isClientSide || !displaces(tier, urgent(dialogue), false, false, expression)) return false;
         int hold = personalHold(tier, expression);
         startReaction(expression, dialogue, hold, tier, hold, presentation.lead(expression));
+        reactionListenerId = listener == null ? null : listener.getUUID();
         sayNow(asked(reactionEvent, null, tone, 0, listener, null));
         return true;
     }
@@ -1767,6 +1807,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (level().isClientSide) return;
         int hold = personalHold(tier, expression);
         startReaction(expression, dialogue, hold, tier, hold, presentation.lead(expression));
+        reactionListenerId = listener == null ? null : listener.getUUID();
         sayNow(asked(reactionEvent, style, 0, listener, null));
     }
     /** A selected presentation row: a looped clip stays for the individual's hold, a one-shot clip plays its length and the face holds
@@ -1798,6 +1839,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int hold = decorative ? ticks : personalHold(tier, face, moment) + lead;
         if (!decorative) ticks = Moments.ticks(moment, Moments.loop(moment) ? hold : ticks);
         startReaction(face, dialogue, ticks, tier, hold, List.of());
+        reactionListenerId = listener == null ? null : listener.getUUID();
         // Once a one-shot row has played, the hold goes on in the face it ended on (not snapping back to its opening one).
         if (!decorative && !Moments.loop(moment)) holdFace = Moments.face(moment, Moments.duration(moment), face);
         reactionMoment = moment;
@@ -1898,10 +1940,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                                 .compareTo(waitingLine.rank()) >= 0)) endWaiting("reaction_replaced");
         reactionStartedAt = level().getGameTime();
         reactionAction = reactionAfter = null;
+        reactionListenerId = null;
         reactionMoment = "";
         reactionEntry = "";
         reactionTicks = ticks; reactionExpression = expression; reactionEvent = dialogue == null ? "" : dialogue;
         reactionDecorative = false;
+        reactionReflex = false;
         faceTier = tier; faceBound = false; holdFace = expression;
         reactionLead = lead;
         int leadTicks = 0;
@@ -1952,6 +1996,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean speaking = !open && speakingFace();
         long held = reactionStartedAt < 0 ? 0 : Math.max(0, now - reactionStartedAt);
         long remaining = Math.max(0, holdEnd - now);
+        if (!reactionDecorative && !reactionReflex && FaceRules.blocksCrossPolarityUnderHold(urgent, open, faceBound, held,
+                FaceRules.minimumHold(holdFace), holdFace, incomingFace)) return false;
         return FaceRules.displaces(urgent, open, row, waitsForTurn, speaking, faceBound, faceTier, incoming,
                 lingering, remaining, held, FaceRules.minimumHold(holdFace), FaceRules.intensity(holdFace), FaceRules.intensity(incomingFace));
     }
@@ -2004,6 +2050,17 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = action;
         faceBound = true;
         return voiced;
+    }
+    /** Fixed reflex (no mood lead-in, overrides prior reaction and speech, bound so concurrent beats cannot overwrite it until ended). */
+    public boolean reflexReaction(YukkuriAction action, String expression, String event, int ticks) {
+        if (level().isClientSide) return false;
+        if (level().getGameTime() < speechEnd()) interruptSpeech();
+        cancelReaction();
+        startReaction(expression, event, ticks, FaceRules.Tier.ofTicks(ticks), ticks, List.of());
+        reactionAction = action;
+        faceBound = true;
+        reactionReflex = true;
+        return sayNow(asked(event, null, 0, null, null));
     }
     /** Pain and danger, the reactions a held one gives way to: the hurt line and the urgent speech classes (wounds, fright, loss). */
     private static boolean urgent(String event) { return event != null && (event.equals("hurt") || NativeDialogue.priority(event) >= 3); }
@@ -2429,6 +2486,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             if (event.isEmpty()) return said(asked, false);
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
             natural = NativeDialogue.priority(event);
+        } else if (!babbles && !redEyeMute && profile().amphibious() && isInWaterOrBubble() && natural <= 1
+                && !"shell_underwater".equals(event) && !"mouth_muffle".equals(event) && !"sleep".equals(event)) {
+            // Amphibious bodies speaking ordinary lines underwater emit their own muffled bubbly lines instead.
+            event = "shell_underwater";
+            choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
+            natural = NativeDialogue.priority(event);
         }
         int priority = Math.max(asked.floor(), natural);
         // Single episode-matter and nearby-chorus gate for every speech path (showPerformance, forceReaction, showReaction, speak, PetScenes.act).
@@ -2552,6 +2615,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hurtBlow(DamageSource source,float amount) { return damage().hurtBlow(source,amount); }
     @Override
     public boolean hurt(DamageSource source, float amount) { return damage().hurt(source, amount); }
+    /** A yukkuri goes in under a sweet berry bush for its fruit: the thorns neither scratch it nor hold it. */
+    @Override public void makeStuckInBlock(BlockState state, Vec3 motion) {
+        if (!state.is(Blocks.SWEET_BERRY_BUSH)) super.makeStuckInBlock(state, motion);
+    }
+    @Override public boolean isInvulnerableTo(DamageSource source) {
+        return source.is(DamageTypes.SWEET_BERRY_BUSH) || super.isInvulnerableTo(source);
+    }
     public BodyWound hurtForAttachment(DamageSource source,float amount) { return damage().hurtForAttachment(source,amount); }
 
     // ==== lifecycle and save ====
@@ -2698,6 +2768,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         @Override public String reactionFace() { return YukkuriEntity.this.reactionFace(); }
         @Override public String lingerFace() { return YukkuriEntity.this.lingerFace(); }
         @Override public boolean inLead() { return YukkuriEntity.this.inLead(); }
+        @Override public boolean reactionReflex() { return reactionReflex; }
         @Override public void behavior(String behavior) { setBehavior(behavior); }
         @Override public void animation(YukkuriAction action) { setAnimation(action, false); }
         @Override public void animationId(String animation) { sync().animationId(animation); }

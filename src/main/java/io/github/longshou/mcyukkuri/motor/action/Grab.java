@@ -307,7 +307,9 @@ public final class Grab implements Action {
             if (ParentCarry.brimHopReady(carrier, target)) {
                 boolean starting = brimHop == null;
                 if (brimHop == null) {
-                    brimHop = Hop.carried(carrier, ParentCarry.brimDestination(carrier, target));
+                    var dest = ParentCarry.brimDestination(carrier, target);
+                    if (dest == null) return Outcome.of(Reason.NO_SUPPORT, 0, "no_brim_seat");
+                    brimHop = Hop.carried(carrier, dest);
                     var ready = brimHop.check(target);
                     if (!ready.ok()) {
                         ParentCarry.brimWalkInstead(carrier, target, ready.reason() + ":" + ready.detail());

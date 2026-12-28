@@ -660,7 +660,9 @@
             "water_serving",
             "yogurt_serving",
             "stimulant_serving",
-            "sitataran_serving"
+            "sitataran_serving",
+            "kotatsu_stew_pot",
+            "kotatsu_stew_mouthful"
           ]
         },
         {

@@ -296,34 +296,49 @@ add('care_attitude', 'meadow', '照料时的态度：洗涤与油粮', '照料�
                verify=_dirt_snub_verify, verify_trace=True))
 
 add('food_table', 'meadow', '食物表与多种喂食方式', '食物表与多种喂食方式',
-    '面前三只性格不同的成体（左起：胆怯谨慎的爱丽丝、温柔有礼的灵梦与她的饿宝宝、大胆贪吃的魔理沙），脚前摆着六种食物（嫩草、苹果、甜浆果、棕蘑菇、布丁、超辣油粮）和一个空食盆。',
+    '面前三只性格不同的成体（左起：胆怯挑嘴的爱丽丝、温柔亲油的灵梦与她身旁的饿宝宝、大胆贪吃的魔理沙），前方摆着六种食物（嫩草、苹果、甜浆果、棕蘑菇、布丁、超辣油粮）和一个空食盆。',
     '约 1–3 分钟', [
-        yk('alice', -6, 0, 'food_shy', uuid=uid('food_table', 'shy'), nutrition=50, boldness=15, friendliness=45, self_control=55, picky=70, yaw=180, lead=True, label='胆小谨慎·爱丽丝'),
-        yk('reimu', 0, 0, 'food_polite', uuid=uid('food_table', 'polite'), nutrition=56, boldness=50, friendliness=88, attachment=80, self_control=78, picky=45, yaw=180, label='温柔亲油·灵梦'),
-        yk('reimu', 2, 0, 'food_child', uuid=uid('food_table', 'child'), stage='baby', nutrition=24, yaw=180, label='饿宝宝'),
+        yk('alice', -6.5, 0, 'food_shy', uuid=uid('food_table', 'shy'), nutrition=57, boldness=15, friendliness=45, self_control=55, picky=72, yaw=0, lead=True, label='胆小谨慎·爱丽丝'),
+        yk('reimu', 0, 0, 'food_polite', uuid=uid('food_table', 'polite'), nutrition=56, boldness=50, friendliness=88, attachment=80, self_control=78, picky=45, yaw=0, label='温柔亲油·灵梦'),
+        yk('reimu', 0.9, 0.9, 'food_child', uuid=uid('food_table', 'child'), stage='baby', nutrition=24, yaw=180, label='饿宝宝'),
         f'yukkuri scenario kin {sel("food_polite")} {sel("food_child")} false',
-        yk('marisa', 6, 0, 'food_bold', uuid=uid('food_table', 'bold'), nutrition=52, boldness=88, friendliness=20, self_control=20, picky=40, yaw=180, label='大胆贪吃·魔理沙'),
-        item('minecraft:short_grass', 1, -5, 2.5, name='ft_grass'),
-        item('minecraft:apple', 1, -3, 2.5, name='ft_apple'),
-        item('minecraft:sweet_berries', 1, -1, 2.5, name='ft_berry'),
-        item('minecraft:brown_mushroom', 1, 1, 2.5, name='ft_mush'),
-        item('mcyukkuri:custard_pudding', 1, 3, 2.5, name='ft_pudding'),
-        item('mcyukkuri:spicy_grain', 1, 5, 2.5, name='ft_spicy'),
-        block(0, 0, 4, 'mcyukkuri:food_bowl'),
+        yk('marisa', 6.5, 0, 'food_bold', uuid=uid('food_table', 'bold'), nutrition=48, boldness=88, friendliness=20, self_control=20, picky=40, yaw=0, label='大胆贪吃·魔理沙'),
+        item('minecraft:short_grass', 1, -4.5, 5.5, name='ft_grass'),
+        item('minecraft:apple', 1, -2.7, 5.5, name='ft_apple'),
+        item('minecraft:sweet_berries', 1, -0.9, 5.5, name='ft_berry'),
+        item('minecraft:brown_mushroom', 1, 0.9, 5.5, name='ft_mush'),
+        item('mcyukkuri:custard_pudding', 1, 2.7, 5.5, name='ft_pudding'),
+        item('mcyukkuri:spicy_grain', 1, 4.5, 5.5, name='ft_spicy'),
+        block(0, 0, 6.2, 'mcyukkuri:food_bowl'),
     ], give=[
         'minecraft:spyglass', 'mcyukkuri:custard_pudding 4', 'mcyukkuri:sweet_candy 4',
         'minecraft:apple 8', 'mcyukkuri:oil_grain_regular 8', 'minecraft:short_grass 4', 'mcyukkuri:spicy_grain 2',
     ], env=DAY, vantage=(0, 11),
+    protagonists=('food_polite',),
+    demo_track=[(1, 'food_polite'), (320, 'food_shy'), (470, 'food_bold'), (640, 'food_polite')],
+    demo_ticks=780,
+    demo_offset=(-0.35, 0.72, 2.50),
     reads=[(label, f'yukkuri status {sel(n)} raw') for n, label in [
         ('food_shy', '读胆小爱丽丝'), ('food_polite', '读亲油灵梦'), ('food_child', '读幼体'), ('food_bold', '读贪吃魔理沙')]],
-    smoke=dict(ticks=320, forbid=[], commands=[
-        (40, f'yukkuri scenario care_click {sel("food_bold")} premium_grain'),
-        (45, f'yukkuri scenario care_click {sel("food_polite")} premium_grain'),
-        (140, f'yukkuri scenario care_click {sel("food_shy")} budget_grain'),
+    smoke=dict(ticks=780, forbid=[], commands=[
+        (1, f'yukkuri scenario hold {sel("food_shy")} on'),
+        (1, f'yukkuri scenario hold {sel("food_bold")} on'),
+        (20, f'yukkuri scenario care_click {sel("food_polite")} apple'),
+        (320, f'yukkuri scenario hold {sel("food_shy")} off'),
+        (330, f'yukkuri scenario care_click {sel("food_shy")} budget_grain'),
+        (465, f'yukkuri scenario hold {sel("food_shy")} on'),
+        (470, f'yukkuri scenario hold {sel("food_bold")} off'),
+        (480, f'yukkuri scenario care_click {sel("food_bold")} custard_pudding'),
+        (570, f'yukkuri scenario care_click {sel("food_bold")} brown_mushroom'),
+        (635, f'yukkuri scenario hold {sel("food_bold")} on'),
+        (655, f'yukkuri scenario care_click {sel("food_polite")} spicy_grain'),
     ], expect=[
-        r'\[meal\][^\n]* swallowed item=',
-        r'\[meal\][^\n]* remembered good_food ',
-        r'\[meal\][^\n]* feed_response ',
+        r'\[meal\][^\n]* feed_response answer=TAKE_HOME ',
+        r'\[family\][^\n]* feed handed to meal ',
+        r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_budget [^\n]*verdict=GRUMBLE ',
+        r'\[meal\][^\n]* swallowed item=mcyukkuri:custard_pudding ',
+        r'\[meal\][^\n]* swallowed item=minecraft:brown_mushroom ',
+        r'\[meal\][^\n]* swallowed item=mcyukkuri:spicy_grain ',
     ]))
 
 
@@ -1408,7 +1423,7 @@ def _greet_forced_verify(log):
 add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙', '强迫回礼：挨打与连点折磨',
     '草地上排着三只性格迥异的油库里：温厚耐心的灵梦、胆小怕生的帕秋莉、嚣张暴躁的魔理沙。'
     '挨打、害怕、生气、含食或刚睡醒时右键招呼，它们都会先不由自主回礼再露出真情；'
-    '回礼演完前再打招呼不算数；每次演完接着连招呼会从开心／害羞递进到困惑、烦躁、哀求（嚣张的辱骂），最后哭着嘶哑回礼，歇够再慢慢恢复。',
+    '回礼演完前再打招呼不算数；每次演完接着连招呼会从开心／胆怯递进到困惑、烦躁、哀求（嚣张的辱骂），最后哭着嘶哑回礼，歇够再慢慢恢复。',
     '约 2 分钟，按步骤操作', [
         block(-3, 0, -3, 'minecraft:poppy'), block(3, 0, -3, 'minecraft:dandelion'),
         yk('reimu', -2.4, 0.0, 'gf_gentle', uuid=_GF_IDS['gentle'], label='温厚耐心', nutrition=85, energy=95, social_wait=0,
@@ -1453,6 +1468,62 @@ add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙'
                        r'\[social\][^\n]* greet reflex ignored reason=answering',
                        r'\[punishment\][^\n]* incident=forced_greet '],
                forbid=[r'\[body\][^\n]* death settled']))
+
+
+# ====================================================================================================== wild food and the field
+_WF_NAMES = ('kind', 'plain', 'greedy')
+_WF_TXT = {name: _uuid_text('wild_food_day', name) for name in _WF_NAMES}
+add('wild_food_day', 'meadow', '田、浆果丛和蜂巢旁的野生三只', '野外吃什么与偷菜',
+    '草地上有一块围了栅栏的田（胡萝卜和一个西瓜），田外是几丛结果的甜浆果、一个装满蜜的蜂巢和几朵花。温厚、普通、嚣张的三只饿了自己找吃的：'
+    '先挑浆果、蜂蜜、花，找不到才啃草；温厚的绕开田，看见你在会开口讨；普通的趁看不见人才进田；嚣张的直接宣布田是自己的。你走过去时看它们跑、道歉还是顶嘴。',
+    '约 2 分钟（可倍速一天）', [
+        box(-6, -1, -6, 6, -1, -3, 'minecraft:farmland[moisture=7]'),
+        *[block(x, 0, z, 'minecraft:carrots[age=7]') for x in (-5, -3, -1, 1) for z in (-5, -4)],
+        block(4, 0, -5, 'minecraft:melon'),
+        box(-7, 0, -7, 7, 0, -7, 'minecraft:oak_fence[east=true,west=true]'),
+        *[block(x, 0, 3, 'minecraft:sweet_berry_bush[age=3]') for x in (-6, -5, 4, 5)],
+        block(7, 0, 0, 'minecraft:bee_nest[facing=west,honey_level=5]'),
+        block(-7, 0, 0, 'minecraft:poppy'), block(-7, 0, 1, 'minecraft:dandelion'),
+        box(-3, 0, 5, 3, 0, 6, 'minecraft:short_grass', 'keep'),
+        yk('reimu', -4, 0, 'kind', uuid=uid('wild_food_day', 'kind'), label='温厚', nutrition=35, energy=95, yaw=180,
+           boldness=45, friendliness=85, self_control=80, attachment=70),
+        yk('marisa', -1, -2, 'plain', uuid=uid('wild_food_day', 'plain'), label='普通', nutrition=35, energy=95, yaw=180,
+           boldness=45, friendliness=40, self_control=40, attachment=40),
+        yk('reimu', 4, 0, 'greedy', uuid=uid('wild_food_day', 'greedy'), label='嚣张', nutrition=35, energy=95, yaw=180, lead=True,
+           boldness=85, friendliness=12, self_control=12, attachment=20),
+    ], env=DAY, vantage=(0, 12, 0, 20),
+    reads=[('读三只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..16]'),
+           ('读蜂巢', 'data get block ~7 ~ ~0')],
+    smoke=dict(ticks=4800,
+               expect=[r'\[forage\][^\n]* wild take kind=(?:BERRY|HONEY|FLOWER)\b',
+                       # The three ways with the field: the kind one goes round it, the ordinary one takes on the sly, the scoundrel claims it.
+                       rf'\[forage\][^\n]*uuid={_WF_TXT["kind"]} [^\n]* left field be source=',
+                       rf'\[forage\][^\n]*uuid={_WF_TXT["plain"]} [^\n]* wild take kind=(?:CROP|MELON) [^\n]*owned=true manner=SNEAK\b',
+                       rf'\[forage\][^\n]*uuid={_WF_TXT["greedy"]} [^\n]* wild take kind=(?:CROP|MELON) [^\n]*owned=true manner=CLAIM\b'],
+               forbid=[rf'\[forage\][^\n]*uuid={_WF_TXT["kind"]} [^\n]* wild take [^\n]*owned=true',
+                       r'\[body\][^\n]* invariant\b']))
+
+# Starved with nothing but droppings about, and starved with an apple beside them: only the first turns to the heap.
+_LR_ONLY, _LR_APPLE = (_uuid_text('last_resort', name) for name in ('only', 'apple'))
+add('last_resort', 'meadow', '走投无路：只有嗯嗯的与旁边有苹果的', '走投无路吃嗯嗯',
+    '两间石头小围栏，里面各有一只饿到极点的灵梦和一坨嗯嗯。左边那间什么吃的都没有，它边哭边抱怨地吃下嗯嗯；右边那间地上有一个苹果，它只吃苹果，不碰嗯嗯。',
+    '约 1 分钟', [
+        box(-8, -1, -3, 8, -1, 3, 'minecraft:stone'),
+        box(-8, 0, -3, 8, 2, 3, 'minecraft:stone', 'keep'),
+        box(-7, 0, -2, -3, 2, 2, 'minecraft:air'), box(3, 0, -2, 7, 2, 2, 'minecraft:air'),
+        box(-2, 0, -3, 2, 2, 3, 'minecraft:air'),
+        block(-4, 0, 0, 'mcyukkuri:yukkuri_poop'), 'data merge block ~-4 ~ ~0 {Volume:3.0d}',
+        block(4, 0, 0, 'mcyukkuri:yukkuri_poop'), 'data merge block ~4 ~ ~0 {Volume:3.0d}',
+        'summon minecraft:item ~6.5 ~ ~1.5 {Item:{id:"minecraft:apple",count:1}}',
+        yk('reimu', -6, 0, 'only', uuid=uid('last_resort', 'only'), label='什么都没有', nutrition=1, energy=95, yaw=-90, lead=True),
+        yk('reimu', 6, 0, 'apple', uuid=uid('last_resort', 'apple'), label='旁边有苹果', nutrition=1, energy=95, yaw=90),
+    ], env=DAY, vantage=(0, 10, 0, 30),
+    reads=[('读两只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..16]')],
+    smoke=dict(ticks=900,
+               expect=[rf'\[forage\][^\n]*uuid={_LR_ONLY} [^\n]* last resort heap=',
+                       rf'\[meal\][^\n]*uuid={_LR_ONLY}[^\n]*swallowed item=mcyukkuri:yukkuri_waste\b',
+                       rf'\[meal\][^\n]*uuid={_LR_APPLE}[^\n]*swallowed item=minecraft:apple\b'],
+               forbid=[rf'\[forage\][^\n]*uuid={_LR_APPLE} [^\n]* last resort', r'\[body\][^\n]* invariant\b']))
 
 
 _HS_NAMES = ('near', 'far', 'grass', 'sleep', 'wall', 'hunter')

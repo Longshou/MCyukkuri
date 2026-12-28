@@ -173,7 +173,6 @@ public final class CalmFace {
         add(list, "closed_smile", 1 + (t.friendliness() >= 55 ? 2 : 0) + (t.caring() >= 0.55 ? 1 : 0) + (sp.equals("reimu") || sp.equals("alice") ? 1 : 0));
         add(list, "satisfied", (in.comfort() >= 0.08f ? 2 : 1) + (elder ? 1 : 0) + (sp.equals("reimu") ? 1 : 0));
         add(list, "relieved", t.patient() >= 0.60 ? 2 : 1);
-        add(list, "fond_look", (t.attachment() >= 60 && t.caring() >= 0.55 ? 2 : 0) + (elder ? 1 : 0));
         return list;
     }
 

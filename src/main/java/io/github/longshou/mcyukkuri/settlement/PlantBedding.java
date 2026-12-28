@@ -5,6 +5,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.function.UnaryOperator;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import java.util.function.Predicate;
@@ -35,6 +37,11 @@ public final class PlantBedding {
     private Site target;
     private int contactTicks;
     private int candidates, supportedSites, reachableSites;
+    /** Portions wanted from a food plant; 0 while it gathers bedding. */
+    private int wanted;
+    private WildFood.Kind picked;
+    /** The kind of the food plant last picked. */
+    public WildFood.Kind picked(){return picked;}
     public PlantBedding(YukkuriEntity entity){this.entity=entity;}
     private boolean refused;
     /** The last {@link #find} gave up only because the shared per-tick search budget was spent; asking again later is fine. */
@@ -82,6 +89,12 @@ public final class PlantBedding {
         var site=look(center,radius,allowed);
         return site!=null&&begin(site);
     }
+    /** As {@link #find}, for food: {@code order} weighs and prunes the finds, and {@code portions} is what the mouth takes of one. */
+    public boolean findFood(BlockPos center,int radius,Predicate<BlockPos> allowed,UnaryOperator<List<BlockPos>> order,int portions){
+        clearTarget();
+        var site=look(center,radius,allowed,order,portions);
+        return site!=null&&begin(site);
+    }
     /** Starts toward a plant a look found, if it is still as it was seen. */
     public boolean begin(Site site){
         if(!EventHooks.canEntityGrief(entity.level(),entity)||!entity.level().hasChunkAt(site.block())
@@ -90,19 +103,26 @@ public final class PlantBedding {
     }
     /** Looks for a plant to gather from (spends one bedding search slot and changes nothing about the body's errand). */
     public Site look(BlockPos center,int radius,Predicate<BlockPos> allowed){
+        return look(center,radius,allowed,null,0);
+    }
+    private Site look(BlockPos center,int radius,Predicate<BlockPos> allowed,UnaryOperator<List<BlockPos>> order,int portions){
+        wanted=portions;
         candidates=supportedSites=reachableSites=0;refused=false;if(!EventHooks.canEntityGrief(entity.level(),entity))return null;
         // A crowd must not search in one tick, shared search budget; the first at a tuft takes it and the others find another.
         if(!(entity.level() instanceof ServerLevel server))return null;
         if(!SearchBudget.take(server,entity,Purpose.BEDDING)){refused=true;return null;}
         var plants=new ArrayList<BlockPos>();
-        for(var pos:BlockPos.betweenClosed(center.offset(-radius,-1,-radius),center.offset(radius,2,radius)))
-            if(allowed.test(pos)&&entity.level().hasChunkAt(pos)&&!material(entity.level().getBlockState(pos)).isEmpty())plants.add(pos.immutable());
+        for(var pos:BlockPos.betweenClosed(center.offset(-radius,-1,-radius),center.offset(radius,wanted>0?3:2,radius)))
+            if(entity.level().hasChunkAt(pos)&&allowed.test(pos)&&!gives(entity.level().getBlockState(pos)).isEmpty())plants.add(pos.immutable());
         candidates=plants.size();
         int paths=0;
-        for(var sites=ForageThreat.plantSites(entity,plants).iterator();paths<8&&sites.hasNext();){
+        var near=ForageThreat.plantSites(entity,plants);
+        // A field's soil lies a sixteenth below the ground around it.
+        double[] drops=wanted>0?new double[]{0,.0625,1}:new double[]{0,1};
+        for(var sites=(order==null?near:order.apply(near.toList()).stream()).iterator();paths<8&&sites.hasNext();){
             var plant=sites.next();
             var state=entity.level().getBlockState(plant);
-            for(var direction:Direction.Plane.HORIZONTAL)for(int down=0;down<=1;down++){
+            for(var direction:Direction.Plane.HORIZONTAL)for(double down:drops){
                 double reach=.5+entity.getBbWidth()*.5+.045;
                 Vec3 stand=Vec3.atBottomCenterOf(plant).add(direction.getStepX()*reach,-down,direction.getStepZ()*reach);
                 double mouth=stand.y+entity.getBbHeight()*.45;
@@ -118,6 +138,7 @@ public final class PlantBedding {
         }
         return null;
     }
+    private ItemStack gives(BlockState state){return wanted>0?WildFood.serving(state):material(state);}
     private boolean visible(Vec3 feet,Vec3 point,BlockPos source){
         var hit=entity.level().clip(new ClipContext(feet.add(0,entity.getBbHeight()*.45,0),point,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,entity));
         return hit.getType()==HitResult.Type.MISS||hit.getBlockPos().equals(source);
@@ -141,6 +162,15 @@ public final class PlantBedding {
         if(Math.abs(Mth.wrapDegrees(desired-entity.getYRot()))>15){contactTicks=0;return ItemStack.EMPTY;}
         if(++contactTicks%12==0)level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,target.state()),target.touch().x,target.touch().y,target.touch().z,3,.025,.025,.025,.01);
         if(contactTicks<36)return ItemStack.EMPTY;
+        if(wanted>0){
+            picked=WildFood.kind(target.state());
+            ItemStack food=WildFood.take(level,target.block(),wanted,entity);
+            if(!food.isEmpty()){
+                level.levelEvent(2001,target.block(),Block.getId(target.state()));
+                GameplayLog.event(entity, "habitat", "gathered item={} count={} source={}", food.getItem(), food.getCount(), target.block());
+            }
+            stop();return food;
+        }
         ItemStack result=material(target.state());
         // Consume exactly the touched block. No scripted ItemEntity appears between plant and mouth.
         // Plants step back one growth stage and grow again (Grazing); only leaves and azaleas are actually cut away.

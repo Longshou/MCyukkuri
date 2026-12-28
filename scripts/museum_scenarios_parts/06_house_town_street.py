@@ -4272,7 +4272,7 @@ def _wheel_carried_check(window):
 
 
 add('wheel_carried', 'town', '拿在手里：抚摸、夸、骂，右键才放下', '拿在手里：抚摸、夸、骂，右键才放下',
-    '互动轮盘选「拿起来」，灵梦就在你手里，头两秒睁大眼睛东张西望说“好像在天上飞”，之后才按跟你的关系反应；屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
+    '互动轮盘选「拿起来」，灵梦就在你手里，头两秒闪亮眼欢跳着喊“好像在天上飞”，之后才按跟你的关系反应；屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
     '约 25 秒', [
         *_call_court,
         yk('reimu', 0, 3, 'wheel_pet', uuid=uid('wheel_carried', 'wheel_pet'), lead=True, boldness=60, attachment=80, extra=_CALM),
@@ -4287,17 +4287,25 @@ add('wheel_carried', 'town', '拿在手里：抚摸、夸、骂，右键才放�
                        r'\[interaction\][^\n]*let go; ', r'operation ended; actor=\S+ pose=LIFT elapsed=4\d\d [^\n]*reason=released'],
                forbid=[_HELD_ENDS % 'LIFT']))
 
-# The first two seconds in a hand: a wild grown one, a wild baby, a pet lifted twice over and a pet set down while still in the air.
-_lf_ids = {n: _uuid_text('lifted', n) for n in ('lf_wild', 'lf_baby', 'lf_twice', 'lf_brief')}
+# The first two seconds in a hand: a timid wild one, a wild baby, a freshly flicked scared pet, a pet lifted twice over and a pet set down while still in the air.
+_lf_ids = {n: _uuid_text('lifted', n) for n in ('lf_wild', 'lf_baby', 'lf_scared', 'lf_twice', 'lf_brief')}
 _lf_cmds = [(1, 'yukkuri scenario tool_operator enter'),
+            (2, f'execute at {sel("lf_wild")} positioned ~ ~ ~2 run yukkuri scenario tool_operator move'),
+            (3, f'yukkuri scenario tool_operator look {sel("lf_wild")}'),
+            (10, f'yukkuri scenario care_click {sel("lf_scared")} fear_owner'),
             (40, f'yukkuri scenario care_click {sel("lf_wild")} stranger_lift'), (130, f'yukkuri scenario care_click {sel("lf_wild")} hand_end'),
+            (150, f'execute at {sel("lf_baby")} positioned ~ ~ ~2 run yukkuri scenario tool_operator move'),
+            (151, f'yukkuri scenario tool_operator look {sel("lf_baby")}'),
             (180, f'yukkuri scenario care_click {sel("lf_baby")} stranger_lift'), (270, f'yukkuri scenario care_click {sel("lf_baby")} hand_end'),
-            (320, f'yukkuri scenario owner_at {sel("lf_twice")} watch'), (321, f'yukkuri scenario care_click {sel("lf_twice")} lift'),
-            (400, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
-            (440, f'yukkuri scenario care_click {sel("lf_twice")} lift'), (520, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
-            (580, f'yukkuri scenario owner_at {sel("lf_brief")} watch'), (581, f'yukkuri scenario care_click {sel("lf_brief")} lift'),
-            (596, f'yukkuri scenario care_click {sel("lf_brief")} hand_end'),
-            (700, 'yukkuri scenario tool_operator leave')]
+            (320, f'yukkuri scenario owner_at {sel("lf_scared")} watch'), (321, f'yukkuri scenario care_click {sel("lf_scared")} flick'),
+            (360, f'yukkuri scenario owner_at {sel("lf_scared")} watch'), (361, f'yukkuri scenario care_click {sel("lf_scared")} lift'),
+            (450, f'yukkuri scenario care_click {sel("lf_scared")} hand_end'),
+            (500, f'yukkuri scenario owner_at {sel("lf_twice")} watch'), (501, f'yukkuri scenario care_click {sel("lf_twice")} lift'),
+            (580, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
+            (620, f'yukkuri scenario care_click {sel("lf_twice")} lift'), (700, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
+            (750, f'yukkuri scenario owner_at {sel("lf_brief")} watch'), (751, f'yukkuri scenario care_click {sel("lf_brief")} lift'),
+            (782, f'yukkuri scenario care_click {sel("lf_brief")} hand_end'),
+            (870, 'yukkuri scenario tool_operator leave')]
 
 
 def _lifted_check(window):
@@ -4305,18 +4313,33 @@ def _lifted_check(window):
         return [(int(m[1]), m[2]) for m in re.finditer(rf'uuid={_lf_ids[n]} t=(\d+)[^\n]* {what}', window)]
 
     def flights(n):
-        return [(t, int(ticks), int(since)) for t, ticks, since in
-                ((int(m[1]), m[2], m[3]) for m in re.finditer(rf'uuid={_lf_ids[n]} t=(\d+)[^\n]* flying; actor=\S+ ticks=(\d+) since_held=(-?\d+)', window))]
+        return [(t, int(ticks), int(since), face, clip, muffled) for t, ticks, since, face, clip, muffled in
+                ((int(m[1]), m[2], m[3], m[4], m[5], m[6]) for m in re.finditer(
+                    rf'uuid={_lf_ids[n]} t=(\d+)[^\n]* flying; actor=\S+ ticks=(\d+) since_held=(-?\d+) face=(\S+) clip=(\S+) muffled=(\S+)', window))]
 
+    for n in ('lf_wild', 'lf_baby', 'lf_scared', 'lf_twice', 'lf_brief'):
+        flew = flights(n)
+        if not flew:
+            return f'{n} must trigger the flying reflex when lifted'
+        bad = [f for f in flew if f[3] != 'sparkle' or f[4] != 'joy_hop' or f[5] != 'false']
+        if bad:
+            return f'{n} must beam sparkle with joy_hop unmuffled on lift, got {bad}'
     for n in ('lf_wild', 'lf_baby'):
         flew, answered = flights(n), rows(n, r'lifted beat=0 ()')
-        if not flew or not rows(n, r'line event=airborne ()'):
-            return f'{n} must fly and say so when a stranger lifts it, got {flew}'
+        if not rows(n, r'line event=airborne ()'):
+            return f'{n} must shout airborne when a stranger lifts it, got {flew}'
         if not answered or answered[0][0] - flew[0][0] < flew[0][1] - 1:
             return f'{n} must answer the stranger only after its flight {flew}, got {answered}'
+    scared_flew, scared_ans = flights('lf_scared'), rows('lf_scared', r'(?:owner_hand moment=picked_up |beat=newcomer_lift_)()')
+    if not rows('lf_scared', r'line event=airborne ()'):
+        return 'lf_scared must shout airborne even after being flicked while dreading its owner'
+    if not scared_ans or scared_ans[0][0] - scared_flew[0][0] < scared_flew[0][1] - 1:
+        return f'lf_scared must answer its owner only after its flight {scared_flew}, got {scared_ans}'
     twice = flights('lf_twice')
     if len(twice) != 2 or twice[0][2] != -1 or twice[1][2] < 0 or twice[1][1] >= twice[0][1]:
         return f'the pet lifted again knows the hand: two flights, the second shorter, got {twice}'
+    if len(rows('lf_twice', r'line event=airborne ()')) < 2:
+        return f'the pet lifted twice must shout airborne both times, got {rows("lf_twice", r"line event=airborne ()")}'
     brief = flights('lf_brief')
     if len(brief) != 1:
         return f'the pet set down in mid-flight must have flown once, got {brief}'
@@ -4328,18 +4351,19 @@ def _lifted_check(window):
     return None
 
 
-add('lifted', 'meadow', '刚被抱起的头两秒：好像在天上飞', '抱起头两秒：好像在天上飞',
-    '野生灵梦、野生赤油、两只自家宠物。抱起来的头两秒，每只都睁大眼睛东张西望说“好像在天上飞”，之后才按生熟和性子反应；'
-    '同一只马上再抱只愣一小下；两秒没到就放下，它当场收起惊奇，也不会高兴地讨抱。',
-    '约 40 秒', [
+add('lifted', 'meadow', '刚被抱起的头两秒：闪亮眼喊在天上飞', '抱起两秒：好像在天上飞',
+    '胆小野生灵梦、野生赤油、怕主人且刚挨弹的宠物、抱两次的宠物、马上放下的宠物。不论情绪和谁抱，抱起头两秒一律闪亮眼欢跳着响亮喊“好像在天上飞”，两秒后再按害怕或亲疏反应；'
+    '同一只马上再抱仍会喊但时间更短；两秒没到就放下，当场收起且不讨抱。',
+    '约 46 秒', [
         *_call_court,
-        yk('reimu', -6, 2, 'lf_wild', label='野生', uuid=uid('lifted', 'lf_wild'), lead=True, yaw=0, boldness=60, extra=_CALM),
-        yk('reimu', -2, 2, 'lf_baby', label='野生赤油', uuid=uid('lifted', 'lf_baby'), stage='baby', yaw=0, boldness=60, extra=_CALM),
-        yk('reimu', 2, 2, 'lf_twice', label='抱两次', uuid=uid('lifted', 'lf_twice'), yaw=0, boldness=60, attachment=80, extra=_CALM),
-        yk('marisa', 6, 2, 'lf_brief', label='马上放下', uuid=uid('lifted', 'lf_brief'), yaw=0, boldness=60, attachment=80, extra=_CALM),
-        *own('lf_twice'), *own('lf_brief')], env=DAY, vantage=(0, 10),
-    smoke=dict(ticks=740, commands=_lf_cmds, verify=_lifted_check,
-               expect=[r'\[interaction\][^\n]*flying; actor=\S+ ticks=\d+ since_held=-1'],
+        yk('reimu', -8, 2, 'lf_wild', label='胆小野生', uuid=uid('lifted', 'lf_wild'), lead=True, yaw=0, boldness=20, extra=_CALM),
+        yk('reimu', -4, 2, 'lf_baby', label='野生赤油', uuid=uid('lifted', 'lf_baby'), stage='baby', yaw=0, boldness=60, extra=_CALM),
+        yk('alice', 0, 2, 'lf_scared', label='怕主人挨弹', uuid=uid('lifted', 'lf_scared'), yaw=0, boldness=15, attachment=30, extra=_CALM),
+        yk('reimu', 4, 2, 'lf_twice', label='抱两次', uuid=uid('lifted', 'lf_twice'), yaw=0, boldness=60, attachment=80, extra=_CALM),
+        yk('marisa', 8, 2, 'lf_brief', label='马上放下', uuid=uid('lifted', 'lf_brief'), yaw=0, boldness=60, attachment=80, extra=_CALM),
+        *own('lf_scared'), *own('lf_twice'), *own('lf_brief')], env=DAY, vantage=(0, 10),
+    smoke=dict(ticks=910, commands=_lf_cmds, verify=_lifted_check,
+               expect=[r'\[interaction\][^\n]*flying; actor=\S+ ticks=\d+ since_held=-1 face=sparkle clip=joy_hop muffled=false'],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
 
 _VERDICT_PETS = ('timid_a', 'timid_b', 'bold_a', 'bold_b')
@@ -4681,7 +4705,7 @@ def _owner_hand_check(window):
 
 
 add('pet_owner_hand', 'house', '抱起、放下、松手与弃养：按关系与数值反应', '抱起放下松手弃养',
-    '前排：抱起来的头两秒，每只都先睁大眼睛说“好像在天上飞”，之后：「黏人」的灵梦眯眼融化，放下还讨着再抱；「怕主」的帕秋莉僵住，落地抖抖身子松口气，被捏过后缩着发抖；「胆大」的魔理沙被捏过后惊得逃开。'
+    '前排：抱起来的头两秒，每只都先闪亮眼欢跳着喊“好像在天上飞”，之后：「黏人」的灵梦眯眼融化，放下还讨着再抱；「怕主」的帕秋莉僵住，落地抖抖身子松口气，被捏过后缩着发抖；「胆大」的魔理沙被捏过后惊得逃开。'
     '后排四只逐个弃养：舍不得你的追着你跑，胆小的哀求别丢下，淡淡的困惑张望，讨厌你的高兴地甩开你。',
     '约 1 分钟', [
         *_call_court,

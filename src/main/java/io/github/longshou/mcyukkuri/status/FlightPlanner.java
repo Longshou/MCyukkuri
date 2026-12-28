@@ -151,7 +151,23 @@ public final class FlightPlanner {
         double least = body.position().distanceTo(danger) + body.getBbWidth();
         for (Path farther; (farther = nearestWalkable(stands, danger, least)) != null; out = farther)
             least = Math.max(least, Vec3.atBottomCenterOf(farther.getTarget()).distanceTo(danger)) + body.getBbWidth();
-        return out;
+        if (out != null) return out;
+        // Boxed in tightly against the smell (e.g. a narrow riverbank): allow adjacent 1-block steps and ±1..+2 vertical banks
+        // strictly farther from the source than where the body stands now.
+        var nearStands = new ArrayList<Vec3>();
+        for (int dx = -span; dx <= span; dx++)
+            for (int dz = -span; dz <= span; dz++) {
+                double d2 = dx * dx + dz * dz;
+                if (d2 < 1 || d2 > reachSq) continue;
+                for (int dy = -1; dy <= 2; dy++) {
+                    if (dy == 0 && d2 >= 4) continue;
+                    var candidate = new Vec3(origin.getX() + .5 + dx, origin.getY() + dy, origin.getZ() + .5 + dz);
+                    var floor = SurfaceApproach.retreatFloor(body, candidate);
+                    if (floor != null) nearStands.add(floor);
+                }
+            }
+        double hereDist = body.position().distanceTo(danger);
+        return nearestWalkable(nearStands, danger, hereDist + 0.5);
     }
 
     /** A safe path to the nearest on foot of the {@code stands} at least {@code least} blocks from {@code danger}, or null. One search asks for

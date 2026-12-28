@@ -35,6 +35,7 @@ import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.SplitMesh;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
+import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Items;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -147,7 +148,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             else if (!entity.getMouthItem().isEmpty() || !entity.getMouthBodyFood().isEmpty()
                     || !entity.getCarriedItem().isEmpty() && !HeldItemPresentation.braidCarried(entity)
                     || ParentCarry.mouthCarrying(entity) || HeldItemPresentation.hasMouthKit(entity))
-                face = "teary_frown";
+                face = (entity.subspeciesFlags() & SubspeciesLife.DEIBU_FLAG) != 0
+                        ? StateOverrides.face("mouth.full") : "teary_frown";
         }
         return FaceLibrary.expression(entity, face);
     }
@@ -180,6 +182,10 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // pushPose copies the top, leaving the render origin available to attachments and capture.
             var origin=pose.last();
             var start=origin.pose();
+            if(!preview){
+                KotatsuTable.round(entity,partialTick,pose,buffers);
+                packedLight=KotatsuTable.lit(entity,packedLight);
+            }
             pose.pushPose();
             var parent=holder;
             boolean carried=parent!=null&&parent.hasPassengerId(entity.getUUID());
@@ -434,20 +440,12 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // The stool keeps the clock its body clip is sampled on (YukkuriModel: the action's own clock when the action is that clip), so
             // the server's release at clip tick DROP_TICKS is the tick this prop hands over to the item.
             ToiletPresentation.renderStool(entity,behavior,behavior.equals(action)?clock*20:phaseTicks,pose,buffers,packedLight);
-            var stemRoot=FamilyRenderer.visible(entity)?model.rootPose():null;
+            var stemFrame=FamilyRenderer.visible(entity)?model.stemFrame(entity.getVariant()):null;
             MomentEmote.mark(entity,expression,model,partialTick,pose,buffers,packedLight,overlay);
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
             if((wear&CareWearRenderer.RAINCOAT)!=0)RaincoatRenderer.render(model.takeRaincoat(),pose,buffers,packedLight,overlay);
-            int table=entity.visibleHeadwear();
-            if((table&Headwear.KOTATSU_GLOW)!=0)model.kotatsuGlow(pose,buffers.getBuffer(RenderType.eyes(textureAt(entity,expression))),overlay,table);
-            var top=(table&Headwear.KOTATSU_STEW)!=0?model.kotatsuTop(table):null;
-            if(top!=null){
-                pose.pushPose();pose.translate(top.x/16,top.y/16+.09f,top.z/16);pose.scale(.4f,.4f,.4f);
-                Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Items.MUSHROOM_STEW),ItemDisplayContext.FIXED,packedLight,
-                        overlay,pose,buffers,entity.level(),entity.getId());
-                pose.popPose();
-            }
+            KotatsuTable.render(entity,model,RenderType.eyes(textureAt(entity,expression)),partialTick,pose,buffers,packedLight,overlay);
             // The house body is too small for a rope; its lead still ends at the entity's leash offset.
             if(source.isLeashed()&&!entity.profile().houseBody())LeashLoopRenderer.render(model.leashRing(wear),pose,buffers,packedLight,overlay);
             var presentation=LivingPresentation.variants.get(entity.assetId());
@@ -481,6 +479,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                     WastePresentation.render(DetachedItems.volume(held),false,pose,buffers,packedLight,overlay);
                     pose.popPose();continue;
                 }
+                if(KotatsuTable.mouthful(held)){PropModels.render("kotatsu_stew_mouthful",1,pose,buffers,packedLight,overlay);pose.popPose();continue;}
                 String houseProp=grip==null?null:HouseScrapRenderer.smallProp(held);
                 if(houseProp!=null){
                     // Bypass inventory display scaling: the same real lint/egg keeps its size
@@ -548,20 +547,13 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(contact.equals("HOOK")||contact.equals("WRAPPED"))OperationAttachments.render(entity,toolContact,start,pose,buffers,packedLight,partialTick);
             if(delivery!=null)delivery.render(pose,buffers,packedLight,start,partialTick);
             if(fixed&&!preview)RestraintStraps.render(entity,partialTick,origin,pose.last().pose(),buffers,packedLight);
+            // The stem grows from the posed forehead skin: draw inside the same pose/squash/tilt/scale transform as the body.
+            if (stemFrame!=null) FamilyRenderer.render(entity,partialTick,stemFrame,pose,buffers,packedLight);
             // Translucent bevelled ice shell (R5 cold-stiff): drawn last in body space over opaque body, hair, headwear and wear.
             if(entity.visibleStiff())IceShellRenderer.render(model.takeIceShell(),pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);
             model.setDelivery(null);model.setPregnancy(0,0);
             pose.popPose();
             pose.popPose();
-            // The stem grows from the forehead: carry it with the body's root motion, in this block-scaled space.
-            if (stemRoot!=null) {
-                pose.pushPose();
-                float units=entity.growthScale()/16f;
-                stemRoot.m30(stemRoot.m30()*units);stemRoot.m31(stemRoot.m31()*units);stemRoot.m32(stemRoot.m32()*units);
-                pose.last().pose().mul(stemRoot);pose.last().normal().mul(new Matrix3f(stemRoot));
-                FamilyRenderer.render(entity,partialTick,pose,buffers,packedLight);
-                pose.popPose();
-            }
             pose.popPose();
             }
         }

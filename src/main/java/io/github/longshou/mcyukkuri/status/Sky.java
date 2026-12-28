@@ -107,6 +107,7 @@ public enum Sky {
 
     /** The one shared question for every body: does rain fall on this body where it stands (whole footprint, hat height, leaking shelter included)? */
     public static boolean rainOn(YukkuriEntity y) {
+        if (y.isInWaterOrBubble() && y.profile().amphibious()) return false;
         if (y.habitat().leaking()) return true;
         var level = y.level();
         var shelter = ShelterBlock.shelter(level, y.blockPosition());

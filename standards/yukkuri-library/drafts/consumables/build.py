@@ -82,7 +82,41 @@ def _mouthful():
    for x,c in enumerate(line):
     if c=='#':part.cell((x,y,z),golden)
  return scaled_block(b,0.17)
+def _mushroom(part,at,stem,cap,cap_ramp,step,spots=()):
+ """A small mushroom standing in the broth: at is the cell of its foot, stem its height, cap the plans of its cap from below."""
+ x,y,z=at
+ pale=block_kit.Material('CREAM',step=3,top=0,bottom=-1)
+ skin=block_kit.Material(cap_ramp,step=step,top=1,bottom=-2,pattern=lambda cell,face:('CREAM',4) if (cell[0]-x,cell[1]-y-stem,cell[2]-z) in spots and face!='down' else 0)
+ for h in range(stem):
+  for i,k in ((0,0),(1,0),(0,1),(1,1)):part.cell((x+i,y+h,z+k),pale)
+ for h,half in enumerate(cap):
+  for i,k in block_kit.octagon(half,1 if half>1 else 0,centre=(1,1)):part.cell((x+i,y+stem+h,z+k),skin)
+def _stew_pot():
+ """The mushroom stew a kotatsu grows: a glazed clay pot in the table's own shape, its broth and mushrooms one part that sinks as it is eaten."""
+ b=block_kit.Block('kotatsu_stew_pot')
+ glaze=block_kit.Material('CREAM',step=3,top=1,bottom=-1,pattern=lambda cell,face:('RED',2) if cell[1]==3 and face not in('up','down') and not block_kit.inward(cell,face) else 0)
+ clay=block_kit.Material('LEATHER',step=2,top=1,bottom=-1)
+ pot=b.part('pot')
+ pot.layer(block_kit.disc(3.6),0,1,clay);pot.layer(block_kit.disc(5.2),1,2,clay)
+ for y in (2,3,4):pot.layer(block_kit.disc(6.2)-block_kit.inset(block_kit.disc(6.2)),y,y+1,glaze)
+ rim=block_kit.disc(6.8);pot.layer(rim-block_kit.inset(block_kit.inset(rim)),5,6,clay)
+ for side in (-9,7):pot.box((side,4,-2),(side+2,5,2),clay)
+ pot.layer(block_kit.disc(6.2)-block_kit.disc(5.2),1,2,clay)
+ stew=b.part('stew',unit=1,solid=False)
+ broth=block_kit.Material('TERRA',step=3,top=1,bottom=-1,bevel=False,pattern=lambda cell,face:0 if face!='up' else ('LEAF',3) if cell in((-4,4,1),(2,4,-4),(3,4,2),(-1,4,4)) else ('TERRA',3) if (cell[0]*3+cell[2]*5)%11<3 else 0)
+ stew.layer(block_kit.inset(block_kit.disc(6.2)),4,5,broth)
+ _mushroom(stew,(-4,5,-2),2,(2,1),'PLANK',2)
+ _mushroom(stew,(1,5,-4),1,(2,1),'RED',1,{(0,0,-1),(2,0,1),(1,1,0),(-1,0,1)})
+ _mushroom(stew,(1,5,1),3,(2,2,1),'PLANK',1)
+ return scaled_block(b,0.42)
+def _stew_mouthful():
+ """A mushroom out of that pot, dripping, held about the middle of the mouth."""
+ b=block_kit.Block('kotatsu_stew_mouthful',offset=(-1,-2.5,-3))
+ _mushroom(b.part('mushroom'),(0,0,0),3,(2,2,1),'PLANK',2)
+ return scaled_block(b,0.42)
 SERVINGS={
+ 'kotatsu_stew_pot':_stew_pot,
+ 'kotatsu_stew_mouthful':_stew_mouthful,
  'food_mash_serving':_mouthful,
  'water_serving':lambda:_droplet('water_serving','WATER',2,4),
  'yogurt_serving':lambda:_droplet('yogurt_serving','YOGURT',3,4),

@@ -58,6 +58,17 @@ final class LifeHome {
         return groundStand(pos);
     }
 
+    /** Valid standing place for this body: dry ground for everyone, plus sturdy submerged floor for amphibious bodies. */
+    boolean foothold(BlockPos pos) {
+        return dryStand(pos) || o.entity().profile().amphibious() && submergedStand(pos);
+    }
+
+    private boolean submergedStand(BlockPos pos) {
+        return o.level().hasChunkAt(pos) && o.level().getFluidState(pos).is(FluidTags.WATER)
+                && clearBodyAt(pos)
+                && o.level().getBlockState(pos.below()).isFaceSturdy(o.level(), pos.below(), Direction.UP);
+    }
+
     private boolean boutHazard(BlockPos pos) {
         if (!o.level().hasChunkAt(pos)) return true;
         var state = o.level().getBlockState(pos);
@@ -422,11 +433,12 @@ final class LifeHome {
 
     BlockPos drinkStand(BlockPos water){
         // A rider has no stand to walk to: afloat it drinks over its own rim (aquatic/DrinkAboard), and no bank drink wakes it.
-        if(o.entity().isPassenger() || !safeDrinkEdge(water))return null;
+        var weather = o.entity().status().reactions().weather();
+        if(o.entity().isPassenger() || !safeDrinkEdge(water) || weather.avoidsFloodWater(water))return null;
         BlockPos best=null;double distance=Double.MAX_VALUE;
         for(var side:Direction.Plane.HORIZONTAL)for(int rise=0;rise<=1;rise++){
             var stand=water.relative(side).above(rise);double d=o.entity().distanceToSqr(Vec3.atBottomCenterOf(stand));
-            if(d<distance&&TravelRange.babyDestination(o.entity(),stand)&&dryStand(stand)
+            if(d<distance&&TravelRange.babyDestination(o.entity(),stand)&&dryStand(stand)&&!weather.avoidsFloodWater(stand)
                     &&WeatherReaction.approachingWaterAt(o.level(),stand,3)==null&&o.reachable(stand,false)){best=stand;distance=d;}
         }
         return best;

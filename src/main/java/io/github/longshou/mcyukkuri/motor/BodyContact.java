@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
+import io.github.longshou.mcyukkuri.motor.action.HopPick;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.geom.ContactScan;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
@@ -49,7 +50,7 @@ public final class BodyContact {
     boolean free() {
         var action = body.motor().current();
         return body.nudgeable() && !body.noPhysics && !body.pairedContact() && body.carePartnerId() < 0
-                && !(action instanceof Grab || action instanceof Pin || action instanceof Pin.Held)
+                && !(action instanceof Grab || action instanceof Pin || action instanceof Pin.Held || action instanceof HopPick up && up.launched())
                 && !body.woundComfort().inContact() && !body.operations().active();
     }
 

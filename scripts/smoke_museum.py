@@ -316,7 +316,7 @@ def wait_command(st, command, marker, timeout=120, fast=False):
 
 def clear_all(st, fields):
     offset = server.log_offset(st)
-    server.run_cmd(st, 'function mcylab:util/clear_all')
+    server.run_cmd(st, 'function mcylab:util/clear_all', timeout=180)
     server.sprint(st, 60)  # the reset runs 3 s (60 ticks) after it loads the fields; later retries are 20 ticks each
     # The generated reset removes every field's forced chunks only after all field clears return.
     # Its tellraw @a completion is invisible without players; observe the last removal instead.
@@ -325,7 +325,7 @@ def clear_all(st, fields):
     dim = last_field.source_dimension or last_field.dimension
     deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
-        server.run_cmd(st, f'execute in {dim} store success score #smoke_reset museum run forceload query {x} {z}')
+        server.run_cmd(st, f'execute in {dim} store success score #smoke_reset museum run forceload query {x} {z}', timeout=120)
         server.run_cmd(st, 'execute if score #smoke_reset museum matches 0 run say MCYSMOKE_RESET_COMPLETE')
         if 'MCYSMOKE_RESET_COMPLETE' in server.log_text(st, offset):
             return

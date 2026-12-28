@@ -91,9 +91,10 @@ public final class HatGeometry {
             // Every fruit drops straight down from where it lets go:
             // the hat's long axis follows the stem, so one opening spans the whole line and not merely its mean.
             double low=Double.MAX_VALUE,high=-Double.MAX_VALUE,side=0;int n=Math.max(1,brood.children.size());
+            var seat=mother.family().seatOf(brood);
             for(int i=0;i<brood.children.size();i++){
                 var child=brood.children.get(i);
-                var c=StemLine.release(brood.children.size(),i,mother.growthScale(),brood.variation,mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),UnaryOperator.identity());
+                var c=StemLine.release(brood.children.size(),i,mother.growthScale(),brood.variation,mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),UnaryOperator.identity(),seat);
                 low=Math.min(low,c.z);high=Math.max(high,c.z);side+=c.x;
             }
             var under=turned(at,yaw,new Vec3(side/n,0,(low+high)/2),mother.getScale());

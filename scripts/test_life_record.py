@@ -102,7 +102,7 @@ SAMPLE_LOG_2 = ''.join([
     _ev('marisa', 11, U2, 1050, 31, 64, 30, 'intent', 'end id=forage_plant result=DONE reasons=[]'),
     _ev('marisa', 11, U2, 1060, 31, 64, 30, 'roam', 'drive evaluated gameTime=1060 from=idle to=forage:graze'),
     _ev('marisa', 11, U2, 1070, 31, 64, 30, 'presentation',
-        'play semantic=joy.child_found row=joy_idle_fond_look_medium face=fond_look tone=warm line=child_found shown=true'),
+        'play semantic=joy.child_found row=joy_idle_closed_smile_medium face=closed_smile tone=warm line=child_found shown=true'),
     _ev('marisa', 11, U2, 1080, 31, 64, 30, 'speech',
         'line event=hunger_cry line=marisa.juv.h1 key=dialogue.mcyukkuri.original.marisa.juv.h1 until=1120 voiceTier=juv shown=饿'),
     _ev('marisa', 11, U2, 1100, 31, 64, 30, 'habitat', 'dig begin mouth=full'),
@@ -141,7 +141,7 @@ def _fake_catalogues():
         },
         row_clips={
             'joy_idle_open_smile_short': ('joy_hop',),
-            'joy_idle_fond_look_medium': ('look_around',),
+            'joy_idle_closed_smile_medium': ('look_around',),
             'sad_shake_endure_short_t60': ('cower',),
         },
         clips={
@@ -152,7 +152,7 @@ def _fake_catalogues():
             'beg': dict(name='乞求', family='宠物店与表情'),
             'meal_content': dict(name='满足晃身', family='日常生活'),
         },
-        faces={'happy': '开心', 'open_smile': '张嘴笑', 'fond_look': '慈爱'},
+        faces={'happy': '开心', 'open_smile': '张嘴笑', 'closed_smile': '闭口微笑'},
         dialogue_keys={
             'dialogue.mcyukkuri.original.reimu.adult.l2_cold_1': ('reimu.adult.l2_cold_1', ('cold_complaint',)),
             'dialogue.mcyukkuri.original.marisa.juv.h1': ('marisa.juv.h1', ('hunger_cry',)),

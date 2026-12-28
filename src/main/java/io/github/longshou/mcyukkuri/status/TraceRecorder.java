@@ -148,6 +148,7 @@ public final class TraceRecorder {
         private Vec3 lastPosition;
         private Vec3 lastVelocity;
         private String attachment;
+        private String lastAnimation;
         private long lastPositionTick = Long.MIN_VALUE;
         private JsonObject previousLight;
         private long previousLightTick;
@@ -960,6 +961,15 @@ public final class TraceRecorder {
             cache.emitted = full;
             return;
         }
+        String anim = entity.getAnimationId();
+        if (!Objects.equals(anim, cache.lastAnimation)) {
+            JsonObject ch = new JsonObject();
+            ch.addProperty("key", "behavior.animation");
+            ch.addProperty("a", cache.lastAnimation == null ? "none" : cache.lastAnimation);
+            ch.addProperty("b", anim);
+            emit(entity, cache.window, "ch", ch);
+            cache.lastAnimation = anim;
+        }
         JsonObject cheap = cheapState(full);
         Vec3 position = entity.position(), velocity = entity.getDeltaMovement();
         String attachment = attachmentKey(entity);
@@ -1559,6 +1569,13 @@ public final class TraceRecorder {
         boolean trace = recorded(entity);
         boolean ring = ringInterested(entity);
         if (!trace && !ring) return;
+        if (mode == Mode.LIGHT && "behavior.animation".equals(key)) {
+            ActorCache cache = ACTORS.get(entity.getUUID());
+            if (cache != null) {
+                if (Objects.equals(after, cache.lastAnimation)) return;
+                cache.lastAnimation = after;
+            }
+        }
         JsonObject body = new JsonObject();
         body.addProperty("key", key);
         body.addProperty("a", before);

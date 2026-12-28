@@ -18,6 +18,15 @@ import net.minecraft.world.phys.Vec3;
 public final class HomeGround {
     private HomeGround() {}
 
+    /** True when {@code pos} lies directly inside this body's nest/shelter interior (habituation never excuses a nest intruder). */
+    public static boolean inNest(YukkuriEntity body, Vec3 pos) {
+        if (pos == null) return false;
+        var shelter = body.habitat().shelter();
+        if (shelter != null && shelter.interior().inflate(1.5).contains(pos)) return true;
+        var stand = body.life().homeStand();
+        return shelter == null && stand != null && Vec3.atBottomCenterOf(stand).distanceToSqr(pos) <= 2.5 * 2.5;
+    }
+
     /** True when {@code pos} lies inside this body's household ground or its settlement ground. */
     public static boolean inside(YukkuriEntity body, Vec3 pos) {
         if (pos == null) return false;

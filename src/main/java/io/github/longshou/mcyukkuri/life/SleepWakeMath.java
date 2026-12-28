@@ -238,6 +238,24 @@ public final class SleepWakeMath {
         return Math.max(0.0, Math.max(habit, adjustedTired));
     }
 
+    /** The energy at or under which a body away from where it rests at ease still gives in to sleep: only when spent, a bold one sooner. */
+    public static float dozeEnergy(int boldness) {
+        return 8 + .1f * Math.clamp(boldness, 0, 100);
+    }
+
+    /** Energy recovered during a spent carrier rest in rain before waking to make for cover or shore. */
+    public static final double RAIN_ESCAPE_ENERGY = 15.0;
+
+    /** Whether a body resting on a carrier may enter or keep sleeping while rain falls on it. */
+    public static boolean carrierRainSleepAllowed(boolean carrier, boolean fatigueActive, float energy) {
+        return carrier && (energy <= 0 || fatigueActive && energy < RAIN_ESCAPE_ENERGY);
+    }
+
+    /** Whether an environmental wake should grant legacy minimum wake energy (never for a carrier sleeper). */
+    public static boolean grantsWakeEnergy(WakeCause cause, boolean carrierRest) {
+        return cause == WakeCause.ENVIRONMENT && !carrierRest;
+    }
+
     /**
      * Whether a perceived thunderclap (already attenuated by walls inside {@code Senses.witnesses})
      * wakes a sleeper given its depth, distance in blocks, boldness and age.

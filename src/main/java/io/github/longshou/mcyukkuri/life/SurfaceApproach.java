@@ -368,7 +368,8 @@ public final class SurfaceApproach {
     private static boolean supported(LevelReader level, Entity actor, double width, AABB body, Vec3 feet, boolean planning) {
         if (!level.hasChunkAt(BlockPos.containing(feet))) return false;
         AABB clearance = body.deflate(.005);
-        return StandFace.supports(feet.x, feet.z, supportRadius(width), wetArea(level, body, feet),
+        double wet = actor instanceof YukkuriEntity y && y.profile().amphibious() ? 0 : wetArea(level, body, feet);
+        return StandFace.supports(feet.x, feet.z, supportRadius(width), wet,
                 () -> planning ? !level.getBlockCollisions(actor, clearance).iterator().hasNext() : level.noCollision(actor, clearance),
                 (x, z) -> soleSupported(level, actor, x, feet.y, z));
     }
@@ -480,6 +481,7 @@ public final class SurfaceApproach {
     }
 
     private static Vec3 dryAim(YukkuriEntity actor, Vec3 from, Vec3 to) {
+        if (actor.profile().amphibious()) return to;
         double start = wetArea(actor, from, true);
         int samples = Math.max(1, (int)Math.ceil(from.distanceTo(to) / .1));
         for (int i = 1; i <= samples; i++) {
@@ -556,8 +558,9 @@ public final class SurfaceApproach {
         var minCell = BlockPos.containing(hull.minX, minY - .005, hull.minZ);
         var maxCell = BlockPos.containing(hull.maxX - .005, maxY, hull.maxZ - .005);
         boolean hullLoaded = level.hasChunksAt(minCell, maxCell);
-        boolean fluidInHull = !hullLoaded;
-        if (hullLoaded) {
+        if (!hullLoaded) return false;
+        boolean fluidInHull = false;
+        if (!actor.profile().amphibious()) {
             for (var cell : BlockPos.betweenClosed(minCell, maxCell)) {
                 if (!level.getFluidState(cell).isEmpty()) { fluidInHull = true; break; }
             }
@@ -589,7 +592,7 @@ public final class SurfaceApproach {
         var blockPos = BlockPos.containing(feet);
         if (!WeatherReaction.allowsStep(actor, blockPos)) return false;
         if (!level.hasChunkAt(blockPos)) return false;
-        if (checkFluid && wetArea(actor, feet, false) > wet + 1.0E-8) return false;
+        if (checkFluid && !actor.profile().amphibious() && wetArea(actor, feet, false) > wet + 1.0E-8) return false;
         AABB body = actor.getBoundingBox().move(feet.subtract(actor.position()));
         if (!hullClear && !level.noCollision(actor, body.deflate(.005))) return false;
         // Match the physical feet: vanilla can land while only part of the bounding box touches
@@ -1057,7 +1060,7 @@ public final class SurfaceApproach {
         if(at==null)return "notop";
         if(!WeatherReaction.allowsStep(actor,BlockPos.containing(at)))return "weather";
         var body=actor.getBoundingBox().move(at.subtract(actor.position()));
-        if(wetArea(actor.level(),body,at)>0)return "wet";
+        if(!actor.profile().amphibious() && wetArea(actor.level(),body,at)>0)return "wet";
         if(!actor.level().noCollision(actor,body.deflate(.005)))return "blocked";
         return "sole";
     }

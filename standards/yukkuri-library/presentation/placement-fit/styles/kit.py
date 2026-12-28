@@ -19,6 +19,7 @@ class Hair:
         self.parts = defaultdict(list)
         self.strip = Image.new('RGBA', STRIP)
         self.tiles = 0
+        self.reserved = 0     # columns at the right end of the lower rows given to large swatches
         self.cells = {}       # flat colours already on the sheet
         self.rigid = set()    # new surfaces that keep the single bone their part already hangs on
         self.stock_uv = {}    # new surfaces that keep sampling the plain atlas
@@ -28,11 +29,20 @@ class Hair:
         """Reserve the next tile; returns its corner."""
         i = self.tiles
         self.tiles += 1
-        assert i < 64, self.form+': swatch sheet is full'
+        assert i < 32 or i%16 < 16-self.reserved, self.form+': swatch sheet is full'
         at = 16*(i%16), 16*(i//16)
         if tile is not None:
             self.strip.paste(tile, at)
         return at
+
+    def area(self, cols, rows, paint):
+        """A swatch of cols by rows tiles from paint(x, y) -> colour, at the lower right of the sheet; returns its corner."""
+        self.reserved += cols
+        left, top = 16*(16-self.reserved), 16*(4-rows)
+        for x in range(16*cols):
+            for y in range(16*rows):
+                self.strip.putpixel((left+x, top+y), tuple(max(0, min(255, round(c))) for c in paint(x, y))+(255,))
+        return left, top
 
     def cell(self, rgb):
         """Middle of a flat 4 px patch in this colour; sixteen colours share one tile."""

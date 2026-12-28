@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.human;
 
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
+import io.github.longshou.mcyukkuri.settlement.GarbageTipMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -18,12 +19,26 @@ public final class GarbageBinBlockEntity extends BlockEntity implements Containe
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     /** The street day of the last thing a passer-by put in: one deposit per bin per day. */
     private long lastDeposit = Long.MIN_VALUE;
+    /** Transient rocking momentum shared across rams and strays, decaying over {@link GarbageTipMath#ROCK_DECAY_TICKS}. */
+    private double rockImpulse;
+    private long rockAt = Long.MIN_VALUE;
 
     public GarbageBinBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.GARBAGE_BIN_ENTITY.get(), pos, state); }
 
     public boolean tipped() { return getBlockState().getValue(GarbageBinBlock.TIPPED); }
     public long lastDeposit() { return lastDeposit; }
     public void deposited(long day) { lastDeposit = day; setChanged(); }
+    public double rockImpulseAt(long now) {
+        return rockAt == Long.MIN_VALUE ? 0 : GarbageTipMath.remainingImpulse(rockImpulse, Math.max(0L, now - rockAt));
+    }
+    public void addRockImpulse(long now, double push) {
+        rockImpulse = Math.min(4.0, rockImpulseAt(now) + Math.max(0.0, push));
+        rockAt = now;
+    }
+    public void clearRockImpulse() {
+        rockImpulse = 0;
+        rockAt = Long.MIN_VALUE;
+    }
 
     /** Items inside; a fuller bin is heavier to knock over. */
     public int load() { return items.stream().mapToInt(ItemStack::getCount).sum(); }

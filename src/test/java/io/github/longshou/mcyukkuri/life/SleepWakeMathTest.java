@@ -180,4 +180,17 @@ final class SleepWakeMathTest {
         assertFalse(SleepWakeMath.thunderWakes(0.85, 36.0, 90, false), "distant thunder leaves a bold deep sleeper asleep");
         assertTrue(SleepWakeMath.thunderWakes(0.55, 32.0, 20, true), "timid young sleeper wakes to farther thunder");
     }
+
+    @Test
+    void spentCarrierSleepsInRainUntilEscapeEnergyWithoutFreeWakeEnergy() {
+        assertTrue(SleepWakeMath.carrierRainSleepAllowed(true, false, 0f));
+        assertTrue(SleepWakeMath.carrierRainSleepAllowed(true, true, 0.5f));
+        assertTrue(SleepWakeMath.carrierRainSleepAllowed(true, true, (float) SleepWakeMath.RAIN_ESCAPE_ENERGY - 0.1f));
+        assertFalse(SleepWakeMath.carrierRainSleepAllowed(true, true, (float) SleepWakeMath.RAIN_ESCAPE_ENERGY));
+        assertFalse(SleepWakeMath.carrierRainSleepAllowed(false, false, 0f));
+        assertFalse(SleepWakeMath.carrierRainSleepAllowed(false, true, 5f));
+        assertFalse(SleepWakeMath.grantsWakeEnergy(WakeCause.ENVIRONMENT, true));
+        assertTrue(SleepWakeMath.grantsWakeEnergy(WakeCause.ENVIRONMENT, false));
+        assertFalse(SleepWakeMath.grantsWakeEnergy(WakeCause.DANGER, false));
+    }
 }

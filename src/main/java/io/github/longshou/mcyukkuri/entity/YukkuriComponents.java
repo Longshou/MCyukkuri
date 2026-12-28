@@ -375,7 +375,7 @@ public final class YukkuriComponents {
                 .tick(360, BodyLife::tick)
                 .save(220, (c, tag) -> tag.put("YukkuriBody", c.save()))
                 .load(210, (c, ctx) -> { if (ctx.root().contains("YukkuriBody")) c.load(ctx.root().getCompound("YukkuriBody")); })
-                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 70, (c, ctx) -> c.died(ctx.source(), ctx.stemDepletion(), ctx.sukkiriExhaustion(), ctx.stem(), ctx.noRemains())).build(),
+                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 70, (c, ctx) -> c.died(ctx.source(), ctx.stemDepletion(), ctx.sukkiriExhaustion(), ctx.stems(), ctx.noRemains())).build(),
         ComponentSpec.ready(SANCTION, YukkuriEntity::sanction)
                 .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 55, (c, ctx) -> c.halt())
                 .interrupt(Interrupt.PET_LOCK, InterruptPhase.MAIN, 55, (c, ctx) -> c.halt())

@@ -48,7 +48,7 @@ public final class DialogueAudio {
                         || now >= y.speechEnd()) continue;
                 String sound = line.soundFor(y.getVariant().dialogueSpecies(), y.speechVoiceTier());
                 if (sound.isEmpty()) continue;
-                Voice voice = new Voice(source, sound);
+                Voice voice = new Voice(source, sound, line.events().contains("airborne") && !source.speechMuffled());
                 ACTIVE.put(id, voice); mc.getSoundManager().play(voice);
             }
             if (hadEntries) {
@@ -66,14 +66,19 @@ public final class DialogueAudio {
         private final YukkuriView owner;
         private final int sequence;
         private final long soundEnd;
-        Voice(YukkuriEntity source, String sound) {
+        Voice(YukkuriEntity source, String sound, boolean loud) {
             super(ModSounds.event(sound), SoundSource.NEUTRAL,
-                    .75f * VoiceScale.volume(source) * (source.speechMuffled() ? .45f : 1f),
-                    VoiceScale.pitch(source) * (source.speechMuffled() ? .88f : 1f),
+                    (loud ? 1.0f : .75f) * VoiceScale.volume(source)
+                            * (source.speechMuffled() ? .45f : underwaterMuffled(source) ? .65f : 1f),
+                    VoiceScale.pitch(source)
+                            * (source.speechMuffled() ? .88f : underwaterMuffled(source) ? .84f : 1f),
                     source, source.getRandom().nextLong());
             this.owner = source; this.sequence = owner.speechSequence();
             // Lower pitch lengthens a clip; a new speech sequence still interrupts it immediately.
             soundEnd = owner.speechStart() + (long) Math.ceil((owner.speechEnd() - owner.speechStart()) / (double) pitch);
+        }
+        private static boolean underwaterMuffled(YukkuriEntity source) {
+            return source.profile().amphibious() && source.isInWaterOrBubble();
         }
         @Override public void tick() {
             super.tick();

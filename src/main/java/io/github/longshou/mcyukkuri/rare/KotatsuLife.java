@@ -1,10 +1,14 @@
 package io.github.longshou.mcyukkuri.rare;
 
+import io.github.longshou.mcyukkuri.body.MouthPlacement;
+import io.github.longshou.mcyukkuri.body.WoundPlacement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.motor.action.HopPick;
+import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
@@ -15,6 +19,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * The kotatsu a kotatsu Marisa wears: a heater burning her own food, the mushroom stew that grows on its table, and what is
@@ -25,6 +31,13 @@ public final class KotatsuLife {
     private boolean fuelled = true, ripe, broke;
     /** Seconds the stew now growing has cooked, and how many have ripened: a refusal is about one stew. */
     private int cooked, batch;
+    /** For the eye only: the heater burning high, who eats what was in the pot, and until when the emptied pot stays. */
+    private boolean high;
+    private YukkuriEntity eater;
+    private long emptyUntil;
+    /** Who asks for the stew or was given it, and until when she minds it. */
+    private YukkuriEntity guest;
+    private long guestUntil;
 
     public KotatsuLife(YukkuriEntity entity) { this.entity = entity; }
 
@@ -43,13 +56,36 @@ public final class KotatsuLife {
     public double output() {
         return RareForms.kotatsu(entity) ? KotatsuRules.output(fuelled, entity.life().kotatsuDeficit(), entity.life().nutritionDemand()) : 0;
     }
-    /** Seen from outside: the heater is burning. */
+    /** Seen from outside: the heater is burning, and whether it burns high. */
     public boolean glowing() { return output() > 0; }
+    public boolean burnsHigh() { return high; }
+    /** The pot as it is seen on the table ({@link KotatsuRules#POT_FULL}). */
+    public int pot() {
+        if (!RareForms.kotatsu(entity)) return KotatsuRules.POT_NONE;
+        if (ripe) return KotatsuRules.POT_FULL;
+        if (eater != null) return KotatsuRules.eaten(eater.life().mealTicks(), MEAL);
+        return emptyUntil > 0 ? KotatsuRules.POT_EMPTY : KotatsuRules.growing(cooked);
+    }
+    /** Ticks an ordinary mouthful takes until it is swallowed: the pot is empty by then. */
+    private static final int MEAL = 45;
+    /** Middle of the pot in model units: on the board, near the edge over her face (YukkuriModel.KOTATSU_POT draws it there). */
+    private static final Vector3f POT = new Vector3f(0, 13.6f, -3.9f);
+    /** The edge of the board over her face, in model units. */
+    private static final float EDGE = 7.6f;
+    public Vec3 potAt() { return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(new Vector3f(POT)))); }
+    /** Where {@code comer} stands to get at the pot: before her face, its own front at the edge of the board. */
+    public Vec3 beforePot(YukkuriEntity comer) {
+        double edge = EDGE / 16 * entity.growthScale() * entity.getScale();
+        return entity.position().add(MouthPlacement.outward(entity).multiply(1, 0, 1).normalize().scale(edge + comer.getBbWidth() / 2));
+    }
     /** The quilt left to wrap herself in: the table broke, it did not burn. */
     public boolean wrapped() { return broken() && entity.headwear().state() != Headwear.State.LOST; }
 
     public void tick() {
-        if (entity.level().isClientSide || !entity.isAlive() || entity.tickCount % 20 != 0 || !kind()) return;
+        if (entity.level().isClientSide || !entity.isAlive() || !kind()) return;
+        if (eater != null && (eater.isRemoved() || eater.life().mealTicks() == 0)) emptied();
+        if (emptyUntil > 0 && entity.level().getGameTime() >= emptyUntil) emptyUntil = 0;
+        if (entity.tickCount % 20 != 0) return;
         if (!RareForms.kotatsu(entity)) {
             spill("table_gone");
             cooked = 0;
@@ -66,10 +102,13 @@ public final class KotatsuLife {
         fuelled = KotatsuRules.fuelled(fuelled, entity.life().nutrition(), temper.patient());
         if (was != fuelled)
             GameplayLog.event(entity, "kotatsu", "heater {} nutrition={}", fuelled ? "on" : "off", entity.life().nutrition());
-        float burn = KotatsuRules.burn(output());
+        double output = output();
+        high = KotatsuRules.high(high, output / (RareForms.KOTATSU_WARMTH * entity.life().nutritionDemand()), entity.life().nutrition(), temper.patient());
+        float burn = KotatsuRules.burn(output);
         if (burn > 0) entity.life().burnNutrition(burn);
         if (ripe) {
-            if (KotatsuRules.eatsOwn(entity.life().nutrition(), temper.patient()) && !entity.life().isSleeping()) serve(entity);
+            if (KotatsuRules.eatsOwn(entity.life().nutrition(), temper.patient()) && !entity.life().isSleeping()
+                    && entity.life().canEat() && entity.life().beginMeal(stew(KotatsuRules.Way.EATEN), null, false)) pot(entity).take();
         } else if (!entity.coldStiff() && KotatsuRules.cooks(cooked > 0, entity.life().nutrition(), temper.selfish())) {
             entity.life().burnNutrition(KotatsuRules.STEW_COST / KotatsuRules.GROW_SECONDS);
             if (++cooked >= KotatsuRules.GROW_SECONDS) {
@@ -82,11 +121,44 @@ public final class KotatsuLife {
         }
     }
 
-    /** The stew leaves the table into {@code eater}'s mouth; false when it cannot start eating now. */
-    public boolean serve(YukkuriEntity eater) {
-        if (!ripe || !eater.life().canEat() || !eater.life().beginMeal(stew(KotatsuRules.Way.EATEN), null, false)) return false;
+    /** She heard somebody ask for the stew, or gave it: for {@code ticks} she minds it, while it stays near and the stew is there. */
+    void minds(YukkuriEntity asker, int ticks) {
+        guest = asker;
+        guestUntil = entity.level().getGameTime() + ticks;
+    }
+    void letGo(YukkuriEntity asker) { if (guest == asker) guest = null; }
+    public YukkuriEntity guest() {
+        return guest != null && ripe && guest.isAlive() && entity.level().getGameTime() < guestUntil && entity.distanceTo(guest) < 4 ? guest : null;
+    }
+
+    /** The stew as {@code taker}'s mouth takes it out of the pot. */
+    public Pick.Source pot(YukkuriEntity taker) {
+        return new Pick.Source() {
+            @Override public ItemStack item() { return ripe ? stew(KotatsuRules.Way.EATEN) : ItemStack.EMPTY; }
+            @Override public double gap(YukkuriEntity body) { return HopPick.gap(body, potAt()); }
+            @Override public void take() {
+                ripe = false;
+                eater = taker;
+                GameplayLog.event(entity, "kotatsu", "stew eaten batch={} by={}", batch, taker.getUUID());
+            }
+            @Override public Vec3 at() { return potAt(); }
+        };
+    }
+    private void emptied() {
+        eater = null;
+        emptyUntil = entity.level().getGameTime() + KotatsuRules.POT_STAYS;
+    }
+
+    /** One that cannot get up to the pot is given it: she tips it out before it. */
+    public boolean tip(YukkuriEntity asker) {
+        Vec3 at = potAt();
+        return pour(at, asker.position().subtract(at).multiply(1, 0, 1).normalize().scale(.12), "given");
+    }
+    private boolean pour(Vec3 at, Vec3 velocity, String why) {
+        if (!ripe || entity.level().isClientSide || ItemContact.release(entity, stew(KotatsuRules.Way.SPILT), at, velocity) == null) return false;
         ripe = false;
-        GameplayLog.event(entity, "kotatsu", "stew eaten batch={} by={}", batch, eater.getUUID());
+        emptied();
+        GameplayLog.event(entity, "kotatsu", "stew spilled batch={} reason={}", batch, why);
         return true;
     }
 
@@ -104,6 +176,7 @@ public final class KotatsuLife {
     public void scoop(Player player, InteractionHand hand) {
         if (!ripe) return;
         ripe = false;
+        emptied();
         player.setItemInHand(hand, ItemUtils.createFilledResult(player.getItemInHand(hand), player,
                 stew(KotatsuRules.Way.SCOOPED), false));
         // Asleep or with its mind gone, she does not answer.
@@ -115,12 +188,7 @@ public final class KotatsuLife {
     }
 
     /** A table that is no longer on her head, or a body that dies, leaves the stew on the ground. */
-    public void spill(String why) {
-        if (!ripe || entity.level().isClientSide) return;
-        if (ItemContact.release(entity, stew(KotatsuRules.Way.SPILT), 10) == null) return;
-        ripe = false;
-        GameplayLog.event(entity, "kotatsu", "stew spilled batch={} reason={}", batch, why);
-    }
+    public void spill(String why) { pour(potAt(), Vec3.ZERO, why); }
 
     public CompoundTag save() {
         var tag = new CompoundTag();

@@ -136,13 +136,16 @@ next(s for s in S if s.id == 'street_stop').smoke['commands'] = [
           'if data block ~-28 ~ ~-16 {Stall:1b,Items:[{Slot:2b,id:"minecraft:carrot",count:3}]} run say MCYSTALL_TEMPLATE'),
 ]
 _smoke('street_crops', 750, [
-    rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* crop bite [^\n]* age=7->6 count=1 holder=mouth',
+    rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* crop bite source=[^\n]* age=7->0 count=1 holder=mouth',
     rf'\[npc-care\][^\n]* action=street_warn target={_crop_eater}\b[^\n]*site=BlockPos',
     rf'\[npc-care\][^\n]* action=street_shoo target={_crop_eater}\b moved=',
-    rf'\[meal\][^\n]* uuid={_crop_eater}\b[^\n]* interrupted item=minecraft:carrot count=1 [^\n]*drop=[\w-]+',
+    # This timid, selfish one runs off with the carrot still in its mouth.
+    rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* caught person=[\w-]+ answer=RUN\b',
+    rf'\[meal\][^\n]* uuid={_crop_eater}\b[^\n]* runs off with it item=minecraft:carrot count=1 holder=mouth',
     rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response started source=[\w-]+ stage=RETREAT',
     rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response ended stage=HIDE [^\n]*cooldown=100',
-], [r'\[forage\][^\n]* crop bite [^\n]* age=0->',
+], [rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* crop bite [^\n]* age=0->',
+    rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* wild take kind=(?!CROP)',
     rf'\[body\][^\n]* uuid={_crop_eater}\b[^\n]* accepted damage'],
        readout=_street_health_reads('crop_eater'))
 _stall_stray = _uuid_text('stall_theft', 'stall_stray')
@@ -296,13 +299,17 @@ def _crop_warning_retreat(log):
     warning = re.search(rf'\[npc-care\][^\n]* uuid=([\w-]+) [^\n]* action=street_warn target={_crop_eater}\b[^\n]* site=BlockPos', log)
     if warning is None:
         return 'the crop eater received no resident warning'
-    dropped = re.search(rf'\[meal\][^\n]* uuid={_crop_eater}\b[^\n]* interrupted item=minecraft:carrot count=1 phaseTick=([1-9])\b',
+    dropped = re.search(rf'\[meal\][^\n]* uuid={_crop_eater}\b[^\n]* runs off with it item=minecraft:carrot count=1\b',
                         log[warning.end():])
     if dropped is None:
-        return 'the timid crop eater did not drop its carrot within the first few ticks of chewing'
+        return 'the timid crop eater did not run off with its carrot'
+    if re.search(rf'\[meal\][^\n]* uuid={_crop_eater}\b[^\n]* swallowed item=minecraft:carrot\b', log[:warning.end() + dropped.start()]):
+        return 'the crop eater swallowed the carrot before the warning reached it'
     if not re.search(rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response started source={warning[1]}\b stage=RETREAT',
                      log[warning.end() + dropped.end():]):
-        return 'the crop eater did not retreat from the resident after dropping the carrot'
+        return 'the crop eater did not retreat from the resident with the carrot'
+    if re.search(rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* drop item=minecraft:carrot\b', log[warning.end():]):
+        return 'the crop eater lost the carrot it was running with'
     if not re.search(rf'\[npc-care\][^\n]* uuid={warning[1]}\b[^\n]* action=street_shoo target={_crop_eater}\b moved=',
                      log[warning.end():]):
         return 'the resident who gave the warning did not step toward the crop eater'

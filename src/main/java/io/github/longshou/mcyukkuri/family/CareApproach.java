@@ -36,6 +36,7 @@ public final class CareApproach {
         Places(Vec3 child, Vec3 parent) { this(child, parent, null); }
     }
     private record Refusal(long until, Places failedAt) {}
+    private record MeetCache(long tick, Vec3 parentPos, Vec3 childPos, float parentYaw, boolean ok) {}
     private static final int RETRY_MEMORY = 16;
     /** How long both wait at the meeting for the contact itself (ticks). */
     private static final long CONTACT_WAIT_TICKS = 70;
@@ -43,6 +44,7 @@ public final class CareApproach {
     private static final double NEW_START_SQR = .25 * .25;
     private final YukkuriEntity owner;
     private final Map<UUID, Refusal> blocked = new LinkedHashMap<>();
+    private final Map<UUID, MeetCache> meetCache = new LinkedHashMap<>();
     private final List<Vec3> rejected = new ArrayList<>();
     private CareApproach incoming;
     private YukkuriEntity child;
@@ -112,6 +114,49 @@ public final class CareApproach {
         return at == null || !isFeedOrRub(requested) || owner.isPassenger() || target.isPassenger()
                 || at.parent().distanceToSqr(owner.position()) >= NEW_START_SQR
                 || at.child().distanceToSqr(target.position()) >= NEW_START_SQR;
+    }
+
+    /** Read-only check: whether a care meeting with {@code target} for {@code requested} is currently possible (same host route on boats). */
+    public boolean canMeet(YukkuriEntity target, CareAct.Work requested) {
+        if (target == null || target.level() != owner.level()) return false;
+        Kind req = requested.kindFor(target);
+        boolean mayTry = mayTry(target, req);
+        boolean safe = !target.careApproach().waiting() && !Participation.beingTended(target, owner)
+                && unsafeReason(owner) == null && unsafeReason(target) == null;
+        boolean dry = dry(target);
+        boolean sameHost = owner.getVehicle() instanceof SurfaceHost && sameFloor(owner, target);
+        boolean hasRoute = false;
+        if (mayTry && safe && dry && sameHost && Floor.standing(owner) && Floor.standing(target)) {
+            long now = owner.level().getGameTime();
+            var cached = meetCache.get(target.getUUID());
+            if (cached != null && now >= cached.tick() && now - cached.tick() < 20
+                    && cached.parentPos().distanceToSqr(owner.position()) < 0.0025
+                    && cached.childPos().distanceToSqr(target.position()) < 0.0025
+                    && Math.abs(Mth.wrapDegrees(owner.yBodyRot - cached.parentYaw())) < 5f) {
+                hasRoute = cached.ok();
+            } else {
+                hasRoute = !floorRoute((SurfaceHost) owner.getVehicle(), owner, target, req).isEmpty();
+                meetCache.put(target.getUUID(), new MeetCache(now, owner.position(), target.position(), owner.yBodyRot, hasRoute));
+                if (meetCache.size() > 8) meetCache.remove(meetCache.keySet().iterator().next());
+            }
+        }
+        return io.github.longshou.mcyukkuri.aquatic.WatersKeys.comfortAllowed(mayTry, safe, dry, sameHost, hasRoute);
+    }
+
+    private static List<Vec3> floorRoute(SurfaceHost host, YukkuriEntity parent, YukkuriEntity receiver, Kind kind) {
+        if (kind == Kind.RUB_SIDE) {
+            // Stay inside sideRubContact's +.18 outer tolerance so a rocking boat doesn't push the rider back out; try left then right.
+            double min = FamilyFeedingContact.minimumMouthDistance(parent, receiver);
+            double outerL = Math.max(FamilyFeedingContact.mouthDistance(parent, receiver), sideAcross(parent, receiver, false)) + .12;
+            var route = Floor.approachSide(host, receiver, parent.position(), parent.yBodyRot, -90, min, outerL, 45);
+            if (!route.isEmpty()) return route;
+            double outerR = Math.max(FamilyFeedingContact.mouthDistance(parent, receiver), sideAcross(parent, receiver, true)) + .12;
+            return Floor.approachSide(host, receiver, parent.position(), parent.yBodyRot, 90, min, outerR, 45);
+        }
+        double limit = CONE_MARGIN * Math.toDegrees(Math.acos(kind == Kind.REAR ? .97 : FamilyFeedingContact.MIN_FACING_DOT));
+        return Floor.approach(host, receiver, parent.position(), parent.yBodyRot,
+                FamilyFeedingContact.minimumMouthDistance(parent, receiver),
+                FamilyFeedingContact.mouthDistance(parent, receiver), limit, kind == Kind.FEED ? 180 : 0);
     }
     /** Dry enough for a parent to come in contact with. */
     public static boolean dry(YukkuriEntity child){return child.life().wetness()<=40;}
@@ -191,23 +236,7 @@ public final class CareApproach {
             if(!Floor.standing(owner)||!Floor.standing(session.owner))return;
             if(session.touching())return;
             if(session.floorRoute==null) {
-                List<Vec3> route;
-                if (session.kind == Kind.RUB_SIDE) {
-                    // Stay inside sideRubContact's +.18 outer tolerance so a rocking boat doesn't push the rider back out; try left then right.
-                    double min = FamilyFeedingContact.minimumMouthDistance(session.owner, owner);
-                    double outerL = Math.max(FamilyFeedingContact.mouthDistance(session.owner, owner), sideAcross(session.owner, owner, false)) + .12;
-                    route = Floor.approachSide(host, owner, session.owner.position(), session.owner.yBodyRot, -90, min, outerL, 45);
-                    if (route.isEmpty()) {
-                        double outerR = Math.max(FamilyFeedingContact.mouthDistance(session.owner, owner), sideAcross(session.owner, owner, true)) + .12;
-                        route = Floor.approachSide(host, owner, session.owner.position(), session.owner.yBodyRot, 90, min, outerR, 45);
-                    }
-                } else {
-                    // Aim inside the contact cone, not at its edge: a point on the edge reads .9699 against the .97 the contact asks and never touches.
-                    double limit=CONE_MARGIN*Math.toDegrees(Math.acos(session.kind==Kind.REAR?.97:FamilyFeedingContact.MIN_FACING_DOT));
-                    route=Floor.approach(host,owner,session.owner.position(),session.owner.yBodyRot,
-                            FamilyFeedingContact.minimumMouthDistance(session.owner,owner),
-                            FamilyFeedingContact.mouthDistance(session.owner,owner),limit,session.kind==Kind.FEED?180:0);
-                }
+                List<Vec3> route = floorRoute(host, session.owner, owner, session.kind);
                 if(route.isEmpty()) {session.fail("no_reachable_meeting");return;}
                 session.floorRoute=route;
                 GameplayLog.event(owner,"care","floor approach parent={} kind={} target={} waypoints={}",
