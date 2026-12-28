@@ -25,12 +25,12 @@ pond('water_colony', '自然生成就坐在自己帽里', '自然生成就坐在
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized [^\n]*form=cone_basin\b']))
 
 pond('sail', '捡棍放帽出航，饿了返岸', '捡棍放帽出航，饿了返岸',
-     '成体水生魔理沙在岸上，几格外有一根木棍，池塘四边的岸上各放着一个苹果：她捡起木棍收进帽里，走到岸边把帽子放到水面上，跳进帽里；之后划桨、漂着歇息。'
+     '成体水生魔理沙在岸上，几格外有一根木棍，池塘东、南、北岸上各放着一个苹果（她脚下的西岸没有，否则她先吃了再走）：她捡起木棍收进帽里，走到岸边把帽子放到水面上，跳进帽里；之后划桨、漂着歇息。'
      '饿了就划回最近的岸边跳上岸去吃，空帽留在岸边',
      '约 2–3 分钟（可倍速）',
      [yk('marisa', bank_dx(0) - 5, 0, 'a', aquatic=True, yaw=-90, lead=True, nutrition=56, energy=100, hygiene=100),
       item('minecraft:stick', 1, bank_dx(0) - 3, 2, 'stick'),
-      *_bank_food()],
+      *_bank_food()[1:]],
      # On the south bank behind her first strokes north along the shore: her braid side and the stick toward the open water.
      vantage=(2, 6, 180, 15),
      capture=dict(shots=(1, 40, 200, 600), sequences=((220, 420, 2),)),
