@@ -231,7 +231,13 @@ public enum StatusKey {
         y.conditions().setLoad(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID, v, "status");
         return null;
     }),
-    MALNUTRITION_CAUSE("health", "malnutrition_cause", 0, y -> y.conditions().cause(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID), null),
+    MALNUTRITION_CAUSE("health", "malnutrition_cause", 0, y -> y.conditions().cause(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID), (y, raw) -> {
+        if (!y.conditions().malnourished()) return "malnutrition not active";
+        if (!raw.isEmpty() && !raw.equals("status") && !raw.equals("hunger")
+                && !io.github.longshou.mcyukkuri.body.MalnutritionRule.persistentCause(raw)) return "unknown cause";
+        y.conditions().setCause(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID, raw);
+        return null;
+    }),
     // ---- marks (appearance) -----------------------------------------------------------------------------------
     FACE_MARKS("marks", "face", 0, y -> y.body().faceMarks(), (y, raw) -> {
         if (!raw.equals("true") && !raw.equals("false")) return "true or false";

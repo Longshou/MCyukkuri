@@ -1039,6 +1039,9 @@ public final class FamilyLife {
         for(var b:activeBroods())if(b.kind==FamilyData.BirthKind.STEM)count++;
         return count;
     }
+    float owedStemNutrition() {
+        return FamilyData.get(level()).unpaidStemDraw(entity.getUUID());
+    }
     /** True when carrying 1–2 active STEM broods and allowed to add another stalk (still respecting wish, season, rules). */
     boolean canAddStalkWhileCarrying() {
         var active=activeBroods();
@@ -1164,8 +1167,11 @@ public final class FamilyLife {
             level().sendParticles(ParticleTypes.HEART,entity.getX(),entity.getY()+entity.getBbHeight()+.15,entity.getZ(),1,.12,.04,.12,0);
         // The conductor owns only the bound placement, delivery and recovery beats; site seeking, catcher recruitment and
         // pre-labour gestation run here through self-driven offers and the passive brood clock.
-        // A birth still running for a dropped or detached brood ends, and its hat goes to the hat errand; another stalk never displaces it.
-        if(expecting&&liveBirth() instanceof LiveBirth old&&!gestations.contains(old.broodId()))birth.stop("brood_replaced");
+        // A birth still running for a dropped or detached brood ends, and its hat goes to the hat errand; another stalk never displaces it or cuts its after-birth linger.
+        if(expecting&&liveBirth() instanceof LiveBirth old&&!gestations.contains(old.broodId())){
+            var oldBrood=FamilyData.get(level()).brood(old.broodId());
+            if(oldBrood==null||oldBrood.cancelled||oldBrood.detachedHolder!=null)birth.stop("brood_replaced");
+        }
         if(!expecting){cabinCheckedBrood=null;cabinHatId=null;termWaitBrood=null;termWaitStart=0;}
         // The cabin is chosen for her boat, not for this instant: a turned head, a hop or a young up on hers passes. One that stays
         // unready (the hat gone, grounded or turned over, or she is off it) is lost, and she gives birth ashore.
@@ -1199,9 +1205,15 @@ public final class FamilyLife {
         }
         deferredStemDamage+=stemDamage;
         if(deferredStemDamage>0f&&entity.invulnerableTime<=10){
-            float hit=deferredStemDamage;deferredStemDamage=0f;
-            entity.body().stemDepletionDamage(hit);
-            if(!entity.isAlive())return;
+            boolean anyGrace=false;
+            for(var b:activeBroods())
+                if(b.kind==FamilyData.BirthKind.STEM&&b.fastStem&&b.emptyAt>=0&&b.elapsed-b.emptyAt<StemDrain.ZERO_NUTRITION_GRACE){anyGrace=true;break;}
+            float hit=StalkRules.clampedDepletionDamage(deferredStemDamage,entity.getHealth(),anyGrace);
+            deferredStemDamage=0f;
+            if(hit>0f){
+                entity.body().stemDepletionDamage(hit);
+                if(!entity.isAlive())return;
+            }
         }
         birth.tick();
     }
@@ -1256,14 +1268,14 @@ public final class FamilyLife {
             GameplayLog.event(entity, "growth", "age boundary age={} stage={} subadult={} elder={} nourishment={} scale={}",
                     age, stage, subadult(), elder(), nourishment, scale);
         if(becameAdult)entity.subspecies().resolveAdultDeibu();
-        if(becameAdult&&entity.conditions().malnourished()){
+        String cause=entity.conditions().cause(MalnutritionRule.ID);
+        if(becameAdult&&entity.conditions().malnourished()&&MalnutritionRule.persistentCause(cause)){
             float load=entity.conditions().load(MalnutritionRule.ID);
-            String cause=entity.conditions().cause(MalnutritionRule.ID);
             float factor=StalkRules.stuntedAdultFactor(load,new Random(entity.getUUID().getMostSignificantBits()^0x57554e54L).nextDouble());
             float before=adultScale;
             adultScale=Math.clamp(adultScale*factor,.64f,1.2f);
             GameplayLog.event(entity,"growth","adult stunted cause={} load={} factor={} adultScale={}->{}",
-                    cause.isEmpty()?"malnutrition":cause,String.format(Locale.ROOT,"%.2f",load),
+                    cause,String.format(Locale.ROOT,"%.2f",load),
                     String.format(Locale.ROOT,"%.3f",factor),String.format(Locale.ROOT,"%.3f",before),
                     String.format(Locale.ROOT,"%.3f",adultScale));
         }
@@ -2259,7 +2271,15 @@ public final class FamilyLife {
         if(entity.profile().houseBody()||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
         var data=FamilyData.get(level());
         if(canAddStalkWhileCarrying())return wishfulForAnotherStalk()&&ready(true,true);
+        UUID mate=partner();
+        if(mate!=null&&level().getEntity(mate) instanceof YukkuriEntity mateBody&&mateBody.family().canAddStalkWhileCarrying()
+                &&(mateBody.family().wishfulForAnotherStalk()||mateBody.family().target()==entity))
+            return !data.fatherHasExclusiveBrood(entity.getUUID(),mate)&&ready(true,true);
         return !data.busyParent(entity.getUUID())&&ready();
+    }
+    private boolean mayInitiateCourt(YukkuriEntity other) {
+        return StalkRules.mayInitiate(canAddStalkWhileCarrying(),other.family().canAddStalkWhileCarrying(),
+                entity.getUUID().compareTo(other.getUUID())<0);
     }
     private boolean canCourtPeer(FamilyData data, YukkuriEntity other) {
         if(other.family().task()!=Task.NONE||other.holdsExclusiveMove())return false;
@@ -2277,7 +2297,7 @@ public final class FamilyLife {
                 other->other.family().target()==entity&&Courtship.askingForRefusal(other)).stream().findAny().isPresent())return true;
         if(courtship.comeback()!=null)return true;
         if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
+                SettlementSeasons.mayCourt(entity)&&mayInitiateCourt(other)
                         &&canCourtPeer(data,other)&&courtship.mayStart(other)&&canReproduceWith(other))
                 .stream().findAny().isPresent())return true;
         return level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
@@ -2298,7 +2318,7 @@ public final class FamilyLife {
         target=courtship.comeback();
         boolean comeback=target!=null,declined=false;
         if(target==null)target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
+                SettlementSeasons.mayCourt(entity)&&mayInitiateCourt(other)
                         &&canCourtPeer(data,other)&&courtship.mayStart(other)&&canReproduceWith(other))
                 .stream().findFirst().orElse(null);
         // Nobody free will have him: an adult whose partner still stands is courted anyway, and answers with her back.
@@ -3351,6 +3371,11 @@ public final class FamilyLife {
                 if(born!=null)GameplayLog.event(born,"family","early fall survival brood={} index={} progress={} mother={} cause=mother_died",
                         b.id,i,String.format(Locale.ROOT,"%.2f",b.progress()),entity.getUUID());
             }
+            if(b.complete()){
+                var drops=ShedStemDrops.get(level());
+                drops.queue(entity,b);
+                drops.resolve(level(),b.id);
+            }
         }
     }
     // ==== death and save ====
@@ -3465,6 +3490,7 @@ public final class FamilyLife {
         if(cabinCheckedBrood!=null)tag.putUUID("CabinCheckedBrood",cabinCheckedBrood);
         if(cabinHatId!=null)tag.putUUID("CabinHat",cabinHatId);
         tag.putInt("SpentStemCount",spentStemCount);tag.putFloat("SpentStemVariation",spentStemVariation);
+        if(deferredStemDamage>0f)tag.putFloat("DeferredStemDamage",deferredStemDamage);
         tag.put("CareDecisions",careDecisions.save());tag.put("Carry",carry.save());
         feeding.save(tag);
         separation.save(tag);
@@ -3494,6 +3520,7 @@ public final class FamilyLife {
         launched=launch!=null&&tag.getBoolean("BirthLaunched");
         // Dry stems are no longer kept on the body.
         spentStemCount=0;spentStemVariation=Math.clamp(tag.getFloat("SpentStemVariation"),.85f,1.15f);
+        deferredStemDamage=tag.contains("DeferredStemDamage",Tag.TAG_FLOAT)?Math.max(0f,tag.getFloat("DeferredStemDamage")):0f;
         careDecisions.load(tag.getCompound("CareDecisions"));carry.load(tag.getCompound("Carry"));
         feeding.load(tag);
         separation.load(tag);

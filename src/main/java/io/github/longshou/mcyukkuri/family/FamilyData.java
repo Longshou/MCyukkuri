@@ -79,6 +79,9 @@ public final class FamilyData extends SavedData {
     public static YukkuriEntity chooseMother(YukkuriEntity first, YukkuriEntity second) {
         if (Custody.view(first).role() == Custody.Role.DATE) return second;
         if (Custody.view(second).role() == Custody.Role.DATE) return first;
+        int carrier = StalkRules.forcedCarrierMother(first.family().attachedStalks() > 0, second.family().attachedStalks() > 0);
+        if (carrier == 0) return first;
+        if (carrier == 1) return second;
         var a = first.getVariant();
         var b = second.getVariant();
         if (a == YukkuriVariant.REIMU && b == YukkuriVariant.MARISA)
@@ -376,6 +379,21 @@ public final class FamilyData extends SavedData {
         int total = 0;
         for (var brood : attachedBroods(mother)) if (brood.kind == BirthKind.STEM) total += brood.unborn();
         return total;
+    }
+    public float unpaidStemDraw(UUID mother) {
+        float owed = 0f;
+        for (var brood : attachedBroods(mother))
+            if (brood.kind == BirthKind.STEM) owed += brood.draw(Math.max(0, brood.duration - brood.elapsed));
+        return owed;
+    }
+    private void rebalanceAttachedStalks(UUID mother, Brood added) {
+        if (added.kind != BirthKind.STEM) return;
+        var attached = attachedBroods(mother);
+        if (attached.size() <= 1) return;
+        int motherTotal = attachedUnbornChildren(mother);
+        for (var b : attached) {
+            if (!b.id.equals(added.id) && b.kind == BirthKind.STEM) GrowthSize.shrinkUnbornSizes(b, motherTotal);
+        }
     }
     public boolean canCarryMore(UUID mother, BirthKind kind) {
         var active = attachedBroods(mother);
@@ -700,7 +718,7 @@ public final class FamilyData extends SavedData {
         brood.motherTotalAtConception=plan.motherTotal();
         GrowthSize.assignBirthSizes(brood,plan.motherTotal());
         for(int i=0;i<sizes.size();i++)brood.children.get(i).birthScale=sizes.get(i)/GrowthSize.physicalBirth(1,brood.children.get(i).subspeciesFlags);
-        broods.put(brood.id,brood);mother.life().spendNutrition(cost);father.life().spendNutrition(5);
+        broods.put(brood.id,brood);rebalanceAttachedStalks(mother.getUUID(),brood);mother.life().spendNutrition(cost);father.life().spendNutrition(5);
         mother.family().conceived(brood.id,father.getUUID());father.family().partnerConceived(mother.getUUID());
         // This is a normal reachability-checked claim.  A failed path leaves both homes intact;
         // the father retries while the brood is pending from FamilyLife.tick().
@@ -763,6 +781,7 @@ public final class FamilyData extends SavedData {
         brood.motherTotalAtConception=motherTotal;
         GrowthSize.assignBirthSizes(brood,motherTotal);
         broods.put(brood.id,brood);
+        rebalanceAttachedStalks(victim.getUUID(),brood);
         setDirty();
         GameplayLog.event(victim,"family","aftermath reserved brood={} source={} children={} motherTotal={} stalks={}",
                 brood.id,source.getUUID(),count,motherTotal,attachedBroods(victim.getUUID()).size());
