@@ -62,7 +62,8 @@ public final class HouseCrawlControl extends MoveControl {
             // A body goes where it faces: it steps out as far as it already faces its way and turns meanwhile, so a turn is a curve and not
             // a stop, and no point is circled.
             if (entity.onGround() && !entity.isInWaterOrBubble()) {
-                facing = Gait.facingShare(toward - entity.getYRot(), left);
+                double error = toward - entity.getYRot();
+                facing = entity.horizontalCollision ? Gait.blockedFacingShare(error) : Gait.facingShare(error, left);
                 entity.setSpeed((float) (entity.getSpeed() * facing));
             }
         }

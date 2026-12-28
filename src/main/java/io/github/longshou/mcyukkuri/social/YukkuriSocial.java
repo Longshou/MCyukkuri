@@ -572,26 +572,33 @@ public final class YukkuriSocial implements MotorOwner {
         boolean regular = calm && entity.life().nutrition() >= 40;
         var reunion = regular ? entity.moldExile().reunionPeer() : null;
         if (reunion != null && contactReady(reunion)) offers.add(peerOffer("reunion", reunion, 54));
-        for (var peer : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8), this::visiblePeer)) {
-            boolean incoming = approachedBy(peer);
+        double peerScan = entity.family().singleAdult() ? io.github.longshou.mcyukkuri.family.PairingWish.GREET_SIGHT : 8;
+        for (var peer : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(peerScan), this::visiblePeer)) {
+            double distSqr = entity.distanceToSqr(peer);
+            boolean within8 = distSqr <= 64;
+            boolean incoming = within8 && approachedBy(peer);
             if (incoming && freeToAnswer(peer)) {
                 offers.add(peerOffer("answer", peer, answerWant()));
                 continue;
             }
             var dislike = SocialDisposition.strayDislike(entity, peer, incoming);
-            if (dislike.avoids() && !entity.outing().onEscortLead() && !entity.isLeashed() && entity.life().nutrition() >= 15
+            if (within8 && dislike.avoids() && !entity.outing().onEscortLead() && !entity.isLeashed() && entity.life().nutrition() >= 15
                     && entity.distanceTo(peer) < dislike.keepDistance() && contactReady(peer)) {
                 offers.add(peerOffer("avoid_stray", peer, StrayDislike.avoidScore(dislike.distaste())));
             }
             if (!regular || !contactReady(peer) || remembersQuarrelWith(peer) || SettlementSociety.avoids(entity, peer)) continue;
-            if (morningPending && entity.distanceToSqr(peer) <= 36 && Bonds.careKin(entity, peer)) {
+            if (within8 && morningPending && distSqr <= 36 && Bonds.careKin(entity, peer)) {
                 offers.add(peerOffer("morning", peer, 46));
-            } else if (entity.life().socialWait() <= 0 && entity.distanceToSqr(peer) <= 25 && personality().trust(peer.getUUID()) >= 0
+            } else if (entity.life().socialWait() <= 0 && personality().trust(peer.getUUID()) >= 0
                     && (!Recognition.unrecognizedHatless(entity, peer) || entity.headwear().readyForHatlessContact(peer))) {
-                double greetScore = 10 + 20 * personality().companionshipProbability()
-                        + .1 * personality().trust(peer.getUUID())
-                        - StrayDislike.greetPenalty(dislike.distaste());
-                if (greetScore > 0) offers.add(peerOffer("greet", peer, greetScore));
+                double pairBonus = entity.family().singleGreetBonus(peer);
+                if (distSqr <= 25 || pairBonus > 0) {
+                    double greetScore = 10 + 20 * personality().companionshipProbability()
+                            + .1 * personality().trust(peer.getUUID())
+                            + pairBonus
+                            - StrayDislike.greetPenalty(dislike.distaste());
+                    if (greetScore > 0) offers.add(peerOffer("greet", peer, greetScore));
+                }
             }
         }
         return offers;

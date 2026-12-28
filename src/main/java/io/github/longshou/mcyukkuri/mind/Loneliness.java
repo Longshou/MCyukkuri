@@ -1,24 +1,138 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import io.github.longshou.mcyukkuri.family.GrowthTiming;
 import io.github.longshou.mcyukkuri.social.Temperament;
 
 /**
- * Being left alone (docs/FEATURES.md 情绪链): a baby that has seen no living yukkuri, player or human NPC for a whole
- * game day starts feeling it. How hard depends on how much company it wants and how little nerve it has, so a detached
- * or bold baby holds its ground under the ordinary ease relief while an attached, timid one climbs to the 非油症 chain.
+ * Being left alone (docs/features/behavior-and-mind.md 情绪链): babies and juveniles with no kin, peaceful yukkuri or
+ * kind human seen or heard near grow restless within a few game hours, keep growing, and reach 非油症 after about three
+ * to five days (shifted by character). Subadults fade smoothly to zero; grown ones suffer nothing at all from living alone.
+ *
+ * <p>Company eases unease at once and heals the accumulated loneliness more slowly than it builds, rather than clearing it
+ * in a single glimpse. Pure math with no Minecraft types.
  */
 public final class Loneliness {
-    /** A whole game day in sight of nobody before being alone presses at all. */
-    public static final int GRACE = 24000;
-    /** Any living yukkuri, player or human NPC closer than this keeps a baby company. */
+    /** Who keeps a young one company, if anyone. */
+    public enum Company { NONE, PEACEFUL, KIN }
+
+    /** Typical grace (kept as a baseline constant): 2.75 game hours. Actual grace shifts with character. */
+    public static final int GRACE = 2750;
+    /** Shortest and longest grace in loaded ticks (1.5 to 4 game hours) so naps and short parent errands do not count. */
+    public static final int GRACE_MIN = 1500, GRACE_MAX = 4000;
+    /** Sight radius within which company counts (blocks). */
     public static final double SIGHT = 16;
-    /** Unease per minute at the least and the most needing end of the range. */
-    public static final float LEAST = .5f, MOST = 3.5f;
+    /** Recent CompanionMemory window (30 s) so a parent briefly out of sight behind a corner still counts as known nearby. */
+    public static final long MEMORY_TICKS = 600L;
+    /**
+     * Unease per awake minute (before MindLife's base -1/min ease) at the detached/bold and attached/timid ends.
+     * Calibrated on real 24000-tick game days including sleep (~45.8% night sleep -> ~13000 awake ticks/day):
+     * needy/impulsive breaks in ~3.05-3.51 days, mid in ~3.47-3.92 days, detached/stoic in ~4.50-4.96 days
+     * (depending on dawn/dusk start; house yukkuris with shorter nights run ~3.30-5.38 days).
+     */
+    public static final float LEAST = 2.95f, MOST = 3.80f;
+    /** Immediate relief per minute while recovering from loneliness with a peaceful peer/human or kin/owner near. */
+    public static final float EASE_PEACEFUL = 1.0f, EASE_KIN = 1.6f;
+    /** How much faster company heals accumulated alone ticks (relative to elapsed sample time). */
+    public static final int HEAL_PEACEFUL = 2, HEAL_KIN = 4;
 
     private Loneliness() {}
 
-    /** Attached and timid babies need company most; a bold or detached one barely minds. */
+    /** Continuous need for company in [0, 1] from attachment and timidity. */
+    public static float need(Temperament temperament) {
+        return Math.clamp((float) (.6 * temperament.attached() + .4 * temperament.timid()), 0f, 1f);
+    }
+
+    /** 1 for babies and juveniles, smoothly fading to 0 across the subadult span, 0 for adults. */
+    public static float ageWeight(long age) {
+        if (age < GrowthTiming.SUBADULT_START) return 1f;
+        if (age >= GrowthTiming.ADULT_START) return 0f;
+        return (GrowthTiming.ADULT_START - age) / (float) (GrowthTiming.ADULT_START - GrowthTiming.SUBADULT_START);
+    }
+
+    /** Grace before a young one grows restless, shifted by character (1.5–4 game hours). */
+    public static int graceTicks(Temperament temperament) {
+        return Math.round(GRACE_MAX - (GRACE_MAX - GRACE_MIN) * need(temperament));
+    }
+
+    /** Full young loneliness rate per minute (before MindLife's base -1/min ease). */
     public static float ratePerMinute(Temperament temperament) {
-        return LEAST + (MOST - LEAST) * (float) (temperament.attached() * temperament.timid());
+        return LEAST + (MOST - LEAST) * need(temperament);
+    }
+
+    /** Effective loneliness rate per minute scaled by age weight (0 for adults). */
+    public static float ratePerMinute(Temperament temperament, long age) {
+        return ratePerMinute(temperament) * ageWeight(age);
+    }
+
+    /** Extra soothing relief per minute while recovering from prior loneliness with company near. */
+    public static float easeRate(Company company, int aloneTicks) {
+        if (company == Company.NONE || aloneTicks <= 0) return 0f;
+        return company == Company.KIN ? EASE_KIN : EASE_PEACEFUL;
+    }
+
+    /** Accumulated alone ticks healed during one sampler step with company near (slow heal, never instant). */
+    public static int healTicks(Company company, int sampleTicks) {
+        if (company == Company.NONE || sampleTicks <= 0) return 0;
+        return sampleTicks * (company == Company.KIN ? HEAL_KIN : HEAL_PEACEFUL);
+    }
+
+    /** Normalized restlessness past grace in [0, 1] over one game day. */
+    public static float aloneness(int aloneTicks, int grace) {
+        if (aloneTicks <= grace) return 0f;
+        return Math.clamp((aloneTicks - grace) / 24_000f, 0f, 1f);
+    }
+
+    /** Ticks between restless looks, calls and whimpers (20–60 s), shorter for needier or longer-alone young. */
+    public static int callInterval(Temperament temperament, float aloneness) {
+        float urgency = Math.clamp(.5f * Math.clamp(aloneness, 0f, 1f) + .5f * need(temperament), 0f, 1f);
+        return Math.round(1200f - 800f * urgency);
+    }
+
+    /** How close a young one wants to stand when following a peaceful peer/human, widened when timid around strangers. */
+    public static double followKeepDistance(boolean kin, Temperament temperament) {
+        double bold = 1 - temperament.timid();
+        return kin ? 2.0 + .8 * (1 - bold) : 2.2 + 1.8 * (1 - bold);
+    }
+
+    /** Whether experienced relation numbers mark a non-owner human as kind (a stranger at 0 closeness is not kind). */
+    public static boolean kindHuman(int closeness, int fear, int familiarMin, int fearMax) {
+        return closeness >= familiarMin && fear < fearMax;
+    }
+
+    private static double strangerCaution(boolean night, double distFromHome, boolean hasSafeHome) {
+        double pull = night ? (hasSafeHome ? 18.0 : 8.0) : 0.0;
+        if (hasSafeHome) pull += 18.0 * Math.clamp((distFromHome - 4.0) / 12.0, 0.0, 1.0);
+        return pull;
+    }
+
+    /**
+     * Competing score for following a visible peaceful yukkuri, kind human or owner when feeling lonely.
+     * Courage drives approaching strangers; night and distance from a safe home weigh against leaving for strangers.
+     * Always below parental follow (58..80), answering calls (74..88), and urgent needs.
+     */
+    public static double followScore(boolean kin, Temperament temperament, float aloneness, double distance,
+                                     boolean night, double distFromHome, boolean hasSafeHome) {
+        double courage = 1 - temperament.timid();
+        double near = 1 - Math.clamp(distance / SIGHT, 0, 1);
+        double lonely = Math.clamp(aloneness, 0f, 1f);
+        if (kin) return Math.min(54.0, 32.0 + 10.0 * temperament.attached() + 8.0 * lonely + 4.0 * near);
+        double pull = 22.0 + 14.0 * courage + 10.0 * lonely + 6.0 * temperament.attached() + 3.0 * near;
+        // Very timid young hold back from strangers while only mildly lonely.
+        if (courage < .35 && lonely < .25) pull -= 14.0 * (.35 - courage) * (1 - 4 * lonely);
+        pull -= strangerCaution(night, distFromHome, hasSafeHome);
+        return Math.clamp(pull, 0.0, 52.0);
+    }
+
+    /** Competing score for walking toward a peaceful voice or call heard while alone (night/home weigh only against strangers). */
+    public static double seekHeardScore(boolean kin, Temperament temperament, float aloneness, double distance,
+                                        boolean night, double distFromHome, boolean hasSafeHome) {
+        double courage = 1 - temperament.timid();
+        double near = 1 - Math.clamp(distance / 24.0, 0, 1);
+        double lonely = Math.clamp(aloneness, 0f, 1f);
+        if (kin) return Math.min(50.0, 30.0 + 10.0 * temperament.attached() + 8.0 * lonely + 4.0 * near);
+        double pull = 24.0 + 12.0 * courage + 10.0 * lonely + 4.0 * temperament.attached() + 4.0 * near;
+        if (courage < .30 && lonely < .20) pull -= 12.0 * (.30 - courage) * (1 - 5 * lonely);
+        pull -= strangerCaution(night, distFromHome, hasSafeHome);
+        return Math.clamp(pull, 0.0, 50.0);
     }
 }

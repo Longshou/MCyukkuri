@@ -138,4 +138,64 @@ class FamilySearchPolicyTest {
         assertFalse(timidCold.warrants());
         assertTrue(boldFond.warrants() && boldFond.desire() > mid.desire());
     }
+
+    @Test
+    void reunionGraceAndTurnHoldPreventFlicker() {
+        int cleverGrace = FamilySearchPolicy.reunionGraceTicks(90);
+        int simpleGrace = FamilySearchPolicy.reunionGraceTicks(10);
+        assertTrue(cleverGrace >= 60 && cleverGrace < simpleGrace && simpleGrace <= 160);
+
+        // Brief occlusion keeps walking to the child's visible stand until grace expires, arrival, or empty-spot check.
+        assertTrue(FamilySearchPolicy.keepReunion(true, false, false, 1, 90));
+        assertTrue(FamilySearchPolicy.keepReunion(true, false, false, cleverGrace, 90));
+        assertFalse(FamilySearchPolicy.keepReunion(true, false, false, cleverGrace + 1, 90));
+        assertFalse(FamilySearchPolicy.keepReunion(true, true, false, 1, 90));
+        assertFalse(FamilySearchPolicy.keepReunion(true, false, true, 1, 90));
+        assertFalse(FamilySearchPolicy.keepReunion(false, false, false, 1, 90));
+
+        // Active Face to the same heading is not replaced every tick, and an active Walk is left alone.
+        assertTrue(FamilySearchPolicy.shouldTurn(0, 90, null, false, 3));
+        assertFalse(FamilySearchPolicy.shouldTurn(20, 90, 90.0, false, 3));
+        assertFalse(FamilySearchPolicy.shouldTurn(20, 92, 90.0, false, 3));
+        assertTrue(FamilySearchPolicy.shouldTurn(20, 100, 90.0, false, 3));
+        assertFalse(FamilySearchPolicy.shouldTurn(0, 90, null, true, 3));
+        assertFalse(FamilySearchPolicy.shouldTurn(179, -179, null, false, 3));
+    }
+
+    @Test
+    void bedtimeGatherAndRestWeighingAvoidPingPong() {
+        // A walking child that slipped behind her back moments ago (still remembered) does not yank her back from bed.
+        assertFalse(FamilySearchPolicy.bedtimeGatherDue(true, false, false, true, true, false, false));
+        // Past the brief sighting grace, or unable to walk (lying), it does warrant gathering.
+        assertTrue(FamilySearchPolicy.bedtimeGatherDue(true, false, false, true, false, false, false));
+        assertTrue(FamilySearchPolicy.bedtimeGatherDue(true, false, true, true, true, false, false));
+        assertFalse(FamilySearchPolicy.bedtimeGatherDue(true, true, true, true, false, false, false));
+        assertFalse(FamilySearchPolicy.bedtimeGatherDue(true, false, true, true, false, true, false));
+        assertFalse(FamilySearchPolicy.bedtimeGatherDue(true, false, true, true, false, false, true));
+
+        // Stronger wins with hysteresis while already heading to rest.
+        var ordinarySearch = FamilySearchPolicy.urgency(false, 0.0, 200, false, 60, 50, 50, 0f, false, false, true);
+        assertFalse(FamilySearchPolicy.beatsRest(ordinarySearch, ordinarySearch.desire() - 2, true, 5));
+        assertTrue(FamilySearchPolicy.beatsRest(ordinarySearch, ordinarySearch.desire() - 2, false, 5));
+        assertTrue(FamilySearchPolicy.beatsRest(ordinarySearch, ordinarySearch.desire() - 6, true, 5));
+        assertFalse(FamilySearchPolicy.beatsRest(ordinarySearch, ordinarySearch.desire() + 4, false, 5));
+        var urgentSearch = FamilySearchPolicy.urgency(true, 0.0, 200, true, 80, 70, 50, 0f, false, false, false);
+        assertTrue(FamilySearchPolicy.beatsRest(urgentSearch, 90, true, 5));
+    }
+
+    @Test
+    void lostCryWakesRecognizedWakeableCaregiverAndTreatsSameTickAsFresh() {
+        assertTrue(FamilySearchPolicy.wakesForChildCry(true, true, true, true));
+        assertFalse(FamilySearchPolicy.wakesForChildCry(false, true, true, true));
+        assertFalse(FamilySearchPolicy.wakesForChildCry(true, false, true, true));
+        assertFalse(FamilySearchPolicy.wakesForChildCry(true, true, false, true));
+        assertFalse(FamilySearchPolicy.wakesForChildCry(true, true, true, false));
+
+        // CompanionMemory.heard sets cry == lastTick == now; sample resets cry to -1.
+        assertTrue(FamilySearchPolicy.freshCry(1000, 1000, 1000));
+        assertTrue(FamilySearchPolicy.freshCry(1000, 1000, 1899));
+        assertFalse(FamilySearchPolicy.freshCry(1000, 1000, 1900));
+        assertFalse(FamilySearchPolicy.freshCry(1000, 1001, 1001));
+        assertFalse(FamilySearchPolicy.freshCry(-1, 1000, 1000));
+    }
 }
