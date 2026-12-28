@@ -1,0 +1,1319 @@
+#!/usr/bin/env python
+"""Record everything that happened and never happened in a long life-area run, reusing ``life_census.read()``.
+
+Usage:
+    <py> scripts/life_record.py <scene log> [--scene ID] [--run N] [--json OUT] [--md OUT] [--quiet]
+    <py> scripts/life_record.py --join <record.json or log...> [--out-json OUT] [--out-md OUT] [--quiet]
+
+Streams one log in the same single pass as ``life_census.py`` (no second log parser, small bounded tables) to produce
+``record.json`` and a short Chinese ``record.md`` covering behaviours (intents/drives), actions, motion clips, faces,
+presentation rows/semantics, spoken lines/dialogue topics, what never happened against repository catalogues, and which
+natural museum scenes came about by themselves.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import re
+import sys
+import time
+
+sys.dont_write_bytecode = True
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import life_census
+from smoke_expect import AnyOf
+
+LIFE_DAY = life_census.LIFE_DAY
+MAX_EXAMPLES = 3
+MAX_REASONS = 12
+MIN_SCENE_WINDOW = 2400
+MAX_SCENE_WINDOW = 6000
+
+KV_ID = re.compile(r'\bid=([^\s]+)')
+KV_RES = re.compile(r'\bresult=([^\s]+)')
+KV_OUT = re.compile(r'\boutcome=([^\s]+)')
+KV_WHY = re.compile(r'\bwhy=([^\s]+)')
+KV_REASON = re.compile(r'\breason=([^\s]+)')
+KV_REASONS_LIST = re.compile(r'\breasons=\[([^\]]*)\]')
+KV_DRIVE_TO = re.compile(r'\bdrive evaluated\b[^\n]*\bto=([^\s@]+)')
+KV_SEM = re.compile(r'\bsemantic=([^\s]+)')
+KV_ROW = re.compile(r'\brow=([^\s]+)')
+KV_CLIP = re.compile(r'\bclip=([^\s]+)')
+KV_FACE = re.compile(r'\bface=([^\s]+)')
+KV_SHOWN = re.compile(r'\bshown=(true|false)')
+KV_LINE_KEY = re.compile(r'\bkey=(dialogue\.mcyukkuri\.[^\s]+)')
+KV_LINE_ANY = re.compile(r'\bline=([^\s]+)')
+KV_EVENT = re.compile(r'\bevent=([^\s]+)')
+KV_TARGET = re.compile(r'\btarget=([^\s]+)')
+KV_ENFORCED = re.compile(r'\benforced=([^\s]+)')
+
+UUID_PAT = re.compile(
+    r'[0-9a-f]{8}(?:\\?-)[0-9a-f]{4}(?:\\?-)[0-9a-f]{4}(?:\\?-)[0-9a-f]{4}(?:\\?-)[0-9a-f]{12}',
+    re.I,
+)
+BLOCKPOS_PAT = re.compile(r'BlockPos\\?\{x=\\?-?\d+,\\?\s*y=\\?-?\d+,\\?\s*z=\\?-?\d+\\?\}')
+ACTOR_SPECIES_PAT = re.compile(
+    r'(\\\[[\w-]+\\\][^\\\n]*?)\b(reimu|marisa|alice|chen|patchouli|remilia|flandre|myon)\b(?=\s|#)'
+)
+CAT_PREFIX_PAT = re.compile(r'\\\[([a-z][\w-]*)\\\]')
+BACKREF_PAT = re.compile(r'\\[1-9]')
+SENTINEL_PAT = re.compile(r'\b(?:MCY[A-Z0-9_]+|Not Secure|layout)\b')
+SPEECH_LINE_ID_PAT = re.compile(r'^dialogue\.mcyukkuri\.[^\s]+$')
+SHORT_EVENT_PAT = re.compile(r'^[a-z][a-z0-9_]{1,48}$')
+
+DRIVE_EXCLUDED = {
+    'pet': '需要玩家饲养、口令或牵引互动',
+    'rules': '需要玩家立规、表扬或管教',
+    'sanction': '需要城镇或人工规矩制裁流程',
+    'shop': '需要宠物店与交易橱窗',
+    'house': '需要人类室内屋舍或笼具饲养环境',
+    'pit': '需要人类加工厂或收容槽设施',
+}
+
+DRIVE_EXCLUDED_ITEMS = {
+    'life:tempt': '需要玩家手持食物引诱',
+    'life:kotatsu_stew': '需要室内被炉炖菜道具',
+    'social:human': '需要人类 NPC 在场互动',
+    'play:facility': '需要公园游乐设施',
+    'daily:doll_nuzzle': '需要人类玩偶道具',
+}
+
+DRIVE_THEMES = {
+    'life': '基础生理',
+    'forage': '觅食采集',
+    'family': '家庭育儿',
+    'care': '照料包叶与抚慰',
+    'daily': '日常活动',
+    'social': '社交交流',
+    'emotion': '情绪表达',
+    'danger': '危险逃避',
+    'predator': '捕食者',
+    'cannibal': '同类相食',
+    'agitation': '躁动攻击',
+    'weather': '天气应对',
+    'winter': '越冬',
+    'found_shelter': '寻找遮蔽',
+    'habitat': '栖息与筑巢',
+    'home': '守家与封门',
+    'home_claim': '宣示领地',
+    'territory': '领地防卫',
+    'settlement': '迁徙与聚落',
+    'roam': '漫游',
+    'kin': '亲属互动',
+    'kindness': '善意互助',
+    'contempt': '轻蔑与排斥',
+    'headwear': '帽子与头饰',
+    'myon': '妖梦专属',
+    'event': '野外事件',
+    'explore': '探索',
+    'bout': '争斗',
+    'play': '玩耍',
+    'host': '寄宿/承载',
+    'aquatic': '水上与帽船',
+    'badge': '徽章与乞食',
+}
+
+PERF_CAUSE_THEMES = {
+    'danger': '危险与躲避', 'affection': '亲近与照料', 'separation': '走散与告别', 'sudden': '惊吓',
+    'achievement': '达成与成长', 'refused': '被拒绝', 'confront': '对峙与驱逐', 'loss': '失落与丧亲',
+    'theft': '抢食与偷窃', 'worry_other': '担心同伴', 'meal': '进食', 'greeting': '问候',
+    'obstacle': '受阻', 'hunger': '饥饿', 'wait': '等待', 'hurt': '受伤', 'birth': '生产与新生',
+    'dominate': '强势欺压', 'bad_food': '难吃', 'scolded': '被训斥', 'play': '玩耍',
+    'reunion': '重逢', 'praise': '表扬', 'novelty': '好奇', 'provocation': '挑衅', 'treat': '甜点',
+    'rest': '休息', 'shame': '羞愧', 'tired': '疲惫', 'illness': '生病', 'rule': '规矩',
+    'toilet': '排泄', 'mishap': '失误', 'pairing': '配对', 'yield': '让路', 'dying': '濒死',
+    'rival_gain': '嫉妒', 'work': '劳作', 'attention': '求关注', 'cold': '受冷',
+    'contest_win': '争斗胜', 'contest_loss': '争斗负', 'storm': '雷雨',
+}
+
+PERF_PLAYER_PAT = re.compile(
+    r'(?:^|[._])(?:owner|pet|command|training|exam|praise|scold|houseware|house|basket|kotatsu|rule|window|box_calm|chiller|pane)(?:$|[._])'
+    r'|released_from_hand|bowl_hand|hand_feed|human_'
+)
+PERF_TOWN_PAT = re.compile(
+    r'(?:^|[._])(?:shop|badge|pit|bin|carton|stall|sanction|street|sold_bow|hat_stores)(?:$|[._])'
+)
+
+CLIP_EXCLUDED_FAMILIES = {
+    '宠物店与表情': '需要宠物店、训练或玩家面对面互动',
+    '运输与篮子': '需要玩家篮子与运输道具',
+}
+CLIP_EXCLUDED_ITEMS = {
+    'glass_press': ('城镇或人造玻璃隔断', '需要玻璃隔断（多见于店铺/展示场景）'),
+    'braid_eat_bin': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
+    'bin_sniff': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
+    'bin_nose_in': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
+    'bin_nose_in_tail': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
+    'paper_pull': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
+    'paper_cover_under': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
+    'paper_cover_child': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
+}
+
+DIALOGUE_EXCLUDED_GROUPS = [
+    ('玩家训练与口令', '需要玩家数数、测试、立规或发出口令',
+     re.compile(r'^(?:count|rule|exam|cmd)(?:_|$)')),
+    ('玩家与人类互动', '需要玩家主人或人类 NPC 在场互动',
+     re.compile(r'^(?:owner|addr_human|human|gentle_owner|learned_cue_owner|afraid_owner)(?:_|$)|_owner(?:_|$)')),
+    ('宠物店与徽章', '需要宠物店、交易橱窗或城镇徽章广场',
+     re.compile(r'^(?:shop|badge)(?:_|$)')),
+    ('屋舍篮子与家具', '需要人类屋舍、提篮、被炉或垃圾箱纸箱道具',
+     re.compile(r'^(?:house|basket|kotatsu|bin|carton)(?:_|$)')),
+    ('加工厂设施', '需要人类加工厂或收容槽设施',
+     re.compile(r'^pit(?:_|$)')),
+]
+
+DIALOGUE_THEMES = {
+    'greet': '问候交流', 'addr': '称呼', 'hello': '问候交流', 'peer': '同伴交流', 'known': '同伴交流',
+    'food': '饮食与味道', 'meal': '饮食与味道', 'eat': '饮食与味道', 'hungry': '饮食与味道', 'hunger': '饮食与味道',
+    'beg': '乞食与请求', 'ask': '乞食与请求', 'offer': '分享与给予', 'sweet': '饮食与味道',
+    'pile': '食物堆与争抢', 'forage': '觅食采集', 'graze': '觅食采集',
+    'child': '亲子育儿', 'baby': '亲子育儿', 'newborn': '亲子育儿', 'hatch': '亲子育儿',
+    'birth': '生产与新生', 'labor': '生产与新生', 'kin': '亲属互动', 'sibling': '亲属互动',
+    'family': '家庭生活', 'mother': '家庭生活', 'father': '家庭生活', 'sever': '断绝与驱逐',
+    'leave': '告别与独立', 'farewell': '告别与独立', 'indep': '告别与独立', 'lost': '走失与寻找',
+    'mold': '霉病与驱逐', 'sick': '伤病与虚弱', 'wound': '伤病与虚弱', 'hurt': '伤病与虚弱',
+    'frail': '伤病与虚弱', 'die': '死亡与哀悼', 'dead': '死亡与哀悼', 'corpse': '死亡与哀悼',
+    'grief': '死亡与哀悼', 'mourn': '死亡与哀悼',
+    'cold': '气温与天气', 'hot': '气温与天气', 'warm': '气温与天气', 'rain': '气温与天气',
+    'storm': '气温与天气', 'snow': '气温与天气', 'weather': '气温与天气',
+    'sleep': '作息与睡眠', 'wake': '作息与睡眠', 'night': '作息与睡眠', 'rest': '作息与睡眠',
+    'pee': '排泄与卫生', 'toilet': '排泄与卫生', 'dirty': '排泄与卫生', 'clean': '排泄与卫生',
+    'bath': '排泄与卫生', 'constip': '排泄与卫生',
+    'water': '水上与帽船', 'boat': '水上与帽船', 'hat': '帽子与水上', 'hatless': '帽子与水上',
+    'swim': '水上与帽船', 'drown': '水上与帽船', 'ashore': '水上与帽船', 'rescue': '水上与帽船',
+    'predator': '天敌与危险', 'danger': '天敌与危险', 'flee': '天敌与危险', 'afraid': '天敌与危险',
+    'scared': '天敌与危险', 'threat': '天敌与危险', 'panic': '天敌与危险', 'hide': '天敌与危险',
+    'contest': '争斗与欺压', 'bully': '争斗与欺压', 'fight': '争斗与危险', 'angry': '情绪表达',
+    'yield': '让路与秩序', 'wait': '等待与催促', 'wrap': '包叶与照料', 'swaddle': '包叶与照料',
+    'home': '栖息与家园', 'nest': '栖息与家园', 'den': '栖息与家园', 'burrow': '栖息与家园',
+    'sukkiri': '繁殖与素鸡立', 'rapem': '繁殖与素鸡立', 'court': '配对与求偶', 'mate': '配对与求偶',
+    'lesson': '学习与成长', 'skill': '学习与成长', 'lead': '带领与引导', 'question': '询问与回应',
+}
+
+SCENE_EXCLUDED_FIELDS = {
+    'town': '城镇场景（需要城镇结构或居民NPC）',
+    'shop': '商店场景（需要宠物店与店员）',
+    'park': '公园设施场景（需要游乐设施或游客）',
+    'plant': '加工厂场景（需要加工厂结构）',
+}
+
+
+def _norm_reason(text):
+    if not text:
+        return ''
+    text = text.strip()
+    if text.startswith('drive_switch:'):
+        parts = text.split(':')
+        return ':'.join(parts[:3]).split('@')[0]
+    if ':' in text:
+        head = text.split(':', 1)[0]
+        if head.isupper() or head in ('infeasible', 'fallback'):
+            if head == 'infeasible':
+                return text
+            return head
+    return text.split('@')[0][:64]
+
+
+def _extract_reasons(raw):
+    out = []
+    for piece in raw.split(','):
+        piece = piece.strip()
+        if piece:
+            out.append(_norm_reason(piece))
+    return out
+
+
+class _Stat:
+    __slots__ = ('starts', 'events', 'done', 'failed', 'interrupted', 'outcomes', 'reasons', 'fail_reasons',
+                 'species', 'ages', 'first_tick', 'examples')
+
+    def __init__(self):
+        self.starts = 0
+        self.events = 0
+        self.done = 0
+        self.failed = 0
+        self.interrupted = 0
+        self.outcomes = Counter()
+        self.reasons = Counter()
+        self.fail_reasons = Counter()
+        self.species = Counter()
+        self.ages = Counter()
+        self.first_tick = None
+        self.examples = []
+
+    def add(self, tick, pos, actor_label, species, age, kind='event', outcome=None, reasons=(), start_tick=0):
+        self.events += 1
+        if kind == 'start':
+            self.starts += 1
+        elif kind == 'done':
+            self.done += 1
+        elif kind == 'failed':
+            self.failed += 1
+        elif kind == 'interrupted':
+            self.interrupted += 1
+        if outcome:
+            self.outcomes[outcome] += 1
+        for r in reasons:
+            if r:
+                self.reasons[r] += 1
+                if kind == 'failed':
+                    self.fail_reasons[r] += 1
+        if species:
+            self.species[species] += 1
+        self.ages[age or 'unknown'] += 1
+        if self.first_tick is None or tick < self.first_tick:
+            self.first_tick = tick
+        if len(self.examples) < MAX_EXAMPLES:
+            # Prefer distinct ticks or bodies, and always keep at least one failure if none stored yet
+            if not any(ex['tick'] == tick and ex['body'] == actor_label for ex in self.examples):
+                self.examples.append(dict(
+                    tick=tick,
+                    day=round((tick - start_tick) / LIFE_DAY, 2),
+                    pos=pos,
+                    body=actor_label,
+                    age=age or 'unknown',
+                    outcome=outcome or kind,
+                    reason=(reasons[0] if reasons else ''),
+                ))
+        elif kind == 'failed' and all(ex.get('outcome') in ('start', 'event', 'done', 'DONE', 'START', 'INTERRUPTED') for ex in self.examples):
+            self.examples[-1] = dict(
+                tick=tick,
+                day=round((tick - start_tick) / LIFE_DAY, 2),
+                pos=pos,
+                body=actor_label,
+                age=age or 'unknown',
+                outcome=outcome or kind,
+                reason=(reasons[0] if reasons else ''),
+            )
+
+    def to_dict(self):
+        count = self.starts or (self.done + self.failed + self.interrupted) or self.events
+        return dict(
+            count=count,
+            events=self.events,
+            starts=self.starts,
+            done=self.done,
+            failed=self.failed,
+            interrupted=self.interrupted,
+            outcomes=dict(self.outcomes.most_common()),
+            reasons=dict(self.reasons.most_common(MAX_REASONS)),
+            fail_reasons=dict(self.fail_reasons.most_common(MAX_REASONS)),
+            species=dict(self.species.most_common()),
+            ages=dict(self.ages.most_common()),
+            first_tick=self.first_tick,
+            examples=self.examples,
+        )
+
+
+def load_drive_catalogue(root=ROOT):
+    """Extract registered Desire(domain, intentId) entries from Java source without hardcoding lists."""
+    beh_file = root / 'src/main/java/io/github/longshou/mcyukkuri/entity/Behaviors.java'
+    beh_vals = {}
+    if beh_file.is_file():
+        beh_vals = dict(re.findall(r'\b([A-Z0-9_]+)\s*=\s*"([^"]+)"', beh_file.read_text(encoding='utf-8', errors='replace')))
+    java_root = root / 'src/main/java'
+    entries = {}
+    if not java_root.is_dir():
+        return entries
+    dom_re = re.compile(r'\b(?:public|private|protected)?\s*static\s+final\s+String\s+DOMAIN\s*=\s*"([^"]+)"')
+    call_re = re.compile(
+        r'Desire\.(?:of|urgent|offer|aside)\s*\(\s*([^,]+?)\s*,\s*("([a-z0-9_]+)"|Behaviors\.([A-Z0-9_]+))'
+    )
+    for path in sorted(java_root.rglob('*.java')):
+        txt = path.read_text(encoding='utf-8', errors='replace')
+        if 'Desire.' not in txt:
+            continue
+        dm = dom_re.search(txt)
+        file_dom = dm[1] if dm else None
+        for m in call_re.finditer(txt):
+            raw_dom = m[1].strip()
+            if raw_dom.startswith('"') and raw_dom.endswith('"'):
+                dom = raw_dom[1:-1]
+            elif raw_dom == 'DOMAIN' and file_dom:
+                dom = file_dom
+            elif raw_dom.endswith('.DOMAIN'):
+                cls = raw_dom.split('.')[0].lower()
+                dom = 'aquatic' if 'aquatic' in cls else cls
+            else:
+                continue
+            iid = m[3] or beh_vals.get(m[4], '')
+            if not iid:
+                continue
+            key = f'{dom}:{iid}'
+            entries[key] = dict(domain=dom, intent=iid)
+    return entries
+
+
+def load_presentation_catalogue(root=ROOT):
+    """Load moments.json: performance semantics and row -> clip list mapping."""
+    path = root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json'
+    if not path.is_file():
+        return {}, {}
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    row_clips = {}
+    for row_id, spec in (doc.get('moments') or {}).items():
+        clips = []
+        for step in (spec.get('steps') or ()):
+            clip = step.get('clip')
+            if clip and clip not in clips:
+                clips.append(clip)
+        if clips:
+            row_clips[row_id] = tuple(clips)
+    performances = {}
+    for sem, spec in (doc.get('performances') or {}).items():
+        performances[sem] = dict(
+            family=spec.get('family') or sem.split('.', 1)[0],
+            cause=spec.get('cause') or 'other',
+            tag=spec.get('tag') or '',
+        )
+    return performances, row_clips
+
+
+def load_clip_catalogue(root=ROOT):
+    """Load viewer_catalog.json clip ids, Chinese names and family titles."""
+    path = root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/viewer_catalog.json'
+    if not path.is_file():
+        return {}
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    clips = {}
+    for fam in (doc.get('families') or ()):
+        title = fam.get('title') or '未分类'
+        for pair in (fam.get('clips') or ()):
+            if len(pair) >= 2:
+                clips[pair[0]] = dict(name=pair[1], family=title)
+    return clips
+
+
+def load_face_catalogue(root=ROOT):
+    """Load face_library.json face labels."""
+    path = root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json'
+    if not path.is_file():
+        return {}
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    return dict(doc.get('labels') or {})
+
+
+def load_dialogue_catalogue(root=ROOT):
+    """Load dialogue/catalog.json key -> (id, events) and unique topic/event set."""
+    path = root / 'src/main/resources/assets/mcyukkuri/dialogue/catalog.json'
+    if not path.is_file():
+        return {}, set()
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    key_map = {}
+    events = set()
+    for row in doc:
+        key = row.get('key')
+        evs = tuple(row.get('events') or ())
+        if key:
+            key_map[key] = (row.get('id') or key, evs)
+        events.update(evs)
+    return key_map, events
+
+
+def _generalize_pattern(pat):
+    """Replace scene-pinned UUIDs, BlockPos coords and actor species so a pattern matches any body in a life area."""
+    pat = UUID_PAT.sub(r'[0-9a-f-]{36}', pat)
+    pat = BLOCKPOS_PAT.sub(r'BlockPos\\{x=-?\\d+,\\s*y=-?\\d+,\\s*z=-?\\d+\\}', pat)
+    pat = ACTOR_SPECIES_PAT.sub(r'\1\\S+', pat)
+    return pat
+
+
+def _split_multiline(pat):
+    """Split ``[\\s\\S]*?`` sequences into separate single-line steps, dropping sentinel-only pieces."""
+    parts = re.split(r'\[\\s\\S\]\*\??', pat)
+    out = []
+    for p in parts:
+        p = p.strip()
+        if not p or SENTINEL_PAT.search(p):
+            continue
+        if BACKREF_PAT.search(p):
+            p = BACKREF_PAT.sub(r'\\S+', p)
+        out.append(p)
+    return out
+
+
+def _compile_step(expectation):
+    """Compile one scene expect entry (plain regex or AnyOf) into (alts, cats, keyword)."""
+    raw_alts = expectation if isinstance(expectation, AnyOf) else (expectation,)
+    compiled = []
+    cats = set()
+    all_have_cat = True
+    for raw in raw_alts:
+        if SENTINEL_PAT.search(raw):
+            continue
+        for piece in _split_multiline(_generalize_pattern(raw)):
+            try:
+                rx = re.compile(piece)
+            except re.error:
+                continue
+            compiled.append(rx)
+            cm = CAT_PREFIX_PAT.findall(piece)
+            if cm:
+                cats.update(cm)
+            else:
+                all_have_cat = False
+    if not compiled:
+        return None
+    if all_have_cat and cats:
+        return (tuple(compiled), tuple(sorted(cats)), None)
+    # Fallback keyword hint: longest plain literal run across first alternative
+    plain = re.sub(r'\\.', ' ', raw_alts[0])
+    words = re.findall(r'[a-z_]{5,}', plain)
+    kw = max(words, key=len) if words else None
+    return (tuple(compiled), (), kw)
+
+
+def load_scene_catalogue(root=ROOT):
+    """Load eligible natural museum scenes and excluded scene groups."""
+    steps_path = root / 'scripts/museum_steps.json'
+    steps_map = json.loads(steps_path.read_text(encoding='utf-8')) if steps_path.is_file() else {}
+    import museum_scenarios
+    eligible = []
+    excluded = defaultdict(list)
+    for s in museum_scenarios.S:
+        if getattr(s, 'life_area', False):
+            excluded['生活区本身（长跑场地）'].append(s.id)
+            continue
+        if s.hands_on or s.id in steps_map or s.steps or s.step_groups:
+            excluded['需要玩家动手操作'].append(s.id)
+            continue
+        if s.field in SCENE_EXCLUDED_FIELDS:
+            excluded[SCENE_EXCLUDED_FIELDS[s.field]].append(s.id)
+            continue
+        smoke = s.smoke or {}
+        expects = smoke.get('expect') or ()
+        if not expects:
+            excluded['无可匹配期望正则'].append(s.id)
+            continue
+        steps = []
+        raw_labels = []
+        for ex in expects:
+            cs = _compile_step(ex)
+            if cs is not None:
+                steps.append(cs)
+                raw_labels.append(str(ex)[:120])
+        if not steps:
+            excluded['仅含场景标记或无有效日志正则'].append(s.id)
+            continue
+        win = max(MIN_SCENE_WINDOW, min(int(smoke.get('ticks') or MIN_SCENE_WINDOW), MAX_SCENE_WINDOW))
+        eligible.append(dict(
+            id=s.id,
+            number=getattr(s, 'number', '') or '',
+            title=getattr(s, 'title', '') or s.id,
+            field=s.field,
+            window=win,
+            steps=tuple(steps),
+            labels=tuple(raw_labels),
+        ))
+    return eligible, {reason: len(ids) for reason, ids in excluded.items()}
+
+
+_CACHE = {}
+
+
+def get_catalogues(root=ROOT):
+    """Load and cache all repository catalogues once per process."""
+    key = str(Path(root).resolve())
+    if key not in _CACHE:
+        performances, row_clips = load_presentation_catalogue(root)
+        dlg_keys, dlg_events = load_dialogue_catalogue(root)
+        scenes, scenes_excluded = load_scene_catalogue(root)
+        _CACHE[key] = dict(
+            drives=load_drive_catalogue(root),
+            performances=performances,
+            row_clips=row_clips,
+            clips=load_clip_catalogue(root),
+            faces=load_face_catalogue(root),
+            dialogue_keys=dlg_keys,
+            dialogue_events=dlg_events,
+            scenes=scenes,
+            scenes_excluded=scenes_excluded,
+        )
+    return _CACHE[key]
+
+
+class Recorder:
+    """Single-pass observer attached to ``life_census.read(..., observer=rec)``."""
+
+    def __init__(self, catalogues=None):
+        self.cats = catalogues if catalogues is not None else get_catalogues()
+        self.intents = defaultdict(_Stat)
+        self.drives = defaultdict(_Stat)
+        self.actions = defaultdict(_Stat)
+        self.clips = defaultdict(_Stat)
+        self.faces = defaultdict(_Stat)
+        self.rows = defaultdict(_Stat)
+        self.semantics = defaultdict(_Stat)
+        self.speech_lines = defaultdict(_Stat)
+        self.speech_events = defaultdict(_Stat)
+        self.start_tick = None
+        self.end_tick = None
+        self._dedup_tick = None
+        self._seen_pf = set()
+        self._seen_sp = set()
+
+        # Index scene steps by [cat] or keyword for fast streaming match
+        self._scenes = self.cats['scenes']
+        self._by_cat = defaultdict(list)
+        self._by_kw = []
+        self._unindexed = []
+        for si, sc in enumerate(self._scenes):
+            for st_i, (rxs, cats, kw) in enumerate(sc['steps']):
+                entry = (si, st_i, rxs)
+                if cats:
+                    for c in cats:
+                        self._by_cat[c].append(entry)
+                elif kw:
+                    self._by_kw.append((kw, entry))
+                else:
+                    self._unindexed.append(entry)
+        self._scene_hits = {}       # (si, uuid) -> {st_i: (t, pos)}
+        self._scene_best = {}       # si -> dict(steps=set, tick, pos, body, species, age)
+        self._scene_done = defaultdict(list)  # si -> up to 3 full hit dicts
+        self._scene_done_count = Counter()
+        self._scene_last_done = {}  # (si, uuid) -> t
+
+    def _tick_bounds(self, t):
+        if self.start_tick is None or t < self.start_tick:
+            self.start_tick = t
+        if self.end_tick is None or t > self.end_tick:
+            self.end_tick = t
+        if self._dedup_tick != t:
+            self._dedup_tick = t
+            self._seen_pf.clear()
+            self._seen_sp.clear()
+
+    def _record_row(self, t, pos, label, species, age, sem, row, shown, reasons=()):
+        kind = 'done' if shown else 'failed'
+        out = 'SHOWN' if shown else 'NOT_SHOWN'
+        if row:
+            self.rows[row].add(t, pos, label, species, age, kind=kind, outcome=out, reasons=reasons, start_tick=self.start_tick or 0)
+            for clip in self.cats['row_clips'].get(row, ()):
+                self.clips[clip].add(t, pos, label, species, age, kind=kind, outcome=out, reasons=reasons, start_tick=self.start_tick or 0)
+        if sem:
+            self.semantics[sem].add(t, pos, label, species, age, kind=kind, outcome=out, reasons=reasons, start_tick=self.start_tick or 0)
+
+    def on_trace(self, kind, row, actor):
+        t = row.get('t')
+        who = row.get('u')
+        if t is None or not who:
+            return
+        self._tick_bounds(t)
+        species = (actor.species if actor else None) or ''
+        age = (actor.stage if actor else None) or 'unknown'
+        pos = [round(v) for v in actor.pos] if actor and actor.pos else None
+        label = f'{species or "body"} {who[:8]}'
+        if kind == 'fs':
+            face = row.get('face')
+            if face and face != 'none':
+                src = row.get('from') or ''
+                self.faces[face].add(t, pos, label, species, age, kind='event',
+                                     outcome=f'trace:{src}' if src else 'trace', start_tick=self.start_tick or 0)
+        elif kind == 'pf':
+            sem = row.get('sem') or ''
+            row_id = row.get('row') or ''
+            dk = (who, sem, row_id)
+            if dk in self._seen_pf:
+                return
+            self._seen_pf.add(dk)
+            shown = bool(row.get('shown', True))
+            reasons = () if shown else ('not_shown',)
+            self._record_row(t, pos, label, species, age, sem, row_id, shown, reasons)
+        elif kind == 'st':
+            st = row.get('st') or {}
+            anim = st.get('animation')
+            if anim and anim != 'idle':
+                self.clips[anim].add(t, pos, label, species, age, kind='event', outcome='trace', start_tick=self.start_tick or 0)
+            face = st.get('face')
+            if face and face != 'none':
+                self.faces[face].add(t, pos, label, species, age, kind='event', outcome='trace:st', start_tick=self.start_tick or 0)
+
+    def on_event(self, cat, found, actor, line):
+        t = int(found['t'])
+        self._tick_bounds(t)
+        uuid = found['uuid']
+        who = found['who']
+        eid = found['id']
+        pos = [int(found['x']), int(found['y']), int(found['z'])]
+        msg = found['msg']
+        species = actor.species or who.lower()
+        age = actor.stage or 'unknown'
+        label = f'{who}#{eid} {uuid[:8]}'
+        st0 = self.start_tick or 0
+
+        if cat == 'intent':
+            im = KV_ID.search(msg)
+            iid = im[1] if im else None
+            if iid:
+                if msg.startswith('start '):
+                    self.intents[iid].add(t, pos, label, species, age, kind='start', outcome='START', start_tick=st0)
+                elif msg.startswith('end '):
+                    rm = KV_RES.search(msg)
+                    res = rm[1] if rm else 'END'
+                    lrm = KV_REASONS_LIST.search(msg)
+                    reasons = _extract_reasons(lrm[1]) if lrm and lrm[1].strip() else ()
+                    k = 'done' if res == 'DONE' else 'interrupted' if res == 'INTERRUPTED' else 'failed'
+                    self.intents[iid].add(t, pos, label, species, age, kind=k, outcome=res, reasons=reasons, start_tick=st0)
+                elif msg.startswith('no nearer'):
+                    self.intents[iid].add(t, pos, label, species, age, kind='failed', outcome='NO_NEARER',
+                                          reasons=('no_nearer',), start_tick=st0)
+        elif cat == 'action':
+            im = KV_ID.search(msg)
+            aid = im[1] if im else None
+            if aid:
+                if msg.startswith('start '):
+                    self.actions[aid].add(t, pos, label, species, age, kind='start', outcome='START', start_tick=st0)
+                elif msg.startswith('end '):
+                    om = KV_OUT.search(msg)
+                    out = om[1] if om else 'END'
+                    wm = KV_WHY.search(msg)
+                    reasons = (_norm_reason(wm[1]),) if wm else ()
+                    k = 'done' if out == 'DONE' else 'interrupted' if out == 'INTERRUPTED' else 'failed'
+                    self.actions[aid].add(t, pos, label, species, age, kind=k, outcome=out, reasons=reasons, start_tick=st0)
+                elif msg.startswith('refused '):
+                    rm = KV_REASON.search(msg)
+                    reasons = (_norm_reason(rm[1]),) if rm else ()
+                    self.actions[aid].add(t, pos, label, species, age, kind='failed', outcome='REFUSED', reasons=reasons, start_tick=st0)
+                elif msg.startswith('paused '):
+                    self.actions[aid].add(t, pos, label, species, age, kind='interrupted', outcome='PAUSED', start_tick=st0)
+                elif msg.startswith('completed '):
+                    self.actions[aid].add(t, pos, label, species, age, kind='done', outcome='COMPLETED', start_tick=st0)
+        elif cat == 'presentation':
+            if msg.startswith('play '):
+                sm, rm, sh = KV_SEM.search(msg), KV_ROW.search(msg), KV_SHOWN.search(msg)
+                sem, row_id = (sm[1] if sm else ''), (rm[1] if rm else '')
+                dk = (uuid, sem, row_id)
+                if dk not in self._seen_pf:
+                    self._seen_pf.add(dk)
+                    shown = (sh[1] == 'true') if sh else True
+                    self._record_row(t, pos, label, species, age, sem, row_id, shown, () if shown else ('not_shown',))
+                fm = KV_FACE.search(msg)
+                if fm and fm[1] != 'none':
+                    self.faces[fm[1]].add(t, pos, label, species, age, kind='event', outcome='play', start_tick=st0)
+            elif msg.startswith('lead refused '):
+                sm, rm = KV_SEM.search(msg), KV_ROW.search(msg)
+                self._record_row(t, pos, label, species, age, sm[1] if sm else '', rm[1] if rm else '', False, ('lead_refused',))
+            elif msg.startswith('lead '):
+                sm, rm = KV_SEM.search(msg), KV_ROW.search(msg)
+                if sm or rm:
+                    dk = (uuid, sm[1] if sm else '', rm[1] if rm else '')
+                    if dk not in self._seen_pf:
+                        self._seen_pf.add(dk)
+                        self._record_row(t, pos, label, species, age, dk[1], dk[2], True, ('lead_in',))
+                fm = KV_FACE.search(msg)
+                if fm and fm[1] != 'none':
+                    self.faces[fm[1]].add(t, pos, label, species, age, kind='event', outcome='lead', start_tick=st0)
+            elif msg.startswith('fit '):
+                cm = KV_CLIP.search(msg)
+                if cm and cm[1] != 'none':
+                    rm = KV_REASON.search(msg)
+                    self.clips[cm[1]].add(t, pos, label, species, age, kind='event', outcome='fit',
+                                          reasons=(f'fit:{rm[1]}',) if rm else (), start_tick=st0)
+                fm = KV_FACE.search(msg)
+                if fm and fm[1] != 'none':
+                    self.faces[fm[1]].add(t, pos, label, species, age, kind='event', outcome='fit', start_tick=st0)
+                em = KV_ENFORCED.search(msg)
+                if em and em[1] != 'none':
+                    self.faces[em[1]].add(t, pos, label, species, age, kind='event', outcome='fit:enforced', start_tick=st0)
+                sm, rw = KV_SEM.search(msg), KV_ROW.search(msg)
+                if sm and rw:
+                    dk = (uuid, sm[1], rw[1])
+                    if dk not in self._seen_pf:
+                        self._seen_pf.add(dk)
+                        self._record_row(t, pos, label, species, age, sm[1], rw[1], True, ('fit',))
+            elif msg.startswith('presentation_fallback '):
+                sm, rm, tm = KV_SEM.search(msg), KV_ROW.search(msg), KV_TARGET.search(msg)
+                reasons = (f'fallback:{tm[1]}',) if tm else ('fallback',)
+                self._record_row(t, pos, label, species, age, sm[1] if sm else '', rm[1] if rm else '', False, reasons)
+        elif cat == 'speech':
+            if msg.startswith('line cut'):
+                self.speech_lines['(cut)'].add(t, pos, label, species, age, kind='interrupted', outcome='CUT', start_tick=st0)
+            elif msg.startswith('line '):
+                km = KV_LINE_KEY.search(msg)
+                em = KV_EVENT.search(msg)
+                key = km[1] if km else ''
+                ev = em[1] if em else ''
+                if key:
+                    self._seen_sp.add((uuid, key))
+                    info = self.cats['dialogue_keys'].get(key)
+                    lid = info[0] if info else key
+                    self.speech_lines[lid].add(t, pos, label, species, age, kind='done', outcome='SPOKEN', start_tick=st0)
+                    if ev:
+                        self.speech_events[ev].add(t, pos, label, species, age, kind='done', outcome='SPOKEN', start_tick=st0)
+                    elif info:
+                        for tev in info[1]:
+                            self.speech_events[tev].add(t, pos, label, species, age, kind='done', outcome='CATALOG', start_tick=st0)
+                elif ev:
+                    self.speech_events[ev].add(t, pos, label, species, age, kind='done', outcome='SPOKEN', start_tick=st0)
+        else:
+            if 'drive evaluated ' in msg:
+                dm = KV_DRIVE_TO.search(msg)
+                if dm and dm[1] != 'null':
+                    self.drives[dm[1]].add(t, pos, label, species, age, kind='event', outcome='CHOSEN', start_tick=st0)
+            if 'face=' in msg:
+                fm = KV_FACE.search(msg)
+                if fm and fm[1] not in ('none', ''):
+                    self.faces[fm[1]].add(t, pos, label, species, age, kind='event', outcome=cat, start_tick=st0)
+            if 'line=' in msg:
+                lm = KV_LINE_ANY.search(msg)
+                if lm:
+                    lv = lm[1]
+                    if SPEECH_LINE_ID_PAT.match(lv):
+                        if (uuid, lv) not in self._seen_sp:
+                            self._seen_sp.add((uuid, lv))
+                            info = self.cats['dialogue_keys'].get(lv)
+                            lid = info[0] if info else lv
+                            self.speech_lines[lid].add(t, pos, label, species, age, kind='event', outcome=cat, start_tick=st0)
+                            if info:
+                                for tev in info[1]:
+                                    self.speech_events[tev].add(t, pos, label, species, age, kind='event', outcome=cat, start_tick=st0)
+                    elif lv != 'none' and SHORT_EVENT_PAT.match(lv):
+                        self.speech_events[lv].add(t, pos, label, species, age, kind='event', outcome=cat, start_tick=st0)
+
+        # Match natural museum scenes (per body and time window; one log line fills at most one step per scene)
+        matched_line = set()
+        candidates = self._by_cat.get(cat)
+        if candidates:
+            for si, st_i, rxs in candidates:
+                if si in matched_line:
+                    continue
+                for rx in rxs:
+                    if rx.search(line):
+                        matched_line.add(si)
+                        self._scene_hit(si, st_i, uuid, t, pos, label, species, age)
+                        break
+        for kw, (si, st_i, rxs) in self._by_kw:
+            if kw in line and si not in matched_line:
+                for rx in rxs:
+                    if rx.search(line):
+                        matched_line.add(si)
+                        self._scene_hit(si, st_i, uuid, t, pos, label, species, age)
+                        break
+        for si, st_i, rxs in self._unindexed:
+            if si not in matched_line:
+                for rx in rxs:
+                    if rx.search(line):
+                        matched_line.add(si)
+                        self._scene_hit(si, st_i, uuid, t, pos, label, species, age)
+                        break
+
+    def _scene_hit(self, si, st_i, uuid, t, pos, label, species, age):
+        sc = self._scenes[si]
+        win = sc['window']
+        key = (si, uuid)
+        hits = self._scene_hits.get(key)
+        if hits is None:
+            hits = self._scene_hits[key] = {}
+        # Prefer filling an unmatched step if identical generalized regexes appear in multiple steps
+        if st_i in hits and len(hits) < len(sc['steps']):
+            for alt_i, (rxs, _, _) in enumerate(sc['steps']):
+                if alt_i not in hits and alt_i != st_i and rxs == sc['steps'][st_i][0]:
+                    st_i = alt_i
+                    break
+        hits[st_i] = (t, pos)
+        active = {idx: info for idx, info in hits.items() if t - info[0] <= win}
+        hits.clear()
+        hits.update(active)
+        if len(active) == len(sc['steps']):
+            last_done = self._scene_last_done.get(key, -10**9)
+            if t - last_done > win:
+                self._scene_last_done[key] = t
+                self._scene_done_count[si] += 1
+                if len(self._scene_done[si]) < MAX_EXAMPLES:
+                    t0 = min(info[0] for info in active.values())
+                    self._scene_done[si].append(dict(
+                        tick=t0, end_tick=t, day=round((t0 - (self.start_tick or 0)) / LIFE_DAY, 2),
+                        pos=pos, body=label, species=species, age=age,
+                    ))
+            hits.clear()
+        else:
+            prev = self._scene_best.get(si)
+            if prev is None or len(active) > len(prev['steps']):
+                t0 = min(info[0] for info in active.values())
+                self._scene_best[si] = dict(
+                    steps=set(active.keys()), tick=t0, end_tick=t,
+                    day=round((t0 - (self.start_tick or 0)) / LIFE_DAY, 2),
+                    pos=pos, body=label, species=species, age=age,
+                )
+
+    def _never_drives(self):
+        seen_drives = set(self.drives.keys())
+        seen_intents = set(self.intents.keys())
+        grouped = defaultdict(list)
+        excluded = defaultdict(list)
+        for key, meta in sorted(self.cats['drives'].items()):
+            dom, iid = meta['domain'], meta['intent']
+            if dom in DRIVE_EXCLUDED:
+                excluded[f'{dom}: {DRIVE_EXCLUDED[dom]}'].append(key)
+                continue
+            if key in DRIVE_EXCLUDED_ITEMS:
+                excluded[f'玩家/室内/道具: {DRIVE_EXCLUDED_ITEMS[key]}'].append(key)
+                continue
+            if key in seen_drives or iid in seen_intents:
+                continue
+            theme = DRIVE_THEMES.get(dom, dom)
+            grouped[theme].append(key)
+        return dict(
+            catalogue_size=len(self.cats['drives']),
+            never_count=sum(len(v) for v in grouped.values()),
+            by_theme={k: v for k, v in sorted(grouped.items())},
+            excluded={k: len(v) for k, v in sorted(excluded.items())},
+        )
+
+    def _never_presentations(self):
+        seen_sems = set(self.semantics.keys())
+        grouped = defaultdict(list)
+        excluded = defaultdict(list)
+        for sem, meta in sorted(self.cats['performances'].items()):
+            cause = meta['cause']
+            if PERF_TOWN_PAT.search(sem):
+                excluded['城镇/商店/加工厂演出（需要宠物店、徽章或加工厂）'].append(sem)
+                continue
+            if PERF_PLAYER_PAT.search(sem) or cause in ('praise', 'scolded', 'rule'):
+                excluded['玩家/宠物/室内演出（需要玩家、训练、人类屋舍或道具）'].append(sem)
+                continue
+            if sem in seen_sems:
+                continue
+            theme = PERF_CAUSE_THEMES.get(cause, cause)
+            grouped[theme].append(sem)
+        return dict(
+            catalogue_size=len(self.cats['performances']),
+            never_count=sum(len(v) for v in grouped.values()),
+            by_theme={k: v for k, v in sorted(grouped.items())},
+            excluded={k: len(v) for k, v in sorted(excluded.items())},
+        )
+
+    def _never_clips(self):
+        seen_clips = set(self.clips.keys())
+        grouped = defaultdict(list)
+        excluded = defaultdict(list)
+        for cid, meta in sorted(self.cats['clips'].items()):
+            fam = meta['family']
+            if fam in CLIP_EXCLUDED_FAMILIES:
+                excluded[f'{fam}: {CLIP_EXCLUDED_FAMILIES[fam]}'].append(cid)
+                continue
+            if cid in CLIP_EXCLUDED_ITEMS:
+                gname, reason = CLIP_EXCLUDED_ITEMS[cid]
+                excluded[f'{gname}: {reason}'].append(cid)
+                continue
+            if cid in seen_clips:
+                continue
+            grouped[fam].append(f'{cid}({meta["name"]})')
+        return dict(
+            catalogue_size=len(self.cats['clips']),
+            never_count=sum(len(v) for v in grouped.values()),
+            by_theme={k: v for k, v in sorted(grouped.items())},
+            excluded={k: len(v) for k, v in sorted(excluded.items())},
+        )
+
+    def _never_dialogue(self):
+        seen_evs = set(self.speech_events.keys())
+        grouped = defaultdict(list)
+        excluded = defaultdict(list)
+        for ev in sorted(self.cats['dialogue_events']):
+            skip = False
+            for gname, reason, rx in DIALOGUE_EXCLUDED_GROUPS:
+                if rx.search(ev):
+                    excluded[f'{gname}: {reason}'].append(ev)
+                    skip = True
+                    break
+            if skip or ev in seen_evs:
+                continue
+            pfx = ev.split('_', 1)[0]
+            theme = DIALOGUE_THEMES.get(pfx, '其他日常话题')
+            grouped[theme].append(ev)
+        return dict(
+            catalogue_size=len(self.cats['dialogue_events']),
+            never_count=sum(len(v) for v in grouped.values()),
+            by_theme={k: v for k, v in sorted(grouped.items())},
+            excluded={k: len(v) for k, v in sorted(excluded.items())},
+        )
+
+    def _scene_results(self):
+        happened, partly, never = [], [], []
+        for si, sc in enumerate(self._scenes):
+            base = dict(id=sc['id'], number=sc['number'], title=sc['title'], field=sc['field'], total_steps=len(sc['steps']))
+            if self._scene_done_count[si]:
+                happened.append(dict(**base, count=self._scene_done_count[si], examples=self._scene_done[si]))
+            elif si in self._scene_best:
+                best = self._scene_best[si]
+                matched = sorted(best['steps'])
+                missing = [i for i in range(len(sc['steps'])) if i not in best['steps']]
+                partly.append(dict(
+                    **base,
+                    matched=matched,
+                    missing=missing,
+                    missing_labels=[sc['labels'][i] for i in missing[:3]],
+                    example=dict(tick=best['tick'], end_tick=best['end_tick'], day=best['day'],
+                                 pos=best['pos'], body=best['body'], species=best['species'], age=best['age']),
+                ))
+            else:
+                never.append(base)
+        return dict(
+            eligible=len(self._scenes),
+            happened=happened,
+            partly=partly,
+            never=never,
+            excluded=self.cats['scenes_excluded'],
+        )
+
+    def build(self, raw, scene_id=None, run_index=None, source_log=None):
+        start = raw.get('start') or self.start_tick or 0
+        end = raw.get('end') or self.end_tick or start
+        bodies = [a for a in raw.get('actors', {}).values() if a.yukkuri]
+        sp_counts = Counter(a.species or 'unknown' for a in bodies)
+        age_counts = Counter(a.stage or 'unknown' for a in bodies)
+        happened = dict(
+            intents={k: v.to_dict() for k, v in sorted(self.intents.items())},
+            drives={k: v.to_dict() for k, v in sorted(self.drives.items())},
+            actions={k: v.to_dict() for k, v in sorted(self.actions.items())},
+            clips={k: v.to_dict() for k, v in sorted(self.clips.items())},
+            faces={k: v.to_dict() for k, v in sorted(self.faces.items())},
+            presentation_rows={k: v.to_dict() for k, v in sorted(self.rows.items())},
+            presentation_semantics={k: v.to_dict() for k, v in sorted(self.semantics.items())},
+            speech_lines={k: v.to_dict() for k, v in sorted(self.speech_lines.items())},
+            speech_events={k: v.to_dict() for k, v in sorted(self.speech_events.items())},
+        )
+        return dict(
+            format=1,
+            scene=scene_id,
+            run=run_index,
+            source=str(source_log) if source_log else None,
+            start_tick=start,
+            end_tick=end,
+            ticks=end - start,
+            days=round((end - start) / LIFE_DAY, 2),
+            actors=len(bodies),
+            species=dict(sp_counts.most_common()),
+            ages=dict(age_counts.most_common()),
+            happened=happened,
+            never=dict(
+                drives=self._never_drives(),
+                presentations=self._never_presentations(),
+                clips=self._never_clips(),
+                speech_events=self._never_dialogue(),
+            ),
+            scenes=self._scene_results(),
+        )
+
+
+def _merge_stat(dst, src):
+    dst['count'] += src.get('count', 0)
+    dst['events'] += src.get('events', 0)
+    dst['starts'] += src.get('starts', 0)
+    dst['done'] += src.get('done', 0)
+    dst['failed'] += src.get('failed', 0)
+    dst['interrupted'] += src.get('interrupted', 0)
+    for field in ('outcomes', 'reasons', 'fail_reasons', 'species', 'ages'):
+        dst[field].update(src.get(field) or {})
+    ft = src.get('first_tick')
+    if ft is not None and (dst['first_tick'] is None or ft < dst['first_tick']):
+        dst['first_tick'] = ft
+    for ex in (src.get('examples') or ()):
+        if len(dst['examples']) < MAX_EXAMPLES:
+            dst['examples'].append(ex)
+
+
+def _blank_stat():
+    return dict(count=0, events=0, starts=0, done=0, failed=0, interrupted=0,
+                outcomes=Counter(), reasons=Counter(), fail_reasons=Counter(), species=Counter(), ages=Counter(),
+                first_tick=None, examples=[])
+
+
+def join_records(records):
+    """Merge several record dicts: what never happened in ANY run, and what fails most often."""
+    runs = [dict(scene=r.get('scene'), run=r.get('run'), source=r.get('source'),
+                 ticks=r.get('ticks', 0), days=r.get('days', 0), actors=r.get('actors', 0)) for r in records]
+    merged_happened = {}
+    for cat in ('intents', 'drives', 'actions', 'clips', 'faces', 'presentation_rows',
+                'presentation_semantics', 'speech_lines', 'speech_events'):
+        acc = defaultdict(_blank_stat)
+        for r in records:
+            for k, v in (r.get('happened', {}).get(cat) or {}).items():
+                _merge_stat(acc[k], v)
+        merged_happened[cat] = {
+            k: dict(
+                count=v['count'], events=v['events'], starts=v['starts'],
+                done=v['done'], failed=v['failed'], interrupted=v['interrupted'],
+                outcomes=dict(v['outcomes'].most_common()),
+                reasons=dict(v['reasons'].most_common(MAX_REASONS)),
+                fail_reasons=dict(v['fail_reasons'].most_common(MAX_REASONS)),
+                species=dict(v['species'].most_common()),
+                ages=dict(v['ages'].most_common()),
+                first_tick=v['first_tick'],
+                examples=v['examples'],
+            )
+            for k, v in sorted(acc.items())
+        }
+
+    # Never in ANY run = intersection of each run's never-by-theme sets
+    never = {}
+    for cat in ('drives', 'presentations', 'clips', 'speech_events'):
+        first = records[0]['never'][cat]
+        themes = {}
+        for theme, items in (first.get('by_theme') or {}).items():
+            common = set(items)
+            for r in records[1:]:
+                common &= set((r['never'][cat].get('by_theme') or {}).get(theme, ()))
+            if common:
+                themes[theme] = sorted(common)
+        never[cat] = dict(
+            catalogue_size=first.get('catalogue_size', 0),
+            never_count=sum(len(v) for v in themes.values()),
+            by_theme=themes,
+            excluded=first.get('excluded', {}),
+        )
+
+    # Scenes across runs
+    sc_map = {}
+    for idx, r in enumerate(records):
+        tag = f'{r.get("scene") or "run"}-{r.get("run") or idx + 1}'
+        sc_sec = r.get('scenes') or {}
+        for s in sc_sec.get('happened', ()):
+            ent = sc_map.setdefault(s['id'], dict(id=s['id'], number=s['number'], title=s['title'],
+                                                 field=s['field'], total_steps=s['total_steps'],
+                                                 status='never', happened_in=[], partly_in=[], examples=[]))
+            ent['status'] = 'happened'
+            ent['happened_in'].append(tag)
+            for ex in s.get('examples', ()):
+                if len(ent['examples']) < MAX_EXAMPLES:
+                    ent['examples'].append(dict(**ex, run=tag))
+        for s in sc_sec.get('partly', ()):
+            ent = sc_map.setdefault(s['id'], dict(id=s['id'], number=s['number'], title=s['title'],
+                                                 field=s['field'], total_steps=s['total_steps'],
+                                                 status='never', happened_in=[], partly_in=[], examples=[]))
+            if ent['status'] != 'happened':
+                ent['status'] = 'partly'
+            ent['partly_in'].append(f'{tag}({len(s["matched"])}/{s["total_steps"]})')
+        for s in sc_sec.get('never', ()):
+            sc_map.setdefault(s['id'], dict(id=s['id'], number=s['number'], title=s['title'],
+                                            field=s['field'], total_steps=s['total_steps'],
+                                            status='never', happened_in=[], partly_in=[], examples=[]))
+    happened_sc = sorted((v for v in sc_map.values() if v['status'] == 'happened'), key=lambda x: x['id'])
+    partly_sc = sorted((v for v in sc_map.values() if v['status'] == 'partly'), key=lambda x: x['id'])
+    never_sc = sorted((v for v in sc_map.values() if v['status'] == 'never'), key=lambda x: x['id'])
+
+    return dict(
+        format=1,
+        joined=True,
+        runs=runs,
+        ticks=sum(r['ticks'] for r in runs),
+        days=round(sum(r['days'] for r in runs), 2),
+        actors=sum(r['actors'] for r in runs),
+        happened=merged_happened,
+        never=never,
+        scenes=dict(
+            eligible=len(sc_map),
+            happened=happened_sc,
+            partly=partly_sc,
+            never=never_sc,
+            excluded=(records[0].get('scenes') or {}).get('excluded', {}),
+        ),
+    )
+
+
+def _top_failures(record, limit=15):
+    rows = []
+    for cat, label in (('intents', '意图'), ('actions', '动作'), ('presentation_semantics', '演出')):
+        for k, v in (record['happened'].get(cat) or {}).items():
+            bad = v['failed']
+            total = max(v['done'] + v['failed'] + v['interrupted'], v['count'], 1)
+            if bad > 0:
+                rows.append((bad, round(bad / total * 100, 1), label, k, v))
+    rows.sort(key=lambda r: (-r[0], -r[1], r[3]))
+    return rows[:limit]
+
+
+def _fmt_examples(examples, limit=2):
+    out = []
+    for ex in examples[:limit]:
+        pos = ex.get('pos')
+        pos_s = f'{pos[0]},{pos[1]},{pos[2]}' if pos else '?'
+        rsn = f' {ex["reason"]}' if ex.get('reason') else ''
+        out.append(f't={ex["tick"]}({ex["day"]}d) [{pos_s}] {ex["body"]}{rsn}')
+    return '; '.join(out)
+
+
+def _fmt_kv(d, limit=4):
+    return ', '.join(f'{k}:{v}' for k, v in list(d.items())[:limit]) or '-'
+
+
+def render_md(record):
+    """Short Chinese Markdown report of one record or joined records."""
+    lines = []
+    if record.get('joined'):
+        lines.append(f'# 生活区多场汇总（{len(record["runs"])} 场，共 {record["days"]} 天）')
+        lines.append('')
+        for r in record['runs']:
+            lines.append(f'- {r["scene"] or r["source"]}：run={r["run"] or "-"}，{r["days"]} 天，个体 {r["actors"]}')
+    else:
+        lines.append(f'# 生活区运行记录：{record.get("scene") or record.get("source") or "run"}')
+        lines.append('')
+        lines.append(f'- 运行时长：{record["days"]} 天（{record["ticks"]} ticks，t={record["start_tick"]}..{record["end_tick"]}）')
+        lines.append(f'- 个体：{record["actors"]} 只（物种：{_fmt_kv(record["species"], 10)}；年龄：{_fmt_kv(record["ages"], 6)}）')
+    h = record['happened']
+    nv = record['never']
+    sc = record['scenes']
+    lines.append('')
+    lines.append('## 1. 触发概览')
+    lines.append('')
+    lines.append('| 类别 | 已触发 | 从未触发（可自然发生） | 目录下总计 |')
+    lines.append('| --- | ---: | ---: | ---: |')
+    lines.append(f'| 意图/行为 | {len(h["intents"])}（驱动选择 {len(h["drives"])}） | {nv["drives"]["never_count"]} | {nv["drives"]["catalogue_size"]} |')
+    lines.append(f'| 动作 | {len(h["actions"])} | - | - |')
+    lines.append(f'| 动作片段 | {len(h["clips"])} | {nv["clips"]["never_count"]} | {nv["clips"]["catalogue_size"]} |')
+    lines.append(f'| 表情 | {len(h["faces"])} | - | - |')
+    lines.append(f'| 演出语义/行 | {len(h["presentation_semantics"])} / {len(h["presentation_rows"])} | {nv["presentations"]["never_count"]} | {nv["presentations"]["catalogue_size"]} |')
+    lines.append(f'| 台词话题/句 | {len(h["speech_events"])} / {len(h["speech_lines"])} | {nv["speech_events"]["never_count"]} | {nv["speech_events"]["catalogue_size"]} |')
+    lines.append(f'| 博物馆自然场景 | 发生 {len(sc["happened"])} / 部分 {len(sc["partly"])} | {len(sc["never"])} | {sc["eligible"]} |')
+
+    fails = _top_failures(record)
+    lines.append('')
+    lines.append('## 2. 最常失败')
+    lines.append('')
+    if fails:
+        lines.append('| 类型 | 名称 | 失败 | 失败率 | 常见原因 | 样例 |')
+        lines.append('| --- | --- | ---: | ---: | --- | --- |')
+        for bad, pct, label, k, v in fails:
+            fr = v.get('fail_reasons') or {}
+            lines.append(f'| {label} | `{k}` | {bad} | {pct}% | {_fmt_kv(fr, 3)} | {_fmt_examples(v["examples"], 1)} |')
+    else:
+        lines.append('- 未记录到失败。')
+
+    for title, cat, limit in (('意图', 'intents', 20), ('动作', 'actions', 20), ('动作片段（前20）', 'clips', 20),
+                              ('表情（前20）', 'faces', 20), ('演出语义（前20）', 'presentation_semantics', 20),
+                              ('台词话题（前20）', 'speech_events', 20)):
+        items = sorted(h[cat].items(), key=lambda kv: (-kv[1]['count'], kv[0]))[:limit]
+        lines.append('')
+        lines.append(f'## 3.{title}（共 {len(h[cat])}）')
+        lines.append('')
+        if not items:
+            lines.append('- 无记录（旧日志可能未开启对应输出）。')
+            continue
+        lines.append('| 名称 | 次数 | 成/败/断 | 物种 | 年龄 | 首次 | 样例 |')
+        lines.append('| --- | ---: | --- | --- | --- | ---: | --- |')
+        for k, v in items:
+            lines.append(
+                f'| `{k}` | {v["count"]} | {v["done"]}/{v["failed"]}/{v["interrupted"]} | '
+                f'{_fmt_kv(v["species"], 3)} | {_fmt_kv(v["ages"], 3)} | {v["first_tick"]} | {_fmt_examples(v["examples"], 1)} |'
+            )
+
+    lines.append('')
+    lines.append('## 4. 从未触发（按主题，已排除非野生项）')
+    lines.append('')
+    for label, key in (('驱动/目标', 'drives'), ('演出语义', 'presentations'), ('动作片段', 'clips'), ('台词话题', 'speech_events')):
+        sec = nv[key]
+        lines.append(f'### {label}（{sec["never_count"]} / {sec["catalogue_size"]}）')
+        if sec['by_theme']:
+            for theme, items in sorted(sec['by_theme'].items(), key=lambda kv: (-len(kv[1]), kv[0])):
+                shown = ', '.join(f'`{x}`' for x in items[:8])
+                more = f' 等共 {len(items)} 项' if len(items) > 8 else f'（{len(items)}）'
+                lines.append(f'- **{theme}**：{shown}{more}')
+        else:
+            lines.append('- 全部可自然触发项均已出现。')
+        if sec['excluded']:
+            lines.append('- 已排除：' + '；'.join(f'{k}（{v}）' for k, v in sec['excluded'].items()))
+        lines.append('')
+
+    lines.append('## 5. 博物馆自然场景')
+    lines.append('')
+    lines.append(f'- 已排除：' + '；'.join(f'{k}（{v}）' for k, v in (sc.get('excluded') or {}).items()))
+    lines.append(f'- **已完整发生（{len(sc["happened"])}）**：')
+    for s in sc['happened'][:30]:
+        ex = s['examples'][0] if s.get('examples') else {}
+        where = f't={ex.get("tick")}({ex.get("day")}d) {ex.get("pos")} {ex.get("body")}' if ex else ','.join(s.get('happened_in', ()))
+        note = '（仅1步期望）' if s.get('total_steps') == 1 else ''
+        lines.append(f'  - `{s["id"]}` {s["number"]} {s["title"]}{note}：{where}')
+    if len(sc['happened']) > 30:
+        lines.append(f'  - ……共 {len(sc["happened"])} 项（详单见 JSON）')
+    lines.append(f'- **部分发生（{len(sc["partly"])}）**：')
+    for s in sc['partly'][:25]:
+        if 'matched' in s:
+            lines.append(f'  - `{s["id"]}` {s["number"]} {s["title"]}：已命中 {len(s["matched"])}/{s["total_steps"]}（缺 {s["missing"]}）')
+        else:
+            lines.append(f'  - `{s["id"]}` {s["number"]} {s["title"]}：{", ".join(s.get("partly_in", ()))}')
+    if len(sc['partly']) > 25:
+        lines.append(f'  - ……共 {len(sc["partly"])} 项（详单见 JSON）')
+    lines.append(f'- **从未发生（{len(sc["never"])}）**：' + ', '.join(f'`{s["id"]}`' for s in sc['never'][:40])
+                 + (f' 等共 {len(sc["never"])} 项' if len(sc['never']) > 40 else ''))
+    lines.append('')
+    return '\n'.join(lines)
+
+
+def summary_line(record):
+    h = record['happened']
+    nv = record['never']
+    sc = record['scenes']
+    top_fail = _top_failures(record, 3)
+    fail_s = ', '.join(f'{k}:{bad}' for bad, _, _, k, _ in top_fail) or 'none'
+    return (f'intents={len(h["intents"])} drives={len(h["drives"])} actions={len(h["actions"])} '
+            f'clips={len(h["clips"])} faces={len(h["faces"])} pres={len(h["presentation_semantics"])} '
+            f'speech={len(h["speech_events"])}/{len(h["speech_lines"])} '
+            f'never(d/p/c/s)={nv["drives"]["never_count"]}/{nv["presentations"]["never_count"]}/{nv["clips"]["never_count"]}/{nv["speech_events"]["never_count"]} '
+            f'scenes={len(sc["happened"])}h/{len(sc["partly"])}p/{len(sc["never"])}n top_fail=[{fail_s}]')
+
+
+def record_of(path, scene_id=None, run_index=None, idle_limit=life_census.IDLE_LIMIT, catalogues=None):
+    """Single-pass census + record from a log file."""
+    rec = Recorder(catalogues=catalogues)
+    raw = life_census.read(path, idle_limit=idle_limit, observer=rec)
+    census = life_census.build(raw)
+    if scene_id is None:
+        m = re.match(r'^(.+?)-(\d+)$', Path(path).stem)
+        if m:
+            scene_id, run_index = m[1], run_index or int(m[2])
+    record = rec.build(raw, scene_id=scene_id, run_index=run_index, source_log=path)
+    return census, record
+
+
+def _load_or_record(path, catalogues=None):
+    p = Path(path)
+    if p.suffix.lower() == '.json':
+        return json.loads(p.read_text(encoding='utf-8'))
+    _, rec = record_of(p, catalogues=catalogues)
+    return rec
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('inputs', type=Path, nargs='+', help='a smoke log (or record.json/logs with --join)')
+    parser.add_argument('--join', action='store_true', help='summarize several record.json or old log files together')
+    parser.add_argument('--scene', help='override scene id')
+    parser.add_argument('--run', type=int, help='override run index')
+    parser.add_argument('--json', type=Path, dest='out_json')
+    parser.add_argument('--md', type=Path, dest='out_md')
+    parser.add_argument('--out-json', type=Path, dest='join_json')
+    parser.add_argument('--out-md', type=Path, dest='join_md')
+    parser.add_argument('--quiet', action='store_true')
+    args = parser.parse_args()
+
+    t0 = time.monotonic()
+    out_json = args.out_json or args.join_json
+    out_md = args.out_md or args.join_md
+    if args.join:
+        cats = get_catalogues()
+        recs = [_load_or_record(p, catalogues=cats) for p in args.inputs]
+        record = join_records(recs)
+    else:
+        _, record = record_of(args.inputs[0], scene_id=args.scene, run_index=args.run)
+
+    if out_json:
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    md = render_md(record)
+    if out_md:
+        out_md.parent.mkdir(parents=True, exist_ok=True)
+        out_md.write_text(md, encoding='utf-8')
+    if not args.quiet:
+        print(f'{summary_line(record)} ({time.monotonic() - t0:.2f}s)')
+
+
+if __name__ == '__main__':
+    main()
