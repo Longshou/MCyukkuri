@@ -43,16 +43,23 @@ public final class GrowthSize {
     public static float largestOnStem(int count){
         var sizes=BIRTH.getAsJsonObject("stem").getAsJsonArray("max_scale_by_count");return sizes.get(Math.clamp(count,1,sizes.size())-1).getAsFloat();
     }
-    /** Project design: UUID-seeded 0.0001 steps inside the baby span, without duplicates in a litter. */
+    /** Project design: live births draw 0.0001 steps across the baby span; stems scale down with stalk and mother load. */
     public static void assignBirthSizes(FamilyData.Brood brood){
+        assignBirthSizes(brood,brood.children.size());
+    }
+    public static void assignBirthSizes(FamilyData.Brood brood,int motherTotal){
         var used=new HashSet<Integer>();
         boolean stem=brood.kind==FamilyData.BirthKind.STEM;var range=BIRTH.getAsJsonObject(stem?"stem":"live");
-        int first=Math.round(range.get("min_scale").getAsFloat()*10000),last=Math.round((stem?largestOnStem(brood.children.size()):range.get("max_scale").getAsFloat())*10000);
+        float minScale=range.get("min_scale").getAsFloat(),maxScale=stem?largestOnStem(brood.children.size()):range.get("max_scale").getAsFloat();
+        int first=Math.round(minScale*10000),last=Math.round(maxScale*10000);
         for(var child:brood.children){
             if(brood.kind==FamilyData.BirthKind.EGG){child.birthScale=EGG;continue;}
             var random=new Random(brood.id.getMostSignificantBits()^brood.id.getLeastSignificantBits()
                     ^child.id.getMostSignificantBits()^Long.rotateLeft(child.id.getLeastSignificantBits(),17));
-            int value=first+random.nextInt(last-first+1);
+            int value=stem
+                    ?Math.round(StalkRules.stemBirthScale(brood.children.size(),motherTotal,minScale,maxScale,random.nextDouble())*10000)
+                    :first+random.nextInt(last-first+1);
+            value=Math.clamp(value,first,last);
             while(!used.add(value))value=value==last?first:value+1;
             child.birthScale=value/10000f;
         }
@@ -76,13 +83,14 @@ public final class GrowthSize {
     public static float scale(FamilyLife.Stage stage,long nourishment,long maturity,float adultScale,boolean house,float birthScale){
         var s=house?HOUSE:ORDINARY;float q=nourishment/(float)Math.max(1,maturity);
         float start=birthScale>0?birthScale:house?EGG:LIVE,size;
+        float adultFloor=house?s[2].min():Math.min(s[2].min(),adultScale);
         if(q<=s[0].to())size=Mth.lerp(q/Math.max(1e-6f,s[0].to()),start,s[0].max());
         else if(q<=s[1].to())size=Mth.lerp((q-s[1].from())/(s[1].to()-s[1].from()),s[1].min(),s[1].max());
-        else size=Mth.lerp(Math.min(1,(q-s[2].from())/(s[2].to()-s[2].from())),s[2].min(),house?s[2].max():adultScale);
+        else size=Mth.lerp(Math.min(1,(q-s[2].from())/(s[2].to()-s[2].from())),adultFloor,house?s[2].max():adultScale);
         return switch(stage){
             case BABY->Math.min(size,s[0].max());
             case JUVENILE->Math.min(size,s[1].max());
-            default->Math.max(size,s[2].min());
+            default->house?Math.max(size,s[2].min()):Math.min(adultScale,Math.max(size,adultFloor));
         };
     }
     /** Relative locomotion within the species: small children gradually acquire the adult's stride. */

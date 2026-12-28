@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.client;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
@@ -136,23 +137,38 @@ final class FamilyRenderer {
     }
     private static final float[] STILL={0,0};
     static boolean visible(YukkuriView mother) {
-        return mother.broodCount() > 0 && mother.isAlive() && !mother.profile().houseBody();
+        return !mother.stalks(0).isEmpty() && mother.isAlive() && !mother.profile().houseBody();
     }
 
     static void render(YukkuriView mother,float partialTick,PoseStack pose,MultiBufferSource buffers,int light) {
-        int count=mother.broodCount();
-        float progress=mother.broodProgress(partialTick),scale=mother.growthScale(),variation=mother.broodVariation();
-        int types=0;for(int i=0;i<count;i++)types|=mother.broodVariant(i).ordinal()<<(i*4);
-        // Where her forehead really is, with her step, her lean and her breath: from there the stalk hangs behind.
-        var root=FamilyGeometry.root(mother.getVariant()).scale(scale);var forehead=pose.last().pose().transformPosition((float)root.x,(float)root.y,(float)root.z,TMP_POS);
-        var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();var sway=StemSway.of(mother);
-        sway.follow(forehead.x+camera.x,forehead.y+camera.y,forehead.z+camera.z,mother.ageTicks()+partialTick);
+        var stalks=mother.stalks(partialTick);
+        if(stalks.isEmpty())return;
+        float scale=mother.growthScale();
+        var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        var root=FamilyGeometry.root(mother.getVariant()).scale(scale);
         // The solid rim is the minimum height of a hanging fruit while the hull tilts.
         var hat=mother.vehicleHat();
         float floor=hat==null?Float.NEGATIVE_INFINITY:(float)((hat.getPosition(partialTick).y
                 +hat.profile().rimY()*hat.hullScale()/16-mother.getPosition(partialTick).y)/mother.getScale());
-        renderStem(count,progress,scale,variation,mother.getVariant(),mother.broodBornMask(),types,mother.hasSpentStem(),
-                mother.ageTicks()+partialTick,mother.stemTicks(partialTick),sway,mother.getId(),floor,mother::birthChildScale,pose,buffers,light);
+        int total=stalks.size();
+        for(int s=0;s<total;s++){
+            var stalk=stalks.get(s);
+            var seat=FamilyGeometry.seat(total,s);
+            double shiftX=seat.right()*scale;
+            // Where this stalk's forehead root really is, with her step, her lean and her breath: from there it hangs behind.
+            var forehead=pose.last().pose().transformPosition((float)(root.x+shiftX),(float)root.y,(float)root.z,TMP_POS);
+            var sway=StemSway.of(mother,stalk.seed());
+            sway.follow(forehead.x+camera.x,forehead.y+camera.y,forehead.z+camera.z,mother.ageTicks()+partialTick);
+            pose.pushPose();
+            if(seat.right()!=0||seat.turn()!=0){
+                pose.translate(root.x+shiftX,root.y,root.z);
+                pose.mulPose(Axis.YP.rotationDegrees(-seat.turn()));
+                pose.translate(-root.x,-root.y,-root.z);
+            }
+            renderStem(stalk.count(),stalk.progress(),scale,stalk.variation(),mother.getVariant(),stalk.born(),stalk.types(),false,
+                    mother.ageTicks()+partialTick,stalk.stemTicks(),sway,stalk.seed(),floor,stalk::childScale,pose,buffers,light);
+            pose.popPose();
+        }
     }
     /** {@code sway}: how it hangs behind its mother's movement, none on a planted stem; {@code seed}: when its children stir; {@code drop} are the
      *  ticks since the first ripe fruit let go ({@link StemDrop}): then the stalk moves only with that, as the server reckons. */
@@ -239,8 +255,9 @@ final class FamilyRenderer {
         if(look==null)return;
         float p=stem.progress(),scale=stem.growthScale(),unit=stem.entityScale(),variation=stem.variation();
         int count=stem.count();
-        var stalk=StemLine.of(count,FamilyGeometry.extension(p),scale,variation,stem.mother());
-        var origin=FamilyGeometry.root(stem.mother()).scale(scale);
+        var seat=stem.seat();
+        var stalk=StemLine.of(count,FamilyGeometry.extension(p),scale,variation,stem.mother(),seat);
+        var origin=FamilyGeometry.root(stem.mother()).scale(scale).add(seat.right()*scale,0,0);
         float turn=(float)-Math.toRadians(roll);
         var relative=stalk.points().stream().map(q->q.subtract(origin).scale(unit).zRot(turn)).toList();
         int n=relative.size();
@@ -259,7 +276,7 @@ final class FamilyRenderer {
         int fruitCount=0;
         for(int i=0;i<count;i++){
             if(!stem.attached(i))continue;
-            Vec3 living=FamilyGeometry.socket(count,i,scale,variation,stem.mother());
+            Vec3 living=FamilyGeometry.socket(count,i,scale,variation,stem.mother(),seat);
             double fraction=stalk.fraction(living);
             float grown=FamilyGeometry.pedicelGrowth(p,fraction);
             if(grown<=0)continue;
@@ -267,7 +284,7 @@ final class FamilyRenderer {
             float size=FamilyGeometry.fruitScale(p,count,i,stem.birthScale(i));
             Vec3 socket=StemLine.pointAt(curve,along,fraction*total);
             Vec3 anchor=FamilyGeometry.hangingAnchor(child,size).multiply(shrivel);
-            double length=(grown*(FamilyGeometry.pendant(count,i,scale)+FamilyGeometry.hangOffset(count,i,scale).length())+(size>0?FamilyGeometry.hangClearance(child,size)*shrivel.y-anchor.y:0))*unit*look.slack();
+            double length=(grown*(FamilyGeometry.pendant(count,i,scale)+FamilyGeometry.hangOffset(count,i,scale,seat).length())+(size>0?FamilyGeometry.hangClearance(child,size)*shrivel.y-anchor.y:0))*unit*look.slack();
             anchor=anchor.scale(unit);
             fillLimp(socket,length,anchor.y,(count-1-i)%2==0?1:-1,look.splay());
             pedicelRadii(scale*variation*unit*look.thickness()*(.5+.5*grown));

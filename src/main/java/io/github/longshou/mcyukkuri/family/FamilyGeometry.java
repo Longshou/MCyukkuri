@@ -25,6 +25,24 @@ public final class FamilyGeometry {
             STAGGER=GROWTH.get("fruit_stagger").getAsFloat(), TIP_TAPER=GROWTH.get("tip_taper").getAsFloat()/16;
     private static final JsonObject PEDICEL=STEM.getAsJsonObject("pedicel");
     private static final double AHEAD=PEDICEL.get("forward").getAsDouble();
+    /** Forehead placement of one stalk among {@code 1..3} side by side (from {@code stem.json} {@code seats}): offset to her right in blocks and yaw turn in degrees. */
+    public record Seat(double right,float turn){
+        public static final Seat CENTER=new Seat(0,0);
+        Vec3 turn(Vec3 v){return turn==0?v:v.yRot((float)-Math.toRadians(turn));}
+    }
+    private static final Seat[][] SEATS=seats();
+    private static Seat[][] seats(){
+        var raw=STEM.getAsJsonObject("seats");var out=new Seat[StalkRules.MAX_STALKS][];
+        for(int total=1;total<=StalkRules.MAX_STALKS;total++){
+            var row=raw.getAsJsonArray(String.valueOf(total));out[total-1]=new Seat[row.size()];
+            for(int slot=0;slot<row.size();slot++){var pair=row.get(slot).getAsJsonArray();out[total-1][slot]=new Seat(pair.get(0).getAsDouble()/16,pair.get(1).getAsFloat());}
+        }
+        return out;
+    }
+    public static Seat seat(int total,int slot){
+        var row=SEATS[Math.clamp(total,1,StalkRules.MAX_STALKS)-1];
+        return row[Math.clamp(slot,0,row.length-1)];
+    }
     /** A stalk with so many children (art/props/family-life/fit_stem.py), in blocks from its root at the mother's size 1. */
     private record Stalk(Vec3[] points,double[] radius,int[] sockets,int[] side,double[] reach,double[] drop){}
     private static final Stalk[] STALKS=new Stalk[5];
@@ -88,21 +106,28 @@ public final class FamilyGeometry {
         var a=DATA.getAsJsonObject("variants").getAsJsonObject(mother.assetId()).getAsJsonArray("root");
         return new Vec3(a.get(0).getAsDouble()/16,a.get(1).getAsDouble()/16,a.get(2).getAsDouble()/16);
     }
-    /** A point of the stalk on this mother: from her root, carried out over her brim or fringe within its first rise. */
-    private static Vec3 point(Vec3 at,float scale,float variance,YukkuriVariant mother) {
+    /** A point of the stalk on this mother: from her root, shifted to its seat, turned outward and carried out over her brim or fringe within its first rise. */
+    private static Vec3 point(Vec3 at,float scale,float variance,YukkuriVariant mother,Seat seat) {
         var variant=DATA.getAsJsonObject("variants").getAsJsonObject(mother.assetId());
         // The places never shrink below the standard parent's, so small adults cannot press the children into one another.
         double extent=Math.max(1,scale),rise=at.y*variance*extent;
         double out=variant.has("depth_clearance")?variant.get("depth_clearance").getAsDouble()/16*extent*Math.clamp(rise/(variant.get("clearance_rise").getAsDouble()/16*extent),0,1):0;
-        return root(mother).scale(scale).add(at.x*variance*extent,rise,at.z*variance*extent-out);
+        var relative=new Vec3(at.x*variance*extent,rise,at.z*variance*extent-out);
+        return root(mother).scale(scale).add(seat.right()*scale,0,0).add(seat.turn(relative));
     }
     /** The authored points of the full-length stalk; a growing stem shows only its first part. */
     public static List<Vec3> arc(int count,float scale,float variance,YukkuriVariant mother) {
-        List<Vec3> result=new ArrayList<>();for(var at:stalk(count).points())result.add(point(at,scale,variance,mother));
+        return arc(count,scale,variance,mother,Seat.CENTER);
+    }
+    public static List<Vec3> arc(int count,float scale,float variance,YukkuriVariant mother,Seat seat) {
+        List<Vec3> result=new ArrayList<>();for(var at:stalk(count).points())result.add(point(at,scale,variance,mother,seat));
         return result;
     }
     public static Vec3 socket(int count,int index,float scale,float variance,YukkuriVariant mother) {
-        return point(stalk(count).points()[knot(count,index)],scale,variance,mother);
+        return socket(count,index,scale,variance,mother,Seat.CENTER);
+    }
+    public static Vec3 socket(int count,int index,float scale,float variance,YukkuriVariant mother,Seat seat) {
+        return point(stalk(count).points()[knot(count,index)],scale,variance,mother,seat);
     }
     /** Where a pedicel points as it leaves its knot: to alternate sides and a little on along the stalk; an only child hangs straight down. */
     public static Vec3 branchHeading(int count,int index) {
@@ -111,7 +136,10 @@ public final class FamilyGeometry {
     }
     /** Reach of the bent pedicel: at rest the child hangs plumb below its knot + this offset. */
     public static Vec3 hangOffset(int count,int index,float scale) {
-        return branchHeading(count,index).scale(stalk(count).reach()[index]*Math.max(1,scale));
+        return hangOffset(count,index,scale,Seat.CENTER);
+    }
+    public static Vec3 hangOffset(int count,int index,float scale,Seat seat) {
+        return seat.turn(branchHeading(count,index).scale(stalk(count).reach()[index]*Math.max(1,scale)));
     }
     /** This child's pedicel: its drop below the hang point before a fruit's own hang clearance, in blocks; no two on a stalk are alike. */
     public static double pendant(int count,int index,float motherScale) { return stalk(count).drop()[index]*motherScale; }

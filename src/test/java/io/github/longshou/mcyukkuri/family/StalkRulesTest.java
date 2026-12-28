@@ -1,0 +1,69 @@
+package io.github.longshou.mcyukkuri.family;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class StalkRulesTest {
+    @Test void allowsUpToThreeStalksOnly() {
+        assertTrue(StalkRules.canAddBrood(false, 0, false));
+        assertTrue(StalkRules.canAddBrood(false, 0, true));
+        assertTrue(StalkRules.canAddBrood(false, 1, true));
+        assertTrue(StalkRules.canAddBrood(false, 2, true));
+        assertFalse(StalkRules.canAddBrood(false, 3, true));
+        assertFalse(StalkRules.canAddBrood(false, 1, false));
+        assertFalse(StalkRules.canAddBrood(true, 0, true));
+    }
+
+    @Test void birthSizeDecreasesWithStalkCountAndMotherTotalAndRespectsCaps() {
+        float[] caps = {0.19f, 0.19f, 0.165f, 0.13f, 0.107f};
+        float prev = 1f;
+        for (int n = 1; n <= 5; n++) {
+            float mid = StalkRules.stemBirthScale(n, n, 0.10f, caps[n - 1], 0.5);
+            assertTrue(mid < prev, "count " + n + " must be smaller than " + (n - 1) + ": " + mid + " vs " + prev);
+            assertTrue(mid >= 0.10f && mid <= caps[n - 1], "out of bounds for " + n + ": " + mid);
+            float lo = StalkRules.stemBirthScale(n, n, 0.10f, caps[n - 1], 0.0);
+            float hi = StalkRules.stemBirthScale(n, n, 0.10f, caps[n - 1], 1.0);
+            assertTrue(hi > lo && lo >= 0.10f && hi <= caps[n - 1], "jitter must stay small and valid for " + n);
+            prev = mid;
+        }
+        float oneAlone = StalkRules.stemBirthScale(1, 1, 0.10f, 0.19f, 0.5);
+        float oneOfTwo = StalkRules.stemBirthScale(1, 2, 0.10f, 0.19f, 0.5);
+        float oneOfThree = StalkRules.stemBirthScale(1, 3, 0.10f, 0.19f, 0.5);
+        assertTrue(oneOfTwo < oneAlone && oneOfThree < oneOfTwo);
+
+        float threeAlone = StalkRules.stemBirthScale(3, 3, 0.10f, 0.165f, 0.5);
+        float threeOfSix = StalkRules.stemBirthScale(3, 6, 0.10f, 0.165f, 0.5);
+        float threeOfNine = StalkRules.stemBirthScale(3, 9, 0.10f, 0.165f, 0.5);
+        assertTrue(threeOfSix < threeAlone && threeOfNine < threeOfSix);
+        assertEquals(0.10f, StalkRules.stemBirthScale(3, 9, 0.10f, 0.165f, 0.5), 1e-5f);
+    }
+
+    @Test void earlyFallSurvivalChecksEightyPercentBoundary() {
+        assertFalse(StalkRules.survivesEarlyFall(0.799f));
+        assertFalse(StalkRules.survivesEarlyFall(Float.NaN));
+        assertTrue(StalkRules.survivesEarlyFall(0.80f));
+        assertTrue(StalkRules.survivesEarlyFall(0.95f));
+    }
+
+    @Test void crowdedBirthDetectsSingleLargeStalkAndMultiStalkLoad() {
+        assertFalse(StalkRules.isCrowdedBirth(1, 1));
+        assertFalse(StalkRules.isCrowdedBirth(3, 3));
+        assertFalse(StalkRules.isCrowdedBirth(2, 4));
+        assertTrue(StalkRules.isCrowdedBirth(4, 4));
+        assertTrue(StalkRules.isCrowdedBirth(5, 5));
+        assertTrue(StalkRules.isCrowdedBirth(3, 5));
+        assertTrue(StalkRules.isCrowdedBirth(2, 6));
+    }
+
+    @Test void stuntedAdultFactorStaysWithinEightyToNinetyPercent() {
+        float mild = StalkRules.stuntedAdultFactor(20f, 0.5);
+        float severe = StalkRules.stuntedAdultFactor(80f, 0.5);
+        assertTrue(mild >= 0.80f && mild <= 0.90f);
+        assertTrue(severe >= 0.80f && severe <= 0.90f);
+        assertTrue(severe < mild);
+        assertTrue(StalkRules.stuntedAdultFactor(0f, 1.0) <= 0.90f);
+        assertTrue(StalkRules.stuntedAdultFactor(100f, 0.0) >= 0.80f);
+    }
+}

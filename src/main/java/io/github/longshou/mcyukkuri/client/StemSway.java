@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.family.StalkRules;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.util.Mth;
@@ -10,7 +12,7 @@ import net.minecraft.util.Mth;
  * late, each at its own pace, and swing on when she has stopped; and now and then a child stirs in its sleep. Display only.
  */
 final class StemSway {
-    private static final Map<YukkuriView, StemSway> SEEN = new WeakHashMap<>();
+    private static final Map<YukkuriView, Map<Integer, StemSway>> SEEN = new WeakHashMap<>();
     private static final double STEP = .5, TURN = 2 * Math.PI / 20;
     /** The stalk, then the children from its end to the root: swings a second and how soon they die down. No two alike. */
     private static final double[] PACE = {1.5, 2, 2.26, 1.82, 2.4, 2.12};
@@ -25,7 +27,11 @@ final class StemSway {
     private final double[] off = new double[18], speed = new double[18];
     private double x, y, z, clock = Double.NaN, walked;
 
-    static StemSway of(YukkuriView mother) { return SEEN.computeIfAbsent(mother, key -> new StemSway()); }
+    static StemSway of(YukkuriView mother, int seed) {
+        var map = SEEN.computeIfAbsent(mother, key -> new HashMap<>(StalkRules.MAX_STALKS));
+        if (map.size() >= StalkRules.MAX_STALKS && !map.containsKey(seed)) map.clear();
+        return map.computeIfAbsent(seed, key -> new StemSway());
+    }
 
     /** Her forehead is now here in the world; {@code now} in ticks. */
     void follow(double nx, double ny, double nz, double now) {

@@ -217,6 +217,17 @@ public interface YukkuriView {
     String waterDistressPhase();
     long waterDistressStartTick();
     boolean waterDistressEffort();
+    record StalkView(int count, int born, int types, float progress, float variation, float stemTicks, int[] scales, int seed) {
+        public float childScale(int index) {
+            return index >= 0 && index < scales.length && scales[index] > 0
+                    ? scales[index] / 10000f : io.github.longshou.mcyukkuri.family.GrowthSize.STEM;
+        }
+    }
+    default java.util.List<StalkView> stalks(float partialTick) { return java.util.List.of(); }
+    default boolean hasUnbornStem() {
+        for (var stalk : stalks(0)) if (stalk.count() > Integer.bitCount(stalk.born())) return true;
+        return broodCount() > Integer.bitCount(broodBornMask());
+    }
     int broodCount();
     int broodBornMask();
     float broodProgress();

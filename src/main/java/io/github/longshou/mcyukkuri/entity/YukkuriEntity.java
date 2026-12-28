@@ -1027,6 +1027,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean repeatHitIgnored(DamageSource source,float amount){ return damage().repeatHitIgnored(source, amount); }
     public float growthScale() { return sync().growthScale(); }
     public int lifeStage() { return sync().lifeStage(); }
+    public List<YukkuriView.StalkView> stalks(float partialTick) { return sync().stalks(partialTick); }
     public int broodCount() { return sync().broodCount(); }
     public int broodBornMask() { return sync().broodBornMask(); }
     public float broodProgress() { return sync().broodProgress(); }
