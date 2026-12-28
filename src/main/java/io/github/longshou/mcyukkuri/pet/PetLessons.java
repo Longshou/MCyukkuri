@@ -39,7 +39,7 @@ public final class PetLessons {
     private State state = State.IDLE;
     private Ability kind;
     private UUID owner, markCard;
-    private boolean completed;
+    private boolean completed, feedbackFromGesture;
     private int feedbackLeft, today, dayClock, routineObserveLeft;
     private long nextStudy;
     private int lastSeenYoung;
@@ -108,8 +108,8 @@ public final class PetLessons {
             default -> throw new IllegalArgumentException("Not a care routine: " + skill);
         };
     }
-    /** Preview stays side-effect free. */
-    public String refusal(Player player, Ability skill) {
+    /** Shared eligibility gates for directed lessons and live gesture feedback (skips only the gesture's own watch clip). */
+    public String gestureRefusal(Player player) {
         boolean tooScared = animal.pet().ownedBy(player.getUUID())
                 ? io.github.longshou.mcyukkuri.social.SocialDisposition.ownerDread(animal, player.getUUID()) >= io.github.longshou.mcyukkuri.social.OwnerFear.PLEAD_DREAD
                 : animal.life().personality().fear(player.getUUID()) >= BondLevels.SOCIAL_FEAR_LIMIT;
@@ -117,9 +117,17 @@ public final class PetLessons {
         if (!animal.childhood().canLearn() || !animal.subspecies().acceptsLesson(player.getUUID())) return "distracted";
         if (animal.life().nutrition() < 30) return "hungry";
         if (animal.life().energy() < 25 || animal.life().isSleeping()) return "tired";
-        if (animal.isPassenger() || animal.isCommandPlaying() || animal.life().mealTicks() > 0) return "distracted";
+        if (animal.isPassenger() || animal.life().mealTicks() > 0) return "distracted";
         if (!animal.pet().isPet() || !animal.pet().readyFor(player)) return "not_ready";
         if (animal.pet().cooldown() > 0) return "cooldown";
+        return null;
+    }
+
+    /** Preview stays side-effect free. */
+    public String refusal(Player player, Ability skill) {
+        var base = gestureRefusal(player);
+        if (base != null) return base;
+        if (animal.isCommandPlaying()) return "distracted";
         return preconditionOk(player, skill) ? null : "need_" + skill.key();
     }
     public boolean start(Player player, Ability skill) {
@@ -295,6 +303,12 @@ public final class PetLessons {
                 animal.isInWaterOrBubble(), animal.isOnFire(), animal.hurtTime);
         player.displayClientMessage(Component.translatable("pet.mcyukkuri.lesson.interrupted", animal.getDisplayName()), true);
     }
+    private void markGestureLessonDone() {
+        if (!feedbackFromGesture) return;
+        animal.pet().setCooldown(COOLDOWN);
+        if (dayClock <= 0) dayClock = 1;
+        today++;
+    }
     public boolean praise(Player player) {
         if (!awaitingFeedback() || !player.getUUID().equals(owner)) return false;
         if (completed) {
@@ -304,6 +318,7 @@ public final class PetLessons {
             if (!animal.life().isSleeping() && animal.life().mealTicks() == 0) animal.playAction("joy_jump");
             animal.skills().practise(kind, 1, "feedback");
             animal.life().personality().experienced(Trait.SELF_CONTROL, 1, "lesson_praise");
+            markGestureLessonDone();
         }
         end();
         return true;
@@ -316,12 +331,14 @@ public final class PetLessons {
         boolean cold = action == CareAction.COLD;
         animal.mind().impulse(cold ? Sweetness.Channel.HUMILIATION : Sweetness.Channel.PAIN,
                 cold ? 4 : 10, player.getUUID(), cold ? "cold" : "wounded", eventId, 300, 100);
+        markGestureLessonDone();
         end();
     }
     /** The accepted serving carries any timely feedback until it is swallowed or leaves this mouth. */
     public Ability offeredReward(UUID giver) {
         if (!awaitingFeedback() || !owner.equals(giver)) return null;
         Ability earned = completed ? kind : null;
+        if (earned != null) markGestureLessonDone();
         end();
         return earned;
     }
@@ -331,12 +348,13 @@ public final class PetLessons {
         animal.mind().ease(5, "warm", animal.pet().owner(), 200);
         animal.life().personality().experienced(Trait.SELF_CONTROL, 1, "lesson_reward");
     }
-    /** Opens the existing praise/sweet feedback window for a live gesture attempt without starting a directed lesson or cooldown. */
+    /** Opens the existing praise/sweet feedback window for a live gesture attempt under the same eligibility and cooldown rules as lessons. */
     public void openFeedback(Player trainer, Ability skill, boolean success) {
-        if (animal.level().isClientSide || !animal.isAlive() || !animal.pet().isPet() || !animal.pet().owned(trainer)) return;
-        if (state == State.RUNNING) return;
+        if (animal.level().isClientSide || !animal.isAlive() || state == State.RUNNING) return;
+        if (gestureRefusal(trainer) != null) return;
         if (state == State.AWAITING && (kind != skill || !trainer.getUUID().equals(owner))) return;
-        kind = skill; owner = trainer.getUUID(); completed = success; state = State.AWAITING; feedbackLeft = FEEDBACK_WINDOW;
+        kind = skill; owner = trainer.getUUID(); completed = success; feedbackFromGesture = true;
+        state = State.AWAITING; feedbackLeft = FEEDBACK_WINDOW;
         if (markCard != null) Staging.removeCard(level(), markCard);
         markCard = Staging.card(level(), animal.position().add(0, animal.getBbHeight() + .6, 0),
                 Component.translatable("pet.mcyukkuri.card.feedback"), FEEDBACK_WINDOW + 10, 1.6f);
@@ -351,6 +369,7 @@ public final class PetLessons {
     }
     private void end() {
         state = State.IDLE;
+        feedbackFromGesture = false;
         feedbackLeft = routineObserveLeft = 0;
         kind = null;
         owner = null;

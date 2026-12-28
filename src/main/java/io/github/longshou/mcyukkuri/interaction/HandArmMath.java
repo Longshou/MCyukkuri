@@ -4,21 +4,36 @@ import java.util.List;
 
 /**
  * Pure arm-pose geometry for vanilla player arms (no fingers) while holding, squeezing or pointing at a yukkuri in first and third person.
- * Single-handed below {@link #ONE_HAND_SCALE} (babies and small young); both arms from there up; pointing always uses the main arm.
- * No Minecraft imports, so unit tests run directly.
+ * Single source of truth for where a held body sits relative to its operator's eyes ({@link #heldBodyOffset}), so {@code OperationLife} and
+ * the posed vanilla arms always meet across sizes, handedness, crouch states and pitches. No Minecraft imports, so unit tests run directly.
  */
 public final class HandArmMath {
     public enum Mode { NONE, HOLD, SQUEEZE, POINT }
 
     /** World render scale ({@code growthScale * getScale}) below which one hand carries or squeezes the body comfortably. */
     public static final double ONE_HAND_SCALE = 0.42;
-    /** Distance from a vanilla PlayerModel arm pivot to its wrist tip, in blocks (10 / 16). */
+    /** Vanilla {@code PlayerRenderer} scale factor (15 / 16). */
+    public static final float PLAYER_SCALE = 0.9375f;
+    /** Distance from a vanilla PlayerModel arm pivot to its wrist tip in model blocks (10 / 16). */
     public static final float ARM_TIP_BLOCKS = 10f / 16f;
+    /** World-space distance from a player's shoulder pivot to the end of the vanilla arm (10 / 16 * 0.9375). */
+    public static final float ARM_REACH = ARM_TIP_BLOCKS * PLAYER_SCALE;
+    /** World-space lateral offset of either shoulder pivot from the player's midline (5 / 16 * 0.9375). */
+    public static final float SHOULDER_X = 5f / 16f * PLAYER_SCALE;
+    /** World-space eye-to-shoulder vertical offsets (standing and crouching). */
+    public static final float SHOULDER_DY_STAND = -0.33f;
+    public static final float SHOULDER_DY_CROUCH = -0.17f;
+    /** World-space distance from the player's midline to the front face of the torso (2 / 16 * 0.9375). */
+    public static final float CHEST_FRONT = 2f / 16f * PLAYER_SCALE;
 
     private HandArmMath() {}
 
     public static boolean twoHands(Mode mode, double worldScale) {
         return (mode == Mode.HOLD || mode == Mode.SQUEEZE) && worldScale >= ONE_HAND_SCALE;
+    }
+
+    public static float shoulderOffsetY(boolean crouching) {
+        return crouching ? SHOULDER_DY_CROUCH : SHOULDER_DY_STAND;
     }
 
     /** Vanilla HumanoidModel Euler rotations in radians; {@code active == false} leaves that arm untouched. */
@@ -32,12 +47,108 @@ public final class HandArmMath {
 
     public record Vec(float x, float y, float z) {}
 
+    /**
+     * Head-frame (+X right, +Y up, +Z forward) centre of the held body relative to the operator's eye position, plus the un-rotated
+     * shoulder-relative depth/height and near-flank grip setback used to keep oversized bodies clear of the chest and still in reach.
+     */
+    public record HeldOffset(float x, float y, float z, float forward, float shoulderRelY, float gripBack, boolean twoHands) {}
+
     /** Camera-space (+X right, +Y up, -Z forward) arm placement whose +Y axis points along {@code dir} from {@code pivot}. */
     public record FirstPersonArm(boolean right, float pivotX, float pivotY, float pivotZ, float dirX, float dirY, float dirZ) {}
 
     private static float clamp(float v, float lo, float hi) { return Math.max(lo, Math.min(hi, v)); }
 
-    public static ThirdPerson thirdPerson(Mode mode, double worldScale, boolean leftMain, float headYawRad, float headPitchRad, float ageInTicks) {
+    private static float pitchFollow(float pitchRad) { return clamp(pitchRad * 0.55f, -0.45f, 0.45f); }
+
+    /**
+     * Shared body placement for {@code OperationLife} and {@link #thirdPerson}: clears the player's chest by at least 0.05 blocks and
+     * stays within {@link #ARM_REACH} of the gripping shoulder(s) for every size from baby ({@code 0.10}) to deibu ({@code 1.50}).
+     */
+    public static HeldOffset heldBodyOffset(float halfWidth, float halfHeight, float pitchRad,
+            double worldScale, boolean leftMain, boolean crouching) {
+        float shY = shoulderOffsetY(crouching);
+        boolean two = worldScale >= ONE_HAND_SCALE;
+        float pFollow = pitchFollow(pitchRad);
+        float cosP = (float) Math.cos(pFollow);
+        float sinP = (float) Math.sin(pFollow);
+        if (!two) {
+            float cx = leftMain ? -0.06f : 0.06f;
+            float lat = SHOULDER_X - Math.abs(cx);
+            float dyC = -0.05f;
+            float targetY = dyC - halfHeight * 0.65f;
+            float reach = ARM_REACH * 0.95f;
+            float maxF = (float) Math.sqrt(Math.max(0.04f, reach * reach - lat * lat - targetY * targetY));
+            float minF = CHEST_FRONT + halfWidth + 0.04f;
+            float f = clamp(Math.max(minF, maxF), minF, Math.max(minF, maxF));
+            float ry = dyC * cosP - f * sinP;
+            float rz = dyC * sinP + f * cosP;
+            return new HeldOffset(cx, shY + ry, rz, f, dyC, 0f, false);
+        }
+        float gx = Math.min(halfWidth * 0.95f, 0.52f);
+        float lat = SHOULDER_X - gx;
+        float dyC = -0.10f;
+        float reach = ARM_REACH * 0.96f;
+        float maxReachF = (float) Math.sqrt(Math.max(0.04f, reach * reach - lat * lat - dyC * dyC));
+        float minFClear = CHEST_FRONT + halfWidth + 0.05f;
+        float f = Math.max(minFClear, Math.min(maxReachF, 0.55f + halfWidth * 0.25f));
+        float gripBack = clamp(f - maxReachF, 0f, halfWidth * 0.65f);
+        float ry = dyC * cosP - f * sinP;
+        float rz = dyC * sinP + f * cosP;
+        return new HeldOffset(0f, shY + ry, rz, f, dyC, gripBack, true);
+    }
+
+    /** Contact point in head frame (+X right, +Y up, +Z forward) relative to the operator's eye position. */
+    public static Vec heldContact(Mode mode, float halfWidth, float halfHeight, float pitchRad,
+            double worldScale, boolean leftMain, boolean crouching, boolean rightArm, float ageInTicks) {
+        var off = heldBodyOffset(halfWidth, halfHeight, pitchRad, worldScale, leftMain, crouching);
+        float shY = shoulderOffsetY(crouching);
+        float pFollow = pitchFollow(pitchRad);
+        float cosP = (float) Math.cos(pFollow);
+        float sinP = (float) Math.sin(pFollow);
+        float squeeze = mode == Mode.SQUEEZE ? 0.015f + (float) Math.sin(ageInTicks * 0.9f) * 0.010f : 0f;
+        if (!off.twoHands()) {
+            float ry = off.shoulderRelY() - halfHeight * 0.65f + squeeze;
+            return new Vec(off.x(), shY + ry * cosP - off.forward() * sinP, ry * sinP + off.forward() * cosP);
+        }
+        float side = rightArm ? 1f : -1f;
+        float tx = side * Math.max(0.02f, Math.min(halfWidth * 0.95f, 0.52f) - squeeze);
+        float gripF = off.forward() - off.gripBack();
+        float ry = off.shoulderRelY();
+        return new Vec(tx, shY + ry * cosP - gripF * sinP, ry * sinP + gripF * cosP);
+    }
+
+    /** Reconstructs the world-space wrist tip relative to the operator's eye position from vanilla model angles (for testing). */
+    public static Vec armTipThirdPerson(ArmAngles angles, boolean rightArm, boolean crouching) {
+        float sx = rightArm ? SHOULDER_X : -SHOULDER_X;
+        float sy = shoulderOffsetY(crouching);
+        double sinX = Math.sin(angles.xRot()), cosX = Math.cos(angles.xRot());
+        double sinY = Math.sin(angles.yRot()), cosY = Math.cos(angles.yRot());
+        float dx = (float) (-sinY * sinX) * ARM_REACH;
+        float dy = (float) (-cosX) * ARM_REACH;
+        float dz = (float) (-cosY * sinX) * ARM_REACH;
+        return new Vec(sx + dx, sy + dy, dz);
+    }
+
+    private static ArmAngles solveArm(boolean rightArm, boolean crouching, Vec targetTorso) {
+        float sx = rightArm ? SHOULDER_X : -SHOULDER_X;
+        float sy = shoulderOffsetY(crouching);
+        float dx = targetTorso.x - sx, dy = targetTorso.y - sy, dz = targetTorso.z;
+        float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-4f) return new ArmAngles(true, (float) (-Math.PI / 2), 0f, 0f);
+        dx /= len; dy /= len; dz /= len;
+        float xRot = (float) -Math.acos(clamp(-dy, -1f, 1f));
+        float yRot = (float) Math.atan2(dx, dz);
+        return new ArmAngles(true, xRot, clamp(yRot, -1.55f, 1.55f), 0f);
+    }
+
+    private static Vec rotateHeadToTorso(Vec head, float headYawRad) {
+        float cos = (float) Math.cos(headYawRad);
+        float sin = (float) Math.sin(headYawRad);
+        return new Vec(head.x * cos + head.z * sin, head.y, -head.x * sin + head.z * cos);
+    }
+
+    public static ThirdPerson thirdPerson(Mode mode, double worldScale, float halfWidth, float halfHeight,
+            boolean leftMain, boolean crouching, float headYawRad, float headPitchRad, float ageInTicks) {
         if (mode == Mode.NONE) return ThirdPerson.NONE;
         if (mode == Mode.POINT) {
             float x = clamp((float) (-Math.PI / 2) + headPitchRad, -2.75f, -0.08f);
@@ -45,23 +156,25 @@ public final class HandArmMath {
             var arm = new ArmAngles(true, x, y, 0f);
             return leftMain ? new ThirdPerson(ArmAngles.OFF, arm) : new ThirdPerson(arm, ArmAngles.OFF);
         }
-        boolean squeeze = mode == Mode.SQUEEZE;
-        float wobble = squeeze ? (float) Math.sin(ageInTicks * 0.9f) * 0.025f : 0f;
-        float pitchFollow = clamp(headPitchRad * 0.55f, -0.5f, 0.5f);
         if (!twoHands(mode, worldScale)) {
-            // In HumanoidModel rightArm inward is -yRot and leftArm inward is +yRot.
-            float side = leftMain ? -1f : 1f;
-            float x = clamp((squeeze ? -1.32f : -1.16f) + pitchFollow + wobble, -2.5f, -0.2f);
-            float y = clamp(headYawRad - side * (squeeze ? 0.24f : 0.16f), -1.3f, 1.3f);
-            float z = side * ((squeeze ? 0.12f : 0.06f) + wobble);
-            var arm = new ArmAngles(true, x, y, z);
-            return leftMain ? new ThirdPerson(ArmAngles.OFF, arm) : new ThirdPerson(arm, ArmAngles.OFF);
+            boolean right = !leftMain;
+            var contact = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, right, ageInTicks);
+            var arm = solveArm(right, crouching, rotateHeadToTorso(contact, headYawRad));
+            return right ? new ThirdPerson(arm, ArmAngles.OFF) : new ThirdPerson(ArmAngles.OFF, arm);
         }
-        float spread = clamp(0.28f - 0.10f * ((float) worldScale - (float) ONE_HAND_SCALE), 0.10f, 0.28f) + (squeeze ? 0.15f : 0f);
-        float x = clamp((squeeze ? -1.35f : -1.25f) + pitchFollow, -2.5f, -0.2f);
-        var right = new ArmAngles(true, x + wobble, clamp(headYawRad - spread, -1.3f, 1.3f), (squeeze ? 0.10f : 0.04f) + wobble);
-        var left = new ArmAngles(true, x - wobble, clamp(headYawRad + spread, -1.3f, 1.3f), -(squeeze ? 0.10f : 0.04f) - wobble);
-        return new ThirdPerson(right, left);
+        var rightTarget = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, true, ageInTicks);
+        var leftTarget = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, false, ageInTicks);
+        return new ThirdPerson(
+                solveArm(true, crouching, rotateHeadToTorso(rightTarget, headYawRad)),
+                solveArm(false, crouching, rotateHeadToTorso(leftTarget, headYawRad)));
+    }
+
+    /** Reprojects a camera-space point (+X right, +Y up, -Z forward) from the world FOV into the hand projection FOV. */
+    public static Vec projectToHandFov(Vec camPos, float worldFovDeg, float handFovDeg) {
+        float w = clamp(worldFovDeg, 10f, 170f);
+        float h = clamp(handFovDeg, 10f, 170f);
+        float scale = (float) (Math.tan(Math.toRadians(h * 0.5)) / Math.tan(Math.toRadians(w * 0.5)));
+        return new Vec(camPos.x * scale, camPos.y * scale, camPos.z);
     }
 
     public static List<FirstPersonArm> firstPerson(Mode mode, double worldScale, boolean leftMain,
@@ -72,14 +185,14 @@ public final class HandArmMath {
             return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.36f, -0.12f), new Vec(0f, -0.02f, -1.0f)));
         }
         boolean squeeze = mode == Mode.SQUEEZE;
-        float press = squeeze ? (float) Math.sin(ageInTicks * 0.9f) * 0.014f : 0f;
-        float cz = Math.min(heldCamCenter.z, -0.65f);
+        float press = squeeze ? 0.015f + (float) Math.sin(ageInTicks * 0.9f) * 0.012f : 0f;
+        float cz = Math.min(heldCamCenter.z, -0.45f);
         if (!twoHands(mode, worldScale)) {
             float s = leftMain ? -1f : 1f;
-            var target = new Vec(heldCamCenter.x, heldCamCenter.y - halfHeight * (squeeze ? 0.45f : 0.70f) + press, cz);
+            var target = new Vec(heldCamCenter.x, heldCamCenter.y - halfHeight * (squeeze ? 0.45f : 0.65f) + press, cz);
             return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.45f, -0.18f), target));
         }
-        float sideOffset = Math.max(0.12f, halfWidth * (squeeze ? 0.68f : 0.88f) - press);
+        float sideOffset = Math.max(0.10f, halfWidth * (squeeze ? 0.72f : 0.90f) - press);
         float ty = heldCamCenter.y - halfHeight * 0.10f;
         return List.of(
                 aim(true, new Vec(0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x + sideOffset, ty, cz)),

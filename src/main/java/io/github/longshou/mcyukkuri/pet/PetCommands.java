@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
@@ -113,12 +114,15 @@ public final class PetCommands {
 
     /** Takes the pointing hand down: if the pet understood a place, it stays there (second right click frees it). */
     public boolean lowerPoint(Player owner) {
+        return lowerPointTo(owner, understoodSpot, "lowered");
+    }
+
+    private boolean lowerPointTo(Player owner, Vec3 stayAt, String reason) {
         if (command != Command.POINT) return false;
-        var stayAt = understoodSpot;
         boolean watched = untaughtWatched;
         var who = by;
-        end("lowered");
-        if (watched && who != null) pet.pet().lessons().refreshFeedback(who, Ability.READ_HAND);
+        end(reason);
+        if (watched && who != null && "lowered".equals(reason)) pet.pet().lessons().refreshFeedback(who, Ability.READ_HAND);
         if (stayAt == null) return true;
         command = Command.STAY;
         by = owner.getUUID();
@@ -128,16 +132,15 @@ public final class PetCommands {
         recalled = false;
         anchorOverride = stayAt;
         HandHold.commanded(pet, by, Command.STAY);
-        GameplayLog.event(pet, "command", "point lowered -> STAY spot={} owner={}", format(stayAt), by);
+        GameplayLog.event(pet, "command", "point {} -> STAY spot={} owner={}", reason, format(stayAt), by);
         return true;
     }
 
     void markUntaughtWatched() { untaughtWatched = true; }
 
-    void setUnderstood(Vec3 spot, int extendTicks) {
+    void setUnderstood(Vec3 spot) {
         understoodSpot = spot;
         untaughtWatched = false;
-        extend(extendTicks);
     }
 
     /** The owner scolded a pet that wandered off its heel: it snaps back like a re-call. */
@@ -205,6 +208,19 @@ public final class PetCommands {
         if (command == null) return;
         String why = cancelReason();
         if (why != null) {
+            if (command == Command.POINT) {
+                var owner = owner();
+                if ("need".equals(why) && owner != null) {
+                    String line = pet.life().nutrition() < 30 ? "hungry" : pet.life().energy() < 25 ? "sleepy" : "cmd_lost";
+                    pet.showReaction("teary", line, FaceRules.Tier.MEDIUM);
+                    lowerPointTo(owner, pet.position(), "need");
+                } else if ("lost_owner".equals(why) && owner != null) {
+                    lowerPointTo(owner, understoodSpot, "lost_owner");
+                } else {
+                    end(why);
+                }
+                return;
+            }
             end(why);
             return;
         }
@@ -230,7 +246,7 @@ public final class PetCommands {
         if (owner == null) return "owner_gone";
         if (!pet.pet().ownedBy(by)) return "owner_changed";
         if (!pet.isAlive() || BehaviorContinuity.danger(pet)) return "danger";
-        if (pet.level().getGameTime() >= deadline) return started ? "deadline" : "unanswered";
+        if (command != Command.POINT && pet.level().getGameTime() >= deadline) return started ? "deadline" : "unanswered";
         if (!started) return null;
         if (pet.life().hasUrgentNeed()) return "need";
         if (pet.life().isSleeping()) return "asleep";

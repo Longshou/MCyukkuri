@@ -7,6 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 final class HandArmMathTest {
+    private static double dist(HandArmMath.Vec a, HandArmMath.Vec b) {
+        double dx = a.x() - b.x(), dy = a.y() - b.y(), dz = a.z() - b.z();
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
     @Test void handCountFollowsBodyScaleAndPointIsAlwaysOneHand() {
         assertFalse(HandArmMath.twoHands(HandArmMath.Mode.HOLD, 0.145));
         assertFalse(HandArmMath.twoHands(HandArmMath.Mode.SQUEEZE, 0.38));
@@ -16,34 +21,87 @@ final class HandArmMathTest {
         assertFalse(HandArmMath.twoHands(HandArmMath.Mode.NONE, 1.0));
     }
 
-    @Test void thirdPersonPosesFollowMainArmAndClampSqueezeInward() {
-        var none = HandArmMath.thirdPerson(HandArmMath.Mode.NONE, 1.0, false, 0f, 0f, 0f);
+    @Test void thirdPersonHandsTouchHeldBodyAcrossSizesPitchesAndCrouch() {
+        double[][] sizes = {
+                {0.10, 0.08, 0.07},
+                {0.15, 0.12, 0.10},
+                {0.27, 0.20, 0.18},
+                {0.41, 0.31, 0.27},
+                {0.42, 0.32, 0.28},
+                {0.80, 0.27, 0.27}, // house adult
+                {0.80, 0.60, 0.52}, // small wild adult
+                {1.00, 0.75, 0.65}, // wild adult
+                {1.20, 0.90, 0.78}, // large wild adult
+                {1.50, 1.12, 0.95}, // deibu
+        };
+        float[] pitches = {-1.2f, -0.6f, 0f, 0.6f, 1.2f};
+        for (var s : sizes) {
+            double ws = s[0];
+            float hw = (float) s[1] * 0.5f, hh = (float) s[2] * 0.5f;
+            for (float pitch : pitches) {
+                for (boolean leftMain : new boolean[]{false, true}) {
+                    for (boolean crouching : new boolean[]{false, true}) {
+                        var off = HandArmMath.heldBodyOffset(hw, hh, pitch, ws, leftMain, crouching);
+                        assertTrue(off.forward() - hw >= HandArmMath.CHEST_FRONT + 0.039f,
+                                "body must clear player chest for scale=" + ws + " pitch=" + pitch);
+                        for (var mode : new HandArmMath.Mode[]{HandArmMath.Mode.HOLD, HandArmMath.Mode.SQUEEZE}) {
+                            var tp = HandArmMath.thirdPerson(mode, ws, hw, hh, leftMain, crouching, 0f, pitch, 0f);
+                            if (off.twoHands()) {
+                                assertTrue(tp.right().active() && tp.left().active());
+                                var cR = HandArmMath.heldContact(mode, hw, hh, pitch, ws, leftMain, crouching, true, 0f);
+                                var cL = HandArmMath.heldContact(mode, hw, hh, pitch, ws, leftMain, crouching, false, 0f);
+                                assertTrue(dist(HandArmMath.armTipThirdPerson(tp.right(), true, crouching), cR) <= 0.06,
+                                        "right gap too large for scale=" + ws + " pitch=" + pitch);
+                                assertTrue(dist(HandArmMath.armTipThirdPerson(tp.left(), false, crouching), cL) <= 0.06,
+                                        "left gap too large for scale=" + ws + " pitch=" + pitch);
+                            } else {
+                                assertEquals(!leftMain, tp.right().active());
+                                assertEquals(leftMain, tp.left().active());
+                                boolean right = !leftMain;
+                                var angles = right ? tp.right() : tp.left();
+                                var c = HandArmMath.heldContact(mode, hw, hh, pitch, ws, leftMain, crouching, right, 0f);
+                                assertTrue(dist(HandArmMath.armTipThirdPerson(angles, right, crouching), c) <= 0.06,
+                                        "single-hand gap too large for scale=" + ws + " pitch=" + pitch);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test void thirdPersonPosesFollowMainArmYawAndPressInwardWhenSqueezed() {
+        var none = HandArmMath.thirdPerson(HandArmMath.Mode.NONE, 1.0, 0.375f, 0.325f, false, false, 0f, 0f, 0f);
         assertFalse(none.right().active());
         assertFalse(none.left().active());
 
-        var smallHold = HandArmMath.thirdPerson(HandArmMath.Mode.HOLD, 0.2, false, 0.1f, 0.2f, 0f);
-        assertTrue(smallHold.right().active());
-        assertFalse(smallHold.left().active());
-
-        var smallLeft = HandArmMath.thirdPerson(HandArmMath.Mode.HOLD, 0.2, true, 0.1f, 0.2f, 0f);
-        assertFalse(smallLeft.right().active());
-        assertTrue(smallLeft.left().active());
-
-        var bigHold = HandArmMath.thirdPerson(HandArmMath.Mode.HOLD, 1.0, false, 0f, 0f, 0f);
-        var bigSqueeze = HandArmMath.thirdPerson(HandArmMath.Mode.SQUEEZE, 1.0, false, 0f, 0f, 0f);
-        assertTrue(bigHold.right().active() && bigHold.left().active());
+        var bigHold = HandArmMath.thirdPerson(HandArmMath.Mode.HOLD, 1.0, 0.375f, 0.325f, false, false, 0f, 0f, 0f);
+        var bigSqueeze = HandArmMath.thirdPerson(HandArmMath.Mode.SQUEEZE, 1.0, 0.375f, 0.325f, false, false, 0f, 0f, 0f);
         assertTrue(bigSqueeze.right().yRot() < bigHold.right().yRot(), "right arm presses further inward (-yRot)");
         assertTrue(bigSqueeze.left().yRot() > bigHold.left().yRot(), "left arm presses further inward (+yRot)");
 
-        var pointRight = HandArmMath.thirdPerson(HandArmMath.Mode.POINT, 1.0, false, 0.25f, 0.3f, 0f);
+        var turnedRight = HandArmMath.thirdPerson(HandArmMath.Mode.HOLD, 0.2, 0.06f, 0.05f, false, false, 0.45f, 0f, 0f);
+        var forward = HandArmMath.thirdPerson(HandArmMath.Mode.HOLD, 0.2, 0.06f, 0.05f, false, false, 0f, 0f, 0f);
+        assertTrue(turnedRight.right().yRot() > forward.right().yRot(), "arm tracks head yaw into torso space");
+
+        var pointRight = HandArmMath.thirdPerson(HandArmMath.Mode.POINT, 1.0, 0f, 0f, false, false, 0.25f, 0.3f, 0f);
         assertTrue(pointRight.right().active());
         assertFalse(pointRight.left().active());
         assertEquals((float) (-Math.PI / 2) + 0.3f, pointRight.right().xRot(), 1e-5f);
         assertEquals(0.25f, pointRight.right().yRot(), 1e-5f);
     }
 
-    @Test void firstPersonArmsAimTipsAtTargetWithUnitDirection() {
-        var held = new HandArmMath.Vec(0f, -0.5f, -1.1f);
+    @Test void firstPersonFovProjectionAndAimTipsMatch() {
+        var cam = new HandArmMath.Vec(0.2f, -0.3f, -0.6f);
+        var same = HandArmMath.projectToHandFov(cam, 70f, 70f);
+        assertEquals(cam.x(), same.x(), 1e-5f);
+        assertEquals(cam.y(), same.y(), 1e-5f);
+        var wide = HandArmMath.projectToHandFov(cam, 110f, 70f);
+        assertTrue(Math.abs(wide.x()) < Math.abs(cam.x()), "wider world FOV projects inward into 70deg hand view");
+        var narrow = HandArmMath.projectToHandFov(cam, 30f, 70f);
+        assertTrue(Math.abs(narrow.x()) > Math.abs(cam.x()), "narrower world FOV projects outward into 70deg hand view");
+
+        var held = new HandArmMath.Vec(0f, -0.45f, -0.65f);
         var one = HandArmMath.firstPerson(HandArmMath.Mode.HOLD, 0.2, false, held, 0.12f, 0.12f, 0f);
         assertEquals(1, one.size());
         assertTrue(one.get(0).right());
