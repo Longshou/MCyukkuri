@@ -1,39 +1,45 @@
 {
   "duration": 6,
   "loop": true,
-  "parameters": {
-    "tilt_max": 27,
-    "tilt_why": "Withdrawing into the shell rocks the whole body back; the side hair splays clear instead of folding through the compressed body."
+  "markers": {
+    "inside": 0.4,
+    "out": 1.6,
+    "rise": 4.8
   },
   "tracks": {
-    "body_motion": {
-      "position": {
+    "root": {
+      "rotation": {
         "0": [
           0,
           0,
           0
         ],
-        "0.5": [
+        "2.9": [
           0,
-          0.3,
-          0.3
-        ],
-        "1.8": [
-          0.0,
-          8.293953863656625,
-          2.0443199261111467
-        ],
-        "3.2": [
-          0.0,
-          8.293953863656625,
-          2.0443199261111467
-        ],
-        "4.8": [
           0,
-          0.3,
-          0.3
+          0
         ],
-        "5.5": [
+        "3.15": [
+          0,
+          -13,
+          0
+        ],
+        "3.75": [
+          0,
+          -13,
+          0
+        ],
+        "4.05": [
+          0,
+          13,
+          0
+        ],
+        "4.6": [
+          0,
+          13,
+          0
+        ],
+        "4.85": [
           0,
           0,
           0
@@ -43,34 +49,41 @@
           0,
           0
         ]
-      },
-      "rotation": {
+      }
+    },
+    "body_motion": {
+      "position": {
         "0": [
           0,
           0,
           0
         ],
-        "0.5": [
+        "0.05": [
           0,
           0,
           0
         ],
-        "1.8": [
-          25,
+        "0.2": [
           0,
-          0
+          1.0,
+          3.421053
         ],
-        "3.2": [
-          25,
+        "1.6": [
           0,
-          0
+          1.0,
+          3.421053
         ],
-        "4.8": [
+        "1.95": [
           0,
-          0,
-          0
+          0.136364,
+          1.447368
         ],
-        "5.5": [
+        "4.85": [
+          0,
+          0.136364,
+          1.447368
+        ],
+        "5.45": [
           0,
           0,
           0
@@ -87,56 +100,111 @@
           1,
           1
         ],
-        "0.5": [
+        "0.05": [
           1,
           1,
           1
         ],
-        "1.8": [
-          1,
-          0.23,
-          0.78
+        "0.17": [
+          0.88,
+          0.46,
+          0.8
         ],
-        "3.2": [
+        "1.6": [
+          0.88,
+          0.46,
+          0.8
+        ],
+        "1.95": [
+          0.93,
+          0.62,
+          0.86
+        ],
+        "2.3": [
+          0.93,
+          0.64,
+          0.86
+        ],
+        "2.65": [
+          0.93,
+          0.62,
+          0.86
+        ],
+        "4.85": [
+          0.93,
+          0.62,
+          0.86
+        ],
+        "5.4": [
+          0.99,
+          1.03,
+          0.99
+        ],
+        "5.6": [
           1,
-          0.23,
-          0.78
+          1,
+          1
+        ],
+        "6": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "shell": {
+      "position": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "0.05": [
+          0,
+          0,
+          0
+        ],
+        "0.1": [
+          0,
+          -0.909091,
+          0.0
+        ],
+        "0.28": [
+          0,
+          -4.636364,
+          0.0
+        ],
+        "0.34": [
+          0,
+          -4.363636,
+          0.0
+        ],
+        "0.4": [
+          0,
+          -4.636364,
+          0.0
+        ],
+        "1.6": [
+          0,
+          -4.636364,
+          0.0
+        ],
+        "1.95": [
+          0,
+          -2.272727,
+          0.0
         ],
         "4.8": [
-          1,
-          1,
-          1
-        ],
-        "5.5": [
-          1,
-          1,
-          1
-        ],
-        "6": [
-          1,
-          1,
-          1
-        ]
-      }
-    },
-    "hand_left": {
-      "rotation": {
-        "0": [
           0,
-          0,
-          0
+          -2.272727,
+          0.0
         ],
-        "1.5": [
-          -20,
+        "5.35": [
           0,
-          -6
+          0.272727,
+          0.0
         ],
-        "3.5": [
-          -20,
-          0,
-          -6
-        ],
-        "5.5": [
+        "5.55": [
           0,
           0,
           0
@@ -146,26 +214,39 @@
           0,
           0
         ]
-      }
-    },
-    "hand_right": {
+      },
       "rotation": {
         "0": [
           0,
           0,
           0
         ],
-        "1.5": [
-          -20,
+        "0.05": [
           0,
-          6
-        ],
-        "3.5": [
-          -20,
           0,
-          6
+          0
         ],
-        "5.5": [
+        "0.28": [
+          -24,
+          0,
+          0
+        ],
+        "1.6": [
+          -24,
+          0,
+          0
+        ],
+        "1.95": [
+          -3,
+          0,
+          0
+        ],
+        "4.8": [
+          -3,
+          0,
+          0
+        ],
+        "5.35": [
           0,
           0,
           0
@@ -178,8 +259,35 @@
       }
     }
   },
+  "expression_spans": [
+    [
+      0,
+      1.6,
+      "surprise"
+    ],
+    [
+      1.6,
+      2.9,
+      "anxious_wait"
+    ],
+    [
+      2.9,
+      3.8,
+      "search_here"
+    ],
+    [
+      3.8,
+      4.8,
+      "search_there"
+    ],
+    [
+      4.8,
+      6,
+      "relieved"
+    ]
+  ],
   "id": "shell_retract",
   "label": "缩入 / 探出",
   "kind": "variant",
-  "note": "Side hair tilts back and splays slightly outward while the body withdraws: the single braid is long and thick, so turning it inward would push it through the compressed body."
+  "note": "In: a startled snap, shut in 0.3 s. The body narrows and lowers just ahead of the shell, so the edge passes outside the face, the side lock and the braid; the shell tips forward until its edge rests on the ground. Out: the front lifts a crack and the eyes look out, the whole body turns to one side and the other, and only then does the shell rise. ShellRetraction holds the frame at `inside` for as long as it stays shut and plays on from `out`. Positions are cube-era units: build.py turns them into rounded-body units (y times 1.1, z times 0.76)."
 }

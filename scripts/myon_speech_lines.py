@@ -460,4 +460,13 @@ KOTATSU = {
     'kotatsu_warm': {
         'adult': ('ぽかぽかなのぜ！ まりさのこたつで あったまるのぜ！', '暖洋洋贼！来魔理沙的被炉里暖和暖和贼！', "Nice and toasty! Come warm up in Marisa's kotatsu!"),
         'young': ('ぽかぽかなのじぇ！ まりちゃのこたちゅ、はいりゅのじぇ！', '暖乎乎惹杰！快来窝的被炉里惹杰！', 'So toasty! Come in my kotatsu!')},
+    'kotatsu_stew_ripe': {
+        'adult': ('こたつに きのこのにこみが はえたのぜ！ まりさの じまんなのぜ！', '被炉上长出蘑菇煲啦贼！是魔理沙的得意货贼！', "A mushroom stew grew on my kotatsu! Marisa's pride!"),
+        'young': ('こたちゅに きのこしゃんが にえたのじぇ！ しゅごいのじぇ！', '被炉上蘑菇先生煮好惹杰！超厉害惹杰！', 'Mushroom stew on the kotatsu! So cool!')},
+    'kotatsu_stew_robbed': {
+        'adult': ('まりさの にこみを もっていくななのぜ！ こたつで そだてたのぜ！', '别拿走魔理沙的蘑菇煲贼！是被炉辛苦养出来的贼！', "Don't take Marisa's stew! The kotatsu grew it!"),
+        'young': ('まりちゃの にこみしゃん かえすのじぇ！ ゆええ！', '还给窝蘑菇煲先生惹杰！呜诶诶！', 'Give back my stew! Waaah!')},
+    'kotatsu_broken': {
+        'adult': ('こたつが こわれちゃったのぜ……さむい、さむいのぜ……ぬのさん、あたためてほしいのぜ……', '被炉坏掉了贼……好冷、好冷贼……布先生，快暖暖魔理沙贼……', "My kotatsu broke... cold, so cold... Mister Cloth, warm me up..."),
+        'young': ('こたちゅが こわれちゃのじぇ……しゃむい、しゃむいのじぇ……たしゅけてほしいのじぇ……', '被炉坏掉惹杰……好冷、好冷惹杰……救救窝惹杰……', 'My kotatsu broke... so cowd... help me...')},
 }

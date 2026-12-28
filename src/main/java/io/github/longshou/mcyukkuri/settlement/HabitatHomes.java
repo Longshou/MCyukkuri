@@ -57,6 +57,7 @@ final class HabitatHomes {
     private int digIndex,digWork,extendWait,roamWait,searchWait,moveWait;
     private boolean noExtension;
     private int shortFoodTicks;
+    private long lastDenThreatAt = Long.MIN_VALUE / 2;
     private boolean denFound;
     private String moveNote="";
     private boolean extending;
@@ -85,6 +86,7 @@ final class HabitatHomes {
         final List<HomeCandidate> candidates=new ArrayList<>();
         int core,placement;
         BlockPos pendingCell;
+        ShelterPlacement.Plan pendingPlace;
         ShelterBlockEntity triedShared;
         boolean siteChecked,scanned;
         HomeSearch(HabitatHomes owner) {
@@ -109,7 +111,8 @@ final class HabitatHomes {
         var mate=mate();
         if(mate==null)return null;
         var shared=mate.habitat().shelter();
-        return shared!=null&&shared!=homeSearch.triedShared&&shared.owns(mate.getUUID())?shared:null;
+        if(shared==null||shared==homeSearch.triedShared||!shared.owns(mate.getUUID()))return null;
+        return o.entity().settlement().allowsSharedHome(shared.getBlockPos())?shared:null;
     }
     /** Only the initiating resident's own move may retain this relocation continuation through homeChosen(). */
     private boolean relocatingSelf;
@@ -126,7 +129,7 @@ final class HabitatHomes {
         int bestCells=Integer.MAX_VALUE,core,mover,moved;
         BlockPos pendingCell;
         ShelterBlockEntity target;
-        boolean createdTarget;
+        boolean createdTarget,verifiedBest;
         final List<UUID> movers;
         final Set<UUID> movedIds=new HashSet<>();
         RelocationSearch(HabitatHomes owner,ShelterBlockEntity value,String deficit) {
@@ -162,7 +165,14 @@ final class HabitatHomes {
             if(body.status().reactions().threat().perceived() instanceof YukkuriEntity predator
                     && predator.profile().dangerToYukkuri()
                     && predator.distanceToSqr(Vec3.atBottomCenterOf(den.entrance()))<16
-                    && (predator.predator().pursuing(body)||den.holds(predator)))denFound=true;
+                    && (predator.predator().pursuing(body)||den.holds(predator))) {
+                denFound=true;
+                long now=level().getGameTime();
+                if(now-lastDenThreatAt>=Migration.SIGHT_REPEAT) {
+                    lastDenThreatAt=now;
+                    body.settlement().noteDenThreat(den.entrance());
+                }
+            }
         }
         releaseLostHome();
         if(pendingDig!=null&&(!pendingDig.equals(digContext())||!o.vagrant()
@@ -282,6 +292,27 @@ final class HabitatHomes {
             }
             homeSearch.siteChecked=true;
         }
+        if(homeSearch.pendingPlace!=null) {
+            var plan=homeSearch.pendingPlace;
+            homeSearch.pendingPlace=null;
+            if(SiteAccess.verifyCave(level(),plan,plan.center())) {
+                var placed=ShelterPlacement.place(level(),plan);
+                if(placed!=null) {
+                    if(o.choose(placed.shelter())) {
+                        SearchBudget.cancel(level(),o.entity(),Purpose.FIND_HOME,homeGeneration);
+                        homeSearch=null;
+                        return Result.FOUND;
+                    }
+                    placed.rollback(level());
+                }
+            }
+            if(homeSearch.placement>=Math.min(4,homeSearch.candidates.size())) {
+                SearchBudget.cancel(level(),o.entity(),Purpose.FIND_HOME,homeGeneration);
+                homeSearch=null;
+                return Result.NOT_FOUND;
+            }
+            return Result.DEFERRED;
+        }
         var lease=requestHomeSearch();
         if(lease==null)return Result.DEFERRED;
         try(lease){return findHome(lease);}
@@ -354,9 +385,9 @@ final class HabitatHomes {
         var candidate=search.candidates.get(search.placement++);
         SearchBudget.path(o.entity());
         if(!o.entity().life().reachable(candidate.plan().center(),false))return Result.DEFERRED;
-        var placed=ShelterPlacement.place(level(),candidate.plan());
-        if(placed!=null){if(o.choose(placed.shelter()))return Result.FOUND;placed.rollback(level());}
-        return search.placement>=Math.min(4,search.candidates.size())?Result.NOT_FOUND:Result.DEFERRED;
+        // Verify outside the search lease so full baby/adult round-trip food checks never blow HOME_SEARCH_SLICE.
+        search.pendingPlace=candidate.plan();
+        return Result.DEFERRED;
     }
     // ---- vagrants: look for a home, scrape one into soft ground, or move on
     /** A grown individual without a home: it recognises one in reach, otherwise digs a hollow into a soil face nearby, otherwise wanders on. */
@@ -672,13 +703,19 @@ final class HabitatHomes {
         if(mate!=null&&mate.habitat().relocating())return false;
         return deficit(value)!=null;
     }
+    private boolean usesLocalScarcityRelocation() {
+        var group=o.entity().settlement().group();
+        return o.entity().profile().aquatic()||group!=null&&!Migration.isSimple(group);
+    }
     private String deficit(ShelterBlockEntity value) {
         if(value==null||!value.owns(o.entity().getUUID()))return "destroyed";
         if(value.flooded())return "flooded";
         if(!value.sound())return "destroyed";
         if(value.moisture()>=75)return "leaking";
-        if(denFound)return "predator_at_den";
-        if(shortFoodTicks>=shortagePatience())return "food_shortage";
+        if(usesLocalScarcityRelocation()) {
+            if(denFound)return "predator_at_den";
+            if(shortFoodTicks>=shortagePatience())return "food_shortage";
+        }
         return noExtension&&value.crowded()&&!level().isNight()?"crowded":null;
     }
     void addressChanged() {
@@ -770,6 +807,11 @@ final class HabitatHomes {
     /** Executor: one slice of the move (placing the burrow, assigning one mover); false once it is done or has ended. */
     boolean tickRelocationAssign() {
         if(relocationSearch==null)return false;
+        if(relocationSearch.target==null&&relocationSearch.best!=null&&!relocationSearch.verifiedBest) {
+            if(!level().hasChunkAt(relocationSearch.best.center())){abandonRelocation(relocationSearch,"destination_unloaded");return false;}
+            if(!SiteAccess.verifyCave(level(),relocationSearch.best,relocationSearch.best.center())){abandonRelocation(relocationSearch,"no_outdoor_exit");return false;}
+            relocationSearch.verifiedBest=true;
+        }
         var lease=SearchBudget.request(level(),o.entity(),Purpose.RELOCATE,relocationGeneration,SearchBudget.RELOCATION_SEARCH_SLICE);
         if(lease==null)return true;
         try(lease;var scope=lease.bind(o.entity())) { return assign(lease); }

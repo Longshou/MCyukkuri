@@ -58,10 +58,10 @@ class Field:
     reserved = False
 
     def __init__(self, fid, title, group, cx, cz, hx, hz, biome, ground='minecraft:grass_block', blurb='',
-                 dimension='minecraft:overworld', source_dimension=None, base_y=FEET):
+                 dimension='minecraft:overworld', source_dimension=None, base_y=FEET, load_ring=1):
         self.id, self.title, self.group, self.cx, self.cz, self.hx, self.hz = fid, title, group, cx, cz, hx, hz
         self.biome, self.ground, self.blurb = biome, ground, blurb
-        self.dimension, self.source_dimension, self.base_y = dimension, source_dimension, base_y
+        self.dimension, self.source_dimension, self.base_y, self.load_ring = dimension, source_dimension, base_y, load_ring
         self.x1, self.x2, self.z1, self.z2 = cx - hx, cx + hx, cz - hz, cz + hz
         self.scenarios = []
         self.anchor = (cx, cz)    # default block the scenarios stand around
@@ -78,10 +78,11 @@ class Field:
 
     def chunks(self):
         x1, z1, x2, z2 = self.rect()
-        # One chunk ring beyond the field: an actor that steps just past the edge in a chase must keep ticking (a frozen body
-        # in an unloaded chunk reads as a predator stuck in the air).
-        return {(x, z) for x in range((x1 // 16 - 1) * 16, (x2 // 16 + 1) * 16 + 1, 16)
-                for z in range((z1 // 16 - 1) * 16, (z2 // 16 + 1) * 16 + 1, 16)}
+        # One chunk ring beyond the field by default: an actor that steps just past the edge in a chase must keep ticking
+        # (a frozen body in an unloaded chunk reads as stuck). Fields with roaming/foraging actors may widen load_ring.
+        ring = self.load_ring
+        return {(x, z) for x in range((x1 // 16 - ring) * 16, (x2 // 16 + ring) * 16 + 1, 16)
+                for z in range((z1 // 16 - ring) * 16, (z2 // 16 + ring) * 16 + 1, 16)}
 
     def source_chunks(self):
         x1, z1, x2, z2 = self.source_rect()
@@ -335,7 +336,9 @@ class Biomes(Field):
 class Meadow(Field):
     """Daily life: a plain meadow with a few trees."""
     def features(self):
-        return scatter_trees(self, 8, 11, keep_out=22)
+        # The broken-kotatsu scene turns the middle snowy; every clear puts plains back.
+        return (scatter_trees(self, 8, 11, keep_out=22)
+                + fillbiome_boxes(self.cx - 12, self.cz - 12, self.cx + 12, self.cz + 12, 'minecraft:plains'))
 
 
 class Family(Field):
@@ -983,6 +986,7 @@ FIELDS = [
            blurb='八个群系的聚落（春夏秋冬各有），各群系的住所、存粮与山脚聚落的嗯嗯坑、嗯嗯奴隶'),
     # 64 blocks of meadow north and south of the plots: the leader's hunting ground lies 32-64 blocks out (CommonHunt.RADIUS).
     Biomes('colony', '族群迁徙与族规', 'biome', -680, 468, 64, 64, 'minecraft:plains', plots=COLONY_PLOTS, cols=2,
+           load_ring=3,
            blurb='有族长的村落：公共狩猎、黄昏分粮，全族带着赤油迁往东边的空村'),
     Meadow('meadow', '日常草地', 'family', -600, 300, 28, 28, 'minecraft:plains',
            blurb='回窝、相遇、受伤照料、饿了取食、厕所'),

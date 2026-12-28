@@ -490,6 +490,7 @@
     "kin_stand": "FM-37",
     "kin_stand_afloat": "PD-50",
     "sumo_edge": "SC-10",
+    "shell_snap": "SC-11",
     "predator_boat": "PD-51",
     "thunder_captain": "PD-52",
     "convoy_night_boat": "PD-53",
@@ -508,9 +509,15 @@
     "home_attacked": "MD-48",
     "swaddle_grown": "MD-49",
     "hail_shout": "MD-50",
+    "street_contact": "MD-51",
     "pee_reactions": "MD-57",
     "treasures": "MD-61",
+    "lifted": "MD-62",
     "fat_reimu": "MD-63",
-    "raincoat": "MD-67"
+    "kotatsu_broken": "MD-65",
+    "raincoat": "MD-67",
+    "pet_strays": "MD-70",
+    "family_migrate": "CL-07",
+    "hand_point": "MD-73"
   }
 }

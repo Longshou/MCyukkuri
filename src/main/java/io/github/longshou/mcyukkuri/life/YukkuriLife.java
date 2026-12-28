@@ -66,6 +66,7 @@ import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
+import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -320,6 +321,9 @@ public final class YukkuriLife {
     public static final int PAPER_COVER_WEAR_BIT = 1 << 13;
     private final List<ItemStack> paperCover = new ArrayList<>(3);
     private int thirstTicks;
+    /** Predator circadian clock shift: 0 = wild dusk/night hours, 1 = people's daytime hours. Persisted so adopt/release never jumps. */
+    private double predatorClockShift;
+    private boolean predatorClockInit;
 
     public YukkuriLife(YukkuriEntity entity) {
         this.entity = entity;
@@ -735,8 +739,9 @@ public final class YukkuriLife {
      */
     public boolean wakeForScold(Player scolder, boolean startled) {
         if (!wakeableByVoice()) return false;
-        var daze = wakeUnified(SleepWakeMath.WakeCause.SCOLD, "owner_scold", scolder, true, 0, startled);
+        var daze = wakeUnified(SleepWakeMath.WakeCause.SCOLD, "owner_scold", scolder, false, 0, startled);
         scoldWokeAt = entity.level().getGameTime();
+        if (scolder != null) entity.getLookControl().setLookAt(scolder, 12, 12);
         if (startled) Performances.play(entity, "fear.scold_woken", Facts.of("wake_startle"));
         else Performances.play(entity, "anger.wake_grumpy", Facts.of("wake_grumpy"));
         if (daze.snapped() || scolder == null) {
@@ -1022,6 +1027,14 @@ public final class YukkuriLife {
     }
     public void adjustPickiness(int delta) { setPickiness(pickiness() + delta); }
     public float nutrition() { return nutrition; }
+    /** Food burned beside the metabolism (a kotatsu's heat and its stew). */
+    public void burnNutrition(float amount) {
+        float before = nutrition; nutrition = Math.max(0, nutrition - amount);
+        nutritionBoundary(before, "kotatsu");
+    }
+    public double kotatsuDeficit() { return temperature.kotatsuDeficit(); }
+    public boolean coldNow() { return temperature.cold(); }
+    public double feltTemperature() { return temperature.felt(); }
     public boolean spendNutrition(float amount) {
         if(!Float.isFinite(amount)||amount<0||nutrition<amount)return false;
         float before = nutrition; nutrition-=amount; nutritionBoundary(before, "spent"); return true;
@@ -1087,6 +1100,10 @@ public final class YukkuriLife {
     public double constitution() {
         return entity.profile().traits().might() / entity.profile().traits().fatigue() * (.9 + personality.selfControl() / 500.0);
     }
+    /** A new leaf or cloth wrap starts with no held-over strain. */
+    public void beginWrap() { wrapStrain.beginWrap(); }
+    /** Ends constipation when the child was already empty and not dry-constipated after care. */
+    public void releaseEmptyWrap() { if (toiletNeeds.bowel < WrapStrain.EMPTY && !dryConstipated()) wrapStrain.released(); }
     /** Someone unwrapped it to take it to its place: it goes now, on the ground there if there is nothing better. */
     public void takeToToilet() { takenToToiletUntil = level().getGameTime() + 600; replanNow(); }
     private boolean takenToToilet() { return level().getGameTime() < takenToToiletUntil; }
@@ -1099,15 +1116,21 @@ public final class YukkuriLife {
         else wrapStrain.open(20);
         if (!before && wrapStrain.stuck())
             GameplayLog.event(entity, "needs", "wrap stuck bowel={} constitution={}", toiletNeeds.bowel, constitution());
-        if (!wrapped && wrapStrain.stuck()) letGo();
+        if (!wrapped && wrapStrain.stuck()) {
+            if (toiletNeeds.bowel < WrapStrain.EMPTY && !dryConstipated() && !entity.leafSwaddle().caringParentActive()) {
+                wrapStrain.released();
+                GameplayLog.event(entity, "needs", "wrap let go bowel={}", toiletNeeds.bowel);
+            } else letGo();
+        }
         boolean awake = !isSleeping() && !entity.isPanicking();
         if (wrapped && awake && toiletNeeds.urine >= 100) {
-            // Nobody came: a full bladder wets the wrap by itself.
-            toiletNeeds.dischargeUrine(toiletNeeds.urine);
+            // Nobody came: a full bladder wets the wrap through the shared leak reaction (no ground puddle, no bare flow).
+            float released = dischargeUrine(toiletNeeds.urine);
+            relievedUrine();
             changeHygiene(-10);
-            entity.mind().wetLeak();
-            Performances.play(entity, "sad.leak", Facts.of("leak"));
-            GameplayLog.event(entity, "needs", "wrap wet hygiene={}", hygiene);
+            entity.mind().wetWrap(released);
+            GameplayLog.event(entity, "needs", "wrap wet caught_by={} amount={} hygiene={}",
+                    entity.pet().care().swaddled() ? "cloth" : "leaf", released, hygiene);
         }
         if (wrapStrain.stuck()) {
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, false, true));
@@ -1116,18 +1139,22 @@ public final class YukkuriLife {
         }
         if (wrapCallWait > 0) { wrapCallWait -= 20; return; }
         if (!awake) return;
-        // A pet in cloth calls its owner through its request (pet/PetRequests); everyone else calls out where it is.
-        boolean calls = wrapStrain.stuck() || wrapAsking() && !entity.pet().care().swaddled();
+        // A pet in cloth asks its nearby owner via its request card; everyone else calls out through shared hearing.
+        boolean inCloth = entity.pet().care().swaddled();
+        boolean ownerListening = inCloth && entity.pet().care().requests().ownerListening();
+        boolean calls = wrapAsking() && !inCloth || wrapStrain.stuck() && !ownerListening;
         if (!calls || !Performances.play(entity, wrapStrain.stuck() ? "sad.wrap_stuck" : "sad.need_care",
                 Facts.of(wrapStrain.stuck() ? "wrap_stuck" : "wrap_ask"))) return;
-        wrapCallWait = WrapStrain.askEvery(personality.temperament());
+        wrapCallWait = WrapStrain.askEvery(personality.temperament(), wrapStrain.stuck());
+        if (!inCloth) entity.family().wrapCall(wrapStrain.stuck(), WrapStrain.callVolume(personality.temperament(), wrapStrain.stuck()));
         GameplayLog.event(entity, "needs", "wrap call stuck={} bowel={} urine={} askAt={}", wrapStrain.stuck(),
                 toiletNeeds.bowel, toiletNeeds.urine, WrapStrain.askAt(personality.temperament()));
     }
     /** Unwrapped and able to: the stool held all that time comes out, and it is well again. */
     private void letGo() {
-        if (dryConstipated() || !entity.onGround() || entity.isPassenger() || entity.isInWaterOrBubble() || isSleeping() || mealTicks() > 0) return;
-        if (toiletNeeds.bowel >= 10) {
+        boolean canReleaseHere = entity.onGround() && !entity.isPassenger() && !entity.isInWaterOrBubble() && !isSleeping() && mealTicks() <= 0;
+        if (!WrapStrain.mayLetGo(wrappedUp(), wrapStrain.stuck(), dryConstipated(), entity.leafSwaddle().caringParentActive(), canReleaseHere)) return;
+        if (toiletNeeds.bowel >= WrapStrain.EMPTY) {
             if (!ToiletContact.drop(entity, ToiletContact.anus(entity, 0))) return;
             toiletNeeds.passStool(); personality.relieveFear();
             Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
@@ -1145,18 +1172,26 @@ public final class YukkuriLife {
         var rear = ToiletContact.anus(entity, 0);
         if (rear == null) return false;
         if (!ToiletContact.drop(entity, rear)) return false;
-        toiletNeeds.passStool(); personality().relieveFear();
+        toiletNeeds.passStool(); personality().relieveFear(); wrapStrain.released();
         Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         return true;
     }
     /** Leaf swaddle (family/LeafSwaddle): one load goes into the closed wrap, with the same bowel and hygiene cost as a leak. */
     public void releaseIntoWrap() { leaked(); }
-    /** Leaf swaddle care: after the parent's verified rear contact the opened child drops one real load from its anus. */
+    /** Leaf swaddle care: after the parent's verified rear contact the opened child releases any ready stool and/or urine. */
     public boolean assistedRelease() {
-        if (!(entity.level() instanceof ServerLevel) || toiletNeeds.bowel < 10 || dryConstipated() || !entity.isAlive() || entity.isPanicking() || entity.isOnFire()
+        if (!(entity.level() instanceof ServerLevel) || !entity.isAlive() || entity.isPanicking() || entity.isOnFire()
                 || entity.isInWaterOrBubble() || isSleeping() || mealTicks() > 0 || wrappedUp()) return false;
-        if (!ToiletContact.drop(entity, ToiletContact.anus(entity, 0))) return false;
-        toiletNeeds.passStool(); personality.relieveFear(); wrapStrain.released();
+        boolean didStool = false, didUrine = false;
+        if (toiletNeeds.bowel >= WrapStrain.EMPTY && !dryConstipated() && ToiletContact.drop(entity, ToiletContact.anus(entity, 0))) {
+            toiletNeeds.passStool(); wrapStrain.released(); didStool = true;
+        }
+        if (toiletNeeds.urine >= WrapStrain.URINE_ASSIST && ToiletContact.urinate(entity, entity.blockPosition(), true, false)) {
+            toiletNeeds.dischargeUrine(toiletNeeds.urine); relievedUrine(); didUrine = true;
+        }
+        if (!didStool && !didUrine) return false;
+        if (toiletNeeds.bowel < WrapStrain.EMPTY && !dryConstipated()) wrapStrain.released();
+        personality.relieveFear();
         Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         return true;
     }
@@ -1169,7 +1204,7 @@ public final class YukkuriLife {
         var stool = ToiletContact.launch(entity, at, velocity);
         if (stool == null) return null;
         float before = toiletNeeds.bowel;
-        toiletNeeds.passStool(); personality.relieveFear();
+        toiletNeeds.passStool(); personality.relieveFear(); wrapStrain.released();
         Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         GameplayLog.event(entity, "needs", "relieved source=boat at={} bladder={} -> {}", GameplayLog.at(at), before, toiletNeeds.bowel);
         return stool;
@@ -1452,6 +1487,11 @@ public final class YukkuriLife {
         if (!entity.level().isClientSide && entity.house().sleeping() && !entity.isPanicking()
                 && !entity.isInWaterOrBubble() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + .5f);
     }
+    /** Grounded recovery between short hops (e.g. catching breath in rain before hopping to cover), reusing the fatigue-rest rate. */
+    public void recoverBreath(float amount) {
+        if (!entity.level().isClientSide && entity.onGround() && !entity.isPanicking()
+                && !entity.isInWaterOrBubble() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + amount);
+    }
     public void wakeInHat() {
         if (!wakeableByVoice()) return;
         wakeUnified(SleepWakeMath.WakeCause.ENVIRONMENT, "lifted_from_hat", null, false, 0, false);
@@ -1590,11 +1630,39 @@ public final class YukkuriLife {
     private int restInterval() { return entity.family().needsMash() ? 200 : 1200; }
     /** Tired enough, or it is its rest time: sleep, not some other pastime, is what it wants next. */
     public boolean drowsy() { return energy <= restThreshold() || restTime(); }
-    boolean restTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight() || RareForms.summerDormant(entity); }
-    /** Project design: the day/night half of the rest time, which is what a sleep runs out: the night for ordinary bodies, the day for a house
-     * body. Seasonal dormancy (a summer Kotatsu) makes the body drowsy all day but never ends, so it does not hold one sleep going. Every life
-     * sleep (the ordinary one and the energy-0 fatigue one) ends by this: it goes on while it is the body's own sleep time. */
-    private boolean sleepTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight(); }
+    boolean restTime() { return sleepTime() || RareForms.summerDormant(entity); }
+    /** True when this body is owned, in a shop, pending staff, or kept in a human-placed bed (unconditionally people's hours). */
+    public boolean keepsPeopleHours() {
+        var custody = Custody.view(entity);
+        return entity.pet().isPet() || custody.role() == Custody.Role.STOCK || Custody.humanKept(entity);
+    }
+    /** Shared activity clock shift in [0, 1]: 0 = wild dusk/night, 1 = people's daytime hours (no trust scaling). */
+    public double predatorClockShift() {
+        if (entity.profile().ecology() != SpeciesProfile.Ecology.PREDATOR) return 0.0;
+        if (!predatorClockInit && !entity.level().isClientSide) {
+            predatorClockShift = ActivityClock.predatorTarget(keepsPeopleHours());
+            predatorClockInit = true;
+        }
+        return predatorClockShift;
+    }
+    private void tickPredatorClock() {
+        if (entity.profile().ecology() != SpeciesProfile.Ecology.PREDATOR) return;
+        boolean kept = keepsPeopleHours();
+        if (!predatorClockInit) {
+            predatorClockShift = ActivityClock.predatorTarget(kept);
+            predatorClockInit = true;
+            return;
+        }
+        double before = predatorClockShift;
+        predatorClockShift = ActivityClock.stepClockShift(before, kept, personality.selfControl(), personality.attachment());
+        if (before != predatorClockShift && (before == 0.0 || before == 1.0 || predatorClockShift == 0.0 || predatorClockShift == 1.0)) {
+            GameplayLog.event(entity, "life", "predator clock shift kept={} value={} -> {} transitionTicks={}",
+                    kept, before, predatorClockShift, ActivityClock.transitionTicks(kept, personality.selfControl(), personality.attachment()));
+        }
+    }
+    private boolean sleepTime() {
+        return ActivityClock.restTime(entity.profile().ecology(), level().isNight(), level().getDayTime(), predatorClockShift());
+    }
     /** True while it is this body's own night/day sleep window (used to keep fed bodies from waking resting nest-mates). */
     public boolean inSleepTime() { return sleepTime(); }
 
@@ -1632,6 +1700,7 @@ public final class YukkuriLife {
         entity.homeClaim().look();
         ageTicks++;
         personality.tick();
+        tickPredatorClock();
         if(exerciseReliefTicks>0)exerciseReliefTicks--;
         wrapTick();
         if (socialWait > 0) socialWait--;
@@ -1795,14 +1864,18 @@ public final class YukkuriLife {
         return wash(player, actor);
     }
 
+    public long lastWashAt() { return lastWashAt; }
+
     public boolean wash(Player player) { return wash(player.getUUID(), player); }
 
     private boolean wash(UUID player, Entity actor) {
         var marks = entity.status().marks();
         int dirt = marks.dirt();
         if ((hygiene >= 99 && marks.grime() == 0) || entity.isInWaterOrBubble() || entity.isOnFire()
-                || isSleeping() || entity.isPanicking() || entity.operations().active() || entity.isCommandPlaying()
+                || isSleeping() || entity.isPanicking() || !entity.operations().ready() || entity.isCommandPlaying()
                 || entity.family().birthDuty() || entity.body().dying()) return false;
+        if (entity.pet().ownedBy(player)) entity.ownerAction();
+        entity.operations().stopForWash();
         var contact = SocialDisposition.contact(entity, actor);
         var response = contact.response(true);
         releasePaperCover("wash");
@@ -2956,6 +3029,7 @@ public final class YukkuriLife {
                         float before = toiletNeeds.pressure(toiletKind);
                         if (ToiletContact.facilityContact(entity, targetBlock, toiletKind) && toiletNeeds.release(toiletKind,
                                 () -> care.relieve(DetachedItems.waste(entity)), () -> ToiletContact.urinate(entity, targetBlock, false, false))) {
+                            if (toiletKind == ToiletNeeds.Kind.STOOL) wrapStrain.released();
                             personality.relieveFear();
                             Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
                             entity.pet().routineCompleted(Ability.TOILET);
@@ -2995,6 +3069,7 @@ public final class YukkuriLife {
                         if (toiletNeeds.release(toiletKind,
                                 () -> ToiletContact.drop(entity, ToiletContact.anus(entity, ToiletContact.DROP_TICKS), toiletPit ? toiletPitCell : null),
                                 () -> ToiletContact.urinate(entity, targetBlock, true, toiletAccident))) {
+                            if (toiletKind == ToiletNeeds.Kind.STOOL) wrapStrain.released();
                             personality.relieveFear();
                             GameplayLog.event(entity,"needs","relieved source={} at={} kind={} pressure={} -> {} accident={}",toiletPit?"pit":"ground",targetBlock,toiletKind,before,toiletNeeds.pressure(toiletKind),toiletAccident);
                             if (toiletAccident) {
@@ -4519,6 +4594,7 @@ public final class YukkuriLife {
             tag.put("PaperCover", cover);
         }
         tag.putFloat("Pickiness", pickiness);
+        if (predatorClockInit) tag.putDouble("PredatorClockShift", predatorClockShift);
         tag.put("Personality", personality.save()); return tag;
     }
     private static float bounded(CompoundTag tag, String name, float fallback) {
@@ -4562,6 +4638,14 @@ public final class YukkuriLife {
         }
         entity.syncWear();
         pickiness=bounded(tag,"Pickiness",Taste.innate(entity.getUUID()));
+        if (tag.contains("PredatorClockShift", Tag.TAG_ANY_NUMERIC)) {
+            double loadedShift = tag.getDouble("PredatorClockShift");
+            predatorClockShift = Double.isFinite(loadedShift) ? Math.clamp(loadedShift, 0.0, 1.0) : 0.0;
+            predatorClockInit = true;
+        } else {
+            predatorClockShift = 0.0;
+            predatorClockInit = false;
+        }
         personality.load(tag.getCompound("Personality"));
         task=denRaid.load(tag) ? Task.RAID : Task.NONE;
         targetFood=null; targetBlock=null; walkStart=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;

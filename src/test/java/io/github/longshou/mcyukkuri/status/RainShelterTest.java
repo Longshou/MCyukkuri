@@ -30,10 +30,15 @@ class RainShelterTest {
         assertTrue(RainShelter.dashWetLimit(0f, 0.4f, false) < limit, "hurt body shortens dash window");
         assertEquals(6, RainShelter.dashMaxRange(0f, 1.0f, false));
         assertEquals(0, RainShelter.dashMaxRange(30f, 1.0f, false));
-        assertEquals(0, RainShelter.dashMaxRange(0f, 0.4f, true));
-        assertTrue(RainShelter.dashMaxRange(0f, 1.0f, true) < 6, "storm shortens dash reach");
+        assertEquals(0, RainShelter.dashMaxRange(0f, 0.4f, true), "hurt body cannot dash in a storm");
+        assertEquals(3, RainShelter.dashMaxRange(0f, 1.0f, true), "healthy starving body may still dash briefly in a storm as on main");
 
         assertFalse(RainShelter.coverUrgent(10f, tol, 1.0f, false, 0f));
+        assertTrue(RainShelter.coverUrgent(0f, tol, 1.0f, true, 0f), "cover stays urgent during a storm");
+        assertTrue(RainShelter.coverUrgent(0f, tol, 0.4f, true, 0f), "hurt body stays under cover in a storm");
+        assertTrue(RainShelter.coverUrgent(3f, tol, 0.1f, false, 0f), "hurt starving body prioritizes cover as on main");
+        assertTrue(RainShelter.coverUrgent(RainShelter.dashWetLimit(0f, 0.1f, false), tol, 0.1f, false, 0f),
+                "hurt starving dash turns urgent once its lowered wet ceiling is reached");
         double dashCover = RainShelter.coverDesire(10f, tol, 1.0f, false, 0f, 0, 50, true);
         assertTrue(dashCover < 38.0, "dry starving dash stays below urgent meal (38..42): " + dashCover);
 
@@ -70,5 +75,18 @@ class RainShelterTest {
         assertEquals(Double.POSITIVE_INFINITY, RainShelter.forageRainCost(15f, 40f, 1.0f, 80, false, 2.0, 3f));
         double hungryStep = RainShelter.forageRainCost(5f, 0f, 1.0f, 80, false, 2.0, 3f);
         assertTrue(Double.isFinite(hungryStep) && hungryStep > 0.0);
+    }
+
+    @Test void starvingAndBoldOutweighRainForShortSteps() {
+        double starvingNear = RainShelter.forageRainCost(0f, 0f, 1.0f, 50, false, 4.0, 3f);
+        double starvingFar = RainShelter.forageRainCost(0f, 0f, 1.0f, 50, false, 10.0, 3f);
+        assertTrue(Double.isFinite(starvingNear) && Double.isFinite(starvingFar));
+        assertTrue(starvingNear < starvingFar, "shorter wet step costs less");
+
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(25f, 0f, 1.0f, 50, false, 4.0, 3f)), "mild hunger stays dry");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 20, false, 8.0, 3f)), "timid refuses longer wet walk");
+        assertTrue(Double.isFinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 80, false, 8.0, 3f)), "bold risks the same wet walk");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 16f, 1.0f, 90, false, 2.0, 3f)), "already soaked refuses");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 0f, 0.4f, 90, true, 2.0, 3f)), "hurt in storm stays inside");
     }
 }

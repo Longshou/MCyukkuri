@@ -51,6 +51,7 @@ import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
 import io.github.longshou.mcyukkuri.pose.Belly;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.social.PersonMath;
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
@@ -306,6 +307,8 @@ public final class ParentCarry {
     /** Destination of the carry's own Walk and the failure that ends its trip. */
     private Vec3 walkTo;
     private BlockPos walkHome;
+    private BlockPos rainCover;
+    private boolean rainCoverTried;
     private FailedHome failedHome;
     private String giveUp, settingWhy;
     /** The set-down goal is running. */
@@ -1890,6 +1893,8 @@ public final class ParentCarry {
         refuge = null;
         homeless = false;
         refugeCover = false;
+        rainCover = null;
+        rainCoverTried = false;
         openLegs = 0;
         GameplayLog.event(carrier, "family", "carry flight bound cause={} leg={} trip={} aboard={} danger={}", cause, first, trip, ours().size(), threat.id());
     }
@@ -2162,6 +2167,8 @@ public final class ParentCarry {
         if (all.isEmpty()) return runToRefuge();
         var home = destination(all.get(0));
         if (home == null || overrun(all.get(0), home) || carrier.danger().homeEvacuated()) return runToRefuge();
+        if (runToRainCover(home, danger())) return false;
+        if (rainCover != null) { leg = Leg.SET; setLogged = false; return true; }
         if (!atHome(home) && !standReached()) walkHome(home, 1, runPace());
         // A way that cannot be walked ends the trip here: the set-down below lowers the young at the best cover reached.
         if (giveUp == null && !atHome(home) && !standReached()) return false;
@@ -2185,6 +2192,52 @@ public final class ParentCarry {
             slowRatio = Math.min(slowRatio, BodyAbility.of(kid).walkSpeed() / selfSpeed);
         }
         return FlightCarryMath.escortPace(URGENT_GAIT, maxGap, slowRatio);
+    }
+
+    /** In open rain while soaked far from home, detour to closer dry cover safe from the threat instead of marching through rain. */
+    private boolean runToRainCover(BlockPos home, Fix threat) {
+        if (rainCover == null) {
+            if (rainCoverTried || !carrier.life().rainOnBody() || carrier.life().wetness() < 40) return false;
+            double homeDist = carrier.position().distanceTo(Vec3.atBottomCenterOf(home));
+            if (homeDist <= 6) return false;
+            rainCoverTried = true;
+            var cover = CoverSearch.findCoverForRain(carrier, threat == null ? null : threat.at(), 0);
+            if (cover == null || cover.distSqr(home) <= 4) return false;
+            var spot = Vec3.atBottomCenterOf(cover);
+            if (carrier.position().distanceTo(spot) + 3 >= homeDist) return false;
+            if (threat != null && spot.distanceToSqr(threat.at()) <= 16) return false;
+            rainCover = cover;
+            homeless = true;
+            refugeCover = true;
+            walkTo = spot;
+            // Cancel an active walk home (her own Walk only) so the detour starts instead of keeping the home route.
+            if (carrier.motor().current() instanceof Walk && carrier.motor().owner() == owner)
+                carrier.motor().cancel(owner, "rain_cover_detour");
+            GameplayLog.event(carrier, "family", "carry flight rain cover detour cover={} home={} wetness={}",
+                    rainCover, home, carrier.life().wetness());
+        }
+        boolean arrived = standReached();
+        if (arrived) return false;
+        if (falling()) return true;
+        var motor = carrier.motor();
+        if (motor.current() instanceof Walk && motor.owner() == owner) return true;
+        walkTo = Vec3.atBottomCenterOf(rainCover);
+        boolean runOk = motor.run(owner, Walk.stand(walkTo, runPace(), REFUGE_ARRIVED));
+        var refusal = motor.refusal();
+        var step = FlightCarryMath.rainCoverStep(false, runOk, motor.refusedBusy(), refusal != null);
+        if (step == FlightCarryMath.RainCoverStep.KEEP_GOING) return true;
+        if (refusal instanceof Outcome.Blocked blocked) {
+            GameplayLog.event(carrier, "family", "carry rain cover walk blocked cover={} reason={} detail={}",
+                    rainCover, blocked.reason(), blocked.detail());
+        } else {
+            GameplayLog.event(carrier, "family", "carry rain cover walk refused cover={} refusal={}",
+                    rainCover, refusal);
+        }
+        rainCover = null;
+        homeless = false;
+        refugeCover = false;
+        walkTo = null;
+        return false;
     }
 
     private boolean otherParentGathering() {
@@ -2412,6 +2465,8 @@ public final class ParentCarry {
         refuge = null;
         homeless = false;
         refugeCover = false;
+        rainCover = null;
+        rainCoverTried = false;
         openLegs = 0;
         shieldUntil = 0;
         followYoung.clear();
@@ -2642,7 +2697,7 @@ public final class ParentCarry {
         var threat = carrier.status().reactions().threat().evidence();
         var person = carrier.person().fix();
         if (threat == null && person != null && person.perceived()
-                && (carrier.person().knowsHarm() || carrier.person().attitude() == PersonMath.Attitude.KEEP_OFF))
+                && (carrier.person().knowsHarm() || carrier.person().shunsPerceived()))
             threat = person;
         if (threat != null && !carrier.profile().dangerToYukkuri() && carrier.family().adult()
                 && FamilyLife.ordinaryLandFree(carrier) && !carrier.isOnFire()) {

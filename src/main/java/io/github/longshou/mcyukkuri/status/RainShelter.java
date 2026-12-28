@@ -49,8 +49,8 @@ public final class RainShelter {
 
     /**
      * Rain cost for a body weighing one sweep step outdoors based on how wet it would really get ({@code wetPerSecond}):
-     * 0 when nothing wets it (sheltered or raincoated), otherwise positive cost (or {@link Double#POSITIVE_INFINITY}
-     * when staying dry beats the risk). Matches wp-migrate-1227's weighing slot.
+     * 0 when nothing wets it (sheltered or raincoated), otherwise migrate's weighing of hunger, boldness, storm and distance
+     * (or {@link Double#POSITIVE_INFINITY} when staying dry beats the risk).
      */
     public static double forageRainCost(float nutrition, float wetness, float healthRatio, int boldness,
                                         boolean storm, double distance, float wetPerSecond) {

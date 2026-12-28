@@ -60,6 +60,7 @@ import io.github.longshou.mcyukkuri.headwear.Sanction;
 import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.family.CareApproach;
 import io.github.longshou.mcyukkuri.family.LeafSwaddle;
+import io.github.longshou.mcyukkuri.rare.KotatsuLife;
 import io.github.longshou.mcyukkuri.settlement.WinteringLife;
 import io.github.longshou.mcyukkuri.subspecies.ShellRetraction;
 import io.github.longshou.mcyukkuri.shop.ShopWindow;
@@ -130,6 +131,7 @@ public final class YukkuriComponents {
     /** Shared axis-aligned body roll and knock-tumble dynamics (player rolling and predator swat tumbles). */
     public static final ComponentKey<BodyRoll> BODY_ROLL = new ComponentKey<>("bodyRoll", BodyRoll.class);
     public static final ComponentKey<ShellRetraction> SHELL_RETRACTION = new ComponentKey<>("shellRetraction", ShellRetraction.class);
+    public static final ComponentKey<KotatsuLife> KOTATSU = new ComponentKey<>("kotatsu", KotatsuLife.class);
     public static final ComponentKey<LeafSwaddle> LEAF_SWADDLE = new ComponentKey<>("leafSwaddle", LeafSwaddle.class);
     public static final ComponentKey<ShopWindow> SHOP_WINDOW = new ComponentKey<>("shopWindow", ShopWindow.class);
     public static final ComponentKey<DutyClaim> DUTY = new ComponentKey<>("duty", DutyClaim.class);
@@ -312,7 +314,9 @@ public final class YukkuriComponents {
                 .save(152, DangerMemory::save)
                 .load(172, (c, ctx) -> c.load(ctx.root())).build(),
         ComponentSpec.ready(VIGILANCE, Vigilance::new).build(),
-        ComponentSpec.ready(PERSON, PersonAwareness::new).build(),
+        ComponentSpec.ready(PERSON, PersonAwareness::new)
+                .save(153, PersonAwareness::save)
+                .load(173, (c, ctx) -> c.load(ctx.root())).build(),
         ComponentSpec.ready(PREDATOR, YukkuriEntity::predator)
                 .tick(230, EcologyRoutines::tick)
                 .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 95, (c, ctx) -> c.interrupted())
@@ -420,6 +424,12 @@ public final class YukkuriComponents {
                 .tick(12, BodyRoll::tick)
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 20, (c, ctx) -> c.stop("death"))
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 20, (c, ctx) -> c.stop("removed"))
+                .build(),
+        ComponentSpec.ready(KOTATSU, KotatsuLife::new)
+                .tick(346, KotatsuLife::tick)
+                .save(321, (c, tag) -> tag.put("YukkuriKotatsu", c.save()))
+                .load(341, (c, ctx) -> c.load(ctx.root().getCompound("YukkuriKotatsu")))
+                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 25, (c, ctx) -> c.spill("death"))
                 .build(),
         ComponentSpec.ready(LEAF_SWADDLE, LeafSwaddle::new)
                 .tick(345, LeafSwaddle::tick)

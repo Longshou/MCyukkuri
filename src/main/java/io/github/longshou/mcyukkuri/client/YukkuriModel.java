@@ -99,6 +99,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import net.minecraft.client.renderer.LightTexture;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -331,6 +332,7 @@ public final class YukkuriModel {
     private final HatDamageDraw hatDamageDraw=new HatDamageDraw(this);
     private byte[] rigidGroups;
     private int hatFollowBone=-2;
+    private boolean kotatsuWrap;
     /** How the pregnant body carries the worn hat: how far it still rides the head, what a braid holding it adds, and both together, posed place to drawn place. */
     private float hatShare;private final Vector3f hatCarry=new Vector3f();private final Matrix4f crown=new Matrix4f();
     private final Matrix4f rootInverse=new Matrix4f();
@@ -1676,6 +1678,7 @@ public final class YukkuriModel {
         var rearTransform=mamuPlacement==null?null:mamuPlacement.transform(
                 AgitationPresentation.organSite(id)==null?new Matrix4f():world[rootBone()]);
         var bodyBuffer=buffer;boolean bellyDrawn=false;
+        boolean hatAway=!accessory||hatProp!=null||brokenHat()!=null;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
             boolean isAcc=accessoryPart(part);
@@ -1683,7 +1686,7 @@ public final class YukkuriModel {
             buffer=evidenceBuffer(part.name,bodyBuffer);
             if(drawingWoundedBody&&WoundSurface.get(id).replaced.contains(part.name))continue;
             if(hairHidden(part,hairLoss))continue;
-            if ((!accessory || hatProp!=null) && isAcc) continue;
+            if (hatAway && isAcc && !(kotatsuWrap && !BOARD.contains(part.name))) continue;
             boolean hatPart=(hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f)&&isAcc;
             // Delivery draws and opens the same authored mamu itself; do not draw it twice here.
             // Explicit visibility also covers interruption, idle and resource reload.
@@ -1770,6 +1773,55 @@ public final class YukkuriModel {
                 if(fourth>=0)first+=3;
             }
         }
+    }
+
+    /** The kotatsu form's accessory parts that are the wooden board (placement-fit kotatsu.py); the rest of it is the quilt. */
+    private static final Set<String> BOARD=Set.of("hat_taper_1","hat_taper_2","brim_center");
+
+    /** Warm light under the quilt and at the rim: an additive pass over the drawn kotatsu, strongest at the hem. */
+    void kotatsuGlow(PoseStack stack,VertexConsumer buffer,int overlay,int headwear){
+        float top=0;
+        for(var part:parts)if(accessoryPart(part))for(int v=part.start;v<part.start+part.count;v++)top=Math.max(top,vertices[v*8+1]);
+        var pose=stack.last();var point=new Vector3f();
+        wornAsDrawn(headwear);
+        for(int partIndex=0;partIndex<parts.size();partIndex++){
+            var part=parts.get(partIndex);
+            if(!accessoryPart(part)||BOARD.contains(part.name))continue;
+            // A frayed or torn one is drawn cell by cell, and so is its light: none hangs in the air over a hole.
+            if(hatDamageDraw.level()>0){
+                hatDamageDraw.renderHatFaces(buffer,pose,part,hatDamageDraw.hatFaces(partIndex),LightTexture.FULL_BRIGHT,overlay,0x99662A);
+                continue;
+            }
+            for(int first=part.start;first<part.start+part.count;first+=3)for(int corner=0;corner<4;corner++){
+                int v=first+Math.min(corner,2);
+                skin(v,point);
+                fitted(point);
+                float warm=1-.8f*Math.clamp(vertices[v*8+1]/top,0,1);
+                buffer.addVertex(pose.pose(),point.x/16,point.y/16,point.z/16)
+                        .setColor((int)(255*warm),(int)(170*warm),(int)(70*warm),255).setUv(vertices[v*8+3],vertices[v*8+4])
+                        .setOverlay(overlay).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,0,1,0);
+            }
+        }
+        hatDamageDraw.reset();
+    }
+    /** For a second pass over the drawn accessory: its damage and size as this frame's headwear has them. */
+    private void wornAsDrawn(int headwear){
+        hatDamageDraw.visual(headwear);
+        if(hatDamageDraw.fit()<.999f)hatDamageDraw.poseHatSeat();
+    }
+    private void fitted(Vector3f point){
+        if(hatDamageDraw.fit()<.999f)point.sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
+    }
+
+    /** Where something set on the kotatsu's board stands, in model units. */
+    Vector3f kotatsuTop(int headwear){
+        var point=new Vector3f();var sum=new Vector3f();float top=-Float.MAX_VALUE;int count=0;
+        wornAsDrawn(headwear);
+        for(var part:parts)if(accessoryPart(part)&&BOARD.contains(part.name))for(int v=part.start;v<part.start+part.count;v++){
+            skin(v,point);fitted(point);sum.add(point);count++;top=Math.max(top,point.y);
+        }
+        hatDamageDraw.reset();
+        return count==0?null:sum.div(count).set(sum.x,top,sum.z);
     }
 
     /** Whether the wound art draws this triangle of the skin. */
@@ -1927,6 +1979,7 @@ public final class YukkuriModel {
             hatProp=entity.subspeciesKind().hatProp();
             int headwear=entity.visibleHeadwear();
             hatDamageDraw.visual(headwear);
+            kotatsuWrap=(headwear&Headwear.KOTATSU_WRAP)!=0;
             // Pieces licked together sit on the head as a cracked hat before they knit, though the owner is not yet recognised.
             boolean pieces=hatDamageDraw.level()==3;
             long perfStart=WoundLod.start();
@@ -1967,7 +2020,7 @@ public final class YukkuriModel {
             if (!entity.visibleStiff()) { iceFits.remove(entity); activeIceShell = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
@@ -2134,6 +2187,12 @@ public final class YukkuriModel {
 
     /** The prop uses the same authored hat frame, final braid pose and pregnancy lift as the original accessory. */
     private void renderReplacementHat(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
+        String broken=brokenHat();
+        if(broken!=null){
+            stack.pushPose();applyCrownFrame(stack,brokenHatBone());
+            PropModels.render(broken,8,stack,evidenceBuffers("hat",buffers),light,overlay);
+            stack.popPose();return;
+        }
         if(hatProp==null)return;
         stack.pushPose();
         applyHatFrame(stack);
@@ -2141,6 +2200,12 @@ public final class YukkuriModel {
         stack.translate(seat.x,seat.y,seat.z);stack.scale(fit,fit,fit);stack.translate(-seat.x,-seat.y,-seat.z);
         PropModels.renderHat(hatProp,hatDamageDraw.level(),-1,stack,evidenceBuffers("hat",buffers),light,overlay);
         stack.popPose();
+    }
+    /** Her own accessory when it is one that breaks like a shell: a mesh for each damage level, moved by the one bone of the whole one. */
+    private String brokenHat(){return hatProp!=null?null:PropModels.broken("accessory_"+id,hatDamageDraw.level());}
+    private int brokenHatBone(){
+        for(var part:parts)if(accessoryPart(part))return bindings[part.start].first();
+        throw new IllegalStateException("No accessory on "+id);
     }
     private void applyHatFrame(PoseStack stack){applyCrownFrame(stack,hatFollowBone());}
     private void applyCrownFrame(PoseStack stack,int bone){

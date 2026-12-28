@@ -1108,6 +1108,19 @@ add('species_fatigue', 'species', '妖梦、灵梦、帕琪体力消耗对照', 
     reads=[(label,f'yukkuri status {sel(name)} raw') for name,label in
            (('myon','读妖梦代谢'),('neutral','读中性代谢'),('frail','读体弱代谢'))])
 
+add('shell_snap', 'species', '螺壳魔理沙受惊缩壳、慢慢探头', '螺壳魔理沙受惊缩壳、慢慢探头',
+    '草地上一只成体螺壳魔理沙和她的赤油。打她一下，她猛地缩进壳里，壳扣到地上；过一会先抬起一条缝往外看，左右看一圈，没事了才松口气站起来。',
+    '约 10 秒，可反复打', [
+        yk('marisa', 0, 0, 'shell', yaw=180, lead=True, form='SHELL_MARISA', label='螺壳魔理沙', uuid=uid('shell_snap', 'shell'), **pair_ready()),
+        yk('marisa', 2, 1, 'little', yaw=180, stage='baby', form='SHELL_MARISA', label='赤油', childhood='Version:2,Newborn:0b',
+           kin=kin_of(Mother=uid('shell_snap', 'shell')))],
+    env=DAY, vantage=(0, 5),
+    reads=[('读螺壳魔理沙', f'yukkuri status {sel("shell")} raw')],
+    smoke=dict(ticks=700, commands=[(98, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator enter'),
+                                    (100, f'damage {sel("shell")} 1 minecraft:player_attack by {OPERATOR}')],
+               expect=[r'\[shell\][^\n]* retraction active=true reason=fright[\s\S]*\[shell\][^\n]* retraction active=false reason=emerged'],
+               forbid=[r'\[body\][^\n]* invariant']))
+
 add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木棍或折树枝当剑',
     '两只还没有楼观剑的妖梦：右边脚下有根木棍，马上捡起来当楼观剑，很开心；左边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
     '立即／约 20 秒', [
@@ -1131,6 +1144,12 @@ add('rare_forms', 'species', '稀有形态：长尾橙、红眼妖梦等', '稀�
     env=DAY, spot='lineup', note=NEW, vantage=(0, 8), reads=[('读红眼妖梦', f'yukkuri status {sel("redeye")} raw')])
 
 
+def _snow_pen(x1, x2, z):
+    """A fence ring inside the snow patch: beyond its edge lies a milder biome, and a chilled body would walk there for warmth."""
+    return [box(x1, 0, -z, x2, 0, -z, 'minecraft:oak_fence'), box(x1, 0, z, x2, 0, z, 'minecraft:oak_fence'),
+            box(x1, 0, -z, x1, 0, z, 'minecraft:oak_fence'), box(x2, 0, -z, x2, 0, z, 'minecraft:oak_fence')]
+
+
 def kotatsu(sid, title, hint, biome, watch, roofed=False):
     lines = [f'fillbiome ~-12 56 ~-12 ~12 100 ~12 {biome}']
     if roofed:
@@ -1146,10 +1165,40 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
         smoke=dict(ticks=2400, expect=[], forbid=[r'\[body\][^\n]* invariant']))
 
 
-kotatsu('kotatsu_winter', '暖桌魔理沙在雪原不怕冷', '暖桌魔理沙在雪原不怕冷', 'minecraft:snowy_plains',
-        '雪原上，普通魔理沙冷得发抖；暖桌魔理沙不冷，也不躲进洞里过冬，时不时说“暖和”')
+add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙的蘑菇煲',
+    '雪原围栏里三只：暖桌魔理沙开着暖（桌沿和被子底下透橙光），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。大约一分钟后她吃得够饱的话，桌上长出一碗蘑菇煲：有的开口讨，有的直接抢，抢时鼓脸比拼；拿空碗右键她也能舀走。她饿到一定程度，光就熄了、自己也冷',
+    '约 2–3 分钟', [
+        'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains', *_snow_pen(-6, 6, 4),
+        yk('marisa', 0, 0, 'kotatsu', yaw=180, lead=True, form='KOTATSU_MARISA', label='暖桌魔理沙', nutrition=100, energy=95),
+        yk('marisa', 2, 0, 'plain', yaw=90, label='饿着的魔理沙', nutrition=40, energy=95, friendliness=75, self_control=75),
+        yk('reimu', -3, 0, 'greedy', yaw=-90, label='嘴馋的灵梦', nutrition=55, energy=95, friendliness=10, self_control=15, boldness=80)],
+    env=DAY, spot='kotatsu', note=NEW, vantage=(0, 9),
+    reads=[('读暖桌', f'yukkuri status {sel("kotatsu")} raw'), ('读魔理沙', f'yukkuri status {sel("plain")} raw'),
+           ('读灵梦', f'yukkuri status {sel("greedy")} raw')],
+    smoke=dict(ticks=2800, expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
+               forbid=[r'\[body\][^\n]* invariant', r'\[meal\][^\n]* container_returned item=minecraft:mushroom_stew']))
 kotatsu('kotatsu_summer', '暖桌魔理沙在沙漠躲热', '暖桌魔理沙在沙漠躲热', 'minecraft:desert',
         '沙漠：暖桌魔理沙嫌热，白天也回棚下睡（先避暑）；普通魔理沙照常活动，不另说话', roofed=True)
+
+# The broken table: wrapped in the quilt and freezing. Two of them, far apart: one is left alone in the snow and dies of it,
+# the other gets a fire and lives.
+_broken = {k: uid('kotatsu_broken', k) for k in ('alone', 'saved')}
+add('kotatsu_broken', 'meadow', '被炉坏了的魔理沙', '被炉坏了的魔理沙',
+    '雪地上两个围栏里各一只暖桌魔理沙，几秒后桌板碎掉：都裹着剩下的被子喊冷、越缩越紧。左边那只一直没人管，约两分钟冻死；右边那只身边生起营火，暖过来活着。'
+    '运输篮把它装到暖处、和家人挤在暖窝里、给它换一张完好的被炉或把碎片还给它，也能救回来',
+    '约 2–3 分钟', [
+        'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains', *_snow_pen(-9, -3, 3), *_snow_pen(3, 9, 3),
+        yk('marisa', -6, 0, 'broken', uuid=_broken['alone'], yaw=180, lead=True, form='KOTATSU_MARISA', label='没人管', nutrition=80, energy=95),
+        yk('marisa', 6, 0, 'saved', uuid=_broken['saved'], yaw=180, form='KOTATSU_MARISA', label='有营火', nutrition=80, energy=95)],
+    env=DAY, late=[set_status('broken', 'accessory.state', 'shatter'), set_status('saved', 'accessory.state', 'shatter')],
+    note=NEW, vantage=(0, 14),
+    reads=[('读没人管的', f'yukkuri status {sel("broken")} raw'), ('读有营火的', f'yukkuri status {sel("saved")} raw')],
+    smoke=dict(ticks=3400, commands=[(500, f'execute at {sel("saved")} run setblock ~2 ~ ~ minecraft:campfire')],
+               expect=[r'\[headwear\][^\n]* accessory destroyed ', r'\[kotatsu\][^\n]* broken and cold wrapped=true',
+                       rf'\[temperature\][^\n]* uuid={_uuid_text("kotatsu_broken", "alone")} [^\n]* freeze death '],
+               forbid=[r'\[body\][^\n]* invariant', rf'\[temperature\][^\n]* uuid={_uuid_text("kotatsu_broken", "saved")} [^\n]* freeze death '],
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("kotatsu_broken", "alone")} ', match=r'cause=freeze\b',
+                                why='the broken one nobody warms is meant to freeze')]))
 
 # A clear cold (autumn taiga) noon on the kotatsu plot with no heat source: the chilled one settles in its own sunny spot.
 add('sunbathe', 'species', '寒冷晴天怕冷的魔理沙晒太阳', '寒冷晴天怕冷的魔理沙晒太阳',
@@ -1380,6 +1429,52 @@ colony('colony_migrate', '族群迁徙：全族搬去东边空村', '族群迁�
               ('读全体成员安置', 'yukkuri status @e[type=#mcylab:yukkuri,distance=..110] raw'),
               ('读新聚落状态', 'execute positioned ~64 ~ ~ run yukkuri settlement site info')],
        leader_loss=True, village='village_led_babies')
+
+# Autonomous family migration: bare ground around the old den, lush meadow ~60 blocks east, one baby that has to be carried; nothing is ordered.
+_fm_m, _fm_f, _fm_b = uid('family_migrate', 'mother'), uid('family_migrate', 'father'), uid('family_migrate', 'baby')
+_fm_baby_sel = '@e[type=#mcylab:yukkuri,tag=scn_fm_baby,distance=..120]'
+add('family_migrate', 'colony', '小家庭自发迁徙：荒地搬去东边草场', '小家庭自发迁徙：荒地搬去东边草场',
+    '一家三口住在被啃光的荒地土洞里，没有任何指令。60 格东边有一片有草有水有洞的草场；看父母在空跑、挨饿和空粮后自己决定出发，回头望一眼旧洞、呼唤一声、抱起赤油一起走过去。',
+    '用 /tick rate 约 3–5 分钟（不加速约 4–8 分钟）', [
+        # Clear edible plants within 30 blocks of the old den so foraging genuinely comes up empty.
+        box(-30, 0, -30, 30, 2, 30, 'minecraft:air', 'replace minecraft:short_grass'),
+        box(-30, 0, -30, 30, 2, 30, 'minecraft:air', 'replace minecraft:tall_grass'),
+        box(-30, 0, -30, 30, 2, 30, 'minecraft:air', 'replace minecraft:fern'),
+        box(-30, 0, -30, 30, 2, 30, 'minecraft:air', 'replace minecraft:sweet_berry_bush'),
+        # Old earth mound den at (0, 0, -1), doorway facing south (+Z).
+        box(-2, 0, -6, 2, 2, -1, 'minecraft:dirt'),
+        box(-1, 0, -5, 1, 1, -2, 'minecraft:air'),
+        box(0, 0, -1, 0, 1, -1, 'minecraft:air'),
+        # Lush meadow ~60 blocks east (on colony_dest): grass, berries, shallow water and a dry cave hollow.
+        box(48, 0, -14, 74, 0, 14, 'minecraft:short_grass', 'keep'),
+        box(54, 0, -8, 56, 0, -6, 'minecraft:fern', 'replace minecraft:short_grass'),
+        block(55, 0, 5, 'minecraft:sweet_berry_bush[age=3]'),
+        block(64, 0, -5, 'minecraft:sweet_berry_bush[age=3]'),
+        box(62, -1, 6, 65, -1, 8, 'minecraft:water'),
+        box(58, 0, -10, 62, 2, -5, 'minecraft:dirt'),
+        box(59, 0, -9, 61, 1, -6, 'minecraft:air'),
+        box(60, 0, -5, 60, 1, -5, 'minecraft:air'),
+        # Family: bold/clever parents and one carried baby (age 18000, past the newborn hold window).
+        yk('marisa', -1, 1, 'fm_mother', uuid=_fm_m, lead=True, yaw=0,
+           boldness=82, intelligence=78, attachment=28, nutrition=68, energy=100,
+           kin=kin_of(Partner=_fm_f)),
+        yk('reimu', 1, 1, 'fm_father', uuid=_fm_f, yaw=0,
+           boldness=70, intelligence=72, attachment=38, nutrition=68, energy=100,
+           kin=kin_of(Partner=_fm_m)),
+        yk('reimu', 0, 2, 'fm_baby', stage='baby', uuid=_fm_b, yaw=0,
+           boldness=30, friendliness=75, attachment=80, nutrition=85, energy=100,
+           kin=kin_of(Mother=_fm_m, Father=_fm_f)),
+    ],
+    late=[
+        f'tag {sel("fm_baby")} add scn_fm_baby',
+        f'yukkuri scenario bond {sel("fm_mother")} {sel("fm_father")}',
+        *[Retry(f'yukkuri scenario home {sel(n)} ~0 ~0 ~-1', sel(n), tries=1, first=1)
+          for n in ('fm_mother', 'fm_father', 'fm_baby')],
+    ],
+    env=DAY, spot='colony', vantage=(0, 16, 180, 10),
+    note=NEW + '无指令触发迁徙；可用 /tick rate 100 加速观察。',
+    reads=[('读全家状态', 'yukkuri status @e[type=#mcylab:yukkuri,distance=..120] raw'),
+           ('读赤油位置', f'yukkuri status {_fm_baby_sel} raw')])
 
 def _carry_holds(log):
     # Children still held when the window closes, by the tick of their current pickup.

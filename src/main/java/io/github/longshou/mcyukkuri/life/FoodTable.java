@@ -140,8 +140,11 @@ public final class FoodTable extends SimpleJsonResourceReloadListener {
     /** Container item returned when a serving is consumed (honey bottle -> glass bottle, stew/soup -> bowl). */
     public static ItemStack containerAfter(ItemStack stack) {
         if (stack.is(Items.HONEY_BOTTLE)) return new ItemStack(Items.GLASS_BOTTLE);
-        if (stack.is(Items.MUSHROOM_STEW) || stack.is(Items.BEETROOT_SOUP) || stack.is(Items.RABBIT_STEW))
-            return new ItemStack(Items.BOWL);
+        if (stack.is(Items.MUSHROOM_STEW) || stack.is(Items.BEETROOT_SOUP) || stack.is(Items.RABBIT_STEW)) {
+            // The serving says itself what it leaves: a stew still in its table's dish leaves no bowl.
+            var food = stack.get(DataComponents.FOOD);
+            return food == null ? ItemStack.EMPTY : food.usingConvertsTo().map(ItemStack::copy).orElse(ItemStack.EMPTY);
+        }
         return ItemStack.EMPTY;
     }
 

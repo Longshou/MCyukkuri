@@ -681,7 +681,6 @@ public final class PetLife {
     public static final class SeekOwnerGoal extends DriveGoal {
         private static final double NEAR = 2.5;
         private final YukkuriEntity animal;
-        private Vec3 seen;
         private final GoTo.Travel travel = new GoTo.Travel();
 
         public SeekOwnerGoal(YukkuriEntity animal) {
@@ -702,8 +701,7 @@ public final class PetLife {
         }
 
         private Vec3 ownerAt() {
-            var owner = animal.pet().presentOwner();
-            if (owner != null && Senses.sees(animal, owner)) seen = owner.position();
+            var seen = animal.pet().ownerSeen();
             return seen != null && animal.position().distanceToSqr(seen) > NEAR * NEAR ? seen : null;
         }
 
@@ -727,12 +725,13 @@ public final class PetLife {
         }
 
         @Override public ExecutorGate.Step advance() {
+            animal.pet().observeOwner();
             var at = ownerAt();
             if (!calls() || at == null) return ExecutorGate.Step.DONE;
             var result = travel.tick("pet_seek_owner", animal, at, .8, () -> animal.position().distanceToSqr(at) <= NEAR * NEAR);
             if (result == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
             // At the last place with nobody to be seen there, or no way to it: wait until the owner is seen again.
-            seen = null;
+            animal.pet().clearOwnerSeen();
             return ExecutorGate.Step.DONE;
         }
 
@@ -745,6 +744,7 @@ public final class PetLife {
     private long stepUntil;
     private UUID chaseOwner;
     private long chaseUntil;
+    private Vec3 ownerSeen;
     private OwnerHandReaction.Beat abandonBeat;
     private UUID abandonFormer;
     private long gripReleaseUntil;
@@ -908,12 +908,22 @@ public final class PetLife {
         if (animal.tickCount % 40 == 7) BadgeSocial.scan(animal);
     }
 
+    /** Passively refreshes the last seen owner position outside read-only goal selection. */
+    void observeOwner() {
+        var owner = presentOwner();
+        if (owner == null) ownerSeen = null;
+        else if (Senses.sees(animal, owner)) ownerSeen = owner.position();
+    }
+    Vec3 ownerSeen() { return ownerSeen; }
+    void clearOwnerSeen() { ownerSeen = null; }
+
     public void tick() {
         if (animal.level().isClientSide) return;
         // Run after all entity/NeoForge data has loaded, before ownership-dependent routines.
         if (animal.tickCount == 1) PetPrivileges.note(animal);
         if (townRoots && animal.tickCount % 100 == 1) VillageStrays.observe(animal);
         if (cooldown > 0) cooldown--;
+        if (animal.tickCount % OWNER_SAMPLE == 0) observeOwner();
         lessons.tick(); care.tick(); tickPerformance(); tickOwnerLine(); tickAbandoned();
         conscience.wheelWait().expireCheck();
         discovery.tick(animal);

@@ -306,6 +306,8 @@ public final class NativeDialogue {
                  "badge_envy", "badge_admire", "badge_glance", "badge_ask", "badge_show_kind", "badge_show_kind_owner", "badge_pull_back", "badge_envy_snark", "badge_humble",
                  "badge_thanks", "badge_mock", "badge_retort", "badge_plaza_retort", "pet_report_hurt", "pet_report_hurt_owner", "plea_sad",
                  "badge_pity", "elder_warn", "elder_kind", "caught_guilty", "scolded",
+                 "pet_stray_disgust", "stray_shun_retort",
+                 "exam_answer_owner", "exam_answer_owner_becoming",
                  // The pet's awe of its owner: rule-change answers, witness reactions, holding back, penance beats and secret-brood responses.
                  "rule_tighten", "rule_tighten_sad", "rule_cower", "rule_sulk", "rule_yield", "rule_loosen", "rule_grateful",
                  "rule_witness_envy", "rule_witness_wary",
@@ -323,6 +325,7 @@ public final class NativeDialogue {
                  "partner_blame",
                  // The owner's voice commands: each answers the call just given.
                  "cmd_come", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",
+                 "cmd_point_watch", "cmd_point_go", "cmd_point_arrived",
                  // Its answer to a wheel click, the waking scold and each rung a kindness lifts it up after discipline.
                  "pet_praised", "invite_refuse", "wake_startle", "wake_grumpy", "owner_picked_up", "owner_put_down",
                  // Peer wake answers (take turns after the waker's call/shout) and the failed-wake murmur.
@@ -358,6 +361,9 @@ public final class NativeDialogue {
                  "person_known_near", "person_keeps_following", "person_young_beside",
                  "person_tool_in_hand", "person_sent_off", "person_food_in_hand",
                  "person_insolent_stand", "person_insolent_near", "person_insolent_food", "person_insolent_leave", "person_insolent_refuse",
+                 "stray_ask_pester", "stray_ask_timid", "stray_ask_hesitate",
+                 "stray_refuse_curse", "stray_refuse_slink", "stray_refuse_droop",
+                 "take_it_easy_tired", "take_it_easy_angry",
                  "kin_lift_follow", "kin_lift_protest", "kin_lift_plead", "kin_lift_dare_not",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
                   "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
@@ -393,7 +399,8 @@ public final class NativeDialogue {
                  "parting_gaze", "parting_over",
                  "mold_notice", "mold_warn", "mold_scorn", "mold_sorrow", "mold_plea", "mold_resist", "mold_leave", "mold_child_cry" -> 2;
             case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "ration_give", "ration_get", "rule_blocked",
-                 "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack", "shard_gathered", "accessory_mended",
+                 "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack",
+                 "migrate_look_back", "migrate_set_out", "migrate_arrive", "shard_gathered", "accessory_mended",
                  "hatless_scorn", "hatless_jeer", "hatless_shoo", "hatless_whisper", "hatless_answer", "hatless_monster",
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).

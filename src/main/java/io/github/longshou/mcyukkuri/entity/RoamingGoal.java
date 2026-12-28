@@ -105,7 +105,7 @@ public final class RoamingGoal extends Goal {
         return animal.isAlive() && !animal.inert() && !animal.isPassenger() && animal.childhood().canLearn()
                 && !animal.pet().care().walk().onOwnerLead() && !animal.outing().onOuting() &&!ExamSession.running(animal)
                 && (!animal.profile().houseBody() || animal.house().homeless())
-                && !animal.life().hasUrgentNeed() && !animal.life().isSleeping() && !animal.body().weak()
+                && !animal.life().hasUrgentNeed() && !animal.life().isSleeping() && !animal.life().groggyScoldPending() && !animal.body().weak()
                 && !animal.family().active() && !animal.family().holdingSpot() && !animal.isCommandPlaying() && !animal.operations().active()
                 && !performing()
                 && !BehaviorContinuity.emergency(animal) && outsideFoundShelter(animal.blockPosition());
@@ -387,11 +387,22 @@ public final class RoamingGoal extends Goal {
             if (preferInside && !(shelter != null ? shelter.contains(pos) : pos.distSqr(home) <= 4 && animal.life().covered(pos))) continue;
             if (WeatherReaction.rainAt(animal,pos) || !animal.life().dryStand(pos)) { refusals[3]++; continue; }
             if (reeksAt(Vec3.atBottomCenterOf(pos))) continue;
+            if (tooCloseToStray(Vec3.atBottomCenterOf(pos))) continue;
             if (++paths > 4) break;
             if (!animal.life().reachableAndBack(pos)) { refusals[4]++; continue; }
             return pos.immutable();
         }
         return null;
+    }
+
+    private boolean tooCloseToStray(Vec3 at) {
+        if (!animal.pet().isPet()) return false;
+        for (var peer : animal.level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(10, 3, 10),
+                y -> y != animal && y.isAlive() && Senses.sees(animal, y))) {
+            var dislike = SocialDisposition.strayDislike(animal, peer);
+            if (dislike.avoids() && at.distanceTo(peer.position()) < dislike.keepDistance()) return true;
+        }
+        return false;
     }
 
     private boolean plazaReady() {

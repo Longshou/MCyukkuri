@@ -97,6 +97,7 @@ final class YukkuriSync {
     private static final EntityDataAccessor<ItemStack> CARRYING=YukkuriEntity.defineSyncedValue(EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<String> CONTACT_POSE=YukkuriEntity.defineSyncedValue(EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> CONTACT_TURN=YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> CONTACT_OPERATOR=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     /** The hat coming off or going back on in a hand ("HAT_REMOVE", "HAT_RETURN" or ""), and how far (0-1): over a free body or a held one alike. */
     private static final EntityDataAccessor<String> HAT_MOTION=YukkuriEntity.defineSyncedValue(EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> HAT_PHASE=YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
@@ -250,12 +251,14 @@ final class YukkuriSync {
     void syncMarks(CompoundTag marks){if(owner.level().isClientSide)return;owner.getEntityData().set(MARKS,marks);marksCache=Marks.read(marks);}
     String contactPose(){return owner.getEntityData().get(CONTACT_POSE);}
     float contactTurn(){return owner.getEntityData().get(CONTACT_TURN);}
+    int contactOperator(){return owner.getEntityData().get(CONTACT_OPERATOR);}
     int visibleHairLoss(){return owner.getEntityData().get(HAIR_LOSS);}
     void syncOperation(String pose,float turn){
         owner.getEntityData().set(CONTACT_POSE,pose);
         owner.getEntityData().set(CONTACT_TURN,turn);
-        if(pose.equals("NONE")){syncOperationAnchor(null);syncOperationWound(null);}
+        if(pose.equals("NONE")){syncOperationAnchor(null);syncOperationWound(null);syncOperationOperator(-1);}
     }
+    void syncOperationOperator(int entityId){setChanged(CONTACT_OPERATOR,entityId);}
     void syncOperationAnchor(BlockPos anchor){owner.getEntityData().set(CONTACT_ANCHOR,Optional.ofNullable(anchor));}
     String hatMotion(){return owner.getEntityData().get(HAT_MOTION);}
     float hatPhase(){return owner.getEntityData().get(HAT_PHASE);}
@@ -539,7 +542,7 @@ final class YukkuriSync {
         builder.define(WOUND,0);
         builder.define(WOUNDS,new CompoundTag());builder.define(BODY_SIGNS,0);
         builder.define(SYNDROME_PREVENTED, false);
-        builder.define(CONTACT_POSE,"NONE");builder.define(CONTACT_TURN,0f);builder.define(HAIR_LOSS,0);builder.define(CONTACT_ANCHOR,Optional.empty());
+        builder.define(CONTACT_POSE,"NONE");builder.define(CONTACT_TURN,0f);builder.define(CONTACT_OPERATOR,-1);builder.define(HAIR_LOSS,0);builder.define(CONTACT_ANCHOR,Optional.empty());
         builder.define(CONTACT_WOUND,Optional.empty());
         builder.define(HAT_MOTION,"");builder.define(HAT_PHASE,0f);
         builder.define(GROWTH_SCALE,1f);builder.define(LIFE_STAGE,FamilyLife.Stage.ADULT.ordinal());

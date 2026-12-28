@@ -306,7 +306,9 @@ public final class WheelService {
         String reason = InteractionDispatch.refusal(player, target, action);
         if (reason == null) {
             // The pet turns and shows it heard before the verb's own performance (which may wait on a held face) begins.
-            if (WheelAnswers.verbal(action)) WheelAnswers.acknowledge(player, target, action);
+            // Scolding a sleeper plays its own wake face directly instead of flashing an awake-style ack first.
+            if (WheelAnswers.verbal(action) && !(action == CareAction.COLD && target.life().isSleeping()))
+                WheelAnswers.acknowledge(player, target, action);
             InteractionDispatch.perform(player, target, action);
         } else if (CareWheel.petState(reason)) answer(player, target, action, reason);
         else InteractionDispatch.refuse(player, target, action.key(), reason);

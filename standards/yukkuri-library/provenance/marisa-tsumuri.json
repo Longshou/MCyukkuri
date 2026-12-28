@@ -1,25 +1,22 @@
 {
   "status": "user_approved",
-  "source": "Approved centered shell from yukkuri-v1/subspecies; imported once as editable component.",
+  "approved_on": "2026-12-27",
+  "approval": "待你查看 wp-shell-look-1227：用户通过新壳；缩壳与探壳的速度、探出时的表情按用户意见另改",
+  "source": "components/marisa-tsumuri/author.py",
+  "reference": "wiki/art-references/images/M09（キリライターあき）",
+  "replaces": "六层塔形卷壳（八枚凸刺，后倾 25°）",
+  "whorls": 2,
+  "spikes": 9,
+  "rear_edge_y": 3.4,
   "pivot": [
     0,
     5.9,
     1.75
   ],
-  "rotation": [
-    -25,
-    0,
-    0
-  ],
-  "size": 0.9,
-  "whorls": 6,
-  "spikes": 8,
-  "rear_edge_y": 2.6642408454,
   "anatomy": "Shared standard adult components, rig and behavior; no copied anatomy source.",
   "current_body_standard": {
     "record": "provenance/standard-body.json",
     "profile": "body-standard/profile.json",
-    "approved_on": "2026-09-13",
-    "note": "本文件既有指纹和尺寸保留为推广前基线；当前身体及挂接以 standard-body.json 为准。"
+    "approved_on": "2026-09-13"
   }
 }

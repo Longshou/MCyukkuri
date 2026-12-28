@@ -45,7 +45,7 @@ public final class ShopTrade {
     static final double HAND_REACH = 4.5;
     /** A buyer or seller counts as in the shop within this margin around the footprint (the pavement in front of the door included). */
     private static final double PRESENT_MARGIN = 4;
-    static final String SHIP_OUT = "ShipOut", FOR_SALE_SINCE = "ForSaleSince", SHIP_AFTER = "ShipAfter";
+    static final String FOR_SALE_SINCE = "ForSaleSince", UNSOLD = "Unsold", SHIP_AFTER = "ShipAfter";
     public static final int RESTRAINT_DEPOSIT = 4;
     private static final String RESTRAINT_DUE_DAY = "RestraintDueDay";
     private ShopTrade() {}
@@ -322,7 +322,7 @@ public final class ShopTrade {
         UUID token = YukkuriWorldData.get(level).capture(y, () -> {
             y.pet().unlock(order.kind());
             y.life().releaseHome();
-            var tag = HumanCommerce.data(y).copy(); tag.remove(SHIP_OUT); tag.remove(SHIP_AFTER); HumanCommerce.set(y, tag);
+            var tag = HumanCommerce.data(y).copy(); tag.remove(UNSOLD); HumanCommerce.set(y, tag);
             Custody.assign(y, buyer, Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
         });
         if (token == null) {
@@ -394,7 +394,7 @@ public final class ShopTrade {
         debit(p, paid);
         ShopRegistry.get(level).reserve(shop, y.getUUID(), p.getUUID(), price, paid, level.getGameTime());
         y.showReservation(p.getUUID());
-        var tag = HumanCommerce.data(y).copy(); tag.remove(SHIP_OUT); HumanCommerce.set(y, tag);
+        var tag = HumanCommerce.data(y).copy(); tag.remove(UNSOLD); HumanCommerce.set(y, tag);
         chosenReaction(y, p, shop, "reserve_reaction", "shown", price - paid, "shop_reserved");
         say(p, "reserve.done", paid, y.getDisplayName(), price - paid);
         GameplayLog.event(y, "shop", "action=reserve result=committed shop={} buyer={} price={} deposit={}", shop.id, p.getUUID(), price, paid);

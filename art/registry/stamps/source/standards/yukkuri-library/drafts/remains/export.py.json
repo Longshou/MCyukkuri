@@ -8,19 +8,19 @@
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/drafts/remains/": "bfd4640ec143ee85656ff18df017813dbbf7cf15d3f87359d04d03c8150573c3",
-      "standards/yukkuri-library/drafts/remains/assembled/": "50208620f7f4b355bcac6ec4ae244c2e9a2558f180b6d1f422932b0164c53c23",
+      "standards/yukkuri-library/drafts/remains/": "881241571049aaa9085f1988f91469df8afe627c003fac42a701f6b2e0bd1c82",
+      "standards/yukkuri-library/drafts/remains/assembled/": "a83486b14e58e0f060f86b35d447979c8d3cdf0fd5389a8c1cf27ec777d68570",
       "standards/yukkuri-library/drafts/remains/assembled/alice/": "4d15f40dd85bbaec9fd964e2ae03dbf3650c077827f2e1fc509790be5641640f",
-      "standards/yukkuri-library/drafts/remains/assembled/chen/": "72a6660faa229e85474572d1ea74e128fd5a2fc9787bdb5c357f2a9ee6689320",
+      "standards/yukkuri-library/drafts/remains/assembled/chen/": "d2049ee6ec855c0649c382c9668d0d21125521fcf0ea87203a1a995eddc0bce6",
       "standards/yukkuri-library/drafts/remains/assembled/flandre/": "eb77539a2b3426776c911c5e59d72c337972fe6fefd670d21cf30e87ac675348",
       "standards/yukkuri-library/drafts/remains/assembled/marisa/": "6b7f8b1c4a81ea233c42b50496358a4dabb4e6100ed0e6c66a6de000368b878f",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "d42e3a4540d7dde4fa00baaba84c22f2d39ffa59aba12f7236875504075379ed",
-      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "5e994af823b7556e41889386edc17b29efaa29060f9fbc72f82ac7bcb7d344f9",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "f2eff1170010101ca1831d1ac7b1e77c2b9978d46a5ec3c086306bf47c3fdd62",
+      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "be6766160c68ce253668953de90120c60ea668f8960e568a298e8fd9efe4af73",
       "standards/yukkuri-library/drafts/remains/assembled/reimu/": "37f8a884ceb5d17e64f1277804cb4207e768e965ce8f946d579b5a7dff02d0e8",
       "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "bc9336e998d9585bd6195c0d3dbe9fd00efcb00766a6d4c0439bbeff89167f93",
       "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "450b0f3af5d7d7776ed097272566bb1e241135e3e800e650dddebebf48ebe2c3",
       "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "61cda950676c5f77d535a5e6ec49ebeed876e98e8f347d9887629eacc3dba1a2",
-      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "31fb64fee523679ec94e327e2d0ca7a9c00119b1fb0eb317d172305a038f4491",
+      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "18219f42cd4fbea52dea3a9b3435a06e1d8a805667a4c22e8fed5ad95ce3f404",
       "standards/yukkuri-library/drafts/remains/assembled/shared/": "154ddb44b6d0faeaeda0d23f4350ad4d2d3adc9b799acf9548d861a4634842ae"
     }
   },
@@ -32,31 +32,31 @@
   ],
   "reads": {
     "buckets": {
-      "standards/yukkuri-library/drafts/remains/": "bfd4640ec143ee85656ff18df017813dbbf7cf15d3f87359d04d03c8150573c3",
-      "standards/yukkuri-library/drafts/remains/assembled/": "50208620f7f4b355bcac6ec4ae244c2e9a2558f180b6d1f422932b0164c53c23",
+      "standards/yukkuri-library/drafts/remains/": "881241571049aaa9085f1988f91469df8afe627c003fac42a701f6b2e0bd1c82",
+      "standards/yukkuri-library/drafts/remains/assembled/": "a83486b14e58e0f060f86b35d447979c8d3cdf0fd5389a8c1cf27ec777d68570",
       "standards/yukkuri-library/drafts/remains/assembled/alice/": "4d15f40dd85bbaec9fd964e2ae03dbf3650c077827f2e1fc509790be5641640f",
-      "standards/yukkuri-library/drafts/remains/assembled/chen/": "72a6660faa229e85474572d1ea74e128fd5a2fc9787bdb5c357f2a9ee6689320",
+      "standards/yukkuri-library/drafts/remains/assembled/chen/": "d2049ee6ec855c0649c382c9668d0d21125521fcf0ea87203a1a995eddc0bce6",
       "standards/yukkuri-library/drafts/remains/assembled/flandre/": "eb77539a2b3426776c911c5e59d72c337972fe6fefd670d21cf30e87ac675348",
       "standards/yukkuri-library/drafts/remains/assembled/marisa/": "6b7f8b1c4a81ea233c42b50496358a4dabb4e6100ed0e6c66a6de000368b878f",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "d42e3a4540d7dde4fa00baaba84c22f2d39ffa59aba12f7236875504075379ed",
-      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "5e994af823b7556e41889386edc17b29efaa29060f9fbc72f82ac7bcb7d344f9",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "f2eff1170010101ca1831d1ac7b1e77c2b9978d46a5ec3c086306bf47c3fdd62",
+      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "be6766160c68ce253668953de90120c60ea668f8960e568a298e8fd9efe4af73",
       "standards/yukkuri-library/drafts/remains/assembled/reimu/": "37f8a884ceb5d17e64f1277804cb4207e768e965ce8f946d579b5a7dff02d0e8",
       "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "bc9336e998d9585bd6195c0d3dbe9fd00efcb00766a6d4c0439bbeff89167f93",
       "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "450b0f3af5d7d7776ed097272566bb1e241135e3e800e650dddebebf48ebe2c3",
       "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "61cda950676c5f77d535a5e6ec49ebeed876e98e8f347d9887629eacc3dba1a2",
-      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "31fb64fee523679ec94e327e2d0ca7a9c00119b1fb0eb317d172305a038f4491",
+      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "18219f42cd4fbea52dea3a9b3435a06e1d8a805667a4c22e8fed5ad95ce3f404",
       "standards/yukkuri-library/drafts/remains/assembled/shared/": "154ddb44b6d0faeaeda0d23f4350ad4d2d3adc9b799acf9548d861a4634842ae"
     }
   },
   "listed": {},
   "producers": {
-    "source:standards/yukkuri-library/drafts/remains/build.py": "bf451fc441709af1"
+    "source:standards/yukkuri-library/drafts/remains/build.py": "adf581d8aa957411"
   },
   "ledger": {
     "path": "art/source/remains/manifest.json",
     "kind": "remains_export",
-    "blob": "fa4752f3f5b12eb3ef4e502aca67de2a11ee845d",
+    "blob": "1afe0be5f361eb9edcc8b26f3cdab5bba3599b17",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "a83753e5e788c790244e373ebef88d28b0fe4222c03bb86c4b286d236636c8de"
+    "outputs_digest": "be5b461be93989cba28a15ea17a69aadb5a3d57b7337ea1e7cc5e2e395fb22e5"
   }
 }

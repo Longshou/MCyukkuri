@@ -101,6 +101,7 @@ import io.github.longshou.mcyukkuri.pet.LeadFollow;
 import io.github.longshou.mcyukkuri.pet.PetOuting;
 import io.github.longshou.mcyukkuri.play.PlayLife;
 import io.github.longshou.mcyukkuri.predator.PredatorLife;
+import io.github.longshou.mcyukkuri.rare.KotatsuLife;
 import io.github.longshou.mcyukkuri.rare.MyonLife;
 import io.github.longshou.mcyukkuri.rare.RareForms;
 import io.github.longshou.mcyukkuri.settlement.WinteringLife;
@@ -743,6 +744,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hasVisibleAccessory() { return sync().hasVisibleAccessory(); }
     public boolean isPanicking() { return panicTicks > 0 && (body == null || !body.dying()); } // a dying body no longer bolts
     public ShellRetraction shellRetraction() { return shellRetraction; }
+    public KotatsuLife kotatsu() { return component(YukkuriComponents.KOTATSU); }
     public boolean isCommandPlaying() { return requestedAction != null; }
     public YukkuriLife life() { return life; }
     public PetLife pet() { return pet; }
@@ -865,7 +867,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 pushedBy(peer);
                 peer.pushedBy(this);
             }
-        } else super.push(other);
+        } else {
+            if (!level().isClientSide && other instanceof Player p
+                    && person().isAsking(p.getUUID()) && p.getKnownMovement().horizontalDistanceSqr() > 4.0E-4) {
+                person().notePushedBy(p);
+            }
+            super.push(other);
+        }
     }
     /** Bodies that move on their own may be shoved; carried, boarded or launched ones follow their own carrier. */
     public boolean nudgeable() {
@@ -989,12 +997,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     public String contactPose(){ return sync().contactPose(); }
     public float contactTurn(){ return sync().contactTurn(); }
+    public int contactOperator(){ return sync().contactOperator(); }
     public String hatMotion(){ return sync().hatMotion(); }
     public float hatPhase(){ return sync().hatPhase(); }
     public float hatPhase(float partial){ return sync().hatPhase(partial); }
     public void syncHatMotion(String motion,float phase){ sync().syncHatMotion(motion, phase); }
     public int visibleHairLoss(){ return sync().visibleHairLoss(); }
     public void syncOperation(String pose,float turn){ sync().syncOperation(pose, turn); }
+    public void syncOperationOperator(int entityId){ sync().syncOperationOperator(entityId); }
     public void syncOperationAnchor(BlockPos anchor){ sync().syncOperationAnchor(anchor); }
     public BlockPos contactAnchor(){ return sync().contactAnchor(); }
     public void syncOperationWound(UUID wound){sync().syncOperationWound(wound);}
@@ -2213,7 +2223,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** The owner or whoever holds its lead has just acted on this body (a click, a stroke, a question, a pull): the line it begins this tick is the answer to that, so it
      *  is not dropped for a gap, a neighbour's quiet or turn, and may cut a running line below the urgent rank after its minimum dwell. */
+    /** Marks this tick as an answer to the owner (or the examiner asking for the owner): running non-cry lines yield via {@link SpeechTiming#ownerStart}. */
     public void ownerAction() { ownerActionTick = level().getGameTime(); }
+
+    public long lastOwnerAction() { return ownerActionTick; }
 
     private boolean ownerLine() { return ownerActionTick == level().getGameTime(); }
 
