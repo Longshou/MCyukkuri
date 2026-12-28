@@ -20,4 +20,21 @@ public final class GreetingMath {
     public static float gladWarmth(boolean owned, int closeness) {
         return owned ? 1.0f + 0.3f * Math.clamp(closeness / 50f, 0f, 1f) : 1.0f;
     }
+
+    /** The face of a GLAD answer to a person: how well it knows them, and whether it would rather not admit that it is pleased. */
+    public static String gladFace(int closeness, boolean owned, double cocky) {
+        if (closeness >= BondLevels.AFFINITY_ACQUAINTED && cocky >= .5) return "pleased_aside";
+        if (closeness >= BondLevels.AFFINITY_CLOSE) return "happy";
+        return !owned && closeness < BondLevels.AFFINITY_ACQUAINTED ? "look_up_curious" : "open_smile";
+    }
+
+    /** Called once more: a hot temper is displeased at once, the bold gape, the timid are uneasy. */
+    public static String puzzledFace(int boldness, boolean hot) {
+        return hot ? "annoyed" : boldness >= 50 ? "confused" : "confused_small";
+    }
+
+    /** Anger at the caller; {@code begged} is the step at which others beg, where a hot temper roars. */
+    public static String angryFace(int boldness, boolean begged) {
+        return boldness < 45 ? "jaw_wave" : begged ? "guard_roar" : "jaw_drag";
+    }
 }

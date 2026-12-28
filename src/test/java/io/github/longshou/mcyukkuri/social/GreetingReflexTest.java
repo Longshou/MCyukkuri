@@ -22,4 +22,19 @@ class GreetingReflexTest {
         float warm = GreetingMath.gladWarmth(true, 50);
         assertTrue(warm > 1.0f && warm <= 1.3f);
     }
+
+    @Test void gladFaceFollowsHowWellItKnowsThePerson() {
+        assertEquals("look_up_curious", GreetingMath.gladFace(0, false, .1));
+        assertEquals("open_smile", GreetingMath.gladFace(0, true, .1));
+        assertEquals("open_smile", GreetingMath.gladFace(6, false, .1));
+        assertEquals("happy", GreetingMath.gladFace(20, true, .1));
+        assertEquals("pleased_aside", GreetingMath.gladFace(20, true, .8));
+    }
+
+    @Test void aHotTemperGetsLouderWithEveryCall() {
+        assertEquals("annoyed", GreetingMath.puzzledFace(80, true));
+        assertEquals("jaw_drag", GreetingMath.angryFace(80, false));
+        assertEquals("guard_roar", GreetingMath.angryFace(80, true));
+        assertEquals("jaw_wave", GreetingMath.angryFace(20, true));
+    }
 }
