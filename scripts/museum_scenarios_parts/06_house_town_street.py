@@ -4733,6 +4733,8 @@ _sr_cmds = [
     (285, f'yukkuri scenario care_click {sel("sr_grown")} hand_ease'),
     (309, 'execute positioned ~-0.2 ~0.5 ~0.3 run yukkuri scenario tool_operator look_pos'),
     (311, f'yukkuri scenario care_click {sel("sr_grown")} hand_end'),
+    # Keep Marisa on the slab after hand_end finishes lowering (~t=318) so she does not roam off the edge before lay_down.
+    (321, f'yukkuri scenario care_click {sel("sr_grown")} cmd_stay'),
     # Phase 4: lay grown Marisa on her back on the slab platform, pause so supine shows clearly, then push-roll via wheel_lay_down
     # down the slab drop toward the 1-block stone brick wall at x=3, stopping without climbing or slipping and righting upright.
     (342, 'execute positioned ~-1.5 ~0.5 ~0.3 run yukkuri scenario tool_operator move'),
