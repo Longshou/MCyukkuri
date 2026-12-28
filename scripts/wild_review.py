@@ -2092,13 +2092,16 @@ def render_occurrence_strip(idx: _RunIndex, occ: dict[str, Any], out_png: Path, 
     half_y = (ys[-1] - ys[0]) / 2.0 + 10.0 if ys else 12.0
     half_z = (zs[-1] - zs[0]) / 2.0 + 10.0 if zs else 14.0
     radius = max(14.0, min(68.0, math.hypot(half_x, half_y, half_z)))
-    # If actors walked apart across the scene, anchor camera on the primary actor so faces stay legible.
+    # If actors walked apart across the scene, frame the primary actor's own path so faces stay legible and inside every frame.
     if actors_spec and math.hypot(half_x, half_z) > 60.0:
         mpts = actors_spec[0]['track']
-        cx = sum(p[0] for p in mpts) / len(mpts)
-        cy = sum(p[1] for p in mpts) / len(mpts) + 6.0
-        cz = sum(p[2] for p in mpts) / len(mpts)
-        radius = 22.0
+        mxs = sorted(p[0] for p in mpts)
+        mys = sorted(p[1] for p in mpts)
+        mzs = sorted(p[2] for p in mpts)
+        cx = (mxs[0] + mxs[-1]) / 2.0
+        cy = (mys[0] + mys[-1]) / 2.0 + 6.0
+        cz = (mzs[0] + mzs[-1]) / 2.0
+        radius = max(18.0, min(68.0, math.hypot((mxs[-1] - mxs[0]) / 2.0 + 10.0, (mys[-1] - mys[0]) / 2.0 + 10.0, (mzs[-1] - mzs[0]) / 2.0 + 10.0)))
     floor = [math.floor((cx - 32) / 16) * 16, math.ceil((cx + 32) / 16) * 16,
              math.floor((cz - 32) / 16) * 16, math.ceil((cz + 32) / 16) * 16]
     floor_y = round((ys[0] - 0.02) if ys else -0.02, 2)
@@ -3094,11 +3097,13 @@ def dump_bench_cards(out_dir: Path, verdicts_path: Path = DEFAULT_VERDICTS, prev
                 -sum(1 for h in o['hits'] if h.get('tier', 'rule') != 'hint' and h['rule'] not in ambient_rules),
                 -o['badness'], o['start_tick'],
             ))[0]
-            # Build one compact card spanning up to the whole short demo (or around worst occ) so judges see key lines & faces.
+            # Build one compact card centered around the worst occurrence (capped at <=12s so strips stay framed and fast!).
             whole_occ = dict(worst)
-            whole_occ['cause_tick'] = min(o['cause_tick'] for o in occs)
-            whole_occ['start_tick'] = min(o['start_tick'] for o in occs)
-            whole_occ['end_tick'] = max(o['end_tick'] for o in occs)
+            span_lo = max(min(o['cause_tick'] for o in occs), worst['cause_tick'] - 40)
+            span_hi = min(max(o['end_tick'] for o in occs), span_lo + 240)
+            whole_occ['cause_tick'] = span_lo
+            whole_occ['start_tick'] = max(span_lo, worst['start_tick'])
+            whole_occ['end_tick'] = max(whole_occ['start_tick'] + 40, span_hi)
             whole_occ['duration_s'] = round((whole_occ['end_tick'] - whole_occ['start_tick']) / 20.0, 2)
             all_acts = []
             for o in occs:
@@ -3125,8 +3130,10 @@ def dump_bench_cards(out_dir: Path, verdicts_path: Path = DEFAULT_VERDICTS, prev
             blind_text = blind_text[:2500]
             strip_png = strips_dir / f'{item_id}.png'
             ok = False
+            ts = time.monotonic()
             if runner is not None:
                 ok = render_occurrence_strip(ridx, whole_occ, strip_png, tmp_base, node, known_models, runner=runner)
+            print(f'bench {item_id} ({name}): strip={ok} {time.monotonic()-ts:.1f}s', flush=True)
             v = verdicts.get(name) or {}
             mapping.append(dict(
                 item_id=item_id, demo=name, truth=bucket, note=(v.get('note') or '').strip()[:120],
