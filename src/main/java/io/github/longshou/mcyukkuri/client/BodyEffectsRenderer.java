@@ -5,14 +5,18 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.life.UrinePuddleMath;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.network.BodyEffectPayload;
+import io.github.longshou.mcyukkuri.network.PuddlePayload;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook.Kind;
 import java.util.ArrayDeque;
 import java.util.EnumMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -39,6 +43,8 @@ public final class BodyEffectsRenderer {
     private static final ArrayDeque<Fragment> FRAGMENTS = new ArrayDeque<>();
     /** In insertion order so pressure evicts the least recently refreshed trace first. */
     private static final ArrayDeque<Trace> TRACES = new ArrayDeque<>();
+    /** Visual mirror of ground urine puddles owned by the server ({@code life/UrinePuddles}). */
+    private static final Map<Integer, PuddleMirror> PUDDLES = new LinkedHashMap<>();
     private static final ArrayDeque<DissolvePuff> DISSOLVES = new ArrayDeque<>();
     private static final EnumMap<Kind, RenderType> LAYERS = new EnumMap<>(Kind.class);
     static {
@@ -70,6 +76,14 @@ public final class BodyEffectsRenderer {
         long born;
         Trace(Kind kind, int tint, Vec3 position, float size, float yaw, long born) {
             this.kind = kind; this.tint = tint; this.position = position; this.size = size; this.yaw = yaw; this.born = born;
+        }
+    }
+
+    private static final class PuddleMirror {
+        Vec3 position;
+        float size, yaw, lifeLeft, drainRate;
+        PuddleMirror(Vec3 position, float size, float yaw, float lifeLeft, float drainRate) {
+            this.position = position; this.size = size; this.yaw = yaw; this.lifeLeft = lifeLeft; this.drainRate = drainRate;
         }
     }
 
@@ -112,6 +126,28 @@ public final class BodyEffectsRenderer {
             double y = burst.at.y + h * (.15 + .5 * rng.nextDouble());
             double z = burst.at.z + (rng.nextDouble() * 2 - 1) * r;
             level.addParticle(ParticleTypes.BUBBLE, x, y, z, 0, .04, 0);
+        }
+    }
+
+    /** Server-driven puddle mirror update (adds, merges, updates rain drain rate, or removes). */
+    public static void acceptPuddle(PuddlePayload payload) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        resetFor(mc.level);
+        if (payload.remove()) {
+            PUDDLES.remove(payload.id());
+            return;
+        }
+        var existing = PUDDLES.get(payload.id());
+        var pos = new Vec3(payload.x(), payload.y(), payload.z());
+        if (existing != null) {
+            existing.position = pos;
+            existing.size = payload.size();
+            existing.yaw = payload.yaw();
+            existing.lifeLeft = payload.lifeLeft();
+            existing.drainRate = payload.drainRate();
+        } else {
+            PUDDLES.put(payload.id(), new PuddleMirror(pos, payload.size(), payload.yaw(), payload.lifeLeft(), payload.drainRate()));
         }
     }
 
@@ -165,6 +201,7 @@ public final class BodyEffectsRenderer {
             }
         }
         TRACES.removeIf(trace -> now - trace.born >= trace.kind.lifetime);
+        PUDDLES.values().removeIf(p -> (p.lifeLeft -= p.drainRate) <= 0f);
         for (Iterator<DissolvePuff> it = DISSOLVES.iterator(); it.hasNext();) {
             var burst = it.next();
             if (++burst.age % DISSOLVE_STEP == 0) {
@@ -217,11 +254,12 @@ public final class BodyEffectsRenderer {
     public static void renderStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         var mc = Minecraft.getInstance();
-        if (mc.level == null || TRACES.isEmpty() && FRAGMENTS.isEmpty()) return;
+        if (mc.level == null || TRACES.isEmpty() && PUDDLES.isEmpty() && FRAGMENTS.isEmpty()) return;
         PoseStack pose = event.getPoseStack();
         Vec3 camera = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         for (Kind kind : Kind.values()) renderTraces(kind, mc.level, pose, camera, buffers);
+        if (!PUDDLES.isEmpty()) renderPuddles(mc.level, pose, camera, buffers);
         for (var fragment : FRAGMENTS) {
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(fragment.position));
             pose.pushPose();
@@ -251,6 +289,21 @@ public final class BodyEffectsRenderer {
         }
     }
 
+    private static void renderPuddles(ClientLevel level, PoseStack pose, Vec3 camera, MultiBufferSource buffers) {
+        VertexConsumer splats = null;
+        for (var p : PUDDLES.values()) {
+            int alpha = UrinePuddleMath.alpha(p.lifeLeft);
+            if (alpha == 0) continue;
+            if (splats == null) splats = buffers.getBuffer(LAYERS.get(Kind.PUDDLE));
+            int light = LevelRenderer.getLightColor(level, BlockPos.containing(p.position));
+            pose.pushPose();
+            pose.translate(p.position.x - camera.x, p.position.y - camera.y, p.position.z - camera.z);
+            pose.mulPose(Axis.YP.rotation(p.yaw));
+            splat(pose.last().pose(), splats, p.size, URINE_TINT, alpha, light);
+            pose.popPose();
+        }
+    }
+
     private static void splat(Matrix4f matrix, VertexConsumer out, float size, int tint, int a, int light) {
         float x = BodyEffectLook.halfX(size), z = BodyEffectLook.halfZ(size);
         for (int i = 0; i < 12; i++) {
@@ -268,6 +321,6 @@ public final class BodyEffectsRenderer {
 
     public static void unload(LevelEvent.Unload event) { if (event.getLevel() == clientLevel) clear(); }
     private static void resetFor(ClientLevel level) { if (clientLevel != level) { clear(); clientLevel = level; } }
-    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); DISSOLVES.clear(); clientLevel = null; }
+    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); PUDDLES.clear(); DISSOLVES.clear(); clientLevel = null; }
     private BodyEffectsRenderer() {}
 }

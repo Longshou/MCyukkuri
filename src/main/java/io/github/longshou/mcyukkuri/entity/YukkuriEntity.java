@@ -1058,8 +1058,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override
     protected void checkFallDamage(double dy, boolean landed, BlockState surface, BlockPos at) {
         float startle = ExcitedLeak.STARTLED_FALL_DISTANCE;
-        if (!landed && !isInWaterOrBubble() && fallDistance < startle && fallDistance - dy >= startle)
-            mind.spike(ExcitedLeak.Stimulus.DROP);
+        if (!landed && !isInWaterOrBubble() && fallDistance < startle && fallDistance - dy >= startle) {
+            float dropDist = (float) (fallDistance - dy);
+            float intensity = Math.clamp(0.65f + 0.08f * (dropDist - startle), 0.65f, 0.98f);
+            mind.senseStimulus(intensity, 0.90f, false, "drop", "drop", 60L);
+        }
         super.checkFallDamage(dy, landed, surface, at);
     }
     @Override public boolean causeFallDamage(float distance,float multiplier,DamageSource damage) {
@@ -2015,7 +2018,18 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean again = checkAgain && spokenEventRecently(event);
         boolean withYoung = checkYoung && hasNearbyYoung();
         String other = checkOther ? listenerKind : null;
-        return DialogueStyle.withContext(base, life.personality().temperament(), badlyHurt, again, withYoung, other);
+        List<String> order = DialogueStyle.withContext(base, life.personality().temperament(), badlyHurt, again, withYoung, other);
+        if (subspecies.deibu() && !badlyHurt) {
+            for (var line : choices) {
+                if ("deibu".equals(line.variant())) {
+                    List<String> withDeibu = new ArrayList<>(order.size() + 1);
+                    withDeibu.add("deibu");
+                    withDeibu.addAll(order);
+                    return List.copyOf(withDeibu);
+                }
+            }
+        }
+        return order;
     }
 
     private boolean spokenEventRecently(String event) {
@@ -2478,7 +2492,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             var entry = NativeDialogue.byKey(key);
             String lineId = entry != null ? entry.id() : key;
             String shown = NativeDialogue.shown(key, variant.dialogueSpecies(), !adult(), newbornStage(),
-                    SceneLabel.selfName(getCustomName()));
+                    SceneLabel.selfName(getCustomName()), subspecies.deibu());
             GameplayLog.event(this, "speech", "line event={} line={} key={} until={} voiceTier={} shown={}",
                     event, lineId, key, speechTiming.end(), tier, shown);
         }

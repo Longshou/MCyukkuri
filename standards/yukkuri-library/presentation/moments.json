@@ -11945,6 +11945,16 @@
     "fear.late_birth_surprise": {"name": ["晚归：初见新生儿一惊", "没赶上分娩的伴侣忽然看见孩子，先愣住"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
     "joy.late_birth_overjoyed": {"name": ["晚归：初见新生儿欢喜", "没赶上分娩的伴侣高兴地贴近伴侣祝贺"], "family": "joy", "cause": "birth", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
     "sad.late_birth_sorry": {"name": ["晚归：错过分娩道歉", "没赶上分娩的伴侣愧疚地垂头向伴侣道歉"], "family": "sad", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
-    "joy.late_birth_boast": {"name": ["晚归：装作一直都在", "粗心的伴侣得意挺胸，吹嘘得像一直守在旁边"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_smug_medium"}]}
+    "joy.late_birth_boast": {"name": ["晚归：装作一直都在", "粗心的伴侣得意挺胸，吹嘘得像一直守在旁边"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_smug_medium"}]},
+    "joy.pee_leak_joy": {"name": ["喜悦：开心漏嘘嘘", "太开心一边笑一边漏出嘘嘘"], "family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_satisfied_short"}]},
+    "sad.pee_leak_cry": {"name": ["悲伤：漏嘘嘘哭了", "幼体或胆小个体漏嘘嘘后害怕哭泣"], "family": "sad", "cause": "scolded", "tag": "pleading", "intensity": 4, "rows": [{"row": "sad_beg_cry_medium_t60"}]},
+    "shy.pee_leak_ashamed": {"name": ["害羞：漏嘘嘘羞愧", "漏嘘嘘后羞愧地垂下头"], "family": "shy", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_droop_ashamed_short"}]},
+    "anger.pee_leak_shrug": {"name": ["生气：漏嘘嘘无所谓", "没心没肺地哼一声，并不在意漏了嘘嘘"], "family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_sulk_hmph_short_force"}]},
+    "disgust.puddle_step": {"name": ["嫌恶：踩到或看见嘘嘘", "踩进或看见嘘嘘水滩时嫌弃地皱脸"], "family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 2, "rows": [{"row": "disgust_reject_or_spit_distaste_grimace_short_cue"}]},
+    "joy.pee_parent_comfort": {"name": ["喜悦：亲油安抚擦洗", "亲油温柔安抚或帮忙擦洗漏了嘘嘘的孩子"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_nod_fond_look_medium"}]},
+    "joy.pee_sibling_laugh": {"name": ["喜悦：手足嘲笑漏尿", "胆大嚣张的手足在一旁得意嘲笑"], "family": "joy", "cause": "play", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_smug_short"}]},
+    "fear.pee_sibling_shrink": {"name": ["惊吓：手足缩起避开", "胆小温厚的手足看到漏嘘嘘后不安地退缩"], "family": "fear", "cause": "obstacle", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_droop_confused_small_medium"}]},
+    "anger.admonish_leak": {"name": ["生气：数落故意撒尿", "亲油严肃数落故意朝别油撒尿的孩子"], "family": "anger", "cause": "scolded", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_mood_flick_angry_medium"}]},
+    "anger.pee_taunt": {"name": ["生气：故意撒尿挑衅", "嚣张的幼体朝对手或人类得意撒尿嘲讽"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_stand_ground_angry_medium"}]}
   }
 }

@@ -840,6 +840,74 @@ add('temper_parents', 'meadow', '四种性情亲油带孩子：同一件事各�
                expect=[r'\[presentation\][^\n]*play semantic=joy\.(?:kin_lift_calm|family_share|kin_feed|child_found)\b'],
                forbid=[r'death settled', r'\[body\][^\n]* invariant\b']))
 
+_fr_ids = {name: uid('fat_reimu', name) for name in ('deibu_m', 'partner_f', 'pair_baby', 'solo_m', 'solo_baby')}
+
+
+def _fat_reimu_verify(log):
+    deibu_m = _uuid_text('fat_reimu', 'deibu_m')
+    partner_f = _uuid_text('fat_reimu', 'partner_f')
+    solo_m = _uuid_text('fat_reimu', 'solo_m')
+    pair_baby = _uuid_text('fat_reimu', 'pair_baby')
+    solo_baby = _uuid_text('fat_reimu', 'solo_baby')
+    kind_chances = [float(x) for x in re.findall(rf'uuid={deibu_m} [^\n]*care decision kind=FEED [^\n]*chance=([0-9.]+)', log)]
+    solo_chances = [float(x) for x in re.findall(rf'uuid={solo_m} [^\n]*care decision kind=FEED [^\n]*chance=([0-9.]+)', log)]
+    partner_chances = [float(x) for x in re.findall(rf'uuid={partner_f} [^\n]*care decision kind=FEED [^\n]*chance=([0-9.]+)', log)]
+    fat_speech = re.findall(rf'\[speech\][^\n]*uuid=(?:{deibu_m}|{solo_m}) [^\n]*shown=([^\n]*)', log)
+    partner_fed = re.search(rf'uuid={partner_f} [^\n]*feed (?:started|handed to meal) child={pair_baby}', log)
+    if not kind_chances or not solo_chances:
+        return f'missing FEED care decision for kind={kind_chances} or ordinary={solo_chances} fat mother'
+    if not (0.55 <= min(kind_chances) and max(kind_chances) <= 0.80):
+        return f'expected kind fat mother FEED chance in [0.55, 0.80] (softened from 0.88-0.95), got {kind_chances}'
+    if max(solo_chances) >= 0.45:
+        return f'expected ordinary fat mother FEED chance (<0.45), got {solo_chances}'
+    if min(kind_chances) - max(solo_chances) < 0.20:
+        return f'expected clear gap between kind {kind_chances} and ordinary {solo_chances} fat mothers'
+    if not any('灵胖' in s for s in fat_speech):
+        return f'no fat mother line showed self-name 灵胖; got {fat_speech[:5]}'
+    if not partner_chances and not partner_fed:
+        return f'Marisa partner did not step in for {pair_baby}'
+    if partner_chances and min(partner_chances) < 0.70:
+        return f'expected unshifted partner FEED chance (>=0.70), got {partner_chances}'
+    if re.search(rf'death settled[^\n]*{solo_baby}', log):
+        return 'solo baby died unexpectedly'
+    return None
+
+
+add('fat_reimu', 'meadow', '灵胖脾气与带娃：和善灵胖（有伴侣）vs 普通单亲灵胖', '灵胖：和善与普通对照及带娃',
+    '左右两家相隔 28 格：左边是原本和善（友善 85）的胖灵梦妈妈、正常伴侣魔理沙和饿着的宝宝；右边是原本普通（友善 50）的单亲胖灵梦妈妈和饿着的宝宝，各放四个苹果。'
+    '观察两只灵胖都自称「灵胖」、性格变差并先吃苹果，但和善的偏得轻仍时常会管娃，普通的更常拒喂；左边魔理沙伴侣会补位照顾，右边单亲宝宝明显更难等到喂食。',
+    '约 1 分钟，自动观察', [
+        yk('reimu', -14, 0, 'fr_deibu_m', uuid=_fr_ids['deibu_m'], label='和善灵胖妈妈',
+           yaw=180, lead=True, deibu=True, nutrition=55, energy=95, hygiene=100,
+           friendliness=85, self_control=70, boldness=50, attachment=85, intelligence=50),
+        yk('marisa', -12, 0, 'fr_partner_f', uuid=_fr_ids['partner_f'], label='伴侣魔理沙',
+           yaw=180, nutrition=55, energy=95, hygiene=100,
+           friendliness=65, self_control=60, boldness=55, attachment=65, intelligence=50),
+        yk('reimu', -13, -2, 'fr_pair_baby', uuid=_fr_ids['pair_baby'], stage='baby', label='有人补位的宝宝',
+           nutrition=20, energy=95, yaw=0, kin=kin_of(Mother=_fr_ids['deibu_m'], Father=_fr_ids['partner_f'])),
+        f'yukkuri scenario bond {sel("fr_deibu_m")} {sel("fr_partner_f")}',
+        item('minecraft:apple', 4, -13, 2),
+        yk('reimu', 14, 0, 'fr_solo_m', uuid=_fr_ids['solo_m'], label='普通单亲灵胖',
+           yaw=180, deibu=True, nutrition=55, energy=95, hygiene=100,
+           friendliness=50, self_control=50, boldness=50, attachment=50, intelligence=50),
+        yk('reimu', 14, -2, 'fr_solo_baby', uuid=_fr_ids['solo_baby'], stage='baby', label='单亲宝宝',
+           nutrition=20, energy=95, yaw=0, kin=kin_of(Mother=_fr_ids['solo_m'])),
+        item('minecraft:apple', 4, 14, 2),
+    ],
+    env=DAY, vantage=(0, 18, 180, 14),
+    reads=[('读左家和善灵胖', f'yukkuri status {sel("fr_deibu_m")} raw'),
+           ('读左家魔理沙', f'yukkuri status {sel("fr_partner_f")} raw'),
+           ('读右家普通灵胖', f'yukkuri status {sel("fr_solo_m")} raw'),
+           ('读两只宝宝', f'yukkuri status {sel("fr_pair_baby")} raw')],
+    smoke=dict(ticks=1200, verify=_fat_reimu_verify,
+               expect=[r'\[family\][^\n]*care decision kind=FEED'],
+               readout=[f'yukkuri status {sel("fr_deibu_m")} raw',
+                        f'yukkuri status {sel("fr_partner_f")} raw',
+                        f'yukkuri status {sel("fr_solo_m")} raw',
+                        f'yukkuri status {sel("fr_pair_baby")} raw',
+                        f'yukkuri status {sel("fr_solo_baby")} raw'],
+               forbid=[r'death settled', r'\[body\][^\n]* invariant\b']))
+
 _nest_wake_ids = {name: uid('nest_exit_wakes_mate', name) for name in ('trapped', 'sleeper')}
 add('nest_exit_wakes_mate', 'family', '大窝出口被睡着的伴侣堵住，饿油叫醒它再出去吃草', '大窝出口被堵：叫醒伴侣去吃草',
     '白天，一只饿着肚子的胆小帕秋莉站在大窝里，出口被睡着的伴侣爱丽丝堵住了。帕秋莉试过所有出口位置都过不去，于是轻声叫醒爱丽丝；爱丽丝让出窝口后，帕秋莉顺利出门吃草。',

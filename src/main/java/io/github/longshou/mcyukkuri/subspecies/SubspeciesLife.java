@@ -15,6 +15,7 @@ import java.util.UUID;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
+import io.github.longshou.mcyukkuri.social.FatReimuShift;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.BirthProfile;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
@@ -60,7 +61,7 @@ public final class SubspeciesLife {
     /** One full loaded game-day at the end of subadulthood. */
     private static final int DEIBU_EXPOSURE_TICKS=24_000, DEIBU_MAX_SPACE_ATTEMPTS=3;
     private boolean deibu;
-    private int deibuExposure, deibuSpaceAttempts;
+    private int deibuExposure, deibuTemper, deibuSpaceAttempts;
     private boolean deibuAdultResolved, deibuPending;
     private long deibuRetryAt, deibuSpaceSignature;
     private BlockPos deibuCheckedAt;
@@ -71,6 +72,11 @@ public final class SubspeciesLife {
     public Congenital congenital() { return entity.level().isClientSide ? congenitalFromFlags(entity.subspeciesFlags()) : congenital; }
     public boolean boatExperienced() { return boatExperienced; }
     public boolean deibu() { return entity.level().isClientSide ? (entity.subspeciesFlags()&DEIBU_FLAG)!=0 : deibu; }
+    /** Current fatness in [0, 1] for eligible Reimu only: 1 once adult deibu or pending, fading exposure while subadult, 0 otherwise. */
+    public double fatness() {
+        return FatReimuShift.fatness(deibuCandidate(), deibu(), deibuPending, deibuAdultResolved,
+                entity.family().subadult(), deibuTemper, DEIBU_EXPOSURE_TICKS);
+    }
     public float formScale() { return deibu()?1.5f:1; }
     /** Any of the three congenital forms: infertile, and one weak body for all three (HungerDrive#demand, and the {@code deficient}
      *  entry of {@code body/ability.json}). Wasa has NORMAL congenital form and is a sound, fertile body. */
@@ -108,7 +114,9 @@ public final class SubspeciesLife {
         if (!value.fits(entity.getVariant())) return false;
         if (shape != Congenital.NORMAL && entity.getVariant() != YukkuriVariant.REIMU && entity.getVariant() != YukkuriVariant.MARISA) return false;
         if (value != Kind.NORMAL && shape != Congenital.NORMAL) return false;
-        String previous=assetId();kind = value; congenital = shape; if(shape!=Congenital.NORMAL)deibu=false;initialized = true; sync();entity.body().remapSurface(previous);
+        String previous=assetId();kind = value; congenital = shape;
+        if(shape!=Congenital.NORMAL||!deibuCandidate()){deibu=false;deibuPending=false;deibuExposure=0;deibuTemper=0;}
+        initialized = true; sync();entity.body().remapSurface(previous);
         if(entity.life()!=null)entity.life().personality().constrainToForm();
         GameplayLog.limited(entity,"species","ancestry.set",200,"ancestry set kind={} congenital={}",kind,congenital);
         return true;
@@ -198,20 +206,23 @@ public final class SubspeciesLife {
     /** Called by the fixed family clock before each subadult age increment. */
     public void trackSubadultDeibu() {
         if(deibu||deibuAdultResolved||!deibuCandidate()||!entity.family().subadult())return;
-        if(entity.life().nutrition()>=75&&entity.mind().stressView()>=70)
-            deibuExposure=Math.min(DEIBU_EXPOSURE_TICKS,deibuExposure+1);
-        else deibuExposure=0;
+        boolean over=entity.life().nutrition()>=75&&entity.mind().stressView()>=70;
+        deibuExposure=FatReimuShift.stepExposure(deibuExposure,over,DEIBU_EXPOSURE_TICKS);
+        deibuTemper=FatReimuShift.stepTemper(deibuTemper,over,DEIBU_EXPOSURE_TICKS);
     }
     /** The one and only biology decision occurs at the subadult-to-adult age boundary. */
     public void resolveAdultDeibu() {
         if(deibuAdultResolved)return;
         deibuAdultResolved=true;
         if(deibuCandidate()&&deibuExposure>=DEIBU_EXPOSURE_TICKS&&entity.life().nutrition()>=75&&entity.mind().stressView()>=70) {
-            deibuPending=true;deibuSpaceAttempts=0;deibuRetryAt=0;deibuCheckedAt=null;
+            deibuPending=true;deibuTemper=DEIBU_EXPOSURE_TICKS;deibuSpaceAttempts=0;deibuRetryAt=0;deibuCheckedAt=null;
             GameplayLog.event(entity, "growth", "deibu qualified exposure={} nutrition={} stress={} pending=true",
                     deibuExposure, entity.life().nutrition(), entity.mind().stressView());
             entity.setPersistenceRequired();
+        } else {
+            deibuTemper=0;
         }
+        deibuExposure=0;
     }
     public void tick() {
         if (entity.level().isClientSide) return;
@@ -240,9 +251,10 @@ public final class SubspeciesLife {
         initialized = tag.getBoolean("Initialized"); boatExperienced = tag.getBoolean("BoatExperienced");
         sync();
         deibu=tag.getBoolean("Deibu")&&deibuCandidate();
-        deibuExposure=Math.clamp(tag.getInt("DeibuExposure"),0,DEIBU_EXPOSURE_TICKS);
         deibuAdultResolved=tag.getBoolean("DeibuAdultResolved")||deibu;
         deibuPending=!deibu&&tag.getBoolean("DeibuPending")&&deibuAdultResolved;
+        deibuExposure=deibuAdultResolved?0:Math.clamp(tag.getInt("DeibuExposure"),0,DEIBU_EXPOSURE_TICKS);
+        deibuTemper=deibu||deibuPending?DEIBU_EXPOSURE_TICKS:deibuAdultResolved?0:deibuExposure;
         deibuSpaceAttempts=Math.clamp(tag.getInt("DeibuSpaceAttempts"),0,DEIBU_MAX_SPACE_ATTEMPTS);
         deibuRetryAt=Math.max(0,tag.getLong("DeibuRetryAt"));deibuSpaceSignature=tag.getLong("DeibuSpaceSignature");
         deibuCheckedAt=tag.contains("DeibuCheckedAt")?BlockPos.of(tag.getLong("DeibuCheckedAt")):null;
@@ -313,7 +325,7 @@ public final class SubspeciesLife {
         return 31*result+occupants;
     }
     private void applyDeibu() {
-        String previous=assetId();deibu=true;deibuPending=false;initialized=true;sync();entity.body().remapSurface(previous);entity.syncFamily();entity.refreshDimensions();entity.setPersistenceRequired();
+        String previous=assetId();deibu=true;deibuPending=false;deibuExposure=0;deibuTemper=DEIBU_EXPOSURE_TICKS;initialized=true;sync();entity.body().remapSurface(previous);entity.syncFamily();entity.refreshDimensions();entity.setPersistenceRequired();
         entity.life().personality().decided("deibu_developed");entity.showReaction("neutral","deibu_developed",FaceRules.Tier.MEDIUM);
         GameplayLog.event(entity, "growth", "deibu applied previous={} current={} attempts={}", previous, assetId(), deibuSpaceAttempts);
     }

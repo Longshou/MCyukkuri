@@ -2,6 +2,7 @@
   "_note": "Bare names for the {self} slot in shared lines. They are not entity display names.",
   "zh_cn": {
     "dialogue.self.mcyukkuri.reimu": "灵梦",
+    "dialogue.self.mcyukkuri.reimu_deibu": "灵胖",
     "dialogue.self.mcyukkuri.marisa": "魔理沙",
     "dialogue.self.mcyukkuri.alice": "爱丽丝",
     "dialogue.self.mcyukkuri.chen": "橙",
@@ -13,6 +14,7 @@
   },
   "ja_jp": {
     "dialogue.self.mcyukkuri.reimu": "れいむ",
+    "dialogue.self.mcyukkuri.reimu_deibu": "でいぶ",
     "dialogue.self.mcyukkuri.marisa": "まりさ",
     "dialogue.self.mcyukkuri.alice": "ありす",
     "dialogue.self.mcyukkuri.chen": "ちぇん",
@@ -24,6 +26,7 @@
   },
   "en_us": {
     "dialogue.self.mcyukkuri.reimu": "Reimu",
+    "dialogue.self.mcyukkuri.reimu_deibu": "Deibu",
     "dialogue.self.mcyukkuri.marisa": "Marisa",
     "dialogue.self.mcyukkuri.alice": "Alice",
     "dialogue.self.mcyukkuri.chen": "Chen",
