@@ -3320,7 +3320,10 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
                        rf'\[punishment\][^\n]*uuid={_gk_pb} [^\n]*witness victim={_gk_cb} ']))
 
 _GKW_GRIP, _GKW_LET_GO, _GKW_STROKE, _GKW_MATE = 110, 1300, 1180, 2300
-_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), (60, f'yukkuri scenario care_click {sel("gkw_child")} stranger_lift'),
+_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'),
+             # The stranger stands in front of the family so a silent lift happens before their eyes, not behind the mother's back.
+             (2, f'execute at {sel("gkw_child")} positioned ~ ~ ~2 run yukkuri scenario tool_operator move'),
+             (60, f'yukkuri scenario care_click {sel("gkw_child")} stranger_lift'),
              # Squeezed for a moment and flicked, then only held on to for a minute, stroked twice near the end.
              (_GKW_GRIP, f'yukkuri scenario care_click {sel("gkw_child")} hand_squeeze'), (_GKW_GRIP + 30, f'yukkuri scenario care_click {sel("gkw_child")} hand_ease'),
              (_GKW_GRIP + 70, f'yukkuri scenario care_click {sel("gkw_child")} stranger_flick'),
@@ -3328,7 +3331,7 @@ _gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), (60, f'yukkuri scenari
              (_GKW_STROKE + 30, f'yukkuri scenario care_click {sel("gkw_child")} hand_stroke'),
              (_GKW_LET_GO, f'yukkuri scenario care_click {sel("gkw_child")} hand_end'),
              # Once they have calmed down together, the mother herself is taken up: her mate watches that hand.
-             (_GKW_MATE - 1, f'execute at {sel("gkw_parent")} run tp {sel("gkw_father")} ~-2 ~ ~'),
+             (_GKW_MATE - 1, f'execute at {sel("gkw_parent")} run tp {sel("gkw_father")} ~-2 ~ ~ facing entity {sel("gkw_parent")} eyes'),
              (_GKW_MATE, f'execute at {sel("gkw_parent")} positioned ~2 ~ ~ run yukkuri scenario tool_operator move'),
              (_GKW_MATE + 1, f'yukkuri scenario care_click {sel("gkw_parent")} stranger_lift'),
              (_GKW_MATE + 500, f'yukkuri scenario care_click {sel("gkw_parent")} hand_end'),
