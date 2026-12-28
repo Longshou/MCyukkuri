@@ -117,6 +117,8 @@ GATES = (
     Gate('javac', ('**/*.java',) + JAVA_TEST_DATA, ('{py}', '{here}/javac_serial.py', '{tree}'), 'land',
          'compiles src/main/java and runs the pure unit tests through the machine-wide queue (incremental; retries full on stale cache)',
          retry_missing_class=True, quick=False),
+    Gate('pose-sources', ('**/*.java', 'scripts/pose_check.py'), ('{py}', '-c', "import sys; sys.path.insert(0, 'scripts'); import pose_check; pose_check.java_command()"), 'land',
+         'the offline pose server compiles its own list of sources; a class that list lacks stops every export and preview'),
     Gate('museum-import', ('scripts/museum_*',), ('{py}', '-c', 'import museum_scenarios'), 'land',
          'the launcher imports museum_scenarios; an import-time assertion stops world generation', cwd='scripts'),
     Gate('museum-pack', ('scripts/museum_*',), ('{py}', 'scripts/check_museum_pack.py'), 'land',
