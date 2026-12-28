@@ -851,8 +851,8 @@ add('oni_street_scrap', 'shop', '鬼威惨商店：店员把一份碎屑送到�
     reads=[('读店内废物桶', 'data get block ~17 ~2 ~-6 Items'),
            ('读门外街桶', 'data get block ~5 ~ ~18 Items')])
 add('shop_restock', 'shop', '家庭房补货：同窝幼油逐只进草窝', '家庭房补货：同窝幼油逐只进草窝',
-    '后院的家庭房起初是空的，等一次三天补货。货到了右边墙后的后屋桶里，看店员一篮一只地提出门来，把同窝幼油送到后院草窝。后屋还有一只上架已久的成体魔理沙，店员会把它装篮送回同一个桶',
-    '建筑几秒；补货后约 1–2 分钟看店员上架和出货',
+    '后院的家庭房起初是空的，等一次三天补货。货到了右边墙后的后屋桶里，看店员一篮一只地提出门来，把同窝幼油送到后院草窝。后屋那只上架已久的成体魔理沙没卖掉，补货时直接消失腾出空位（若有人近距离看着它或正在选购则延后到下一刻）。',
+    '建筑几秒；补货后约 1–2 分钟看店员上架',
     [PET_SHOP, 'yukkuri clear ~10 ~2 ~-4 ~11 ~3 ~-4', 'yukkuri clear ~8 ~2 ~-3 ~8 ~3 ~-3',
      'scoreboard objectives add scn_t dummy', 'execute store result score #now scn_t run time query gametime',
      'scoreboard players remove #now scn_t 120000'],
@@ -920,6 +920,21 @@ _LEAK_DROP_INTERVAL = 160
 _LEAK_DROPS = 12  # 1 - .85 ** 12 = 85.8% for the full low-control adult.
 
 
+def _expected_leak_chance(pressure, growth, intensity, suddenness, control, boldness, energy, asleep=False, weak=False, held=False):
+    import math
+    if pressure <= 0:
+        return 0.0
+    shock = max(0.0, min(1.0, intensity)) * (0.40 + 0.60 * max(0.0, min(1.0, suddenness)))
+    if shock < 0.08:
+        return 0.0
+    fill = max(0.0, min(1.0, pressure / 80.0)) ** 1.15
+    z = (-1.2 - 2.7 * growth + 3.4 * shock - 1.8 * (control / 100.0) - 0.8 * (boldness / 100.0)
+         + 1.0 * ((100.0 - energy) / 100.0) + (0.9 if asleep else 0.0) + (0.9 if weak else 0.0) + (1.1 if held else 0.0))
+    if pressure > 65.0:
+        z += 0.9 * max(0.0, min(1.0, (pressure - 65.0) / 35.0))
+    return min(0.92, fill / (1.0 + math.exp(-z)))
+
+
 def _verify_leak_scene(window):
     rolls = re.findall(r'\[leak\][^\n]*uuid=(\S+) t=(\d+)[^\n]* roll=(\S+) chance=(\S+) flow_at=(\d+) puddle_at=(\d+)', window)
     winners = {}
@@ -928,16 +943,19 @@ def _verify_leak_scene(window):
         if actor in winners and tick < winners[actor] + 1200:
             return f'{actor} leaked again inside the 1200-tick cooldown'
         winners[actor] = tick
-        if not 0 <= float(roll) < float(chance) or not 6 <= int(flow) - int(start) <= 10:
-            return f'{actor}: invalid roll or first-spurt duration'
+        if not 0 <= float(roll) < float(chance) <= 0.92 or not 6 <= int(flow) - int(start) <= 10:
+            return f'{actor}: invalid roll, chance, or first-spurt duration'
         if not re.search(rf'\[status\][^\n]*uuid={actor}\b[^\n]*behavior\.leak_trace_at: -?\d+ -> {puddle}\b', window):
             return f'{actor}: no skin trace at the puddle tick'
         debit = re.search(rf'\[leak\][^\n]*uuid={actor} t={start} [^\n]*result=flow [^\n]*pressure=(\S+) -> (\S+) released=(\S+)', window)
         if not debit or not 0 < float(debit[3]) <= float(debit[1]) or abs(float(debit[1]) - float(debit[2]) - float(debit[3])) > .001:
             return f'{actor}: visible flow without exactly one bounded debit'
-    for slot, control, band, initial in (('adult', '0', .15, 65), ('steady', '100', .05, 26)):
+        if not re.search(rf'\[needs\][^\n]*uuid={actor}\b[^\n]* puddle placed\b', window):
+            return f'{actor}: flow did not emit a server-owned puddle'
+    adult_chances, steady_chances = [], []
+    for slot, control, initial, bucket in (('adult', '0', 65, adult_chances), ('steady', '100', 65, steady_chances)):
         actor = _uuid_text('excited_leak', slot)
-        attempts = re.findall(rf'\[leak\][^\n]*uuid={actor} t=(\d+) [^\n]*stage=adult (?:self_control=(\d+) )?stimulus=drop result=(\w+)([^\n]*)', window)
+        attempts = re.findall(rf'\[leak\][^\n]*uuid={actor} t=(\d+) [^\n]*stage=adult (?:growth=\S+ self_control=(\d+) [^\n]*?)?stimulus=drop result=(\w+)([^\n]*)', window)
         if len(attempts) != _LEAK_DROPS:
             return f'{slot}: expected {_LEAK_DROPS} visible falls, found {len(attempts)}'
         winner = None
@@ -950,12 +968,30 @@ def _verify_leak_scene(window):
             if not draw or actual_control != control:
                 return f'{slot} fall at {tick} lacks its natural draw: {detail}'
             roll, chance, pressure = map(float, draw.groups())
-            if abs(chance - band * min(1, pressure / 65)) > 1e-6 or winner is None and not initial <= pressure <= initial + 1:
+            full_line = re.search(rf'\[leak\][^\n]*uuid={actor} t={tick} [^\n]*growth=(\S+) self_control=(\d+) boldness=(\d+) energy=(\S+) asleep=(\w+) weak=(\w+) held=(\w+)', window)
+            if not full_line:
+                return f'{slot} fall at {tick} lacks body inputs for exact chance check'
+            growth = float(full_line[1])
+            bold = int(full_line[3])
+            energy = float(full_line[4])
+            asleep = full_line[5] == 'true'
+            weak = full_line[6] == 'true'
+            held = full_line[7] == 'true'
+            lo = _expected_leak_chance(pressure, growth, 0.65, 0.90, int(control), bold, energy, asleep, weak, held)
+            hi = _expected_leak_chance(pressure, growth, 0.78, 0.90, int(control), bold, energy, asleep, weak, held)
+            bucket.append(chance)
+            if not (lo - 1e-4 <= chance <= hi + 1e-4):
+                return f'{slot} fall at {tick} chance {chance} outside [{lo:.5f}, {hi:.5f}]'
+            if slot == 'steady' and chance > 0.05:
+                return f'steady adult chance {chance} exceeded 0.05 band'
+            if winner is None and not initial <= pressure <= initial + 2:
                 return f'{slot} fall at {tick} has unexpected pressure or chance: {detail}'
             if result != ('flow' if roll < chance else 'dry'):
                 return f'{slot} fall at {tick} contradicts its own roll'
             if result == 'flow':
                 winner = int(tick)
+    if adult_chances and steady_chances and adult_chances[0] <= steady_chances[0]:
+        return f'expected lower self-control adult chance ({adult_chances[0]}) > steady adult ({steady_chances[0]})'
     return None
 
 
@@ -1040,8 +1076,8 @@ add('excited_leak', 'meadow', '短落差受惊：成油漏尿对照', '短落差
         *(box(1, 0, z, 7, 2, z, 'minecraft:glass_pane[east=true,west=true]') for z in (-2, 1)),
         yk('reimu', -2, 0, 'leak_baby', stage='baby', yaw=0, label='赤油', self_control=0, urine=65, also=('leak_actor',)),
         yk('reimu', 0, 0, 'leak_child', stage='child', yaw=0, label='子油', lead=True, self_control=0, urine=65, also=('leak_actor',)),
-        yk('reimu', 2, 0, 'leak_adult', yaw=0, label='低自制成油', uuid=uid('excited_leak', 'adult'), self_control=0, urine=65, also=('leak_actor',)),
-        yk('reimu', 5, 0, 'leak_steady', yaw=0, label='高自制成油', uuid=uid('excited_leak', 'steady'), self_control=100, urine=26, also=('leak_actor',)),
+        yk('reimu', 2, 0, 'leak_adult', yaw=0, label='低自制成油', uuid=uid('excited_leak', 'adult'), self_control=0, boldness=30, energy=50, urine=65, also=('leak_actor',)),
+        yk('reimu', 5, 0, 'leak_steady', yaw=0, label='高自制成油', uuid=uid('excited_leak', 'steady'), self_control=100, boldness=30, energy=50, urine=65, also=('leak_actor',)),
     ], late=[
         # The first fall happens after the start hold, in view; leave the full presentation beat between genuine falls, including after a winning roll.
         *(Retry(f'execute as {sel(actor)} at @s run tp @s ~ ~2.5 ~', sel(actor), tries=1, first=_LEAK_DROP_INTERVAL * n + 1)
@@ -1049,9 +1085,10 @@ add('excited_leak', 'meadow', '短落差受惊：成油漏尿对照', '短落差
         *(Retry(f'execute as {sel(actor)} at @s run tp @s ~ ~2.5 ~', sel(actor), tries=1, first=1) for actor in ('leak_baby', 'leak_child')),
     ], env=DAY, vantage=(2, 8, 180, 12),
     smoke=dict(ticks=_LEAK_DROP_INTERVAL * (_LEAK_DROPS - 1) + 220,
-               expect=[r'\[leak\][^\n]*stage=(?:baby|juvenile|adult) self_control=0 stimulus=drop result=flow\b',
+               expect=[r'\[leak\][^\n]*stage=(?:baby|juvenile|adult) [^\n]*self_control=0 [^\n]*stimulus=drop result=flow\b',
+                       r'\[needs\][^\n]* puddle placed\b',
                        r'\[status\][^\n]*behavior\.expression: \w+ -> leak_flow',
-                       r'\[status\][^\n]*behavior\.expression: leak_flow -> side_teary'],
+                       r'\[status\][^\n]*behavior\.expression: leak_flow -> (?:cry|ashamed|hmph|satisfied|side_teary)'],
                forbid=[r'\[body\][^\n]* death settled\b'], verify=_verify_leak_scene))
 
 

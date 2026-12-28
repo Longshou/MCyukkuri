@@ -16,15 +16,53 @@ import java.util.List;
 
 final class ReviewEffects {
     static JsonObject leak(JsonObject request) {
-        var stage = PoseChecks.s(request, "stage").toUpperCase(Locale.ROOT);
+        float growth = request.has("growth") ? (float) PoseChecks.n(request, "growth")
+                : switch (PoseChecks.s(request, "stage").toUpperCase(Locale.ROOT)) {
+                    case "BABY" -> 0f;
+                    case "JUVENILE" -> 0.45f;
+                    default -> 1f;
+                };
         int control = Integer.parseInt(PoseChecks.s(request, "selfControl"));
-        var stimulus = ExcitedLeak.Stimulus.valueOf(PoseChecks.s(request, "stimulus").toUpperCase(Locale.ROOT));
+        int boldness = request.has("boldness") ? Integer.parseInt(PoseChecks.s(request, "boldness")) : 50;
+        float energy = request.has("energy") ? (float) PoseChecks.n(request, "energy") : 80f;
+        long sinceRelieved = request.has("ticksSinceRelieved") ? Long.parseLong(PoseChecks.s(request, "ticksSinceRelieved")) : Long.MAX_VALUE;
+        boolean asleep = request.has("asleep") && request.get("asleep").getAsBoolean();
+        boolean illOrWeak = request.has("illOrWeak") && request.get("illOrWeak").getAsBoolean();
+        boolean heldOrSqueezed = request.has("heldOrSqueezed") && request.get("heldOrSqueezed").getAsBoolean();
+        float intensity, suddenness;
+        boolean joy;
+        if (request.has("intensity")) {
+            intensity = (float) PoseChecks.n(request, "intensity");
+            suddenness = request.has("suddenness") ? (float) PoseChecks.n(request, "suddenness") : 0.8f;
+            joy = request.has("joy") && request.get("joy").getAsBoolean();
+        } else {
+            String stimulus = PoseChecks.s(request, "stimulus").toUpperCase(Locale.ROOT);
+            joy = "JOY".equals(stimulus);
+            intensity = switch (stimulus) {
+                case "DYING" -> 1.0f;
+                case "PREDATOR" -> 0.95f;
+                case "SQUEEZED" -> 0.80f;
+                case "DROP" -> 0.73f;
+                case "SUDDEN_LIFT" -> 0.72f;
+                case "JOY" -> 0.70f;
+                case "SCARE", "SCOLD", "LOUD_NOISE" -> 0.50f;
+                default -> throw new IllegalArgumentException("Unknown stimulus: " + stimulus);
+            };
+            suddenness = switch (stimulus) {
+                case "DYING", "LOUD_NOISE" -> 0.95f;
+                case "DROP", "SUDDEN_LIFT", "PREDATOR", "SQUEEZED" -> 0.90f;
+                case "JOY" -> 0.55f;
+                default -> 0.75f;
+            };
+        }
         long seed = Long.parseLong(PoseChecks.s(request, "seed"));
         float pressure = (float) PoseChecks.n(request, "pressure");
         float width = (float) PoseChecks.n(request, "bodyWidth");
         if (control < 0 || control > 100 || pressure < 0 || pressure > 100 || width <= 0 || !Float.isFinite(width))
             throw new IllegalArgumentException("Expected selfControl and pressure in [0,100] and positive bodyWidth");
-        var result = ExcitedLeak.roll(stage, control, stimulus, seed, 0, pressure, width);
+        var inputs = new ExcitedLeak.Inputs(pressure, sinceRelieved, growth, intensity, suddenness,
+                control, boldness, energy, asleep, illOrWeak, heldOrSqueezed, joy);
+        var result = ExcitedLeak.roll(inputs, seed, 0, width);
         var out = new JsonObject();
         out.addProperty("roll", result.roll());
         out.addProperty("chance", result.chance());

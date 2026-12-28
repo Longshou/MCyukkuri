@@ -34,7 +34,6 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
-import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -548,7 +547,8 @@ public final class OperationLife {
             if(statApplied&&(action==CareAction.COLD||action==CareAction.FLICK)){
                 entity.pet().lessons().reprimand(player,action);
                 entity.pet().care().reprimand(player,action);
-                entity.mind().spike(ExcitedLeak.Stimulus.SCOLD);
+                entity.mind().senseStimulus(action == CareAction.FLICK ? 0.65f : 0.55f, 0.80f, false,
+                        action == CareAction.FLICK ? "flick" : "scold", "scold", 60L);
             }
             if(action==CareAction.LIFT&&skyLeft>0){cooldown=20;player.swing(InteractionHand.MAIN_HAND);}
             else finishContact(player,action);
@@ -871,8 +871,9 @@ public final class OperationLife {
             var forward=actor.getLookAngle().multiply(1,0,1).normalize();
             moveTo(actor.getEyePosition().add(forward.scale(1.1)).add(0,-.65-entity.getBbHeight()/2,0),elapsed<=TAKE_UP_TICKS?PLACE_SPEED:CARRY_SPEED);
             if(pose==Pose.NONE)return;
-            if(elapsed==1&&(pose!=Pose.LIFT||!liftWarmed||entity.getRandom().nextBoolean()))
-                entity.mind().spike(ExcitedLeak.Stimulus.SUDDEN_LIFT);
+            if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
+                entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,
+                        pose==Pose.GRIP?"squeezed":"sudden_lift", "handling", 120L);
             if(skyLeft>0&&--skyLeft==0){
                 if(entity.reactingTo("airborne"))entity.cancelReaction();
                 // What it says now answers the hand: the "flying" line, heard long enough by now, does not swallow it.
@@ -890,7 +891,8 @@ public final class OperationLife {
             }
         }else if(pose==Pose.SUPINE||pose==Pose.BOX||pose==Pose.VIBRATE||pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN){
             if(table==null)moveTo(anchor);
-            if(pose==Pose.VIBRATE&&elapsed%20==0){entity.family().stimulate();entity.life().spendNutrition(.5f);}
+            if(pose==Pose.VIBRATE&&elapsed%20==0){entity.family().stimulate();entity.life().spendNutrition(.5f);
+                if(elapsed%40==20)entity.mind().senseStimulus(0.50f,0.40f,false,"vibrate","vibrate",80L);}
             if (pose == Pose.VIBRATE && elapsed == ROTOR_PLEA)
                 Performances.play(entity, "sad.rotor_plea", Facts.of("").band(entity.life().personality().temperament().is(Gate.SHARP) ? "sharp" : "calm")
                         .stage(entity.family().adult() ? "adult" : "young"));

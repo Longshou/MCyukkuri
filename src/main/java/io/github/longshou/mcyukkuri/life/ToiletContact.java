@@ -5,7 +5,6 @@ import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.body.DetachedItems;
-import io.github.longshou.mcyukkuri.body.BodyEffects;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
 import net.minecraft.core.particles.ParticleTypes;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -243,7 +242,7 @@ public final class ToiletContact {
         return actor.position().add(new Vec3(from));
     }
 
-    static boolean urinate(YukkuriEntity actor, BlockPos stand, boolean ground) {
+    static boolean urinate(YukkuriEntity actor, BlockPos stand, boolean ground, boolean accident) {
         var outlet = urineOutlet(actor);
         var forward = Vec3.directionFromRotation(0, actor.bodyYaw());
         var end = outlet.add(forward.scale(ground ? actor.getBbWidth() * .35 : 0));
@@ -253,7 +252,10 @@ public final class ToiletContact {
                 || !actor.level().getFluidState(hit.getBlockPos()).isEmpty() || !ground && !hit.getBlockPos().equals(stand)) return false;
         // The release shows the shared skin-drawn urine flow; no droplet particle trail. A ground release also leaves the wet puddle.
         actor.mind().wetLeak();
-        if (ground) BodyEffects.emit(actor, "urine_puddle", actor.getBbWidth() * actor.life().urine() / 100, hit.getLocation(), forward);
+        if (ground && actor.level() instanceof ServerLevel server)
+            UrinePuddles.place(server, actor, hit.getLocation().add(0, io.github.longshou.mcyukkuri.pose.BodyEffectLook.FLOOR_LIFT, 0),
+                    actor.getBbWidth() * actor.life().urine() / 100f, (float) Math.atan2(forward.x, forward.z), accident, false);
+        actor.life().relievedUrine();
         return true;
     }
 

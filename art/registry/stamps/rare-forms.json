@@ -37,7 +37,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/": "3a2bb5a3b5056d5241ac66f3390bf7a29f6e11e8c74de80c14399c1b535e36de",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "be7fec28385d9d1ff5064b84b07d26dfa5b02c1233ad13db0297460fdab4b66e",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "0420498b64bc304b26f88545becb685cde22b1aa4639e0e93f5a422b9e6d672d",
-      "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "786b8a2720e01866bf3981e02410f7d1ea6e011ef2bb46cb8f1dd2972989511b"
+      "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "f37fc9127610dd5b27341b984f193bd91f34cf726b3dcd402a2ad6a6fa27fb54"
     }
   },
   "read_patterns": [
@@ -73,7 +73,7 @@
       "src/main/resources/assets/mcyukkuri/textures/": "300d99c8f057bf1c56e91c50d515d94a42daeb975230978ed39f96451bebcd3e",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "9539f33becc26299960bdf4c0f5ae786588193d309e797e603b130a2ca67888f",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "c83cd953a10608ddfddc8cd75b89e581a43c12190ee2189a130d31195452a35d",
-      "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "2ced2b92b137d0c8d097bfdeb50ed5d58ed763dda0f9551662e1e463d92205b3",
+      "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "80958c2166bc8f18ddbfb72f0fa6972cd45515b5d3ac85f9ba2adf7993fc7400",
       "standards/yukkuri-library/subspecies/deficient/": "91c327b64b57f14edc405e70445adbd61e0b3c7291cd1a14c6dedac03a2096c4",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_bean/": "70510da63227f0e27b79ae5ea61ce1ddffa7cc40613e3413bc93a5a6d3cdaa71",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_face/": "34db8f63d8d7882418fb4f48cabb4583af44d9fac46be1a7369922cd04619b17",

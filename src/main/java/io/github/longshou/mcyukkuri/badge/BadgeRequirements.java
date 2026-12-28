@@ -10,7 +10,7 @@ public final class BadgeRequirements {
                             boolean helpful, boolean considerate, int talent, boolean kindly) {}
 
     public enum Need {
-        KINDLY(1, Candidate::kindly),
+        KINDLY(2, Candidate::kindly),
         WAIT_2(2, c -> c.waiting() >= 2),
         TOILET_2(2, c -> c.toilet() >= 2),
         GREETING_1(2, c -> c.greeting() >= 1),

@@ -508,7 +508,9 @@
     "home_attacked": "MD-48",
     "swaddle_grown": "MD-49",
     "hail_shout": "MD-50",
+    "pee_reactions": "MD-57",
     "treasures": "MD-61",
-    "fat_reimu": "MD-63"
+    "fat_reimu": "MD-63",
+    "pet_strays": "MD-70"
   }
 }

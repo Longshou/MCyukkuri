@@ -180,6 +180,7 @@ final class BoatToilet implements Intent {
         if (plan != null && life.urinating()) {
             if (before < 40 || !hat.steady() || PlayAboard.place(body, hat) == null || !open(out)) return false;
             float amount = life.dischargeUrine(life.urine());
+            life.relievedUrine();
             var path = Ballistic.itemPath(new Vec(plan.push().x, plan.push().y, plan.push().z), plan.lands().y - plan.release().at().y);
             for (int i = 1; i < path.size(); i++) {
                 var a = path.get(i - 1);
