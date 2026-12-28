@@ -615,15 +615,15 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     }
 
     @Override protected boolean eligible() {
-        if (!committed()) updateStuckTracker();
+        if (committed()) return !finished && activeKind != EgressPolicy.StepKind.NONE && stillValid();
+        updateStuckTracker();
         if (!baseCanRun()) return false;
-        if (committed()) return !finished && activeKind != EgressPolicy.StepKind.NONE;
         refreshProbe();
         return currentStep() != EgressPolicy.StepKind.NONE;
     }
 
     @Override protected List<Desire> wants() {
-        var kind = currentStep();
+        var kind = committed() ? activeKind : currentStep();
         if (kind == EgressPolicy.StepKind.NONE) return List.of();
         double want = EgressPolicy.desire(entity.life().nutrition(), stuckTicks, kind);
         return List.of(Desire.offer("forage", "egress", null, want, 0, Tier.URGENT,
