@@ -18,13 +18,13 @@
 
 - 抱幼返船（PD-29 `hat_load_warning`、取舍 `hat_crowd`）：已接入待试玩。完成标准：带幼登船完成、无非冷淡个体溺水、船边呼唤与划船表情自然；用户此前报过帽檐边缘形变与纹理出错、卡在召唤，以及把魔理沙没有辫子的一侧也当成辫子。修法：超载翻船计入学习，岸边沿岸面滑移去接落水幼体。
 
-- 抱幼返船场景（`afloat_family`、`afloat_family_gather`、`carry_home`）：已接入待试玩。反复抱放循环已改为按落放理由权衡（`CarryPause`），`carry_home` 冒烟已过（仍有一处抱起帧 `motion_jump` 残差）；试玩时核对抱放节奏与落点。
+- 抱幼返船场景（`afloat_family`、`afloat_family_gather`、`carry_home`）：已接入待试玩。普通搬运按放下理由暂缓重抱（`CarryPause`，逃离不看）；`carry_home` 实测无反复抱放循环，冒烟 0/2 因 `chen` 穿床边 `opening=false`（`MAIN-FLAKY 38/47`），另有抱起帧 `motion_jump`；试玩核对抱放节奏与落点。
 
 - 断亲演出（`hat_sever_cold`、`hat_sever_dim`、`hat_sever_freeze`、`hat_sever_sulk`、`hat_left_ashore_sever`、`kid_sails_family`）：已接入待试玩。完成标准：手足反应与称呼按亲缘和数值分开、表情不无端跳变、亲油不反复叼回送出的孩子、只对自己看得见或听得见的孩子呼唤和清点。
 
 - 独立子油出航（PD-45 `kid_sails_independent`，试玩卡 `pt-kid-sails-independent`）：已接入待试玩。用户上次不通过：「没离巢的放下帽子后没有跟随亲油 说到底不应该是初航后才能独自行船吗 应该上亲油帽子吧」。修法：场景里没离巢的子油改为尚未初航、坐亲帽。
 
-- 帽檐幼体护理（`rescue_child`）：已接入待试玩。船上帽檐幼体可直接于帽檐会面安抚；半大以上并排蹭脸颊（`snuggle_left`／`snuggle_right`），刚出生仍面对面蹭（`cheek_rub`）。试玩看幼体不再因 `no_reachable_meeting` 放弃安抚，以及蹭脸动作贴合。
+- 帽檐幼体护理（`rescue_child`）：已接入待试玩。船上帽檐幼体可在左右任一侧并排会面安抚（半大以上 `snuggle_left`／`snuggle_right`，仅刚出生 `BABY` 面对面 `cheek_rub`）；`rescue_child` 冒烟 1/1 通过并实测 `comfort_young done`（偶发一次 `no_reachable_meeting` 后重试成功）；陆上无半大 `Work.RUB` 场景，以 `nuzzle_shapes` 1/1 通过（`rules=0`）作对照。试玩看蹭脸贴合。
 
 - 摇臀舞（`rump_dance_shy`、`rump_dance_loose`、`rule_dance_sneak`、`boat_toilet`）：已接入待试玩。完成标准：情绪低谷不起舞、舞脸不被压成抿嘴、低自制跳舞时会拉大便且家规可禁、甩臀时头饰不陷进身体。
 
