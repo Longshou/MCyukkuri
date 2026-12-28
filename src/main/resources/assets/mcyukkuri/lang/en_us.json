@@ -1752,6 +1752,7 @@
   "notebook.mcyukkuri.chapter.accessories": "Accessories and badges\n\nPress the care wheel key (R by default) while aiming at it and choose Take off accessory. Right-click with shears to cut it. Right-click with a loose accessory to return it; sneak-right-click to hang it under a support. Appearance copies do not copy identity.\nLoss can affect recognition, but not ancestry. For exams and reissues, see the Pet Handbook and the Examiner at the shop.",
   "notebook.mcyukkuri.chapter.community": "Wild families\n\nForest communities can include several households. Observe membership, leadership and sleeping places.\nWild encounter cards have separate checks. Watching is neither feeding nor adoption; transport is not abandonment.",
   "item.mcyukkuri.marisa_shell": "Marisa Shell",
+  "item.mcyukkuri.marisa_shell.life": "Shell: %s/%s (damage grade %s)",
   "item.mcyukkuri.marisa_kotatsu": "Marisa's Kotatsu",
   "activity.mcyukkuri.event_adoption": "Family requesting adoption",
   "activity.mcyukkuri.event_abandonment": "Reacting to abandonment",

@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.entity.component.InterruptContext;
 import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.headwear.ShellHitGeometry;
 import io.github.longshou.mcyukkuri.life.HotFloorEscape;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -68,7 +69,17 @@ final class YukkuriDamage {
         exhaustionDamageDepth++;
         Transaction previous=current;
         try {
-            if(kind!=BodyHit.Kind.TERMINAL&&owner.shellRetraction().protects(source))amount*=.5f;
+            if(!owner.level().isClientSide&&owner.shellRetraction().hasShell()&&owner.shellRetraction().isDirectionalBlow(source,kind)) {
+                var shellHit=owner.shellRetraction().hitTest(source);
+                if(shellHit.target()==ShellHitGeometry.Target.SHELL) {
+                    var attacker=source.getEntity() instanceof LivingEntity other&&other!=owner?other:null;
+                    if(!owner.headwear().damageShell(amount,attacker,shellHit.point(),shellHit.normal(),source))return HurtResult.REJECTED;
+                    if(owner.life().hasAccessory())owner.shellRetraction().knocked(attacker,amount,owner.headwear().damage());
+                    if(attacker!=null&&!owner.operations().pinned())
+                        owner.knockback(Math.min(.35,.16+amount*.04),attacker.getX()-owner.getX(),attacker.getZ()-owner.getZ());
+                    return new HurtResult(true,0,null,BodyFood.Bite.EMPTY);
+                }
+            }
             if(owner.level().isClientSide||owner.body()==null)
                 return new HurtResult(owner.hurtBase(source,amount),0,null,BodyFood.Bite.EMPTY);
             var transaction=new Transaction(owner.body().prepareHurt(source,amount,kind));

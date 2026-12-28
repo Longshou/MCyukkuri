@@ -74,7 +74,12 @@ public final class PropItemRenderer extends BlockEntityWithoutLevelRenderer {
         pose.popPose();
     }
     private static int hatDamage(net.minecraft.nbt.CompoundTag tag){
-        return tag.getInt("HatPieces")>0?3:Math.clamp(tag.getInt("HatDamage"),0,2);
+        if(tag.getInt("HatPieces")>0)return 3;
+        if(tag.contains(io.github.longshou.mcyukkuri.headwear.ShellItems.KEY_MAX)&&tag.getFloat(io.github.longshou.mcyukkuri.headwear.ShellItems.KEY_MAX)>0f)
+            return Math.max(0,io.github.longshou.mcyukkuri.headwear.ShellLife.grade(
+                    tag.getFloat(io.github.longshou.mcyukkuri.headwear.ShellItems.KEY_LIFE),
+                    tag.getFloat(io.github.longshou.mcyukkuri.headwear.ShellItems.KEY_MAX)));
+        return Math.clamp(tag.getInt("HatDamage"),0,3);
     }
     /** One shared cloth patch for every piece, tinted by the source accessory's colour family. */
     private static void renderShard(ItemStack stack,ItemDisplayContext context,PoseStack pose,MultiBufferSource buffers,int light,int overlay){

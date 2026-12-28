@@ -1825,6 +1825,7 @@
   "subspecies.mcyukkuri.congenital.face_asymmetry": "顔の左右差",
   "subspecies.mcyukkuri.congenital.bean_body": "豆のような細長い体",
   "item.mcyukkuri.marisa_shell": "まりさの殻",
+  "item.mcyukkuri.marisa_shell.life": "殻の耐久: %s/%s（破損段階 %s）",
   "item.mcyukkuri.marisa_kotatsu": "まりさのこたつ",
   "notebook.mcyukkuri.dispositions": "行動特性\n\n知力：%s\n友善：%s\n勇気：%s\n愛着：%s\n自制：%s\n\n最近の行動：%s",
   "subspecies.mcyukkuri.acquired.deibu": "でいぶ（成長後の変化）",

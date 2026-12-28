@@ -13,6 +13,8 @@ import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.headwear.ShellItems;
+import io.github.longshou.mcyukkuri.headwear.ShellLife;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
@@ -170,7 +172,11 @@ public final class RemainsEntity extends Entity {
             tag.putString("SourceModel",ModItems.accessoryModelFor(variant,kind));
             if(current.hasUUID("Identity"))tag.putUUID("Owner",current.getUUID("Identity"));
             tag.putFloat("HatScale",HatScale.of(renderScale,flags));
-            if(damage>0&&damage<=Headwear.TORN)tag.putInt("HatDamage",damage);
+            if(damage>0&&damage<=ShellLife.CRITICAL)tag.putInt("HatDamage",damage);
+            if(kind==SubspeciesLife.Kind.SHELL_MARISA&&current.contains(ShellItems.KEY_MAX)){
+                tag.putFloat(ShellItems.KEY_LIFE,current.getFloat(ShellItems.KEY_LIFE));
+                tag.putFloat(ShellItems.KEY_MAX,current.getFloat(ShellItems.KEY_MAX));
+            }
             tag.putInt("BadgeTier",medal);
             tag.putString("BadgeVariant",variant.assetId());
         });
@@ -264,6 +270,10 @@ public final class RemainsEntity extends Entity {
             tag.putFloat("Width",source.getBbWidth());tag.putFloat("Height",source.getBbHeight()*.65f);
             tag.putBoolean("Accessory",source.life().hasAccessory());tag.putInt("Medal",source.pet().visibleGrade().id());
             tag.putInt("Headwear",Headwear.nativeVisual(source.visibleHeadwear()));
+            if(source.headwear().isShell()){
+                tag.putFloat(ShellItems.KEY_LIFE,source.headwear().shellLife());
+                tag.putFloat(ShellItems.KEY_MAX,source.headwear().shellMaxLife());
+            }
             var junk=source.life().custody().junk();
             if(junk!=null)tag.putString(JunkHeadwear.KEY,junk.id());
             tag.putLong("DiedAt",source.level().getGameTime());

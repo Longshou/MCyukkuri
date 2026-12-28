@@ -245,6 +245,11 @@ public final class WoundSurface {
     }
     public float[] bounds(){return tree.box.clone();}
     public boolean hasClip(String id){return clips.containsKey(id);}
+    /** Bone index by authored name, or -1 when absent. */
+    public int boneIndex(String name){
+        for(int i=0;i<bones.size();i++)if(bones.get(i).getAsJsonObject().get("name").getAsString().equals(name))return i;
+        return -1;
+    }
     /** Deep tissue follows the central body stretch, while the rim inherits its actual skin weights. */
     public int tissueBone(){
         for(int i=0;i<bones.size();i++)if(bones.get(i).getAsJsonObject().get("name").getAsString().equals("body_stretch"))return i;

@@ -359,14 +359,16 @@ public final class Sanction {
             if (accepted && target.getHealth() < before) {
                 recordDamage(target);
                 target.life().personality().bulliedBy(entity.life().personality());
-                if (target.life().hasAccessory() && entity.getRandom().nextInt(3) == 0) target.headwear().harm(1, "sanction", false);
+                if (target.life().hasAccessory() && !target.headwear().isShell() && entity.getRandom().nextInt(3) == 0) target.headwear().harm(1, "sanction", false);
                 what = "bite";
             } else {
+                target.shellRetraction().shoved(entity, .55);
                 target.knockback(.55, entity.getX() - target.getX(), entity.getZ() - target.getZ());
                 target.hurtMarked = true;
                 what = "push";
             }
         } else {
+            target.shellRetraction().shoved(entity, .55);
             target.knockback(.55, entity.getX() - target.getX(), entity.getZ() - target.getZ());
             target.hurtMarked = true;
             what = "push";

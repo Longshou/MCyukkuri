@@ -243,6 +243,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Drawn accessory damage and fit (Headwear.visual). */
     public int visibleHeadwear() { return sync().visibleHeadwear(); }
     public void syncHeadwear(int packed) { sync().syncHeadwear(packed); }
+    public long shellShake() { return sync().shellShake(); }
+    public void triggerShellShake(int ticks) { if (!level().isClientSide) sync().triggerShellShake(ticks); }
     /** Smell of the dead, eating remains and hunting the hatless (created in registerGoals, like treasure). */
     private Cannibalism cannibalism;
     public Cannibalism cannibalism() { return cannibalism; }
@@ -2698,6 +2700,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     PathNavigation directNavigation() { return navigation; }
     float lastHurtValue() { return lastHurt; }
     int panicTicksValue() { return panicTicks; }
+    public int panicTicks() { return panicTicks; }
     public void setPanicTicks(int ticks) { panicTicks = ticks; }
     public boolean newbornStage() { return lifeStage() == FamilyLife.Stage.BABY.ordinal(); }
     YukkuriAction requestedActionValue() { return requestedAction; }
