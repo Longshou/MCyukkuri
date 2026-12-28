@@ -1058,7 +1058,7 @@ final class LifeMeal {
     }
 
     boolean activeEatingMouth() {
-        return mealTicks > 0 && mealTicks < swallowTick() && !preparedMeal && dollOfferTicks == 0
+        return mealTicks >= TAKE_TICKS && mealTicks < swallowTick() && !preparedMeal && dollOfferTicks == 0
                 && mealVerdict != Verdict.REFUSE && !coughing();
     }
 
