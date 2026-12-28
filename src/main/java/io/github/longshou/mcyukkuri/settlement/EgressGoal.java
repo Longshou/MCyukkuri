@@ -723,12 +723,12 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Override public boolean stillValid() {
         if (finished) return false;
         if (activeKind == EgressPolicy.StepKind.JUMP) {
-            return entity.isAlive() && activeHop != null && entity.motor().current() == activeHop;
+            return entity.isAlive() && activeHop != null;
         }
         if (activeKind == EgressPolicy.StepKind.WADE) {
             return wadeWalkingToBank
                     ? baseCanRun() && activeWadePlan != null && shallowWater(level(), activeWadePlan.edge())
-                    : entity.isAlive() && activeWade != null && entity.motor().current() == activeWade;
+                    : entity.isAlive() && activeWade != null;
         }
         if (!baseCanRun()) return false;
         if (activeKind == EgressPolicy.StepKind.EXIT) {
