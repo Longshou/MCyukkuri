@@ -384,10 +384,15 @@ public enum StatusKey {
     // ---- accessory as a second life (worldview package 6, headwear.Headwear) and the sanction ----------------------
     /** worn | off (taken) | shattered | reassembling | lost. Write shatter, burn, lose, gather, knit or restore. */
     ACCESSORY_STATE("accessory", "state", 0, y -> y.headwear().stateId(), (y, raw) -> y.headwear().force(raw.trim().toLowerCase(Locale.ROOT))),
-    /** Worn damage 0 intact, 1 frayed, 2 torn; write 3 to shatter it. */
+    /** Worn damage 0 intact, 1 frayed, 2 torn; write 3 to shatter cloth hats (or set critical grade on shells). */
     ACCESSORY_DAMAGE("accessory", "damage", 0, y -> y.headwear().damage(), (y, raw) -> {
         Float v = number(raw);
         return v == null ? "need 0-3" : y.headwear().setDamage(Math.round(v));
+    }),
+    /** Shell Marisa shell life (0 shatters with no shards). */
+    SHELL_LIFE("accessory", "shell_life", 0, y -> Math.round(y.headwear().shellLife() * 100) / 100f, (y, raw) -> {
+        Float v = number(raw);
+        return v == null ? "need >= 0" : y.headwear().setShellLife(v);
     }),
     /** Hat size relative to the body (0.6-1); a hat only grows while worn and while its owner can take it easy. */
     ACCESSORY_FIT("accessory", "fit", 0, y -> Math.round(y.headwear().relativeFit() * 100) / 100f, (y, raw) -> {

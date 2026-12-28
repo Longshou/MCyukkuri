@@ -128,7 +128,7 @@ public final class DangerMath {
     /** Duration (ticks) a body stays hidden after losing sight of the danger. */
     public static int hideTicks(float strength, int blows, boolean nearHome, boolean adult,
                               boolean peerOnly, boolean cornered, int boldness, int selfControl) {
-        if (peerOnly && blows <= 1) {
+        if (blows <= 0 && strength <= ACTIVE_FLOOR || peerOnly && blows <= 1) {
             return (int) Math.round(200 + 120 * (1.0 - Math.clamp(boldness, 0, 100) / 100.0));
         }
         double base = 420.0 + 820.0 * Math.clamp(strength, 0f, 1f) + 220.0 * Math.min(4, Math.max(0, blows - 1));

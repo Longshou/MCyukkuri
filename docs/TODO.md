@@ -122,7 +122,7 @@
 
 - 螺壳魔理沙住水边：部分接入。用户 12-27 选外站设定并补充：不分种，「所有螺壳魔理沙都能一直待在水下」「要做一下独特的种族习性：在水边生活，就跟两栖动物一样就行。食性的话，就和水生种保持一致」（留言里的“罗可”指螺壳）。现在：只是湿得慢，泡在水里照样掉血，生活和陆生的一样。完成标准：水下能走动、吃、睡，不掉血、不化；家安在水边，水里岸上都去；吃水草和水边常见的东西；有水下的样子和台词。
 
-- 螺壳和本体两套生命值（`shell_retract`）：未做。用户 12-28：「打击到壳不会对油库里造成伤害。除非直接攻击到油库里本体。只会对螺壳造成伤害（有对应音效）。螺壳受损到一定程度后会直接损坏。螺壳在被戴回去后，也会自行修复。攻击油库里不会导致螺壳受损。螺壳也可以摘。本质上螺壳和油库里像是两套生命值」。现在：缩壳时本体受的伤减半，壳没有自己的生命值，也没有打壳的声音；平时打在壳上照样伤本体。完成标准：打壳和打本体分得开；壳越打越破，破到头就碎掉、她失去壳；摘下来再戴回去会慢慢修好。
+- 螺壳和本体两套生命值（`shell_retract`、`shell_life` MD-75）：已接入待试玩。螺壳改为独立生命值与 0–3 破损档（穿戴与掉落一致），打壳只伤壳（空心敲壳声、壳色碎屑、缩壳发抖）不伤本体，打脸或本体只伤本体不伤壳，归零直接碎裂消失不留碎片、戴回逐级自愈（饱食更快），其他饰品规则不变。看正面打脸掉本体血而壳完好、打壳掉耐久依次进入 1/2/3 级且本体不掉血、归零碎裂无碎片以及摘戴与地上敲击。
 
 - 被炉长蘑菇煲（SC-04 `kotatsu_winter`、MD-65 `kotatsu_broken`）：已接入待试玩。看：侧面斜处的花边一不一样宽、桌板下的发热框白天夜里亮不亮、桌上的锅和跳起来叼煲看不看得清、碎桌后裹被子像不像、左边没人管的那只冻死和右边有火的那只活下来对不对。用户 12-28：蘑菇煲「就作为一种食物资源理解」，分不分「根据自身数值决定。凶恶的油也会去抢」。
 
@@ -188,14 +188,13 @@
 
 - 夜巡场景遗留：部分接入。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
   - `stray_paper_young`：部分接入。点火后孩子偶尔挤不到妈妈身边的火前，平时少见，按用户「修了两轮还不稳、平时难碰到的先列给我判」不单独修。
-  - `punishment`（`a3_freeze`）：部分接入。确认无逃路后才僵住，待冒烟确认。
+  - `punishment`（`a3_freeze`）：已接入待试玩。冒烟 1/1 通过（`rules=0`，注 `LAG=fail`）。
   - `kin_stand_afloat`：已接入待试玩。伴侣不在感知内时不再拖住出航，待冒烟确认。
-  - `hat_sever_tearful`、`pocket_park_rest`、`sacrifice_hide`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。
+  - `hat_sever_tearful`、`nutrition_age`、`oni_shop`、`care_attitude`、`pocket_park_rest`、`sacrifice_hide`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。`hat_sever_tearful`（`LOOP=fail`、`rules=3`）、`nutrition_age`（`rules=1`）、`oni_shop`（`rules=0`）、`care_attitude`（`rules=0`）均 1/1 通过。
   - `boat_toilet`、`yard_owner_return`、`rump_dance`：部分接入。
-  - `nutrition_age`、`wall_tuck`、`oni_shop`、`home_greedy`、`care_attitude`：部分接入。`wall_tuck`、`home_greedy` 仍偶发失败。
+  - `wall_tuck`、`home_greedy`、`street_crops`：部分接入。`wall_tuck` 仍偶发失败；`home_greedy` 已对齐 `intrudes()` 与 `blusterBroken` 并让被动 `fear.human_watch` 让位于 `curse_stamp`，仍随种子偶发（次轮魔理沙游离窝外且退场首步为 `sulk`/`angry_stare`）；`street_crops` 已修无伤警告直逃、短藏与 `cooldown=100` 并将时长放宽至 750t，次轮因 `person:meet` 犹豫 199t 期间居民走远未触发警告。
   - `life_woodland`：未做。冒烟连续失败。
   - `rain_shelter_full`、`kid_boat_play`：未做。偶发（约四到六成且少见），交用户看；`excited_leak`、`return_jealousy` 为掷骰。
-  - `sweet_lure_box` 掉落表指向未注册的物品，启动时报一条解析错误（加工所道具，旧有）：未做。
 
 - 夜巡矩阵遗留（分支 `wp-gaps2-1226`）：部分接入。分支上修了出头时步态来回切、缩身时仍挂怒脸、背身退开的人反应来回切、强烈情绪中睡下、捕食种不理站着的人、捕食种不重试逃离；另有三个文件的修改未提交。还缺：提交、其余门禁、云端复验、合入、整套矩阵对比（上次的真实缺口里「恢复衔接」最多，另有贴地物理、无反应、险中入睡、脸与动作不符）。
 

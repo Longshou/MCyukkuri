@@ -45,6 +45,8 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
+import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -82,6 +84,8 @@ public final class Headwear implements MotorOwner {
 
     private final YukkuriEntity entity;
     private int damage, mend, reassembly, shardsTotal, shardsHeld;
+    private float shellLife = -1f, shellMaxLife = -1f, shellMend;
+    private long lastShellHitTick = Long.MIN_VALUE / 2;
     private float fit = -1;
     private boolean shattered, lost;
     private UUID shardToken;
@@ -154,9 +158,48 @@ public final class Headwear implements MotorOwner {
     }
     public String stateId() { return state().name().toLowerCase(Locale.ROOT); }
     public int damage() { return damage; }
+    public boolean isShell() { return entity.subspecies().kind() == SubspeciesLife.Kind.SHELL_MARISA; }
+    public float computeShellMaxLife() {
+        float age = switch (entity.family().stage()) { case BABY -> 0f; case JUVENILE -> 0.5f; case ADULT -> 1f; };
+        return ShellLife.maxLife(entity.growthScale(), age);
+    }
+    /** Read-only shell life; derives the initial maximum from current size and age before initialization. */
+    public float shellLife() {
+        if (!isShell()) return 0f;
+        if (shellMaxLife > 0f) return shellLife;
+        float max = computeShellMaxLife();
+        return ShellLife.lifeForGrade(Math.clamp(damage, 0, ShellLife.CRITICAL), max);
+    }
+    public float shellMaxLife() {
+        if (!isShell()) return 0f;
+        return shellMaxLife > 0f ? shellMaxLife : computeShellMaxLife();
+    }
+    private void ensureShellLife() {
+        if (!isShell()) return;
+        float target = computeShellMaxLife();
+        if (shellMaxLife <= 0f) {
+            shellMaxLife = target;
+            shellLife = ShellLife.lifeForGrade(Math.clamp(damage, 0, ShellLife.CRITICAL), target);
+            if (entity.life().hasAccessory() && shellLife <= 0f) shellLife = 0.01f;
+            damage = Math.max(0, ShellLife.grade(shellLife, shellMaxLife));
+        } else if (Math.abs(target - shellMaxLife) > 0.01f) {
+            shellLife = ShellLife.rescale(shellLife, shellMaxLife, target);
+            shellMaxLife = target;
+            if (entity.life().hasAccessory() && shellLife <= 0f) shellLife = 0.01f;
+            damage = Math.max(0, ShellLife.grade(shellLife, shellMaxLife));
+        }
+    }
     public boolean reassembling() { return state() == State.REASSEMBLING; }
     /** Snapshot before detaching, so held fragments and elapsed repair stay with the physical item. */
     public void writeAccessoryState(CompoundTag tag) {
+        if (isShell()) {
+            ensureShellLife();
+            if (damage > 0) tag.putInt("HatDamage", damage);
+            if (Math.round(shellMend) > 0) tag.putInt("HatMend", Math.round(shellMend));
+            tag.putFloat(ShellItems.KEY_LIFE, shellLife);
+            tag.putFloat(ShellItems.KEY_MAX, shellMaxLife);
+            return;
+        }
         if (reassembling()) {
             tag.putInt("HatDamage", TORN);
             tag.putInt("HatPieces", shardsTotal);
@@ -174,9 +217,21 @@ public final class Headwear implements MotorOwner {
     }
     public void receiveAccessoryState(CompoundTag tag) {
         clear();
+        fit=entity.family().scale();
+        if (isShell()) {
+            shellMaxLife = computeShellMaxLife();
+            if (tag.contains(ShellItems.KEY_MAX) && tag.getFloat(ShellItems.KEY_MAX) > 0f) {
+                shellLife = ShellLife.rescale(tag.getFloat(ShellItems.KEY_LIFE), tag.getFloat(ShellItems.KEY_MAX), shellMaxLife);
+            } else {
+                shellLife = ShellLife.lifeForGrade(Math.clamp(tag.getInt("HatDamage"), 0, ShellLife.CRITICAL), shellMaxLife);
+            }
+            if (shellLife <= 0f) shellLife = 0.01f;
+            damage = Math.max(0, ShellLife.grade(shellLife, shellMaxLife));
+            shellMend = Math.max(0f, tag.getInt("HatMend"));
+            return;
+        }
         damage=Math.clamp(tag.getInt("HatDamage"),0,TORN);
         mend=Math.max(0,tag.getInt("HatMend"));
-        fit=entity.family().scale();
         if (tag.getInt("HatPieces") > 0) {
             entity.life().removeAccessory();
             shattered=true;shardToken=ModRandom.identity(entity.getRandom());
@@ -198,7 +253,8 @@ public final class Headwear implements MotorOwner {
         return body <= 0 || fit <= 0 ? 1 : Math.clamp(fit / body, MIN_FIT, 1f);
     }
     public String describe() {
-        return stateId() + " damage=" + damage + " mend=" + mend + " fit=" + Math.round(relativeFit() * 100) / 100f
+        String shell = isShell() ? " shell=" + Math.round(shellLife() * 100) / 100f + "/" + shellMaxLife() : "";
+        return stateId() + " damage=" + damage + " mend=" + (isShell() ? Math.round(shellMend) : mend) + shell + " fit=" + Math.round(relativeFit() * 100) / 100f
                 + " shards=" + shardsHeld + "/" + shardsTotal + " reassembly=" + reassembly + (cause.isEmpty() ? "" : " cause=" + cause)
                 + " " + entity.life().custody().detail() + (target != null ? " gathering" : "")
                 + " gatherCheck=" + gatherCheck + " scanTick=" + gatherScanTick + " candidates=" + gatherCandidates + " reachable=" + gatherReachable;
@@ -218,7 +274,7 @@ public final class Headwear implements MotorOwner {
     public float uneasePerMinute() {
         if (entity.life().custody().junk() != null) return 1f;
         return switch (state()) {
-            case WORN -> damage >= TORN ? 1f : damage == 1 ? .5f : 0f;
+            case WORN -> damage >= ShellLife.CRITICAL ? 1.5f : damage >= TORN ? 1f : damage == 1 ? .5f : 0f;
             case OFF -> entity.life().accessoryCustodied() ? 0f : 3f;
             case SHATTERED -> 4f;
             case REASSEMBLING -> 1.5f;
@@ -252,7 +308,8 @@ public final class Headwear implements MotorOwner {
     public static int savedVisual(CompoundTag tag, boolean worn, float bodyScale, JunkHeadwear junk) {
         boolean pieced = !tag.getBoolean("Lost") && tag.getBoolean("Shattered") && tag.hasUUID("ShardToken")
                 && tag.getInt("ShardsHeld") >= tag.getInt("ShardsTotal");
-        int level = worn ? Math.clamp(tag.getInt("Damage"), 0, TORN) : pieced ? 3 : 0;
+        int maxDamage = tag.contains(ShellItems.KEY_MAX) ? ShellLife.CRITICAL : TORN;
+        int level = worn ? Math.clamp(tag.getInt("Damage"), 0, maxDamage) : pieced ? 3 : 0;
         return packVisual(level, relativeFit(tag.getFloat("Fit"), bodyScale), junk);
     }
     private static int packVisual(int level, float fit, JunkHeadwear junk) {
@@ -373,8 +430,9 @@ public final class Headwear implements MotorOwner {
                 GameplayLog.event(entity, "headwear", "junk knocked off");
             return;
         }
+        // The shell has its own life and only takes blows that land on the shell itself; hitting the body never wears it.
         // The water exception: swimming or riding its floating hull the body is wounded as usual but the hat takes no wear.
-        if (!custody.worn() || waterborne()) return;
+        if (isShell() || !custody.worn() || waterborne()) return;
         int chance = HeadwearWear.wearChance(blow, amount, hitTop);
         if (chance <= 0) return;
         int roll = chance >= 100 ? 0 : entity.getRandom().nextInt(100);
@@ -394,12 +452,29 @@ public final class Headwear implements MotorOwner {
     }
     /** Worn while the water carries the owner: immersed in it, or riding a hull that floats on it. On land, in a nest or on a
      *  dry floor the shared accessory rules apply untouched. */
-    private boolean waterborne() {
+    public boolean waterborne() {
         return entity.isInWaterOrBubble() || entity.getVehicle() instanceof PlacedHatEntity hat && hat.afloat();
     }
     /** Apply impact wear. The struck response owns the victim's face and voice. */
     public boolean harm(int levels, String why, boolean burn) {
         if (entity.level().isClientSide || levels <= 0 || !entity.life().hasAccessory()) return false;
+        if (isShell()) {
+            ensureShellLife();
+            if (levels >= 3 || burn && damage >= TORN) return shatterShell(why, null, null);
+            int before = damage;
+            int nextGrade = before + levels;
+            if (nextGrade > ShellLife.CRITICAL) return shatterShell(why, null, null);
+            shellLife = ShellLife.lifeForGrade(nextGrade, shellMaxLife);
+            damage = nextGrade;
+            shellMend = 0f;
+            cause = why;
+            Vec3 at = entity.position().add(0, entity.getBbHeight() * 0.8, 0);
+            if (entity.level() instanceof ServerLevel srv) ShellEffects.crack(srv, at, entity.getRandom());
+            entity.mind().add(2f * levels, damage >= TORN ? "accessory_torn" : "accessory_frayed");
+            entity.syncHeadwear(visual());
+            GameplayLog.event(entity, "headwear", "shell damaged before={} after={} life={}/{} cause={}", before, damage, shellLife, shellMaxLife, why);
+            return true;
+        }
         int next = HeadwearWear.nextDamage(damage, levels);
         mend = 0; cause = why;
         if (next < 0) return shatter(why, burn);
@@ -407,6 +482,59 @@ public final class Headwear implements MotorOwner {
         damage = next;
         entity.mind().add(4f * levels, damage >= TORN ? "accessory_torn" : "accessory_frayed");
         GameplayLog.event(entity, "headwear", "damaged before={} after={} cause={}", before, damage, why);
+        return true;
+    }
+    /**
+     * A directional blow, projectile or shove landed on the shell first: only the shell loses life,
+     * hollow knock sound and shell-coloured chips play, and at zero the shell shatters with no shards.
+     * @return true when a blow landed on the worn shell (whether it cracked or shattered); false if ignored.
+     */
+    public boolean damageShell(float amount, LivingEntity attacker, Vec3 hitAt, Vec3 normal, DamageSource source) {
+        if (entity.level().isClientSide || !isShell() || !entity.life().hasAccessory() || waterborne() || !Float.isFinite(amount) || amount <= 0f) return false;
+        long now = entity.level().getGameTime();
+        if (!ShellLife.hitReady(lastShellHitTick, now)) return false;
+        lastShellHitTick = now;
+        ensureShellLife();
+        float before = shellLife;
+        var res = ShellLife.hit(shellLife, shellMaxLife, amount);
+        shellMend = 0f;
+        Vec3 at = hitAt != null ? hitAt : entity.position().add(0, entity.getBbHeight() * 0.8, 0);
+        String why = source == null ? "shove" : source.getMsgId();
+        if (res.shattered()) return shatterShell(why, at, attacker);
+        shellLife = res.life();
+        damage = res.afterGrade();
+        cause = why;
+        float scale = entity.growthScale() * entity.getScale();
+        if (entity.level() instanceof ServerLevel srv) {
+            ShellEffects.knock(srv, at, normal, amount, scale, entity.getRandom());
+            if (res.afterGrade() > res.beforeGrade()) ShellEffects.crack(srv, at, entity.getRandom());
+        }
+        if (res.afterGrade() > res.beforeGrade())
+            entity.mind().add(2f * (res.afterGrade() - res.beforeGrade()), damage >= TORN ? "accessory_torn" : "accessory_frayed");
+        entity.syncHeadwear(visual());
+        GameplayLog.event(entity, "headwear", "shell struck life={} -> {}/{} grade={} -> {} amount={} cause={} attacker={}",
+                before, shellLife, shellMaxLife, res.beforeGrade(), res.afterGrade(), amount, why, attacker == null ? "none" : attacker.getUUID());
+        return true;
+    }
+    /** The shell breaks completely and is gone: particles and sound, no shards, no reassembly, no body harm. */
+    private boolean shatterShell(String why, Vec3 hitAt, LivingEntity attacker) {
+        if (entity.level().isClientSide || !entity.life().hasAccessory()) return false;
+        Vec3 at = hitAt != null ? hitAt : entity.position().add(0, entity.getBbHeight() * 0.75, 0);
+        float scale = entity.growthScale() * entity.getScale();
+        entity.life().removeAccessory(why);
+        entity.shellRetraction().reset();
+        if (entity.isVehicle()) entity.motor().interrupt("hat_shattered");
+        damage = 0; mend = 0; shellMend = 0f; shellLife = 0f; reassembly = 0; shardsHeld = 0; shardsTotal = 0;
+        shattered = false; lost = true; shardToken = null; cause = why;
+        lastProgress = entity.level().getGameTime();
+        if (entity.level() instanceof ServerLevel srv) ShellEffects.shatter(srv, at, scale, entity.getRandom());
+        UUID lossId = ModRandom.identity(entity.getRandom());
+        if (entity.isAlive()) {
+            entity.mind().felt(EmotionEvent.ACCESSORY_LOST, 15, "accessory_loss:" + lossId);
+            if (!"cut".equals(why)) Performances.play(entity, "sad.accessory_lost", Facts.of(""));
+        }
+        entity.syncHeadwear(visual());
+        GameplayLog.event(entity, "headwear", "shell shattered cause={} attacker={} shards=0", why, attacker == null ? "none" : attacker.getUUID());
         return true;
     }
     /**
@@ -496,6 +624,7 @@ public final class Headwear implements MotorOwner {
     }
     /** Missing hats can be rebuilt from compatible material; worn, knitting and custodied hats need none. */
     private String shardReceiptRefusalReason() {
+        if (isShell()) return "shell";
         String unavailable=entity.life().accessoryReceiptRefusalReason();
         if(unavailable!=null)return unavailable;
         if(state()==State.REASSEMBLING)return "already_full";
@@ -565,7 +694,8 @@ public final class Headwear implements MotorOwner {
 
     // ---- writes for status and tests -------------------------------------------------------------------------------
     private void shatterForStatus(boolean burned) {
-        shatter("status", burned);
+        if (isShell()) shatterShell("status", null, null);
+        else shatter("status", burned);
     }
     public String force(String what) {
         switch (what) {
@@ -574,24 +704,58 @@ public final class Headwear implements MotorOwner {
             case "lose" -> { if (entity.life().hasAccessory()) return "worn"; if (!shattered && !lost) { shattered = true; } loseForGood("status"); }
             case "gather" -> { if (state() != State.SHATTERED) return "not shattered"; if (!entity.life().custody().putDownJunk()) return "no junk drop"; shardsHeld = shardsTotal; lastProgress = entity.level().getGameTime(); }
             case "knit" -> { if (state() != State.REASSEMBLING) return "not reassembling"; if (!restore()) return "no junk drop"; }
-            case "restore" -> { if (!entity.life().wearAccessory()) return "no junk drop"; clear(); damage = 0; }
+            case "restore" -> { if (!entity.life().wearAccessory()) return "no junk drop"; clear(); damage = 0; if (isShell()) { shellMaxLife = computeShellMaxLife(); shellLife = shellMaxLife; } }
             default -> { return "shatter, burn, lose, gather, knit or restore"; }
         }
         return null;
     }
     public String setDamage(int value) {
+        if (isShell()) {
+            if (value < 0 || value > ShellLife.CRITICAL) return "0-3";
+            if (!entity.life().hasAccessory()) return "not worn";
+            shellMaxLife = computeShellMaxLife();
+            shellLife = ShellLife.lifeForGrade(value, shellMaxLife);
+            damage = value; shellMend = 0f; entity.syncHeadwear(visual()); return null;
+        }
         if (value < 0 || value > 3) return "0-3 (3 shatters)";
         if (!entity.life().hasAccessory()) return "not worn";
         if (value == 3) { shatterForStatus(false); return null; }
         damage = value; mend = 0; return null;
     }
+    public String setShellLife(float value) {
+        if (!isShell()) return "not shell";
+        if (!entity.life().hasAccessory()) return "not worn";
+        if (!Float.isFinite(value) || value < 0f) return "need >= 0";
+        ensureShellLife();
+        if (value <= 0f) { shatterShell("status", null, null); return null; }
+        shellLife = Math.min(shellMaxLife, value);
+        damage = Math.max(0, ShellLife.grade(shellLife, shellMaxLife));
+        shellMend = 0f;
+        entity.syncHeadwear(visual());
+        return null;
+    }
     public String setFit(float ratio) {
         if (!(ratio >= MIN_FIT && ratio <= 1)) return "ratio " + MIN_FIT + "-1";
         fit = ratio * entity.family().scale(); return null;
     }
-    private void clear() { shattered = lost = false; shardsTotal = shardsHeld = 0; reassembly = 0; shardToken = null; mend = 0; cause = ""; }
+    private void clear() { shattered = lost = false; shardsTotal = shardsHeld = 0; reassembly = 0; shardToken = null; mend = 0; shellMend = 0f; cause = ""; }
 
     private void mendStep(int feeling, String where) {
+        if (isShell()) {
+            ensureShellLife();
+            var result = ShellLife.tickMend(shellLife, shellMaxLife, shellMend,
+                    ShellLife.mendRate(entity.life().nutrition(), feeling, entity.mind().nonYukkuri()));
+            shellMend = result.progress();
+            if (result.mended()) {
+                float before = shellLife;
+                shellLife = result.life();
+                damage = result.afterGrade();
+                if (entity.isAlive()) Performances.play(entity, "joy.jewel_joy", Facts.of(damage == 0 ? "accessory_mended" : ""));
+                GameplayLog.event(entity, "headwear", "shell mended life={} -> {}/{} grade={} -> {} where={}",
+                        before, shellLife, shellMaxLife, result.beforeGrade(), result.afterGrade(), where);
+            }
+            return;
+        }
         if (damage > 0 && feeling > 0 && (mend += feeling) >= (damage >= TORN ? MEND_TORN : MEND_FRAYED)) {
             damage--; mend = 0;
             if (entity.isAlive()) Performances.play(entity, "joy.jewel_joy", Facts.of(damage == 0 ? "accessory_mended" : "")); // a partial mend is not "all fixed"
@@ -630,6 +794,8 @@ public final class Headwear implements MotorOwner {
         float body = entity.family().scale();
         if (fit <= 0 || fit > body) fit = body; // the hat never outgrows its owner
         int feeling = feeling();
+        if (worn && isShell()) ensureShellLife();
+        if (isShell() && state() == State.SHATTERED) { shattered = false; lost = true; shardToken = null; shardsTotal = shardsHeld = 0; }
         if (worn) {
             if (fit < body && feeling > 0 && entity.tickCount % 20 == 0) fit = Math.min(body, fit + GROWTH_PER_SECOND * feeling * Math.max(.3f, body));
             mendStep(feeling, "worn");
@@ -880,6 +1046,11 @@ public final class Headwear implements MotorOwner {
     public CompoundTag save() {
         var tag = new CompoundTag();
         tag.putInt("Damage", damage); tag.putInt("Mend", mend); tag.putFloat("Fit", fit);
+        if (isShell() && shellMaxLife > 0f) {
+            tag.putFloat(ShellItems.KEY_LIFE, shellLife);
+            tag.putFloat(ShellItems.KEY_MAX, shellMaxLife);
+            tag.putFloat("ShellMend", shellMend);
+        }
         tag.putBoolean("Shattered", shattered); tag.putBoolean("Lost", lost);
         if (shardToken != null) tag.putUUID("ShardToken", shardToken);
         tag.putInt("ShardsTotal", shardsTotal); tag.putInt("ShardsHeld", shardsHeld); tag.putInt("Reassembly", reassembly);
@@ -894,7 +1065,16 @@ public final class Headwear implements MotorOwner {
         return tag;
     }
     public void load(CompoundTag tag) {
-        damage = Math.clamp(tag.getInt("Damage"), 0, TORN); mend = Math.max(0, tag.getInt("Mend"));
+        int maxDamage = isShell() ? ShellLife.CRITICAL : TORN;
+        damage = Math.clamp(tag.getInt("Damage"), 0, maxDamage); mend = Math.max(0, tag.getInt("Mend"));
+        if (isShell() && tag.contains(ShellItems.KEY_MAX) && tag.getFloat(ShellItems.KEY_MAX) > 0f) {
+            shellMaxLife = Math.max(ShellLife.MIN_MAX, tag.getFloat(ShellItems.KEY_MAX));
+            shellLife = Math.clamp(tag.getFloat(ShellItems.KEY_LIFE), 0f, shellMaxLife);
+            shellMend = Math.max(0f, tag.getFloat("ShellMend"));
+            damage = Math.max(0, ShellLife.grade(shellLife, shellMaxLife));
+        } else {
+            shellMaxLife = -1f; shellLife = -1f; shellMend = 0f;
+        }
         fit = tag.contains("Fit") ? tag.getFloat("Fit") : -1; if (!Float.isFinite(fit)) fit = -1;
         shattered = tag.getBoolean("Shattered"); lost = tag.getBoolean("Lost");
         shardToken = tag.hasUUID("ShardToken") ? tag.getUUID("ShardToken") : null;
@@ -907,7 +1087,7 @@ public final class Headwear implements MotorOwner {
             var entry = (CompoundTag) e;
             sawBare.put(entry.getUUID("Young"), entry.getLong("Since"));
         }
-        if (shattered && shardToken == null) { shattered = false; lost = true; }
+        if (shattered && (isShell() || shardToken == null)) { shattered = false; lost = true; shardToken = null; shardsTotal = shardsHeld = 0; }
         target = null; hatlessContacts.clear(); scornedRounds = 0; lastScornedTick = 0; lastScornEventTick = 0; lastScornEvent = ""; scornAvoidUntil.clear();
         gatherCheck="not_checked";gatherScanTick=-1;gatherCandidates=gatherReachable=0;
     }

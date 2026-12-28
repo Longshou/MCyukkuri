@@ -735,8 +735,9 @@ public final class ThreatReaction {
             response.clear("struck");
             if (actor != null) y.setLastHurtByMob(actor);
             if (human) y.mind().feeling().frightened(EmotionCourse.FIRM_FRIGHT);
-            y.setPanicTicks(112);
-            y.shellRetraction().tick(112);
+            int hold = y.shellRetraction().struckHold(112);
+            y.setPanicTicks(hold);
+            y.shellRetraction().tick(hold);
             return;
         }
         if (dazed && !homeResponse) {
@@ -836,7 +837,11 @@ public final class ThreatReaction {
         if (!y.pet().ownedBy(danger.getUUID()) && (!y.danger().perceivedNow() || y.danger().knows(danger.getUUID()))) {
             boolean human = PunishmentReaction.isHuman(danger);
             boolean pred = isPredatorThreat(danger);
-            y.danger().recordCry(danger, human ? SourceKind.HUMAN : pred ? SourceKind.PREDATOR : SourceKind.PEER, window, hurt && !warning);
+            var kind = human ? SourceKind.HUMAN : pred ? SourceKind.PREDATOR : SourceKind.PEER;
+            if (warning && Senses.sees(y, danger))
+                y.danger().recordSighting(danger, kind, window, true);
+            else
+                y.danger().recordCry(danger, kind, window, hurt && !warning);
             heardId = danger.getUUID();
         }
         boolean stands = standsUpTo(danger);
@@ -1015,13 +1020,15 @@ public final class ThreatReaction {
                     y.getNavigation().stop();
                     return;
                 }
-                if (ticks >= hideTarget || lostSince != 0 && now - lostSince >= hideTarget) {
+                boolean harmed = y.danger().hasHarm(s == null ? null : s.id());
+                boolean gone = lostSince != 0 && now - lostSince > (harmed ? hideTarget : waiting ? YOUNG_HIDE_HOLD : GONE_AFTER);
+                if (ticks >= hideTarget || gone) {
                     if (ThreatHide.releaseForRain(hideTarget, y.life().wetness(), rainExposed, closeOrPursuing, sinceHit)) {
                         releaseCornered(s, now, peer);
                     } else {
                         settleFamilyAlarm();
                         flight.threatLost();
-                        end(20);
+                        end(100);
                     }
                     return;
                 }
