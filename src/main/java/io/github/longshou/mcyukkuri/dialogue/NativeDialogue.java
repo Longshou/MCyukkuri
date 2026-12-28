@@ -351,7 +351,7 @@ public final class NativeDialogue {
             case "junk_thanks", "junk_unsure", "junk_indignant", "junk_afraid",
                  "leader_gone_fear", "food_dreaded", "hook_rescue_start", "aftermath_shock",
                  "territory_yield_fear", "treatment_panic", "bout_fear", "learned_nest_safe",
-                 "disowned_alone", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
+                 "disowned_alone", "alone_call", "courtship_refused", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
                  "pee_leak_joy", "pee_leak_ashamed", "pee_leak_shrug", "pee_puddle_disgust",
                  "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt",
                  "shelter_contest_puff", "gulp_sick",

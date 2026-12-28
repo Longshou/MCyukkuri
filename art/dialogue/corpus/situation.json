@@ -778,7 +778,9 @@
     {"id":"pee_parent_comfort","event":"pee_parent_comfort","zh":"亲油安抚或擦洗漏尿幼体","ja":"おやがもらした子をなぐさめてふく","en":"Parent comforts or cleans leaking child","basis":["P"],"status":"ready","axis_refs":["common.little_one","common.thanks_comfort"]},
     {"id":"pee_sibling_laugh","event":"pee_sibling_laugh","zh":"手足嘲笑漏尿","ja":"きょうだいがもらしたのをからかってわらう","en":"Sibling laughs at accidental leak","basis":["P"],"status":"ready","axis_refs":["common.puff"]},
     {"id":"pee_sibling_shrink","event":"pee_sibling_shrink","zh":"手足看到漏尿不安退缩","ja":"きょうだいがおしっこをみてこわがってひく","en":"Sibling shrinks back from leak","basis":["P"],"status":"ready","axis_refs":["special.timid_overlay"]},
-    {"id":"pee_taunt","event":"pee_taunt","zh":"故意朝对手或人类撒尿嘲讽","ja":"わざとおしっこをかけてあざわらう","en":"Deliberate taunt pee at rival or human","basis":["P"],"status":"ready","axis_refs":["common.puff"]}
+    {"id":"pee_taunt","event":"pee_taunt","zh":"故意朝对手或人类撒尿嘲讽","ja":"わざとおしっこをかけてあざわらう","en":"Deliberate taunt pee at rival or human","basis":["P"],"status":"ready","axis_refs":["common.puff"]},
+    {"id":"alone_call","event":"alone_call","zh":"幼体落单不安时张望呼唤或呜咽","ja":"おちびがひとりぼっちでふあんになりよびかける","en":"Young left alone looks about and calls or whimpers","basis":["P"],"status":"ready","axis_refs":["common.uneasy_feeling","common.cry_yuu"]},
+    {"id":"courtship_refused","event":"courtship_refused","zh":"求偶被拒绝后失落走开","ja":"求愛を断られてしょんぼり離れる","en":"Accepts a courtship refusal sadly and turns away","basis":["P"],"status":"ready","axis_refs":["common.self_pity","common.uneasy_feeling"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -1875,7 +1877,13 @@
     {"id":"pee_sibling_laugh.cocky","event":"pee_sibling_laugh","variant":"cocky","zh":"哈哈哈，羞羞脸！居然当场漏嘘嘘！","ja":"ははは、はずかしい の！ みんな の まえ で もらしたぁ！","en":"Hahaha, shame on you! Leaked right in front of everyone!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"pee_sibling_shrink.plain","event":"pee_sibling_shrink","zh":"呜……好脏呀，离远一点好了……","ja":"うぅ……きたない よぉ、ちょっと はなれよう……","en":"Ugh... dirty, better step back...","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"pee_taunt.plain","event":"pee_taunt","zh":"哼，吃{self}一泡嘘嘘吧！","ja":"ふんっ、しーしー でも くらえっ！","en":"Hmph, take a splash of pee-pee!","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"pee_taunt.cocky","event":"pee_taunt","variant":"cocky","zh":"哈哈哈！看你一脸嘘嘘，真是个粪油！","ja":"ははは！ しーしー まみれ に なれ、くそゆっくり！","en":"Hahaha! Get soaked in pee-pee, dumbhead!","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"pee_taunt.cocky","event":"pee_taunt","variant":"cocky","zh":"哈哈哈！看你一脸嘘嘘，真是个粪油！","ja":"ははは！ しーしー まみれ に なれ、くそゆっくり！","en":"Hahaha! Get soaked in pee-pee, dumbhead!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"alone_call.plain","event":"alone_call","zh":"有没有油在捏……{self}一只油好孤单……","ja":"だれか いる の……ひとり で さみしい よぉ……","en":"Is anyone there... {self} is so lonely all alone...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"alone_call.timid","event":"alone_call","variant":"timid","zh":"呜……好害怕捏……有没有谁陪陪{self}……","ja":"うぅ……こわい よぉ……だれか そば に いて……","en":"Uu... so scared... somebody stay with {self}...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"alone_call.proud","event":"alone_call","variant":"proud","zh":"喂——！有没有油在捏——！快出来陪{self}玩！","ja":"おーい！ だれか いない のー！ あそび に きて よ！","en":"Hey! Is anyone out there! Come play with {self}!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"courtship_refused.plain","event":"courtship_refused","zh":"这样啊……那{self}走开就是了。","ja":"そう か……じゃ、はなれる ね。","en":"I see... then {self} will step back.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"courtship_refused.timid","event":"courtship_refused","variant":"timid","zh":"呜……打扰了……{self}这就走开……","ja":"うぅ……じゃま した ね……もう いく よ……","en":"Uu... sorry to bother... {self} will go now...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"courtship_refused.proud","event":"courtship_refused","variant":"proud","zh":"哼……不想一起就算了，{self}才不强求呢。","ja":"ふん……いや なら いい よ、むり に とは いわない もん。","en":"Hmph... fine then, {self} won't push it.","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {

@@ -1592,3 +1592,58 @@ add('pee_reactions', 'meadow', '漏尿水印、旁观者反应、雨水冲刷与
                        r'\[needs\][^\n]* puddle placed\b',
                        r'\[needs\][^\n]* puddle removed id=\d+ reason=rain\b'],
                forbid=[r'\[body\][^\n]* death settled']))
+
+
+# ---- MD-54: a juvenile alone in a walled hollow, and two single grown ones some way off ----
+_ALONE = {name: uid('alone', name) for name in ('young', 'a', 'b')}
+_ALONE_TXT = {name: _uuid_text('alone', name) for name in _ALONE}
+
+
+def _verify_alone(window):
+    young, a, b = (_ALONE_TXT[k] for k in ('young', 'a', 'b'))
+    if not re.search(rf'\[mind\][^\n]*uuid={young} [^\n]*alone \d+ ticks, lonely \+', window):
+        return 'juvenile in hollow never entered lonely state'
+    if not re.search(rf'\[mind\][^\n]*uuid={young} [^\n]*lonely call ', window):
+        return 'lonely juvenile never called or whimpered'
+    if not re.search(rf'\[family\][^\n]*uuid={young} [^\n]*lost cry cue=LOST_CRY', window):
+        return 'lonely juvenile never emitted LOST_CRY'
+    if re.search(rf'\[mind\][^\n]*uuid={young} [^\n]*company=', window):
+        return 'hollow juvenile unexpectedly saw or heard company'
+    pair_re = rf'(?:{a}|{b})'
+    if not re.search(rf'\[family\][^\n]*uuid={pair_re} [^\n]*(?:courtship acceptance started|courtship contact started|partnership formed)', window):
+        return 'single grown pair never reached courtship'
+    return None
+
+
+add('alone', 'meadow', '幼体落单不安呼唤；单身成体相遇主动亲近求偶', '落单幼体与单身成体求偶',
+    '西边木墙围出的凹坑里有一只落单的子油灵梦，看不到也听不到别的油或人：过了两三个游戏时辰就会越来越不安，左右张望、呼唤呜咽，但只要吃得上饭就不会停止长大。'
+    '隔得很远的东边围栏里有两只互不相识的单身成体（灵梦与魔理沙），各自有一只相邻的草窝：见面后会有强烈的结伴愿望，主动走近、待在附近、反复问候攒好感，然后走进现有的求偶流程。',
+    '约 2–3 分钟', [
+        # West: solid walled hollow (5x5 inside, open top for daylight), isolated far from adults and spawn.
+        box(-27, -1, -3, -21, -1, 3, 'minecraft:dirt'),
+        box(-27, 0, -3, -21, 3, 3, 'minecraft:oak_planks'),
+        box(-26, 0, -2, -22, 3, 2, 'minecraft:air'),
+        yk('reimu', -24, 0, 'alone_young', uuid=_ALONE['young'], stage='child', share=.35, label='落单子油',
+           boldness=20, attachment=90, self_control=25, friendliness=70, nutrition=95, energy=95, yaw=0, lead=True),
+        item('minecraft:apple', 2, -25, 0, name='alone_apple'),
+        # East: low fenced meadow with two nearby nests and two single compatible adult strangers.
+        box(4, 0, -6, 20, 0, 6, 'minecraft:oak_fence'),
+        box(5, 0, -5, 19, 0, 5, 'minecraft:air'),
+        block(9, 0, -3, 'mcyukkuri:straw_nest[facing=south]'),
+        block(15, 0, -3, 'mcyukkuri:straw_nest[facing=south]'),
+        yk('reimu', 8, 0, 'alone_a', uuid=_ALONE['a'], label='单身灵梦',
+           boldness=70, friendliness=85, attachment=85, self_control=40, nutrition=95, energy=95, social_wait=0, yaw=-90),
+        yk('marisa', 16, 0, 'alone_b', uuid=_ALONE['b'], label='单身魔理沙',
+           boldness=70, friendliness=85, attachment=85, self_control=40, nutrition=95, energy=95, social_wait=0, yaw=90),
+        home('alone_a', 9, -3),
+        home('alone_b', 15, -3),
+    ], env=DAY, vantage=(12, 16), note=NEW,
+    reads=[('读落单子油', f'yukkuri status {sel("alone_young")} raw'),
+           ('读单身灵梦', f'yukkuri status {sel("alone_a")} raw'),
+           ('读单身魔理沙', f'yukkuri status {sel("alone_b")} raw')],
+    smoke=dict(ticks=3600, verify=_verify_alone,
+               expect=[rf'\[mind\][^\n]*uuid={_ALONE_TXT["young"]} [^\n]*lonely \+',
+                       rf'\[mind\][^\n]*uuid={_ALONE_TXT["young"]} [^\n]*lonely call '],
+               forbid=[r'\[body\][^\n]* death settled',
+                       rf'\[mind\][^\n]*uuid={_ALONE_TXT["a"]} [^\n]*lonely \+',
+                       rf'\[mind\][^\n]*uuid={_ALONE_TXT["b"]} [^\n]*lonely \+']))
