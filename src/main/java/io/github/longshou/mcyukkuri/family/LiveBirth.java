@@ -664,7 +664,7 @@ final class LiveBirth extends Choreography {
         for(int sign:new int[]{1,-1}){
             var spot=SurfaceApproach.floor(c,m.position().add(forward.scale(m.getBbWidth()*.45)).add(side.scale(sign*(LiveBirthGeometry.footprint(m,o.liveBelly())+Occupancy.foot(c.getBbWidth())+.05))));
             if(spot!=null&&m.level().noCollision(c,c.getBoundingBox().move(spot.subtract(c.position()))))
-                return new GoTo("attend",c,spot,now()+NEST_GRACE).around(m).facing(SurfaceApproach.yaw(spot,LiveBirthGeometry.position(m,0)));
+                return new GoTo("attend",c,spot,now()+NEST_GRACE).around(m).facing(SurfaceApproach.yaw(spot,m.family().brood()==null?m.position():LiveBirthGeometry.position(m,0)));
         }
         return null;
     }
@@ -915,7 +915,7 @@ final class LiveBirth extends Choreography {
     }
     /** A place for an onlooker to stand: clear of her outlet, of the catcher and of the catch hat, so the ring never blocks the birth. */
     boolean clearForOnlooker(Vec3 at){
-        if(at.distanceTo(LiveBirthGeometry.position(o.entity(),0))<ONLOOKER_CLEAR)return false;
+        if(o.entity().family().brood()!=null&&at.distanceTo(LiveBirthGeometry.position(o.entity(),0))<ONLOOKER_CLEAR)return false;
         var c=catcher();
         if(c!=null&&c!=o.entity()&&at.distanceTo(c.position())<ONLOOKER_CLEAR)return false;
         var hat=placedHat();
@@ -951,7 +951,7 @@ final class LiveBirth extends Choreography {
     boolean watching(){return attending()||"linger".equals(beat());}
     /** The one point a watching catcher looks at (FamilyLife.watchBirth) and so turns to (Attend): her outlet until the labour
      *  is over, then the young in the hat. */
-    Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():brood()==null?o.entity().position():LiveBirthGeometry.position(o.entity(),0);}
+    Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():brood()==null||o.entity().family().brood()==null?o.entity().position():LiveBirthGeometry.position(o.entity(),0);}
     String describe(){return "beat="+beat()+" receiver="+receiver.kind()+" roles="+roles().keySet()+" hold="+hold;}
     private int firstUnborn(){var b=brood();return b==null?0:b.nextUnborn();}
     private int toTerm(){var b=brood();return b==null?0:Math.max(0,b.duration-b.elapsed);}
