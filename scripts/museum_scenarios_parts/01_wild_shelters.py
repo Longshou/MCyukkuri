@@ -577,10 +577,10 @@ def _empty_nest_scene():
     marisa_avoided = f'@e[tag={tag("marisa")},distance=..48,limit=1,nbt={{YukkuriHabitat:{{AvoidHomes:[{{Pos:{cell(0, -3)}}}]}}}}]'
     def housed_at(name, dx, dz):
         return f'@e[tag={tag(name)},distance=..48,limit=1,nbt={{YukkuriHabitat:{{Home:{{Pos:{cell(dx, dz)}}}}}}}]'
-    squatter_housed = housed_at('squatter', -4, 6)
-    squatter_mate_housed = housed_at('squatter_mate', -4, 6)
-    squatter_baby_housed = housed_at('squatter_baby', -4, 6)
-    old_mound_lines, old_mound_core = flooded_north_mound(-4, 6, ('apple',))
+    squatter_housed = housed_at('squatter', -1, 12)
+    squatter_mate_housed = housed_at('squatter_mate', -1, 12)
+    squatter_baby_housed = housed_at('squatter_baby', -1, 12)
+    old_mound_lines, old_mound_core = flooded_north_mound(-1, 12, ('apple',))
 
     lines = [
         *mound(-18, 0, 0, None),
@@ -588,8 +588,8 @@ def _empty_nest_scene():
         *mound(9, 4, 2, ()),
         *old_mound_lines,
         box(-22, 0, -1, 13, 0, 26, 'minecraft:air', 'replace minecraft:short_grass'),
-        box(13, 0, 14, 24, 0, 24, 'minecraft:air', 'replace minecraft:short_grass'),
-        *[block(x, 0, z, 'minecraft:short_grass') for x, z in ((14, 21), (20, 15), (14, 15), (20, 21))],
+        box(13, 0, 14, 26, 0, 26, 'minecraft:air', 'replace minecraft:short_grass'),
+        *[block(x, 0, z, 'minecraft:short_grass') for x, z in ((14, 25), (25, 15), (14, 15), (25, 25))],
         # Left bare mound: Alice moves in and her mate and baby live there, so kind Marisa never treats it as empty later.
         yk('alice', -18, 0, 'alice', uuid=alice_id, label='入住空洞的爱丽丝', yaw=180,
            nutrition=90, energy=48, rest_wait=0, boldness=50, friendliness=75, self_control=65, intelligence=60,
@@ -604,7 +604,7 @@ def _empty_nest_scene():
         yk('chen', 16, 19, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
            nutrition=100, energy=100, boldness=22, friendliness=76, attachment=86, self_control=60, intelligence=65,
            extra=_seal_assessed),
-        yk('reimu', 9, -4, 'east', uuid=east_id, label='出门前封洞的灵梦', yaw=0,
+        yk('reimu', 9, 0, 'east', uuid=east_id, label='出门前封洞的灵梦', yaw=180,
            nutrition=90, energy=100, rest_wait=1200, boldness=55, friendliness=60, self_control=100, intelligence=95,
            skills=_seal_skill, extra='YukkuriHabitat:{LastDenLossAt:6500L}'),
     ]
@@ -617,35 +617,38 @@ def _empty_nest_scene():
     late = [
         f'yukkuri scenario bond {sel("alice")} {sel("alice_mate")}',
         Retry(f'yukkuri scenario forage_out {sel("owner")}', sel('owner'), tries=10, every=10, first=10),
-        Retry(f'yukkuri scenario forage_out {sel("east")}', sel('east'), tries=20, every=5, first=5),
+        Retry(f'yukkuri scenario forage_out {sel("east")}', sel('east'), tries=10, every=10, first=10),
         Retry(yk('marisa', 0, -1, 'marisa', uuid=marisa_id, label='迟疑让过的魔理沙', yaw=0,
                  nutrition=90, energy=100, rest_wait=1200, boldness=25, friendliness=85, self_control=55, intelligence=65),
               sel('owner'), tries=1, first=20),
-        # Event-triggered (after Marisa skips the middle mound for traces): open the scoundrel family's old burrow,
-        # summon the family, bind & assign it dry, then flood it so they scout the middle mound and move in together.
-        Retry(box(-4, 0, 5, -4, 3, 5, 'minecraft:air'), marisa_avoided, tries=60, every=20, first=10),
-        Retry(old_mound_core, marisa_avoided, tries=60, every=20, first=10),
-        Retry(f'execute if block ~-4 ~0 ~6 mcyukkuri:forest_burrow run ' +
-              yk('marisa', -4, 4, 'squatter', uuid=squatter_id, label='探窝占家的魔理沙', lead=True, yaw=180,
+        # Event-triggered (after Marisa skips the middle mound for traces): place the core and summon the scoundrel family
+        # inside their sealed old burrow (15 blocks south, beyond Migration's 8-block arrival radius), bind & assign it dry,
+        # then open the doorway and flood it together so Marisa can never claim it first.
+        Retry(old_mound_core, marisa_avoided, tries=90, every=20, first=10),
+        Retry(f'execute if block ~-1 ~0 ~12 mcyukkuri:forest_burrow run ' +
+              yk('marisa', -1, 14, 'squatter', uuid=squatter_id, label='探窝占家的魔理沙', lead=True, yaw=180,
                  nutrition=90, energy=100, rest_wait=1200, boldness=88, friendliness=18, self_control=30, intelligence=60,
                  kin=kin_of(Partner=squatter_mate_id)),
-              marisa_avoided, tries=60, every=20, first=12),
-        Retry(f'execute if block ~-4 ~0 ~6 mcyukkuri:forest_burrow run ' +
-              yk('reimu', -3, 4, 'squatter_mate', uuid=squatter_mate_id, label='携宝搬家的灵梦', yaw=180,
+              marisa_avoided, tries=90, every=20, first=11),
+        Retry(f'execute if block ~-1 ~0 ~12 mcyukkuri:forest_burrow run ' +
+              yk('reimu', 0, 14, 'squatter_mate', uuid=squatter_mate_id, label='携宝搬家的灵梦', yaw=180,
                  nutrition=90, energy=100, rest_wait=1200, boldness=80, friendliness=20, self_control=30, intelligence=55,
                  kin=kin_of(Partner=squatter_id)),
-              marisa_avoided, tries=60, every=20, first=12),
-        Retry(f'execute if block ~-4 ~0 ~6 mcyukkuri:forest_burrow run ' +
-              yk('reimu', -4, 3, 'squatter_baby', stage='baby', uuid=squatter_baby_id, label='随家搬迁的赤油', yaw=180,
+              marisa_avoided, tries=90, every=20, first=11),
+        Retry(f'execute if block ~-1 ~0 ~12 mcyukkuri:forest_burrow run ' +
+              yk('reimu', -2, 14, 'squatter_baby', stage='baby', uuid=squatter_baby_id, label='随家搬迁的赤油', yaw=180,
                  nutrition=90, energy=100, rest_wait=1200, boldness=30, friendliness=75,
                  kin=kin_of(Mother=squatter_id, Father=squatter_mate_id)),
-              marisa_avoided, tries=60, every=20, first=12),
-        Retry(f'yukkuri scenario bond {sel("squatter")} {sel("squatter_mate")}', sel('squatter_mate'), tries=90, every=10, first=1),
-        *[Retry(f'yukkuri scenario home {sel(n)} ~-4 ~0 ~6', sel(n), tries=90, every=10, first=1)
+              marisa_avoided, tries=90, every=20, first=11),
+        Retry(f'yukkuri scenario bond {sel("squatter")} {sel("squatter_mate")}', sel('squatter_mate'), tries=90, every=10, first=12),
+        *[Retry(f'yukkuri scenario home {sel(n)} ~-1 ~0 ~12', sel(n), tries=90, every=10, first=13)
           for n in ('squatter', 'squatter_mate', 'squatter_baby')],
         Retry(f'execute if entity {squatter_mate_housed} if entity {squatter_baby_housed} '
-              f'run {block(-4, -1, 6, "minecraft:oak_slab[type=top,waterlogged=true]")}',
-              squatter_housed, tries=90, every=10, first=5),
+              f'run {box(-1, 0, 11, -1, 3, 11, "minecraft:air")}',
+              squatter_housed, tries=90, every=10, first=14),
+        Retry(f'execute if entity {squatter_mate_housed} if entity {squatter_baby_housed} '
+              f'run {block(-1, -1, 12, "minecraft:oak_slab[type=top,waterlogged=true]")}',
+              squatter_housed, tries=90, every=10, first=14),
     ]
     add(sid, 'meadow', '占空窝：空洞安家、痕迹迟疑、全家迁占、归家相争与出门封洞', '没挡板的洞算空窝：入住、迟疑、搬家、相争与封洞',
         '左洞无主无痕，爱丽丝一家入住并宣言；中洞原主橙在东南远地采草且留着 4 个苹果，友善胆小的魔理沙嗅探后等待并因痕迹离开，随后水淹旧洞的恶徒魔理沙一家'
