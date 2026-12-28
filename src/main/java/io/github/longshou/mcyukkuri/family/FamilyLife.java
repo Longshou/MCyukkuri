@@ -314,6 +314,7 @@ public final class FamilyLife {
     YukkuriEntity entity() { return entity; }
     Courtship courtship() { return courtship; }
     ChildCall call() { return call; }
+    public void heardHelpCall(YukkuriEntity caller) { call.heardHelpCall(caller); }
     FamilyTether tether() { return tether; }
     /** Where a dependent young should keep its idle wandering, or null when it may roam as it likes (read by the idle goal). */
     public Leash roamingLeash() { return tether.leash(); }

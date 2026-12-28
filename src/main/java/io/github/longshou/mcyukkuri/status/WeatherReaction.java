@@ -97,7 +97,11 @@ public final class WeatherReaction {
     private final Map<BlockPos, WorldSignature> failedSearch = new HashMap<>();
     private long searchAfter, shakeAfter, huddleAfter, partnerScanAfter, startled = Long.MIN_VALUE / 2;
     private long rainStartedAt = -1, lastWetOpenAt = Long.MIN_VALUE / 2;
+    private static final int FLOOD_AVOID_TICKS = 400;
+    private static final int FULL_COVER_TICKS = 400;
     private final FloodProgress floodProgress = new FloodProgress();
+    private final java.util.Map<BlockPos, Long> floodAvoidedWater = new java.util.HashMap<>();
+    private final java.util.Map<BlockPos, Long> fullCoverUntil = new java.util.HashMap<>();
     private BlockPos floodRefusedOrigin, floodRefusedWater;
     private int floodRefusedCount;
     int ticks;
@@ -163,11 +167,14 @@ public final class WeatherReaction {
             floodRefusedOrigin = floodRefusedWater = null;
             floodRefusedCount = 0;
         }
+        floodAvoidedWater.values().removeIf(until -> now >= until);
+        fullCoverUntil.values().removeIf(until -> now >= until);
         if (sky == Sky.CLEAR && stage == Stage.NONE && !y.level().isRaining() && !y.habitat().leaking()) {
             spoke = false;
             if (y.life().wetness() <= 0 && !y.life().temperature().cold()) chilledThisSpell = false;
             resetShelterAttempts();
             blockedCoverFrom.clear();
+            fullCoverUntil.clear();
         }
     }
     public static boolean rainAt(YukkuriEntity animal, BlockPos pos) {
@@ -379,7 +386,28 @@ public final class WeatherReaction {
     private boolean coverAllowed(BlockPos pos) {
         var failedFrom = blockedCoverFrom.get(pos);
         if (failedFrom != null && y.blockPosition().distSqr(failedFrom) < 9) return false;
+        Long fullUntil = fullCoverUntil.get(pos);
+        if (fullUntil != null && y.level().getGameTime() < fullUntil) return false;
         return !shelterAttempts.excluded(coverKey(pos), coverSignature(pos));
+    }
+
+    /** True while this cell or an adjacent cell was just fled from rising flood water (read-only). */
+    public boolean avoidsFloodWater(BlockPos pos) {
+        if (pos == null || floodAvoidedWater.isEmpty()) return false;
+        long now = y.level().getGameTime();
+        for (var entry : floodAvoidedWater.entrySet()) {
+            if (now < entry.getValue() && pos.distSqr(entry.getKey()) <= 2.0) return true;
+        }
+        return false;
+    }
+
+    private void rememberFloodCell(BlockPos water) {
+        long until = y.level().getGameTime() + FLOOD_AVOID_TICKS;
+        if (floodAvoidedWater.size() >= 16) floodAvoidedWater.values().removeIf(t -> y.level().getGameTime() >= t);
+        if (floodAvoidedWater.size() < 16) {
+            floodAvoidedWater.put(water.immutable(), until);
+            floodAvoidedWater.put(y.blockPosition().immutable(), until);
+        }
     }
 
     private void resetShelterAttempts() {
@@ -406,6 +434,7 @@ public final class WeatherReaction {
     private void recordShelterFailure(BlockPos cell, Reason reason) {
         if (cell == null) return;
         if (reason == Reason.NO_PATH) blockedCoverFrom.put(cell.immutable(), y.blockPosition().immutable());
+        else if (reason == Reason.NO_ROOM) fullCoverUntil.put(cell.immutable(), y.level().getGameTime() + FULL_COVER_TICKS);
         String key = coverKey(cell);
         var sig = coverSignature(cell);
         if (!shelterAttempts.excluded(key, sig)) shelterAttempts.fail(key, reason, 0, sig);
@@ -535,6 +564,7 @@ public final class WeatherReaction {
         return best;
     }
     private void giveUpFlood(BlockPos water, String reason) {
+        rememberFloodCell(water);
         floodRefusedOrigin = y.blockPosition();
         floodRefusedWater = water;
         floodRefusedCount++;
@@ -573,6 +603,7 @@ public final class WeatherReaction {
                     end();
                     return;
                 }
+                rememberFloodCell(water);
                 floodProgress.step(y.position().distanceToSqr(Vec3.atCenterOf(water)), y.getY());
                 if (floodProgress.stalled()) {
                     giveUpFlood(water, "no_progress");

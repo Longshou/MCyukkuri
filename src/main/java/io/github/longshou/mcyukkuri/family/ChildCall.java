@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.Action;
@@ -519,6 +520,18 @@ final class ChildCall {
         heardFrom.put(parent.getUUID(), parent.position());
         o.entity().family().absence().sighted(parent);
         o.entity().drive().urgent();
+    }
+
+    /** Records a hungry trapped relative's help call so an awake parent or mate refreshes where that kin is and re-weighs care. */
+    public void heardHelpCall(YukkuriEntity caller) {
+        var listener = o.entity();
+        if (!o.adult() || caller == listener || !caller.isAlive() || !Senses.awake(listener)) return;
+        if (!o.caresFor(caller) && !Bonds.eitherMate(listener, caller)) return;
+        o.absence().sighted(caller);
+        listener.getLookControl().setLookAt(caller, 30, 30);
+        listener.drive().urgent();
+        GameplayLog.limited(listener, "family", "help_call_heard", 200,
+                "heard help call from={} distance={}", caller.getUUID(), Math.round(listener.distanceTo(caller)));
     }
 
     /** The call of {@code round} was said (or not): every young of hers in earshot hears it, and the one it is for knows it is meant. */

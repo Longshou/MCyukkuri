@@ -46,10 +46,12 @@ class PlantSitesTest {
         assertEquals(144000L, PlantSites.fadeTicks(10, 24000));
         // Fresh and fed (URGENT=30): full 10-block exclusion.
         assertTrue(PlantSites.excludes(1, 8, 0, 30f, 30f, 0, fade));
-        // Hungry (half of URGENT=30): shrinks to 5 blocks.
+        // Hungry (15 of URGENT=30): hungerRelief=0.25 shrinks radius to 2.5 blocks.
         assertFalse(PlantSites.excludes(1, 8, 0, 15f, 30f, 0, fade));
-        assertTrue(PlantSites.excludes(1, 4, 0, 15f, 30f, 0, fade));
-        // Starving: ventures anywhere.
+        assertFalse(PlantSites.excludes(1, 4, 0, 15f, 30f, 0, fade));
+        assertTrue(PlantSites.excludes(1, 2, 0, 15f, 30f, 0, fade));
+        // Starving (<=10): fear gives way completely.
+        assertFalse(PlantSites.excludes(5, 0, 0, 10f, 30f, 0, fade));
         assertFalse(PlantSites.excludes(5, 0, 0, 0f, 30f, 0, fade));
         // Aging sighting shrinks smoothly even while fed, and lapses cleanly at fadeTicks.
         assertFalse(PlantSites.excludes(1, 8, 0, 30f, 30f, fade / 2, fade));

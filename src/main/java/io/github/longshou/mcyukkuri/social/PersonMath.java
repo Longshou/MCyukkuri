@@ -241,6 +241,11 @@ public final class PersonMath {
     /** True while a known harmer has not yet settled into calm presence. */
     public static boolean activeHarm(boolean knowsHarmer, double quiet) { return knowsHarmer && quiet < 1; }
 
+    /** An unharmed passer-by already watched calmly past habituation stops sounding a fresh intruder alarm in the home. */
+    public static boolean homeIntruderAlarm(double quiet, boolean knowsHarm) {
+        return knowsHarm || quiet < 0.6;
+    }
+
     /** Whether a body's current attitude and felt wariness toward a person amount to fear (blocks play and contests). */
     public static boolean afraid(Attitude attitude, double wary, double quiet, double press) {
         return attitude == Attitude.KEEP_OFF

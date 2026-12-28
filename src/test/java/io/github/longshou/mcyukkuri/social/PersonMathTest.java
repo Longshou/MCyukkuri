@@ -267,4 +267,12 @@ class PersonMathTest {
         assertEquals(1, PersonAttack.blows(70));
         assertEquals(2, PersonAttack.blows(92));
     }
+
+    @Test void habituatedNeighborStopsTriggeringHomeIntruderAlarmUnlessHarmful() {
+        assertTrue(homeIntruderAlarm(0.0, false));
+        assertTrue(homeIntruderAlarm(0.59, false));
+        assertFalse(homeIntruderAlarm(0.60, false));
+        assertFalse(homeIntruderAlarm(1.0, false));
+        assertTrue(homeIntruderAlarm(1.0, true));
+    }
 }

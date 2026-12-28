@@ -56,4 +56,24 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.crossPit(25f, false));
         assertTrue(EgressPolicy.crossPit(40f, true));
     }
+
+    @Test void starvingPushesHarderJumpsSafelyAndWaitsForEnergyInsteadOfCalling() {
+        assertEquals(8f, EgressPolicy.minDigEnergy(20f), 1e-4f);
+        assertEquals(4f, EgressPolicy.minDigEnergy(10f), 1e-4f);
+        assertEquals(2f, EgressPolicy.minDigEnergy(5f), 1e-4f);
+        assertEquals(2, EgressPolicy.safeDropHeight(22f, 30));
+        assertEquals(3, EgressPolicy.safeDropHeight(12f, 30));
+        assertEquals(3, EgressPolicy.safeDropHeight(22f, 70));
+        // When dig is unavailable, a bold or starving body jumps down safely instead of calling forever.
+        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, true, 20f, 18f, 60, false));
+        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, true, 20f, 12f, 10, true));
+        // Low energy with a diggable soft wall waits to recover strength once calls are spent (or nobody is near).
+        assertEquals(StepKind.WAIT_ENERGY, EgressPolicy.chooseAction(true, true, false, true, false, false, 3f, 20f, 50, false));
+        assertEquals(StepKind.WAIT_ENERGY, EgressPolicy.chooseAction(true, true, false, true, false, true, 3f, 20f, 50, true));
+        assertEquals(0.0, EgressPolicy.desire(12f, 100, StepKind.WAIT_ENERGY));
+        assertTrue(EgressPolicy.desire(12f, 100, StepKind.JUMP) > EgressPolicy.desire(12f, 100, StepKind.CALL));
+        assertTrue(EgressPolicy.desire(12f, 100, StepKind.DIG) > EgressPolicy.desire(12f, 100, StepKind.JUMP));
+        // Exhausted calls never emit another CALL.
+        assertEquals(StepKind.NONE, EgressPolicy.chooseAction(true, true, false, false, false, true, 20f, 10f, 50, true));
+    }
 }

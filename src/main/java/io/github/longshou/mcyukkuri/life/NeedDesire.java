@@ -96,6 +96,12 @@ public final class NeedDesire {
         return 26 + 28 * tired + (nightOrRain ? 18 : 0) + 6 * Math.clamp(timid, 0, 1);
     }
 
+    /** A couple wanting young lines a bare nest before courting (beats courtship:45, yields to urgent needs). */
+    public static double nestLineWant(double base, boolean wantsYoung, float pentUp, int lining) {
+        if (!wantsYoung || lining >= 2) return base;
+        return Math.max(base, Math.clamp(50 + pentUp * 0.2, 50, 68));
+    }
+
     /** Store/granary meals share the ordinary meal hunger curve once hungry, so numbers decide against shelter in rain. */
     public static double homeMealWant(double base, float nutrition) {
         return nutrition < HungerDrive.URGENT ? Math.max(base, meal(nutrition)) : base;

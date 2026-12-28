@@ -84,14 +84,14 @@ public final class KinReunion {
         return !grieving && (adult || subadult || !selfLostLastTick);
     }
 
-    /** Main's lost-parent unease ceiling: 60 (bold=100) to 100 (bold=0), always reaching the distress line (60). */
+    /** Agreed lost-parent unease ceiling (behavior-and-mind.md): 35 (bold=100) to 60 (bold=0), never driving a body to frenzy on its own. */
     public static float lostParentCeiling(int boldness) {
-        return Math.max(60f, 100f - .4f * Math.clamp(boldness, 0, 100));
+        return Math.max(35f, 60f - .25f * Math.clamp(boldness, 0, 100));
     }
 
-    /** Main's separate-nest unease ceiling for a baby sleeping/resting apart from its parent: 20..70. */
+    /** Agreed separate-nest unease ceiling (behavior-and-mind.md) for a baby sleeping/resting apart from its parent: 10..35. */
     public static float separateNestCeiling(int selfControl) {
-        return Math.max(0f, 70f - .5f * Math.clamp(selfControl, 0, 100));
+        return Math.max(10f, 35f - .25f * Math.clamp(selfControl, 0, 100));
     }
 
     /** Sleep pauses separation tracking: a sleeping eligible child keeps its lost state and timers unchanged. */

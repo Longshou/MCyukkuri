@@ -98,6 +98,7 @@ class DangerMathTest {
 
     @Test void starvingOverridesPlaceExclusionAndHungerRelief() {
         assertTrue(DangerMath.placeExcludes(0.8f, 4, 0, 80f, 30f, 100, 4000));
+        assertFalse(DangerMath.placeExcludes(1.0f, 1, 0, 10f, 30f, 0, 4000), "starving at 10 enters remembered spot");
         assertFalse(DangerMath.placeExcludes(0.8f, 4, 0, 0f, 30f, 100, 4000), "starving enters remembered spot");
         assertFalse(DangerMath.placeExcludes(0.8f, 4, 0, 80f, 30f, 4000, 4000), "expired spot reopens");
         assertEquals(0.0, DangerMath.hungerRelief(5f, 30f), 1e-6);

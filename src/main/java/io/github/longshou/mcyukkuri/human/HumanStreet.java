@@ -128,7 +128,7 @@ final class HumanStreet {
     private boolean chasing;
     private Vec3 chaseStand;
     private YukkuriEntity activeTarget;
-    private record Help(YukkuriEntity pet, YukkuriEntity stray, BlockPos site, long until) {}
+    private record Help(YukkuriEntity pet, YukkuriEntity stray, BlockPos site, long until, boolean careCall) {}
     private Help help;
     private Path helpPath;
     private record CropShoo(YukkuriEntity thief, BlockPos stand, Vec3 from, long until) {}
@@ -166,7 +166,10 @@ final class HumanStreet {
         if (actionDay != day()) { actionDay = day(); actions = 0; }
         warnings.values().removeIf(warning -> now() >= Math.max(warning.at + DAY, warning.blockedUntil));
         return switch (npc.attitude()) {
-            case CARING -> nearest(4, this::canCare);
+            case CARING -> {
+                var starving = nearest(8, y -> eligibleMeal(y) && canCare(y));
+                yield starving != null ? starving : nearest(4, this::canCare);
+            }
             case NEUTRAL -> null;
             case CRUEL -> {
                 // A keeper at the hatch serves the counter: an abuser would otherwise strike a customer's pet over it.
@@ -192,19 +195,26 @@ final class HumanStreet {
                 && !y.family().birthDuty() && !y.isOnFire() && !y.profile().dangerToYukkuri() && !y.body().dying();
     }
 
+    private boolean availableForCare(YukkuriEntity y, boolean starving) {
+        return y.isAlive() && !y.isPassenger() && !y.isVehicle() && !y.isLeashed() && !y.isInWaterOrBubble()
+                && (starving || !y.isCommandPlaying()) && !y.operations().active() && !y.pet().busy() && !y.life().isSleeping()
+                && !y.family().birthDuty() && !y.isOnFire() && !y.profile().dangerToYukkuri() && !y.body().dying();
+    }
+
     boolean canCare(YukkuriEntity y) {
-        if (!npc.streetActive() || !observable() || npc.attitude() != HumanNpc.Attitude.CARING || !available(y) || !npc.mayTend(y)
+        boolean starving = eligibleMeal(y);
+        if (!npc.streetActive() || !observable() || npc.attitude() != HumanNpc.Attitude.CARING || !availableForCare(y, starving) || !npc.mayTend(y)
                 || !npc.hasLineOfSight(y) || !y.hasLineOfSight(npc) || y.isPanicking()
                 || npc.level().isRaining() && (npc.level().canSeeSky(BlockPos.containing(npc.getEyePosition()))
                 || npc.level().canSeeSky(y.blockPosition()) || !SurfaceApproach.supportedGround(y, y.position()))) return false;
         boolean own = Custody.ownedBy(y, npc.getUUID());
-        if (npc.walking() && (!own || y.outing().sound() && !eligibleMeal(y))) return false;
+        if (npc.walking() && (!own || y.outing().sound() && !starving)) return false;
         if (!own && (!y.status().identity().free() || Custody.harmRefusal(null, y, y.blockPosition()) != null)) return false;
         if (y.life().mealTicks() > 0 || !y.component(YukkuriComponents.MOUTH).freeForExternalWork()) return false;
         var relation = y.life().personality().relation(npc.getUUID());
-        return SocialDisposition.humanWariness(y, npc, relation) <= .65
-                && (own || y.social().contactWith(npc) || y.status().identity() == Identity.STRAY && npc.distanceToSqr(y) <= CONTACT_SQ)
-                && (lastPetted != y || eligibleMeal(y))
+        return (starving || SocialDisposition.humanWariness(y, npc, relation) <= .65)
+                && (own || starving || y.social().contactWith(npc) || y.status().identity() == Identity.STRAY && npc.distanceToSqr(y) <= CONTACT_SQ)
+                && (lastPetted != y || starving)
                 && !remembersScold(y);
     }
 
@@ -247,14 +257,16 @@ final class HumanStreet {
 
     // ==== care and theft ====
     private boolean eligibleMeal(YukkuriEntity y) {
-        return npc.careFood() > 0 && y.life().nutrition() <= 35 && y.body().toxin() == 0 && y.life().canEat()
+        return npc.careFood() > 0 && y.life().nutrition() <= 35 && y.body().toxin() == 0
+                && (y.life().canEat() || y.family().needsMash() && y.life().canReceiveCareFood())
                 && now() >= Custody.data(y).getLong(FED_AFTER);
     }
 
     boolean care(YukkuriEntity y) {
         if (!canCare(y)) return false;
         if (eligibleMeal(y)) {
-            if (!y.life().beginMeal(new ItemStack(ModItems.GRAIN_REGULAR.get()), npc.getUUID(), true)) return false;
+            if (!y.life().beginCareMeal(new ItemStack(ModItems.GRAIN_REGULAR.get()), npc.getUUID())) return false;
+            y.life().endBegFed();
             int before = npc.careFood();
             npc.drawCareFood(1);
             var fed = Custody.data(y).copy();
@@ -430,7 +442,7 @@ final class HumanStreet {
     void helpPet(YukkuriEntity pet, YukkuriEntity stray) {
         var site = stray.blockPosition();
         if (npc.job() == HumanNpc.Job.RESIDENT && npc.level().isDay() && !npc.isTrading()) {
-            help = new Help(pet, stray, site, now() + HELP_TICKS);
+            help = new Help(pet, stray, site, now() + HELP_TICKS, false);
             helpPath = null;
         }
         gesture(npc, npc.attitude() == HumanNpc.Attitude.CRUEL ? "chase" : "warning");
@@ -439,21 +451,33 @@ final class HumanStreet {
                 pet.getUUID(), stray.getUUID(), npc.attitude(), Math.round(npc.distanceTo(stray)));
     }
 
+    /** A caring resident heard a hungry trapped yukkuri calling for help and walks over to tend it. */
+    public void answerHelpCall(YukkuriEntity caller) {
+        if (!npc.streetActive() || npc.attitude() != HumanNpc.Attitude.CARING || npc.job() != HumanNpc.Job.RESIDENT
+                || !npc.level().isDay() || npc.isTrading() || help != null || !caller.isAlive()) return;
+        help = new Help(caller, caller, caller.blockPosition(), now() + HELP_TICKS, true);
+        helpPath = null;
+        GameplayLog.event(npc, "npc-care", "action=help_call_heard target={} distance={} food={}",
+                caller.getUUID(), Math.round(npc.distanceTo(caller)), npc.careFood());
+    }
+
     boolean helping() { return help != null; }
 
-    /** The routine drives this while the answer lasts: the resident steps up to where the beggar stood. */
+    /** The routine drives this while the answer lasts: the resident steps up to where the beggar stood or caller cried. */
     void helpStep() {
         var nav = npc.getNavigation();
-        double reach = switch (npc.attitude()) { case CARING -> 3.5; case NEUTRAL -> 2.5; case CRUEL -> 1.5; };
-        if (npc.distanceToSqr(Vec3.atBottomCenterOf(help.site())) > reach * reach && now() < help.until()) {
+        double reach = help.careCall() ? 3.0 : switch (npc.attitude()) { case CARING -> 3.5; case NEUTRAL -> 2.5; case CRUEL -> 1.5; };
+        var site = help.careCall() && help.pet().isAlive() ? help.pet().blockPosition() : help.site();
+        if (npc.distanceToSqr(Vec3.atBottomCenterOf(site)) > reach * reach && now() < help.until()) {
             if (helpPath == null) {
-                npc.getLookControl().setLookAt(help.stray(), 30, 30);
-                helpPath = nav.createPath(help.site(), 0);
+                npc.getLookControl().setLookAt(help.careCall() ? help.pet() : help.stray(), 30, 30);
+                helpPath = nav.createPath(site, 0);
                 if (helpPath != null && helpPath.canReach() && nav.moveTo(helpPath, .85)) return;
             } else if (!nav.isDone()) return;
         }
         nav.stop();
-        comfort(help.pet());
+        if (help.careCall() && npc.distanceToSqr(help.pet()) <= 9.0) care(help.pet());
+        else if (!help.careCall()) comfort(help.pet());
         stopHelp();
     }
 
@@ -664,16 +688,27 @@ final class HumanStreet {
     void cancel() { activeTarget = null; beatUntil = 0; chasing = false; chaseStand = null; }
 
     private void answerForageAsk() {
-        var asker = nearest(10, y -> y.forageTrip() != null && y.forageTrip().pilfer().asking(npc) && npc.hasLineOfSight(y));
+        var asker = nearest(10, y -> (y.forageTrip() != null && y.forageTrip().pilfer().asking(npc) || y.life().beggingAt(npc))
+                && npc.hasLineOfSight(y));
         if (asker == null) return;
-        asker.forageTrip().pilfer().answered(npc);
-        if (eligibleMeal(asker) && care(asker)) {
-            GameplayLog.event(npc, "npc-care", "action=ask_answer target={} result=give attitude={}", asker.getUUID(), npc.attitude());
-            return;
+        boolean plainBeg = asker.life().beggingAt(npc);
+        if (asker.forageTrip() != null && asker.forageTrip().pilfer().asking(npc)) asker.forageTrip().pilfer().answered(npc);
+        if (eligibleMeal(asker)) {
+            if (npc.distanceToSqr(asker) <= 9.0 && care(asker)) {
+                GameplayLog.event(npc, "npc-care", "action=ask_answer target={} result=give attitude={} plainBeg={}",
+                        asker.getUUID(), npc.attitude(), plainBeg);
+                return;
+            }
+            if (npc.distanceToSqr(asker) > 9.0 && npc.attitude() == HumanNpc.Attitude.CARING && canCare(asker)) {
+                answerHelpCall(asker);
+                return;
+            }
         }
+        if (plainBeg) asker.life().endBegRefused();
         var line = npc.attitude() == HumanNpc.Attitude.CARING ? "counter_gentle" : "warning";
         expulsionCue(asker, npc.blockPosition(), line);
-        GameplayLog.event(npc, "npc-care", "action=ask_answer target={} result=refuse attitude={}", asker.getUUID(), npc.attitude());
+        GameplayLog.event(npc, "npc-care", "action=ask_answer target={} result=refuse attitude={} plainBeg={}",
+                asker.getUUID(), npc.attitude(), plainBeg);
     }
 
     // ==== witnessing and grain ====

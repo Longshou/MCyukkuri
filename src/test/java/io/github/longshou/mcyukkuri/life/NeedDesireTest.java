@@ -167,4 +167,13 @@ class NeedDesireTest {
             assertTrue(v >= 0 && v <= 100, "desire out of range: " + v);
         }
     }
+
+    @Test
+    void coupleWantingYoungLinesBareNestAboveCourtship() {
+        assertEquals(26.0, NeedDesire.nestLineWant(26.0, false, 80f, 0), 1e-6);
+        assertEquals(26.0, NeedDesire.nestLineWant(26.0, true, 80f, 2), 1e-6);
+        double lowPentUp = NeedDesire.nestLineWant(26.0, true, 40f, 0);
+        double highPentUp = NeedDesire.nestLineWant(26.0, true, 90f, 1);
+        assertTrue(lowPentUp > 45.0 && lowPentUp < highPentUp && highPentUp <= 68.0);
+    }
 }

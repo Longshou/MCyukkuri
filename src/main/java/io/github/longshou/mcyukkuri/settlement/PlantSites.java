@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.perception.DangerMath;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
@@ -19,10 +20,10 @@ final class PlantSites {
         return Math.max(1L, (long) decayTicks * Math.clamp(strength, 1, 6));
     }
 
-    /** Pure weighing of hunger and sighting age against the remembered threat radius. */
+    /** Pure weighing of hunger and sighting age against the remembered threat radius (starving at or below 10 enters). */
     static boolean excludes(int strength, double dx, double dz, float nutrition, float urgentNutrition, long ageTicks, long fadeTicks) {
         if (strength <= 0) return false;
-        double hungerNerve = urgentNutrition <= 0 ? 1.0 : Math.clamp(nutrition / urgentNutrition, 0.0, 1.0);
+        double hungerNerve = DangerMath.hungerRelief(nutrition, urgentNutrition);
         double ageWeight = fadeTicks <= 0 ? 1.0 : Math.clamp(1.0 - (double) Math.max(0L, ageTicks) / fadeTicks, 0.0, 1.0);
         double nerve = hungerNerve * ageWeight;
         return nerve > 0 && threatened(strength, dx / nerve, dz / nerve);

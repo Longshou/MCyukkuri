@@ -1,0 +1,37 @@
+package io.github.longshou.mcyukkuri.settlement;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+class GarbageTipMathTest {
+    @Test void repeatedRamsLowerHeavyBinResistanceUntilAdultTipsIt() {
+        double base = GarbageTipMath.effectiveResist(20, 0);
+        assertEquals(2.0, base, 1e-6);
+        double impulse = 0;
+        boolean tipped = false;
+        int rams = 0;
+        while (rams < GarbageTipMath.MAX_RAMS && !tipped) {
+            double decayed = GarbageTipMath.remainingImpulse(impulse, 30);
+            double resist = GarbageTipMath.effectiveResist(20, decayed);
+            double push = 1.0 + 0.15 * rams;
+            if (push >= resist) tipped = true;
+            else impulse = decayed + push;
+            rams++;
+        }
+        assertTrue(tipped, "an average adult stray rocks down a load=20 bin by repeated rams");
+        assertTrue(rams >= 2 && rams <= 5);
+    }
+
+    @Test void twoStraysTipHeavyBinSoonerWhileTinyBodyStillFails() {
+        double afterTwo = GarbageTipMath.remainingImpulse(1.0, 20) + 1.0;
+        double resistTwo = GarbageTipMath.effectiveResist(20, afterTwo);
+        assertTrue(resistTwo < 1.2, "two adult rams drop load=20 resistance sharply");
+        assertTrue(GarbageTipMath.effectiveResist(20, 4.0) >= GarbageTipMath.MIN_RESIST);
+        assertTrue(0.35 < GarbageTipMath.effectiveResist(20, 4.0), "a tiny weak body still cannot topple a full bin");
+        assertEquals(0.0, GarbageTipMath.remainingImpulse(2.0, GarbageTipMath.ROCK_DECAY_TICKS), 1e-6);
+        assertFalse(GarbageTipMath.canKeepRamming(3, 0.0, 0.3, 2.0));
+        assertTrue(GarbageTipMath.canKeepRamming(3, 1.0, 1.0, 1.4));
+        assertFalse(GarbageTipMath.canKeepRamming(GarbageTipMath.MAX_RAMS, 2.0, 1.0, 0.8));
+    }
+}

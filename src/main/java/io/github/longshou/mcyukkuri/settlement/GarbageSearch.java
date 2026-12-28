@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
  * falls the other way only if the shove beats its load. A fallen bin is rummaged at its open mouth.
  */
 public final class GarbageSearch implements MotorOwner {
-    private static final int RADIUS = 8, RAMS = 3;
+    private static final int RADIUS = 8;
     /** Width of the selected adult body export (12.8 units, body_geometry.json): a shove's mass is relative to it. */
     private static final double ADULT_WIDTH = .8;
     /** Extra run-up from the adjacent stand so the collision stroke reads before recoil. */
@@ -143,7 +143,7 @@ public final class GarbageSearch implements MotorOwner {
                 for (var candidate : chunk.getBlockEntities().values()) {
                     if (!(candidate instanceof GarbageBinBlockEntity bin) || bin.isRemoved()) continue;
                     var pos = bin.getBlockPos();
-                    if (here.distSqr(pos) > RADIUS * RADIUS || serving(bin) < 0
+                    if (here.distSqr(pos) > RADIUS * RADIUS || (serving(bin) < 0 && topFood(bin) == null)
                             || body.drive().refused(new DriveMath.Key(YukkuriLife.DOMAIN, "garbage", pos), facts(pos))) continue;
                     for (var point : points(bin)) if (allowedByFamily(point.stand()) && body.life().dryStand(point.stand())) options.add(point);
                 }
@@ -166,7 +166,7 @@ public final class GarbageSearch implements MotorOwner {
     }
     /** The sighted bin is still there with something worth taking, and the body may go (the cheap part; the route was found by the look). */
     private boolean stillThere(Point found) {
-        return now() >= nextTake && eligible() && !found.bin().isRemoved() && serving(found.bin()) >= 0;
+        return now() >= nextTake && eligible() && !found.bin().isRemoved() && (serving(found.bin()) >= 0 || topFood(found.bin()) != null);
     }
     private boolean wants0(Point found) { return stillThere(found) && SurfaceApproach.canApproach(body, found.approach()); }
 
@@ -203,6 +203,15 @@ public final class GarbageSearch implements MotorOwner {
     private boolean edible(ItemStack stack) {
         return !stack.isEmpty() && !stack.is(Items.ROTTEN_FLESH) && Toxins.dose(stack) == 0 && body.life().seeksFood(stack);
     }
+    /** Edible loose food resting on top of a standing bin (reachable without tipping). */
+    private net.minecraft.world.entity.item.ItemEntity topFood(GarbageBinBlockEntity bin) {
+        if (bin.tipped() || body.life().nutrition() >= 40) return null;
+        var top = bin.getBlockPos().above();
+        return level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new AABB(top).inflate(0.25, 0.35, 0.25),
+                it -> it.isAlive() && !it.hasPickUpDelay() && edible(it.getItem()))
+                .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
+    }
     private boolean wantsJunk() {
         return JunkHeadwear.fits(body) && JunkHeadwear.accepts(body, SocialDisposition.contact(body, null));
     }
@@ -230,7 +239,7 @@ public final class GarbageSearch implements MotorOwner {
         if (point == null) return false;
         var bin = point.bin();
         var pos = bin.getBlockPos();
-        if (!rummaging() && (!present(bin) || serving(bin) < 0)) {
+        if (!rummaging() && (!present(bin) || (serving(bin) < 0 && topFood(bin) == null))) {
             retreat(Vec3.atCenterOf(pos), "emptied_or_broken"); return true;
         }
         if (body.life().personality().temperament().is(Gate.WARY)) {
@@ -266,7 +275,18 @@ public final class GarbageSearch implements MotorOwner {
             var winner = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(point.stand()).inflate(1),
                     y -> y != body && y.life().usingGarbage(pos) && y.distanceToSqr(aim) <= 1
                             && (y.distanceToSqr(aim) < body.distanceToSqr(aim) || y.distanceToSqr(aim) == body.distanceToSqr(aim) && y.getId() < body.getId()));
-            if (!winner.isEmpty()) return giveUp("other_at_mouth");
+            if (!winner.isEmpty()) {
+                // On a standing bin, let a second hungry stray try another open side so two can tip a heavy bin together.
+                if (!bin.tipped()) {
+                    var other = points(bin).stream()
+                            .filter(p -> !p.stand().equals(point.stand()) && body.life().dryStand(p.stand())
+                                    && level().getEntitiesOfClass(YukkuriEntity.class, new AABB(p.stand()).inflate(0.6),
+                                    y -> y != body && y.life().usingGarbage(pos)).isEmpty())
+                            .min(Comparator.comparingDouble(p -> body.distanceToSqr(Vec3.atBottomCenterOf(p.stand())))).orElse(null);
+                    if (other != null) { walkTo(other, "join_other_side"); return true; }
+                }
+                return giveUp("other_at_mouth");
+            }
             var move = walk();
             // Coming down off a fallen bin it hopped onto, the way is only planned again once it has landed.
             if (move == SurfaceApproach.Result.BLOCKED && body.onGround()) return giveUp("no_route");
@@ -315,7 +335,26 @@ public final class GarbageSearch implements MotorOwner {
             }
             return noseIn(bin);
         }
-        if (rams == RAMS) return giveUp("too_heavy");
+        if (!bin.tipped()) {
+            var looseTop = topFood(bin);
+            if (looseTop != null) {
+                var one = looseTop.getItem().copyWithCount(1);
+                if (body.life().beginBinMeal(one)) {
+                    looseTop.getItem().shrink(1);
+                    if (looseTop.getItem().isEmpty()) looseTop.discard();
+                    nextTake = now() + 1200;
+                    GameplayLog.event(body, "forage", "garbage top_pickup item={} count=1 point={} holder=mouth",
+                            one.getItem(), pos);
+                    stop();
+                    return false;
+                }
+            }
+        }
+        double priorImpulse = bin.rockImpulseAt(now());
+        double expectedPush = Math.pow(body.getBbWidth() / ADULT_WIDTH, 2)
+                * (.5 + body.life().personality().boldness() / 100.) + .15 * rams;
+        double effResist = GarbageTipMath.effectiveResist(bin.load(), priorImpulse);
+        if (!GarbageTipMath.canKeepRamming(rams, priorImpulse, expectedPush, effResist)) return giveUp("too_heavy");
         phase = Phase.RAM;
         stroke = new Shove(pos, fall.getOpposite(), RamContact.CLIP, "impact", "impact",
                 () -> present(bin) && !bin.tipped(),
@@ -326,23 +365,30 @@ public final class GarbageSearch implements MotorOwner {
 
     /**
      * Resolves the ram that just landed. The shove is the body's mass (width squared, an adult is 1) times its effort (boldness),
-     * varied ±10% per ram, plus the rocking left by earlier rams; the bin resists with its own weight and its load. So a big bold
-     * stray topples a half-empty bin at once, an ordinary one after rocking it, and a small or timid one gives up.
+     * varied ±10% per ram; the bin's effective resistance falls as rocking momentum builds across repeated rams (by one or two
+     * strays). So a big bold stray topples a half-empty bin at once, an ordinary stray or pair rocks a heavy bin down, and a tiny
+     * or timid one gives up.
      */
     private void shove(GarbageBinBlockEntity bin, Direction fall, double travel) {
         rams++;
+        double prior = bin.rockImpulseAt(now());
         double mass = Math.pow(body.getBbWidth() / ADULT_WIDTH, 2);
         double push = mass * (.5 + body.life().personality().boldness() / 100.) * (.9 + .2 * body.getRandom().nextDouble()) + .15 * (rams - 1);
-        double resist = 1 + .05 * bin.load();
+        double resist = GarbageTipMath.effectiveResist(bin.load(), prior);
         boolean falls = push >= resist && GarbageBinBlock.canFall(level(), bin.getBlockPos(), fall);
         boolean strong = push >= .8 * resist;
         if (falls) {
+            bin.clearRockImpulse();
             GarbageBinBlock.knockOver(level(), bin.getBlockPos(), fall);
             phase = Phase.RAM_TIPPED;
+        } else {
+            bin.addRockImpulse(now(), push);
+            GarbageBinBlock.rock(level(), bin.getBlockPos(), fall, strong);
         }
-        else GarbageBinBlock.rock(level(), bin.getBlockPos(), fall, strong);
-        GameplayLog.event(body, "forage", "garbage ram point={} count={} push={} resist={} tipped={} rock={} strokeTravel={}", bin.getBlockPos(), rams,
-                String.format(Locale.ROOT, "%.2f", push), String.format(Locale.ROOT, "%.2f", resist), falls,
+        GameplayLog.event(body, "forage", "garbage ram point={} count={} push={} resist={} impulse={} tipped={} rock={} strokeTravel={}",
+                bin.getBlockPos(), rams,
+                String.format(Locale.ROOT, "%.2f", push), String.format(Locale.ROOT, "%.2f", resist),
+                String.format(Locale.ROOT, "%.2f", prior), falls,
                 falls ? "none" : strong ? "strong" : "weak", travel);
     }
 

@@ -477,17 +477,29 @@ public final class HabitatLife {
         float energy=entity.life().energy(), nutrition=entity.life().nutrition();
         boolean nightOrRain=level().isNight()||level().isRaining();
         double timid=entity.life().personality().temperament().timid();
+        var value=shelter();
+        boolean lineForYoung=value!=null&&wantsLineForYoung(value);
+        float pentUp=entity.family().pentUp();
+        int lining=value==null?4:value.lining();
         for(int i=0;i<all.size();i++) {
             var plan=all.get(i);
             boolean isMeal=MEALS.contains(plan.id());
             double want=NeedDesire.homeWant(i<urgent[0],energy,nightOrRain,timid);
             if(isMeal)want=NeedDesire.homeMealWant(want,nutrition);
+            else if(LINING_PLANS.contains(plan.id()))want=NeedDesire.nestLineWant(want,lineForYoung,pentUp,lining);
             out.add(offer(plan.id(),plan.target(),want,i,NeedDesire.homeMealTier(isMeal,nutrition)));
         }
         return out;
     }
     /** The household's food, which a hungry body wants as much as any other food it knows of. */
     private static final Set<String> MEALS=Set.of("food","granary_take");
+    private static final Set<String> LINING_PLANS=Set.of("pickup","harvest","deposit");
+    private boolean wantsLineForYoung(ShelterBlockEntity value) {
+        return entity.family().adult()&&entity.family().partner()!=null
+                &&(entity.family().inBreedingPeriod()||entity.family().pentUp()>=40f)
+                &&value.usable(entity)&&value.lining()<2
+                &&!entity.life().needsFood()&&!entity.life().hasUrgentNeed()&&!stockFirst();
+    }
     /** Whether there is a way to the pile's feeding side, as far as this body knows: one it could not get to stays out until something about the way changes. */
     private boolean wayOpen(ForagePileBlockEntity pile) {
         return pile==null||!travel.failed()||contact.near(pile)||travel.admits(entity,Vec3.atBottomCenterOf(pile.standCell()));

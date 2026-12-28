@@ -172,7 +172,7 @@ public final class DangerMath {
     public static boolean placeExcludes(float intensity, double dx, double dz, float nutrition, float urgentNutrition,
                                         long ageTicks, long fadeTicks) {
         if (intensity <= ACTIVE_FLOOR || fadeTicks <= 0L) return false;
-        double hungerNerve = urgentNutrition <= 0 ? 1.0 : Math.clamp(nutrition / urgentNutrition, 0.0, 1.0);
+        double hungerNerve = hungerRelief(nutrition, urgentNutrition);
         double ageWeight = Math.clamp(1.0 - (double) Math.max(0L, ageTicks) / fadeTicks, 0.0, 1.0);
         double radius = (8.0 + 8.0 * Math.clamp(intensity, 0f, 1f)) * hungerNerve * ageWeight;
         return radius > 0.5 && dx * dx + dz * dz <= radius * radius;
