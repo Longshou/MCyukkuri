@@ -1,27 +1,38 @@
 /* Command-line adapter. Bone composition and rasterization stay in their shared modules. */
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
+const {Worker}=require('worker_threads');
+const readline=require('readline');
 const {RuntimePose}=require('../preview/review/pose.js');
 const {request}=require('./pose_client.cjs');
-const job=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-const raster={};
-vm.runInNewContext(fs.readFileSync(path.join(job.root,'standards/yukkuri-library/runtime/render.js'),'utf8'),raster);
-const assets=path.join(job.root,'src/main/resources/assets/mcyukkuri');
-const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
-const revisions=read(path.join(assets,'yukkuri_presentation/motion_corrections.json')).models;
-const fits=read(path.join(assets,'yukkuri_presentation/placement_fit.json')).models;
-// The loader's later clip revisions (YukkuriModelLoader order), each only on the skeleton it was exported for.
-const later=['house_ecology','toilet_contact'].map(f=>path.join(assets,'yukkuri_presentation',f+'.json')).filter(fs.existsSync).map(p=>read(p).models);
-const revised=(id,model)=>{
- const names=JSON.stringify(model.bones.map(b=>b.name));let revision=revisions[id];
- for(const models of later)if(revision&&models[id]&&JSON.stringify(models[id].bone_names)===names)revision={...revision,clips:{...revision.clips,...models[id].clips}};
- return revision;
+const rootCache=new Map();
+const loadRoot=root=>{
+ let ctx=rootCache.get(root);
+ if(ctx)return ctx;
+ const raster={};
+ vm.runInNewContext(fs.readFileSync(path.join(root,'standards/yukkuri-library/runtime/render.js'),'utf8'),raster);
+ const assets=path.join(root,'src/main/resources/assets/mcyukkuri');
+ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+ const revisions=read(path.join(assets,'yukkuri_presentation/motion_corrections.json')).models;
+ const fits=read(path.join(assets,'yukkuri_presentation/placement_fit.json')).models;
+ // The loader's later clip revisions (YukkuriModelLoader order), each only on the skeleton it was exported for.
+ const later=['house_ecology','toilet_contact'].map(f=>path.join(assets,'yukkuri_presentation',f+'.json')).filter(fs.existsSync).map(p=>read(p).models);
+ const revised=(id,model)=>{
+  const names=JSON.stringify(model.bones.map(b=>b.name));let revision=revisions[id];
+  for(const models of later)if(revision&&models[id]&&JSON.stringify(models[id].bone_names)===names)revision={...revision,clips:{...revision.clips,...models[id].clips}};
+  return revision;
+ };
+ // A --before checkout can predate the face library; its ordinary strips still render.
+ const facePath=path.join(assets,'yukkuri_presentation/face_library.json');
+ const faces=fs.existsSync(facePath)?read(facePath):null;
+ const livingPath=path.join(assets,'yukkuri_presentation/living.json');
+ const livingFile=fs.existsSync(livingPath)?read(livingPath):{variants:{}},living={...read(path.join(assets,'yukkuri_presentation/subspecies.json')),...livingFile.variants};
+ ctx={raster,assets,read,fits,revised,faces,livingFile,living};
+ rootCache.set(root,ctx);
+ return ctx;
 };
-// A --before checkout can predate the face library; its ordinary strips still render.
-const facePath=path.join(assets,'yukkuri_presentation/face_library.json');
-const faces=fs.existsSync(facePath)?read(facePath):null;
-const livingPath=path.join(assets,'yukkuri_presentation/living.json');
-const livingFile=fs.existsSync(livingPath)?read(livingPath):{variants:{}},living={...read(path.join(assets,'yukkuri_presentation/subspecies.json')),...livingFile.variants};
+function renderJob(job){
+const {raster,assets,read,fits,revised,faces,livingFile,living}=loadRoot(job.root);
 const actors=job.actors.map((a,index)=>{
  const model=read(a.path);
  if(!a.prop&&faces)model.expression_patches={...model.expression_patches,...faces.models[a.id].expression_patches};
@@ -269,11 +280,12 @@ const posed=(clock,frame)=>{
   quad([corner(-span,low*16,thick),corner(-span,low*16,0),corner(-span,high*16,0),corner(-span,high*16,thick)],-3);
   quad([corner(span,low*16,0),corner(span,low*16,thick),corner(span,high*16,thick),corner(span,high*16,0)],-3);
  }
- // The ground of a staged scene: one block to a tile, just under the soles.
+ // The ground of a staged scene: one block to a tile, just under the soles (or explicit floorY when bodies drop below start y).
  if(job.floor){
   const [x0,x1,z0,z1]=job.floor;
+  const fy=typeof job.floorY==='number'?job.floorY:-.02;
   for(let x=x0;x<x1;x+=16)for(let z=z0;z<z1;z+=16)for(const v of [[x,z],[x,z+16],[x+16,z+16],[x,z],[x+16,z+16],[x+16,z]])
-   vertices.push(v[0],-.02,v[1],-1-((Math.round(x/16)+Math.round(z/16))&1),0,0,1,0);
+   vertices.push(v[0],fy,v[1],-1-((Math.round(x/16)+Math.round(z/16))&1),0,0,1,0);
  }
  return {vertices,translucent};
 };
@@ -352,4 +364,23 @@ for(let i=0;i<job.times.length;i++){
  if(tv.length)blendTranslucent(pixels,v,tv,job.width,job.height,az,el,span,job.textureSize);
  fs.writeFileSync(path.join(job.work,(job.views?n+'-':'')+i+'.rgba'),Buffer.from(pixels));
  }
+}
+}
+if(process.argv[2]==='--serve'){
+ const rl=readline.createInterface({input:process.stdin,crlfDelay:Infinity});
+ rl.on('line',line=>{
+  const trimmed=line.trim();
+  if(!trimmed)return;
+  try{
+   const jobPath=trimmed.startsWith('{')?null:trimmed;
+   const job=jobPath?JSON.parse(fs.readFileSync(jobPath,'utf8')):JSON.parse(trimmed);
+   renderJob(job);
+   process.stdout.write('{"ok":true}\n');
+  }catch(e){
+   process.stdout.write(JSON.stringify({ok:false,error:String(e&&e.stack||e)})+'\n');
+  }
+ });
+ rl.on('close',()=>process.exit(0));
+}else{
+ renderJob(JSON.parse(fs.readFileSync(process.argv[2],'utf8')));
 }

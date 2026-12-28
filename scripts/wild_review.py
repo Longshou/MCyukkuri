@@ -1913,8 +1913,57 @@ def _item_to_prop(hold: dict | None) -> str | None:
     return None
 
 
+class _StripServer:
+    """Persistent `render_preview_strip.cjs --serve` child keeping the warm Java pose worker alive across all strips."""
+
+    def __init__(self, node: str):
+        self.node = node
+        self.proc: subprocess.Popen | None = None
+
+    def __enter__(self) -> '_StripServer':
+        return self
+
+    def _ensure(self):
+        if self.proc is not None and self.proc.poll() is None:
+            return
+        self.proc = subprocess.Popen(
+            [self.node, str(ROOT / 'scripts/render_preview_strip.cjs'), '--serve'],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding='utf-8', bufsize=1,
+        )
+
+    def __call__(self, job_path: Path):
+        self._ensure()
+        assert self.proc is not None and self.proc.stdin is not None and self.proc.stdout is not None
+        self.proc.stdin.write(str(job_path) + '\n')
+        self.proc.stdin.flush()
+        reply = self.proc.stdout.readline()
+        if not reply:
+            err = self.proc.stderr.read() if self.proc.stderr else ''
+            raise RuntimeError(f'render_preview_strip --serve exited unexpectedly: {err[:400]}')
+        data = json.loads(reply)
+        if not data.get('ok'):
+            raise RuntimeError(data.get('error') or 'render_preview_strip --serve failed')
+
+    def __exit__(self, *_exc):
+        if self.proc is None:
+            return
+        try:
+            if self.proc.stdin:
+                self.proc.stdin.close()
+            self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+        finally:
+            self.proc = None
+
+
 def render_occurrence_strip(idx: _RunIndex, occ: dict[str, Any], out_png: Path, work_root: Path,
-                            node: str, known_models: set[str]) -> bool:
+                            node: str, known_models: set[str], runner=None) -> bool:
     """Render an offline 4-8 frame strip via preview.raster + render_preview_strip.cjs (no game, no film)."""
     run = idx.run
     ticks = _pick_frame_ticks(occ, idx)
@@ -2052,13 +2101,15 @@ def render_occurrence_strip(idx: _RunIndex, occ: dict[str, Any], out_png: Path, 
         radius = 22.0
     floor = [math.floor((cx - 32) / 16) * 16, math.ceil((cx + 32) / 16) * 16,
              math.floor((cz - 32) / 16) * 16, math.ceil((cz + 32) / 16) * 16]
+    floor_y = round((ys[0] - 0.02) if ys else -0.02, 2)
     size = (240, 190)
     try:
         with tempfile.TemporaryDirectory(dir=work_root) as stage_s:
             stage = Path(stage_s)
             imgs = preview.raster(ROOT, actors_spec, textures, [float(i) for i in range(len(ticks))],
                                   stage, size, (az_deg, el_deg), node,
-                                  dict(floor=floor, camera=dict(center=[cx, cy, cz], radius=radius)))
+                                  dict(floor=floor, floorY=floor_y, camera=dict(center=[cx, cy, cz], radius=radius)),
+                                  runner=runner)
         rgb_imgs = []
         for im in imgs:
             bg = Image.new('RGB', size, preview.REVIEW_BG)
@@ -2767,16 +2818,17 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
         limit = len(kinds) if max_strip_kinds <= 0 else min(max_strip_kinds, len(kinds))
         tmp_base = ROOT / '.local/tmp'
         tmp_base.mkdir(parents=True, exist_ok=True)
-        for ki, k in enumerate(kinds[:limit]):
-            safe_k = re.sub(r'[^a-zA-Z0-9_-]+', '_', k['key'])[:60]
-            new_samples = []
-            for tag, ri, o in k['samples']:
-                rel = f'strips/{safe_k}-{tag}.png'
-                ok = render_occurrence_strip(idxs[ri], o, out_dir / rel, tmp_base, node, known_models)
-                if ok:
-                    rendered_strips += 1
-                new_samples.append(dict(tag=tag, strip=rel if ok else None, card=o['card']))
-            k['samples'] = new_samples
+        with _StripServer(node) as strip_server:
+            for ki, k in enumerate(kinds[:limit]):
+                safe_k = re.sub(r'[^a-zA-Z0-9_-]+', '_', k['key'])[:60]
+                new_samples = []
+                for tag, ri, o in k['samples']:
+                    rel = f'strips/{safe_k}-{tag}.png'
+                    ok = render_occurrence_strip(idxs[ri], o, out_dir / rel, tmp_base, node, known_models, runner=strip_server)
+                    if ok:
+                        rendered_strips += 1
+                    new_samples.append(dict(tag=tag, strip=rel if ok else None, card=o['card']))
+                k['samples'] = new_samples
         for k in kinds[limit:]:
             k['samples'] = [dict(tag=tag, strip=None, card=o['card']) for tag, _, o in k['samples']]
     else:
