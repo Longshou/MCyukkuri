@@ -26,9 +26,10 @@ public final class Loneliness {
     /**
      * Unease per awake minute (before MindLife's base -1/min ease) at the detached/bold and attached/timid ends.
      * Calibrated on real 24000-tick game days including sleep (~45.8% night sleep -> ~13000 awake ticks/day):
-     * needy/impulsive breaks in ~3.0 days, mid in ~3.8 days, detached/stoic in ~4.9 days (well before subadult).
+     * needy/impulsive breaks in ~3.05-3.51 days, mid in ~3.47-3.92 days, detached/stoic in ~4.50-4.96 days
+     * (depending on dawn/dusk start; house yukkuris with shorter nights run ~3.30-5.38 days).
      */
-    public static final float LEAST = 2.95f, MOST = 3.95f;
+    public static final float LEAST = 2.95f, MOST = 3.80f;
     /** Immediate relief per minute while recovering from loneliness with a peaceful peer/human or kin/owner near. */
     public static final float EASE_PEACEFUL = 1.0f, EASE_KIN = 1.6f;
     /** How much faster company heals accumulated alone ticks (relative to elapsed sample time). */

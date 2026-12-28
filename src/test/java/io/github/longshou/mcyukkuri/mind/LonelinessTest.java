@@ -36,7 +36,7 @@ class LonelinessTest {
      * asleep pauses aloneTicks and net unease rate is 0 (ease -1 + lonely_sleep +1).
      * Returns days to reach onset, or -1 if it never breaks before adulthood.
      */
-    private static float daysToBreak(long startAge, int attachment, int boldness, int selfControl) {
+    private static float daysToBreak(long startAge, int startTime, int attachment, int boldness, int selfControl) {
         var t = temperament(attachment, boldness, selfControl);
         float breakpoint = Sweetness.breakpoint(selfControl);
         int grace = Loneliness.graceTicks(t);
@@ -45,8 +45,9 @@ class LonelinessTest {
         for (int tick = 0; tick < 20 * ActivityClock.DAY_TICKS; tick += SAMPLE) {
             long age = startAge + tick;
             if (Loneliness.ageWeight(age) <= 0f) return -1f;
-            boolean vanillaNight = (tick % ActivityClock.DAY_TICKS) >= ActivityClock.PET_SLEEP_START;
-            boolean sleeping = ActivityClock.restTime(SpeciesProfile.Ecology.WILD, vanillaNight, tick, 0.0);
+            int tod = (startTime + tick) % ActivityClock.DAY_TICKS;
+            boolean vanillaNight = tod >= ActivityClock.PET_SLEEP_START;
+            boolean sleeping = ActivityClock.restTime(SpeciesProfile.Ecology.WILD, vanillaNight, tod, 0.0);
             if (sleeping) {
                 // Sleep pauses aloneTicks and holds net rate at 0 once past grace.
                 continue;
@@ -88,17 +89,21 @@ class LonelinessTest {
         assertTrue(Loneliness.graceTicks(average) > Loneliness.graceTicks(needy));
         assertTrue(Loneliness.graceTicks(average) < Loneliness.graceTicks(stoic));
 
-        float needyDays = daysToBreak(GrowthTiming.BABY_END, 100, 0, 0);
-        float avgDays = daysToBreak(GrowthTiming.BABY_END, 50, 50, 50);
-        float stoicDays = daysToBreak(GrowthTiming.BABY_END, 0, 100, 100);
-        assertTrue(needyDays >= 2.7f && needyDays <= 3.3f, "needy days=" + needyDays);
-        assertTrue(avgDays >= 3.5f && avgDays <= 4.3f, "avg days=" + avgDays);
-        assertTrue(stoicDays >= 4.7f && stoicDays <= 5.4f, "stoic days=" + stoicDays);
+        float needyDays = daysToBreak(GrowthTiming.BABY_END, 0, 100, 0, 0);
+        float avgDays = daysToBreak(GrowthTiming.BABY_END, 0, 50, 50, 50);
+        float stoicDays = daysToBreak(GrowthTiming.BABY_END, 0, 0, 100, 100);
+        assertTrue(needyDays >= 2.9f && needyDays <= 3.3f, "needy dawn=" + needyDays);
+        assertTrue(avgDays >= 3.3f && avgDays <= 4.1f, "avg dawn=" + avgDays);
+        assertTrue(stoicDays >= 4.3f && stoicDays <= 5.2f, "stoic dawn=" + stoicDays);
         assertTrue(needyDays < avgDays && avgDays < stoicDays);
+        float needyDusk = daysToBreak(GrowthTiming.BABY_END, ActivityClock.PET_SLEEP_START, 100, 0, 0);
+        float stoicDusk = daysToBreak(GrowthTiming.BABY_END, ActivityClock.PET_SLEEP_START, 0, 100, 100);
+        assertTrue(needyDusk >= 3.3f && needyDusk <= 3.8f, "needy dusk=" + needyDusk);
+        assertTrue(stoicDusk >= 4.7f && stoicDusk <= 5.2f, "stoic dusk=" + stoicDusk);
         // Even a stoic/detached juvenile starting at BABY_END (day 3) breaks before subadult (day 9).
-        assertTrue(GrowthTiming.BABY_END + stoicDays * ActivityClock.DAY_TICKS < GrowthTiming.SUBADULT_START);
+        assertTrue(GrowthTiming.BABY_END + stoicDusk * ActivityClock.DAY_TICKS < GrowthTiming.SUBADULT_START);
         // A late juvenile entering subadult within ~1 day fades below ease and never breaks.
-        assertEquals(-1f, daysToBreak(GrowthTiming.SUBADULT_START - ActivityClock.DAY_TICKS, 0, 100, 100));
+        assertEquals(-1f, daysToBreak(GrowthTiming.SUBADULT_START - ActivityClock.DAY_TICKS, 0, 0, 100, 100));
     }
 
     @Test
