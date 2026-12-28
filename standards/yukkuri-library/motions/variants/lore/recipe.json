@@ -3902,7 +3902,7 @@
       "duration": 2.4,
       "loop": true,
       "requires": ["all"],
-      "turn": 150,
+      "turn": 0,
       "height": 0.95,
       "width": 1.03,
       "head_down": -6,
@@ -3918,7 +3918,7 @@
           "hmph"
         ]
       ],
-      "lore": "Project design: body turned about 150 degrees from the front and slightly sunk; once per cycle, on the cry face, one slow sob heaves the body up, dips it and turns it further away (a hmph), with no fast shudder (cf. droop, TM02).",
+      "lore": "Project design: slightly sunk sulk posture with one slow sob heave and small hmph twist per cycle; turning away is driven smoothly by shared Face.turnAway on the server so yaw never jumps (cf. droop, TM02).",
       "triggers": [
         "exam failed or scolded"
       ]

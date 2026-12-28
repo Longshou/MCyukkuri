@@ -112,6 +112,9 @@ final class LifeMeal {
     private boolean content;
     /** A raider that swallowed stolen food: it savours it smugly (meal_bandit), never with the soft melting contentment. */
     private boolean gloating;
+    /** Transient swallow state: who gave this serving (for sulking away from them), and whether post-swallow joy_hop is skipped. */
+    private UUID swallowGiver;
+    private boolean swallowSpicy, swallowSkipHop;
     /** The face this individual melts with and the one it stands up with (see {@link #sated}); null when this meal shows no melt face. */
     private String meltFace, meltTail;
     /** A composed adult never melts, but its meal finish keeps a restrained face instead of the ordinary finish that ends on a broad smile. */
@@ -586,10 +589,16 @@ final class LifeMeal {
         if (preparedMeal) Performances.play(o.entity(), "joy.receive_mash", Facts.of("receive_mash"));
         else switch (mealVerdict) {
             case SAVOUR, PLAIN -> {
+                var entry = FoodTable.entry(transferred, o.entity());
+                boolean spicy = entry.spicy() || Consumables.kind(transferred) == Consumables.Kind.SPICY;
+                boolean guarded = fromPlayer != null
+                        && SocialDisposition.wariness(o.entity(), o.personality().relation(fromPlayer)) >= .4;
+                boolean receipt = MealFace.sendsReceiptCue(spicy, entry.toxinDose() > 0 && !entry.spoilt(), entry.spoilt(),
+                        entry.waste() || transferred.is(ModItems.WASTE.get()), entry.grassLike(), mealVerdict, guarded);
                 // The claim already announced this meal. Its real first bite now owns the authored chewing faces.
                 if (o.entity().releaseReaction("contest_won_food")) o.entity().beat("take_food", "");
                 // A cowed pet eating plain food keeps its lowered, wet eyes instead of a glad take-food beat.
-                else if (chewExtra == 0 && o.raidDen() == null) Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
+                else if (receipt && chewExtra == 0 && o.raidDen() == null) Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
             }
             case REFUSE, GRUMBLE -> Performances.play(o.entity(), "task.meal_grudging", Facts.of(""));
             case RELUCTANT -> Performances.play(o.entity(), "sad.food_reluctant", Facts.of(""));
@@ -679,6 +688,7 @@ final class LifeMeal {
         cropWarning = null;
         dollOfferTicks = 0;
         dollOfferTarget = null;
+        swallowGiver = null; swallowSpicy = false; swallowSkipHop = false;
         feeder = null; mealTicks = 0; chewExtra = 0; mealVerdict = Verdict.PLAIN; refusedSpitAt = null; sharedMeal = false; preparedMeal = false; gloating = false;
     }
 
@@ -910,28 +920,32 @@ final class LifeMeal {
                         ? (o.level().getEntity(bondTarget) instanceof HumanNpc ? "badge_thanks" : "request_thanks")
                         : feedAnswer == FeedingResponse.Answer.BEG_MORE ? "human_food_ask" : "fed";
                 if (pleasant && feeder != null) { lastFeeder = feeder; lastFedAt = o.level().getGameTime(); }
+                swallowGiver = feeder;
                 // Only a glad swallow comforts: not grudging or reluctant, guarded, or eaten in tears under its owner's discipline.
                 eater.mind().ate(swallowed, treat != null, mealTaste, pleasant && !unhappy && !guarded && !chastened); feeder = null;
                 eater.gameEvent(GameEvent.EAT);
                 boolean harmful = spicy || toxic > 0;
+                swallowSpicy = spicy;
                 if (!harmful && eater.status().identity() == Identity.STRAY) eater.settlement().noteTownMeal();
                 // Caught breaking the eating rule with this very bite: no relish, no thanks, no hearts over the swallow.
                 boolean guilty = !harmful && eater.pet().conscience().catchPending();
                 boolean dullPlain = !unhappy && !liked && !harmful && !waste && entry.taste() < 30;
-                String face = guilty ? "ashamed" : harmful || spoilt ? "surprise" : waste ? "teary" : reluctant ? "squeezed_cry_tears" : grudging ? "pursed"
-                        : chastenedFace != null ? chastenedFace
-                        : wasWeakHand && pleasant ? "teary_smile"
-                        : guarded ? "teary" : grass && !liked ? "teary"
-                        : dullPlain ? "bad_taste_small"
-                        : defiant || banditMeal ? "smug"
-                        : feedAnswer == FeedingResponse.Answer.BEG_MORE ? "open_drool"
-                        : grateful ? "closed_smile" : liked ? "sparkle" : "happy";
+                var swallowIn = new MealFace.SwallowInputs(guilty, spicy, toxic > 0 && !spoilt, spoilt, waste,
+                        reluctant, grudging, chastenedFace, wasWeakHand, pleasant, guarded, grass, liked,
+                        dullPlain, defiant, banditMeal, feedAnswer == FeedingResponse.Answer.BEG_MORE,
+                        sweet, grateful, nutritionBefore);
+                String face = MealFace.swallow(swallowIn);
+                swallowSkipHop = MealFace.skipsFinishHop(swallowIn);
+                // Releasing the receipt/care-accept smile stops it from popping back over the swallow face (e.g. plain or bad food).
+                eater.releaseReaction(preparedMeal ? "receive_mash" : "take_food");
+                if (!preparedMeal) {
+                    eater.releaseReaction("parent_feed_care");
+                    eater.releaseReaction("parent_accept_care");
+                }
                 // A plain glad swallow shows the gladdest face this body admits now: a low body shows a small content or tearful smile, not
                 // the delight it cannot reach (FaceRules#glad); a carefree one, or one that found the food exceptionally good, still does.
                 boolean glad = chastenedFace == null && (face.equals("sparkle") || face.equals("happy"));
                 if (glad) {
-                    // The receipt's crossing can outlast chewing. Yield its look, keeping its voice and any intervening reaction.
-                    eater.releaseReaction(preparedMeal ? "receive_mash" : "take_food");
                     face = eater.gladFace(face);
                 }
                 boolean softened = glad && !face.equals(liked ? "sparkle" : "happy");
@@ -982,15 +996,36 @@ final class LifeMeal {
         mealTicks = Math.min(mealTicks, swallowTick() - 1);
     }
 
+    private MealFace.ChewMode currentChewMode() {
+        ItemStack held = mouth();
+        if (held.isEmpty() || Consumables.oral(held) || !mouthBodyFood().isEmpty()) {
+            return MealFace.chewMode(false, false, false, false, false, mealVerdict, chewExtra);
+        }
+        var entry = FoodTable.entry(held, o.entity());
+        boolean spicy = entry.spicy() || Consumables.kind(held) == Consumables.Kind.SPICY;
+        boolean spoilt = entry.spoilt();
+        boolean waste = entry.waste() || held.is(ModItems.WASTE.get());
+        return MealFace.chewMode(spicy, entry.toxinDose() > 0 && !spoilt, spoilt, waste, entry.grassLike(), mealVerdict, chewExtra);
+    }
+
     int swallowTick() {
-        return (mealVerdict == Verdict.GRUMBLE || mealVerdict == Verdict.RELUCTANT ? SLOW_SWALLOW_TICK : SWALLOW_TICK) + chewExtra;
+        return (currentChewMode() != MealFace.ChewMode.NORMAL ? SLOW_SWALLOW_TICK : SWALLOW_TICK) + chewExtra;
     }
 
     String chewActivity() {
-        if (mealVerdict == Verdict.GRUMBLE) return Behaviors.CHEW_GRUDGE;
-        if (mealVerdict == Verdict.RELUCTANT || chewExtra > 0) return Behaviors.CHEW_RELUCTANT;
-        return Behaviors.CHEW;
+        return switch (currentChewMode()) {
+            case GRUDGE -> Behaviors.CHEW_GRUDGE;
+            case RELUCTANT -> Behaviors.CHEW_RELUCTANT;
+            case NORMAL -> Behaviors.CHEW;
+        };
     }
+
+    boolean activeEatingMouth() {
+        return mealTicks > 0 && mealTicks < swallowTick() && !preparedMeal && dollOfferTicks == 0
+                && mealVerdict != Verdict.REFUSE && !coughing();
+    }
+
+    UUID swallowGiver() { return swallowGiver; }
 
     String afterActivity() {
         if (gloating) return Behaviors.MEAL_BANDIT;
@@ -1007,8 +1042,9 @@ final class LifeMeal {
     int mealEnd() {
         // A bite taken against the house rule under the owner's eyes ends with the swallow: no savouring or bliss clip after it,
         // the bound penance takes the body at once.
-        if (o.entity().pet().conscience().catchPending()) return swallowTick() + SWALLOW_TICKS;
+        if (o.entity().pet().conscience().catchPending() || swallowSpicy) return swallowTick() + SWALLOW_TICKS;
         String after = afterActivity();
+        if (after.equals(Behaviors.MEAL_FINISH) && swallowSkipHop) return swallowTick() + SWALLOW_TICKS;
         return swallowTick() + SWALLOW_TICKS + (after.equals(Behaviors.MEAL_FINISH) ? 11 : EcologyPresentation.duration(after));
     }
 

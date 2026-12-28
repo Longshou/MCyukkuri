@@ -1249,6 +1249,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 family.takeFosterHome();
                 family.noticeAftermath();
                 kinWitness.tickPending();
+                sulkTurn();
             }
             super.aiStep();
         } finally { BodyDriver.deciding(wasDeciding); }
@@ -1508,6 +1509,19 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String gladFace(String want) { return presentation.gladFace(want); }
     private YukkuriAction reactionAction, reactionAfter;
     private long reactionStartedAt = -1;
+    private long lastSulkStart = Long.MIN_VALUE;
+    private UUID reactionListenerId;
+
+    /** Turns the body smoothly away via shared {@link io.github.longshou.mcyukkuri.motor.action.Face} once per sulk clip start. */
+    private void sulkTurn() {
+        if (!YukkuriAction.SULK.id().equals(getAnimationId())) return;
+        long start = getAnimationStartTick();
+        if (start == lastSulkStart) return;
+        lastSulkStart = start;
+        UUID fromId = Behaviors.MEAL_GRUDGE.equals(getBehaviorId()) ? life.swallowGiver() : reactionListenerId;
+        Entity from = fromId != null && level() instanceof ServerLevel server ? server.getEntity(fromId) : null;
+        io.github.longshou.mcyukkuri.motor.action.Face.turnAway(this, from, 150f, "sulk");
+    }
     public YukkuriAction reactionAction() { return reactionTicks > 0 ? reactionAction : null; }
     public boolean reactingTo(String event) { return reactionTicks > 0 && reactionEvent.equals(event); }
     /** The row a semantic performance selected for the running reaction ("" when the dialogue event chooses it). */
@@ -1645,6 +1659,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int clipTicks = Math.max(1, (int) Math.ceil(action.duration() * 20));
         if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(clipTicks), urgent(dialogue), true)) return false;
         startReaction(expression, dialogue, clipTicks);
+        reactionListenerId = listener == null ? null : listener.getUUID();
         speakTo(reactionEvent, listener);
         reactionAction = action;
         return true;
@@ -1664,6 +1679,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, int clipTicks, FaceRules.Tier tier, Entity listener, String style) {
         if (level().isClientSide || !displaces(tier, urgent(dialogue), true)) return false;
         startReaction(expression, dialogue, clipTicks, tier, personalHold(tier, expression), presentation.lead(expression));
+        reactionListenerId = listener == null ? null : listener.getUUID();
         sayNow(asked(reactionEvent, style, 0, listener, null));
         reactionAction = action;
         return true;
@@ -1743,6 +1759,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
         int hold = personalHold(tier, expression);
         startReaction(expression, dialogue, hold, tier, hold, presentation.lead(expression));
+        reactionListenerId = listener == null ? null : listener.getUUID();
         sayNow(asked(reactionEvent, null, tone, 0, listener, null));
         return true;
     }
@@ -1760,6 +1777,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (level().isClientSide) return;
         int hold = personalHold(tier, expression);
         startReaction(expression, dialogue, hold, tier, hold, presentation.lead(expression));
+        reactionListenerId = listener == null ? null : listener.getUUID();
         sayNow(asked(reactionEvent, style, 0, listener, null));
     }
     /** A selected presentation row: a looped clip stays for the individual's hold, a one-shot clip plays its length and the face holds
@@ -1790,6 +1808,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int hold = decorative ? ticks : personalHold(tier, face, moment) + lead;
         if (!decorative) ticks = Moments.ticks(moment, Moments.loop(moment) ? hold : ticks);
         startReaction(face, dialogue, ticks, tier, hold, List.of());
+        reactionListenerId = listener == null ? null : listener.getUUID();
         // Once a one-shot row has played, the hold goes on in the face it ended on (not snapping back to its opening one).
         if (!decorative && !Moments.loop(moment)) holdFace = Moments.face(moment, Moments.duration(moment), face);
         reactionMoment = moment;
@@ -1890,6 +1909,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                                 .compareTo(waitingLine.rank()) >= 0)) endWaiting("reaction_replaced");
         reactionStartedAt = level().getGameTime();
         reactionAction = reactionAfter = null;
+        reactionListenerId = null;
         reactionMoment = "";
         reactionEntry = "";
         reactionTicks = ticks; reactionExpression = expression; reactionEvent = dialogue == null ? "" : dialogue;

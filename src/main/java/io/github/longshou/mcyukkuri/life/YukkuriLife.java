@@ -1285,6 +1285,8 @@ public final class YukkuriLife {
     public BodyFood.Bite mouthBodyFood() { return meal.mouthBodyFood(); }
     public boolean hasMouthFood() { return meal.hasMouthFood(); }
     public int mealTicks(){ return meal.mealTicks(); }
+    public boolean activeEatingMouth() { return meal.activeEatingMouth(); }
+    public UUID swallowGiver() { return meal.swallowGiver(); }
     /** Own task state for meal, expulsion and camp coordination. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
     boolean waitingOnRaid() { return task == Task.RAID && denRaid.waiting(); }

@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 
-import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -245,14 +244,6 @@ final class FamilyFeeding {
                 &&travel.admits(o.entity(),pile.standPoint(o.entity()))?home:null;
     }
 
-    /** Owner of the refusal turn: it only lasts as long as that Face, which ends at its own 3 degree arrival. */
-    private static MotorOwner refusalTurn(YukkuriEntity body,Face turn){
-        return new MotorOwner(){
-            @Override public String ownerId(){return "feed_refusal";}
-            @Override public boolean active(){return body.motor().current()==turn;}
-        };
-    }
-
     /** The never-fed newborn's first meal is as urgent as starvation. */
     private boolean urgent(YukkuriEntity child) { return child.life().nutrition()<30||!child.childhood().firstMealDone(); }
 
@@ -269,11 +260,7 @@ final class FamilyFeeding {
         else { Performances.play(o.entity(), "anger.care_refused", Facts.of("")); if (seen) Performances.play(child, "sad.food_refused", Facts.of("hungry")); }
         BirthStaging.caption(o.entity(),accepted?"回应赤油求食，去找食物":"拒绝赤油求食，转身离开");
         // The refusal is a whole visible turn away at the body's own turn rate (a Face action), not one bounded step.
-        if(!accepted){
-            var turn=new Face(o.entity().getYRot()+180);
-            // A refused turn is skipped: the parent just stays facing the child and the choice stands.
-            o.entity().motor().run(refusalTurn(o.entity(),turn),turn);
-        }
+        if(!accepted) Face.turnAway(o.entity(), child, 180f, "feed_refusal");
         return accepted;
     }
 

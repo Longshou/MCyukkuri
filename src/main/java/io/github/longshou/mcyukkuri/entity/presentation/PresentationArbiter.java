@@ -512,6 +512,15 @@ public final class PresentationArbiter {
             return reflexFace(clipFace(clip, start));
         if (clip.equals(e.life().braidMealClip()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
+        // Active biting/chewing owns the mouth and face over lingering receipt or care-accept smiles (G1, E3);
+        // physical states above (stiff, hit, pain, spicy, cough, spit) and swallow/after-meal reactions keep precedence.
+        if (YukkuriAction.EAT.id().equals(clip) && (e.life().activeEatingMouth() || Behaviors.FAMILY_CHEW.equals(e.getBehaviorId()))) {
+            String chew = !e.getMomentId().isEmpty()
+                    ? Moments.face(e.getMomentId(), Math.max(0, e.level().getGameTime() - start) / 20f, "")
+                    : ExpressionClips.sample(e.assetId(), clip, Math.max(0, e.level().getGameTime() - start) / 20f, StateOverrides.clipFace(clip));
+            if (!chew.isEmpty()) return comfort(e, from(e.getMomentId().isEmpty() ? "clip" : "moment",
+                    e.getMomentId().isEmpty() ? clip : e.getMomentId(), EcologyPresentation.expression(e, chew)));
+        }
         if (clip.equals(Behaviors.BIN_SNIFF) && !rowOverridesClipFace(clip) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
