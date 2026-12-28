@@ -308,4 +308,58 @@ public final class ContestOdds {
     public static boolean sumoEligible(boolean adult, boolean faltering, boolean tendingUnweaned, boolean pregnant, boolean recovering, boolean inBout) {
         return adult && (inBout || !faltering) && !tendingUnweaned && !pregnant && !recovering;
     }
+
+    /** Fear threshold at which a peer declines a friendly sumo challenge and leaves. */
+    public static final int SUMO_FEAR_DECLINE = 20;
+    /** Maximum width ratio for friendly sumo peers (matches the bully-size asymmetry boundary). */
+    public static final double SUMO_SIZE_RATIO = 1.3;
+    /** Nutrition line matching {@code LifeMeal.FULL} where hunger begins pulling sumo down. */
+    public static final double SUMO_FULL_NUTRITION = 75.0;
+
+    /** Friendly sumo entry/continuation: half-grown or adult (never BABY), and parents may play when unweaned young are safe. */
+    public static boolean playSumoEligible(boolean canPlayAge, boolean faltering, boolean unsafeUnweaned, boolean pregnant, boolean recovering, boolean inBout) {
+        return canPlayAge && (inBout || !faltering) && !unsafeUnweaned && !pregnant && !recovering;
+    }
+
+    /** True when the peer fears this body enough to decline a friendly sumo challenge and leave. */
+    public static boolean afraidToSumo(int fear) {
+        return fear >= SUMO_FEAR_DECLINE;
+    }
+
+    /** Friendly sumo pairs only bodies in the same age band (both juvenile or both adult) and of comparable width. */
+    public static boolean sumoPeersMatch(boolean adultA, boolean adultB, double widthA, double widthB) {
+        return adultA == adultB && widthA > 0 && widthB > 0
+                && Math.max(widthA, widthB) <= Math.min(widthA, widthB) * SUMO_SIZE_RATIO;
+    }
+
+    /** No friendly bout between a bully/victim or recently quarrelling pair, nor toward one this body fears. */
+    public static boolean sumoAllowedPair(boolean bullyOrQuarrel, int fearOfOther) {
+        return !bullyOrQuarrel && !afraidToSumo(fearOfOther);
+    }
+
+    /**
+     * Desire strength for friendly sumo inside the original ~54-55 ceiling (Marisa's 2.0 liking counts un-clamped).
+     * Hunger below full, rest time, rain, thunder, cold, dirt, hostility, fear and worry pull it down so ordinary
+     * meals, beds and rain cover win; worry fades it out between 35 and 55 shifted by boldness and self-control.
+     */
+    public static double sumoWant(float sumo, double boredom, float energy, float nutrition,
+                                  int boldness, int selfControl, float unease, float hygiene, int dirt,
+                                  int affinity, int fearOfPeer,
+                                  boolean restTime, boolean rain, boolean thunder, boolean cold) {
+        double ease = LeisureMath.leisureEaseFactor(unease, boldness, selfControl);
+        if (ease <= 0) return 0;
+        double liking = 7.5 * Math.clamp(sumo, 0f, 2.5f);
+        double mood = 10 * Math.clamp(boredom / 100.0, 0, 1)
+                + 5 * Math.clamp((energy - 35) / 65.0, 0, 1)
+                + 5 * Math.clamp(boldness / 100.0, 0, 1);
+        double bond = affinity < 0
+                ? -18 * Math.clamp(-affinity / 30.0, 0, 1)
+                : 6 * Math.clamp(affinity / 30.0, 0, 1);
+        double hunger = 28 * Math.clamp((SUMO_FULL_NUTRITION - nutrition) / 30.0, 0, 1);
+        double dread = 1.4 * Math.clamp(fearOfPeer, 0, 100);
+        double grime = 6 * Math.clamp(dirt / 3.0, 0, 1) + 4 * Math.clamp((60 - hygiene) / 60.0, 0, 1);
+        double env = (restTime ? 20 : 0) + (rain ? 32 : 0) + (thunder ? 18 : 0) + (cold ? 18 : 0);
+        double raw = 13 + liking + mood + bond - hunger - dread - LeisureMath.worryPenalty(unease) - grime - env;
+        return Math.max(0, raw * ease);
+    }
 }
