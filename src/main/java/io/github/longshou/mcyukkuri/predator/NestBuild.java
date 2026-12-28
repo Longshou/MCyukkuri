@@ -205,7 +205,7 @@ final class NestBuild {
 
     void tick(int legLimit) {
         if (++elapsed > legLimit) { failed("leg_timeout", Reason.NO_PATH); return; }
-        if (!eligible() || !homeless() || level().isNight() || level().isRaining() || body.life().hasUrgentNeed()) { flight.stop(); return; }
+        if (!eligible() || !homeless() || body.life().inSleepTime() || level().isRaining() || body.life().hasUrgentNeed()) { flight.stop(); return; }
         switch (phase) {
             case SURVEY -> survey();
             case SOURCE -> source();
