@@ -946,7 +946,7 @@ def _verify_stalks_multi(window):
         return 'trio carrying 3 stalks must enter present malnutrition state'
     if not re.search(rf'\[body\][^\n]*uuid={forced} [^\n]*death settled into remains;[^\n]*internal=stem_nutrition_depletion\b', window):
         return 'forced hungry mother given 3 aftermath stalks must die of stem_nutrition_depletion'
-    if not re.search(rf'\[family\][^\n]*mother={split} [^\n]*early fall survival\b', window):
+    if not re.search(rf'\[family\][^\n]*early fall survival [^\n]*mother={split}\b', window):
         return 'split mother stalk at 80%+ own growth must produce surviving stunted newborn(s)'
     if not re.search(rf'\[family\][^\n]*mother={split} [^\n]*unborn=\d+ reason=mother_died\b', window):
         return 'split mother stalk under 80% own growth must be cancelled on mother death'
@@ -974,10 +974,9 @@ add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变�
     '右后亚成灵梦（stunt_kid）带着营养不良成年，最终成体停在原体型的 80%–90%。',
     '约 30 秒看清三根茎、枯竭死亡、80% 存活与偏小成体', [
         *shed(-4, 0, half=3), *large_nest(-4, 0, 'mcyukkuri:large_wild_nest'),
-        yk('reimu', -4, 0, 'trio', uuid=_SM_IDS['trio'], yaw=0, adult_scale=1.0, lead=True, label='三根茎·灵梦', **pair_ready()),
-        yk('marisa', -2, 0, 'dad', uuid=_SM_IDS['dad'], yaw=90, **pair_ready()),
+        yk('reimu', -3.5, 2, 'trio', uuid=_SM_IDS['trio'], yaw=0, adult_scale=1.0, lead=True, label='三根茎·灵梦', **pair_ready()),
+        yk('marisa', -2, 2, 'dad', uuid=_SM_IDS['dad'], yaw=90, **pair_ready()),
         f'yukkuri scenario bond {sel("trio")} {sel("dad")}',
-        home('trio', -4, 0),
         yk('reimu', 4, 0, 'forced', uuid=_SM_IDS['forced'], yaw=0, nutrition=10, energy=80, label='强迫三茎·灵梦'),
         yk('alice', 6, 0, 'alice', uuid=_SM_IDS['alice'], yaw=90, nutrition=100, energy=90),
         yk('reimu', -4, -6, 'split', uuid=_SM_IDS['split'], yaw=0, nutrition=100, energy=90, label='八成存活·灵梦'),
@@ -985,8 +984,8 @@ add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变�
         set_status('stunt_kid', 'growth.age_ticks', 335999),
         set_status('stunt_kid', 'health.malnutrition', 28),
     ], env=DAY, vantage=(0, 12, 180, 10),
+    at_spawn=[home('trio', -4, 0), home('dad', -4, 0)],
     late=[
-        f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.18"',
         f'yukkuri scenario aftermath {sel("split")} {sel("alice")} 1',
     ],
     capture=dict(shots=(1, 100, 260, 420), sequences=((80, 240, 5),), observe=False,
@@ -1005,20 +1004,22 @@ add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变�
                         why='killed mid-growth to verify 80% early-fall survival vs unripe death'),
                ],
                commands=[
-                   (12, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.16"'),
-                   (14, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.13,0.12,0.11"'),
                    (15, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
                    (25, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
                    (35, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
-                   (190, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
-                   (230, f'yukkuri scenario aftermath {sel("split")} {sel("alice")} 1'),
-                   (280, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
-                   (365, f'damage {sel("split")} 50 minecraft:generic'),
+                   (45, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.18"'),
+                   (47, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.16"'),
+                   (49, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.13,0.12,0.11"'),
+                   (250, f'yukkuri scenario aftermath {sel("split")} {sel("alice")} 1'),
+                   (260, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (370, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (385, f'damage {sel("split")} 50 minecraft:generic'),
+                   (440, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
                ],
                expect=[
                    rf'\[family\][^\n]*uuid={_SM_TXT["trio"]} [^\n]*conceived [^\n]*stalks=3\b',
                    rf'\[body\][^\n]*uuid={_SM_TXT["forced"]} [^\n]*death settled into remains;[^\n]*internal=stem_nutrition_depletion\b',
-                   rf'\[family\][^\n]*mother={_SM_TXT["split"]} [^\n]*early fall survival\b',
+                   rf'\[family\][^\n]*early fall survival [^\n]*mother={_SM_TXT["split"]}\b',
                    rf'\[growth\][^\n]*uuid={_SM_TXT["stunt_kid"]} [^\n]*adult stunted\b',
                ],
                forbid=[r'\[body\][^\n]* invariant\b']))

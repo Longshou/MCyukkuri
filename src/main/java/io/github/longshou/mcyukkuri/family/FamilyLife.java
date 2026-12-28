@@ -1190,12 +1190,18 @@ public final class FamilyLife {
                     .min(Comparator.comparingInt(b->Math.max(0,b.duration-b.elapsed))).orElse(brood);
             tryStartBirth(nextBirth);
         }
+        float stemDamage=0f;
         for(var b:new ArrayList<>(attached)){
             if(pregnant(b)&&b.kind==FamilyData.BirthKind.STEM){
                 if(entity.life().isSleeping())entity.life().wakeForStemFood();
-                advanceStem(b);
-                if(!entity.isAlive())return;
+                stemDamage+=advanceStem(b);
             }
+        }
+        deferredStemDamage+=stemDamage;
+        if(deferredStemDamage>0f&&entity.invulnerableTime<=10){
+            float hit=deferredStemDamage;deferredStemDamage=0f;
+            entity.body().stemDepletionDamage(hit);
+            if(!entity.isAlive())return;
         }
         birth.tick();
     }
@@ -1268,10 +1274,12 @@ public final class FamilyLife {
         if(!awaitingLanding&&entity.tickCount%GROW_INTERVAL==0&&entity.life().nutrition()>=35)grow(false);
     }
     private final Set<UUID> stemWarningBroods=new HashSet<>();
+    /** Unpaid stem depletion summed across stalks and ticks so hurt cooldown never swallows extra stalks. */
+    private float deferredStemDamage;
 
-    /** The attached stem grows from the bearer once per loaded tick. Delivery only handles ripe fruit. */
-    private void advanceStem(FamilyData.Brood brood){
-        if(brood.elapsed>=brood.duration)return;
+    /** The attached stem grows from the bearer once per loaded tick. Returns depletion damage to queue. */
+    private float advanceStem(FamilyData.Brood brood){
+        if(brood.elapsed>=brood.duration)return 0f;
         int elapsed=++brood.elapsed;
         FamilyData.get(level()).setDirty();
         if(elapsed==1)GameplayLog.event(entity,"family","stem sprouted brood={} elapsed={} duration={} fruit={}",
@@ -1289,7 +1297,7 @@ public final class FamilyLife {
                         brood.id,elapsed,brood.duration,entity.life().nutrition(),entity.getHealth());
             }
         }
-        if(ticks==0)return;
+        if(ticks==0)return 0f;
         int unborn=brood.unborn();
         float cost=brood.draw(ticks);
         float before=entity.life().nutrition(),spent=Math.min(cost,before);
@@ -1297,13 +1305,13 @@ public final class FamilyLife {
         if(brood.fastStem&&entity.life().nutrition()<=0&&brood.emptyAt<0)brood.emptyAt=elapsed;
         float strain=io.github.longshou.mcyukkuri.body.MalnutritionRule.stemDrawSpike(spent,cost-spent,entity.life().nutrition());
         if(strain>0f)entity.conditions().spike(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID,strain,"stem_birth");
+        float damage=0f;
         if(spent<cost){
             float healthBefore=entity.getHealth();
-            float damage=brood.fastStem?StemDrain.damage(cost-spent,healthBefore,elapsed,brood.emptyAt)
+            damage=brood.fastStem?StemDrain.damage(cost-spent,healthBefore,elapsed,brood.emptyAt)
                     :(cost-spent)/StemDrain.NUTRITION_PER_HEALTH;
-            if(damage>0)entity.body().stemDepletionDamage(damage);
-            GameplayLog.event(entity,"family","stem drew body brood={} elapsed={} duration={} fruit={} nutrition_drawn={} deficit={} health={}->{}",
-                    brood.id,elapsed,brood.duration,unborn,spent,cost-spent,healthBefore,entity.getHealth());
+            GameplayLog.event(entity,"family","stem drew body brood={} elapsed={} duration={} fruit={} nutrition_drawn={} deficit={} damage_queued={} health={}",
+                    brood.id,elapsed,brood.duration,unborn,spent,cost-spent,damage,healthBefore);
         }
         if(entity.isAlive()&&(elapsed==brood.drawInterval()||elapsed==brood.duration))
             GameplayLog.event(entity,"family","stem {} brood={} elapsed={} duration={} fruit={} nutrition={}->{} health={}",
@@ -1311,6 +1319,7 @@ public final class FamilyLife {
         // The attack's release and fright response keep their own timing.
         if(entity.isAlive()&&!entity.life().isSleeping()&&elapsed==Math.min(StemDrain.LEGACY_DRAW_TICKS,brood.duration)&&brood.incidentSource!=null)
             Performances.play(entity, "fear.stem_drain_realize", Facts.of("aftermath_realize"));
+        return damage;
     }
     /** One loaded tick of live gestation: "" when it ran, else why it waits. */
     String gestate(FamilyData.Brood b,boolean sited){
@@ -2019,12 +2028,12 @@ public final class FamilyLife {
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; a mother carrying 1–2 stalks who wishes to mate again weighs courtship against brooding.
         if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()&&!nearTermPrep(pregnancy)
-                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy)&&broodPlace()){
+                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy)){
             var offers=new ArrayList<Desire>(2);
-            offers.add(familyOffer("brood",75,"brood"));
+            if(broodPlace())offers.add(familyOffer("brood",75,"brood"));
             if(adult()&&canAddStalkWhileCarrying()&&maxStemTicks()<=StemDrop.HEAVY&&courtshipCandidateExists())
                 offers.add(familyOffer("courtship",80,"courtship").aside(0.25));
-            return offers;
+            if(!offers.isEmpty())return offers;
         }
         return !adult() ? childOffers(heard) : adultOffers();
     }
@@ -2790,7 +2799,7 @@ public final class FamilyLife {
     /** The nest has room for her, or she is in it already: a full one she does not press into. */
     private boolean broodPlace() {
         var home=nestStand();
-        return home==null||FamilyNest.restPosition(entity,home)!=null||FamilyNest.bedOccupancy(entity,home)==Occupancy.INSIDE_SUPPORTED;
+        return home!=null&&(FamilyNest.restPosition(entity,home)!=null||FamilyNest.bedOccupancy(entity,home)==Occupancy.INSIDE_SUPPORTED);
     }
     private boolean needsBedReturn(BlockPos home) {
         // A canopy learner returns from its practice branch by hopping or flying.
@@ -3350,7 +3359,7 @@ public final class FamilyLife {
         var data=FamilyData.get(level());data.died(entity);
         // Pending unborn reservations are cancelled above; completed births and detached stems
         // remain in the world ledger. The dead body must not retain their live presentation.
-        gestations.clear();stemWarningBroods.clear();spentStemCount=0;endBreedingPeriod();stop();birth.stop("mother_died");entity.syncFamily();
+        gestations.clear();stemWarningBroods.clear();deferredStemDamage=0f;spentStemCount=0;endBreedingPeriod();stop();birth.stop("mother_died");entity.syncFamily();
         var witnesses = new LinkedHashSet<YukkuriEntity>();
         var lastCry = source.getEntity() instanceof LivingEntity && !entity.coldStiff() ? Cue.DEATH_SCREAM : Cue.DYING_CRY;
         if (entity.expedition().active()) {
