@@ -1686,7 +1686,7 @@ public final class YukkuriModel {
             buffer=evidenceBuffer(part.name,bodyBuffer);
             if(drawingWoundedBody&&WoundSurface.get(id).replaced.contains(part.name))continue;
             if(hairHidden(part,hairLoss))continue;
-            if (hatAway && isAcc && !(kotatsuWrap && !BOARD.contains(part.name))) continue;
+            if (hatAway && isAcc && !(kotatsuWrap && !TABLE.contains(part.name))) continue;
             boolean hatPart=(hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f)&&isAcc;
             // Delivery draws and opens the same authored mamu itself; do not draw it twice here.
             // Explicit visibility also covers interruption, idle and resource reload.
@@ -1729,6 +1729,8 @@ public final class YukkuriModel {
                 }
                 if(belly)continue;
                 for (int corner = 0; corner < 3; corner++) skin(first + corner, triangle[corner]);
+                boolean wrap=kotatsuWrap&&isAcc;
+                if(wrap)for(int corner=0;corner<3;corner++)wrapQuilt(first+corner,triangle[corner]);
                 if(rearAnatomy)for(int corner=0;corner<3;corner++)rearTransform.transformPosition(triangle[corner]);
                 if(curled!=null)for(int corner=0;corner<3;corner++)curled.transformPosition(triangle[corner]);
                 if(lifted!=null)for(int corner=0;corner<3;corner++)triangle[corner].fma(cardLift,lifted);
@@ -1744,7 +1746,7 @@ public final class YukkuriModel {
                 normal.normalize();
                 // An affine, flat pair has the same source diagonal as a native quad.
                 // Keep nonlinear pregnancy/puff/delivery and damaged hats on their original triangles.
-                int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&woundDisplay==null&&!pressingDish?quadFourth[first]:-1;
+                int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&!wrap&&woundDisplay==null&&!pressingDish?quadFourth[first]:-1;
                 if(fourth>=0){skin(fourth,fourthCorner);if(curled!=null)curled.transformPosition(fourthCorner);
                     if(rearAnatomy)rearTransform.transformPosition(fourthCorner);}
                 int rotation=fourth>=0?quadRotation[first]:0;
@@ -1775,35 +1777,38 @@ public final class YukkuriModel {
         }
     }
 
-    /** The kotatsu form's accessory parts that are the wooden board (placement-fit kotatsu.py); the rest of it is the quilt. */
-    private static final Set<String> BOARD=Set.of("hat_taper_1","hat_taper_2","brim_center");
+    /** The kotatsu form's accessory parts (placement-fit kotatsu.py): the wooden table with its heater frame, and what glows while it burns. */
+    private static final Set<String> TABLE=Set.of("hat_taper_1","hat_taper_2","brim_center"),HEATER=Set.of("hat_taper_2","hat_tip_end");
 
-    /** Warm light under the quilt and at the rim: an additive pass over the drawn kotatsu, strongest at the hem. */
-    void kotatsuGlow(PoseStack stack,VertexConsumer buffer,int overlay,int headwear){
+    /** An additive pass over the drawn kotatsu: heater frame and lining at full brightness in their lit texture, warm light through the cloth, strongest at the hem. */
+    void kotatsuGlow(PoseStack stack,VertexConsumer buffer,int overlay,int headwear,float fire,float redness){
         float top=0;
         for(var part:parts)if(accessoryPart(part))for(int v=part.start;v<part.start+part.count;v++)top=Math.max(top,vertices[v*8+1]);
-        var pose=stack.last();var point=new Vector3f();
+        var pose=stack.last();var point=new Vector3f();var kindled=new KotatsuTable.Kindled(buffer);
+        int hot=warm(fire,1,Mth.lerp(redness,1,.6f),Mth.lerp(redness,1,.38f)),through=warm(fire,.62f,.42f,.17f);
         wornAsDrawn(headwear);
         for(int partIndex=0;partIndex<parts.size();partIndex++){
-            var part=parts.get(partIndex);
-            if(!accessoryPart(part)||BOARD.contains(part.name))continue;
+            var part=parts.get(partIndex);boolean heater=HEATER.contains(part.name);
+            if(!accessoryPart(part)||TABLE.contains(part.name)&&!heater)continue;
+            var to=heater?kindled:buffer;
             // A frayed or torn one is drawn cell by cell, and so is its light: none hangs in the air over a hole.
             if(hatDamageDraw.level()>0){
-                hatDamageDraw.renderHatFaces(buffer,pose,part,hatDamageDraw.hatFaces(partIndex),LightTexture.FULL_BRIGHT,overlay,0x99662A);
+                hatDamageDraw.renderHatFaces(to,pose,part,hatDamageDraw.hatFaces(partIndex),LightTexture.FULL_BRIGHT,overlay,heater?hot:through);
                 continue;
             }
             for(int first=part.start;first<part.start+part.count;first+=3)for(int corner=0;corner<4;corner++){
-                int v=first+Math.min(corner,2);
+                int v=first+Math.min(corner,2),tint=heater?hot:through;
                 skin(v,point);
                 fitted(point);
-                float warm=1-.8f*Math.clamp(vertices[v*8+1]/top,0,1);
-                buffer.addVertex(pose.pose(),point.x/16,point.y/16,point.z/16)
-                        .setColor((int)(255*warm),(int)(170*warm),(int)(70*warm),255).setUv(vertices[v*8+3],vertices[v*8+4])
+                float share=heater?1:1-.8f*Math.clamp(vertices[v*8+1]/top,0,1);
+                to.addVertex(pose.pose(),point.x/16,point.y/16,point.z/16)
+                        .setColor((int)((tint>>16&255)*share),(int)((tint>>8&255)*share),(int)((tint&255)*share),255).setUv(vertices[v*8+3],vertices[v*8+4])
                         .setOverlay(overlay).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,0,1,0);
             }
         }
         hatDamageDraw.reset();
     }
+    private static int warm(float fire,float r,float g,float b){return (int)(255*fire*r)<<16|(int)(255*fire*g)<<8|(int)(255*fire*b);}
     /** For a second pass over the drawn accessory: its damage and size as this frame's headwear has them. */
     private void wornAsDrawn(int headwear){
         hatDamageDraw.visual(headwear);
@@ -1813,15 +1818,21 @@ public final class YukkuriModel {
         if(hatDamageDraw.fit()<.999f)point.sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
     }
 
-    /** Where something set on the kotatsu's board stands, in model units. */
-    Vector3f kotatsuTop(int headwear){
-        var point=new Vector3f();var sum=new Vector3f();float top=-Float.MAX_VALUE;int count=0;
+    /** The posed kotatsu board, from its place at rest (blocks): what stands on it tilts and hops with it. */
+    Matrix4f kotatsuBoard(int headwear){
         wornAsDrawn(headwear);
-        for(var part:parts)if(accessoryPart(part)&&BOARD.contains(part.name))for(int v=part.start;v<part.start+part.count;v++){
-            skin(v,point);fitted(point);sum.add(point);count++;top=Math.max(top,point.y);
-        }
+        float fit=hatDamageDraw.fit();var seat=hatDamageDraw.seat();var board=new Matrix4f().scale(1/16f);
+        if(fit<.999f)board.translate(seat).scale(fit).translate(-seat.x,-seat.y,-seat.z);
+        for(var part:parts)if(part.name.equals("hat_taper_1")){board.mul(world[bindings[part.start].first()]);break;}
         hatDamageDraw.reset();
-        return count==0?null:sum.div(count).set(sum.x,top,sum.z);
+        return board.scale(16);
+    }
+    /** Without its table the quilt hangs on her: drawn in at the top and rounded over her head, its hem where it was. */
+    private void wrapQuilt(int vertex,Vector3f point){
+        float up=Math.clamp(vertices[vertex*8+1]/11,0,1),narrow=1-.2f*up*up;
+        point.x*=narrow;point.z=.6f+(point.z-.6f)*narrow;
+        float x=vertices[vertex*8]/9.2f,z=(vertices[vertex*8+2]-.5f)/7.8f;
+        point.y+=up>.95f?1.1f*Math.max(0,1-x*x)*Math.max(0,1-z*z)-.5f*(x*x+z*z)*.5f:0;
     }
 
     /** Whether the wound art draws this triangle of the skin. */

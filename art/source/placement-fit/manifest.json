@@ -31,7 +31,7 @@
     "art/source/placement-fit/swatches/myon_redeye.png": "9a631e89ac2d95c64aa78a47993e1aec91f9e85994dadb229eabc50047ff7339",
     "art/source/placement-fit/swatches/chen_longtail.png": "a3b5a071b307cc6a11c50e2f7012d96aef521088dacf612f3f690b5bdca9b5e7",
     "art/source/placement-fit/swatches/chen_roundtail.png": "a3b5a071b307cc6a11c50e2f7012d96aef521088dacf612f3f690b5bdca9b5e7",
-    "art/source/placement-fit/swatches/marisa_kotatsu.png": "aea3dca497dbf1c8dd232eb17936eb2abc1db9bbc8dc8487b189c84663c1078d"
+    "art/source/placement-fit/swatches/marisa_kotatsu.png": "55872d7752a7bf78387a96425824d4fffdac1b0c8fd05635c96485866b1d03d8"
   },
   "models": {
     "reimu": {
@@ -5533,7 +5533,7 @@
     },
     "marisa_kotatsu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json",
-      "base_sha256": "3f2d8bf269fc86d8e9090ee579b4a7cb29f678aa8a996112cea8c4365494b9d7",
+      "base_sha256": "4979d5447d227abe6f53d67e2065577575aafd06984b1f16f7ca0ce698580d0c",
       "derived_from": "marisa",
       "parts": [
         "crown",
@@ -5672,5 +5672,5 @@
       ]
     }
   },
-  "runtime_sha256": "23651e69c900dea7958805e0129165bc6abe92783fdaad21823ea7d7651c9178"
+  "runtime_sha256": "2382654ed46c40209316fd67f040257c6b345a97f6cf942b0a58c591ec9bdfed"
 }

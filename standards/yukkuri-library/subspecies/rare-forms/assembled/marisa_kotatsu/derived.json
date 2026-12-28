@@ -4,7 +4,7 @@
   "base_model": "marisa",
   "base_form": null,
   "base_runtime_sha256": "df5ef58ae16ef8f9c85f05d00ae7f18ce97d24502a6f870017e4140f22c949b4",
-  "runtime_sha256": "3f2d8bf269fc86d8e9090ee579b4a7cb29f678aa8a996112cea8c4365494b9d7",
+  "runtime_sha256": "4979d5447d227abe6f53d67e2065577575aafd06984b1f16f7ca0ce698580d0c",
   "vertices": 17034,
   "parts": 94,
   "status": "pending_confirmation",

@@ -241,10 +241,14 @@ public final class Headwear implements MotorOwner {
         int level = s == State.WORN ? damage : s == State.REASSEMBLING ? 3 : 0;
         var kotatsu = entity.kotatsu();
         return packVisual(level, relativeFit(), entity.life().custody().junk())
-                | (kotatsu.glowing() ? KOTATSU_GLOW : 0) | (kotatsu.ripe() ? KOTATSU_STEW : 0) | (kotatsu.wrapped() ? KOTATSU_WRAP : 0);
+                | (kotatsu.glowing() ? KOTATSU_GLOW : 0) | (kotatsu.ripe() ? KOTATSU_STEW : 0) | (kotatsu.wrapped() ? KOTATSU_WRAP : 0)
+                | kotatsu.pot() << KOTATSU_POT_SHIFT | (kotatsu.burnsHigh() ? KOTATSU_HIGH : 0);
     }
     /** Display bits above the hat's own: a kotatsu burning, its stew ripe on top, its quilt wrapped about a broken table's owner. */
-    public static final int KOTATSU_GLOW = 1 << 13, KOTATSU_STEW = 1 << 14, KOTATSU_WRAP = 1 << 15;
+    public static final int KOTATSU_GLOW = 1 << 13, KOTATSU_STEW = 1 << 14, KOTATSU_WRAP = 1 << 15, KOTATSU_HIGH = 1 << 19;
+    private static final int KOTATSU_POT_SHIFT = 16;
+    /** What is seen of the pot on her table ({@link io.github.longshou.mcyukkuri.rare.KotatsuRules#POT_FULL}). */
+    public static int kotatsuPot(int packed) { return packed >> KOTATSU_POT_SHIFT & 7; }
     public static int savedVisual(CompoundTag tag, boolean worn, float bodyScale, JunkHeadwear junk) {
         boolean pieced = !tag.getBoolean("Lost") && tag.getBoolean("Shattered") && tag.hasUUID("ShardToken")
                 && tag.getInt("ShardsHeld") >= tag.getInt("ShardsTotal");

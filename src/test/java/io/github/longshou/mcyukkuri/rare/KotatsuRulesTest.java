@@ -59,4 +59,26 @@ class KotatsuRulesTest {
         assertFalse(KotatsuRules.gives(.2, false, 50, true));
         assertTrue(KotatsuRules.gives(.2, true, 70, true), "family gets it");
     }
+
+    @Test void theFireIsSeenLowOnLittleNeedOrLastFoodAndDoesNotFlutter() {
+        assertTrue(KotatsuRules.high(false, 1, 90, .5));
+        assertFalse(KotatsuRules.high(true, .2, 90, .5), "little warmth missing");
+        assertFalse(KotatsuRules.high(true, 1, 27, .5), "its last food");
+        assertFalse(KotatsuRules.high(true, 0, 90, .5), "out");
+        for (double share : new double[]{.4, .45, .5})
+            assertNotEquals(KotatsuRules.high(true, share, 90, .5), KotatsuRules.high(false, share, 90, .5), "stays as it was between");
+    }
+
+    @Test void thePotGrowsIsFullAndGoesDownWhileItIsEaten() {
+        assertEquals(KotatsuRules.POT_NONE, KotatsuRules.growing(0));
+        assertEquals(1, KotatsuRules.growing(1));
+        assertEquals(2, KotatsuRules.growing(KotatsuRules.GROW_SECONDS - 1));
+        int before = KotatsuRules.POT_FULL;
+        for (int chewed = 0; chewed <= 60; chewed++) {
+            int now = KotatsuRules.eaten(chewed, 45);
+            assertTrue(now >= before && now - before <= 1 && now <= KotatsuRules.POT_EMPTY, "never fills again, never skips a step");
+            before = now;
+        }
+        assertEquals(KotatsuRules.POT_EMPTY, before);
+    }
 }

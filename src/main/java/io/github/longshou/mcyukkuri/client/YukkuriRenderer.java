@@ -179,6 +179,10 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // pushPose copies the top, leaving the render origin available to attachments and capture.
             var origin=pose.last();
             var start=origin.pose();
+            if(!preview){
+                KotatsuTable.round(entity,partialTick,pose,buffers);
+                packedLight=KotatsuTable.lit(entity,packedLight);
+            }
             pose.pushPose();
             var parent=holder;
             boolean carried=parent!=null&&parent.hasPassengerId(entity.getUUID());
@@ -425,15 +429,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             MomentEmote.mark(entity,expression,model,partialTick,pose,buffers,packedLight,overlay);
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
-            int table=entity.visibleHeadwear();
-            if((table&Headwear.KOTATSU_GLOW)!=0)model.kotatsuGlow(pose,buffers.getBuffer(RenderType.eyes(textureAt(entity,expression))),overlay,table);
-            var top=(table&Headwear.KOTATSU_STEW)!=0?model.kotatsuTop(table):null;
-            if(top!=null){
-                pose.pushPose();pose.translate(top.x/16,top.y/16+.09f,top.z/16);pose.scale(.4f,.4f,.4f);
-                Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Items.MUSHROOM_STEW),ItemDisplayContext.FIXED,packedLight,
-                        overlay,pose,buffers,entity.level(),entity.getId());
-                pose.popPose();
-            }
+            KotatsuTable.render(entity,model,RenderType.eyes(textureAt(entity,expression)),partialTick,pose,buffers,packedLight,overlay);
             // The house body is too small for a rope; its lead still ends at the entity's leash offset.
             if(source.isLeashed()&&!entity.profile().houseBody())LeashLoopRenderer.render(model.leashRing(wear),pose,buffers,packedLight,overlay);
             var presentation=LivingPresentation.variants.get(entity.assetId());
@@ -467,6 +463,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                     WastePresentation.render(DetachedItems.volume(held),false,pose,buffers,packedLight,overlay);
                     pose.popPose();continue;
                 }
+                if(KotatsuTable.mouthful(held)){PropModels.render("kotatsu_stew_mouthful",1,pose,buffers,packedLight,overlay);pose.popPose();continue;}
                 String houseProp=grip==null?null:HouseScrapRenderer.smallProp(held);
                 if(houseProp!=null){
                     // Bypass inventory display scaling: the same real lint/egg keeps its size

@@ -1165,8 +1165,11 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
         smoke=dict(ticks=2400, expect=[], forbid=[r'\[body\][^\n]* invariant']))
 
 
+# From beside the seam where the quilt slants up, round to her face, then from above the pot; the last part is night.
+_kotatsu_tracks = (((0, (2.3, .9, -.6), (0, .45, 0)), (300, (1.6, 1.0, -1.9), (0, .5, 0)), (1000, (1.5, 1.75, -2.0), (0, .7, -.2)),
+                    (2150, (1.9, 1.35, -2.4), (0, .4, 0))),)
 add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙的蘑菇煲',
-    '雪原围栏里三只：暖桌魔理沙开着暖（桌沿和被子底下透橙光），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。大约一分钟后她吃得够饱的话，桌上长出一碗蘑菇煲：有的开口讨，有的直接抢，抢时鼓脸比拼；拿空碗右键她也能舀走。她饿到一定程度，光就熄了、自己也冷',
+    '雪原围栏里三只：暖桌魔理沙开着暖（桌板下的发热框和被子里子像萤石一样亮，照亮脚边的雪地），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。她吃得够饱时桌上慢慢长出一口冒热气的蘑菇煲，大约一分钟煮好：别的油走到桌前看着，开口讨或者抢，跳起来从锅里叼一口，在旁边吃，锅里跟着见底；拿空碗右键她也能舀走。她快饿时火变小变暗，再饿就熄了、自己也冷',
     '约 2–3 分钟', [
         'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains', *_snow_pen(-6, 6, 4),
         yk('marisa', 0, 0, 'kotatsu', yaw=180, lead=True, form='KOTATSU_MARISA', label='暖桌魔理沙', nutrition=100, energy=95),
@@ -1175,7 +1178,9 @@ add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙
     env=DAY, spot='kotatsu', note=NEW, vantage=(0, 9),
     reads=[('读暖桌', f'yukkuri status {sel("kotatsu")} raw'), ('读魔理沙', f'yukkuri status {sel("plain")} raw'),
            ('读灵梦', f'yukkuri status {sel("greedy")} raw')],
-    smoke=dict(ticks=2800, expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
+    demo_tracks=_kotatsu_tracks, demo_ticks=2500,
+    smoke=dict(ticks=2800, commands=[(2150, 'time set 18000')],
+               expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
                forbid=[r'\[body\][^\n]* invariant', r'\[meal\][^\n]* container_returned item=minecraft:mushroom_stew']))
 kotatsu('kotatsu_summer', '暖桌魔理沙在沙漠躲热', '暖桌魔理沙在沙漠躲热', 'minecraft:desert',
         '沙漠：暖桌魔理沙嫌热，白天也回棚下睡（先避暑）；普通魔理沙照常活动，不另说话', roofed=True)

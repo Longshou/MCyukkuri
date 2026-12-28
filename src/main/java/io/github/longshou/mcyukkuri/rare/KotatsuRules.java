@@ -27,9 +27,24 @@ public final class KotatsuRules {
 
     /** Hungry, the heater goes out: a patient body keeps burning lower. It catches again only some way above that. */
     public static boolean fuelled(boolean was, float nutrition, double patient) {
-        double out = 32 - 14 * patient;
+        double out = goesOut(patient);
         return was ? nutrition > out : nutrition > out + 8;
     }
+    private static double goesOut(double patient) { return 32 - 14 * patient; }
+
+    /** Whether the heater is seen burning high rather than low: at least about half of all it can give, and not on its last food. The
+     *  way back lies apart from the way there, so it does not flutter between the two. {@code share} is output over the full output. */
+    public static boolean high(boolean was, double share, float nutrition, double patient) {
+        return share >= (was ? .4 : .55) && nutrition >= goesOut(patient) + (was ? 6 : 12);
+    }
+
+    /** What is seen of the pot: it grows out of the table in two steps, is full, goes down in three as its stew is eaten, and sinks back. */
+    public static final int POT_NONE = 0, POT_FULL = 3, POT_EMPTY = 6;
+    /** Ticks the empty pot stays. */
+    public static final int POT_STAYS = 30;
+    public static int growing(int cooked) { return cooked <= 0 ? POT_NONE : cooked * 2 < GROW_SECONDS ? 1 : 2; }
+    /** {@code chewed} ticks into the meal of whoever eats it, which is swallowed after {@code whole}. */
+    public static int eaten(int chewed, int whole) { return POT_FULL + 1 + Math.min(2, Math.max(0, chewed) * 3 / Math.max(1, whole)); }
 
     /**
      * The warmth the heater gives in one second, the one number both what it burns and what it radiates come from: none while it

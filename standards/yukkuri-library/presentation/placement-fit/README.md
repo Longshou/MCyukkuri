@@ -51,7 +51,7 @@
 | [patchouli.py](styles/patchouli.py) | 帕秋莉（侧发保留原形；`cap` 整顶重建帽子，`lock_bow` 是侧发上的蝴蝶结） |
 | [wasa.py](styles/wasa.py) | 多毛灵梦、多毛灵胖（头发同灵梦，鬓发是两束炸开的短马尾） |
 | [soft_reimu.py](styles/soft_reimu.py) | 灵胖 |
-| [kotatsu.py](styles/kotatsu.py) | 被炉魔理沙的桌板与垂被（头发同魔理沙） |
+| [kotatsu.py](styles/kotatsu.py) | 被炉魔理沙的桌板、发热框与垂被（头发同魔理沙）；被子按摊平的布来画，花边沿下缘等宽铺，斜处不变窄 |
 | [compact.py](styles/compact.py) | 家灵梦、家魔理沙、豆形灵梦、豆形魔理沙 |
 
 模块里 `fringe` 是刘海，`side_hair` 是鬓发与侧发，`back_hair` 是后发，`headwear` 是头饰，`fabric` 决定每个部件的底色与织纹；数值表放在模块开头。共用的造束、倒角与色块在 [kit.py](styles/kit.py)，稀毛的发束在 [thin.py](styles/thin.py)。
