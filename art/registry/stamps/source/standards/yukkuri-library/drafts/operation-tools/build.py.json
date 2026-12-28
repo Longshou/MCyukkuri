@@ -6,7 +6,7 @@
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
-    "standards/yukkuri-library/drafts/operation-tools/build.py": "859dc16bfcd4d636731ac683001f807b5ec4107e",
+    "standards/yukkuri-library/drafts/operation-tools/build.py": "66f4060c55a3a7b5e5190405815ae88511d99a5d",
     "standards/yukkuri-library/drafts/operation-tools/held.py": "51d76948f6c9362750d4871f78d0e6247655cc85",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
@@ -42,8 +42,8 @@
   "ledger": {
     "path": "art/props/operation-tools/manifest.json",
     "kind": "manifest_files",
-    "blob": "5c4ff0a1eabf9934e67e4c2e40b653158e48a4f4",
+    "blob": "0f45b3b8940fedbfbbc275562efa2dd7b2fa54b7",
     "inputs_digest": "0b28ffce63085636373f017942b43e6e94b5b09fc19768e1e3b2a591a747cbfd",
-    "outputs_digest": "0cc55ee48fea2a663dd79126c3ab0e79aab12950e702f029abd68750dd59fc2c"
+    "outputs_digest": "b954a457355e52c7d07a4d984d62e533dadd0b268e6e9431e99a9b75da9805b7"
   }
 }

@@ -222,7 +222,7 @@ def fitted(bare=False, previous_sources=None):
         if not bare:
             lo=[min(p[i] for p in points)-.6 for i in range(3)];hi=[max(p[i] for p in points)+.6 for i in range(3)]
             left,right,front,back,top=lo[0],hi[0],lo[2],hi[2],hi[1]
-            recipes['iron_enclosure_'+name]=[box([left,-.12,front],[right,0,back],3),box([left,0,front],[left+.18,top,back],3),box([right-.18,0,front],[right,top,back],3),box([left,0,back-.18],[right,top,back],3),box([left,top,front],[right,top+.18,back],3)]+[rod([left+(right-left)*i/6,0,front],[left+(right-left)*i/6,top,front],.07,4) for i in range(7)]
+            recipes['iron_enclosure_'+name]=[box([left,-.12,front],[right,0,back],3),box([left,0,front],[left+.18,top,back],3),box([right-.18,0,front],[right,top,back],3),box([left+.09,0,back-.23],[right-.09,top,back-.05],3),box([left,top,front],[right,top+.18,back],3)]+[rod([left+(right-left)*i/6,0,front],[left+(right-left)*i/6,top,front],.07,4) for i in range(7)]
     return recipes,sockets,sources
 
 def outputs():
