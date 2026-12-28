@@ -83,9 +83,10 @@ def _segment_spans(subtitles):
 
 
 def _time_for_tick(seg, tick, *, is_end=False):
-    """Map a scene tick to seconds inside a segment using frame_subtitles when available."""
+    """Map a scene tick to seconds inside a segment (handles cumulative frame_subtitles seconds)."""
     rows = seg.get('rows') or []
     if rows:
+        base_s = float(rows[0]['seconds'])
         if is_end:
             chosen = None
             for row in rows:
@@ -95,12 +96,13 @@ def _time_for_tick(seg, tick, *, is_end=False):
                     break
             if chosen is not None:
                 step_s = 1.0 / max(seg['fps'], 1.0)
-                return min(seg['duration'] or (float(chosen['seconds']) + step_s), float(chosen['seconds']) + step_s)
-            return float(rows[0]['seconds'])
+                rel = float(chosen['seconds']) - base_s + step_s
+                return min(seg['duration'], rel) if seg['duration'] > 0 else rel
+            return 0.0
         for row in rows:
             if int(row['tick']) >= tick:
-                return float(row['seconds'])
-        return float(rows[-1]['seconds'])
+                return max(0.0, float(row['seconds']) - base_s)
+        return max(0.0, float(rows[-1]['seconds']) - base_s)
     span_ticks = max(1, seg['last_tick'] - seg['first_tick'] + 1)
     step_s = seg['duration'] / span_ticks if seg['duration'] > 0 else 0.05
     if is_end:

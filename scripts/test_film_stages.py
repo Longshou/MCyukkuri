@@ -13,7 +13,8 @@ import film_stages
 
 def _sample_subtitles():
     rows1 = [{'video': 'demo-01.mp4', 'tick': 80 + i, 'seconds': round(i * 0.05, 3)} for i in range(40)]
-    rows2 = [{'video': 'demo-02.mp4', 'tick': 120 + i, 'seconds': round(i * 0.05, 3)} for i in range(40)]
+    # Real subtitles.json uses cumulative seconds across segments.
+    rows2 = [{'video': 'demo-02.mp4', 'tick': 120 + i, 'seconds': round(2.0 + i * 0.05, 3)} for i in range(40)]
     return {
         'scene': {'id': 'sample', 'label': 'MD-99 示例'},
         'videos': [
