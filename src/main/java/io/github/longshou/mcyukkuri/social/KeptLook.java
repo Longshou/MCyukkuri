@@ -53,5 +53,8 @@ final class KeptLook {
 
     void forget(UUID id) { kept.remove(id); }
 
+    /** A thing lost while out of its place: the next look at {@code at} finds it gone. */
+    void lost(UUID id, Vec3 at) { kept.put(id, new Seen(at, false)); }
+
     void clear() { kept.clear(); }
 }
