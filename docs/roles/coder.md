@@ -43,6 +43,7 @@
 - **自动选路**：`javac_serial.py`、`gates.py`、`smoke_museum.py`、`colab_smoke.py`、`export.py`、`preview.py` 都经 `scripts/busy.py` 自动判断：用户在玩走 Colab（无槽或脏树退回本机 4 线程最低优先级单任务），空闲在本机跑（内存允许最多 3 个编译并发）。
 - **门禁**：合入 `origin/main` 后跑一次 `<py> scripts/gates.py --changed origin/main`（干净工作树的结果按 git tree 哈希缓存，增量 `javac` + 单测，不带 `--full`；稀疏树缺目录先 `git sparse-checkout disable`）。导出印记 `output unchanged` 的 `STALE` 不拦合入，每日统一跑 `export.py --verify --stale --jobs 3`。
 - **冒烟**：用 `smoke_museum.py` 或 `colab_smoke.py --worktree <工作树> [场景...]`（两者自动选本机／Colab）。硬卡 **FLOOR**（未声明死亡／溺水／饥饿／400 次重复拒绝、空日志、`ORPHAN`／`SPAWN` 与启用的 `FATE`／`LEDGER`／`PROGRESS`）与主角命运；既有 `FLAKY`／`MAIN-FLAKY`／`KNOWN` 直接记入报告，不反复重跑调参。PASS 不等于结论，须读日志确认主角结局。
+- **长跑**：`--days` 跑完须读 `life_record.py` 记录（触发是否如预期、哪些高频失败、哪些从未触发），查出的故障转成修复任务（用户 12-28）。
 - **演示**：需用户看的演示直接用 `<py> scripts/colab_capture.py demo --worktree <工作树> <场景> --decision "<看什么>"` 登记到「待你查看」。
 
 ## 5. 工作守则

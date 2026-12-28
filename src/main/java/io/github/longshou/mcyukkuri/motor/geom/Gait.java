@@ -51,6 +51,11 @@ public final class Gait {
         return Math.max(.55 * Math.min(1, left / .6), Math.cos(Math.toRadians(error)));
     }
 
+    /** When pressed against a wall/jamb, pivot toward the waypoint before pushing forward so wide bodies do not ping-pong across corners. */
+    public static double blockedFacingShare(double error) {
+        return Math.max(0, Math.cos(Math.toRadians(error)));
+    }
+
     public static double walk(double pace, double temperament) {
         return ease(pace * temperament, .12, HUMAN_WALK * .82);
     }

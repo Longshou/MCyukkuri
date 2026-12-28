@@ -396,12 +396,13 @@ public final class Encounter {
         Found fa = ay ? search(a, u, b) : null;
         Found fb = by ? search(b, u.reverse(), a) : null;
         double ca = ay ? YieldRule.cost(cost(fa), score(a, b)) : Double.POSITIVE_INFINITY, cb = by ? YieldRule.cost(cost(fb), score(b, a)) : Double.POSITIVE_INFINITY;
-        boolean owes = by && bn.madeRoomFor(a);
-        boolean aYields = !owes && YieldRule.aYields(ay, by, ca, cb, a.getId(), b.getId());
+        boolean parentKeeper = by && parentOnErrand(b, a);
+        boolean owes = by && !parentKeeper && bn.madeRoomFor(a);
+        boolean aYields = parentKeeper && ay || !owes && YieldRule.aYields(ay, by, ca, cb, a.getId(), b.getId());
         var keeper = aYields ? b : a;
         var yielder = aYields ? a : b;
         var found = aYields ? fa : fb;
-        String why = owes ? "made_room" : !(ay && by) ? "stays" : found.place() == null ? "no_place" : YieldRule.tie(ca, cb) ? "tie" : "cheaper";
+        String why = parentKeeper && ay ? "parent" : owes ? "made_room" : !(ay && by) ? "stays" : found.place() == null ? "no_place" : YieldRule.tie(ca, cb) ? "tie" : "cheaper";
         // No stand in reach: it stays where it is and only drops the walk (a retreat to the farthest clear station is for a body being passed).
         if (found.place() == null) found = new Found(null, yielder.position(), 0);
         double gap = a.position().subtract(b.position()).multiply(1, 0, 1).length() - Passage.halfWidth(a, u) - Passage.halfWidth(b, u);

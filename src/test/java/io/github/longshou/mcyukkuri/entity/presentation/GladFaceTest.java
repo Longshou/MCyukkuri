@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Ask;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Gate;
@@ -100,6 +102,54 @@ class GladFaceTest {
             assertEquals("teary_smile", opening(semantic, facts.mood("teary_smile")), semantic);
             assertEquals("closed_smile", opening(semantic, facts.mood("closed_smile")), semantic);
         }
+    }
+
+    @Test void milestonesAreNotDecorativeAndAdaptToLowSpirits() {
+        for (var semantic : new String[] {"joy.child_grown", "joy.lesson_learned", "joy.skill_shine", "joy.meal_joy",
+                "joy.birth_done", "joy.home_match", "joy.meal_tasty"}) {
+            var defaultRow = Moments.performanceRow(semantic, Facts.of(""));
+            assertEquals(false, Moments.decorative(defaultRow), semantic + " must not be decorative: " + defaultRow);
+            assertEquals("teary_smile", opening(semantic, Facts.of("").mood("teary_smile")), semantic + " shows tearful joy in low spirits");
+            assertEquals("closed_smile", opening(semantic, Facts.of("").mood("closed_smile")), semantic + " shows a small smile near rest");
+            assertEquals(true, Moments.milestone(semantic), semantic + " retries when busy");
+        }
+        assertEquals("achievement", PresentationFit.RULES.causes().get("joy.child_grown"));
+        assertEquals("achievement", PresentationFit.RULES.causes().get("joy.lesson_learned"));
+        assertEquals("achievement", PresentationFit.RULES.causes().get("joy.skill_shine"));
+        assertEquals("birth", PresentationFit.RULES.causes().get("joy.birth_done"));
+        assertEquals("pairing", PresentationFit.RULES.causes().get("joy.home_match"));
+        assertEquals("meal_content", Moments.clip("behavior_meal_content"));
+        assertFalse(Moments.milestone("joy.food_notice"), "food_notice is not a milestone");
+        assertFalse(Moments.milestone("joy.meal_swallow"), "meal_swallow is not a milestone");
+        for (var mood : new String[] {"", "closed_smile", "teary_smile"}) {
+            var noticeFacts = mood.isEmpty() ? Facts.of("take_food") : Facts.of("take_food").mood(mood);
+            var swallowFacts = (mood.isEmpty() ? Facts.of("fed") : Facts.of("fed").mood(mood)).state("swallow");
+            assertEquals(true, Moments.decorative(Moments.performanceRow("joy.food_notice", noticeFacts)),
+                    "joy.food_notice stays decorative for mood=" + mood);
+            assertEquals(true, Moments.decorative(Moments.performanceRow("joy.meal_swallow", swallowFacts)),
+                    "joy.meal_swallow stays decorative for mood=" + mood);
+        }
+        assertNull(Moments.row("condition_lonely"), "unused condition_lonely row removed");
+        assertEquals("", Moments.select("conditions", "lonely", ""), "unused conditions.lonely mapping removed");
+    }
+
+    @Test void deferredMilestoneStopsForGriefPainWaterCustodyDangerOrStaleReason() {
+        var ok = new Moments.MilestoneState(true, false, false, false, false, false, false, false, false,
+                false, false, false, false, false, false, false, false, false, true);
+        assertEquals(true, Moments.allowDeferredMilestone(ok));
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true)), "dead");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, true)), "grieving");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, true)), "mourning");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, true)), "hurting");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, true)), "weak");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, true)), "inWater");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, true)), "inCustody");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, true)), "carried");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, true)), "fighting");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, true)), "hunting");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, true)), "inDanger");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true)), "threatHeld");
+        assertEquals(false, Moments.allowDeferredMilestone(new Moments.MilestoneState(true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false)), "caller guard false");
     }
 
     // ---- the preview card: three eaters, one liked food (scripts/build_player_entries.py `meal_mood_showcase` quotes these three) ----
