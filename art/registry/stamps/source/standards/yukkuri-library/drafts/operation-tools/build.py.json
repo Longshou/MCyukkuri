@@ -12,7 +12,7 @@
   },
   "inputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "32a97cab0eee3fddfe9a54ca57c0f5a947e63968",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "0875f20dd591679562ddedf4f90911da9bb77d6f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json": "d12891a057aabaedf15a052b37cbec617afe09d0",
       "standards/yukkuri-library/drafts/operation-tools/README.md": "03d5cc14e4092aef7c2ff66e79e45f160bc2a7f4",
@@ -30,7 +30,7 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "32a97cab0eee3fddfe9a54ca57c0f5a947e63968",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "0875f20dd591679562ddedf4f90911da9bb77d6f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json": "d12891a057aabaedf15a052b37cbec617afe09d0"
     }
@@ -42,8 +42,8 @@
   "ledger": {
     "path": "art/props/operation-tools/manifest.json",
     "kind": "manifest_files",
-    "blob": "61d862bf28dcac1577753d0b6a5f487ac1c6fb8b",
-    "inputs_digest": "233749b0b2591bae3109bd9f92ad506bd67b195ae152b372f35621d5a2859ac7",
-    "outputs_digest": "079a02feff65964721797237aacba9175290f79103cec1edf3f74a1a2aed1afa"
+    "blob": "5c4ff0a1eabf9934e67e4c2e40b653158e48a4f4",
+    "inputs_digest": "0b28ffce63085636373f017942b43e6e94b5b09fc19768e1e3b2a591a747cbfd",
+    "outputs_digest": "0cc55ee48fea2a663dd79126c3ab0e79aab12950e702f029abd68750dd59fc2c"
   }
 }

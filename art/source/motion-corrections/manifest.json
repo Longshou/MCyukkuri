@@ -26,13 +26,13 @@
   "braid_rescue_author": "standards/yukkuri-library/interactions/braid-water-rescue/author.py",
   "braid_rescue_author_sha256": "f076bc22f9d8e17051182f318b7eee96b58d2622b355caadc278ee2a384cc244",
   "braid_rescue_geometry": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json",
-  "braid_rescue_geometry_sha256": "932103021697a119ffface67fdcc54fab69f054a3f2820149dd3f5285277f807",
+  "braid_rescue_geometry_sha256": "5796bb44336f890f6a991a761cfcfb316202261c1d02303702b3397d261bc30a",
   "exporter": "scripts/export_motion_corrections.py",
   "exporter_sha256": "4b6215d3ebed110fe70028d6b6d513e184844ac129599b6b2b29a7f6cd1ea528",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "23651e69c900dea7958805e0129165bc6abe92783fdaad21823ea7d7651c9178",
+  "placement_fit_sha256": "2382654ed46c40209316fd67f040257c6b345a97f6cf942b0a58c591ec9bdfed",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "8f240a9dce6175623a95cb5e92cd2ad0a867db776f78a9868dc7180d35d3925d",
+  "runtime_sha256": "7e77f26d8dfff3110dd1e8ad062c65db9aafb552974938cda09bf3eda60c0a30",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -86,7 +86,7 @@
     },
     "marisa_kotatsu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json",
-      "sha256": "3f2d8bf269fc86d8e9090ee579b4a7cb29f678aa8a996112cea8c4365494b9d7",
+      "sha256": "4979d5447d227abe6f53d67e2065577575aafd06984b1f16f7ca0ce698580d0c",
       "placement_fit": true
     },
     "marisa_sparse": {
@@ -156,7 +156,7 @@
     }
   },
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
-  "birth_pose_sha256": "bf3d73a0df5134e2b7822d57735643c0d90fde971c5604e8a62c3a0db7779a2c",
+  "birth_pose_sha256": "5bc04d9203d9e1f67943c9708eae3f5f455f777cbed811ff851bf4bc95baf9be",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "1cee1720dfdc957483b332c4d6d76a6010e325f9f7a32ca32704f038494d694f"
+  "side_profile_sha256": "5cffa15aa120ee376d46f4db0be15345e4c26004ec7d65d72f2012fef3316405"
 }

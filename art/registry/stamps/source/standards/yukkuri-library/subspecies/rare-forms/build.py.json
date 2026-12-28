@@ -39,9 +39,9 @@
       "art/source/rounded-runtime/reimu_wasa/textures/": "f0c37fa1b4332f31b9e0b925a6718ab1e616073121af22c313bf17d0e4788d1c",
       "art/source/rounded-runtime/reimu_wasa_deibu/": "31a10770e105c44890b33701d751731d8e3bd53441a9c246a0280d69cb3e44d9",
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "412589f0491a7978ac92ee71928fff900acda0c4296198ee4a9bd68f0fcdf937",
-      "src/main/resources/assets/mcyukkuri/textures/": "3da92c4fb85b3892e2a237c86d65487f42ecd46e1134b3fe8d6d081aeb47d9ee",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "17d2a3f29b608f4314088f3f9e37348fd7c8934f2031de825061615badd4a2d0",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a0d942d5e009b49a0787a7207845c6ba2d7eb24500d39399403c9292c8106bb2",
+      "src/main/resources/assets/mcyukkuri/textures/": "c276e7cdf2c71117fbc7df1bbdd794870df6917b74aa6b41b93bc33c6f233bf7",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "344c73fad746a2d4dba27b02fb259dfe5d356d8379bee49d5a3a3c53ad32f946",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "c7d82896bd7bf2c8aaae0610f11247944d0ea3437c13385946270aad2c36fb4a",
       "standards/yukkuri-library/subspecies/rare-forms/": "16f72e59ce549e6dbbf789310d5cd52beb7299323e1fde124b0fcd65820c9ed8"
     }
   },
@@ -78,7 +78,7 @@
       "art/source/rounded-runtime/marisa/": "24571bce63831d32a6b603cdcf69400c3be7f737112b1c32e7b32a05403fe9a5",
       "src/main/resources/assets/mcyukkuri/textures/": "f11adbaa6ac11bfd2a882a0ffacebc32ac40067cb16285157427147ec5f175c9",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "fdb29524f9df486ccf523498e0f5547160802332288a1f230269309a5be9787b",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a0d942d5e009b49a0787a7207845c6ba2d7eb24500d39399403c9292c8106bb2",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "c7d82896bd7bf2c8aaae0610f11247944d0ea3437c13385946270aad2c36fb4a",
       "standards/yukkuri-library/subspecies/rare-forms/": "22f1b00fbc78a5ffe0a5c92d243ebed9d2ec716b290568b5fd6d18ba49fd939e"
     }
   },

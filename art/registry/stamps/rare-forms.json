@@ -33,7 +33,7 @@
       "art/source/rare-forms-runtime/myon/textures/": "1dafbf22650cac816dda143554a4814ad41d561591f8b1c9a13952af9f80d438",
       "art/source/rare-forms-runtime/myon_redeye/": "e6ba5a4f7848070d65ffda02ebca56d1d49387985eec142650f7859bf91beba7",
       "art/source/rare-forms-runtime/myon_redeye/textures/": "ace540016797e2f79ff2e8ca5fa8d580e9254f3ddf7b50ca76e56ff51cbb7067",
-      "src/main/resources/assets/mcyukkuri/textures/": "807f2e6b9c493b4eb065c8f03611d2e1d3ec17c822097eff1efb7c1ebb640b8d",
+      "src/main/resources/assets/mcyukkuri/textures/": "d8d49dedc8b4bbffd8dbb139e14204bfc35e38d2973bc4d7ddeee8d22df00155",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "f701c71046f2a9a264d6ed7e99e5f0699744dc689739897c99add5d8ac628a2d",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "be7fec28385d9d1ff5064b84b07d26dfa5b02c1233ad13db0297460fdab4b66e",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "0420498b64bc304b26f88545becb685cde22b1aa4639e0e93f5a422b9e6d672d",
@@ -69,8 +69,8 @@
   ],
   "reads": {
     "buckets": {
-      "art/source/placement-fit/swatches/": "33bd8525f35340ac966a9718fafe0c5c5f13cfefd548469231dac8602372cf90",
-      "src/main/resources/assets/mcyukkuri/textures/": "300d99c8f057bf1c56e91c50d515d94a42daeb975230978ed39f96451bebcd3e",
+      "art/source/placement-fit/swatches/": "308ee434388149395a434905b2659119d039ebf9c21e022d69129a2cb4ba2f20",
+      "src/main/resources/assets/mcyukkuri/textures/": "d55780922b5427b5eb06693a118af706e225b39a5897dce1fae6197aebdbdfcf",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "9539f33becc26299960bdf4c0f5ae786588193d309e797e603b130a2ca67888f",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "1aa223dab1c90c3b127849c3eaecf8aee9d0abeedb6563be23988babbaa70e27",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "80958c2166bc8f18ddbfb72f0fa6972cd45515b5d3ac85f9ba2adf7993fc7400",
