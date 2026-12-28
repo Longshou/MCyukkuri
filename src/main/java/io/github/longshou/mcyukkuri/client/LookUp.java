@@ -68,8 +68,9 @@ final class LookUp {
     /** The share of the lean a clip leaves room for: none once the body does anything but stand and look. */
     private static float room(String clip) {
         if (clip.equals(YukkuriAction.IDLE.id())) return 1;
-        if (clip.equals(YukkuriAction.BIN_SNIFF.id())) return .8f;
-        if (clip.equals(YukkuriAction.LOOK_AROUND.id())) return .7f;
-        return clip.equals(YukkuriAction.THINK.id()) || clip.equals(YukkuriAction.NOD.id()) ? .4f : 0;
+        // Wondering and nodding tip the body by a few degrees only: what it asks or answers is said to the face above it.
+        if (clip.equals(YukkuriAction.THINK.id())) return .9f;
+        if (clip.equals(YukkuriAction.BIN_SNIFF.id()) || clip.equals(YukkuriAction.NOD.id())) return .8f;
+        return clip.equals(YukkuriAction.LOOK_AROUND.id()) ? .7f : 0;
     }
 }
