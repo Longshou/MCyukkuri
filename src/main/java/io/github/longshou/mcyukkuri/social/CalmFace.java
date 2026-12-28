@@ -31,7 +31,7 @@ public final class CalmFace {
             long clock,
             int seed) {}
 
-    private record Entry(String face, int weight) {}
+    record Entry(String face, int weight) {}
 
     private CalmFace() {}
 
