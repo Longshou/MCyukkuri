@@ -36,6 +36,7 @@ final class ShearSiteClient {
         var hit = CareWheelClient.pickHit(mc);
         if (hit == null || !(hit.getEntity() instanceof YukkuriEntity target)) return;
         if (!target.isAlive() || !target.adult() || target.deficient()
+                || !player.canInteractWithEntity(target, 0)
                 || player.distanceToSqr(target) > REACH_SQR
                 || Identity.STOCK.translationKey().equals(target.identityTranslationKey())) return;
         var site = SterilizationTarget.pick(player, target);

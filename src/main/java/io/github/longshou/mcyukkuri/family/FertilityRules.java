@@ -52,6 +52,12 @@ public final class FertilityRules {
         return drawLive ? Way.LIVE : Way.STEM;
     }
 
+    /** Pick which house partner lays eggs ({@code 0}, {@code 1}), or {@code -1} when neither can. */
+    public static int pickEggMother(boolean firstCan, boolean secondCan) {
+        if (firstCan) return 0;
+        return secondCan ? 1 : -1;
+    }
+
     public static int pack(boolean stalkCut, boolean bellyCut, boolean stimulated) {
         return (stalkCut ? CUT_STALK : 0) | (bellyCut ? CUT_BELLY : 0) | (stimulated ? STIMULATED : 0);
     }

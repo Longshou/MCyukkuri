@@ -1075,6 +1075,8 @@ public final class ScenarioCommands {
         var level=c.getSource().getLevel();
         var present=level.getPlayerByUUID(TOOL_OPERATOR);
         var player=present instanceof ServerPlayer operator?operator:FakePlayerFactory.getMinecraft(level);
+        var prevPos = player.position();
+        float prevYaw = player.getYRot(), prevPitch = player.getXRot();
         player.setPos(c.getSource().getPosition());
         if (action.sterilizes()) {
             var aimed = action == CareAction.STERILIZE_STALK ? SterilizationSite.Site.STALK : SterilizationSite.Site.BELLY;
@@ -1089,11 +1091,21 @@ public final class ScenarioCommands {
             if (action.shears()) {
                 var site = action.sterilizes() ? SterilizationTarget.pick(player, target) : SterilizationSite.Site.NONE;
                 var menu = new CareMenu(0, player.getInventory(), target.getId(), true, false, false, null, site);
+                if (OperatorHands.firstPerson() && action.sterilizes() && present instanceof ServerPlayer
+                        && (menu.actions() & (1L << action.id())) != 0) {
+                    OperatorHands.cut(target, action == CareAction.STERILIZE_STALK ? "stalk" : "belly");
+                    return 1;
+                }
                 return menu.clickMenuButton(player, action.id()) ? 1 : 0;
             }
             return tool.interactLivingEntity(player, target, InteractionHand.MAIN_HAND).consumesAction() ? 1 : 0;
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, previous);
+            if (OperatorHands.firstPerson() && present instanceof ServerPlayer operator) {
+                operator.setPos(prevPos);
+                operator.setYRot(prevYaw);
+                operator.setXRot(prevPitch);
+            }
         }
     }
 
@@ -1167,6 +1179,7 @@ public final class ScenarioCommands {
         String item = StringArgumentType.getString(c, "item");
         if (OperatorHands.firstPerson() && !item.startsWith("stranger_")
                 && c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer hand) {
+            if (item.equals("profile")) { OperatorHands.profile(target); return 1; }
             // The hand has to be at the body before it takes it.
             if (item.equals("lift") && hand.distanceTo(target) > 2.6 && ownerAt(c, 2) == 0) return 0;
             if (OperatorHands.ask(item, target)) return 1;

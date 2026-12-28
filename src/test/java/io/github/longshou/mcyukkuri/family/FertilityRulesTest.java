@@ -53,6 +53,11 @@ class FertilityRulesTest {
         assertTrue(FertilityRules.canBear(Way.EGG, Way.EGG, false, false, false, true));
         assertFalse(FertilityRules.canBear(Way.EGG, Way.EGG, false, true, false, true));
         assertTrue(FertilityRules.sterile(Way.EGG, false, true, false));
+        // Egg mother selection never depends on UUID ordering.
+        assertEquals(0, FertilityRules.pickEggMother(true, true));
+        assertEquals(0, FertilityRules.pickEggMother(true, false));
+        assertEquals(1, FertilityRules.pickEggMother(false, true));
+        assertEquals(-1, FertilityRules.pickEggMother(false, false));
 
         // Deficient and non-conceiving identity block every way regardless of cuts.
         assertTrue(FertilityRules.sterile(null, false, false, true));

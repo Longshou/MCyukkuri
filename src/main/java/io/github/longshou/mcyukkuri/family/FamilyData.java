@@ -655,11 +655,11 @@ public final class FamilyData extends SavedData {
         return plan(level,mother,father,kind,anchor,List.of());
     }
     private Plan plan(ServerLevel level,YukkuriEntity mother,YukkuriEntity father,BirthKind kind,GlobalPos anchor,List<Float> sizes){
-        if(!mother.family().canReproduceWith(father))return refused("pair");
-        if(!canCarryMore(mother.getUUID(),kind)||fatherHasExclusiveBrood(father.getUUID(),mother.getUUID()))return refused("busy");
         if(kind==BirthKind.EGG != mother.profile().houseBody())return refused("kind");
         if(mother.profile().pool()==BreedingPool.PREDATOR&&kind!=BirthKind.LIVE)return refused("kind");
         if(!mother.family().canConceive(kind))return refused("cannot_conceive");
+        if(!mother.family().canReproduceWith(father))return refused("pair");
+        if(!canCarryMore(mother.getUUID(),kind)||fatherHasExclusiveBrood(father.getUUID(),mother.getUUID()))return refused("busy");
         long seed=mother.getUUID().getMostSignificantBits()^father.getUUID().getLeastSignificantBits()^mother.family().conceptions();
         var pool=mother.profile().pool();
         if (pool == BreedingPool.PREDATOR && sizes.size() > pool.maxYoung) return refused("litter_size");

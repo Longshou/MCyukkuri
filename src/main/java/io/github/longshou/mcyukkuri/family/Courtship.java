@@ -254,8 +254,13 @@ final class Courtship {
     boolean ready(boolean needHome) { return ready(needHome, false); }
 
     boolean ready(boolean needHome, boolean allowStalkRecovery) {
+        return ready(needHome, allowStalkRecovery, false);
+    }
+
+    boolean ready(boolean needHome, boolean allowStalkRecovery, boolean allowBellyCutHouseFather) {
         var s = Participation.snapshot(o.entity());
-        return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&(o.recovery()==0||allowStalkRecovery)
+        boolean fertile = !o.sterile() || allowBellyCutHouseFather && o.entity().profile().houseBody() && !o.entity().subspecies().deficient();
+        return o.entity().status().identity().canConceive()&&o.adult()&&fertile&&!o.elder()&&(o.recovery()==0||allowStalkRecovery)
                 &&s.physicalBase(s.aboard(), false, false)&&o.entity().body().coreIntact()
                 &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
                 &&!o.entity().pet().busy()&&!o.entity().grieving()
@@ -328,7 +333,8 @@ final class Courtship {
         if(!arr&&(selfStalk&&!o.wishfulForAnotherStalk()||otherStalk&&!other.family().wishfulForAnotherStalk()))return false;
         boolean allowSelf=selfStalk||arrangedOrMate&&otherStalk&&o.brood()==null;
         boolean allowOther=otherStalk||arrangedOrMate&&selfStalk&&other.family().brood()==null;
-        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst,allowSelf)||!other.family().ready(!arr&&!tryst,allowOther)
+        boolean allowHouseBellyCutFather=o.entity().profile().houseBody()&&!o.sterile();
+        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst,allowSelf)||!other.family().ready(!arr&&!tryst,allowOther,allowHouseBellyCutFather)
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
         if(!FamilyData.get(o.level()).canPair(o.entity(),other,true,declined))return false;

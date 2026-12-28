@@ -1958,6 +1958,9 @@ public final class FamilyLife {
     public boolean ready() { return courtship.ready(); }
     public boolean ready(boolean needHome) { return courtship.ready(needHome); }
     boolean ready(boolean needHome, boolean allowStalkRecovery) { return courtship.ready(needHome, allowStalkRecovery); }
+    boolean ready(boolean needHome, boolean allowStalkRecovery, boolean allowBellyCutHouseFather) {
+        return courtship.ready(needHome, allowStalkRecovery, allowBellyCutHouseFather);
+    }
     public void arrange(UUID other){ courtship.arrange(other); }
     /** Shop service check: can the two mate if brought together, ignoring distance, homes, recognition and affinity. */
     public static boolean arrangedMatch(YukkuriEntity a,YukkuriEntity b) { return Courtship.arrangedMatch(a,b); }
