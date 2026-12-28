@@ -20,4 +20,11 @@ public final class GreetingMath {
     public static float gladWarmth(boolean owned, int closeness) {
         return owned ? 1.0f + 0.3f * Math.clamp(closeness / 50f, 0f, 1f) : 1.0f;
     }
+
+    /** The face of a GLAD answer to a person: how well it knows them, and whether it would rather not admit that it is pleased. */
+    public static String gladFace(int closeness, boolean owned, double cocky) {
+        if (closeness >= BondLevels.AFFINITY_ACQUAINTED && cocky >= .5) return "pleased_aside";
+        if (closeness >= BondLevels.AFFINITY_CLOSE) return "happy";
+        return !owned && closeness < BondLevels.AFFINITY_ACQUAINTED ? "look_up_curious" : "open_smile";
+    }
 }
