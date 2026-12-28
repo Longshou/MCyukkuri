@@ -2419,7 +2419,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 humanListener, asked.reason(), asked.phase(),
                 temp.curlingCold() ? 3 : temp.shivering() ? 2 : 1,
                 food < 10 ? 3 : food < 20 ? 2 : 1);
-        String chorusKey = matter != null ? matter.key() : asked.semantic();
+        String chorusKey = matter != null ? matter.key()
+                : !asked.semantic().isEmpty() ? asked.semantic()
+                : SpeechTiming.chorusKey(event, asked.listenerId() == null ? null : asked.listenerId().toString());
         if (!asked.owner()) {
             // Lines with an onSpoken callback own their trigger/gating (e.g. a lost child crying to parents, cold complaint to a parent).
             if (asked.outcome() == null && matter != null && !speechTiming.allowsMatter(matter.key(), matter.severity())) return said(asked, false);

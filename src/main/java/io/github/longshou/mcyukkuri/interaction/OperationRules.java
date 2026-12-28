@@ -20,17 +20,6 @@ final class OperationRules {
     static final int UNTIL_LET_GO = Integer.MAX_VALUE;
 
     /**
-     * Which of its beats (1 to 3) a body in a strange hand shows at this tick of the hold, 0 for none: three within the first seven
-     * seconds, then one every six seconds for as long as the hand holds on.
-     */
-    static int liftBeat(int elapsed) {
-        if (elapsed == 45) return 1;
-        if (elapsed == 95) return 2;
-        if (elapsed < 135 || (elapsed - 135) % 120 != 0) return 0;
-        return elapsed == 135 ? 3 : 1 + ((elapsed - 135) / 120 - 1) % 3;
-    }
-
-    /**
      * How long a body just lifted by a hand is "flying in the sky" before it takes the hand for what it is: about two seconds, a little
      * longer for one that collects itself slowly; shorter when it was in a hand a short while ago and knows the feeling, the more the
      * more recent. How long it takes to forget grows with wits. {@code sinceHeld} is negative for one never held.
