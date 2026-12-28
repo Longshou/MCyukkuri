@@ -70,6 +70,10 @@ class DangerMathTest {
         assertTrue(child > single);
         assertTrue(timid > bold);
         assertTrue(cornered <= 520, "cornered hide stays capped so a trapped body cannot starve");
+        int warnBold = DangerMath.hideTicks(0f, 0, false, true, false, false, 90, 50);
+        int warnTimid = DangerMath.hideTicks(0f, 0, false, true, false, false, 10, 50);
+        assertTrue(warnBold >= 200 && warnTimid <= 320 && warnTimid > warnBold,
+                "non-harm warning hide stays shorter than harm hide and scales by boldness");
     }
 
     @Test void hideStepProgressesQuietThenPeepThenStepOut() {

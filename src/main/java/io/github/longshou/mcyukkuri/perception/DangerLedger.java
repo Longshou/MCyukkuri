@@ -459,10 +459,16 @@ final class DangerLedger {
         return e == null ? Long.MIN_VALUE / 4 : e.lastHarmAt;
     }
 
+    boolean hasHarm(UUID actor) {
+        long now = now();
+        Entry e = actor == null ? pickBest(now, true, id -> false) : actors.get(actor);
+        return e != null && (e.lethal || e.blows > 0 || e.strengthAt(now) > DangerMath.ACTIVE_FLOOR);
+    }
+
     int hideTicks(UUID actor, boolean nearHome, boolean adult, boolean cornered) {
         long now = now();
         Entry e = actor == null ? pickBest(now, true, id -> false) : actors.get(actor);
-        if (e == null) return DangerMath.MIN_HARM_HIDE;
+        if (e == null) return DangerMath.hideTicks(0f, 0, nearHome, adult, false, cornered, bold(), control());
         boolean peerOnly = e.kind == SourceKind.PEER && !e.lethal;
         return DangerMath.hideTicks(e.strengthAt(now), e.blows, nearHome, adult, peerOnly, cornered, bold(), control());
     }
