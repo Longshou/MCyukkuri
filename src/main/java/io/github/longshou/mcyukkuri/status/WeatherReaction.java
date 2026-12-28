@@ -100,7 +100,7 @@ public final class WeatherReaction {
     private BlockPos floodRefusedOrigin, floodRefusedWater;
     private int floodRefusedCount;
     int ticks;
-    private boolean spoke, shakeAfterWater;
+    private boolean spoke, shakeAfterWater, chilledThisSpell;
     /** HUDDLE: who it presses beside (null alone), whether it walked over (the other holds still), the tick the pair pressed
      *  together (their shared clip clock, -1 before), which side the partner is on and the way both face. Each of the two decides and
      *  writes only its own: the one that walked over declares who it goes to, the other answers by taking that one in (or not) when it
@@ -164,6 +164,7 @@ public final class WeatherReaction {
         }
         if (sky == Sky.CLEAR && stage == Stage.NONE && !y.level().isRaining() && !y.habitat().leaking()) {
             spoke = false;
+            if (y.life().wetness() <= 0 && !y.life().temperature().cold()) chilledThisSpell = false;
             resetShelterAttempts();
             blockedCoverFrom.clear();
         }
@@ -325,7 +326,10 @@ public final class WeatherReaction {
                 if (!spoke) {
                     spoke = true;
                     boolean storm = sky == Sky.STORM;
-                    if (y.life().wetness() > 0 || y.life().temperature().cold()) y.mind().felt(EmotionEvent.CHILLED); // running from rain is not cold
+                    if (stage != Stage.FLOOD && !chilledThisSpell && (y.life().wetness() > 0 || y.life().temperature().cold())) {
+                        chilledThisSpell = true;
+                        y.mind().felt(EmotionEvent.CHILLED); // fire once per cold/wet spell; continuous exposure is sampled in MindLife
+                    }
                     String runFace = storm ? "surprise" : BanditLook.restCondition(y) != null ? EcologyPresentation.bandHurryFace(y) : RainShelter.face(y);
                     String runLine = stage == Stage.FLOOD ? "afraid" : RainShelter.line();
                     y.showReaction(runFace, runLine, FaceRules.Tier.MEDIUM);
@@ -420,8 +424,16 @@ public final class WeatherReaction {
         }
         refreshShelterAttempts();
         if (shelterAttempts.exhausted()) { chosenCover = null; cover = null; return; }
-        chosenCover = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, false);
+        Vec3 dangerAt = dangerPos();
+        chosenCover = CoverSearch.chooseCover(y, dangerAt, 0, this::coverAllowed, false);
+        if (chosenCover == null && y.life().wetness() >= 60f)
+            chosenCover = CoverSearch.chooseCover(y, dangerAt, 0, this::coverAllowed, true);
         cover = chosenCover == null ? null : chosenCover.pos();
+    }
+
+    private Vec3 dangerPos() {
+        var fix = y.status().reactions().threat().evidence();
+        return fix == null ? null : fix.at();
     }
 
     private boolean retargetCover(Reason reason) {
@@ -429,7 +441,10 @@ public final class WeatherReaction {
         recordShelterFailure(previous, reason);
         refreshShelterAttempts();
         if (shelterAttempts.exhausted()) return false;
-        var next = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, false);
+        Vec3 dangerAt = dangerPos();
+        var next = CoverSearch.chooseCover(y, dangerAt, 0, this::coverAllowed, false);
+        if (next == null && y.life().wetness() >= 60f)
+            next = CoverSearch.chooseCover(y, dangerAt, 0, this::coverAllowed, true);
         if (next != null && !next.pos().equals(previous)) {
             chosenCover = next;
             cover = next.pos();

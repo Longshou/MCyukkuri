@@ -674,12 +674,71 @@ public final class PetLife {
         }
     }
 
+    /**
+     * A pet wrapped up with something it has to get rid of looks for its owner (docs/features/care-and-life.md, 裹久了便秘): it walks to
+     * where it sees the owner, or last saw it, and asks there (PetRequests).
+     */
+    public static final class SeekOwnerGoal extends DriveGoal {
+        private static final double NEAR = 2.5;
+        private final YukkuriEntity animal;
+        private final GoTo.Travel travel = new GoTo.Travel();
+
+        public SeekOwnerGoal(YukkuriEntity animal) {
+            super(animal);
+            this.animal = animal;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean calls() {
+            return animal.pet().isPet() && animal.pet().care().swaddled() && animal.life().wrapAsking() && animal.pet().calm()
+                    && !animal.life().isSleeping() && !animal.isLeashed() && !animal.duty().claimed();
+        }
+
+        private Vec3 ownerAt() {
+            var seen = animal.pet().ownerSeen();
+            return seen != null && animal.position().distanceToSqr(seen) > NEAR * NEAR ? seen : null;
+        }
+
+        @Override protected boolean eligible() { return calls() && ownerAt() != null; }
+
+        @Override protected List<Desire> wants() {
+            var at = ownerAt();
+            if (at == null) return List.of();
+            var held = animal.drive().held();
+            if (held != null && held.executor() == this) return List.of(held.desire());
+            var cell = BlockPos.containing(at);
+            return List.of(Desire.offer("pet", "seek_owner", cell, 62, Math.sqrt(animal.position().distanceToSqr(at)), Tier.ORDINARY,
+                    () -> List.of(cell), () -> "owner_at=" + cell));
+        }
+
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            var at = ownerAt();
+            if (at == null || !travel.admits(animal, at)) return false;
+            GameplayLog.event(animal, "pet", "wrap seek owner at={}", GameplayLog.at(at));
+            return true;
+        }
+
+        @Override public ExecutorGate.Step advance() {
+            animal.pet().observeOwner();
+            var at = ownerAt();
+            if (!calls() || at == null) return ExecutorGate.Step.DONE;
+            var result = travel.tick("pet_seek_owner", animal, at, .8, () -> animal.position().distanceToSqr(at) <= NEAR * NEAR);
+            if (result == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
+            // At the last place with nobody to be seen there, or no way to it: wait until the owner is seen again.
+            animal.pet().clearOwnerSeen();
+            return ExecutorGate.Step.DONE;
+        }
+
+        @Override public void end(String reason) { travel.stop(); }
+    }
+
     /** Where a stray steps away to after its badge was taken, or a pet bolts after a grip release, or chases a departing former owner. */
     private Vec3 stepStand;
     private double stepSpeed;
     private long stepUntil;
     private UUID chaseOwner;
     private long chaseUntil;
+    private Vec3 ownerSeen;
     private OwnerHandReaction.Beat abandonBeat;
     private UUID abandonFormer;
     private long gripReleaseUntil;
@@ -843,12 +902,22 @@ public final class PetLife {
         if (animal.tickCount % 40 == 7) BadgeSocial.scan(animal);
     }
 
+    /** Passively refreshes the last seen owner position outside read-only goal selection. */
+    void observeOwner() {
+        var owner = presentOwner();
+        if (owner == null) ownerSeen = null;
+        else if (Senses.sees(animal, owner)) ownerSeen = owner.position();
+    }
+    Vec3 ownerSeen() { return ownerSeen; }
+    void clearOwnerSeen() { ownerSeen = null; }
+
     public void tick() {
         if (animal.level().isClientSide) return;
         // Run after all entity/NeoForge data has loaded, before ownership-dependent routines.
         if (animal.tickCount == 1) PetPrivileges.note(animal);
         if (townRoots && animal.tickCount % 100 == 1) VillageStrays.observe(animal);
         if (cooldown > 0) cooldown--;
+        if (animal.tickCount % OWNER_SAMPLE == 0) observeOwner();
         lessons.tick(); care.tick(); tickPerformance(); tickOwnerLine(); tickAbandoned();
         conscience.wheelWait().expireCheck();
         discovery.tick(animal);

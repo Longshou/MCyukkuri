@@ -194,6 +194,26 @@
       "category": "vegetable",
       "effects": []
     },
+    "minecraft:honeycomb": {
+      "nutrition": 14,
+      "taste": 86,
+      "filling": 0.5,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "honey",
+      "effects": ["sweet"],
+      "stress": -6,
+      "boredom": 12
+    },
+    "minecraft:pumpkin": {
+      "nutrition": 24,
+      "taste": 40,
+      "filling": 1.6,
+      "dryness": -4,
+      "diet": "plant",
+      "category": "crop",
+      "effects": []
+    },
     "minecraft:sweet_berries": {
       "nutrition": 12,
       "taste": 66,

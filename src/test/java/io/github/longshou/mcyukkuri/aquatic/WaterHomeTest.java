@@ -38,6 +38,28 @@ class WaterHomeTest {
         assertTrue(WaterHome.weighed(wish(0, false, 100, false), 0, 0, 0, false) >= 20);
     }
 
+    @Test void hungerAndFoodPlacesWeighStayAgainstLookElsewhere() {
+        // Fed: hunger neither keeps her ashore nor sends her looking elsewhere.
+        assertEquals(new WaterHome.FoodPull(0, 0), WaterHome.food(0, false, true, true));
+        // Food in reach here: stay to eat.
+        assertEquals(new WaterHome.FoodPull(45, 0), WaterHome.food(45, true, false, true));
+        // Hungry ashore, nothing within 8 blocks yet, not searched out: stay so foraging sweeps 12-24 blocks first.
+        var sweep = WaterHome.food(hunger(40), false, false, true);
+        assertEquals(45, sweep.stay());
+        assertEquals(0, sweep.seek());
+        assertTrue(WaterHome.weighed(wish(0, false, 100, false), sweep.seek(), sweep.stay(), 0, false) < 20);
+        // Searched out here with an unbare bank (or larder) elsewhere: leave to look elsewhere.
+        var leave = WaterHome.food(hunger(40), false, true, true);
+        assertEquals(0, leave.stay());
+        assertEquals(45, leave.seek());
+        assertTrue(WaterHome.weighed(Math.max(wish(0, false, 100, false), 60), leave.seek(), leave.stay(), 0, false) > 60);
+        // Searched out here with NO unbare bank (e.g. barren 4x4 puddle, or water_side without boat): do not bounce back.
+        var bareBoth = WaterHome.food(hunger(14), false, true, false);
+        assertEquals(123, bareBoth.stay());
+        assertEquals(0, bareBoth.seek());
+        assertTrue(WaterHome.weighed(WaterHome.wish(100, 8000, true, 0, true), bareBoth.seek(), bareBoth.stay(), 0, false) < 0);
+    }
+
     @Test void theNightAshoreWeighsAndWhatHoldsHerEndsIt() {
         assertTrue(WaterHome.weighed(80, 0, 0, 60, false) < WaterHome.weighed(80, 0, 0, 0, false));
         assertTrue(WaterHome.weighed(80, 0, 0, 0, false) < WaterHome.weighed(80, 40, 0, 0, false));

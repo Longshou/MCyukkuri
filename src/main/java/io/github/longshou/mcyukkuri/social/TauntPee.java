@@ -33,7 +33,7 @@ public final class TauntPee {
         if (actor == null || target == null || actor == target || !(actor.level() instanceof ServerLevel level))
             return false;
         if (actor.getVariant() == YukkuriVariant.CHEN || actor.family().adult()) return false;
-        if (!actor.isAlive() || actor.isPassenger() || actor.leafSwaddle().wrapped()
+        if (!actor.isAlive() || actor.isPassenger() || actor.life().wrappedUp()
                 || actor.life().isSleeping() || actor.isInWaterOrBubble() || actor.profile().dangerToYukkuri())
             return false;
         float pressure = actor.life().urine();

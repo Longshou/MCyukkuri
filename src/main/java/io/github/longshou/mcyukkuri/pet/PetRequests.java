@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.life.Duty;
 import io.github.longshou.mcyukkuri.life.Sweets;
+import io.github.longshou.mcyukkuri.life.WrapStrain;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import io.github.longshou.mcyukkuri.perception.Belief;
@@ -35,7 +36,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * driven by game ticks only. All numbers are project-original.
  */
 public final class PetRequests {
-    public enum Kind { FOOD, WARM, NUZZLE, PLAY, SNACK, WALK, WATER, HOME_WATER }
+    public enum Kind { FOOD, WARM, NUZZLE, PLAY, SNACK, WALK, WATER, HOME_WATER, TOILET }
     private static final int REQUEST_MASK = (1 << Kind.values().length) - 1;
     /** Ticks between looks for a need, between two requests of one pet, a request's lifetime; requests per pet and per owner and game day. */
     public static final int INTERVAL = 100, COOLDOWN = 2400, LIFETIME = 1200, PER_DAY = 6, PER_OWNER = 12;
@@ -90,6 +91,8 @@ public final class PetRequests {
     }
     private Kind pick(Player owner) {
         var life = animal.life(); var daily = animal.dailyLife(); var pet = animal.pet();
+        // A body wrapped up with a load it cannot get rid of asks to be let out before anything else.
+        if (ready(Kind.TOILET) && pet.care().swaddled() && life.wrapAsking()) return Kind.TOILET;
         if (ready(Kind.FOOD) && life.nutrition() < 45
                 && animal.family().canEatIndependently() && animal.childhood().canEatSolid() && !life.hasBowlFood(Knowledge.WORTH_A_LOOK)) return Kind.FOOD;
         // A body checks its own fixtures before it begs: a bowl or waterer it believes stocked, or has not looked at, is worth a walk first.
@@ -119,6 +122,10 @@ public final class PetRequests {
         var life = animal.life();
         var daily = animal.dailyLife();
         if (life.nutrition() >= 55) relieved(Kind.FOOD);
+        if (!life.wrapAsking()) relieved(Kind.TOILET);
+        else if (!ready(Kind.TOILET) && animal.pet().care().swaddled()
+                && animal.level().getGameTime() - lastAt >= WrapStrain.petToiletRepeatDelay(life.personality().temperament(), life.wrapStuck()))
+            relieved(Kind.TOILET);
         if (!ready(Kind.WATER) && waterAnswered(life)) relieved(Kind.WATER);
         if (!life.temperature().cold() || animal.pet().care().swaddled()) relieved(Kind.WARM);
         if (daily.affectionNeed() <= 50) relieved(Kind.NUZZLE);
@@ -133,6 +140,7 @@ public final class PetRequests {
             sum += y.pet().care().requests().today;
         return sum;
     }
+    public boolean ownerListening() { return ownerNear() != null; }
     private Player ownerNear() {
         var pet = animal.pet(); var owner = pet.owner() == null ? null : animal.level().getPlayerByUUID(pet.owner());
         return owner != null && owner.isAlive() && !owner.isSpectator() && owner.distanceToSqr(animal) <= RANGE * RANGE && owner.hasLineOfSight(animal) ? owner : null;
@@ -144,11 +152,21 @@ public final class PetRequests {
         if (pet.busy() || !pet.calm() || pet.lessons().awaitingFeedback() || pet.care().habitWindow()
                 || pet.conscience().answeringRule() || animal.duty().holds(Duty.Kind.RULES)) return;
         long now = animal.level().getGameTime();
+        var life = animal.life();
+        boolean stuckWrap = pet.care().swaddled() && life.wrapStuck();
+        boolean askWrap = pet.care().swaddled() && life.wrapAsking();
         int cooldown = COOLDOWN * (sulked ? 3 : 1);
-        if (now - lastAt < cooldown || today >= PER_DAY) return;
+        boolean ordinaryReady = now - lastAt >= cooldown && today < PER_DAY;
+        boolean toiletReady = askWrap && now - lastAt >= WrapStrain.petToiletRepeatDelay(life.personality().temperament(), stuckWrap)
+                && (today < PER_DAY || stuckWrap);
+        if (!ordinaryReady && !toiletReady) return;
         var owner = ownerNear();
-        if (owner == null || ownerTotal(owner) >= PER_OWNER) return;
-        var kind = pick(owner);
+        if (owner == null) return;
+        boolean canOrdinary = ordinaryReady && ownerTotal(owner) < PER_OWNER;
+        boolean canToilet = toiletReady && (ownerTotal(owner) < PER_OWNER || stuckWrap);
+        if (!canOrdinary && !canToilet) return;
+        var kind = canOrdinary ? pick(owner) : ready(Kind.TOILET) ? Kind.TOILET : null;
+        if (kind == Kind.TOILET && !canToilet) return;
         if (kind != null) start(kind, owner);
     }
 
@@ -178,6 +196,7 @@ public final class PetRequests {
             case SNACK -> "ask_snack";
             case WALK -> "ask_walk";
             case HOME_WATER -> "want_water_home";
+            case TOILET -> animal.life().wrapStuck() ? "wrap_stuck" : "wrap_ask";
         };
         var personality = animal.life().personality();
         var bond = personality.relation(animal.pet().owner());
@@ -195,9 +214,14 @@ public final class PetRequests {
                 : switch (kind) { case FOOD -> predator ? "water" : "food"; case WALK -> "walk"; case HOME_WATER -> "water"; default -> "plain"; };
         var facts = Facts.of(event).band(demand ? "demand" : band).to(animal.pet().presentOwner());
         // the insulting demand line is for strays facing strangers; a pet asks its keeper
-        if (!Performances.play(animal, "anger.request_voice", facts)) return false;
+        String moment = kind == Kind.TOILET ? (animal.life().wrapStuck() ? "sad.wrap_stuck" : "sad.need_care") : "anger.request_voice";
+        boolean shown = kind == Kind.TOILET
+                ? (animal.life().wrapStuck() ? Performances.play(animal, "sad.wrap_stuck", facts)
+                        : Performances.play(animal, "sad.need_care", facts))
+                : Performances.play(animal, "anger.request_voice", facts);
+        if (!shown) return false;
         GameplayLog.event(animal,"request","beat=ask face={} line={} kind={}",
-                Performances.face("anger.request_voice", facts),event,kind);
+                Performances.face(moment, facts),event,kind);
         dropCard();
         var at = markPos();
         card = switch (kind) {
@@ -209,6 +233,7 @@ public final class PetRequests {
             case SNACK -> Staging.itemCard(level(), at, new ItemStack(ModItems.SWEET_CANDY.get()), 100, .55f);
             case WALK -> Staging.itemCard(level(), at, new ItemStack(Items.LEAD), 100, .55f);
             case HOME_WATER -> Staging.itemCard(level(), at, new ItemStack(Items.WATER_BUCKET), 100, .55f);
+            case TOILET -> Staging.itemCard(level(), at, new ItemStack(ModItems.TOILET.get()), 100, .55f);
         };
         return true;
     }
@@ -230,6 +255,7 @@ public final class PetRequests {
             case WALK -> walked >= WALK_METERS ? Closure.GIVEN : null;
             case SNACK -> null; // answered by the sweet itself (PetCare.snackEaten)
             case HOME_WATER -> DomainHooks.longAway(animal) ? null : Closure.GIVEN;
+            case TOILET -> !animal.pet().care().swaddled() ? Closure.GIVEN : !life.wrapAsking() ? Closure.MET : null;
         };
     }
 

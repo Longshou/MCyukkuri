@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.entity;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.body.GraveBlock;
-import io.github.longshou.mcyukkuri.family.LeafSwaddle;
 import io.github.longshou.mcyukkuri.family.RemainsStem;
 import io.github.longshou.mcyukkuri.body.GraveBlockEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -281,8 +280,6 @@ public final class RemainsEntity extends Entity {
             if(sukkiriExhaustion)tag.putBoolean("SukkiriExhaustion",true);
             // The remains form follows the real cause; the internal cause survives a generic killing carrier.
             if(internalCause!=null&&!internalCause.isEmpty())tag.putString(RemainsCause.INTERNAL,internalCause);
-            // Died of retention: the hardened leaf stays on with the stool it held and the swelling (LeafSwaddle.died hands it over).
-            if(LeafSwaddle.RETENTION.equals(internalCause)&&source.leafSwaddle().wrapped())tag.put(LeafSwaddle.REMAINS_KEY,source.leafSwaddle().remainsWrap());
             String category=RemainsCause.category(cause,internalCause,stemDepletion&&cause!=null&&cause.is(DamageTypes.STARVE),sukkiriExhaustion);
             // An offered body is cleaved down the middle (the cause only decides whether it still can be): each half holds half of the real
             // food, and the remains are as wide as both halves lie so picking, culling and contact cover them.

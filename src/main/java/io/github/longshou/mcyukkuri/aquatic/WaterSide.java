@@ -44,6 +44,7 @@ final class WaterSide implements Intent {
     @Override public List<Method> methods() { return List.of(Plan.of("to_the_water", this::derive)); }
 
     private List<Supplier<Step>> derive() {
+        AquaticLife.noteStranded(body);
         if (edge == null) {
             if (speaks.getAsBoolean() && Performances.play(body, "anger.request_voice", Facts.of("want_water_home").band("water")))
                 GameplayLog.event(body, "aquatic", "water_side says want_water_home");

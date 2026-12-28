@@ -22,9 +22,9 @@ public final class HotFloorEscape {
     private double floorY;
 
     HotFloorEscape(YukkuriEntity entity) { this.entity = entity; }
-    /** Underfoot heat or damaging contact plants (sweet berry bush, cactus) the body must jump out of at once. */
+    /** Underfoot heat or a cactus the body must jump out of at once. */
     public static boolean triggeredBy(DamageSource s) {
-        return InjuryModel.underfoot(s) || s.is(DamageTypes.SWEET_BERRY_BUSH) || s.is(DamageTypes.CACTUS);
+        return InjuryModel.underfoot(s) || s.is(DamageTypes.CACTUS);
     }
     public boolean active() { return entity.level().getGameTime() < escapeUntil && entity.isAlive() && !entity.isPassenger(); }
 
@@ -51,7 +51,7 @@ public final class HotFloorEscape {
         for (var pos : BlockPos.betweenClosed(BlockPos.containing(feet.minX, feet.minY, feet.minZ),
                 BlockPos.containing(feet.maxX, feet.maxY, feet.maxZ))) {
             var state = entity.level().getBlockState(pos);
-            if (state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.CACTUS)) return true;
+            if (state.is(Blocks.CACTUS)) return true;
         }
         return false;
     }

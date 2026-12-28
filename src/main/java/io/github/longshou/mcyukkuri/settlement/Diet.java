@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +13,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
@@ -24,8 +22,9 @@ import net.minecraft.world.phys.Vec3;
  * A species' own food: the wild plants it picks where they grow (the water group also what grows by its water on land:
  * ripe berries, mushrooms, flowers and the young top of sugar cane, user 12-28) and the order its feeding search tries its sources
  * (project design; wiki N14《水上まりさのお帽子は》 gives the water group 水藻 and N114《山と川》 the riverside 水草).
- * One plant is one portion: picking it consumes the plant where it grew. A land plant and seagrass return through the
- * grazing ledger ({@link Grazing}); a picked kelp head grows again from its stem as in vanilla.
+ * One plant is one portion: picking it consumes the plant where it grew. A land body picks what grows outdoors
+ * ({@link WildFood}); grass and seagrass return through the grazing ledger ({@link Grazing}); a picked kelp head grows again
+ * from its stem as in vanilla.
  * A grown body picks its plants for itself by the same source choice a parent feeding a child uses.
  */
 public enum Diet {
@@ -72,14 +71,10 @@ public enum Diet {
     }
 
     /** The plants of this diet in one column: a land plant on the column's own ground, or a surface water plant reachable without diving. */
-    public void column(Level level, int x, int z, Consumer<BlockPos> found) {
+    public void column(Level level, int x, int z, int around, Consumer<BlockPos> found) {
+        if (!water) { if (plants) WildFood.column(level, x, z, around, found); return; }
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         var probe = new BlockPos.MutableBlockPos();
-        if (!water) {
-            for (int y = top; y <= top + 1; y++)
-                if (grows(level, probe.set(x, y, z))) found.accept(probe.immutable());
-            return;
-        }
         for (int y = top; y <= top + 1; y++) {
             if (shore(level.getBlockState(probe.set(x, y, z))) && grows(level, probe)) found.accept(probe.immutable());
         }
@@ -94,10 +89,10 @@ public enum Diet {
         }
     }
 
-    /** What commonly grows by the water on land: ripe berries, mushrooms, small flowers and sugar cane. */
+    /** What commonly grows by the water on land, read from {@link WildFood} (ripe berries, flowers, mushrooms and sugar cane). */
     private static boolean shore(BlockState state) {
-        return state.is(Blocks.SWEET_BERRY_BUSH) && state.getValue(SweetBerryBushBlock.AGE) >= 2 || state.is(BlockTags.SMALL_FLOWERS) && !state.is(Blocks.WITHER_ROSE)
-                || state.is(Blocks.BROWN_MUSHROOM) || state.is(Blocks.RED_MUSHROOM) || state.is(Blocks.SUGAR_CANE);
+        var kind = WildFood.kind(state);
+        return kind != null && kind.shore();
     }
 
     /**
@@ -119,28 +114,27 @@ public enum Diet {
 
     /** Whether a plant of this kind is of this diet at all. */
     private boolean edible(BlockState state) {
+        var kind = WildFood.kind(state);
         return water
-                ? state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.KELP) || state.is(Blocks.LILY_PAD) || shore(state)
-                : plants && Grazing.edible(state);
+                ? state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.KELP) || state.is(Blocks.LILY_PAD) || kind != null && kind.shore()
+                : plants && kind != null && kind.land();
     }
 
     /** The portion one plant of this diet gives; empty when nothing of this diet grows at {@code state}. */
     public ItemStack yield(BlockState state) {
         if (!edible(state)) return ItemStack.EMPTY;
-        if (water && shore(state)) return new ItemStack(state.is(Blocks.SWEET_BERRY_BUSH) ? Items.SWEET_BERRIES : state.getBlock().asItem());
-        return water ? new ItemStack(state.is(Blocks.KELP) ? Items.KELP : state.is(Blocks.LILY_PAD) ? Items.LILY_PAD : Items.SEAGRASS) : Grazing.yield(state);
+        if (water && shore(state)) return WildFood.serving(state);
+        return water ? new ItemStack(state.is(Blocks.KELP) ? Items.KELP : state.is(Blocks.LILY_PAD) ? Items.LILY_PAD : Items.SEAGRASS)
+                : WildFood.serving(state);
     }
 
-    /** Picks the plant at {@code pos} for real: a land plant falls back one stage, a water plant leaves the water it grew in;
+    /** Picks the plant at {@code pos} for real: a land or shore plant as {@link WildFood#take} has it, a water plant leaves the water it grew in;
      *  seagrass, lily pads and grazed grass grow back later, a kelp stem sends up a new head. */
-    public boolean harvest(ServerLevel level, BlockPos pos) {
+    public boolean harvest(ServerLevel level, BlockPos pos, YukkuriEntity body) {
         var state = level.getBlockState(pos);
         if (!grows(level, pos) || !mouthReaches(level, pos)) return false;
         // A picked kelp head takes its stem with it on the next block update and drops nothing: no second portion is minted.
-        if (!water) return Grazing.graze(level, pos);
-        // A picked bush fruits again, a cane root grows again (what stood above the bite falls as items); a mushroom or a flower is gone.
-        if (state.is(Blocks.SWEET_BERRY_BUSH)) return level.setBlock(pos, state.setValue(SweetBerryBushBlock.AGE, 1), 3);
-        if (shore(state)) return level.removeBlock(pos, false);
+        if (!water || shore(state)) return !WildFood.take(level, pos, 1, body).isEmpty();
         return (state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.LILY_PAD))
                 ? Grazing.pickWaterPlant(level, pos)
                 : level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
@@ -149,8 +143,14 @@ public enum Diet {
     /** The cell a body stands on to pick {@code plant}, or null when no stand of this diet reaches it: a surface water plant is
      *  picked from the dry bank cell beside it, so the body stays out of the water. */
     public BlockPos stand(YukkuriEntity body, BlockPos plant) {
-        if (!water) return plant;
         var level = body.level();
+        if (!water) {
+            // A melon, pumpkin or hive is solid: it is taken from the cell beside it.
+            if (level.getBlockState(plant).getCollisionShape(level, plant).isEmpty()) return plant;
+            for (var beside : new BlockPos[]{plant.east(), plant.west(), plant.south(), plant.north()})
+                if (level.getFluidState(beside).isEmpty() && SurfaceApproach.supported(body, Vec3.atBottomCenterOf(beside))) return beside;
+            return null;
+        }
         if (!mouthReaches(level, plant)) return null;
         var state = level.getBlockState(plant);
         if (state.is(Blocks.SUGAR_CANE)) return plant.below(); // the cane stands in that cell and does not bar it
@@ -181,8 +181,11 @@ public enum Diet {
     public boolean reaches(YukkuriEntity body, BlockPos stand, BlockPos plant) {
         if (body.distanceToSqr(Vec3.atBottomCenterOf(stand)) >= 1) return false;
         var level = body.level();
-        if (!water || shore(level.getBlockState(plant))) return level.clip(new ClipContext(body.getEyePosition(), Vec3.atCenterOf(plant),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body)).getType() == HitResult.Type.MISS;
+        if (!water || shore(level.getBlockState(plant))) {
+            var hit = level.clip(new ClipContext(body.getEyePosition(), Vec3.atCenterOf(plant),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
+            return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(plant);
+        }
         return mouthReaches(level, plant);
     }
 }

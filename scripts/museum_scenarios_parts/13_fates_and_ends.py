@@ -28,13 +28,11 @@ _FATES = {
                               why='unfed stem mother')],
     'aftermath_depletion': [_STEM_DRAW, dict(kind='death', who=r'aftermath reserved ', match=r'stem_depletion=true\b', why='she dies of the stem')],
     'growth': [dict(kind='death', who=r'lifespan reached', match=r'internal=old_age\b', why='the fifth starts one tick before its lifespan')],
-    'leaf_swaddle_neglect_stages': [dict(kind='death', match=r'internal=swaddle_retention\b',
-                                         why='the end of the row starts in the lethal stage with little health: it dies of retention')],
     'wound_sources': [dict(kind='death', who=f'uuid={_uuid_text("wound_sources", "bite_target")} ',
                            match=r'cause=mob\b',
                            why='the sealed glass box pairs a starving predator with a prey under ordinary AI; the smoke window can reach the lethal bite and feeding handoff')],
     'pred_noon_shade': [dict(kind='death', who=f'uuid={_uuid_text("pred_noon_shade", "shade_prey")} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
-                             why='at dusk the hunger of the watching predator turns to the one prey below her tree')],
+                             why='at dusk the waking predator hunts the one prey below her tree')],
     'sacrifice': [dict(kind='death', who=f'uuid={_uuid_text("sacrifice", "parent")} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
                        why='the parent that draws the hunt may be killed by its strikes or bleed to death from the wounds it took shielding the child')],
     'sacrifice_carry': [dict(kind='death', who='uuid=(?:' + '|'.join(_uuid_text('sacrifice_carry', slot) for slot in ('parent', 'baby')) + ') ',
@@ -202,6 +200,8 @@ _scene_end('family_absence', [('absent', 'alive=false'), ('stayer', _DRY), ('old
            forbid=[('baby', f'seen:family:kin absence kin={_absent_uuid} phase=SEARCH'),
                    ('stayer', 'seen:forage:begin role=FAMILY phase=OUT reason=shared_home')])
 _scene_end('settle_snow', [('lead', _DRY)], [('actors', 'seen:habitat:home chosen')])
+_scene_end('wild_food_day', [(name, _DRY) for name in ('kind', 'plain', 'greedy')])
+_scene_end('last_resort', [(name, _DRY) for name in ('only', 'apple')])
 _scene_end('settle_pit_slave', [('slave', _DRY)],
            [('slave', 'seen:settlement:pit slave back in pit'),
             ('slave', 'seen:settlement:pit slave eats droppings')],

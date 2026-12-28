@@ -44,10 +44,12 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -221,6 +223,38 @@ final class Waters {
         }
         out.sort(Comparator.comparingDouble(e -> e.edge().distanceToSqr(at)));
         return out;
+    }
+
+    /** True when no solid block or glass stands between {@code body}'s eye and the bank lip of {@code edge}. */
+    static boolean edgeSeen(YukkuriEntity body, Edge edge) {
+        return body.level().clip(new ClipContext(body.getEyePosition(), edge.edge().add(0, .15, 0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body)).getType() == HitResult.Type.MISS;
+    }
+
+    /** Cached bank edges around {@code from}'s 4-block region (40 ticks) so hungry bare-bank checks never rescan every tick. */
+    private static List<Edge> bankEdges(YukkuriEntity body, Vec3 from, int range) {
+        var at = BlockPos.containing(from);
+        return kept(body.level(), key(body.level(), "bank_edges", at.getX() >> 2, at.getY(), at.getZ() >> 2, range), 40,
+                () -> edges(body, from, range, false));
+    }
+
+    /** A reachable bank stand within {@link #RANGE} of {@code hat} not marked bare by {@code isBare}, or null. */
+    static BlockPos unbareBank(PlacedHatEntity hat, YukkuriEntity body, Predicate<BlockPos> isBare) {
+        if (!AquaticLife.afloat(hat)) return null;
+        int asked = 0;
+        for (var e : bankEdges(body, hat.position(), RANGE)) {
+            if (isBare.test(e.stand())) continue;
+            if (asked++ >= ASKED) break;
+            if (!route(hat, e.water()).isEmpty()) return e.stand();
+        }
+        return null;
+    }
+
+    /** Whether any bank stand within {@link #RANGE} of {@code body} (when wearing her hat ashore) lies outside {@code isBare}. */
+    static boolean unbareShore(YukkuriEntity body, Predicate<BlockPos> isBare) {
+        for (var e : bankEdges(body, body.position(), RANGE))
+            if (!isBare.test(e.stand())) return true;
+        return false;
     }
 
     /** The nearest free berth the parent can approach and hop aboard from; children are loaded from the bank. */
@@ -980,7 +1014,7 @@ final class Waters {
             for (int dx = -range; dx <= range; dx++) for (int dz = -range; dz <= range; dz++) {
                 int x = centre.getX() + dx, z = centre.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
-                diet.column(level, x, z, plant -> {
+                diet.column(level, x, z, level.getSeaLevel(), plant -> {
                     var surf = from == null ? null : surfaceCell(level, plant);
                     if (surf != null && surf.getY() == from.getY() && diet.mouthReaches(level, plant))
                         found.add(plant);

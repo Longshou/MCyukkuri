@@ -224,7 +224,7 @@ add('park_trampoline_contrast', 'park', '蹦床对照：轻巧胆大与沉重胆
 
 add('park_picnic', 'park', '主人在公园长椅上分苹果', '主人在公园长椅上分苹果',
     '院子货箱里有一个苹果。院主先取苹果，再带饿了的魔理沙进公园，坐到蹦床旁的长椅上掰开苹果，一半放到魔理沙面前，一半自己吃，吃完回院。'
-    '街上饿着的流浪橙也可能进来讨食。',
+    '街上饿着的流浪橙看见野餐：温厚的开口讨，普通的不敢动手，嚣张的直接宣布归自己。',
     '约 2 分钟', [
         *_lot_yard(-2),
         block(_PARK_CRATE[0], 0, _PARK_CRATE[1], 'mcyukkuri:produce_crate[facing=west]'),
@@ -564,16 +564,16 @@ add('yard_stray_scold', 'town', '宠物院子：流浪认窝，院主喝斥驱�
            ('读流浪魔理沙状态', f'yukkuri status {sel("yard_stray")} raw')])
 
 add('street_crops', 'town', '田边：居民赶走偷吃作物的灵梦', '田边：居民赶走偷吃作物的灵梦',
-    '灵梦在田边，正对成熟胡萝卜，右边站着一位居民。开场几秒内灵梦咬下一口，作物退一阶。居民看见或听见了，挥手喝斥、往田边上前几步，'
-    '胆小的灵梦丢下这一口胡萝卜，转身逃出去躲起来。旁边的幼苗不会被咬。', '约半分钟', [
+    '灵梦在田边，正对成熟胡萝卜，背后几步外站着一位居民。灵梦没看见人，开场几秒内偷吃一口，这株胡萝卜退回幼苗。居民看见或听见了，挥手喝斥、往田边上前几步，'
+    '胆小的灵梦叼着这一口胡萝卜，转身逃出去躲起来。旁边的幼苗不会被咬。', '约半分钟', [
         box(-3, -1, -3, 5, -1, 3, 'minecraft:polished_andesite'),
         block(1, -1, 0, 'minecraft:farmland[moisture=7]'),
         block(1, 0, 0, 'minecraft:carrots[age=7]'),
         block(2, -1, 0, 'minecraft:farmland[moisture=7]'),
         block(2, 0, 0, 'minecraft:carrots[age=0]'),
         street_trial('street_crops', 'reimu', 0, 0, 'crop_eater', nutrition=25, yaw=-90, lead=True,
-                     boldness=25, friendliness=75, self_control=75),
-        human('caretaker_brother', 3, -1, 'crop_witness', 0, attitude=2, yaw=65, label='田边的居民'),
+                     boldness=25, friendliness=35, self_control=35, attachment=35),
+        human('caretaker_brother', -7, -1, 'crop_witness', 0, attitude=2, yaw=-80, label='田边的居民'),
     ], env=DAY, vantage=(0, 8), reads=[('读血量', f'data get entity {sel("crop_eater")} Health')])
 
 _stall_x, _stall_z = BY_ID['town'].anchor
@@ -1092,53 +1092,75 @@ add('excited_leak', 'meadow', '短落差受惊：成油漏尿对照', '短落差
                forbid=[r'\[body\][^\n]* death settled\b'], verify=_verify_leak_scene))
 
 
-add('leaf_swaddle_neglect', 'meadow', '没人照看，襁褓里积满便便', '没人照看，襁褓里积满便便',
-    '两只裹着树叶襁褓的子油没有亲油：很急的一只马上把便便排进襁褓，襁褓下沿染色；已经积了不少的一只再满就溢到地上。放着不管，叶片几天内黄褐干枯、再变硬褐，身体慢慢肿胀虚弱。',
-    '立即积便；长期后果用倍速观察', [
-        # Early children have enough real childhood left to reach late neglect before outgrowing the leaf.
-        yk('reimu', 0, 0, 'kid', stage='child', share=.23, yaw=180, lead=True, nutrition=80, bladder=95, hygiene=80, extra=leaf_wrap()),
-        yk('marisa', 3, 0, 'kid_full', stage='child', share=.23, yaw=180, nutrition=80, bladder=92, hygiene=50, extra=leaf_wrap(soil=3))],
-    give=['minecraft:apple 64'], env=DAY, vantage=(1.5, 3.5, 180, 20),
-    reads=[*leaf_reads(('刚积便子油（含失护阶段）', 'kid'), ('积满子油（含失护阶段）', 'kid_full')),
-           ('解开积满子油襁褓', f'yukkuri scenario unwrap {sel("kid_full")}')],
-    capture=dict(shots=(1, 40, 200, 600, 1000), sequences=((60, 1200, 20),), observe=False,
-                 views={'': dict(), 'kid_side': dict(follow=f'@e[tag={tag("kid")},limit=1]', offset=(.9, .3, 0)),
-                        'full_rear': dict(follow=f'@e[tag={tag("kid_full")},limit=1]', offset=(.55, .35, -.75))}),
-    smoke=dict(ticks=1200,expect=[r'leaf swaddle soiled [^\n]*volume=',r'leaf swaddle overflowed',r'poop placed [^\n]*volume='],forbid=[]))
+def _wrap_strain(name, strain, stuck=False):
+    return f'data merge entity {sel(name)} {{YukkuriLife:{{WrapStrain:{strain}f,WrapStuck:{1 if stuck else 0}b}}}}'
 
-# Art proof of the later neglect stages (art decision swaddle-neglect): the wraps start at real neglect values one band apart, so the
-# leaf colours, the swelling at increasing amounts and its recovery after an unwrap, and a retention death are all on screen at once.
-# The neglect chain itself (soiling, overflow, the stages advancing) is leaf_swaddle_neglect; this scene only starts later along it.
-_NEGLECT_ROW = (('s0', 0, 0), ('s1', 1, 15000), ('s2', 2, 45000), ('s3a', 3, 62000), ('s3', 3, 80000))
-add('leaf_swaddle_neglect_stages', 'meadow', '襁褓失护各段：变色、肿胀、便秘死', '襁褓失护各段：变色、肿胀、便秘死',
-    '前面一排赤油的树叶襁褓从左到右越来越久没人换：新叶、渍斑、黄褐干枯（开始肿）、又硬又褐（越来越肿）。最右端小围栏里的一只已经快不行了，约一分钟内便秘而死，遗体苍白、仍裹着硬叶片、肿着，旁边是一只熟睡的赤油，可以对照脸。'
-    '近处单独有一只已经肿得厉害，可以走近细看。',
+
+add('leaf_swaddle_neglect', 'meadow', '裹久了便秘：求解开，解开就好', '裹久了便秘：求解开，解开就好',
+    '左边的亲油旁，一只裹着树叶襁褓、憋着嗯嗯的子油开口求解开，亲油解开叶片、陪它去排，天暖就不再裹上。'
+    '中间一只没人管的子油裹了快一天：不久便秘，脸憋紧、扭动、走得慢，但不会胀破也不会死；执行解开后自己排出来就好了。'
+    '另一只积满便便的子油再满就溢到地上。右边自家的宠物油库里穿着襁褓布，憋着时走去找主人说想上厕所；按 R「穿戴」脱下它就能去排。',
+    '约一分钟', [
+        yk('reimu', 0, 0, 'mum', yaw=-90, friendliness=90, intelligence=75, **pair_ready()),
+        yk('reimu', 2, 0, 'kid_ask', stage='child', share=.23, yaw=90, lead=True, nutrition=80, bladder=80, hygiene=80,
+           boldness=85, self_control=20, extra=leaf_wrap()),
+        f'yukkuri scenario kin {sel("mum")} {sel("kid_ask")} false',
+        yk('reimu', 18, 0, 'kid_alone', stage='child', share=.23, yaw=180, nutrition=80, bladder=70, hygiene=80, extra=leaf_wrap()),
+        yk('marisa', 21, 0, 'kid_full', stage='child', share=.23, yaw=180, nutrition=80, bladder=92, hygiene=50, extra=leaf_wrap(soil=3)),
+        _wrap_strain('kid_alone', .99),
+        yk('alice', -16, 0, 'pet', stage='adult', grade=1, label='襁褓', yaw=180, nutrition=90, energy=100, hygiene=100, bladder=85,
+           boldness=80, self_control=25, intelligence=60), *own('pet'),
+        f'data modify entity {sel("pet")} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"knit"}}',
+        f'data modify entity {sel("pet")} YukkuriPet.Care.WearOwner set from entity @s UUID'],
+    give=['minecraft:apple 16'], env=DAY, vantage=(1.5, 3.5, 180, 20),
+    reads=[*leaf_reads(('求解开的子油', 'kid_ask'), ('没人管的子油', 'kid_alone'), ('积满的子油', 'kid_full')),
+           ('解开没人管的子油', f'yukkuri scenario unwrap {sel("kid_alone")}')],
+    capture=dict(shots=(1, 40, 200, 600, 1000), sequences=((60, 1200, 20),), observe=False,
+                 views={'': dict(), 'alone': dict(follow=f'@e[tag={tag("kid_alone")},limit=1]', offset=(.9, .3, 0)),
+                        'full_rear': dict(follow=f'@e[tag={tag("kid_full")},limit=1]', offset=(.55, .35, -.75))}),
+    smoke=dict(ticks=1600, commands=[
+        (10, 'yukkuri scenario tool_operator enter'),
+        # no visitor starts a check: the cloth is put on again as the hand's own before the hand takes the pet over
+        (10, f'data modify entity {sel("pet")} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"knit"}}'),
+        (10, f'data modify entity {sel("pet")} YukkuriPet.Care.WearOwner set from entity {OPERATOR} UUID'),
+        (11, f'yukkuri scenario owner_at {sel("pet")} far'),
+        (700, f'yukkuri scenario unwrap {sel("kid_alone")}'),
+        (900, f'execute at {sel("pet")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (901, f'yukkuri scenario exam_counter open {sel("pet")}'), (960, f'yukkuri scenario care_click {sel("pet")} wheel_unwrap'),
+        (1000, 'yukkuri scenario tool_operator leave')],
+               expect=[r'\[needs\][^\n]* wrap call stuck=false', r'\[family\][^\n]* wrap call cue stuck=false',
+                       r'leaf swaddle opened [^\n]*bladder=',
+                       r'\[needs\][^\n]* wrap stuck bowel=', r'\[needs\][^\n]* wrap call stuck=true',
+                       r'\[needs\][^\n]* wrap let go', r'leaf swaddle overflowed',
+                       r'\[pet\][^\n]* wrap seek owner',
+                       r'\[request\][^\n]* started kind=TOILET', r'\[interaction\][^\n]* swaddle off reason=owner'],
+               forbid=[r'\[body\][^\n]* death settled\b']))
+
+# Art proof of the leaf's stages (art decision swaddle-neglect): the wraps start with stool stale by one band each, so the leaf colours,
+# the rounding out of a stuck body and its going down after an unwrap are all on screen at once.
+_NEGLECT_ROW = (('s0', 0, 0, 0), ('s1', 1, 15000, 0), ('s2', 2, 45000, 1.2), ('s3a', 3, 62000, 1.5), ('s3', 3, 80000, 2))
+add('leaf_swaddle_neglect_stages', 'meadow', '襁褓裹久：叶片变色与肚子鼓起', '襁褓裹久：叶片变色与肚子鼓起',
+    '前面一排赤油的树叶襁褓从左到右越来越久没人换：新叶、渍斑、黄褐干枯、又硬又褐；右边几只裹久便秘、身体后下方鼓起（不会胀破）。'
+    '近处单独有一只已经鼓得厉害，解开它可以看鼓起消下去。',
     '约一分钟', [
         *(yk('reimu', round(i * 1.2, 1), 0, name, stage='baby', yaw=180, lead=name == 's3', nutrition=85, bladder=0, hygiene=40 if soil else 90,
-             extra=leaf_wrap(soil=soil, neglect=neglect)) for i, (name, soil, neglect) in enumerate(_NEGLECT_ROW)),
-        # a fence pen keeps the dying baby next to the sleeping one, so the remains and a sleeping face share the frame
-        *(block(x, 0, z, 'minecraft:oak_fence') for x in range(7, 11) for z in (-1, 0, 1) if x in (7, 10) or z != 0),
-        yk('reimu', 8, 0, 'dying', stage='baby', yaw=180, nutrition=85, bladder=0, hygiene=30,
-           extra=leaf_wrap(soil=3, neglect=120000) + ',Health:2f'),
-        yk('reimu', 9, 0, 'sleeper', stage='baby', yaw=180, nutrition=85, energy=3, hygiene=90),
-        yk('reimu', 2, 2, 'unwrapped', stage='baby', yaw=180, nutrition=85, bladder=0, hygiene=30, extra=leaf_wrap(soil=3, neglect=80000))],
-    env=DAY, vantage=(4.5, 7, 180, 28),
-    reads=[*leaf_reads(('致死段赤油', 'dying'), ('后排赤油', 'unwrapped'), ('硬褐赤油', 's3')),
+             extra=leaf_wrap(soil=soil, neglect=neglect)) for i, (name, soil, neglect, _) in enumerate(_NEGLECT_ROW)),
+        yk('reimu', 2, 2, 'unwrapped', stage='baby', yaw=180, nutrition=85, bladder=0, hygiene=30, extra=leaf_wrap(soil=3, neglect=80000)),
+        *(_wrap_strain(name, strain, True) for name, _, _, strain in _NEGLECT_ROW if strain),
+        _wrap_strain('unwrapped', 2, True)],
+    env=DAY, vantage=(2.5, 7, 180, 28),
+    reads=[*leaf_reads(('后排赤油', 'unwrapped'), ('硬褐赤油', 's3')),
            ('解开后排赤油襁褓', f'yukkuri scenario unwrap {sel("unwrapped")}')],
-    capture=dict(shots=(1, 40, 200, 600, 1300, 1500), sequences=((60, 1560, 30),), observe=False,
+    capture=dict(shots=(1, 40, 200, 600), sequences=((60, 660, 30),), observe=False,
                  # a baby is about a sixth of a block tall: the cameras stand about half a block off, near its eye level
                  views={'': dict(follow=f'@e[tag={tag("s3a")},limit=1]', offset=(.45, .25, .45)),
                         's1_front': dict(follow=f'@e[tag={tag("s1")},limit=1]', offset=(.2, .2, .6)),
                         's2_rear': dict(follow=f'@e[tag={tag("s2")},limit=1]', offset=(.35, .22, -.5)),
                         's3_side': dict(follow=f'@e[tag={tag("s3")},limit=1]', offset=(.65, .18, -.1)),
                         's3_rear': dict(follow=f'@e[tag={tag("s3")},limit=1]', offset=(.35, .22, -.5)),
-                        'unwrap_side': dict(follow=f'@e[tag={tag("unwrapped")},limit=1]', offset=(.6, .2, -.15)),
-                        'remains': dict(follow=f'@e[tag={tag("sleeper")},limit=1]', offset=(0, .3, 1.1)),
-                        'remains_side': dict(follow=f'@e[tag={tag("sleeper")},limit=1]', offset=(1.0, .3, .3)),
-                        'remains_rear': dict(follow=f'@e[tag={tag("sleeper")},limit=1]', offset=(0, .35, -1.1))}),
-    smoke=dict(ticks=1600, commands=[(200, f'yukkuri scenario unwrap {sel("unwrapped")}')],
-               expect=[r'leaf swaddle kept on remains reason=retention', r'death settled into remains[^\n]*internal=swaddle_retention category=retained',
-                       r'swaddle neglect stage=0 [^\n]*releasedVolume=3'], forbid=[]))
+                        'unwrap_side': dict(follow=f'@e[tag={tag("unwrapped")},limit=1]', offset=(.6, .2, -.15))}),
+    smoke=dict(ticks=600, commands=[(200, f'yukkuri scenario unwrap {sel("unwrapped")}')],
+               expect=[r'swaddle neglect stage=0 [^\n]*releasedVolume=3', r'\[needs\][^\n]* wrap let go'], forbid=[r'\[body\][^\n]* death settled\b']))
 
 add('agitation_relief', 'meadow', '发情期的爱丽丝想素鸡立', '发情期的爱丽丝想素鸡立',
     '爱丽丝处于持续发情期：空闲时偶尔说想素鸡立；喂食、避险时暂停，之后接着来，直到期满。给旁边那只喂兴奋药，可以听到刚开始时的台词', '约一分钟', [

@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -40,8 +41,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The aquatic life on the water: registers its goals and the natural-spawn hook with the
@@ -53,6 +57,11 @@ public final class AquaticLife {
     private static final double AT_BOAT = 3;
     /** The last tick each grown aquatic body was on its water or at its boat (not saved: a reload counts afresh). */
     private static final Map<YukkuriEntity, Long> HOME_AT = Collections.synchronizedMap(new WeakHashMap<>());
+    /** When a grown aquatic body first had no way back and tried/asked for water (drives longing and owner requests; not saved). */
+    private static final Map<YukkuriEntity, Long> STRANDED_AT = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Last unobstructed position where she saw her own afloat boat or a water edge beside her (not saved). */
+    private static final Map<YukkuriEntity, BlockPos> KNOWN_BOAT = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<YukkuriEntity, BlockPos> KNOWN_WATER = Collections.synchronizedMap(new WeakHashMap<>());
     /** How far (blocks) a parent looks for her young and a young for its parent's hat. */
     static final double FAMILY_RANGE = 16;
 
@@ -68,9 +77,9 @@ public final class AquaticLife {
         DomainHooks.severanceCues(LeaveBehind::activeVerdict, LeaveBehind::siblingAnswer);
         DomainHooks.homing(new DomainHooks.Homing() {
             @Override public boolean away(YukkuriEntity y) { return homesick(y) && !atHome(y); }
-            @Override public boolean longAway(YukkuriEntity y) { return ticksAway(y) > WaterHome.TELLS; }
+            @Override public boolean longAway(YukkuriEntity y) { return ticksStranded(y) > WaterHome.TELLS; }
             @Override public float longing(YukkuriEntity y) {
-                long ticks = ticksAway(y);
+                long ticks = ticksStranded(y);
                 return ticks <= WaterHome.GRACE ? 0 : WaterHome.longing(ticks, y.life().personality().temperament(), besideWater(y));
             }
         });
@@ -81,14 +90,67 @@ public final class AquaticLife {
         return y.level() instanceof ServerLevel && y.profile().aquatic() && selfReliant(y);
     }
 
-    /** On the water (in it or aboard a hull there), or on the bank at its own boat afloat. */
-    static boolean atHome(YukkuriEntity y) {
-        if (y.isInWaterOrBubble() || y.getRootVehicle() instanceof PlacedHatEntity ride && onWater(ride)) return true;
-        var own = hat(y);
-        return afloat(own) && y.distanceToSqr(own) <= AT_BOAT * AT_BOAT;
+    /** Clear physical line of sight (blocked by solid walls and glass alike) from {@code y}'s eye to {@code point}. */
+    static boolean clearRay(YukkuriEntity y, Vec3 point) {
+        return y.level().clip(new ClipContext(y.getEyePosition(), point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, y)).getType()
+                == HitResult.Type.MISS;
     }
 
-    static boolean besideWater(YukkuriEntity y) { return !Waters.edges(y, y.position(), 2, false).isEmpty(); }
+    /** On the water (in it or aboard a hull there), or on the bank at its own afloat boat that it sees or remembers unobstructed. */
+    static boolean atHome(YukkuriEntity y) {
+        if (y.isInWaterOrBubble() || y.getRootVehicle() instanceof PlacedHatEntity ride && onWater(ride)) {
+            KNOWN_BOAT.remove(y);
+            return true;
+        }
+        var own = hat(y);
+        if (!afloat(own) || y.distanceToSqr(own) > AT_BOAT * AT_BOAT || !clearRay(y, own.getBoundingBox().getCenter())) {
+            KNOWN_BOAT.remove(y);
+            return false;
+        }
+        if (Senses.awake(y) && Senses.sight(y, own, null) == Sight.Line.CLEAR) {
+            KNOWN_BOAT.put(y, own.blockPosition());
+            return true;
+        }
+        var seen = KNOWN_BOAT.get(y);
+        return seen != null && seen.distSqr(own.blockPosition()) <= 4;
+    }
+
+    /** Next to open water that she sees or remembers without a wall or glass between. */
+    static boolean besideWater(YukkuriEntity y) {
+        var remembered = KNOWN_WATER.get(y);
+        for (var e : Waters.edges(y, y.position(), 2, false)) {
+            if (!Waters.edgeSeen(y, e)) continue;
+            if (Senses.awake(y) && Senses.sees(y, e.edge().add(0, .15, 0), e.stand(), null)) {
+                KNOWN_WATER.put(y, e.water());
+                return true;
+            }
+            if (remembered != null && remembered.equals(e.water())) return true;
+        }
+        KNOWN_WATER.remove(y);
+        return false;
+    }
+
+    /** Records that this grown body has no usable way back and has tried or asked for water. */
+    static void noteStranded(YukkuriEntity y) {
+        if (!homesick(y) || atHome(y)) return;
+        STRANDED_AT.computeIfAbsent(y, body -> y.level().getGameTime());
+    }
+
+    /** Clears the stranded clock once she has regained a usable way back or is home. */
+    static void clearStranded(YukkuriEntity y) { STRANDED_AT.remove(y); }
+
+    /** Loaded ticks since this grown body first had no way back and tried/asked for water (0 otherwise). */
+    static long ticksStranded(YukkuriEntity y) {
+        if (!homesick(y)) return 0;
+        long now = y.level().getGameTime();
+        if (atHome(y)) {
+            HOME_AT.put(y, now);
+            STRANDED_AT.remove(y);
+            return 0;
+        }
+        var since = STRANDED_AT.get(y);
+        return since == null ? 0 : now - since;
+    }
 
     /** Loaded ticks since this grown body was last on its water or at its boat (0 while it is, and for anyone else). */
     static long ticksAway(YukkuriEntity y) {
@@ -96,6 +158,7 @@ public final class AquaticLife {
         long now = y.level().getGameTime();
         if (atHome(y)) {
             HOME_AT.put(y, now);
+            STRANDED_AT.remove(y);
             return 0;
         }
         return now - HOME_AT.computeIfAbsent(y, body -> now);

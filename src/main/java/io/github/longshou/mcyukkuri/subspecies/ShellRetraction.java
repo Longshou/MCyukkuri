@@ -98,7 +98,6 @@ public final class ShellRetraction {
                 || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)
                 || source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypes.FALLING_BLOCK)
                 || source.is(DamageTypes.FALLING_ANVIL) || source.is(DamageTypes.FALLING_STALACTITE)
-                || source.is(DamageTypes.STALAGMITE) || source.is(DamageTypes.CACTUS)
-                || source.is(DamageTypes.SWEET_BERRY_BUSH);
+                || source.is(DamageTypes.STALAGMITE) || source.is(DamageTypes.CACTUS);
     }
 }

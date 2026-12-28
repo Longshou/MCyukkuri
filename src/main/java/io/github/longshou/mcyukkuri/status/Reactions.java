@@ -68,7 +68,7 @@ public final class Reactions {
             case WATER -> Need.THIRST.bit();
             case WARM -> Need.COLD.bit();
             case null -> 0;
-            case NUZZLE, PLAY, SNACK, WALK, HOME_WATER -> 0;
+            case NUZZLE, PLAY, SNACK, WALK, HOME_WATER, TOILET -> 0;
         };
         var needs = entity.life().needWarnings(toldNeeds | requested);
         toldNeeds &= needs.mask();

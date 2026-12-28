@@ -40,6 +40,23 @@ final class WaterHome {
                 + (rain ? RAIN : 0));
     }
 
+    /** How hunger weighs staying here against leaving to look elsewhere for food (pure numbers; one weighing for ashore and aboard). */
+    record FoodPull(double stay, double seek) {}
+
+    /**
+     * Weighs hunger against what this body knows of food here and elsewhere:
+     * - fed ({@code foodNeed <= 0}): neither pulls;
+     * - food reachable here, or hungry ashore before searching this bank out: stay pulls so it eats or sweeps here first;
+     * - nothing found here (fruitless search / bare ground, or nothing aboard or in reach on the water): if somewhere else
+     *   not marked bare (or stores aboard) is reachable, seek pulls with {@code foodNeed}; else stay pulls (lowering "back to
+     *   the water" too) so it does not bounce back to a barren spot.
+     */
+    static FoodPull food(double foodNeed, boolean foodHere, boolean hereEmpty, boolean elsewhere) {
+        if (foodNeed <= 0) return new FoodPull(0, 0);
+        if (foodHere || !hereEmpty) return new FoodPull(foodNeed, 0);
+        return elsewhere ? new FoodPull(0, foodNeed) : new FoodPull(foodNeed, 0);
+    }
+
     /**
      * The wish once her other concerns are counted, the same for setting out and for sitting by the water: what an errand across the
      * water adds, less twice what holds her ashore, less the night where she spends it on land; nothing while something keeps her.

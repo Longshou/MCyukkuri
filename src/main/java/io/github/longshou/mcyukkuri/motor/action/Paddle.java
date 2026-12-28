@@ -52,9 +52,9 @@ public final class Paddle implements Action {
     /** The arrival radius of a paddle to a point, else 0. */
     private final double radius;
     private SurfaceHost host;
-    private double pace, turnRate, from, distance, facing, advanced;
-    private Vec3 previous;
-    private int t, turnTicks, skipped;
+    private double pace, turnRate, from, distance, bestDistance, facing, advanced;
+    private Vec3 startPos, previous;
+    private int t, turnTicks, skipped, staleStrokes;
     private long startTick;
     private boolean turning, drifting, stick, begun;
     private final StowStep take = new StowStep();
@@ -131,12 +131,9 @@ public final class Paddle implements Action {
     private void begin(YukkuriEntity body) {
         begun = true;
         startTick = body.level().getGameTime();
-        previous = host.entity().position();
-        from = distance = target.get().subtract(previous).horizontalDistance();
-        if (radius > 0) {
-            double near = Effort.arrival(from, radius);
-            arrived = left -> left <= near;
-        }
+        startPos = previous = host.entity().position();
+        from = distance = bestDistance = target.get().subtract(previous).horizontalDistance();
+        staleStrokes = 0;
         var ability = BodyAbility.of(body);
         pace = ability.swimSpeed() * (stick ? 1 : BRAID_PACE);
         turnRate = ability.turnRate();
@@ -157,8 +154,15 @@ public final class Paddle implements Action {
         if (at == null) return Outcome.of(Reason.TARGET_GONE, 0, "target_gone");
         Vec3 to = at.subtract(here).multiply(1, 0, 1);
         distance = to.length();
-        if (arrived.test(distance)) return new Outcome.Done("arrived ticks=" + t);
-        if (distance < .05) return Outcome.of(Reason.NO_CONTACT, 0, "destination_reached_without_contact");
+        if (radius > 0) {
+            double moved = here.subtract(startPos).horizontalDistance();
+            boolean crossed = Effort.crossed(startPos.x, startPos.z, here.x, here.z, at.x, at.z);
+            if (Effort.waypointArrived(from, radius, distance, moved, crossed, t, staleStrokes))
+                return new Outcome.Done("arrived ticks=" + t);
+        } else {
+            if (arrived.test(distance)) return new Outcome.Done("arrived ticks=" + t);
+            if (distance < .05) return Outcome.of(Reason.NO_CONTACT, 0, "destination_reached_without_contact");
+        }
         advanced += Effort.approach(previous.x, previous.z, here.x, here.z, at.x, at.z);
         previous = here;
         // She keeps facing the bow at her turn rate, so the stroke reaches the water over the beam; turned away, no stroke lands.
@@ -186,10 +190,17 @@ public final class Paddle implements Action {
         float cost = stick ? COST : BRAID_COST;
         if (body.life().energy() < cost) return Outcome.of(Reason.EXHAUSTED, 0, "energy=" + body.life().energy());
         pace = BodyAbility.of(body).swimSpeed() * (stick ? 1 : BRAID_PACE);
-        double turn = Effort.turn(host.entity().getYRot(), Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG - 90, turnRate);
-        if (!host.thrust(body, to.scale(Math.min(pace, distance) / distance), (float) turn)) return Outcome.of(Reason.NO_SUPPORT, 0, "not_afloat");
+        double turn = distance < 1e-4 ? 0 : Effort.turn(host.entity().getYRot(), Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG - 90, turnRate);
+        Vec3 drive = distance < 1e-4 ? Vec3.ZERO : to.scale(Math.min(pace, distance) / distance);
+        if (!host.thrust(body, drive, (float) turn)) return Outcome.of(Reason.NO_SUPPORT, 0, "not_afloat");
         body.life().spendEnergy(cost);
         t++;
+        if (distance < bestDistance - .01) {
+            bestDistance = distance;
+            staleStrokes = 0;
+        } else {
+            staleStrokes++;
+        }
         return new Running(-advanced, TravelMode.CONSUMED);
     }
 
