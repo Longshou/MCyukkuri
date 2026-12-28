@@ -338,6 +338,7 @@ public final class FamilyLife {
     public Leash roamingLeash() { return tether.leash(); }
     /** True while this young is holding its spot watching or waiting for a departing caregiver (idle strolling yields to waiting). */
     public boolean holdingSpot() { return tether.waiting(); }
+    public boolean isLost() { return separation.isLost(); }
     /** Runs the young's tether edge glance/hop/call inside a goal decision tick. */
     public void tetherEdge(Leash leash) { tether.edgeCue(leash); }
     /** A wait order is delivered from the speech callback, with the child's own hearing and reply. */
@@ -3332,7 +3333,7 @@ public final class FamilyLife {
         if(task==Task.HELP_CALL)return helpCaller!=null&&helpAt!=null&&taskTicks<400&&!entity.isPassenger()
                 &&entity.life().nutrition()>=15f&&entity.life().energy()>=15f
                 &&!entity.status().reactions().threat().responding()&&entity.danger().alert()<0.55;
-        if(task==Task.WATCH_HOME)return watch.active()&&!hasExecutableChildCare();
+        if(task==Task.WATCH_HOME)return watch.active();
         if(task==Task.WATCH_CHILD)return tether.watchContinues(target);
         if(task==Task.WATCH_LEAVE)return tether.watchLeaveContinues(target,taskTicks);
         if(task==Task.COURT&&(courtship.receiverInterrupted()||!courtship.stillWanted()))return false;

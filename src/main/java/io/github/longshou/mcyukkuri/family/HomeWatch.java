@@ -65,6 +65,7 @@ final class HomeWatch {
         if (e.forageTrip().outing()) return "out_for_food";
         if (e.life().isSleeping()) return "asleep";
         if (e.life().nutrition() < FamilyDutyMath.hungerBreak(e.life().personality().selfControl()) + (hungry ? 15 : 0)) return "hungry";
+        if (family.hasExecutableChildCare()) return "child_care";
         if (family.adult()) {
             var home = FamilyProvision.home(e);
             if (home == null || e.distanceToSqr(Vec3.atBottomCenterOf(home)) > 12 * 12) return "left_home";

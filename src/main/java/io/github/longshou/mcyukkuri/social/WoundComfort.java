@@ -482,7 +482,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.onFire()) return "fire";
         if (s.inWater()) return "water";
         if (s.sedated()) return "sedated";
-        if (s.nonYukkuri()) return "non_yukkuri";
+        if (s.nonYukkuri() && !(hurtOne && e.mind().inFrenzy())) return "non_yukkuri";
         if (!hurtOne && s.dying()) return "dying";
         if (hurtOne && frightened(e)) return null;
         if (!e.onGround()) return "airborne";
@@ -538,6 +538,7 @@ public final class WoundComfort implements CareGoal.Work {
      */
     private String needReason(YukkuriEntity victim) {
         if (entity.family().regained() == victim && !ownErrand(victim)) return "reunited";
+        if (victim.mind().inFrenzy()) return "non_yukkuri_frenzy";
         if (victim.body().condition().hasSkinOrBurnDamage()) return "wound";
         if (victim.body().dying()) return "dying";
         if (victim.body().mold() > 0) return "mold";
@@ -569,7 +570,7 @@ public final class WoundComfort implements CareGoal.Work {
      * notices it does not set out after one running or cowering; a parent that watched it suffer goes to it all the same.
      */
     private String victimReason(YukkuriEntity victim, boolean noticing) {
-        if (victim.family().stage() == FamilyLife.Stage.BABY) return "newborn";
+        if (victim.family().stage() == FamilyLife.Stage.BABY && !victim.mind().inFrenzy()) return "newborn";
         if (Participation.beingTended(victim, entity)) return "being_licked";
         String need = needReason(victim);
         if (need == null) return "no_wound";
@@ -1175,7 +1176,7 @@ public final class WoundComfort implements CareGoal.Work {
         boolean mended = licked && YukkuriConfig.LICK_HEALS.get() && victim.body().canLickMend() && victim.body().lickMend();
         if (mended) licker.life().spendNutrition(3);
         // Mild wounds still open after a good lick are licked again soon; deep ones only wait the full comfort cooldown.
-        s.victimRelief = s.reunion ? 0 : mended && victim.body().canLickMend() ? RELIEF_SHORT : RELIEF_COOLDOWN;
+        s.victimRelief = s.reunion ? 0 : (victim.mind().inFrenzy() || mended && victim.body().canLickMend()) ? RELIEF_SHORT : RELIEF_COOLDOWN;
         s.completed = true;
         licker.dailyLife().comfort(10);
         if (licked) Performances.play(licker, "sad.wound_licked", Facts.of(""));
