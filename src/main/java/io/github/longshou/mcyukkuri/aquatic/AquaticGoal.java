@@ -534,7 +534,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             boolean usable = hat == null ? life.custody().worn() : AquaticLife.afloat(hat);
             var reclaimWorld = hat == null ? null : List.of(cell(hat), form(hat), young.size());
             boolean reclaimFailed = hat != null && drive().refused(key("resolve_own_hat"), reclaimWorld);
-            boolean boardable = hat == null || !usable || Ferry.canBoard(body, hat) || reclaimFailed;
+            boolean boardable = hat == null || !usable || reclaimFailed || Ferry.canBoard(body, hat);
             long now = body.level().getGameTime();
             boolean hereEmpty = body.forage().fruitlessSearch() || body.forageTrip().pilfer().isBare(body.blockPosition(), now);
             boolean hasLarder = hat != null && HullLarder.of(hat) != null && HullLarder.of(hat).has(life::seeksFood);
@@ -893,7 +893,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean hereEmpty = body.forage().fruitlessSearch() || body.forageTrip().pilfer().isBare(body.blockPosition(), now);
         boolean usable = hat == null ? life.custody().worn() : AquaticLife.afloat(hat);
         boolean reclaimFailed = hat != null && drive().refused(key("resolve_own_hat"), List.of(cell(hat), form(hat), young.size()));
-        boolean boardable = hat == null || !usable || Ferry.canBoard(body, hat) || reclaimFailed;
+        boolean boardable = hat == null || !usable || reclaimFailed || Ferry.canBoard(body, hat);
         boolean elsewhere = foodNeed > 0 && !landFood && hereEmpty && usable && boardable
                 && (hasLarderFood || (hat != null && AquaticLife.afloat(hat)
                         ? Waters.unbareBank(hat, body, p -> body.forageTrip().pilfer().isBare(p, now)) != null
