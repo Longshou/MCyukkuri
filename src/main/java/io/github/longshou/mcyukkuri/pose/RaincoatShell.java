@@ -394,7 +394,8 @@ public final class RaincoatShell {
                 if (inside < 0) { exit = 0; break; }
                 if (NZ[k] > .3f) exit = Math.min(exit, inside / NZ[k]);
             }
-            if (exit < 3 * unit) shift = Math.max(shift, exit + .06f * unit);
+            // with room for the badge pinned to its inner side
+            if (exit > 0 && exit < 3 * unit) shift = Math.max(shift, exit + .4f * unit);
         }
     }
 
