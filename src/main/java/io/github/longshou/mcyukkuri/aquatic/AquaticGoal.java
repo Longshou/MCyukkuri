@@ -280,7 +280,9 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
 
     /** With no hull to get onto the water she goes and sits by it, asking on the way. */
     private void offerWaterSide(List<Desire> out) {
-        if (AquaticLife.atHome(body) || AquaticLife.besideWater(body)) return;
+        // sitting by it is where she is while she does: the offer stays, or the next stroll would pull her off
+        boolean sitting = runner != null && "water_side".equals(runner.intent().id());
+        if (AquaticLife.atHome(body) || !sitting && AquaticLife.besideWater(body)) return;
         out.add(Desire.of(DOMAIN, "water_side", floor(homeWish()), () -> List.of(body.blockPosition()),
                 () -> "away=" + AquaticLife.ticksAway(body), () -> new WaterSide(body)));
     }
