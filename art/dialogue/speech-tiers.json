@@ -237657,7 +237657,7 @@
       ],
       "japanese": "うー♪ やっと あえた なのだ！ さあ、 かしこまらない で れみりあ の そば へ こい なのだ！",
       "chinese": "呜——♪ 可算回来啦咚！别愣着了，快靠到蕾米莉亚身边来咚！",
-      "english": "Uu—♪ Finally back, noda! Come on, don't be shy—right beside me!",
+      "english": "Uu—♪ Finally back, noda! Come on, don't hesitate—right beside me!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "warm"
@@ -241083,9 +241083,9 @@
       "events": [
         "owner_welcome_hang_back"
       ],
-      "japanese": "ゆぅ…… かえって きた の…… いま おかお に ほこり ついてる から、 よらない じゃわ……",
-      "chinese": "油呜……回来惹呀……现在脸上沾灰惹，窝不好意思过去惹哇……",
-      "english": "Yuu... you're back... I have dust on my face, so I'm staying back, jawa...",
+      "japanese": "ゆぅ…… かえって きた の…… ここ で すこし まって いる じゃわ……",
+      "chinese": "油呜……回来惹呀……窝先站在这儿等一下惹哇……",
+      "english": "Yuu... you're back... I'll wait right here for a moment, jawa...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "plain"
@@ -241097,9 +241097,9 @@
       "events": [
         "owner_welcome_hang_back"
       ],
-      "japanese": "ゆぅ…… そんな みられかた、 はずかしい じゃわ…… きれいに する まで まっちぇ……",
-      "chinese": "油呜……那样盯着看窝好害羞惹哇……等窝整理整齐再过来……",
-      "english": "Yuu... don't stare like that, it's embarrassing, jawa... let me tidy up first...",
+      "japanese": "ゆぅ…… まだ すこし こわい じゃわ…… そこ で まっちぇ……",
+      "chinese": "油呜……窝还是有点害怕惹哇……先站这儿等一下……",
+      "english": "Yuu... I'm still a little scared, jawa... let me wait right here...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "timid"
@@ -500632,7 +500632,7 @@
       ],
       "japanese": "ちっ、らしくないぜ……まりさだって、たまには おくびょうになって ここから のぞくんだよ。",
       "chinese": "啧，真不像我……就算是魔理沙，偶尔也会胆怯地停在这儿偷看贼。",
-      "english": "Tch, not like me, daze... even Marisa gets shy and peeks from back here sometimes.",
+      "english": "Tch, not like me, daze... even Marisa loses her nerve and peeks from back here sometimes.",
       "origin": "project-original",
       "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
     },
@@ -500742,9 +500742,9 @@
       "events": [
         "owner_welcome_torn"
       ],
-      "japanese": "はずかしいから、ここからのぞくだけ……ちかよったら、また びくって なっちゃう じゃわ。",
-      "chinese": "好害羞，先从这儿偷偷望一下……再凑近的话，人家又要吓一跳惹哇。",
-      "english": "Too shy, I'll only peek from here... getting closer might startle me again.",
+      "japanese": "まだ こわい から、 ここ から のぞく だけ…… ちかよったら、 また びくって なっちゃう じゃわ。",
+      "chinese": "还有点怕怕，先从这儿望一下……再凑近的话，窝又要吓一跳惹哇。",
+      "english": "Still scared, I'll only peek from here... getting closer might startle me again.",
       "origin": "project-original",
       "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
     },
@@ -501939,7 +501939,7 @@
       ],
       "japanese": "ちーんぽ……あいたかった よ……。でも とびだせなくて、ここで まってる……。",
       "chinese": "金寶……好想你呀……。可是不敢蹦过去，只能停在这里等你……",
-      "english": "Chinpo... missed you... too shy to hop over, waiting right here...",
+      "english": "Chinpo... missed you... too scared to hop over, waiting right here...",
       "origin": "project-original",
       "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
     },
@@ -543402,8 +543402,8 @@
       ],
       "variant": "timid",
       "japanese": "ゆぅ……しらない ひと、ちかいね……すこしだけ はなれて くれると おちつくよ……",
-      "chinese": "油呜……生面孔靠得好近呢……可以稍微站远半步吗，灵梦有点害羞哦……",
-      "english": "Yuu... you're standing awfully close for a new face... Reimu feels a bit shy...",
+      "chinese": "油呜……生面孔靠得好近呢……可以稍微站远半步吗，灵梦才安心哦……",
+      "english": "Yuu... you're standing awfully close for a new face... Reimu feels calmer if you step back a bit...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_stranger_near"
     },
@@ -543458,8 +543458,8 @@
       ],
       "variant": "timid",
       "japanese": "ゆぅ……しらない ひとに じっと みられると、ちょっと どきどき するわ……",
-      "chinese": "油呜……陌生的视线盯着看，爱丽丝有点不太习惯呢，请慢一点靠近哇……",
-      "english": "Yuu... being watched by an unfamiliar gaze makes Alice a little bashful...",
+      "chinese": "油呜……陌生的视线盯着看，爱丽丝有点紧张呢，请慢一点靠近哇……",
+      "english": "Yuu... being watched by an unfamiliar gaze makes Alice a little uneasy...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_stranger_near"
     },
@@ -543471,9 +543471,9 @@
         "person_stranger_near"
       ],
       "variant": "timid",
-      "japanese": "ゆぅ……ちかづかれると てれちゃうわ。おともだちの うしろから みるわよ……",
-      "chinese": "油呜……先森离得近，窝想先躲在朋友后面看一眼惹哇……",
-      "english": "Yuu... getting this close makes me shy. I'll peek from behind my friend...",
+      "japanese": "ゆぅ…… ちかづかれる と こわい わ。 すこし さがって みる わよ……",
+      "chinese": "油呜……先森离得近，窝想先退半步看一眼惹哇……",
+      "english": "Yuu... getting this close scares me. I'll step back and look...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_stranger_near"
     },
@@ -543559,9 +543559,9 @@
         "person_stranger_near"
       ],
       "variant": "timid",
-      "japanese": "ちーんぽ……ちょっと てれるだけだぞ！そこの せんの うしろに いてくれ！",
-      "chinese": "金寶……窝只是有点怕生啦，你站那条线后面窝就敢看你惹！",
-      "english": "Chinpo... I'm just a little shy, okay! Stay behind that line and I'll look!",
+      "japanese": "ちーんぽ…… ちょっと こわい だけだぞ！ そこ の せん の うしろ に いてくれ！",
+      "chinese": "金寶……窝只是有点提防啦，你站那条线后面窝才安心看你惹！",
+      "english": "Chinpo... I'm just a little wary, okay! Stay behind that line and I'll look!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_stranger_near"
     },
@@ -543615,9 +543615,9 @@
         "person_stranger_near"
       ],
       "variant": "timid",
-      "japanese": "うー、きゅうに かがまないでね。ふらん てれちゃうから ちょっぴり ころがるよ……",
-      "chinese": "呜——先森不要一下子弯下来捏，窝、窝有点害羞，想先滚半圈躲躲哦……",
-      "english": "Uu—don't bend down all at once, okay? I'm shy so I'll roll half a turn away...",
+      "japanese": "うー、 きゅうに かがまないでね。 ふらん こわい から ちょっぴり ころがる よ……",
+      "chinese": "呜——先森不要一下子弯下来捏，窝、窝有点怕，想先滚半圈躲躲哦……",
+      "english": "Uu—don't bend down all at once, okay? I'm a little scared so I'll roll half a turn away...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_stranger_near"
     },
@@ -567711,7 +567711,7 @@
       "variant": "timid",
       "japanese": "ゆう… は、 はじめましてだね、 そっと あいさつ しとくよ…",
       "chinese": "油呜……没、没见过的新油呀，先悄悄问声好哟……",
-      "english": "Yuu... n-never met you before... just offering a tiny shy hello, yo...",
+      "english": "Yuu... n-never met you before... just offering a tiny quiet hello, yo...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 peer_stranger_greet"
     },
@@ -567753,7 +567753,7 @@
       "variant": "timid",
       "japanese": "ゆう… ちょっと こわいんだじぇ、 やさしく あいさつ してくれたら うれしいれじぇ…",
       "chinese": "油呜……窝不太敢靠太近嗒杰，你别凶窝好不好惹杰……",
-      "english": "Yuu... a bit shy to hop closer, daze—hope you're nice when we say hi...",
+      "english": "Yuu... a bit scared to hop closer, daze—hope you're nice when we say hi...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 peer_stranger_greet"
     },
@@ -567767,7 +567767,7 @@
       "variant": "timid",
       "japanese": "ゆう… はじめての ゆだと ちょっと きんちょう するわ、 こんにちはね…",
       "chinese": "油呜……虽然都会派该大方一点，面对生面孔还是有点紧张呢……你好哇……",
-      "english": "Yuu... a city-style yukkuri should act composed, yet strangers make me shy... hello, wa...",
+      "english": "Yuu... a city-style yukkuri should act composed, yet strangers make me nervous... hello, wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 peer_stranger_greet"
     },
@@ -567836,9 +567836,9 @@
         "peer_stranger_greet"
       ],
       "variant": "timid",
-      "japanese": "みょん… しらない ゆに はなしかけるのは てれちゃうよ、 こんにちはみょん…",
+      "japanese": "みょん…… はじめての ゆは きんちょう するよ、 こんにちは みょん……",
       "chinese": "咪呦……不太习惯跟陌生油搭话，可还是小声问你一声好妙……",
-      "english": "Miyo... I'm bashful talking to unfamiliar yukkuris, still—quietly saying hello, myon...",
+      "english": "Miyo... I'm nervous talking to unfamiliar yukkuris, still—quietly saying hello, myon...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 peer_stranger_greet"
     },
@@ -567866,9 +567866,9 @@
         "peer_stranger_greet"
       ],
       "variant": "timid",
-      "japanese": "ちーんぽ… ひとみしり しちゃうけど、 はなれた ところから こんにちはちーんぽ…",
-      "chinese": "金寶……有点认生呀，隔着点距离说声你好哦……",
-      "english": "Kinbao... I'm a little shy around newcomers—saying hello from a small gap, yo...",
+      "japanese": "ちーんぽ…… けいかい しちゃうけど、 はなれた ところ から こんにちは ちーんぽ……",
+      "chinese": "金寶……有点提防新面孔呀，隔着点距离说声你好哦……",
+      "english": "Kinbao... I'm a little wary around newcomers—saying hello from a small gap, yo...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 peer_stranger_greet"
     },
@@ -567924,8 +567924,8 @@
       ],
       "variant": "timid",
       "japanese": "うー… めが あって どきっと したよ、 ちいさく はろーって いうね…",
-      "chinese": "呜——……呀，陌生油突然看过来害我脸红哦，轻轻说声你好呢……",
-      "english": "Uu—... oh, meeting eyes caught me blushing, oh—saying a soft little hello, ne...",
+      "chinese": "呜——……呀，陌生油突然看过来吓我一跳哦，轻轻说声你好呢……",
+      "english": "Uu—... oh, meeting eyes startled me, oh—saying a soft little hello, ne...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 peer_stranger_greet"
     },
@@ -567939,7 +567939,7 @@
       "variant": "timid",
       "japanese": "うー… まだ さわるのは どきどきだよ、 とおくから あいさつするね…",
       "chinese": "呜——……窝还不敢碰你哦，先远远摆摆头饰问好呢……",
-      "english": "Uu—... still too shy to hop right up, oh—wiggling my ribbon hello from afar, ne...",
+      "english": "Uu—... still too nervous to hop right up, oh—wiggling my ribbon hello from afar, ne...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 peer_stranger_greet"
     },
@@ -609228,9 +609228,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ゆぅ…… ゆっくりしていってね…… あまいもの、 れいむにも わけてくれるの？",
-      "chinese": "油呜……油库里洗跌一跌捏……甜甜的东西，也会分灵梦一点吗哟？",
-      "english": "Yuu... take it easy... will you share a sweet with Reimu too?",
+      "japanese": "ゆぅ…… ゆっくりしていってね…… ちょっと だけ はなれて いて くれると たすかるよ……",
+      "chinese": "油呜……油库里洗跌一跌捏……稍微站远一点灵梦会安心些哟……",
+      "english": "Yuu... take it easy... Reimu would feel safer with a little space, yo...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -609241,9 +609241,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "えっと…… おべびの まえだと はずかしいよ、 ゆっくりしていってね……",
-      "chinese": "那个呀……当着小贝比的面怪害羞的，油库里洗跌一跌捏……",
-      "english": "Um... it is embarrassing in front of the little ones, take it easy...",
+      "japanese": "ゆぅ…… こえ ちいさくって ごめんね…… ゆっくりしていってね……",
+      "chinese": "油呜……小声回你一句哦……油库里洗跌一跌捏……",
+      "english": "Yuu... just a quiet answer from over here... take it easy...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -609332,6 +609332,7 @@
       "events": [
         "greet_afraid"
       ],
+      "variant": "with_young",
       "japanese": "ひぃっ…… おべびちゃんたち には いかないで！ ゆっくり…… いってね…… れいむ だけ なら……",
       "chinese": "噫……别、别去吓小贝比们！油库里……洗跌一跌捏……冲灵梦来就好了哟……",
       "english": "Hii... do not go near the little ones! Take it... easy... just leave them alone...",
@@ -609371,6 +609372,7 @@
       "events": [
         "greet_beaten"
       ],
+      "variant": "with_young",
       "japanese": "えぐっ、 ひぐっ…… おべびの まえで こんなの…… ゆ、 ゆっくりして…… もう やめてぇ……",
       "chinese": "呜咽、抽噎……当着小贝比的面……油、油库里洗跌一跌……求你停手哦……",
       "english": "Sob... right in front of my little ones... t-take it easy... please stop...",
@@ -609398,9 +609400,9 @@
       "events": [
         "greet_angry"
       ],
-      "japanese": "もうっ！ ゆっくりしていってね じゃ ないわよ！ おべびを こわがらせて、 ゆるさないんだからぁ！",
-      "chinese": "气死灵梦啦！什么油库里洗跌一跌捏！吓着小贝比们，绝不原谅呢！",
-      "english": "Enough! What take it easy! Scaring the little ones, I will never forgive you!",
+      "japanese": "もうっ！ ゆっくりしていってね じゃ ないわよ！ こんなに いじめて、 ゆるさないんだからぁ！",
+      "chinese": "气死灵梦啦！什么油库里洗跌一跌捏！这样欺负灵梦，绝不原谅呢！",
+      "english": "Enough! What take it easy! Bullying Reimu like this, I will never forgive you!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_angry"
     },
@@ -609490,6 +609492,7 @@
       "events": [
         "greet_bothered"
       ],
+      "variant": "with_young",
       "japanese": "うぅ…… おべびちゃん まだ ごはん なのに、 ゆっくりしていってね…… かまってる ひまないよぉ……",
       "chinese": "呜……小贝比还没喂饱呢，油库里洗跌一跌捏……灵梦哪有空陪你耗哦……",
       "english": "Uuu... my little ones have not eaten yet, take it easy... no time for this...",
@@ -609555,6 +609558,7 @@
       "events": [
         "greet_broken"
       ],
+      "variant": "with_young",
       "japanese": "ひっく…… もう おべびの ことも わかんない…… ゆ…… ゆっくり…… いって…… ね……",
       "chinese": "呜咽……连小贝比的事都想不动了……油……油库里……洗跌……捏……",
       "english": "Hic... cannot even think of the little ones... t-take... it... easy...",
@@ -609633,6 +609637,7 @@
       "events": [
         "greet_after_resent"
       ],
+      "variant": "with_young",
       "japanese": "むぅ…… おべびちゃん には こんな すがた みせられないのにぃ！",
       "chinese": "哼……真不想让小贝比们看到灵梦这么没出息的样子哟！",
       "english": "Muu... I never wanted the little ones to see me like this!",
@@ -609737,9 +609742,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ゆぅ…… ゆっくり…… ゆーきしちぇいっちぇね…… おかお みないでぇ……",
-      "chinese": "油呜……油库气洗切一切捏……别老盯着灵梦的脸惹哟……",
-      "english": "Yuu... take it eashy... do not stare at Reimu's face...",
+      "japanese": "ゆぅ…… ゆっくち しちぇいっちぇにぇ…… ここ から あいさつ する よぉ……",
+      "chinese": "油呜……油库气洗切一切捏……灵梦就站在这儿回礼惹哟……",
+      "english": "Yuu... take it eashy... Reimu will say hi from right here, yo...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -609750,9 +609755,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "あ、 あのね…… あまいもの くばるのかな？ ゆーきしちぇいっちぇね……",
-      "chinese": "那、那个呀……是不是要分果果啦？油库气洗切一切捏……",
-      "english": "U-um... are you handing out treats? Take it eashy...",
+      "japanese": "ゆ、 ゆっくち しちぇいっちぇにぇ…… こわくない から ちゃんと いう よぉ……",
+      "chinese": "油、油库气洗切一切捏……灵梦不乱跑，好好说出来惹哟……",
+      "english": "Yu, take it eashy... Reimu said it properly, yo...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -609841,9 +609846,9 @@
       "events": [
         "greet_afraid"
       ],
-      "japanese": "ひゃっ！ こわいのぉ、 ゆーき…… しちぇ…… ね…… いもうと の とこ いかないでぇ……",
-      "chinese": "呀！好可怕，油库气……洗切……捏……别靠近妹妹惹哟……",
-      "english": "Hya! Scary, take it... eashy... stay away from my little sister...",
+      "japanese": "ひゃっ！ こわいのぉ、 ゆーき…… しちぇ…… ね…… れいむ の とこ いかないでぇ……",
+      "chinese": "呀！好可怕，油库气……洗切……捏……别靠近灵梦惹哟……",
+      "english": "Hya! Scary, take it... eashy... stay away from Reimu...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_afraid"
     },
@@ -610245,9 +610250,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ゆぅ…… ゆーき…… まんま、 ある？",
-      "chinese": "油呜……油库气……有饭饭吗？",
-      "english": "Yuu... yuuki... num-nums?",
+      "japanese": "ゆぅ…… ゆっくち…… こえ ちっちゃい よ……",
+      "chinese": "油呜……油库气……小小声……",
+      "english": "Yuu... yuuki... tiny voice...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -610258,9 +610263,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "あうっ…… ゆっ…… ぺろぺろ して？",
-      "chinese": "啊呜……油……要舔舔？",
-      "english": "Awu... yu... lick-lick?",
+      "japanese": "ゆっ…… ゆっくち…… そっち まって……",
+      "chinese": "油……油库气……先别靠太近……",
+      "english": "Yu... yuuki... stay there...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -611340,9 +611345,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "よぉ…… ゆっくりしていってね…… べつに てれてなんか ないぜ、 おぼうし が かぶさってる だけだぜ！",
-      "chinese": "哟……油库里洗跌一跌捏……魔理沙才没有害羞，只是帽檐压低了贼！",
-      "english": "Yo... take it easy... not shy at all, my hat brim is just low!",
+      "japanese": "おう…… ゆっくりしていってね…… べつに はなれてる だけだぜ！",
+      "chinese": "哟……油库里洗跌一跌捏……魔理沙只是隔远点打招呼贼！",
+      "english": "Yo... take it easy... Marisa is just saying hi from a step back, ze!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -611353,9 +611358,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "なに みてるんだよ…… ゆっくりしていってね、 きらきらの たからさがし に いく とこだぜ！",
-      "chinese": "盯着瞧什么呀……油库里洗跌一跌捏，魔理沙正要去找亮闪闪的宝物贼！",
-      "english": "What are you staring at... take it easy, I was about to go treasure hunting!",
+      "japanese": "ちかづくなよ…… ゆっくりしていってね、 まりさは これから いそがしいんだぜ！",
+      "chinese": "别凑太近呀……油库里洗跌一跌捏，魔理沙正忙着呢贼！",
+      "english": "Do not crowd me... take it easy, Marisa has busy stuff to do, ze!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -611849,9 +611854,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "えへっ…… ゆーきしちぇいっちぇね…… まりさ の ぼうし、 かっこいい だろ？",
-      "chinese": "嘿嘿……油库气洗切一切捏……魔理沙的帽子很帅气惹杰？",
-      "english": "Ehe... take it eashy... cool hat on Marisa, right?",
+      "japanese": "おう、 ゆっくち しちぇいっちぇにぇ…… まりさは ここ で だいじょうぶ だじぇ！",
+      "chinese": "哟，油库气洗切一切捏……魔理沙站这儿就够啦嗒杰！",
+      "english": "Yo, take it eashy... Marisa is fine right here, daze!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -611862,9 +611867,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ちょっとぉ、 じろじろ みるなよ！ ゆーきしちぇいっちぇね……",
-      "chinese": "喂喂、别直勾勾看呀！油库气洗切一切捏……",
-      "english": "Hey, quit staring! Take it eashy...",
+      "japanese": "こ、 こっち は いつでも いいぜ…… ゆっくち しちぇいっちぇにぇ……",
+      "chinese": "随、随便喊吧……油库气洗切一切捏……别靠太近惹杰……",
+      "english": "W-whatever... take it eashy... just keep your gap, daze...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -612357,9 +612362,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "おっ…… ゆーき！ ぼうし、 みろ！",
-      "chinese": "喔……油库气！看帽帽！",
-      "english": "Oh... yuuki! Look hat!",
+      "japanese": "おっ…… ゆっくち…… まだ とおい じぇ！",
+      "chinese": "哟……油库气……远点喊杰！",
+      "english": "Yo... yuuki... far hi, ze!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -612370,9 +612375,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "えへ…… ゆっ…… きらきら！",
-      "chinese": "嘿嘿……油……亮亮！",
-      "english": "Ehe... yu... shiny!",
+      "japanese": "ゆっ…… ゆっくち…… いそぐ じぇ！",
+      "chinese": "油……油库气……窝忙着杰！",
+      "english": "Yu... yuuki... busy, ze!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -613452,9 +613457,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "あら…… ごきげんよう、 ゆっくりしていってね。 とかいは は かみが みだれても えがお を たもつ わ。",
-      "chinese": "哎呀……失礼了，油库里洗跌一跌捏。都会派就算头发微乱也会保持微笑哇。",
-      "english": "Oh my... pardon me, take it easy. A city type keeps a smile even with messy hair.",
+      "japanese": "ええ…… ゆっくりしていってね。 とかいは は きょり を たもって あいさつ する わ。",
+      "chinese": "嗯……油库里洗跌一跌捏。都会派讲究隔着点距离回礼哇。",
+      "english": "Yes... take it easy. A city type greets with proper spacing, wa.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -613465,9 +613470,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "まぁ、 そう じっと ごらんに なるのね。 ゆっくりしていってね、 おくちもと が きに なる わ。",
-      "chinese": "嘛，别那么直直盯着哇。油库里洗跌一跌捏，礼仪都要不好意思了呢。",
-      "english": "My, staring so closely. Take it easy, you are making me mind my poise.",
+      "japanese": "ごきげんよう…… ゆっくりしていってね。 それ いじょう は ごえんりょ ねがう わ。",
+      "chinese": "安好……油库里洗跌一跌捏。就站那儿说话便好呢。",
+      "english": "Good day... take it easy. Please speak from right there, ne.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -613961,9 +613966,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "あら…… ゆーきしちぇいっちぇね。 りぼん、 まがって ない かしら ょ？",
-      "chinese": "哎呀……油库气洗切一切捏。蝴蝶结没歪吧哟？",
-      "english": "Oh my... take it eashy. Is my ribbon straight?",
+      "japanese": "は、 はい…… ゆっくち しちぇいっちぇにぇ。 とおく から でも れいぎ だ わ。",
+      "chinese": "在、在呢……油库气洗切一切捏。隔远点也要讲礼数哇。",
+      "english": "Y-yes... take it eashy. Proper manners from afar too, wa.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -613974,9 +613979,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "もぅ、 じっと みると てれちゃう わ。 ゆーきしちぇいっちぇね……",
-      "chinese": "真是的，一直看怪不好意思的。油库气洗切一切捏……",
-      "english": "My, staring makes me blush. Take it eashy...",
+      "japanese": "すこし はなれて てね…… ゆっくち しちぇいっちぇにぇ わ。",
+      "chinese": "请稍微站远一点哦……油库气洗切一切捏哇。",
+      "english": "Please stay back a step... take it eashy, wa.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -614469,9 +614474,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "あら…… ゆーき…… きれ？",
-      "chinese": "哎呀……油库气……漂漂？",
-      "english": "Oh... yuuki... pwetty?",
+      "japanese": "はい…… ゆっくち…… とかい わ……",
+      "chinese": "在……油库气……都会派哇……",
+      "english": "Yes... yuuki... city wa...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -614482,9 +614487,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "んふ…… ゆっ…… りぼん！",
-      "chinese": "嗯呼……油……结结！",
-      "english": "Nfu... yu... wibbon!",
+      "japanese": "ゆっ…… ゆっくち…… そっち で わ……",
+      "chinese": "油……油库气……站那边哇……",
+      "english": "Yu... yuuki... over there wa...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -615564,9 +615569,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "む……ふっ……ゆ、ゆーく……はず……",
-      "chinese": "姆……呼……油、油库气……羞……",
-      "english": "Mu... huff... yu-yuuku... shy...",
+      "japanese": "む…… ゆ、 ゆっくち…… ちいさく わ……",
+      "chinese": "姆……油、油库气……小小声哇……",
+      "english": "Mu... yu-yuuki... quiet wa...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -616071,9 +616076,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ふっ……ゆっくち しちぇいっちぇにぇ……かぜさんが へんに ふいてるから ぱちゅ、あかいわ……",
-      "chinese": "呼……油库气洗切一切捏……一定是风先生吹反了，帕秋莉脸才这么热惹哇……",
-      "english": "Huff... take it easy... the wind blew backwards, that's why Patchouli's face is hot jwa...",
+      "japanese": "ふっ…… ゆっくち しちぇいっちぇにぇ…… ちいさな こえ で ごめん わ……",
+      "chinese": "呼……油库气洗切一切捏……帕秋莉只能小小声回你惹哇……",
+      "english": "Huff... take it eashy... Patchouli can only answer softly, wa...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -616084,9 +616089,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "むきゅ……そんな じーっと みると いきが……ゆっくち しちぇいっちぇにぇわ……",
-      "chinese": "姆啾……一直这么盯着会喘不过气……油库气洗切一切捏惹哇……",
-      "english": "Mukyu... staring like that steals my breath... take it easy jwa...",
+      "japanese": "むきゅ…… ゆっくち しちぇいっちぇにぇ…… そこ から おはなし して ほしい わ……",
+      "chinese": "姆啾……油库气洗切一切捏……请您就站在那儿说话惹哇……",
+      "english": "Mukyu... take it eashy... please stay right there to talk, wa...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -616578,9 +616583,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ふっ……きょ、きょうは ちょっと かぜが おかしいですわ……ゆっくり していってね……",
-      "chinese": "呼……今、今天的风肯定吹错方向了……油库里洗跌一跌捏……请别太盯着看哇……",
-      "english": "Huff... t-today's wind must be blowing wrong... take it easy... please don't stare so much wa...",
+      "japanese": "ふっ…… ゆっくりしていってね…… すこし きょり を おかせて ください わ……",
+      "chinese": "呼……油库里洗跌一跌捏……请允许帕秋莉退开半步回礼哇……",
+      "english": "Huff... take it easy... please allow Patchouli half a step back, wa...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -616591,9 +616596,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "むきゅ……その、そんなに まじまじと ごらんになると いきが……ゆっくり していってねわ……",
-      "chinese": "姆啾……您、您这么认真地看着，帕秋莉喘不过气了……油库里洗跌一跌捏哇……",
-      "english": "Mukyu... i-if you look so closely my breath... take it easy wa...",
+      "japanese": "むきゅ…… こえ が ちいさく なります が…… ゆっくりしていってね わ……",
+      "chinese": "姆啾……声音小了些……油库里洗跌一跌捏哇……",
+      "english": "Mukyu... my voice is low, yet... take it easy, wa...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -617686,9 +617691,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ゆっ、みないでー……みてない？ みてる？ ゆー……",
-      "chinese": "油、别看嘛……没看？在看？油——……",
-      "english": "Yu, don't look... not looking? looking? Yuu...",
+      "japanese": "ゆっ…… ゆっくち…… そっと よー……",
+      "chinese": "油……油库气……轻声哟——……",
+      "english": "Yu... yuuki... soft yo--...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -618181,9 +618186,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "にゃっ！ みないでよー！ みたら ゆっくち しちぇいっちぇにぇ……あ、みたから いったのに いったから みたよー！",
-      "chinese": "喵！别盯着看哟——！一看就要喊油库气洗切一切捏……哎、因为看了才喊、因为喊了才看哟——！",
-      "english": "Mya! Don't stare yo--! Staring makes me say take it easy... wait, I said it 'cause you looked and you looked 'cause I said it yo--!",
+      "japanese": "にゃっ！ ゆっくち しちぇいっちぇにぇ…… ちかづく と びくって する よー……",
+      "chinese": "喵！油库气洗切一切捏……靠太近橙会吓一跳哟——……",
+      "english": "Mya! Take it eashy... getting close startles Chen, yo--...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -618194,9 +618199,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ゆっ、てれちゃう！ ゆっくち しちぇいっちぇにぇ……ちぇん、いま げんきじゃ ないのに ぴょんって しちゃうよー！",
-      "chinese": "油、会害羞啦！油库气洗切一切捏……橙明明害羞着怎么反而想蹦哟——！",
-      "english": "Yu, getting shy! Take it easy... Chen's embarrassed yet bouncing anyway yo--!",
+      "japanese": "ゆっ、 とおく から でも いう よー！ ゆっくち しちぇいっちぇにぇ……",
+      "chinese": "油、隔远点也要喊哟——！油库气洗切一切捏……",
+      "english": "Yu, saying it from afar too, yo--! Take it eashy...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -618690,9 +618695,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "にゃっ！ そんな ふうに みられたら ゆっくち……じゃなく、ゆっくり していってね！ みられたから くるしいけど くるしいから みてるよー！",
-      "chinese": "喵！被这么盯着都要喊成……油库里洗跌一跌捏！看了才慌、慌了又一直看哟——！",
-      "english": "Mya! Staring makes me say... take it easy! Nervous 'cause you look, looking 'cause I'm nervous yo--!",
+      "japanese": "にゃっ！ ゆっくりしていってね…… とおく から でも ちゃん と わかる よー……",
+      "chinese": "喵！油库里洗跌一跌捏……站远点橙也听得见瓦卡鲁哟——……",
+      "english": "Mya! Take it easy... Chen hears fine from over there, wakaru yo--...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -618703,9 +618708,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ゆー、てれるよー！ ゆっくり していってね……ちぇん、おとななのに ぴょんぴょん とまらないよー！",
-      "chinese": "油——、好害羞哟——！油库里洗跌一跌捏……橙都成油了怎么还是慌得乱蹦哟——！",
-      "english": "Yuu, so shy yo--! Take it easy... Chen's grown yet still bouncing around yo--!",
+      "japanese": "ゆー…… すこし さがって ゆっくりしていってね…… こっち は こわい から そっと よー……",
+      "chinese": "油——……退开一点说油库里洗跌一跌捏……橙有点怕才小声的哟——……",
+      "english": "Yuu... stepping back to say take it easy... keeping it soft 'cause I'm uneasy, yo--...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -619787,9 +619792,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "うー！ みないで なのだ……だれか、きてー……ゆっ……",
-      "chinese": "呜——！不许看咚……谁来呀……油……",
-      "english": "Uuu! Stop looking da... somebody come... yu...",
+      "japanese": "うー！ さがれ なのだ…… ゆっくち…… こえ ちいさい……",
+      "chinese": "呜——！退后咚……油库气……小小声……",
+      "english": "Uuu! Step back da... yuuki... small voice...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -619800,9 +619805,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "しっ！ さがる なのだ……ゆーく、あかい……",
-      "chinese": "嘘！退后咚……油库气、脸好热……",
-      "english": "Shh! Back off da... yuuku, blushing...",
+      "japanese": "しっ！ そこ まで なのだ…… ゆっくち……",
+      "chinese": "嘘！站那儿就好咚……油库气……",
+      "english": "Shh! Right there is enough da... yuuki...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -620295,9 +620300,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "さがれ！ そんな ちかくで みるな……ゆっくち しちぇいっちぇにぇ……だれか めかくし して なのだ！",
-      "chinese": "退下！不许这么近盯着看……油库气洗切一切捏……谁快帮忙挡一下咚！",
-      "english": "Back off! Stop staring so close... take it easy... somebody block them nanoda!",
+      "japanese": "さがれ！ そこ から きく のだ…… ゆっくち しちぇいっちぇにぇ なのだ！",
+      "chinese": "退下！站那儿听着……油库气洗切一切捏咚！",
+      "english": "Back off! Listen from there... take it eashy nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -620308,9 +620313,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "うー、ねがおが あつい……ゆっくち しちぇいっちぇにぇ……えらいのに てれる わけ ないのだ！",
-      "chinese": "呜——、脸才没有烫……油库气洗切一切捏……大姐头才不会害羞咚！",
-      "english": "Uuu, face isn't hot... take it easy... a big sister never blushes da!",
+      "japanese": "うー、 おねーちゃん は ここ で まってる のだ…… ゆっくち しちぇいっちぇにぇ……",
+      "chinese": "呜——、大姐头就站这儿回你……油库气洗切一切捏咚……",
+      "english": "Uuu, big sister will answer from here... take it eashy da...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -620373,6 +620378,7 @@
       "events": [
         "greet_hurt"
       ],
+      "variant": "with_young",
       "japanese": "ひっ、さがれ！ ゆっくち しちぇいっちぇにぇ……ちいさい やつら には みせるな、だれか きて なのだ……",
       "chinese": "嘶、退后！油库气洗切一切捏……不准让小油们看见……谁快来扶一下咚……",
       "english": "Hiss, back! Take it easy... don't let the little ones see... someone come help nanoda...",
@@ -620544,6 +620550,7 @@
       "events": [
         "greet_bothered"
       ],
+      "variant": "with_young",
       "japanese": "もう よぶな、あっちへ いけ！ ゆっくち しちぇいっちぇにぇ……いもうと を みる ひま が ない なのだ！",
       "chinese": "不许再叫了、给我走开！油库气洗切一切捏……都没空看护小油们了咚！",
       "english": "Quit calling, go away! Take it easy... no time left to watch the little ones nanoda!",
@@ -620596,6 +620603,7 @@
       "events": [
         "greet_plead"
       ],
+      "variant": "with_young",
       "japanese": "いもうと の まえ で こんな……ゆっくち しちぇいっちぇにぇ……はやく おわらせて なのだ……",
       "chinese": "别在小油们面前这样逼我……油库气洗切一切捏……快点结束好不好咚……",
       "english": "Not in front of the little ones... take it easy... please just end it nanoda...",
@@ -620804,9 +620812,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "さがれ！ そう じっと みられる すじあい は ない……ゆっくり していってね……だれか まえに たって なのだ！",
-      "chinese": "退下！你有什么资格直勾勾盯着……油库里洗跌一跌捏……谁快站前面挡一下咚！",
-      "english": "Back off! You have no right to stare like that... take it easy... somebody step in front da!",
+      "japanese": "さがれ！ きょり を わきまえろ…… ゆっくりしていってね なのだ！",
+      "chinese": "退下！站远点回话……油库里洗跌一跌捏咚！",
+      "english": "Back off! Mind your distance... take it easy nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -620817,9 +620825,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "うー、たかい ところ から みる つもり が……ゆっくり していってね……ほほ が あつい わけ ないのだ！",
-      "chinese": "呜——、本来想从高处俯视的……油库里洗跌一跌捏……脸才没发烫咚！",
-      "english": "Uuu, meant to look down from up high... take it easy... my cheeks are not warm da!",
+      "japanese": "うー、 たかく は ない が…… ゆっくりしていってね、 いそいで いる のだ！",
+      "chinese": "呜——、蕾米莉亚还有要事……油库里洗跌一跌捏，别耽误了咚！",
+      "english": "Uuu, Remilia is busy... take it easy, do not hold me up da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -620843,6 +620851,7 @@
       "events": [
         "greet_sleepy"
       ],
+      "variant": "with_young",
       "japanese": "うー、まぶた が おもい……ゆっくり していってね……いもうと を みる まで ねかせる なのだ……",
       "chinese": "呜——，眼睛都好沉了……油库里洗跌一跌捏……快让我安稳打个盹、别吵醒小油们咚……",
       "english": "Uuu, my eyes are so heavy... take it easy... let me nap without waking the little ones da...",
@@ -620882,6 +620891,7 @@
       "events": [
         "greet_hurt"
       ],
+      "variant": "with_young",
       "japanese": "ひっ、ちかよるな！ ゆっくり していってね……いもうと たち の まえ で よわみ は……だれか きて なのだ……",
       "chinese": "嘶、别靠近！油库里洗跌一跌捏……不能在小油们面前露怯……谁快来扶一把咚……",
       "english": "Hiss, stay away! Take it easy... can't look weak before the young... someone come help da...",
@@ -621001,6 +621011,7 @@
       "events": [
         "greet_exhausted"
       ],
+      "variant": "with_young",
       "japanese": "はぁ……あっちへ ゆけ、きいたか……ゆっくり していってね……だれか かわりに まもって くれ なのだ……",
       "chinese": "喘……站远点、听见没有……油库里洗跌一跌捏……谁来替我护着小油们一会儿咚……",
       "english": "Pant... stand off, hear me... take it easy... somebody watch the young for a bit da...",
@@ -621053,6 +621064,7 @@
       "events": [
         "greet_bothered"
       ],
+      "variant": "with_young",
       "japanese": "もう よぶな、たちされ！ ゆっくり していってね……ちいさい やつら を まもる じゃま を する なのだ！",
       "chinese": "不许再叫了、给我让开！油库里洗跌一跌捏……别耽误我照看小油们咚！",
       "english": "Quit calling, clear out! Take it easy... stop distracting me from guarding the young da!",
@@ -621105,6 +621117,7 @@
       "events": [
         "greet_plead"
       ],
+      "variant": "with_young",
       "japanese": "いもうと たち に までは……ゆっくり していってね……わたし だけ で いい から、だれか たすけて なのだ……",
       "chinese": "至少别吓着小油们……油库里洗跌一跌捏……冲我来就好、谁来帮帮这边呀咚……",
       "english": "At least leave the little ones out... take it easy... take me instead, somebody help da...",
@@ -621356,9 +621369,9 @@
         "greet_bothered"
       ],
       "variant": "owner_bro",
-      "japanese": "うーっ、おにいさん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……いもうと を まもる じゃま なのだ！",
-      "chinese": "呜——，大哥哥，不许再叫了！油库气洗切一切捏……耽误我护着小油们了咚！",
-      "english": "Uuu, big brother, stop calling! Take it easy... distracting me from the little ones nanoda!",
+      "japanese": "うーっ、おにいさん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……もう じゃま しないで なのだ！",
+      "chinese": "呜——，大哥哥，不许再叫了！油库气洗切一切捏……别再缠着大姐头了咚！",
+      "english": "Uuu, big brother, stop calling! Take it easy... stop bothering big sister nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_bro)"
     },
@@ -621370,9 +621383,9 @@
         "greet_bothered"
       ],
       "variant": "owner_sis",
-      "japanese": "うーっ、おねえさん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……いもうと を まもる じゃま なのだ！",
-      "chinese": "呜——，大姐姐，不许再叫了！油库气洗切一切捏……耽误我护着小油们了咚！",
-      "english": "Uuu, big sister, stop calling! Take it easy... distracting me from the little ones nanoda!",
+      "japanese": "うーっ、おねえさん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……もう じゃま しないで なのだ！",
+      "chinese": "呜——，大姐姐，不许再叫了！油库气洗切一切捏……别再缠着大姐头了咚！",
+      "english": "Uuu, big sister, stop calling! Take it easy... stop bothering big sister nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_sis)"
     },
@@ -621384,9 +621397,9 @@
         "greet_bothered"
       ],
       "variant": "owner_master",
-      "japanese": "うーっ、ごしゅじん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……いもうと を まもる じゃま なのだ！",
-      "chinese": "呜——，主人，不许再叫了！油库气洗切一切捏……耽误我护着小油们了咚！",
-      "english": "Uuu, Master, stop calling! Take it easy... distracting me from the little ones nanoda!",
+      "japanese": "うーっ、ごしゅじん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……もう じゃま しないで なのだ！",
+      "chinese": "呜——，主人，不许再叫了！油库气洗切一切捏……别再缠着大姐头了咚！",
+      "english": "Uuu, Master, stop calling! Take it easy... stop bothering big sister nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_master)"
     },
@@ -621914,9 +621927,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "てれちゃう ね、 ゆっくりしていってね。 なんだか あたらしい おあそび の はじまり みたい だ ね！",
-      "chinese": "有点害羞呢，油库里洗跌一跌捏。感觉像要开始新游戏了呢！",
-      "english": "A little shy, take it easy. Feels like the start of a brand-new game!",
+      "japanese": "うー…… ちょっと こわい けど、 ゆっくりしていってね…… そっと いう ね……",
+      "chinese": "呜——……有点怕，还是小声说油库里洗跌一跌捏呢……",
+      "english": "Uuu... a bit uneasy, still saying take it easy softly, ne...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -622423,9 +622436,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "わぁい、 てれちゃう ね。 ゆーきしちぇいっちぇね！",
-      "chinese": "哇啊，害羞了呢。油库气洗切一切捏！",
-      "english": "Yay, getting shy. Take it eashy!",
+      "japanese": "うー…… とおく から だよ、 ゆっくち しちぇいっちぇにぇ！",
+      "chinese": "呜——……远远说一声哦，油库气洗切一切捏！",
+      "english": "Uuu... calling from back here, take it eashy!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy"
     },
@@ -624013,9 +624026,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "みょ…… ゆっくりしていってね。 かんろうけん、 てもと に ない みょ。",
-      "chinese": "咪呦……油库里洗跌一跌捏。楼观剑，不在手边妙。",
-      "english": "Miyo... take it easy. Roukanken is not at hand.",
+      "japanese": "みょ…… ゆっくりしていってね。 ここ から みはる みょ。",
+      "chinese": "咪呦……油库里洗跌一跌捏。妖梦就站这儿盯着妙。",
+      "english": "Miyo... take it easy. Keeping watch from right here, myo.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy",
       "quirk": "miyo"
@@ -624561,9 +624574,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "みょ…… ゆーきしちぇいっちぇね。 かんろうけん、 ない……",
-      "chinese": "咪呦……油库气洗切一切捏。楼观剑不在妙……",
-      "english": "Miyo... take it eashy. No Roukanken...",
+      "japanese": "みょ…… ゆっくち しちぇいっちぇにぇ。 はなれて ばんする みょ……",
+      "chinese": "咪呦……油库气洗切一切捏。先隔远点守着妙……",
+      "english": "Miyo... take it eashy. Watching from a step back, myo...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy",
       "quirk": "miyo"
@@ -624575,9 +624588,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "かんろうけん、 はずかしい みょ。 ゆーきしちぇいっちぇね。",
-      "chinese": "剑未佩妥，羞赧了妙。油库气洗切一切捏。",
-      "english": "Without my sword, shy. Take it eashy.",
+      "japanese": "みょ…… ゆっくち しちぇいっちぇにぇ。 こえ は みじかく みょ。",
+      "chinese": "咪呦……油库气洗切一切捏。话短点说完妙。",
+      "english": "Miyo... take it eashy. Keeping it short, myo.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy",
       "quirk": "miyo"
@@ -625108,9 +625121,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "みょ…… けん ない、 ゆーき。",
-      "chinese": "咪呦……没剑，油库气。",
-      "english": "Miyo... no sword, yuuki.",
+      "japanese": "みょ…… ゆっくち、 みはる。",
+      "chinese": "咪呦……油库气，盯。",
+      "english": "Miyo... yuuki, watch.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy",
       "quirk": "miyo"
@@ -625122,9 +625135,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "んぅ…… ゆっ…… けん……",
-      "chinese": "唔……油……剑……",
-      "english": "Nuu... yu... sword...",
+      "japanese": "んぅ…… ゆっ…… ばん。",
+      "chinese": "唔……油……守。",
+      "english": "Nuu... yu... guard.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy",
       "quirk": "miyo"
@@ -626846,9 +626859,9 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "てれる ぞ、 ゆーきしちぇいっちぇね。",
-      "chinese": "不好意思，油库气洗切一切捏哦。",
-      "english": "Kind of shy, take it eashy.",
+      "japanese": "ちんぽー…… みじかく いう お、 ゆっくち しちぇいっちぇにぇ。",
+      "chinese": "金寶……简短回一声哦，油库气洗切一切捏。",
+      "english": "Kinbao... keeping it short, take it eashy.",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_shy",
       "quirk": "kinbao"
