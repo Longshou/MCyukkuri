@@ -10,7 +10,6 @@ import io.github.longshou.mcyukkuri.social.Disposition;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -81,7 +80,7 @@ public final class Performances {
         fit(body, semantic, authored, family);
         boolean shown = body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(),
                 facts.onSpoken(), facts.priority(), speechDelay, facts.tone(), facts.reason(), facts.phase());
-        if (StatusEvents.trace())
+        if (TraceRecorder.mode() != TraceRecorder.Mode.OFF)
             GameplayLog.event(body, "presentation", "play semantic={} row={} face={} tone={} line={} shown={}",
                     semantic, row, face(semantic, facts), facts.tone(), facts.line(), shown);
         TraceRecorder.performed(body, semantic, row, facts, shown);
