@@ -22,8 +22,8 @@ LeashLoopRenderer draws round a leashed body: a brown ramp rising along the (x +
 eight texels, with a darker shadow line crossing it every seven texels along x (ROPE_PITCH, LEASH_ROPE_SHADOW). Drawn from
 this ramp alone; no vanilla lead pixels.
 
-raincoat_wear.png, 256x256: the hooded raincoat that pose/RaincoatShell wraps round the body, a cell for each kind (raincoat_sheet; the
-rectangles of pose/RaincoatTailor follow it).
+raincoat_wear.png, 256x256: the hooded raincoat that pose/RaincoatShell wraps round the body, plain cloth and its stitches (raincoat_sheet;
+the rectangles of pose/RaincoatTailor follow it).
 
 Run this file to rewrite the snapshots in art/props/pet-goods/; scripts/export_pet_goods_icons.py ships them to
 textures/misc/. --check is read-only.
@@ -614,169 +614,55 @@ def cold_stiff_ice():
 
 
 OILCLOTH = ['#b8860c', '#dcaa14', '#f0c81e', '#fcdc30', '#ffe95c', '#fff4a4']   # beeswaxed leather, dyed yellow: lemon, not the gold of blond hair
-BINDING = ['#6e3a14', '#8e5020', '#ac682e', '#c8843e']                             # the undyed leather of its bound edges
-COAT_LINING = ['#5e3c14', '#7a5220', '#946a2e']
+STITCH, STITCH_LIT = '#a8790a', '#d29f12'                                            # waxed thread, a little darker than the cloth it closes
+COAT_LINING = ['#7a5c14', '#94721c', '#a88424']                                    # the cloth's own inside, in shade
 PEG = ['#3c2414', '#5c3a1e', '#7c5430', '#a0744a']
-# Each kind's own colour (dark -> light) on its bound openings, buttons, piping and gusset, in the order of RaincoatTailor.KINDS.
-COAT_KINDS = {'reimu': ['#7e1620', '#b8242e', '#dc4a4c', '#f4a49a'], 'marisa': ['#22222e', '#34344a', '#50506e', '#a4a4c0'],
-              'alice': ['#24408c', '#3a62bc', '#6490dc', '#b4d0f4'], 'chen': ['#1e6428', '#2f8a38', '#58b454', '#b0e09c'],
-              'patchouli': ['#4c2c7c', '#6f48a8', '#9874cc', '#d4bcec'], 'myon': ['#1c5c58', '#2e8478', '#5cb09c', '#bce4d4'],
-              'remilia': ['#9c3460', '#cc5484', '#ec88ac', '#fcccdc'], 'flandre': ['#8c1c20', '#c43028', '#ec6a3c', '#fcc08c']}
-CELL_W, CELL_H = 128, 64
-# charts and small parts of a cell {x, y, w, h}, as in RaincoatTailor
-WALL, SKIRT, CROWN, FRONT = (0, 0, 108, 24), (0, 24, 120, 10), (0, 34, 42, 28), (42, 34, 44, 14)
-EDGE_ROW = 21                                              # the row of the wall chart at the hood's lower edge
-
-PRINT = {  # the print's own colours: soft enough to stay quiet from afar
-    'g': '#5ea044', 'G': '#7cc058', 'h': '#a4dc78', 'd': '#3c7434', 'w': '#fbfbee', 'k': '#2c3424', 'p': '#f09a7c',        # frog, leaves
-    's': '#b4582c', 'S': '#e08a4c', 'r': '#f8c284', 'b': '#fbeec4', 'c': '#d4a860',                                       # snail
-    'o': '#5c9cc4', 'O': '#90cbe4', 'W': '#e4f6fa', 'y': '#dcaa14'}                                                        # drops, stitches
-FROG = [
-    '..ddd...ddd..',
-    '.dhhhd.dhhhd.',
-    '.dhwkdddwkhd.',
-    '.dGwkGGGwkGd.',
-    'dGGGGGGGGGGGd',
-    'dGpGdGGGdGpGd',
-    'dGGGGdddGGGGd',
-    '.dGGGGGGGGGd.',
-    '.gdhhhhhhhdg.',
-    'dGGdddddddGGd',
-    '.dd.......dd.']
-SNAIL = [
-    '...sssss....k.k',
-    '..sSSSSSs...b.b',
-    '.sSSrrrSSs..b.b',
-    '.sSrrSSrSs.cbbc',
-    '.sSrSSrrSs.bbkb',
-    '.sSrrrrSSs.bbbb',
-    '.sSSSSSSss.bbb.',
-    '..ssssssssbbbb.',
-    'cbbbbbbbbbbbb..',
-    '.cccccccccc....']
-LILY = [
-    '..ddd..dd..',
-    '.dGGGd.dGd.',
-    'dGhGGGdGhGd',
-    'dGGGhGGGGGd',
-    'dGGGGGhGGGd',
-    '.dGGGGGGGd.',
-    '..ddddddd..']
-LEAFLET = ['..dd', '.dGd', 'dGd.', 'gd..']
-DROP = ['..o..', '.oOo.', 'oWOOo', 'oOOOo', '.ooo.']
-DROPLET = ['.o.', 'oWo', 'oOo', '.o.']
+# charts of the cloth {x, y, w, h}, as in RaincoatTailor
+WALL, SKIRT, CROWN, FRONT = (0, 0, 216, 48), (0, 48, 244, 24), (0, 72, 88, 60), (88, 72, 92, 28)
+EDGE_ROW = 42                                              # the row of the wall chart at the hood's lower edge
 
 
-def taiji(size=11):
-    """The yin-yang orb in Reimu's colour and white."""
-    half, rows = size / 2, []
-    for y in range(size):
-        line = ''
-        for x in range(size):
-            dx, dy = x + .5 - half, y + .5 - half
-            far, up, down = math.hypot(dx, dy), math.hypot(dx, dy + half / 2), math.hypot(dx, dy - half / 2)
-            red = up < half / 2 or dx > 0 and down >= half / 2
-            line += '.' if far > half else '0' if far > half - 1 else 'w' if up < .9 else '1' if down < .9 or red else 'w'
-        rows.append(line)
-    return rows
-
-
-# Each kind's badge; digits are steps of its own colour (0 dark .. 3 pale).
-BADGES = {
-    'reimu': taiji(),
-    'marisa': ['.....0.....', '....0w0....', '....0w0....', '00000w00000', '0wwwwwwwww0', '.0wwwwwww0.', '..0wwwww0..', '..0ww0ww0..', '.0ww0.0ww0.', '.000...000.'],
-    'alice': ['.000.....000.', '02220...02220', '0232200022320', '0223221222220', '0222201022220', '0222001002220', '.000.010.000.', '....02220....', '...0220220...', '...000.000...'],
-    'chen': ['...00...00...', '..0110.0110..', '..0110.0110..', '00.00...00.00', '0110.....0110', '0110.000.0110', '.00.01110.00.', '...0112110...', '..011111110..', '..011111110..', '...0000000...'],
-    'patchouli': ['...0000....', '.00wwr0....', '.0wwr0.....', '0wwr0...0..', '0wwr0..0w0.', '0wwr0...0..', '0wwwr0...0.', '.0wwwr000w0', '.00wwwwww0.', '...000000..'],
-    'myon': ['....111....', '..11www1...', '.1wwwwww1..', '1wwkwwkww1.', '1wwwwwwww1.', '1wpwwwwpw11', '.1wwwwwwww1', '..11wwww11.', '....1111...'],
-    'remilia': ['.0.........0.', '010..0.0..010', '0110010100110', '0111011101110', '0111w111w1110', '0110111110110', '010.01110.010', '.0...010...0.', '......0......'],
-    'flandre': ['..0.....0.....0..', '.0r0...0O0...0h0.', '0rwr0.0OWO0.0hwh0', '0rrr0.0OOO0.0hhh0', '.0r0...0O0...0h0.', '..0.....0.....0..']}
-BADGE_ROW = {'marisa': 14, 'patchouli': 14, 'remilia': 16, 'flandre': 16, 'chen': 8}     # the middle row of the badge on the back; the ribbon hides Reimu's back, hers is on the crown
-PATCH = ['yoyoyoyoyoyoy', 'oWOOWOOWOOWOo', 'yOooOooOooOoy', 'oOooOooOooOoo', 'yWOOWOOWOOWOy', 'oOooOooOooOoo', 'yOooOooOooOoy', 'oWOOWOOWOOWOo', 'yOooOooOooOoy',
-         'oOooOooOooOoo', 'yoyoyoyoyoyoy']
-COAT_PRINTS = ('pond', 'lily', 'patches')                  # three tries (card demo-raincoat-r3): frog, snail and drops, lily leaves, checked patches; the first is worn
-
-
-def coat_cell(kind, style):
-    """One kind's cell: the cloth with its print, then the small parts. The print keeps clear of what comes out of this kind: the ribbon,
-    the wings and tails and the cap's frill; the animals sit on the sides, the badge on the back."""
-    cell = Image.new('RGBA', (CELL_W, CELL_H), rgba(OILCLOTH[3]))
-    own = COAT_KINDS[kind]
-    winged = kind in ('remilia', 'flandre')
+def raincoat_sheet():
+    """The raincoat of pose/RaincoatShell and pose/RaincoatTailor, 256x256: plain oilcloth and its stitches, nothing else. The charts are the
+    resting cloth unrolled at six texels a unit: the hood's walls (the middle of the back in the middle, the hood's edge at EDGE_ROW, below
+    it the cape), the sides and back of the skirt down to the hem, the crown seen from above, the front of the skirt. Then the plain cloth,
+    the edge of the hood, the edge and the stitched seam of the openings, the inside, the peg, its cord, the shade in an opening."""
+    sheet = Image.new('RGBA', (256, 256), rgba(OILCLOTH[3]))
 
     def put(x, y, colour):
-        if 0 <= x < CELL_W and 0 <= y < CELL_H:
-            cell.putpixel((x, y), rgba(colour))
-
-    def stamp(rows, cx, cy, flip=False):
-        wide, high = len(rows[0]), len(rows)
-        for y, line in enumerate(rows):
-            for x, ch in enumerate(line[::-1] if flip else line):
-                if ch != '.':
-                    put(cx - wide // 2 + x, cy - high // 2 + y, own[int(ch)] if ch.isdigit() else PRINT[ch])
+        sheet.putpixel((x, y), rgba(colour))
 
     def fill(x0, y0, w, h, colour):
         for y in range(h):
             for x in range(w):
                 put(x0 + x, y0 + y, colour(x, y))
-    middle, turn = WALL[2] // 2, SKIRT[1] + SKIRT[3]
-    # the seam over the crown and down the back, and the stitches over the cape's edge
-    for y in range(CROWN[3]):
-        put(CROWN[2] // 2, CROWN[1] + y, OILCLOTH[1 if y % 3 else 3])
-    for y in range(EDGE_ROW):
-        put(middle, y, OILCLOTH[1 if y % 3 else 3])
-    for x in range(WALL[2]):
-        if x % 4 < 2:
-            put(x, EDGE_ROW - 2, OILCLOTH[1])
-    side, low = 36, 15 if kind in ('marisa', 'patchouli', 'remilia', 'flandre') else 12     # lower under a brim or a frill
-    if style == 'pond':
-        stamp(FROG, middle + side, low); stamp(SNAIL, middle - side, low, True)
-        if not winged:
-            stamp(LEAFLET, middle + 20, 15); stamp(LEAFLET, middle - 20, 15, True)
-        if low == 12:
-            stamp(DROPLET, middle + 25, 8); stamp(DROPLET, middle - 25, 8)
-        for x in range(4, SKIRT[2], 8):
-            stamp(DROP if x // 8 % 2 else DROPLET, x, turn - 5)
-    elif style == 'lily':
-        stamp(LILY, middle + side - 5, 14); stamp(LILY, middle + side + 6, 8, True); stamp(LILY, middle - side + 5, 14, True); stamp(LILY, middle - side - 6, 8)
-        for x in range(3, SKIRT[2], 6):
-            stamp(LEAFLET, x, turn - 4, x // 6 % 2 == 1)
-    else:
-        stamp(PATCH, middle + side, low); stamp(PATCH, middle - side, low)
-        for x in range(SKIRT[2]):
-            put(x, turn - 6 + (1, 0, 0, 1, 2, 2)[x % 6], PRINT['o'])
-    badge = BADGES[kind]
-    if kind == 'reimu':
-        stamp(badge, CROWN[2] // 2, CROWN[1] + 11)
-    else:
-        stamp(badge, middle, BADGE_ROW.get(kind, 11))
-    # the crown between the badge and the border: two drops
-    if style == 'pond' and kind in ('reimu', 'alice', 'myon'):
-        for x, y in ((-12, 8), (12, 8), (-9, 19), (9, 19)):
-            stamp(DROPLET, CROWN[2] // 2 + x, CROWN[1] + y)
-    # borders: the leather with the kind's piping, the hem, the collar, the binding of the openings
-    fill(42, 48, 44, 4, lambda x, y: own[2] if y == 0 else BINDING[(3, 3, 2, 1)[y]] if not (y == 2 and x % 4 == 1) else BINDING[1])
-    fill(42, 52, 44, 4, lambda x, y: BINDING[(3, 2, 2, 1)[y] if not (y == 1 and x % 4 == 3) else 1])
-    fill(42, 56, 44, 4, lambda x, y: OILCLOTH[(4, 3, 3, 1 if x % 4 < 2 else 3)[y]])
-    fill(42, 60, 44, 4, lambda x, y: own[(1, 2, 2 if x % 4 else 0, 0)[y]])
-    fill(86, 34, 20, 16, lambda x, y: own[3] if x % 7 in (2, 3, 4) else own[2])
-    fill(106, 34, 8, 8, lambda x, y: COAT_LINING[1 if (x + y) % 5 else 2])
-    fill(114, 34, 8, 8, lambda x, y: PEG[3 if y == 1 else 0 if y in (0, 7) else 1 if x in (2, 5) else 2])
-    fill(122, 34, 6, 8, lambda x, y: PEG[1 if y % 4 else 2])
-    fill(106, 42, 8, 8, lambda x, y: own[0] if y > 4 or x > 4 else own[3] if (x, y) == (1, 1) else own[0] if (x, y) in ((1, 3), (3, 1), (3, 3)) else own[2] if y < 2 or x == 0 else own[1])
-    fill(114, 42, 8, 8, lambda x, y: COAT_LINING[0] if (x + 2 * y) % 5 else '#4a2e10')
-    fill(86, 50, 24, 12, lambda x, y: OILCLOTH[1] if y == 9 and x % 4 < 2 else OILCLOTH[4] if x in (7, 8) and 2 < y < 8 else OILCLOTH[3])
-    fill(110, 50, 16, 8, lambda x, y: own[1] if y == 7 else own[2] if y == 6 or x in (0, 15) else OILCLOTH[1] if y == 4 and x % 4 < 2 else OILCLOTH[4])
-    return cell
 
+    def row(x0, y, w):                                     # stitches of two, a gap of two
+        for x in range(w):
+            if x % 4 < 2:
+                put(x0 + x, y, STITCH if x % 4 == 0 else STITCH_LIT)
 
-def raincoat_sheet(style=COAT_PRINTS[0]):
-    """The raincoat of pose/RaincoatShell and pose/RaincoatTailor, 256x256: one cell of 128x64 for each kind (two a row), all with one
-    layout. The charts are the resting cloth unrolled at three texels a unit: the hood's walls (the middle of the back in the middle, the
-    cape's edge at EDGE_ROW), the sides and back of the skirt down to the hem, the crown seen from above, the front of the skirt."""
-    sheet = Image.new('RGBA', (2 * CELL_W, 4 * CELL_H))
-    for n, kind in enumerate(COAT_KINDS):
-        sheet.paste(coat_cell(kind, style), (n % 2 * CELL_W, n // 2 * CELL_H))
+    def seam(x, y0, h):                                    # two pieces of cloth meet: the fold between them, stitched beside it
+        for y in range(h):
+            put(x, y0 + y, OILCLOTH[2])
+            if y % 4 < 2:
+                put(x + 2, y0 + y, STITCH if y % 4 == 0 else STITCH_LIT)
+    seam(CROWN[0] + CROWN[2] // 2, CROWN[1], CROWN[3])
+    seam(WALL[2] // 2, 0, WALL[3])
+    for x in (SKIRT[2] // 2, SKIRT[2] // 2 - 62, SKIRT[2] // 2 + 62):
+        seam(x, SKIRT[1], SKIRT[3])
+    row(0, WALL[3] - 3, WALL[2])                           # the cape's edge
+    row(0, SKIRT[1] + SKIRT[3] - 4, SKIRT[2]); row(FRONT[0], FRONT[1] + FRONT[3] - 4, FRONT[2])        # the hem
+    for x0, y, w in ((0, WALL[3] - 1, WALL[2]), (0, SKIRT[1] + SKIRT[3] - 1, SKIRT[2]), (FRONT[0], FRONT[1] + FRONT[3] - 1, FRONT[2])):
+        for x in range(w):
+            put(x0 + x, y, OILCLOTH[2])                    # the turned edge
+    fill(0, 134, 192, 6, lambda x, y: OILCLOTH[(2, 3, 3, 3, 3, 2)[y]]); row(0, 136, 192)               # the edge of the hood
+    fill(0, 142, 192, 2, lambda x, y: OILCLOTH[2 - y])                                                 # the turned edge of an opening
+    fill(0, 146, 192, 4, lambda x, y: OILCLOTH[3]); row(0, 147, 192)                                   # the seam round it
+    fill(200, 74, 16, 16, lambda x, y: COAT_LINING[1 if (x * 3 + y * 5) % 11 else 2])
+    fill(200, 92, 8, 8, lambda x, y: PEG[3 if y == 1 else 0 if y in (0, 7) else 1 if x in (2, 5) else 2])
+    fill(212, 92, 8, 8, lambda x, y: PEG[1 if y % 4 else 2])
+    fill(224, 74, 16, 16, lambda x, y: COAT_LINING[0] if (x + 2 * y) % 7 else '#6a4e10')
     return sheet
 
 

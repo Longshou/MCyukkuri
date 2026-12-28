@@ -8,6 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.pose.RaincoatShell;
+import io.github.longshou.mcyukkuri.pose.Skin;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -19,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 /** Deterministic parity checks and a print-only drawing-cost benchmark for {@link RaincoatShell} (no time limit in assertions). */
 class RaincoatPerfBenchmarkTest {
-    private static final String[] MODELS = {"reimu", "marisa", "alice"};
+    private static final String[] MODELS = {"reimu", "marisa", "alice", "chen", "remilia"};
     private static final int BODIES = 30, FRAMES = 20, ITERS = 200;
 
     private static JsonObject read(String path) throws IOException {
@@ -35,6 +36,27 @@ class RaincoatPerfBenchmarkTest {
                 a.get(1).getAsFloat(), a.get(5).getAsFloat(), a.get(9).getAsFloat(), 0,
                 a.get(2).getAsFloat(), a.get(6).getAsFloat(), a.get(10).getAsFloat(), 0,
                 a.get(3).getAsFloat(), a.get(7).getAsFloat(), a.get(11).getAsFloat(), 1);
+    }
+
+    private static float[] rest(JsonObject model) {
+        var raw = model.getAsJsonArray("vertices");
+        var out = new float[raw.size()];
+        for (int i = 0; i < out.length; i++) out[i] = raw.get(i).getAsFloat();
+        return out;
+    }
+
+    private static Skin.Binding[] bindings(JsonObject model) {
+        var raw = model.getAsJsonArray("weights");
+        var out = new Skin.Binding[raw.size()];
+        for (int i = 0; i < out.length; i++) { var w = raw.get(i).getAsJsonArray(); out[i] = new Skin.Binding(w.get(0).getAsInt(), w.get(1).getAsInt(), w.get(2).getAsFloat()); }
+        return out;
+    }
+
+    private static Matrix4f[] bones(RenderPose.Drawn drawn) {
+        var raw = drawn.data().getAsJsonArray("world");
+        var out = new Matrix4f[raw.size()];
+        for (int i = 0; i < out.length; i++) out[i] = readMat(raw.get(i).getAsJsonArray());
+        return out;
     }
 
     private static int rootIndex(JsonObject model) {
@@ -80,21 +102,20 @@ class RaincoatPerfBenchmarkTest {
             float[] vs = drawn.vertices();
             var rootMat = readMat(drawn.data().getAsJsonArray("world").get(root).getAsJsonArray());
 
-            var shell = new RaincoatShell(id, vs, 8, coatParts(model, headwear));
+            var shell = new RaincoatShell(rest(model), 8, coatParts(model, headwear), bindings(model));
             var snap = new RaincoatShell.Snapshot();
+            shell.bones(bones(drawn));
             assertTrue(shell.build((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), rootMat, idx -> true, false));
             assertTrue(shell.buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), rootMat, idx -> true, false, snap));
 
             assertEquals(shell.length(), snap.quadLength / RaincoatShell.QUAD * 2 * RaincoatShell.TRIANGLE, id);
             float[] tris = shell.vertices();
             for (int q = 0, t = 0; q < snap.quadLength; q += RaincoatShell.QUAD, t += 2 * RaincoatShell.TRIANGLE) {
-                for (int c = 0; c < 8; c++) {
-                    assertEquals(tris[t + c], snap.quads[q + c], 1e-6f);
-                    assertEquals(tris[t + 8 + c], snap.quads[q + 8 + c], 1e-6f);
-                    assertEquals(tris[t + 16 + c], snap.quads[q + 16 + c], 1e-6f);
-                    assertEquals(tris[t + 24 + c], snap.quads[q + c], 1e-6f);
-                    assertEquals(tris[t + 32 + c], snap.quads[q + 16 + c], 1e-6f);
-                    assertEquals(tris[t + 40 + c], snap.quads[q + 24 + c], 1e-6f);
+                // the triangles carry the shade of a fold as the length of their normals
+                int[] corner = {0, 1, 2, 0, 2, 3};
+                for (int k = 0; k < 6; k++) for (int c = 0; c < 8; c++) {
+                    int from = q + corner[k] * 8;
+                    assertEquals(tris[t + k * 8 + c], snap.quads[from + c] * (c > 4 ? snap.shades[from / 8] : 1), 1e-6f);
                 }
             }
             // clear(snap, ...) matches clear(...)
@@ -131,6 +152,8 @@ class RaincoatPerfBenchmarkTest {
         var movingVerts = new float[MODELS.length][FRAMES][];
         var movingRoots = new Matrix4f[MODELS.length][FRAMES];
         var stillVerts = new float[MODELS.length][];
+        var movingBones = new Matrix4f[MODELS.length][FRAMES][];
+        var stillBones = new Matrix4f[MODELS.length][];
         var stillRoots = new Matrix4f[MODELS.length];
         for (int m = 0; m < MODELS.length; m++) {
             String id = MODELS[m];
@@ -148,8 +171,9 @@ class RaincoatPerfBenchmarkTest {
             idleReq.addProperty("scale", 1);
             var idle = rp.draw(idleReq, null);
             stillVerts[m] = idle.vertices();
+            stillBones[m] = bones(idle);
             stillRoots[m] = readMat(idle.data().getAsJsonArray("world").get(root).getAsJsonArray());
-            shells[m] = new RaincoatShell(id, stillVerts[m], 8, coatParts(model, living.getAsJsonObject(id).getAsJsonArray("accessory_prefixes")));
+            shells[m] = new RaincoatShell(rest(model), 8, coatParts(model, living.getAsJsonObject(id).getAsJsonArray("accessory_prefixes")), bindings(model));
             for (int f = 0; f < FRAMES; f++) {
                 var drawReq = new JsonObject();
                 drawReq.addProperty("action", "waddle");
@@ -158,6 +182,7 @@ class RaincoatPerfBenchmarkTest {
                 drawReq.addProperty("scale", 1);
                 var d = rp.draw(drawReq, null);
                 movingVerts[m][f] = d.vertices();
+                movingBones[m][f] = bones(d);
                 movingRoots[m][f] = readMat(d.data().getAsJsonArray("world").get(root).getAsJsonArray());
             }
         }
@@ -171,6 +196,7 @@ class RaincoatPerfBenchmarkTest {
             snaps[b] = new RaincoatShell.Snapshot();
             int m = b % MODELS.length;
             float[] vs = stillVerts[m];
+            shells[m].bones(stillBones[m]);
             shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), stillRoots[m], idx -> true, false, snaps[b]);
             storeAffine(boneKey[b], stillRoots[m]);
             nextRefresh[b] = ((b & 7) + 1) * (RaincoatShell.FAR_REFRESH_SECONDS / 8.0);
@@ -180,6 +206,7 @@ class RaincoatPerfBenchmarkTest {
         for (int i = 0; i < 100; i++) {
             int m = i % MODELS.length, f = i % FRAMES;
             float[] vs = movingVerts[m][f];
+            shells[m].bones(movingBones[m][f]);
             shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), movingRoots[m][f], idx -> true, false, snaps[i % BODIES]);
             sink += snaps[i % BODIES].quadLength;
         }
@@ -190,6 +217,7 @@ class RaincoatPerfBenchmarkTest {
             for (int b = 0; b < BODIES; b++) {
                 int m = b % MODELS.length, f = (it + b) % FRAMES;
                 float[] vs = movingVerts[m][f];
+                shells[m].bones(movingBones[m][f]);
                 shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), movingRoots[m][f], idx -> true, false, snaps[b]);
                 sink += snaps[b].quadLength;
             }
@@ -200,6 +228,7 @@ class RaincoatPerfBenchmarkTest {
         for (int b = 0; b < BODIES; b++) {
             int m = b % MODELS.length;
             float[] vs = stillVerts[m];
+            shells[m].bones(stillBones[m]);
             shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), stillRoots[m], idx -> true, false, snaps[b]);
             storeAffine(boneKey[b], stillRoots[m]);
         }
@@ -210,6 +239,7 @@ class RaincoatPerfBenchmarkTest {
                 if (sameAffine(boneKey[b], stillRoots[m])) snaps[b].clearExact();
                 else {
                     float[] vs = stillVerts[m];
+                    shells[m].bones(stillBones[m]);
                     shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), stillRoots[m], idx -> true, false, snaps[b]);
                 }
                 sink += snaps[b].quadLength;
@@ -228,6 +258,7 @@ class RaincoatPerfBenchmarkTest {
                     snaps[b].bindCarry(movingRoots[m][f], carryScratch);
                 } else {
                     float[] vs = movingVerts[m][f];
+                    shells[m].bones(movingBones[m][f]);
                     shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), movingRoots[m][f], idx -> true, false, snaps[b]);
                     nextRefresh[b] = now + RaincoatShell.FAR_REFRESH_SECONDS;
                 }

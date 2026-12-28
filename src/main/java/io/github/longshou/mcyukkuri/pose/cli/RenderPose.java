@@ -79,6 +79,9 @@ final class RenderPose implements Overlays.Contact {
     private LeashRing leashRing;
     private final IceShell iceShell = new IceShell();
     private RaincoatShell raincoat;
+    private RaincoatShell.Swing hem;
+    private float hemClock;
+    private final Matrix4f hemFrame = new Matrix4f();
     private ReviewMarks.Wet wet;
     private ReviewMarks.Scratch scratchMark;
     private JsonObject reviewActor;
@@ -601,9 +604,20 @@ final class RenderPose implements Overlays.Contact {
                 var part = raw.getAsJsonObject(); String name = part.get("name").getAsString();
                 parts.add(new RaincoatShell.Part(name, start(part), count(part), accessory(spec, name), !organ(part).isEmpty()));
             }
-            raincoat = new RaincoatShell(data.get("id").getAsString(), rest, 8, parts);
+            raincoat = new RaincoatShell(rest, 8, parts, bindings);
         }
         raincoat.pregnant(shape, belly, contraction);
+        raincoat.bones(world);
+        if (spec.has("clock")) {
+            // the game's hem goes on from frame to frame; "travel" is how far the body has come and "yaw" how far it has turned (degrees) by this clock
+            float clock = spec.get("clock").getAsFloat();
+            var frame = new Matrix4f();
+            if (spec.has("travel")) frame.translate(new Vector3f(Rig.floats(spec.getAsJsonArray("travel"))));
+            if (spec.has("yaw")) frame.rotateY((float) Math.toRadians(spec.get("yaw").getAsFloat()));
+            if (hem == null || clock < hemClock) hem = new RaincoatShell.Swing();
+            raincoat.swing(hem, new Matrix4f(frame).invert().mul(hemFrame), clock - hemClock);
+            hemClock = clock; hemFrame.set(frame);
+        }
         return raincoat.build((vertex, out) -> out.set(belly > 0 ? grown(vertex) : skin(vertex)), world[root], raincoatShown(spec), false);
     }
     private java.util.function.IntPredicate raincoatShown(JsonObject spec) {

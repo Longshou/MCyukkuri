@@ -89,4 +89,47 @@ class RaincoatFitTest {
             if (name.startsWith("face_") || name.startsWith("bang") || name.endsWith("_body_surface")) assertEquals(0, moved, 1e-4f, name);
         }
     }
+
+    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travel) {
+        var request = frame(clip, time, headwear, false, 0);
+        if (clock != null) {
+            var spec = request.getAsJsonObject("raincoat"); var way = new JsonArray();
+            way.add(0); way.add(0); way.add(-travel); spec.addProperty("clock", clock); spec.add("travel", way);
+        }
+        var drawn = pose.draw(request, null).data();
+        covers(clip + "@" + time, drawn);
+        var raw = drawn.getAsJsonArray("raincoat"); var out = new float[raw.size()];
+        for (int i = 0; i < out.length; i++) out[i] = raw.get(i).getAsFloat();
+        return out;
+    }
+
+    private static float apart(float[] a, float[] b) {
+        float most = 0;
+        for (int i = 0; i < a.length; i += FLOATS) for (int c = 0; c < 3; c++) most = Math.max(most, Math.abs(a[i + c] - b[i + c]));
+        return most;
+    }
+
+    /** User 12-28: the coat is to go along as the body moves. A body that sets off leaves its hem behind for a moment; standing, it hangs as before, without a bounce. */
+    @Test
+    void theHemComesAfterTheBodyAndComesToRest() throws IOException {
+        var request = new JsonObject();
+        request.add("model", read("yukkuri/chen.json"));
+        request.add("fit", read("yukkuri_presentation/placement_fit.json").getAsJsonObject("models").get("chen"));
+        request.add("revision", read("yukkuri_presentation/motion_corrections.json").getAsJsonObject("models").get("chen"));
+        var pose = new RenderPose(request);
+        var headwear = new JsonArray(); headwear.add("chen_hat_");
+        float[] still = coat(pose, headwear, "idle", 0, null, 0);
+        assertEquals(0, apart(still, coat(pose, headwear, "idle", 0, 0f, 0)), 1e-3f, "a coat just put on hangs still");
+        float clock = 0, travel = 0, lag = 0;
+        for (int i = 0; i < 6; i++) { clock += .05f; travel += 1.6f; lag = Math.max(lag, apart(still, coat(pose, headwear, "idle", 0, clock, travel))); }
+        assertTrue(lag > .15f && lag < 1, "the hem lags: " + lag);
+        float before = Float.MAX_VALUE;
+        for (int i = 0; i < 24; i++) {
+            clock += .05f;
+            float now = apart(still, coat(pose, headwear, "idle", 0, clock, travel));
+            if (i > 8) assertTrue(now < before + .02f, "it does not bounce: " + before + " " + now);
+            before = now;
+        }
+        assertTrue(before < .03f, "it comes to rest: " + before);
+    }
 }

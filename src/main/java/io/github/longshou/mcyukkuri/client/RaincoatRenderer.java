@@ -38,9 +38,9 @@ final class RaincoatRenderer {
         var mat = last.pose();
         for (int i = 0; i < coat.quadLength; i += RaincoatShell.QUAD) {
             for (int corner = 0; corner < 4; corner++) {
-                int k = i + corner * 8;
+                int k = i + corner * 8, tone = Math.round(255 * coat.shades[k / 8]);
                 consumer.addVertex(mat, q[k] * INV16, q[k + 1] * INV16, q[k + 2] * INV16)
-                        .setColor(255, 255, 255, 255)
+                        .setColor(tone, tone, tone, 255)
                         .setUv(q[k + 3], q[k + 4])
                         .setOverlay(overlay)
                         .setLight(light)

@@ -455,9 +455,10 @@ function actorVertices(actor) {
   // YukkuriModel.setWear: the retention swelling (wear bits 9-12) is skinned into the body (Skin.deformRetention)
   pose.retention = actor.swell || 0;
   // the raincoat comes from the shared Java shell (pose/RaincoatShell) with the pose itself, the hair already lifted over it
-  pose.raincoat = actor.wear === 'raincoat' ? {accessories: living[actor.model].accessory_prefixes, bare: !!actor.hatless} : null;
+  pose.raincoat = actor.wear === 'raincoat' ? {accessories: living[actor.model].accessory_prefixes, bare: !!actor.hatless,
+    ...(actor.clock != null ? {clock: actor.clock, travel: actor.travel || [0, 0, 0], yaw: actor.heading || 0} : {})} : null;
   if (actor.belly) pose.belly = {amount: actor.belly, contraction: 0};
-  const raw = pose.frame(actor.action, duration * (actor.phase ?? 0)).slice(), model = pose.model, coat = pose.raincoatMesh, bellySkin = pose.skin;
+  const raw = pose.frame(actor.action, actor.seconds != null ? actor.seconds % duration : duration * (actor.phase ?? 0)).slice(), model = pose.model, coat = pose.raincoatMesh, bellySkin = pose.skin;
   pose.retention = 0; pose.raincoat = null; pose.belly = null;
   if (actor.hatless) for (const part of model.parts) if (living[actor.model].accessory_prefixes.some(p => part.name.startsWith(p))) raw.fill(0, part.start * 8, (part.start + part.count) * 8);
   const pts = [];
@@ -475,11 +476,21 @@ function actorVertices(actor) {
       (skin.x0 + raw[i + 3] * skin.w) / ATLAS, (skin.y0 + raw[i + 4] * skin.hgt) / ATLAS, nx * c + nz * s, raw[i + 6], -nx * s + nz * c);
   }
   // the pregnant skin comes apart from the model's own triangles
-  for (const [mesh, r] of [[bellySkin, skin], [coat, coat && region('raincoat', WHITE, false)]]) if (mesh) {
-    for (let i = 0; i < mesh.length; i += 24) for (const [order, sign] of [[[0, 1, 2], 1], [[0, 2, 1], -1]]) for (const k of order) {
+  for (const [mesh, plain] of [[bellySkin, skin], [coat, coat && region('raincoat', WHITE, false)]]) if (mesh) {
+    for (let i = 0; i < mesh.length; i += 24) {
+      // the coat's triangles carry the shade of their folds as the length of their normals
+      let r = plain;
+      if (mesh === coat) {
+        let tone = 0;
+        for (let k = 0; k < 3; k++) { const l = Math.hypot(mesh[i + k * 8 + 5], mesh[i + k * 8 + 6], mesh[i + k * 8 + 7]) || 1; tone += l / 3; for (let c = 5; c < 8; c++) mesh[i + k * 8 + c] /= l; }
+        const level = Math.round(Math.min(1, tone) * 32) * 8 - 1;
+        r = region('raincoat', [level, level, level], false);
+      }
+      for (const [order, sign] of [[[0, 1, 2], 1], [[0, 2, 1], -1]]) for (const k of order) {
       const v = mesh.slice(i + k * 8, i + k * 8 + 8);
       out.push((v[0] * c + v[2] * s) * scale + at[0], v[1] * scale + at[1], (-v[0] * s + v[2] * c) * scale + at[2],
         (r.x0 + v[3] * r.w) / ATLAS, (r.y0 + v[4] * r.hgt) / ATLAS, (v[5] * c + v[7] * s) * sign, v[6] * sign, (-v[5] * s + v[7] * c) * sign);
+    }
     }
   }
   if (actor.wear && !coat) {
