@@ -10,20 +10,20 @@
     "standards/yukkuri-library/drafts/care-props/bags.py": "0e7181b05f71ed3db0a3f7d61c7b1ddc9f48b6e4",
     "standards/yukkuri-library/drafts/care-props/bowl.py": "95d143162adae58f55e5bb138dc7526cf0d510a0",
     "standards/yukkuri-library/drafts/care-props/build.py": "3e6241a1e8fad36270f5d34c5f462ffc35c4c0fb",
-    "standards/yukkuri-library/drafts/care-props/goods.py": "a59dbcc64e1f691cf89e1f605a2543e83605e931",
+    "standards/yukkuri-library/drafts/care-props/goods.py": "6fb16691a02074e8ee548906b06210378767dd1a",
     "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
     "standards/yukkuri-library/drafts/care-props/placed.py": "87cce59edd2f0be8aea07f3faaaa1ce1c2fa0d4d",
     "standards/yukkuri-library/drafts/care-props/shapes.py": "84db367e89b2904ef6482fd2f18a6902a7529ba1",
     "standards/yukkuri-library/drafts/care-props/small.py": "2cda2a276fb95f2fd05259b64cc568901c5d7ddd",
     "standards/yukkuri-library/drafts/care-props/vanilla_props.py": "e90495c651f2d4ab14bfd0b36f3e59e518821377",
     "standards/yukkuri-library/drafts/care-props/waterer.py": "932498250b71695e600e4834f7187b0e80499f1a",
-    "standards/yukkuri-library/drafts/care-props/wear.py": "9db2722d5231bb6be4e32d455d45b0388903fa75",
+    "standards/yukkuri-library/drafts/care-props/wear.py": "529619fc92f0fdb0a77699e42f2932a8ecb5e959",
     "standards/yukkuri-library/drafts/care-props/wild.py": "2e14a6cbc51391da2ac049d96b7ddb21cd6eee0a",
     "standards/yukkuri-library/drafts/care-props/wild_kit.py": "61c4a5bcb647ff2c30c520f3407deb24b7d8b56d"
   },
   "inputs": {
     "files": {
-      "art/props/pet-goods/README.md": "958b9be29fd1fa76d9f1d2fd619ca5a49c9711d5"
+      "art/props/pet-goods/README.md": "acc468adadbe675e38eb834fccfd695ecfefbe51"
     }
   },
   "outputs": {
@@ -38,8 +38,8 @@
   "ledger": {
     "path": "art/props/pet-goods/provenance.json",
     "kind": "provenance",
-    "blob": "792390cf8aebe9f4c136e67e48a8e777689b65d5",
-    "inputs_digest": "73916a9955623135adec5f98ba72d0560e4b8ea96c5b27f264a56497b17eb7b9",
-    "outputs_digest": "93add0eb5f00d16bae94032f0b8441575663fa1296b01f0162e1b0f223706501"
+    "blob": "4c61766d97949efb24be02334b7e627c93a29c5d",
+    "inputs_digest": "77e53bcde7590eb12abdd5f963f3e577ea3e1fa92e37ad8ec1545fb37b1e35da",
+    "outputs_digest": "3bb38df51957cf80d44aed2c6176b92d8bf0ff6fbb7910027a573c21b38985d6"
   }
 }

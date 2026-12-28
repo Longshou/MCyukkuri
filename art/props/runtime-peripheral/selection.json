@@ -142,7 +142,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl/food_bowl.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/food_bowl/food_bowl.bbmodel",
-      "sha256": "d5e694a3ce5baf4f068526e05784cac6270c43f4d5c8ff3e105a0b8ac8db8655",
+      "sha256": "83fe398304034e210c19c4babba09ffffd0f2886af7995468bbf224e2393e322",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl/texture.png": {
@@ -157,7 +157,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_regular/food_bowl_regular.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/food_bowl_regular/food_bowl_regular.bbmodel",
-      "sha256": "8a48c12bd2d8cd51841c05ceb18fc4130eb46e18348c79be4a92eb143afe4aab",
+      "sha256": "17d94f0349b5b34375bdfce8a25fc6c3c79f756862e6ab7c9deaa82f6598f627",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_regular/texture.png": {
@@ -172,7 +172,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_wheat/food_bowl_wheat.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/food_bowl_wheat/food_bowl_wheat.bbmodel",
-      "sha256": "c42a233631045367ed427935edec741e156f265f882697aec69ddc95558eee61",
+      "sha256": "a4b2d91cf25d81854247de88e772aee18542f9959b5cfb5475dc027c7075ed24",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_wheat/texture.png": {
@@ -187,7 +187,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_forage/food_bowl_forage.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/food_bowl_forage/food_bowl_forage.bbmodel",
-      "sha256": "62150554e1f44750c8d78f0b3d8305f4e8ee4a0e5178f76e105e74fab143a483",
+      "sha256": "42bc8ff69378e7682502702d24a3280f0262ff65cf55afe0418b581f3e6b8b32",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_forage/texture.png": {
@@ -202,7 +202,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/waterer/waterer.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/waterer/waterer.bbmodel",
-      "sha256": "e57739702999df53567aabf652e9e68e7a3a152e2a39a691cad6695d8847f913",
+      "sha256": "9b657a16d2f45f700d26cefc7ee882503f650f7eeb6bcf9e3d3663975d2705a2",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/waterer/texture.png": {
@@ -217,7 +217,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/waterer_water/waterer_water.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/waterer_water/waterer_water.bbmodel",
-      "sha256": "4a7630cbef3a74cd69ccd5b489562fc04cfc07bf593f2e6c94dd4fe8a18f7fc2",
+      "sha256": "bf2a826d5e86746fa041d0afa7ba67e6d50f03d4f127f2e75040436029a3073d",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/waterer_water/texture.png": {
@@ -277,7 +277,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/straw_nest/straw_nest.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/straw_nest/straw_nest.bbmodel",
-      "sha256": "8f3f448a7731c3ea163a8ae777f7112eafe5a1b018431d1ab5d4d1bca079cbbf",
+      "sha256": "9e76b3e14be106d8e3219b05bd38bc022a65cab87ddd10eb80618e54ed9bf534",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/straw_nest/texture.png": {
@@ -292,7 +292,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/velvet_nest/velvet_nest.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/velvet_nest/velvet_nest.bbmodel",
-      "sha256": "64064c2273b6eb90863e54b23c6a3792faa2dcc91aa5bfeb88c6a0b6c22f143a",
+      "sha256": "1d4ef369da4d9facce8e527bd90ebc21c68cc4c3d9433fa45d9c77e013848e35",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/velvet_nest/texture.png": {
@@ -337,7 +337,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_sailor/food_bowl_sailor.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/food_bowl_sailor/food_bowl_sailor.bbmodel",
-      "sha256": "bad789747cb7c9fc40acebe56253e5be413aa2d3e6ae52c2bcc14b55ac9dcfb8",
+      "sha256": "f3e0971339d8447f17b77d90b00592e6a3e1debf5b952be3619cb7edf10d82c9",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_sailor/texture.png": {
@@ -352,7 +352,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_paws/food_bowl_paws.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/food_bowl_paws/food_bowl_paws.bbmodel",
-      "sha256": "09ddccd883459dad504100ca6d40ae0d2ae7ba7a6713cfa6b38cdc819e766f61",
+      "sha256": "0348da450979b2c034c5ccbd7d8124898ce68614f9471e3f9d0f377eee46d106",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_paws/texture.png": {
@@ -382,7 +382,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_steel/food_bowl_steel.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/food_bowl_steel/food_bowl_steel.bbmodel",
-      "sha256": "a39a771c57c8069e5ab3bd34771311091fec4fc4be150f9e43f31ede2f0ea007",
+      "sha256": "a8388fe8c3dcb905cd62f7bb9b6c6b48647c8deb7f9db5db9c2bae1562fcacdd",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/food_bowl_steel/texture.png": {
@@ -502,7 +502,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_nest_polka/yukkuri_nest_polka.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/yukkuri_nest_polka/yukkuri_nest_polka.bbmodel",
-      "sha256": "ef7dc9b40d0c0bb0287114ac0a6d814d3c887fca42119ef8afc184e43ff00bdb",
+      "sha256": "b0e2c8cea09cb5dacbe72183a5add4872303884086ca089d9c1973d9bb5092a8",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_nest_polka/texture.png": {
@@ -517,7 +517,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_nest_floral/yukkuri_nest_floral.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/yukkuri_nest_floral/yukkuri_nest_floral.bbmodel",
-      "sha256": "c8e9a8b9e60900f3bb2e89c5a3cac14b384856da3052728c4cdd68debf154723",
+      "sha256": "4e2cfba212af1c5b53d43a7a209db9df27fcc245a394eef07dff8a0931e4e113",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_nest_floral/texture.png": {
@@ -547,7 +547,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_nest_teddy/yukkuri_nest_teddy.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/yukkuri_nest_teddy/yukkuri_nest_teddy.bbmodel",
-      "sha256": "a7ae24ac6f79ed38e417f547e66f31197ee612119a04a163174892818cdc9edb",
+      "sha256": "a24dd3233cfb9d5452149ead0e3585180a409d07bcfb53e80763f2e323c5adcc",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_nest_teddy/texture.png": {
@@ -562,7 +562,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_nest_stars/yukkuri_nest_stars.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/yukkuri_nest_stars/yukkuri_nest_stars.bbmodel",
-      "sha256": "80922bac70b64994b8ea79abde6db0bd0db9db7f26c5eaa2a3b3db524e0e796f",
+      "sha256": "4c3cd4b4918e9c2e05261c7bd757a02602002fad02e44caf9a3375ee8fac0668",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_nest_stars/texture.png": {
@@ -577,7 +577,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/large_yukkuri_nest_wicker/large_yukkuri_nest_wicker.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/large_yukkuri_nest_wicker/large_yukkuri_nest_wicker.bbmodel",
-      "sha256": "2d95a7185547802ba8c51bef5e0249346992f6acc687a3be83acc43913946d29",
+      "sha256": "3172d87661b4a999ff0a2a67b382658bf46411faec03103e81109d2d6dd34fdd",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/large_yukkuri_nest_wicker/texture.png": {
@@ -592,7 +592,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/large_yukkuri_nest_mint/large_yukkuri_nest_mint.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/large_yukkuri_nest_mint/large_yukkuri_nest_mint.bbmodel",
-      "sha256": "b7809ecdef1b536755ea68a1fd8494596e97c367c9fda00d389305bb644595a3",
+      "sha256": "6c559dbcc94adef6ff063a0170b80d67087a239c8ab561677a7a083b2a8720e6",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/large_yukkuri_nest_mint/texture.png": {
@@ -607,7 +607,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/large_yukkuri_nest_lavender/large_yukkuri_nest_lavender.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/large_yukkuri_nest_lavender/large_yukkuri_nest_lavender.bbmodel",
-      "sha256": "7a403e278ed4b3fdeaadb0d681a7a39774deabbb9d6402817ae4128f28117f3f",
+      "sha256": "3f7c3244d752f155a4236c1a0ed81204a3103dcd8b6b66b75dd3ee9745611c3b",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/large_yukkuri_nest_lavender/texture.png": {
@@ -862,7 +862,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/oil_grain_budget/oil_grain_budget.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/oil_grain_budget/oil_grain_budget.bbmodel",
-      "sha256": "3a559765d44893982012f9a82c631dff7c0ba78950ae0a6907288e5c30cd17ef",
+      "sha256": "3cfde3537e09bc18a608bfc7e7791ab25710a99b04c3ac083b5f7a525e440208",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/oil_grain_budget/texture.png": {
@@ -877,7 +877,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/oil_grain_regular/oil_grain_regular.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/oil_grain_regular/oil_grain_regular.bbmodel",
-      "sha256": "34a1162a981189fc45045d3c2fdf6b87723a03551fc9822d04b5e73db5cbbfe7",
+      "sha256": "4195c3e42f93f27c1d510ecaefa0a6742f13d31bcf21fd0d9a8c6ce2f0881e86",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/oil_grain_regular/texture.png": {
@@ -892,7 +892,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/oil_grain_premium/oil_grain_premium.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/oil_grain_premium/oil_grain_premium.bbmodel",
-      "sha256": "a0dc0d377488b8e74eb723378b6980cbeaa92c4c74c3b50968249f8a652620bd",
+      "sha256": "40dca50c9031c31689723f32618a5ab9c26ebb2163d137845860c1baaab86531",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/oil_grain_premium/texture.png": {
@@ -907,7 +907,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/food_scrap/food_scrap.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/food_scrap/food_scrap.bbmodel",
-      "sha256": "d97b9a41e49f670829077165027196fad343ecf1d3e7ac464ba4eb9958a351b0",
+      "sha256": "30de5a7a67ce32c17549edf489c4885a425e4ea3c5b2ae14bb03434414754bec",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/food_scrap/texture.png": {
@@ -922,7 +922,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_waste/yukkuri_waste.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/yukkuri_waste/yukkuri_waste.bbmodel",
-      "sha256": "fb73295b6525d6d1d450c8987f35e49d1b423ea241c4d1edb9c20ebd932baa54",
+      "sha256": "deee49c9ba1687dabbd4f3fba767d11c3e9231da38b616fda364275e13afdecd",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_waste/texture.png": {
@@ -937,7 +937,7 @@
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_carrier/yukkuri_carrier.bbmodel": {
       "snapshot": "art/props/runtime-peripheral/selected/yukkuri_carrier/yukkuri_carrier.bbmodel",
-      "sha256": "43af1697f2468efafff587b3528472d68efcd6f676f592cb1ad96a0d80f681fe",
+      "sha256": "880961180e8c1f4835866c750bcbacffc9e93fd1455728a1ee9222d56d27051e",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
     "generated:art/props/runtime-peripheral/selected/yukkuri_carrier/texture.png": {

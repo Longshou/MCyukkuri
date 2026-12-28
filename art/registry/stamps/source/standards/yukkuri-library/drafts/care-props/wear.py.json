@@ -6,15 +6,15 @@
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
-    "standards/yukkuri-library/drafts/care-props/wear.py": "9db2722d5231bb6be4e32d455d45b0388903fa75"
+    "standards/yukkuri-library/drafts/care-props/wear.py": "529619fc92f0fdb0a77699e42f2932a8ecb5e959"
   },
   "inputs": {
     "files": {
-      "standards/yukkuri-library/drafts/care-props/README.md": "dc254045b70b1f3e119b5ccc2b640047e2a7173d",
+      "standards/yukkuri-library/drafts/care-props/README.md": "8b4dbdbcdb4c4671be9ce0dd8b34728c96191d70",
       "standards/yukkuri-library/drafts/care-props/bags.py": "0e7181b05f71ed3db0a3f7d61c7b1ddc9f48b6e4",
       "standards/yukkuri-library/drafts/care-props/bowl.py": "95d143162adae58f55e5bb138dc7526cf0d510a0",
       "standards/yukkuri-library/drafts/care-props/build.py": "3e6241a1e8fad36270f5d34c5f462ffc35c4c0fb",
-      "standards/yukkuri-library/drafts/care-props/goods.py": "a59dbcc64e1f691cf89e1f605a2543e83605e931",
+      "standards/yukkuri-library/drafts/care-props/goods.py": "6fb16691a02074e8ee548906b06210378767dd1a",
       "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
       "standards/yukkuri-library/drafts/care-props/large_nests.py": "35a4a477fd0ced9b77c61490f817628a52042e4b",
       "standards/yukkuri-library/drafts/care-props/mouthfuls.py": "2f13b93b19a10b6ceff6cc2e9b61eb42adface68",
@@ -26,7 +26,7 @@
       "standards/yukkuri-library/drafts/care-props/preview_nests_lib.py": "0af6d5feba36c25726f5d778b4e08e9e41876579",
       "standards/yukkuri-library/drafts/care-props/preview_pet_nest.py": "252f98fa7a5e0c0c62161e5827989608f23c8633",
       "standards/yukkuri-library/drafts/care-props/preview_vanilla_care.py": "c896bc522b6c21a9c2ecf4a376b634a20bd606a7",
-      "standards/yukkuri-library/drafts/care-props/preview_wear.cjs": "f33a9315ea8511946c4975cae8a9c7b4997f5939",
+      "standards/yukkuri-library/drafts/care-props/preview_wear.cjs": "44c9ca1d2896bd8970ca4a2a3b00d9db5abb2f82",
       "standards/yukkuri-library/drafts/care-props/preview_wear.py": "c7f8ee90e9942a5c1abd7516684d66c749cb85d4",
       "standards/yukkuri-library/drafts/care-props/preview_wild_nests.py": "09c1454d35a1203c046286240b5e3dce89fc428f",
       "standards/yukkuri-library/drafts/care-props/render_preview.py": "6a365d89e7680b2836ba82bb7a7a694a34aa9994",
@@ -59,7 +59,7 @@
   ],
   "reads": {
     "files": {
-      "art/props/pet-goods/raincoat_wear.png": "dbc6bda5a81a97568f1bf279c42c4f3b8618ced9"
+      "art/props/pet-goods/raincoat_wear.png": "de54285e593b88d8d49477e53775ea8f0ed8827b"
     }
   },
   "listed": {},
