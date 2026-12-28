@@ -1023,3 +1023,95 @@ add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变�
                    rf'\[growth\][^\n]*uuid={_SM_TXT["stunt_kid"]} [^\n]*adult stunted\b',
                ],
                forbid=[r'\[body\][^\n]* invariant\b']))
+
+
+_TC_NAMES = ('stalk_only', 'belly_only', 'both_cut', 'dad_stalk', 'dad_belly', 'dad_both', 'alice')
+_TC_IDS = {name: uid('two_cuts', name) for name in _TC_NAMES}
+_TC_TXT = {name: _uuid_text('two_cuts', name) for name in _TC_NAMES}
+
+
+def _verify_two_cuts(window):
+    so, bo, bc = (_TC_TXT[n] for n in ('stalk_only', 'belly_only', 'both_cut'))
+    if not re.search(rf'\[family\][^\n]*uuid={so} [^\n]*sterilized way=stalk stalkCut=true bellyCut=false fullySterile=false\b', window):
+        return 'stalk_only must have only stalk cut from forehead'
+    if not re.search(rf'\[family\][^\n]*uuid={bo} [^\n]*sterilized way=belly stalkCut=false bellyCut=true fullySterile=false\b', window):
+        return 'belly_only must have only belly cut from birth opening'
+    if not re.search(rf'\[family\][^\n]*uuid={bc} [^\n]*sterilized way=stalk stalkCut=true bellyCut=false fullySterile=false\b', window):
+        return 'both_cut first cut must sever stalk only'
+    if not re.search(rf'\[family\][^\n]*uuid={bc} [^\n]*sterilized way=belly stalkCut=true bellyCut=true fullySterile=true\b', window):
+        return 'both_cut second cut must sever belly and reach fullySterile=true'
+    if not re.search(rf'\[family\][^\n]*uuid={so} [^\n]*conceive refused [^\n]*kind=STEM reason=cannot_conceive\b', window):
+        return 'stalk_only must refuse STEM conception with cannot_conceive'
+    if not re.search(rf'\[family\][^\n]*uuid={so} [^\n]*conceived [^\n]*kind=LIVE\b', window):
+        return 'stalk_only must still conceive LIVE through belly'
+    if not re.search(rf'\[family\][^\n]*uuid={bo} [^\n]*conceive refused [^\n]*kind=LIVE reason=cannot_conceive\b', window):
+        return 'belly_only must refuse LIVE conception with cannot_conceive'
+    if not re.search(rf'\[family\][^\n]*uuid={bo} [^\n]*conceived [^\n]*kind=STEM\b', window):
+        return 'belly_only must still conceive STEM through stalk'
+    if not re.search(rf'\[family\][^\n]*uuid={bc} [^\n]*stem delivery complete\b', window):
+        return 'both_cut running STEM brood before the cut must still complete'
+    refusals = re.findall(rf'\[interaction\][^\n]*uuid={so} [^\n]*interaction refused; [^\n]*action=sterilize_stalk reason=condition\b', window)
+    if len(refusals) < 2:
+        return f'expected both unstimulated and rear sterilize_stalk refusals on stalk_only, saw {len(refusals)}'
+    if re.search(rf'\[family\][^\n]*uuid={so} [^\n]*aftermath reserved\b', window):
+        return 'stalk_only must refuse forced aftermath STEM conception'
+    return None
+
+
+add('two_cuts', 'meadow', '两种去势：额头剪茎根与腹部剪产口各自永久断一种', '两种去势与瞄准提示',
+    '左（stalk_only）：先验证未振动与从背面剪都被拒，再振动后对准额头剪茎根，永久断茎生（连爱丽丝强迫茎生也拒），胎生照常；'
+    '中（belly_only）：振动后对准腹部产口剪断，永久断胎生，茎生照常；'
+    '右（both_cut）：先怀上一根茎再剪茎根（已有胎次继续完成），再振动剪产口，两处都断后不能再振动或受孕。',
+    '持剪刀分别瞄准额头与腹部下方观察 HUD 提示，右键打开菜单确认只列出当前瞄准处', [
+        *large_nest(-3, 0, 'mcyukkuri:large_wild_nest'),
+        *large_nest(0, 0, 'mcyukkuri:large_wild_nest'),
+        *large_nest(3, 0, 'mcyukkuri:large_wild_nest'),
+        yk('reimu', -3, 0, 'stalk_only', uuid=_TC_IDS['stalk_only'], yaw=0, lead=True, label='只断茎生·灵梦', **pair_ready()),
+        yk('marisa', -3, -2, 'dad_stalk', uuid=_TC_IDS['dad_stalk'], yaw=0, **pair_ready()),
+        yk('reimu', 0, 0, 'belly_only', uuid=_TC_IDS['belly_only'], yaw=0, label='只断胎生·灵梦', **pair_ready()),
+        yk('marisa', 0, -2, 'dad_belly', uuid=_TC_IDS['dad_belly'], yaw=0, **pair_ready()),
+        yk('reimu', 3, 0, 'both_cut', uuid=_TC_IDS['both_cut'], yaw=0, label='双断·灵梦', **pair_ready()),
+        yk('marisa', 3, -2, 'dad_both', uuid=_TC_IDS['dad_both'], yaw=0, **pair_ready()),
+        yk('alice', -5, -2, 'alice', uuid=_TC_IDS['alice'], yaw=0, nutrition=100, energy=90),
+    ], env=DAY, vantage=(0, 8, 180, 14),
+    at_spawn=[
+        home('stalk_only', -3, 0), home('dad_stalk', -3, 0),
+        home('belly_only', 0, 0), home('dad_belly', 0, 0),
+        home('both_cut', 3, 0), home('dad_both', 3, 0),
+    ],
+    capture=dict(shots=(1, 185, 235, 455), observe=False,
+                 views={'stalk_only': dict(follow=f'@e[tag={tag("stalk_only")},limit=1]', offset=(0.0, 0.7, 1.8),
+                                           criteria='持剪刀瞄准额头显示额头茎根提示、瞄准腹部显示产口提示；档案与望远镜写明断了哪一种')}),
+    reads=[('读只断茎生', f'yukkuri status {sel("stalk_only")} raw'),
+           ('读只断胎生', f'yukkuri status {sel("belly_only")} raw'),
+           ('读双断', f'yukkuri status {sel("both_cut")} raw')],
+    smoke=dict(ticks=580, verify=_verify_two_cuts,
+               commands=[
+                   (1, 'execute positioned ~0 ~0 ~2.5 run yukkuri scenario tool_operator enter'),
+                   (10, f'yukkuri scenario birth {sel("both_cut")} {sel("dad_both")} stem "0.18"'),
+                   (15, f'execute at {sel("stalk_only")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("stalk_only")} sterilize_stalk'),
+                   (20, f'execute at {sel("stalk_only")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("stalk_only")} vibrate'),
+                   (22, f'execute at {sel("belly_only")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("belly_only")} vibrate'),
+                   (24, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("both_cut")} vibrate'),
+                   (175, f'execute at {sel("stalk_only")} rotated ~ 0 positioned ^ ^ ^-1.6 run yukkuri scenario tool_click {sel("stalk_only")} sterilize_stalk'),
+                   (180, f'execute at {sel("stalk_only")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("stalk_only")} sterilize_stalk'),
+                   (205, f'execute at {sel("belly_only")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("belly_only")} sterilize_belly'),
+                   (230, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("both_cut")} sterilize_stalk'),
+                   (255, f'yukkuri scenario birth {sel("stalk_only")} {sel("dad_stalk")} stem "0.18"'),
+                   (260, f'yukkuri scenario aftermath {sel("stalk_only")} {sel("alice")} 1'),
+                   (265, f'yukkuri scenario birth {sel("stalk_only")} {sel("dad_stalk")} natural'),
+                   (275, f'yukkuri scenario birth {sel("belly_only")} {sel("dad_belly")} natural'),
+                   (280, f'yukkuri scenario birth {sel("belly_only")} {sel("dad_belly")} stem "0.18"'),
+                   (290, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("both_cut")} vibrate'),
+                   (445, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("both_cut")} sterilize_belly'),
+                   (470, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^1.6 run yukkuri scenario tool_click {sel("both_cut")} vibrate'),
+                   (475, f'yukkuri scenario birth {sel("both_cut")} {sel("dad_both")} natural'),
+                   (480, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[
+                   rf'\[family\][^\n]*uuid={_TC_TXT["stalk_only"]} [^\n]*sterilized way=stalk stalkCut=true bellyCut=false fullySterile=false\b',
+                   rf'\[family\][^\n]*uuid={_TC_TXT["belly_only"]} [^\n]*sterilized way=belly stalkCut=false bellyCut=true fullySterile=false\b',
+                   rf'\[family\][^\n]*uuid={_TC_TXT["both_cut"]} [^\n]*sterilized way=belly stalkCut=true bellyCut=true fullySterile=true\b',
+                   rf'\[family\][^\n]*uuid={_TC_TXT["both_cut"]} [^\n]*stem delivery complete\b',
+               ],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled']))

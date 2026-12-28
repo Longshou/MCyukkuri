@@ -641,6 +641,7 @@ public final class FamilyData extends SavedData {
         if(!canCarryMore(mother.getUUID(),kind)||fatherHasExclusiveBrood(father.getUUID(),mother.getUUID()))return refused("busy");
         if(kind==BirthKind.EGG != mother.profile().houseBody())return refused("kind");
         if(mother.profile().pool()==BreedingPool.PREDATOR&&kind!=BirthKind.LIVE)return refused("kind");
+        if(!mother.family().canConceive(kind))return refused("cannot_conceive");
         long seed=mother.getUUID().getMostSignificantBits()^father.getUUID().getLeastSignificantBits()^mother.family().conceptions();
         var pool=mother.profile().pool();
         if (pool == BreedingPool.PREDATOR && sizes.size() > pool.maxYoung) return refused("litter_size");
@@ -723,7 +724,7 @@ public final class FamilyData extends SavedData {
         if(source.getVariant()!=YukkuriVariant.ALICE||!source.status().identity().canConceive()||!source.isAlive()||!source.family().adult()
                 ||source.body().dying()||!source.body().coreIntact())return "来源必须是未濒死、核心完好的存活成年爱丽丝";
         register(victim);register(source);
-        if(!victim.family().canReceiveAftermath())return "受影响者必须是存活成体，不能处于濒死、核心损伤、已有非茎胎次或满三根茎、恢复期、未落定或不育状态";
+        if(!victim.family().canReceiveAftermath())return "受影响者必须是存活成体，不能处于濒死、核心损伤、已有非茎胎次或满三根茎、恢复期、未落定或不育／已断茎生状态";
         if(!victim.family().compatibleWith(source))return "双方种类或生理状态不兼容，或存在亲缘关系";
         if(!canCarryMore(victim.getUUID(),BirthKind.STEM)||busyParent(source.getUUID()))return "已有未完成胎次或已满三根茎，不能叠加或覆盖";
         int count=startingCount==0?offspringCount(victim.family().adultScale(),aftermathSeed(victim,source),victim.profile().pool()):startingCount;

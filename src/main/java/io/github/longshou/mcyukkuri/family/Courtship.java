@@ -482,7 +482,8 @@ final class Courtship {
         }
         if(climaxTick==SukkiriTimeline.PEAK_END) {
             boolean motherHeat=mother.family().inBreedingPeriod(),fatherHeat=father.family().inBreedingPeriod();
-            var brood=FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()));
+            var kind=mother.family().naturalBirthKind(father);
+            var brood=kind==null?null:FamilyData.get(o.level()).conceive(mother,father,kind,GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()));
             if(brood!=null)PetPrivileges.voluntaryBrood(brood.id, mother, father);
             // The meeting's result is one shared record; each side reads it and settles its own state on its own tick.
             ended=new Ended(mother.getUUID(),peer.getUUID(),brood!=null,motherHeat,fatherHeat,contactTick,receivingRuleOwner,o.level().getGameTime());

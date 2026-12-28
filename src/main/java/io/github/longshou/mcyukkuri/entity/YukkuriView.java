@@ -203,6 +203,12 @@ public interface YukkuriView {
     int aftermathDrain();
     /** Synced bitmask of active long-term conditions ({@code Conditions.ACTIVE_MASK}). */
     int conditionMask();
+    /** Synced sterilization and vibration-prep bits ({@code FertilityRules}). */
+    default int sterilization() { return 0; }
+    default boolean stalkCut() { return (sterilization() & io.github.longshou.mcyukkuri.family.FertilityRules.CUT_STALK) != 0; }
+    default boolean bellyCut() { return (sterilization() & io.github.longshou.mcyukkuri.family.FertilityRules.CUT_BELLY) != 0; }
+    default boolean stimulated() { return (sterilization() & io.github.longshou.mcyukkuri.family.FertilityRules.STIMULATED) != 0; }
+    default boolean deficient() { return congenitalForm() != SubspeciesLife.Congenital.NORMAL; }
     default boolean malnourished() {
         return (conditionMask() & io.github.longshou.mcyukkuri.body.ConditionTable.current()
                 .maskOf(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID)) != 0;

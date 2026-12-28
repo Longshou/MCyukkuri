@@ -546,9 +546,9 @@ public final class OperationLife {
             case SHOW_RUMP -> showRump(player);
             case TRIM_HAIR,CUT_LEFT,CUT_RIGHT -> entity.body().cutHair(action.hairParts(),player);
             case CUT_ACCESSORY -> cutAccessory(player);
-            case STERILIZE -> {
+            case STERILIZE_STALK, STERILIZE_BELLY -> {
                 if(!strike(player,2,WoundShape.CUT)||!entity.isAlive())yield false;
-                yield entity.family().sterilize();
+                yield action==CareAction.STERILIZE_STALK?entity.family().sterilizeStalk():entity.family().sterilizeBelly();
             }
             case CUT_STEM,BOTTLE_STEM -> DetachedStemBlockEntity.cut(entity,player,action==CareAction.BOTTLE_STEM);
             case TAKE_ACCESSORY -> takeAccessory(player);
@@ -571,7 +571,7 @@ public final class OperationLife {
             default -> throw new IllegalArgumentException(action.name());
         };
         if(done&&action!=CareAction.RELEASE){
-            if(action.shears()&&action!=CareAction.STERILIZE)LearnedFear.witnessed(entity,player,action.key());
+            if(action.shears()&&!action.sterilizes())LearnedFear.witnessed(entity,player,action.key());
             if(statApplied&&(action==CareAction.COLD||action==CareAction.FLICK)){
                 entity.pet().lessons().reprimand(player,action);
                 entity.pet().care().reprimand(player,action);
@@ -582,9 +582,13 @@ public final class OperationLife {
             else finishContact(player,action);
             if(action.shears())player.getMainHandItem().hurtAndBreak(1,player,EquipmentSlot.MAINHAND);
             switch(action){
-                case STERILIZE -> {
+                case STERILIZE_STALK -> {
                     Performances.play(entity, "sad.sterilized", Facts.of(""));
-                    message(player,"sterilized");
+                    message(player,"sterilized_stalk");
+                }
+                case STERILIZE_BELLY -> {
+                    Performances.play(entity, "sad.sterilized", Facts.of(""));
+                    message(player,entity.profile().houseBody()?"sterilized_egg":"sterilized_belly");
                 }
                 case ABANDON -> message(player,"abandoned");
                 case DECLINE_EVENT -> message(player,"declined");

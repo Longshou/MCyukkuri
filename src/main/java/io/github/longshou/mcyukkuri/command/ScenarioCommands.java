@@ -93,6 +93,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.family.SterilizationSite;
 import net.minecraft.commands.CommandSource;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -113,6 +114,7 @@ import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
+import io.github.longshou.mcyukkuri.interaction.SterilizationTarget;
 import io.github.longshou.mcyukkuri.interaction.WheelService;
 import io.github.longshou.mcyukkuri.social.GreetingReflex;
 
@@ -1074,13 +1076,19 @@ public final class ScenarioCommands {
         var present=level.getPlayerByUUID(TOOL_OPERATOR);
         var player=present instanceof ServerPlayer operator?operator:FakePlayerFactory.getMinecraft(level);
         player.setPos(c.getSource().getPosition());
-        player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
+        if (action.sterilizes()) {
+            var aimed = action == CareAction.STERILIZE_STALK ? SterilizationSite.Site.STALK : SterilizationSite.Site.BELLY;
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, SterilizationTarget.worldPoint(target, aimed));
+        } else {
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        }
         var previous = player.getMainHandItem();
         try {
             var tool = new ItemStack(action.shears() ? Items.SHEARS : action.tool.item());
             player.setItemInHand(InteractionHand.MAIN_HAND, tool);
             if (action.shears()) {
-                var menu = new CareMenu(0, player.getInventory(), target.getId(), true, false, false, null);
+                var site = action.sterilizes() ? SterilizationTarget.pick(player, target) : SterilizationSite.Site.NONE;
+                var menu = new CareMenu(0, player.getInventory(), target.getId(), true, false, false, null, site);
                 return menu.clickMenuButton(player, action.id()) ? 1 : 0;
             }
             return tool.interactLivingEntity(player, target, InteractionHand.MAIN_HAND).consumesAction() ? 1 : 0;

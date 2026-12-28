@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.interaction;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.SterilizationSite;
 import io.github.longshou.mcyukkuri.registry.ModMenus;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
@@ -21,6 +22,7 @@ public final class CareMenu extends AbstractContainerMenu {
     /** Opened from beyond arm's reach for a pet in sight: everything is shown, nothing can be changed (the house rules stay as they are). */
     private final boolean readonly;
     private final CareLineage lineage;
+    private final SterilizationSite.Site sterilizeSite;
     private final SimpleContainerData available=new SimpleContainerData(4);
     public static final int RULE_BUTTON = 120;
     public static final int RULE_SYNC_BUTTON = RULE_BUTTON + HouseRule.values().length;
@@ -29,12 +31,16 @@ public final class CareMenu extends AbstractContainerMenu {
     private final SimpleContainerData household = new SimpleContainerData(3);
 
     public CareMenu(int id,Inventory inventory,int entityId,boolean cutter,boolean shop,boolean readonly,CareLineage lineage){
+        this(id,inventory,entityId,cutter,shop,readonly,lineage,SterilizationSite.Site.NONE);
+    }
+    public CareMenu(int id,Inventory inventory,int entityId,boolean cutter,boolean shop,boolean readonly,CareLineage lineage,SterilizationSite.Site sterilizeSite){
         super(ModMenus.CARE.get(),id);
         player=inventory.player;
         this.cutter=cutter;
         this.shop=shop;
         this.readonly=readonly;
         this.lineage=lineage;
+        this.sterilizeSite=sterilizeSite==null?SterilizationSite.Site.NONE:sterilizeSite;
         target=player.level().getEntity(entityId) instanceof YukkuriEntity value?value:null;
         addDataSlots(available);
         addDataSlots(household);
@@ -63,7 +69,7 @@ public final class CareMenu extends AbstractContainerMenu {
             mask = ShopTrade.cardActions(player, target);
         } else if (cutter) {
             for(var action:CareAction.values()){
-                if(lists(action)&&InteractionDispatch.refusal(player,target,action)==null)mask|=1L<<action.id();
+                if(lists(action)&&InteractionDispatch.refusal(player,target,action,sterilizeSite)==null)mask|=1L<<action.id();
             }
         }
         for(int slot=0;slot<available.getCount();slot++)available.set(slot,(short)(mask>>>(slot*16)));
@@ -118,7 +124,7 @@ public final class CareMenu extends AbstractContainerMenu {
             return done;
         }
         if (target != null && ShopTrade.shopOfStock(target) != null) return false;
-        boolean done=InteractionDispatch.perform(player,target,action);
+        boolean done=InteractionDispatch.perform(player,target,action,sterilizeSite);
         if(done)((ServerPlayer)player).closeContainer();
         else broadcastChanges();
         return done;
