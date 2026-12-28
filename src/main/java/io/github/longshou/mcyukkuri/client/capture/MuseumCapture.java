@@ -80,7 +80,7 @@ public final class MuseumCapture {
     // Fixed-tripod stages (settings.tripods): pick one clear candidate on entry, lock its pose verbatim for the whole stage.
     private static int tripodIndex = -1;
     private static double[] lockedTripod;
-    private static int tripodSettled = SETTLE_FRAMES;
+    private static int tripodSettled = 1;
     // Lockstep: shortly before the first frame the world is frozen and then advanced one tick per step. A step runs the server
     // tick, waits for its packets to reach the client, then runs one client tick. Every frame is rendered with the partial tick
     // pinned (CapturePartialMixin), so each saved image shows the finished tick at the same moment of it. The game logic
