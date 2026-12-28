@@ -873,13 +873,14 @@ public final class Headwear implements MotorOwner {
     /** Answering a contempt this body saw done to itself: its own performance and change of regard, no walking. */
     private final class ScornedExecutor extends DriveGoal {
         ScornedExecutor() { super(entity); setFlags(EnumSet.of(Flag.LOOK)); }
-        @Override protected boolean eligible() { return witnessed != null && entity.isAlive() && !entity.inert() && entity.life().mealTicks() == 0; }
+        @Override protected boolean eligible() { return witnessed != null && entity.isAlive() && !entity.inert() && !entity.life().isSleeping() && entity.life().mealTicks() == 0; }
         @Override protected List<Desire> wants() {
             var seen = witnessed;
             if (seen == null) return List.of();
+            boolean dirt = seen.act().kind() == Contempt.Kind.DIRT;
             return List.of(Desire.offer("contempt", "answer", seen.observer().getUUID(),
-                    DriveWeights.of("contempt", "answer", 50), 0,
-                    Tier.URGENT,
+                    dirt ? Math.min(25, DriveWeights.of("contempt", "answer", 50)) : DriveWeights.of("contempt", "answer", 50), 0,
+                    dirt ? Tier.ORDINARY : Tier.URGENT,
                     () -> List.of(entity.blockPosition(), seen.observer().blockPosition()), () -> seen.act().kind() + " seen from " + seen.observer().getUUID()));
         }
         @Override public boolean stillValid() { return false; }
@@ -900,13 +901,14 @@ public final class Headwear implements MotorOwner {
     /** Reacting to a hatless stranger, a junk cover or dirt it has just sighted: a performance and a change of regard, no walking. */
     private final class ContemptExecutor extends DriveGoal {
         ContemptExecutor() { super(entity); setFlags(EnumSet.of(Flag.LOOK)); }
-        @Override protected boolean eligible() { return sighting != null && entity.isAlive() && !entity.inert(); }
+        @Override protected boolean eligible() { return sighting != null && entity.isAlive() && !entity.inert() && !entity.life().isSleeping(); }
         @Override protected List<Desire> wants() {
             var seen = sighting;
             if (seen == null) return List.of();
             boolean monster = seen.kind() == Contempt.Kind.HATLESS && Recognition.grotesque(seen.target());
+            boolean dirt = seen.kind() == Contempt.Kind.DIRT;
             return List.of(Desire.offer("contempt", seen.kind().name().toLowerCase(Locale.ROOT), seen.target().getUUID(),
-                    DriveWeights.of("contempt", "react", 50), entity.distanceToSqr(seen.target()), monster ? Tier.URGENT : Tier.ORDINARY,
+                    dirt ? Math.min(25, DriveWeights.of("contempt", "react", 50)) : DriveWeights.of("contempt", "react", 50), entity.distanceToSqr(seen.target()), monster ? Tier.URGENT : Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), seen.target().blockPosition()), () -> seen.kind() + " sighted " + seen.target().getUUID()));
         }
         @Override public boolean stillValid() { return false; }

@@ -57,4 +57,35 @@ class WatersKeyTest {
         assertEquals(0, WatersKeys.straightStretchEnd(0, 0, List.of(new int[]{1, 0}, new int[]{1, 1}, new int[]{2, 1})));
         assertEquals(1, WatersKeys.straightStretchEnd(0, 0, List.of(new int[]{1, 1}, new int[]{2, 2}, new int[]{3, 2})));
     }
+
+    @Test void boardStepNeverWaitsForTooFarHull() {
+        assertEquals(WatersKeys.BoardStep.READY, WatersKeys.boardStep(true, false, false, false));
+        assertEquals(WatersKeys.BoardStep.APPROACH, WatersKeys.boardStep(false, true, true, true));
+        assertEquals(WatersKeys.BoardStep.BECKON, WatersKeys.boardStep(false, false, true, true));
+        assertEquals(WatersKeys.BoardStep.WAIT_BODY, WatersKeys.boardStep(false, false, false, true));
+        assertEquals(WatersKeys.BoardStep.FAIL, WatersKeys.boardStep(false, false, false, false));
+    }
+
+    @Test void berthBlockCarriesChildOrSwitchesBerthOrFarShore() {
+        assertEquals(WatersKeys.BerthBlock.LIFT_CHILD, WatersKeys.berthBlock(true, true, true));
+        assertEquals(WatersKeys.BerthBlock.USE_ALT, WatersKeys.berthBlock(false, true, true));
+        assertEquals(WatersKeys.BerthBlock.FAR_SHORE, WatersKeys.berthBlock(false, false, true));
+        assertEquals(WatersKeys.BerthBlock.GIVE_UP, WatersKeys.berthBlock(false, false, false));
+    }
+
+    @Test void boatToiletAndComfortRequireFeasibleWaterOrMeeting() {
+        assertTrue(WatersKeys.boatToiletAllowed(true, false, true, false));
+        assertFalse(WatersKeys.boatToiletAllowed(true, false, false, true));
+        assertTrue(WatersKeys.boatToiletAllowed(false, true, true, false));
+        assertFalse(WatersKeys.boatToiletAllowed(false, true, false, true));
+        assertTrue(WatersKeys.boatToiletAllowed(false, false, false, true));
+        assertFalse(WatersKeys.boatToiletAllowed(false, false, true, false));
+
+        assertTrue(WatersKeys.comfortAllowed(true, true, true, true, true));
+        assertFalse(WatersKeys.comfortAllowed(true, true, true, true, false));
+        assertTrue(WatersKeys.comfortAllowed(true, true, true, false, false));
+        assertFalse(WatersKeys.comfortAllowed(false, true, true, true, true));
+        assertFalse(WatersKeys.comfortAllowed(true, false, true, true, true));
+        assertFalse(WatersKeys.comfortAllowed(true, true, false, true, true));
+    }
 }

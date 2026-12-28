@@ -98,8 +98,12 @@ public final class Paddle implements Action {
         float cost = cost(body, host);
         return body.life().energy() < cost ? Feasibility.of(Reason.EXHAUSTED, 0, "energy=" + body.life().energy()) : Feasibility.pass();
     }
-    static float cost(YukkuriEntity body, SurfaceHost host) {
+    public static float cost(YukkuriEntity body, SurfaceHost host) {
         return hasStick(body, host) ? COST : BRAID_COST;
+    }
+    /** Horizontal blocks travelled per tick of active rowing with this body's current tool on {@code host}. */
+    public static double pace(YukkuriEntity body, SurfaceHost host) {
+        return BodyAbility.of(body).swimSpeed() * (hasStick(body, host) ? 1 : BRAID_PACE);
     }
 
     @Override public MotionPose pose() {

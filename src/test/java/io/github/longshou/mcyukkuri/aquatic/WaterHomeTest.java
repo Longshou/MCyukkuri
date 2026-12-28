@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The wish to be on the water, the light doze away from it, and how slowly being unable to get back breaks a mind. */
@@ -106,5 +107,32 @@ class WaterHomeTest {
             assertTrue(water >= 3 * child, t + " " + water + " " + child);
             assertTrue(making > water);
         }
+    }
+
+    @Test void cruiseWeighsEnergyAgainstShoreReserveInsteadOfFixedThreshold() {
+        double speed = 0.08, cost = 1.0 / 80.0;
+        double nearReserve = WaterHome.shoreReserve(2.0, speed, cost);
+        double farReserve = WaterHome.shoreReserve(20.0, speed, cost);
+        double legCost = WaterHome.paddleCost(8.0, speed, cost);
+        assertTrue(farReserve > nearReserve);
+        assertTrue(WaterHome.RAIN_ESCAPE_ENERGY > farReserve);
+        // Below shore reserve + leg cost: cannot afford cruising.
+        assertEquals(0, WaterHome.cruiseWant(30, nearReserve + legCost * 0.5, legCost, nearReserve));
+        // Well above shore reserve + leg cost: keeps full desire even below old fixed 30 energy.
+        assertEquals(30, WaterHome.cruiseWant(30, 12.0, legCost, nearReserve), 1e-9);
+        // Farther from shore with low energy: reserve shrinks or zeros cruise desire.
+        assertTrue(WaterHome.cruiseWant(30, farReserve + legCost * 0.5, legCost, farReserve) == 0);
+        assertTrue(WaterHome.cruiseWant(30, farReserve + legCost + 1.0, legCost, farReserve) < 30);
+    }
+
+    @Test void captainDisabledCoversDeadMadStuckAndLongAsleepButNotPeacefulNight() {
+        assertTrue(WaterHome.captainDisabled(true, false, false, 0, false));
+        assertTrue(WaterHome.captainDisabled(false, true, false, 0, false));
+        assertTrue(WaterHome.captainDisabled(false, false, true, 0, false));
+        assertTrue(WaterHome.captainDisabled(false, false, false, WaterHome.LONG_ASLEEP_TICKS, true));
+        // Peaceful night sleep with dry fed riders does not count as incapacitated.
+        assertFalse(WaterHome.captainDisabled(false, false, false, WaterHome.LONG_ASLEEP_TICKS * 5, false));
+        // Short daytime nap before LONG_ASLEEP_TICKS is also not incapacitated.
+        assertFalse(WaterHome.captainDisabled(false, false, false, WaterHome.LONG_ASLEEP_TICKS - 1, true));
     }
 }

@@ -53,14 +53,15 @@ final class NightRest implements Intent {
                 GameplayLog.event(body, "aquatic", "night_rest berth={} stay={} hat={}", berth == null ? "none" : berth, berth != null && berth.equals(Waters.cell(hat)),
                         hat.getUUID());
             }
-            if (berth == null) return null;
-            if (Waters.surface(body.level(), berth).subtract(hat.position()).horizontalDistance() > ARRIVE) {
+            boolean canRow = io.github.longshou.mcyukkuri.motor.action.Paddle.canRow(body, hat).ok();
+            if (berth != null && canRow && Waters.surface(body.level(), berth).subtract(hat.position()).horizontalDistance() > ARRIVE) {
                 var route = Waters.route(hat, berth);
                 Waters.log(hat, body, berth, route, "night_rest");
-                return route.isEmpty() ? null : List.of(() -> new Step.Do(new Paddle(Waters.leg(hat, route), ARRIVE)));
+                if (!route.isEmpty()) return List.of(() -> new Step.Do(new Paddle(Waters.leg(hat, route), ARRIVE)));
             }
+            if (berth == null && !Waters.restable(hat)) return null;
         }
-        return MooredRest.steps(body, hat, false, "night_rest", "captain=" + captain + " ", deadline(), this::satisfied);
+        return MooredRest.steps(body, hat, body.life().energy() <= 0, "night_rest", "captain=" + captain + " ", deadline(), this::satisfied);
     }
 
     @Override public void ended(IntentRunner.Result result) {

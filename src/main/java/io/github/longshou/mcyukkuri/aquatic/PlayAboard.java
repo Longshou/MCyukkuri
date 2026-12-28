@@ -375,8 +375,8 @@ final class PlayAboard implements Intent {
         var threat = body.status().reactions().threat().evidence();
         if (threat != null && threat.predator()) return "predator";
         if (body.person().afraid()) return "person";
-        // Rain on its own place: nothing on the hat is a roof, so the drops it has taken are past its own tolerance while it rides.
-        if (body.life().rainOnBody() && body.life().wetPastTolerance())
+        // Rain on its own place: nothing on the hat is a roof, so a young starts seeking cover/huddle once rain lands on it (before soaking).
+        if (body.life().rainOnBody() && (body.life().wetPastTolerance() || body.life().wetness() >= 15))
             return "rain";
         return "none";
     }

@@ -10,7 +10,7 @@ import io.github.longshou.mcyukkuri.social.Temperament;
  * from the first moment ashore and growing with the time away, dusk, tiredness and rain; an errand of need outweighs it where the
  * goal weighs both. Only a body that has had no way back for many days loses its mind over it, far more slowly than a child alone.
  */
-final class WaterHome {
+public final class WaterHome {
     /** What the time away, dusk, tiredness and rain add to the homeward pull at their most (the chooser's 0-100 scale). */
     private static final double TIME = 30, DUSK = 10, TIRED = 15, RAIN = 10;
     /** The time ashore (ticks) at which the wish has grown its whole time share: sooner for the more attached. */
@@ -28,8 +28,42 @@ final class WaterHome {
     private static final float EASE = 1;
     /** The least and the most ticks between two times she says she misses the water. */
     private static final int SAY_ATTACHED = 1800, SAY_DETACHED = 4800;
+    /** Horizontal drift (blocks/tick) calm enough to rest on a floating hull without waiting forever for strict mooring. */
+    static final double GENTLE_DRIFT = 0.03;
+    /** Energy recovered in rain before a spent afloat body wakes to paddle under cover or ashore. */
+    public static final double RAIN_ESCAPE_ENERGY = 15.0;
+    /** Ticks asleep on a boat before an incapacitated/daytime/needed captain counts as asleep too long for her passengers. */
+    static final long LONG_ASLEEP_TICKS = 600;
+    /** Ticks a boat stays motionless with an awake captain before passengers treat her as stuck. */
+    static final long STUCK_TICKS = 600;
 
     private WaterHome() {}
+
+    /** Energy needed to paddle {@code distance} blocks at {@code speedPerTick} paying {@code costPerTick}. */
+    static double paddleCost(double distance, double speedPerTick, double costPerTick) {
+        if (distance <= 0 || costPerTick <= 0) return 0;
+        double speed = Math.max(speedPerTick, 0.01);
+        return (distance / speed) * costPerTick;
+    }
+
+    /** Reserve kept for getting back to the nearest bank (1.5x the direct stroke cost, at least a short turning allowance). */
+    static double shoreReserve(double bankDistance, double speedPerTick, double costPerTick) {
+        return Math.max(costPerTick * 40, paddleCost(bankDistance, speedPerTick, costPerTick) * 1.5);
+    }
+
+    /** Cruise desire weighed against the stroke cost of the stretch plus the reserve for returning to a bank (0 when unaffordable). */
+    static double cruiseWant(double baseWant, double energy, double legCost, double shoreReserve) {
+        double need = shoreReserve + legCost;
+        double margin = energy - need;
+        if (margin <= 0 || baseWant <= 0) return 0;
+        double ramp = Math.max(legCost, Math.max(shoreReserve * 0.5, 5.0));
+        return baseWant * Math.clamp(margin / ramp, 0.35, 1.0);
+    }
+
+    /** True when a passenger's captain is dead/gone, mad, stuck, or asleep too long while the rider needs to act or it is daytime/rain. */
+    static boolean captainDisabled(boolean deadOrGone, boolean mad, boolean stuck, long asleepTicks, boolean urgentOrDay) {
+        return deadOrGone || mad || stuck || urgentOrDay && asleepTicks >= LONG_ASLEEP_TICKS;
+    }
 
     static double wish(int attachment, long ticksAway, boolean dusk, double energy, boolean rain) {
         double settle = SETTLED_DETACHED - (SETTLED_DETACHED - SETTLED_ATTACHED) * Math.clamp(attachment / 100.0, 0, 1);

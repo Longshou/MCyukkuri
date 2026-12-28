@@ -357,7 +357,7 @@ public final class YukkuriLife {
                 && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.operations().active()
                 && !entity.family().awaitingLanding() && !entity.family().laboring() && !entity.family().birthDuty()
                 && !entity.isOnFire() && !entity.isInWaterOrBubble() && !hotFloor.active() && !entity.body().dying()
-                && !rainOnBody() && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
+                && (!rainOnBody() || carrier && energy <= 0) && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
     }
     /** A nap is leisure: a body that really needs food stays awake to eat it; only a full sleep at energy 0 still starts.
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
@@ -389,15 +389,16 @@ public final class YukkuriLife {
     public boolean readyForCarrierRest(boolean strandedHunger) { return carrierRestHold(strandedHunger) == null; }
     /** What keeps the body from lying down on its carrier now (the first reason), or null when it can. */
     public String carrierRestHold() { return carrierRestHold(false); }
-    private String carrierRestHold(boolean strandedHunger) {
+    public String carrierRestHold(boolean strandedHunger) {
+        boolean skipHunger = strandedHunger || energy <= 0;
         if (isSleeping()) return "asleep";
         if (!mayLieDown()) return knownDangerNear() ? "danger" : dazed() ? "dazed" : wokenByPeer() ? "woken_by_peer" : strongFeeling() ? "feeling" : "alert";
-        if (restWait > 0) return "rest_wait";
+        if (restWait > 0 && energy > 0) return "rest_wait";
         if (!drowsy()) return "not_drowsy";
         if (entity.family().stemFoodUrgent()) return "stem_food";
         if (entity.family().mealAwaits() || mealTicks() > 0) return "meal";
         var need = needWakeCause();
-        if (need != null && !(strandedHunger && "hunger".equals(need))) return "need_" + need;
+        if (need != null && !(skipHunger && "hunger".equals(need))) return "need_" + need;
         if (temperature.active()) return "temperature";
         return canFatigueRest(true) ? null : "cannot_rest";
     }
@@ -438,6 +439,11 @@ public final class YukkuriLife {
         }
         // A full sleep at energy 0 ends by the same decisions as the ordinary life sleep: a real need ends it at once, and at the
         // body's own sleep time it goes on until that time is over instead of ending at its full length.
+        // A spent carrier rest started in rain wakes as soon as enough strength returns to dash for cover or shore.
+        if (carrierRest && rainOnBody() && energy >= io.github.longshou.mcyukkuri.aquatic.WaterHome.RAIN_ESCAPE_ENERGY) {
+            stopFatigueRest("rain");
+            return;
+        }
         String need = fatigueTicks % 20 == 0 ? needWakeCause() : null;
         if (carrierRestStranded && "hunger".equals(need)) need = null;
         if (need != null) stopFatigueRest(need);

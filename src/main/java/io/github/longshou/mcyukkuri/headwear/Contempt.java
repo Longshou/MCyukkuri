@@ -299,7 +299,7 @@ public final class Contempt {
 
     /** The nearest contemptuous act at {@code self} that it perceives and has not answered, or null (the clock's read-only look). */
     static Witnessed witness(YukkuriEntity self, java.util.Map<java.util.UUID, Long> answered) {
-        if (!(self.level() instanceof ServerLevel level) || self.inert() || self.mind().nonYukkuri() || self.body().dying()) return null;
+        if (!(self.level() instanceof ServerLevel level) || self.inert() || !Senses.awake(self) || self.mind().nonYukkuri() || self.body().dying()) return null;
         long now = level.getGameTime();
         return level.getEntitiesOfClass(YukkuriEntity.class, self.getBoundingBox().inflate(RANGE + 2, 3, RANGE + 2),
                         y -> y != self && y.isAlive() && unanswered(y, self, answered, now))

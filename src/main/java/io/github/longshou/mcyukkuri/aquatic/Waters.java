@@ -238,6 +238,12 @@ final class Waters {
                 () -> edges(body, from, range, false));
     }
 
+    /** Horizontal distance from {@code from} to the nearest bank edge within {@link #RANGE}, or {@link #RANGE} if none is nearby. */
+    static double nearestBankDist(PlacedHatEntity hat, YukkuriEntity body, Vec3 from) {
+        var list = bankEdges(body, from, RANGE);
+        return list.isEmpty() ? RANGE : list.getFirst().edge().subtract(from).horizontalDistance();
+    }
+
     /** A reachable bank stand within {@link #RANGE} of {@code hat} not marked bare by {@code isBare}, or null. */
     static BlockPos unbareBank(PlacedHatEntity hat, YukkuriEntity body, Predicate<BlockPos> isBare) {
         if (!AquaticLife.afloat(hat)) return null;
@@ -259,12 +265,19 @@ final class Waters {
 
     /** The nearest free berth the parent can approach and hop aboard from; children are loaded from the bank. */
     static Edge berth(YukkuriEntity body) {
-        return kept(body.level(), key(body.level(), "berth", body.blockPosition(), bodyKey(body)), () -> findBerth(body));
+        return berth(body, Set.of());
     }
 
-    private static Edge findBerth(YukkuriEntity body) {
+    /** As {@link #berth(YukkuriEntity)}, skipping any bank stands in {@code skip}. */
+    static Edge berth(YukkuriEntity body, Set<BlockPos> skip) {
+        return kept(body.level(), key(body.level(), "berth", body.blockPosition(), bodyKey(body), Set.copyOf(skip)),
+                () -> findBerth(body, skip));
+    }
+
+    private static Edge findBerth(YukkuriEntity body, Set<BlockPos> skip) {
         String refused = null;
         for (var e : freeEdges(body, body.position())) {
+            if (skip.contains(e.stand())) continue;
             var stand = boardingStand(e, body);
             // A stand she already keeps is admitted as arrived: planning a route to where she stands is no approach.
             boolean approach = SurfaceApproach.arrived(body, stand) || SurfaceApproach.canApproach(body, stand);
@@ -342,6 +355,33 @@ final class Waters {
 
     /** The hull lies still: a young leaves it for the bank only then, not while it still glides into the bank under the hop. */
     static boolean moored(PlacedHatEntity hat) { return hat.getDeltaMovement().horizontalDistanceSqr() <= MOORED * MOORED; }
+
+    /** Calm or gently drifting water where a tired rider can rest without waiting indefinitely for strict mooring. */
+    static boolean restable(PlacedHatEntity hat) {
+        return AquaticLife.afloat(hat) && cell(hat) != null
+                && hat.getDeltaMovement().horizontalDistanceSqr() <= WaterHome.GENTLE_DRIFT * WaterHome.GENTLE_DRIFT;
+    }
+
+    /** Shallow (1-block-deep) water stand within hop reach of a stranded passenger's brim when no dry bank reaches it. */
+    static Hop shallowExit(PlacedHatEntity hat, YukkuriEntity body) {
+        if (!AquaticLife.jumper(body) || body.getVehicle() != hat) return null;
+        var level = body.level();
+        var at = BlockPos.containing(hat.position());
+        var search = Hop.Search.admission();
+        for (var local : hat.hopStops(body)) {
+            var from = hat.toWorld(local);
+            for (var p : BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 0, 2))) {
+                if (!level.hasChunkAt(p) || !level.getFluidState(p).is(FluidTags.WATER)) continue;
+                if (level.getFluidState(p.below()).is(FluidTags.WATER) || level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) continue;
+                if (!level.getFluidState(p.above()).isEmpty() || !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+                var target = new Vec3(p.getX() + .5, p.getY() + level.getFluidState(p).getHeight(level, p), p.getZ() + .5);
+                if (from.subtract(target).horizontalDistanceSqr() > 4.0) continue;
+                var hop = Hop.off(hat, local, target);
+                if (hop.check(body, search).ok()) return hop;
+            }
+        }
+        return null;
+    }
 
     /**
      * Where {@code body}, standing on the hull {@code ride}, can set its own hat down on calm water beside the hull and hop onto it,
