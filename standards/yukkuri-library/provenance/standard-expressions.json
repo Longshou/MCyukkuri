@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 173,
+  "count": 182,
   "entries": [
     {
       "id": "neutral",
@@ -1113,6 +1113,69 @@
       "label": "挤着眼喘 · 合口帧 B",
       "preset": "expressions/presets/winded_squeeze_b.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "forced_smile_stiff",
+      "code": "F84",
+      "label": "吓坏了还咧着嘴",
+      "preset": "expressions/presets/forced_smile_stiff.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "broken_howl",
+      "code": "F85",
+      "label": "外眼角坠着泪嚎哭",
+      "preset": "expressions/presets/broken_howl.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "broken_howl_b",
+      "code": "F86",
+      "label": "外眼角坠着泪嚎哭 · 合口帧 B",
+      "preset": "expressions/presets/broken_howl_b.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "broken_swim",
+      "code": "F87",
+      "label": "泪光把眼睛晃花了",
+      "preset": "expressions/presets/broken_swim.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "broken_swim_b",
+      "code": "F88",
+      "label": "泪光把眼睛晃花了 · 合口帧 B",
+      "preset": "expressions/presets/broken_swim_b.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "jaw_drag",
+      "code": "F89",
+      "label": "扯着一边嘴角，斜瞪着应",
+      "preset": "expressions/presets/jaw_drag.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "jaw_wave",
+      "code": "F90",
+      "label": "憋着火，嘴抿成波浪",
+      "preset": "expressions/presets/jaw_wave.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "birth_await",
+      "code": "F91",
+      "label": "屏息盼着",
+      "preset": "expressions/presets/birth_await.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "birth_await_moved",
+      "code": "F92",
+      "label": "盼得眼眶湿了",
+      "preset": "expressions/presets/birth_await_moved.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
     }
   ],
   "deferred_ids": [],
@@ -1518,7 +1581,11 @@
     "expressions/presets/birth_glad_wink.json": "62edce0de3f7b693e69431d1291172ce701294bab8029495acb96b6194681c9f",
     "expressions/thumbnails/birth_glad_wink.png": "06f689c2487db387eb1b30a746417ce9c88d049346e4d9d09bb25ab67870f645",
     "expressions/presets/birth_glad_laugh.json": "84f77a9d4239a2c4bfd5708d1893c5d33478d43d6ae832e9f2590da13ad78788",
-    "expressions/thumbnails/birth_glad_laugh.png": "7839c173bb9b555f5384186d247e192c2e2a213a1a95fcd087803251bfde271e"
+    "expressions/thumbnails/birth_glad_laugh.png": "7839c173bb9b555f5384186d247e192c2e2a213a1a95fcd087803251bfde271e",
+    "expressions/presets/birth_await.json": "07283b02d2d2a8ec313fd3b9a6a77f28384dfcd2c854d4fc2bbd7183600c5df3",
+    "expressions/thumbnails/birth_await.png": "ca63d9a0574cda6dece355474de6dc75d5e102beb27cc2be195bb4f9a7f7e412",
+    "expressions/presets/birth_await_moved.json": "eef6dddd3f7c39f2ed58108d3fe3fb31e793dceaa4138327fbd29be1117b572c",
+    "expressions/thumbnails/birth_await_moved.png": "03725bca610dc5bc95f7db3406d930531b74b03341f684f1d76e89b612d7bd2d"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

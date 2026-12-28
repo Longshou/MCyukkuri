@@ -39,14 +39,15 @@ public final class GrowthSize {
     public static float physicalBirth(float birthScale,int flags){
         return birthScale*((flags&SubspeciesLife.DEIBU_FLAG)!=0?1.5f:1);
     }
-    public static float largestBirth(FamilyData.BirthKind kind){
-        return kind==FamilyData.BirthKind.EGG?EGG:BIRTH.getAsJsonObject(kind==FamilyData.BirthKind.STEM?"stem":"live").get("max_scale").getAsFloat();
+    /** The largest a child of so many on one stem is born: the more there are, the smaller they are, so the stem stays short. */
+    public static float largestOnStem(int count){
+        var sizes=BIRTH.getAsJsonObject("stem").getAsJsonArray("max_scale_by_count");return sizes.get(Math.clamp(count,1,sizes.size())-1).getAsFloat();
     }
     /** Project design: UUID-seeded 0.0001 steps inside the baby span, without duplicates in a litter. */
     public static void assignBirthSizes(FamilyData.Brood brood){
         var used=new HashSet<Integer>();
-        var range=BIRTH.getAsJsonObject(brood.kind==FamilyData.BirthKind.STEM?"stem":"live");
-        int first=Math.round(range.get("min_scale").getAsFloat()*10000),last=Math.round(range.get("max_scale").getAsFloat()*10000);
+        boolean stem=brood.kind==FamilyData.BirthKind.STEM;var range=BIRTH.getAsJsonObject(stem?"stem":"live");
+        int first=Math.round(range.get("min_scale").getAsFloat()*10000),last=Math.round((stem?largestOnStem(brood.children.size()):range.get("max_scale").getAsFloat())*10000);
         for(var child:brood.children){
             if(brood.kind==FamilyData.BirthKind.EGG){child.birthScale=EGG;continue;}
             var random=new Random(brood.id.getMostSignificantBits()^brood.id.getLeastSignificantBits()
@@ -55,6 +56,13 @@ public final class GrowthSize {
             while(!used.add(value))value=value==last?first:value+1;
             child.birthScale=value/10000f;
         }
+        if(stem&&brood.children.size()<=5)heaviestLowest(brood.children);
+    }
+    /** On a stalk the bigger ones hang lower: the sizes of the litter go to its places by the length of their pedicels. */
+    private static void heaviestLowest(java.util.List<FamilyData.Child> children){
+        int count=children.size();var sizes=children.stream().map(child->child.birthScale).sorted(java.util.Comparator.reverseOrder()).toList();
+        var places=java.util.stream.IntStream.range(0,count).boxed().sorted(java.util.Comparator.comparingDouble(i->-FamilyGeometry.pendant(count,i,1))).toList();
+        for(int k=0;k<count;k++)children.get(places.get(k)).birthScale=sizes.get(k);
     }
     public static FamilyLife.Stage birthStage(FamilyData.BirthKind kind){
         String key=kind==FamilyData.BirthKind.STEM?"stem":kind==FamilyData.BirthKind.LIVE?"live":"egg";

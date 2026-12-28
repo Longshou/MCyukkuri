@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.DetachedStemBlockEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.family.HeldCourse;
 import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.headwear.WornHatGeometry;
 import io.github.longshou.mcyukkuri.human.Custody;
@@ -45,6 +46,9 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.social.BondLevels;
+import java.util.EnumSet;
+import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.Disposition;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
@@ -95,9 +99,10 @@ public final class OperationLife {
     /** How far from the eye a held body is set down (blocks), and how long the hand takes at most to lower it there. */
     private static final double SET_DOWN_REACH = 3.5;
     private static final int LOWER_TICKS = 20;
-    /** Blocks per tick a body is moved to its place: gently on the ground and while the hand takes it up, then fast enough for any pace of the player. */
+    /** Blocks per tick a body is moved to its place: gently on the ground, in the hand fast enough for any pace of the player. */
     private static final double PLACE_SPEED = .3, CARRY_SPEED = 1;
-    private static final int TAKE_UP_TICKS = 12;
+    /** Ticks a hand takes to lift a body up to where it holds it, and to set it down again (less than half a second). */
+    private static final int HAND_TICKS = 9;
     /** An own pet's gladness at a stroke: the strength of play (EmotionEvent.PLAYED .2), a little under praise (.25). */
     private static final float RUB_JOY = .2f;
     /** Below this nutrition the gentle sling no longer soothes: it wants to come down (MindLife). */
@@ -141,8 +146,13 @@ public final class OperationLife {
     private UUID warmedBy;
     private boolean liftWarmed, meltAwarded;
     /** Flying in the sky, just lifted (runtime only): its whole length, what is left of it, and when a hand last had her. */
-    private int skyLength, skyLeft;
+    private int skyLeft;
     private long heldAt = -1;
+    /** How a long hold wears on the held one, what it does about it and when it next weighs it (runtime only). */
+    private final HeldCourse course = new HeldCourse();
+    private HeldCourse.Own doing = HeldCourse.Own.ASK;
+    private final EnumSet<HeldCourse.Own> said = EnumSet.noneOf(HeldCourse.Own.class);
+    private long weighedAt, beatAt;
     private OperationRoll rollAction;
     private boolean rollStarted;
     private final MotorOwner rollOwner = new MotorOwner() {
@@ -225,6 +235,8 @@ public final class OperationLife {
     private boolean inHand(){return table==null&&(pose==Pose.LIFT||pose==Pose.GRIP);}
     /** Whether this player's own hand has the body, lifted or pressed down, and only this player ends that. */
     public boolean heldBy(Player player){return table==null&&pose!=Pose.NONE&&remaining==OperationRules.UNTIL_LET_GO&&player.getUUID().equals(operator);}
+    /** Whether the hand that has it now has squeezed it. */
+    public boolean squeezedInHand(){return inHand()&&squeezed;}
     /** The hand that squeezed holds on gently again. */
     void ease(){
         if(pose!=Pose.GRIP)return;
@@ -233,6 +245,8 @@ public final class OperationLife {
         entity.syncOperation(pose.name(),0);
     }
     private void squeeze(){
+        // What it still showed about being lifted ends under the pressing hand.
+        entity.cancelReaction(); // a squeeze shows at once, whatever face was held before
         pose=Pose.GRIP;squeezeTicks=0;squeezed=true;
         entity.syncOperation(pose.name(),0);
         if (operator != null) io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, operator, io.github.longshou.mcyukkuri.perception.Cue.HELD_CRY);
@@ -496,7 +510,7 @@ public final class OperationLife {
             case RUB -> {
                 // A carried pet is stroked where it is held: the stroke's own pose would be a second owner of the body.
                 boolean carried = pose == Pose.LIFT;
-                if(carried)stroked(player);
+                if(carried){stroked(player);soothed(player);}
                 else if(!begin(player,Pose.RUB,40,null))yield false;
                 var damp = entity.life().personality().talkDamped(player.getUUID(), true);
                 float factor = damp.factor();
@@ -608,8 +622,8 @@ public final class OperationLife {
             takenUp(player);
             return;
         }
-        skyLength=skyLeft=ticks;
-        GameplayLog.event(entity,"interaction","flying; actor={} ticks={} since_held={}",operator,skyLength,since);
+        skyLeft=ticks;
+        GameplayLog.event(entity,"interaction","flying; actor={} ticks={} since_held={}",operator,ticks,since);
     }
     /** Pain, a fresh blow, tears, grief or panic: what such a body feels comes before any wonder. */
     private boolean overcome(){
@@ -635,8 +649,10 @@ public final class OperationLife {
                 playOwnerHand(entity, beat, player);
             }
         } else {
-            playNonOwnerLift(player, 0);
+            playNonOwnerLift(player);
         }
+        // The first answer is heard out before the hold begins to wear on it.
+        beatAt = entity.level().getGameTime() + BEAT_EVERY;
     }
     /**
      * A stroke that no penance took (E01): during an aftermath it lifts the recovery ladder one rung; otherwise its
@@ -754,7 +770,8 @@ public final class OperationLife {
         boolean rough = next == Pose.WRAPPED || next == Pose.VIBRATE || next == Pose.BOX || next == Pose.HOOK;
         stopForContact(actor, rough, "contact");
         if (next != Pose.ROLL) entity.component(YukkuriComponents.BODY_ROLL).stop("operation");
-        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLength=skyLeft=0;squeezeTicks=lowering=0;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();
+        if ((next == Pose.LIFT || next == Pose.GRIP) && !inHand()) takeHold();
+        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=0;squeezeTicks=lowering=0;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();
         rollAction=null;rollStarted=false;
         ceiling=support;
         attachedWound=wound==null?null:wound.id();
@@ -903,8 +920,9 @@ public final class OperationLife {
                 moveTo(Vec3.atBottomCenterOf(ceiling).add(0,-.9-entity.getBbHeight(),0));
             }
         }else if(setDown!=null){
-            moveTo(setDown,PLACE_SPEED);
-            if(pose!=Pose.NONE&&(++lowering>=LOWER_TICKS||entity.position().distanceToSqr(setDown)<.0025))end("released");
+            lowering++;
+            moveTo(entity.position().lerp(setDown,OperationRules.glide(lowering,HAND_TICKS)),CARRY_SPEED);
+            if(pose!=Pose.NONE&&(lowering>=LOWER_TICKS||entity.position().distanceToSqr(setDown)<.0025))end("released");
             return;
         }else if(pose==Pose.LIFT||pose==Pose.GRIP){
             var forward=actor.getLookAngle().multiply(1,0,1);
@@ -913,8 +931,10 @@ public final class OperationLife {
             boolean leftMain=actor instanceof Player p&&p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
             var off=HandArmMath.heldBodyOffset(entity.getBbWidth()*0.5f,entity.getBbHeight()*0.5f,
                     actor.getXRot()*(float)(Math.PI/180.0),entity.growthScale()*entity.getScale(),leftMain,actor.isCrouching());
-            moveTo(actor.getEyePosition().add(right.scale(off.x())).add(0,off.y()-entity.getBbHeight()*0.5,0).add(forward.scale(off.z())),
-                    elapsed<=TAKE_UP_TICKS?PLACE_SPEED:CARRY_SPEED);
+            var hand=actor.getEyePosition().add(right.scale(off.x())).add(0,off.y()-entity.getBbHeight()*0.5,0).add(forward.scale(off.z()));
+            moveTo(entity.position().lerp(hand,OperationRules.glide(elapsed,HAND_TICKS)),CARRY_SPEED);
+            // In the hand its face is to the one who holds it, wherever that one turns.
+            Motor.face(entity,actor.getYRot()+180);
             if(pose==Pose.NONE)return;
             if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
                 entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,
@@ -930,12 +950,9 @@ public final class OperationLife {
                     entity.pet().contact(operator,true);
                 }
             }
-            boolean ownPet = entity.pet().ownedBy(actor.getUUID()) && entity.pet().isPet();
-            int beat = pose == Pose.LIFT && !ownPet && !entity.life().groggy() ? OperationRules.liftBeat(elapsed - skyLength) : 0;
-            if (beat > 0) playNonOwnerLift(actor, beat);
+            if (skyLeft == 0 && !entity.life().groggy() && !entity.life().isSleeping()) weighHold(actor);
             if (pose == Pose.GRIP) {
                 squeezeTicks++;
-                if (squeezeTicks % 100 == 50 && !ownPet && entity.isAlive() && !entity.life().isSleeping()) playNonOwnerGripHold(actor);
                 if (squeezeTicks % 40 == 0) strike(actor, 1, WoundShape.BLUNT);
             }
         }else if(pose==Pose.SUPINE||pose==Pose.BOX||pose==Pose.VIBRATE||pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN){
@@ -1079,80 +1096,159 @@ public final class OperationLife {
         return beat;
     }
 
-    /** Non-owner gentle lift beats through the hold (0 initial, 1..3 follow-up beats) split by known vs stranger and tone. */
-    private void playNonOwnerLift(LivingEntity holder, int beat) {
-        var rel = entity.life().personality().relation(holder.getUUID());
-        boolean known = rel.closeness() >= BondLevels.TRUST_AT_20;
+    /** How often the held one weighs the hold, and how long one beat of what it does about it lasts with a breath after. */
+    private static final int WEIGH_EVERY = 20, BEAT_EVERY = 56;
+
+    /** A body taken up into a hand: what the last hold left in it has had this long to ease. */
+    private void takeHold() {
+        long now = entity.level().getGameTime();
+        double strength = .4 + .6 * entity.life().energy() / 100 * entity.body().healthRatio();
+        if (heldAt < 0) course.seed(0, strength);
+        else {
+            course.rest(now - heldAt);
+            course.seed(course.worry(), Math.min(strength, course.strength()));
+        }
+        doing = HeldCourse.Own.ASK;
+        said.clear();
+        weighedAt = now;
+        beatAt = now + BEAT_EVERY;
+    }
+
+    /** True while this held body is actually making a cry or call sound at this moment. */
+    public boolean cryingOut() {
+        if (!inHand()) return false;
+        return entity.level().getGameTime() < entity.speechEnd() && heldCryEvent(entity.spokenEvent())
+                || pose == Pose.GRIP && entity.hurtTime > 0;
+    }
+
+    /** Held-distress lines that count as a cry heard by nearby kin. */
+    public static boolean heldCryEvent(String event) {
+        return switch (event) {
+            case "kin_grip_cry", "gripped_stranger_hold", "held_call", "held_spent", "hurt", "lifted_stranger_start" -> true;
+            default -> false;
+        };
+    }
+
+    /** A stroke in the hand: the more it trusts that hand the calmer it gets, and its family sees it done. */
+    private void soothed(Player player) {
+        double trust = entity.pet().ownedBy(player.getUUID()) ? 1 - SocialDisposition.ownerDread(entity, player.getUUID())
+                : known(player) ? .6 : .1;
+        course.soothe(trust);
+        KinWitness.seen(entity, player, KinWitness.Act.STROKE);
+    }
+
+    private boolean known(LivingEntity holder) {
+        return entity.life().personality().relation(holder.getUUID()).closeness() >= BondLevels.TRUST_AT_20;
+    }
+
+    /**
+     * The hold wears on: worry grows with the squeeze, the way from home and the strangeness of the hand, strength is spent by resisting
+     * and calling, and what it does follows from the two ({@link HeldCourse}). A pet in the hand of an owner it does not dread feels none
+     * of it. Each thing it takes to says its line once a hold.
+     */
+    private void weighHold(LivingEntity holder) {
+        long now = entity.level().getGameTime();
+        if (now - weighedAt < WEIGH_EVERY) return;
+        int ticks = (int) Math.min(now - weighedAt, 2 * WEIGH_EVERY);
+        weighedAt = now;
+        var p = entity.life().personality();
+        boolean own = entity.pet().ownedBy(holder.getUUID()) && entity.pet().isPet();
+        double dread = own ? SocialDisposition.ownerDread(entity, holder.getUUID()) : p.fear(holder.getUUID()) / 100.0;
+        double care = own ? SocialDisposition.ramp(dread, .25, .7) : known(holder) ? .35 : .9;
+        double temper = Math.clamp(SocialDisposition.disposition(entity, holder).insolence() + .5 * (1 - p.selfControl() / 100.0), 0, 1);
+        var nature = new HeldCourse.Nature(p.boldness() / 100.0 * (.35 + .65 * entity.body().healthRatio()), care, temper, dread,
+                p.selfControl() / 100.0);
+        var home = entity.life().homeStand();
+        double far = home == null ? 0 : SocialDisposition.ramp(Math.sqrt(home.distToCenterSqr(entity.position())), 8, 40);
+        course.advance(ticks, nature, new HeldCourse.Sight(pose == Pose.GRIP, false, far));
+        if (care <= 0) return;
+        course.spend(ticks, doing, nature.care());
+        if (now < beatAt || entity.isPanicking()) return;
+        var next = course.choose(doing, nature, familyBy(), !own && !entity.settlement().society().slave());
+        if (next != doing) GameplayLog.event(entity, "interaction", "held step holder={} step={} worry={} strength={}",
+                holder.getUUID(), next.name().toLowerCase(java.util.Locale.ROOT), round2(course.worry()), round2(course.strength()));
+        doing = next;
+        beatAt = now + BEAT_EVERY;
+        // A pet that is only a little unsure of its owner shows nothing until the worry is there.
+        if (own && course.worry() < .2) return;
+        heldBeat(holder, own);
+    }
+
+    /** Family it can see from the hand: there is somebody to call (matches {@link KinWitness#watches}). */
+    private boolean familyBy() {
+        return !entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(12), other -> other != entity
+                && other.isAlive() && KinWitness.watches(other, entity) && Senses.sees(entity, other)).isEmpty();
+    }
+
+    private void heldBeat(LivingEntity holder, boolean own) {
+        boolean known = known(holder);
+        var answer = SocialDisposition.disposition(entity, holder);
+        String tone = SocialDisposition.tone(entity, holder);
+        boolean bold = !own && !entity.settlement().society().slave()
+                && (answer.insolence() >= .25 || entity.life().personality().boldness() >= 65);
+        boolean fresh = said.add(doing);
+        String line = !fresh ? "" : switch (doing) {
+            case ASK -> own ? "plea_spare" : pose == Pose.GRIP ? "gripped_stranger_hold"
+                    : known ? "lifted_known_hold" : "lifted_stranger_hold";
+            case RESIST -> "gripped_stranger_hold";
+            case CALL -> entity.family().adult() ? "held_call" : "kin_grip_cry";
+            case SPENT -> "held_spent";
+        };
+        var facts = Facts.of(line).to(holder).reason("held_long").phase("held").tone(tone);
+        YukkuriAction clip = switch (doing) {
+            case ASK -> {
+                if (pose == Pose.GRIP) {
+                    Performances.play(entity, bold ? "anger.territory_warn" : "fear.lifted", facts);
+                    yield bold ? YukkuriAction.STRUGGLE : YukkuriAction.TREMBLE;
+                }
+                boolean warm = !own && known && answer.guard() < .45;
+                Performances.play(entity, warm ? "joy.human_company" : "fear.human_watch", facts);
+                yield warm ? YukkuriAction.NOD : YukkuriAction.LOOK_AROUND;
+            }
+            case RESIST -> {
+                Performances.play(entity, "anger.human_retreat", facts);
+                yield YukkuriAction.STRUGGLE;
+            }
+            case CALL -> {
+                Performances.play(entity, "fear.human_retreat", facts);
+                yield YukkuriAction.BEG;
+            }
+            case SPENT -> {
+                Performances.play(entity, "fear.cower", facts);
+                yield YukkuriAction.TREMBLE;
+            }
+        };
+        entity.fillIdleReactionClip(clip);
+    }
+
+    /** The first answer of a body not its holder's own pet, once it has the hand for what it is: known or stranger, and by its tone. */
+    private void playNonOwnerLift(LivingEntity holder) {
+        boolean known = known(holder);
         String reason = known ? "lifted_known" : "lifted_stranger";
         var answer = SocialDisposition.disposition(entity, holder);
         String tone = SocialDisposition.tone(entity, holder);
-        String line = known ? (beat == 0 ? "lifted_known_start" : "lifted_known_hold") : (beat == 0 ? "lifted_stranger_start" : "lifted_stranger_hold");
+        String line = known ? "lifted_known_start" : "lifted_stranger_start";
         var facts = Facts.of(line).to(holder).reason(reason).phase("held").tone(tone);
         String semantic;
         YukkuriAction clip;
         if (known) {
             boolean warm = answer.guard() < .45;
-            if (warm && (beat == 0 || beat == 2)) {
-                semantic = "joy.human_gentle";
-                clip = YukkuriAction.GREET;
-                Performances.play(entity, "joy.human_gentle", facts);
-            } else if (warm) {
-                semantic = "joy.human_company";
-                clip = YukkuriAction.NOD;
-                Performances.play(entity, "joy.human_company", facts);
-            } else {
-                semantic = "fear.human_watch";
-                clip = YukkuriAction.LOOK_AROUND;
-                Performances.play(entity, "fear.human_watch", facts);
-            }
+            semantic = warm ? "joy.human_gentle" : "fear.human_watch";
+            clip = warm ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND;
         } else if (answer.insolence() >= .30 || entity.life().personality().boldness() >= 65 && "proud".equals(tone)) {
-            if (beat == 1 || beat == 3) {
-                semantic = "anger.territory_warn";
-                clip = YukkuriAction.PUFF;
-                Performances.play(entity, "anger.territory_warn", facts);
-            } else {
-                semantic = "anger.human_retreat";
-                clip = YukkuriAction.STRUGGLE;
-                Performances.play(entity, "anger.human_retreat", facts);
-            }
+            semantic = "anger.human_retreat";
+            clip = YukkuriAction.STRUGGLE;
         } else if (answer.guard() >= .48 || "timid".equals(tone)) {
-            if (beat == 0) {
-                semantic = "fear.lifted";
-                clip = YukkuriAction.TREMBLE;
-                Performances.play(entity, "fear.lifted", facts);
-            } else if (beat == 2) {
-                semantic = "fear.human_retreat";
-                clip = YukkuriAction.BEG;
-                Performances.play(entity, "fear.human_retreat", facts);
-            } else {
-                semantic = "fear.cower";
-                clip = YukkuriAction.TREMBLE;
-                Performances.play(entity, "fear.cower", facts);
-            }
+            semantic = "fear.lifted";
+            clip = YukkuriAction.TREMBLE;
         } else {
             semantic = "fear.human_watch";
-            clip = beat == 2 ? YukkuriAction.SHY : YukkuriAction.LOOK_AROUND;
-            Performances.play(entity, "fear.human_watch", facts);
+            clip = YukkuriAction.LOOK_AROUND;
         }
+        Performances.play(entity, semantic, facts);
         entity.fillIdleReactionClip(clip);
-        GameplayLog.event(entity, "interaction", "lifted beat={} holder={} kind={} tone={} semantic={} clip={} guard={} stance={}",
-                beat, holder.getUUID(), known ? "known" : "stranger", tone, semantic, clip.id(), round2(answer.guard()), round2(answer.stance()));
-    }
-
-    /** Mid-hold struggle/tremble beat for a non-owned body gripped hard. */
-    private void playNonOwnerGripHold(LivingEntity holder) {
-        var answer = SocialDisposition.disposition(entity, holder);
-        String tone = SocialDisposition.tone(entity, holder);
-        boolean bold = !entity.settlement().society().slave()
-                && (answer.insolence() >= .25 || entity.life().personality().boldness() >= 65);
-        String semantic = bold ? "anger.territory_warn" : "fear.lifted";
-        YukkuriAction clip = bold ? YukkuriAction.STRUGGLE : YukkuriAction.TREMBLE;
-        var facts = Facts.of("gripped_stranger_hold").to(holder).reason("gripped_stranger").phase("held").tone(tone);
-        if (bold) Performances.play(entity, "anger.territory_warn", facts);
-        else Performances.play(entity, "fear.lifted", facts);
-        entity.fillIdleReactionClip(clip);
-        GameplayLog.event(entity, "interaction", "gripped hold beat holder={} tone={} semantic={} clip={}",
-                holder.getUUID(), tone, semantic, clip.id());
+        GameplayLog.event(entity, "interaction", "lifted beat=0 holder={} kind={} tone={} semantic={} clip={} guard={} stance={}",
+                holder.getUUID(), known ? "known" : "stranger", tone, semantic, clip.id(), round2(answer.guard()), round2(answer.stance()));
     }
 
     /** Visible end of a non-owned lift when set back down. */

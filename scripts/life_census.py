@@ -56,8 +56,10 @@ class Actor:
         self.active = -1
 
 
-def read(path, idle_limit=IDLE_LIMIT):
-    """One pass over the log: actors, deaths, births, kills, idle stretches, rule-free tallies. Returns a dict of raw tables."""
+def read(path, idle_limit=IDLE_LIMIT, observer=None):
+    """One pass over the log: actors, deaths, births, kills, idle stretches, rule-free tallies. Returns a dict of raw tables.
+    An optional ``observer`` with ``on_trace(kind, row, actor)`` and ``on_event(cat, match, actor, line)`` receives records
+    from the same pass without changing any census table (used by ``life_record.py``)."""
     actors, deaths, births, meals, idles = {}, [], [], [], []
     kills, mal_events, mal_seen = [], [], set()
     end_tick = None
@@ -80,7 +82,9 @@ def read(path, idle_limit=IDLE_LIMIT):
     with open(path, encoding='utf-8', errors='replace') as log:
         for line in log:
             if '[trace] ' in line:
-                if '"k":"st"' not in line and '"k":"pr"' not in line and '"k":"life"' not in line:
+                is_census = '"k":"st"' in line or '"k":"pr"' in line or '"k":"life"' in line
+                is_obs = observer is not None and ('"k":"pf"' in line or '"k":"fs"' in line)
+                if not is_census and not is_obs:
                     continue
                 try:
                     row = json.loads(line.split('[trace] ', 1)[1])
@@ -88,6 +92,9 @@ def read(path, idle_limit=IDLE_LIMIT):
                     continue
                 kind, who, t = row.get('k'), row.get('u'), row.get('t')
                 if not who or t is None:
+                    continue
+                if not is_census:
+                    observer.on_trace(kind, row, actors.get(who))
                     continue
                 start_tick = t if start_tick is None else start_tick
                 end_tick = t if end_tick is None else max(end_tick, t)
@@ -139,6 +146,10 @@ def read(path, idle_limit=IDLE_LIMIT):
                             close_idle(a, t)
                             if awake_still:
                                 a.idle_from, a.idle_pos = t, pos
+                if observer is not None:
+                    observer.on_trace(kind, row, a)
+                continue
+            if 'uuid=' not in line:
                 continue
             found = EVENT.search(line)
             if found is None:
@@ -147,6 +158,9 @@ def read(path, idle_limit=IDLE_LIMIT):
             end_tick = t if end_tick is None else max(end_tick, t)
             start_tick = t if start_tick is None else start_tick
             cat, msg = found['cat'], found['msg']
+            # SiteAccess placement probes never join the world and only log site_check relocations.
+            if cat == 'body' and msg.startswith('relocate cause=site_check '):
+                continue
             a = actor(found['uuid'], t)
             who = found['who'].lower()
             a.name = found['who']
@@ -188,6 +202,8 @@ def read(path, idle_limit=IDLE_LIMIT):
                 kills.append(dict(t=t, cat=cat, who=found['who'], uuid=found['uuid'], msg=msg[:200]))
             elif cat == 'meal' or cat == 'forage' and ' ate ' in msg:
                 meals.append(t)
+            if observer is not None:
+                observer.on_event(cat, found, a, line)
     for a in actors.values():
         close_idle(a, end_tick if a.out is None and a.died is None else (a.out[0] if a.out else a.died))
     return dict(actors=actors, deaths=deaths, births=births, kills=kills, idles=idles, meals=len(meals),

@@ -3319,49 +3319,81 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
                        rf'\[punishment\][^\n]*uuid={_gk_pa} [^\n]*witness victim={_gk_ca} ',
                        rf'\[punishment\][^\n]*uuid={_gk_pb} [^\n]*witness victim={_gk_cb} ']))
 
-_GKW_GRIP, _GKW_LET_GO = 110, 640
-_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), (60, f'yukkuri scenario care_click {sel("gkw_child")} stranger_lift'),
-             # Squeezed for a moment and flicked, then only held on to, far longer than any one plea lasts.
+_GKW_GRIP, _GKW_LET_GO, _GKW_STROKE, _GKW_MATE = 110, 1300, 1180, 2300
+_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'),
+             # The stranger stands in front of the family so a silent lift happens before their eyes, not behind the mother's back.
+             (2, f'execute at {sel("gkw_child")} positioned ~ ~ ~2 run yukkuri scenario tool_operator move'),
+             (60, f'yukkuri scenario care_click {sel("gkw_child")} stranger_lift'),
+             # Squeezed for a moment and flicked, then only held on to for a minute, stroked twice near the end.
              (_GKW_GRIP, f'yukkuri scenario care_click {sel("gkw_child")} hand_squeeze'), (_GKW_GRIP + 30, f'yukkuri scenario care_click {sel("gkw_child")} hand_ease'),
              (_GKW_GRIP + 70, f'yukkuri scenario care_click {sel("gkw_child")} stranger_flick'),
+             (_GKW_STROKE, f'yukkuri scenario care_click {sel("gkw_child")} hand_stroke'),
+             (_GKW_STROKE + 30, f'yukkuri scenario care_click {sel("gkw_child")} hand_stroke'),
              (_GKW_LET_GO, f'yukkuri scenario care_click {sel("gkw_child")} hand_end'),
-             (1450, 'yukkuri scenario tool_operator leave')]
+             # Once they have calmed down together, the mother herself is taken up: her mate watches that hand.
+             (_GKW_MATE - 1, f'execute at {sel("gkw_parent")} run tp {sel("gkw_father")} ~-2 ~ ~ facing entity {sel("gkw_parent")} eyes'),
+             (_GKW_MATE, f'execute at {sel("gkw_parent")} positioned ~2 ~ ~ run yukkuri scenario tool_operator move'),
+             (_GKW_MATE + 1, f'yukkuri scenario care_click {sel("gkw_parent")} stranger_lift'),
+             (_GKW_MATE + 500, f'yukkuri scenario care_click {sel("gkw_parent")} hand_end'),
+             (_GKW_MATE + 600, 'yukkuri scenario tool_operator leave')]
 
 
 def _grip_kin_wild_check(window):
-    pa = _uuid_text('grip_kin_wild', 'parent')
-    acts = [(t, _field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, t, m in _gk_rows(window, 'witness ') if v == pa]
+    pa, dad, sis, child = (_uuid_text('grip_kin_wild', n) for n in ('parent', 'father', 'sister', 'child'))
+    def acts_of(who, young):
+        return [(t, _field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, t, m in _gk_rows(window, 'witness ')
+                if v == who and _field(m, 'child') == young]
+    def steps(who):
+        return [_field(m, 'step') for v, _, m in _gk_rows(window, 'held step ') if v == who and _field(m, 'child') == child]
+    acts = acts_of(pa, child)
     if [a[1] for a in acts[:1]] != ['lift']:
         return f'The mother answers the lift already, got {acts}'
     seen = [a[1:] for a in acts[1:]]
     if seen != [('grip', 'charge', '1'), ('flick', 'charge', '2')]:
         return f'The bold stray mother charges the stranger squeezing her young and her anger rises a stage per act, got {seen}'
-    let_go = [t for v, t, _ in _gk_rows(window, 'release ') if v == pa]
+    for name, who in (('father', dad), ('sister', sis)):
+        if not acts_of(who, child):
+            return f'The {name} of the held young answers too, got nothing'
+        if not steps(who):
+            return f'The {name} does not stay at its first answer while the hand holds on, got {acts_of(who, child)}'
+    if 'ram' in steps(dad) + steps(sis):
+        return f'The timid father and the little sister never ram, got {steps(dad)} {steps(sis)}'
+    if 'weep' not in steps(pa):
+        return f'The mother who has spent herself on the stranger ends up weeping beside it, got {steps(pa)}'
+    held = [_field(m, 'step') for v, _, m in _dc_rows(window, 'interaction', 'held step ') if v == child]
+    if not held:
+        return 'The held young itself moves on from its first answer'
+    let_go = [t for v, t, m in _gk_rows(window, 'release ') if v == pa]
     if len(let_go) != 1 or let_go[0] - acts[1][0] < _GKW_LET_GO - _GKW_GRIP - 20:
         return f'However long the hand holds on, she is still at it when it opens, got release={let_go} after {acts}'
-    shoves = [_field(m, 'damage') for _, _, m in _dc_rows(window, 'home-claim', 'territory ram ')]
-    if not 1 <= len(shoves) <= 4 or not set(shoves) <= {'0', '0.0', '0.5'}:
-        return f'She rams the stranger once for the lift and once for the squeeze, the boldest a second time (0.5 damage rule, 0.0 on invulnerable fake player), got {shoves}'
     if not [m for v, _, m in _gk_rows(window, 'comfort_lick ') if v == pa and _field(m, 'started') == 'true']:
         return 'Let go, the stray mother licks her young'
     if not [m for v, _, m in _gk_rows(window, 'nest_huddle ') if v == pa]:
         return 'Mother and young huddle together afterwards (where they are: a stray has no nest)'
+    if not acts_of(dad, pa):
+        return 'Her mate answers when the mother herself is lifted'
     return None
 
 
-add('grip_kin_wild', 'meadow', '当着野生亲油的面用力抓孩子：胆大的亲油冲撞你', '当着野生亲油的面抓孩子',
-    '一对流浪的母子，母亲胆子很大。你把小油拿起来捏一下，弹它额头，一直不放：母亲怒骂着冲过来撞你，你不放她就不走（按统一对人攻击规则造成 0.5 伤害并冷却约 3 秒；特别胆大的会再撞一次），'
-    '放下后它过去舔孩子，然后母子俩带着惊惧挤在一起发抖好一阵。',
-    '约 1 分钟', [
+add('grip_kin_wild', 'meadow', '当着一家人的面一直拿着孩子：撞、骂、求、挪近、守着哭', '当着一家人的面拿着孩子不放',
+    '一家流浪灵梦：胆大的亲油、胆小的另一位亲油、小姐姐和小油。你把小油拿起来捏一下、弹它额头，然后一直不放：胆大的怒骂着冲过来撞你，撞累了守在脚边哭；'
+    '胆小的先不敢靠近，担心越来越重才一点点挪过来、哀求；小姐姐也按自己的胆量反应，小油自己从喊放开到喊家里人、最后没了力气。轻点左键摸它，大家会缓一些；放下后亲油过去舔它。'
+    '等它们缓过来，再拿起胆大的亲油：它的伴侣同样担心。',
+    '约 3 分钟', [
         *_call_court,
         yk('reimu', 0, 0, 'gkw_parent', uuid=uid('grip_kin_wild', 'parent'), lead=True, boldness=95, attachment=80, intelligence=80, yaw=0,
-           extra=_CALM),
+           kin=kin_of(Partner=uid('grip_kin_wild', 'father')), extra=_CALM),
+        yk('reimu', -3, 1, 'gkw_father', uuid=uid('grip_kin_wild', 'father'), boldness=20, attachment=85, intelligence=60, yaw=270,
+           kin=kin_of(Partner=uid('grip_kin_wild', 'parent')), extra=_CALM),
         yk('reimu', 0, 2, 'gkw_child', uuid=uid('grip_kin_wild', 'child'), stage='child', boldness=20, yaw=0,
-           kin=kin_of(Mother=uid('grip_kin_wild', 'parent')), extra=_CALM)],
+           kin=kin_of(Mother=uid('grip_kin_wild', 'parent'), Father=uid('grip_kin_wild', 'father')), extra=_CALM),
+        yk('reimu', 2, 2, 'gkw_sister', uuid=uid('grip_kin_wild', 'sister'), stage='child', boldness=55, attachment=80, yaw=90,
+           kin=kin_of(Mother=uid('grip_kin_wild', 'parent'), Father=uid('grip_kin_wild', 'father')), extra=_CALM)],
     env=DAY, vantage=(0, 14, 180, 20),
-    smoke=dict(ticks=1500, commands=_gkw_cmds, verify=_grip_kin_wild_check,
+    smoke=dict(ticks=3000, commands=_gkw_cmds, verify=_grip_kin_wild_check,
                expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=charge stage=1 ',
                        r'\[home-claim\][^\n]*territory ram target=\S+ damage=(?:0(?:\.0)?|0\.5)',
+                       r'\[kin\][^\n]*held step parent=', r'\[interaction\][^\n]*held step holder=',
                        r'\[kin\][^\n]*comfort_lick parent=\d+ child=\S+ started=true ',
                        r'\[kin\][^\n]*aftershock ', r'\[kin\][^\n]*nest_huddle parent='],
                forbid=[r'\[kin\][^\n]*charge shove', r'reaction=(?:nuzzle_plea|kowtow)']))
@@ -4547,43 +4579,61 @@ _hp_taught = _uuid_text('hand_point', 'taught')
 _hp_baby = _uuid_text('hand_point', 'baby')
 
 
-def _look_op(dx, dz):
-    return f'execute at @p[name=MuseumOperator,distance=..48] positioned ~{dx} ~-0.05 ~{dz} run yukkuri scenario tool_operator look_pos'
+def _look_op(pet, right, ahead):
+    """The finger goes to a place on the ground as seen by one who faces this pet: so many blocks to the right and ahead."""
+    return (f'execute at @p[name=MuseumOperator,distance=..48] facing entity {sel(pet)} feet rotated ~ 0 '
+            f'positioned ^{-right} ^-0.05 ^{ahead} run yukkuri scenario tool_operator look_pos')
 
 
+def _sweep(first, pet, *places):
+    """The finger runs over these places without resting anywhere for a second (13 ticks from one to the next)."""
+    return [(first + 13 * i, _look_op(pet, *place)) for i, place in enumerate(places)]
+
+
+# The same course for the headless check (acts at once) and for the film through the owner's eyes (`demo --view first`: turning, aiming and the
+# wheel take a good second there), so every beat has room for both.
 _hp_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign('hp_untaught', 'hp_taught', 'hp_baby'),
-    # Phase 1a: untaught pet stares at the pointing hand instead of walking; praise teaches +1 (0 -> 1) and starts the 200-tick lesson cooldown.
+    # Phase 1a: the untaught one watches the finger, is puzzled by the place it rests on; praise after the hand is down teaches +1 (0 -> 1).
     (25, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
-    (26, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    (27, _look_op(-3, -2)),
-    (65, f'yukkuri scenario care_click {sel("hp_untaught")} wheel_praise'),
-    (70, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
-    # Phase 2 (runs while hp_untaught cools down): trained pet ignores quick sweeps (< 1s per spot), walks to spot A and spot B once still > 1s, stays on right click, frees on second.
-    (100, f'yukkuri scenario owner_at {sel("hp_taught")} watch'),
-    (101, f'yukkuri scenario care_click {sel("hp_taught")} cmd_point'),
-    (102, _look_op(3, -2)),
-    (114, _look_op(-3, -2)),
-    (126, _look_op(3, 2)),
-    (300, _look_op(-3, 2)),
-    (460, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
-    (490, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
-    # Phase 1b (after 200-tick cooldown expires): re-point -> lower hand (refreshes feedback window) -> feed sweet (+2 -> 3, grade 1).
-    (520, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
-    (521, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    (522, _look_op(-3, -2)),
-    (560, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
-    (585, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
-    # Phase 3: hold baby (one hand), then hold and squeeze adult (two hands) for third-person arm demonstration.
-    (660, f'yukkuri scenario owner_at {sel("hp_baby")} watch'),
-    (661, f'yukkuri scenario care_click {sel("hp_baby")} lift'),
-    (710, f'yukkuri scenario care_click {sel("hp_baby")} release'),
-    (735, f'yukkuri scenario owner_at {sel("hp_taught")} watch'),
-    (736, f'yukkuri scenario care_click {sel("hp_taught")} lift'),
-    (775, f'yukkuri scenario care_click {sel("hp_taught")} grip'),
-    (815, f'yukkuri scenario care_click {sel("hp_taught")} release'),
-    (845, 'yukkuri scenario tool_operator leave'),
+    (40, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
+    *_sweep(48, 'hp_untaught', (1.6, 3.2), (-1.4, 3.2), (1.2, 3.8), (-1, 3.4)),
+    (100, _look_op('hp_untaught', 1.7, 3.6)),
+    (185, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
+    (205, f'yukkuri scenario care_click {sel("hp_untaught")} wheel_praise'),
+    # Phase 2: the trained one follows the sweeping finger with its eyes only, walks to spot A, is waved back, walks to spot B, stays there when
+    # the hand goes down and is freed by the second right click.
+    (290, f'yukkuri scenario owner_at {sel("hp_taught")} watch'),
+    (330, f'yukkuri scenario care_click {sel("hp_taught")} cmd_point'),
+    *_sweep(338, 'hp_taught', (1.8, 3.4), (-1.6, 3.4), (1.4, 4), (-1.2, 3.8), (1.6, 3.4), (-1.4, 3.8)),
+    (416, _look_op('hp_taught', 2.4, 4.6)),
+    (590, f'yukkuri scenario care_click {sel("hp_taught")} hand_beckon'),
+    *_sweep(655, 'hp_taught', (1, 3.8), (-1.5, 3.4)),
+    (681, _look_op('hp_taught', -3.4, 3.4)),
+    (850, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
+    (900, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
+    # Phase 1b (the 200-tick lesson cooldown is over): point again, take the hand down, feed a sweet (+2 -> 3, grade 1).
+    (950, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
+    (975, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
+    *_sweep(983, 'hp_untaught', (-1.6, 3.2), (1.4, 3.2), (-1.2, 3.8), (1, 3.4)),
+    (1035, _look_op('hp_untaught', 1.7, 3.6)),
+    (1110, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
+    (1130, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
+    # Phase 3: a small simple one takes the finger for something to sniff at (the finger rests close by, so its owner sees it do so); then it lies in one hand, the grown one in two, both are squeezed.
+    (1230, f'yukkuri scenario owner_at {sel("hp_baby")} watch'),
+    (1255, f'yukkuri scenario care_click {sel("hp_baby")} cmd_point'),
+    *_sweep(1263, 'hp_baby', (1.4, 2.8), (-1.2, 2.8), (1.1, 2.4), (-.9, 2)),
+    (1315, _look_op('hp_baby', .9, 1.6)),
+    (1460, f'yukkuri scenario care_click {sel("hp_baby")} hand_end'),
+    (1490, f'yukkuri scenario care_click {sel("hp_baby")} lift'),
+    (1590, f'yukkuri scenario care_click {sel("hp_baby")} grip'),
+    (1630, f'yukkuri scenario care_click {sel("hp_baby")} release'),
+    (1680, f'yukkuri scenario owner_at {sel("hp_taught")} watch'),
+    (1710, f'yukkuri scenario care_click {sel("hp_taught")} lift'),
+    (1810, f'yukkuri scenario care_click {sel("hp_taught")} grip'),
+    (1855, f'yukkuri scenario care_click {sel("hp_taught")} release'),
+    (1910, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -4593,6 +4643,8 @@ def _hand_point_check(window):
         return 'Untaught pet must stare at the pointing hand (result=LOOK_HAND)'
     if re.search(rf'\[command\][^\n]*uuid={_hp_untaught} [^\n]*point attempt grade=\d+ result=DONE ', window):
         return 'Untaught pet must not understand and walk to the pointed spot before learning'
+    if not re.search(rf'\[command\][^\n]*uuid={_hp_taught} [^\n]*point beckoned back ', window):
+        return 'Taught pet must come back to its owner when the hand waves it over'
     if not re.search(rf'\[skill\][^\n]*uuid={_hp_untaught} [^\n]*learned ability=READ_HAND grade=1 source=feedback', window):
         return 'Untaught pet must learn READ_HAND grade 1 from praise and sweet feedback'
     if re.search(rf'\[skill\][^\n]*uuid={_hp_taught} [^\n]*practice ability=READ_HAND source=daily', window):
@@ -4619,23 +4671,22 @@ def _hand_point_check(window):
 
 
 add('hand_point', 'meadow', '指路与手臂：停稳一秒才认、教看手势、单双手', '指路与玩家手臂',
-    '左边未学「看手势」的灵梦：对它选「指挥」→「指那边」，指稳超过 1 秒它仍只盯着你的手；收手后夸它并喂甜食就能学会。'
-    '右边熟练的魔理沙：晃得太快不理会，指稳超过 1 秒才走过去回头看；右键收手它留在最后看懂处，再右键放开。'
-    '切到第三人称，抱起小灵梦（单手）和成体魔理沙（双手）、按住左键捏以及指路时看手臂动作。',
-    '约 35 秒', [
+    '对一只宠物选「指挥」→「指那边」，手臂抬起，地上的黄圈就是你指的地方；停稳 1 秒、圈走满一圈才算数。'
+    '左边没学过的灵梦弄不懂你要什么，歪头看你；收手后夸它、喂甜食就能学会。右边熟练的魔理沙眼睛跟着你的手，看懂了点点头走过去，再回头看你；左键招手叫它回来，右键收手它就待在那儿。'
+    '中间的小灵梦当手指是给它闻的。把小的（单手）和魔理沙（双手）拿起来，按住左键捏一捏。',
+    '约 1 分半钟', [
         *_call_court,
-        block(4, -1, -3, 'minecraft:light_blue_wool'),
-        block(7, -1, 1, 'minecraft:yellow_wool'),
-        block(-3, -1, -2, 'minecraft:pink_wool'),
+        # A yard: they stroll while the owner is busy with another one.
+        *(box(x, 0, -9, x, 0, 11, 'minecraft:oak_fence') for x in (-10, 10)), *(box(-10, 0, z, 10, 0, z, 'minecraft:oak_fence') for z in (-9, 11)),
         yk('reimu', -3, 2, 'hp_untaught', uuid=uid('hand_point', 'untaught'), label='未学·灵梦', lead=True, yaw=0,
            boldness=60, attachment=80, intelligence=60, self_control=75, nutrition=50, extra=_CALM),
         yk('marisa', 3, 1, 'hp_taught', uuid=uid('hand_point', 'taught'), label='熟练·魔理沙', yaw=0,
            boldness=50, attachment=90, intelligence=80, self_control=100, friendliness=80, skills={'read_hand': 9}, extra=_CALM),
         yk('reimu', 0, 2, 'hp_baby', uuid=uid('hand_point', 'baby'), stage='baby', label='单手·赤油', yaw=0,
-           boldness=50, attachment=80, extra=_CALM),
+           boldness=65, attachment=80, intelligence=30, extra=_CALM),
         *own('hp_untaught'), *own('hp_taught'), *own('hp_baby')],
     give=['mcyukkuri:sweet_candy 16'], env=DAY, vantage=(0, 8, 180, 22),
-    smoke=dict(ticks=860, commands=_hp_cmds, verify=_hand_point_check,
+    smoke=dict(ticks=1930, commands=_hp_cmds, verify=_hand_point_check,
                expect=[r'\[command\][^\n]*point settled seq=1 ',
                        r'\[command\][^\n]*point attempt grade=0 result=LOOK_HAND ',
                        r'\[skill\][^\n]*learned ability=READ_HAND grade=1 source=feedback',

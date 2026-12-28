@@ -1,192 +1,106 @@
 {
   "format": 1,
   "stem": {
-    "schema_version": 2,
-    "id": "hakkei-u-arched-stem",
+    "schema_version": 3,
+    "id": "grown-stem",
     "units_per_block": 16,
-    "anchor": [
-      0,
-      8.0,
-      -4.7
-    ],
-    "plane": "YZ",
-    "growth_direction": "+Y and -Z (forward); X remains on the body centerline",
-    "pendant_swing_axis": "X",
-    "reference_origin": [
-      0,
-      0.6
-    ],
-    "reference_units_to_model": 6.2,
-    "centerline": [
-      [
-        0,
-        0.6
-      ],
-      [
-        -0.059,
-        0.651
-      ],
-      [
-        -0.079,
-        0.771
-      ],
-      [
-        -0.119,
-        0.871
-      ],
-      [
-        -0.159,
-        0.971
-      ],
-      [
-        -0.209,
-        1.071
-      ],
-      [
-        -0.269,
-        1.171
-      ],
-      [
-        -0.339,
-        1.271
-      ],
-      [
-        -0.419,
-        1.371
-      ],
-      [
-        -0.509,
-        1.471
-      ],
-      [
-        -0.619,
-        1.571
-      ],
-      [
-        -0.729,
-        1.671
-      ],
-      [
-        -0.899,
-        1.771
-      ],
-      [
-        -1.159,
-        1.871
-      ],
-      [
-        -1.269,
-        1.901
-      ],
-      [
-        -1.5,
-        1.94
+    "pedicel": {
+      "note": "drop: from the height of the knot to the child's crown. forward: how much it points on along the stalk. lift: it leaves the stalk a little upward. radius: at the stalk, behind it, before the child, at the child.",
+      "drop": 0.45,
+      "forward": 0.34,
+      "lift": 0.12,
+      "radius": [
+        0.21,
+        0.15,
+        0.12,
+        0.17
       ]
+    },
+    "leaves": [
+      {
+        "at": 0.27,
+        "side": -1,
+        "out": [
+          1,
+          0.3
+        ],
+        "length": 2.7,
+        "width": 1.5,
+        "rise": 38,
+        "droop": 95
+      },
+      {
+        "at": 0.13,
+        "side": 1,
+        "out": [
+          0.8,
+          -0.6
+        ],
+        "length": 1.8,
+        "width": 1.1,
+        "rise": 38,
+        "droop": 85
+      }
     ],
-    "reference_sockets": [
-      [
-        -1.28,
-        1.89
+    "tendril": {
+      "at": 0.56,
+      "side": -1,
+      "out": [
+        0.9,
+        0.5
       ],
-      [
-        -0.79,
-        1.73
-      ],
-      [
-        -0.3,
-        1.18
+      "size": 0.75,
+      "rise": 48,
+      "radius": [
+        0.085,
+        0.045
       ]
-    ],
-    "socket_layouts": {
+    },
+    "cap": {
+      "note": "Five green leaflets on a child's crown; per kind: how far above the hanging point (at size 1) and how wide.",
+      "sepals": 5,
+      "default": [
+        1.12,
+        4.2
+      ],
+      "marisa": [
+        0.3,
+        2.0
+      ]
+    },
+    "seats": {
+      "note": "Several stalks on one forehead: for one, two or three of them, how far each root is moved to her right (model units) and to which side it is turned (degrees).",
       "1": [
         [
-          -1.2801,
-          1.9029
+          0,
+          0
         ]
       ],
       "2": [
         [
-          -1.2801,
-          1.9029
+          -1.9,
+          -15
         ],
         [
-          -0.7515,
-          1.6842
+          1.9,
+          15
         ]
       ],
       "3": [
         [
-          -1.2801,
-          1.9029
+          -2.7,
+          -26
         ],
         [
-          -0.9303,
-          1.7831
+          0,
+          0
         ],
         [
-          -0.5805,
-          1.536
-        ]
-      ],
-      "4": [
-        [
-          -1.2801,
-          1.9029
-        ],
-        [
-          -1.0256,
-          1.8197
-        ],
-        [
-          -0.7718,
-          1.6962
-        ],
-        [
-          -0.5173,
-          1.4785
-        ]
-      ],
-      "5": [
-        [
-          -1.2801,
-          1.9029
-        ],
-        [
-          -1.0803,
-          1.8407
-        ],
-        [
-          -0.8807,
-          1.7602
-        ],
-        [
-          -0.6811,
-          1.6274
-        ],
-        [
-          -0.4816,
-          1.4406
+          2.7,
+          26
         ]
       ]
     },
-    "capacity_scale": {
-      "1": 0.6,
-      "2": 0.88,
-      "3": 1.33,
-      "4": 1.83,
-      "5": 2.33
-    },
-    "segments": 45,
-    "radius": [
-      0.25,
-      0.055
-    ],
-    "pendant_length_reference": 0.3,
-    "pendant_width_reference": 0.04,
-    "pendant_main_radius_ratio": 0.6,
-    "pendant_tip_radius_ratio": 0.78,
-    "pendant_radial_segments": 8,
-    "depth_clearance": 0.5,
     "material": {
       "stem": [
         66,
@@ -202,15 +116,642 @@
         157,
         135,
         79
-      ]
+      ],
+      "tones": {
+        "deep": [
+          32,
+          92,
+          40
+        ],
+        "shadow": [
+          40,
+          114,
+          46
+        ],
+        "base": [
+          58,
+          150,
+          52
+        ],
+        "light": [
+          92,
+          188,
+          66
+        ],
+        "gleam": [
+          156,
+          218,
+          98
+        ],
+        "knot": [
+          122,
+          188,
+          76
+        ]
+      }
     },
-    "reference": {
-      "version": "eightSight.v8.3",
-      "sprite": "sharedassets0.assets / 7478 / 基本茎成長[6]",
-      "rig": "level0 / Transform 22822 (茎), sockets 34832, 24756, 26848",
-      "topology": "One arched main stalk; short solid tapered pedicels connect its underside to each fruit crown, thinner than the local main stalk",
-      "shape": "Centerline sampled from the green stalk pixels, restored with textureRectOffset and pivot; adjacent atlas pixels excluded",
-      "adaptation": "Source horizontal coordinate maps to forward -Z, not lateral X: the stalk stands in the body's forward vertical YZ plane. Pedicel length remains 0.30 reference units. Per user correction, thread-like connectors are now solid eight-sided tapered stems, at most 60% of the local main-stalk radius. Three source sockets preserved; 1–5 capacity selects/interpolates sockets, with the same arc enlarged for 4/5."
+    "stalks": {
+      "1": {
+        "length": 4.4,
+        "near": 1,
+        "last": 0,
+        "reach": [
+          0.0
+        ],
+        "drop": [
+          0.45
+        ],
+        "sockets": [
+          14
+        ],
+        "side": [
+          0
+        ],
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -0.004,
+            0.282,
+            -0.138
+          ],
+          [
+            -0.011,
+            0.586,
+            -0.22
+          ],
+          [
+            -0.006,
+            0.871,
+            -0.351
+          ],
+          [
+            0.006,
+            1.138,
+            -0.518
+          ],
+          [
+            0.002,
+            1.407,
+            -0.68
+          ],
+          [
+            -0.005,
+            1.646,
+            -0.884
+          ],
+          [
+            0.008,
+            1.815,
+            -1.148
+          ],
+          [
+            0.019,
+            1.937,
+            -1.438
+          ],
+          [
+            0.001,
+            2.041,
+            -1.734
+          ],
+          [
+            -0.018,
+            2.09,
+            -2.043
+          ],
+          [
+            -0.013,
+            2.048,
+            -2.355
+          ],
+          [
+            0.004,
+            1.907,
+            -2.635
+          ],
+          [
+            0.013,
+            1.688,
+            -2.86
+          ],
+          [
+            0.014,
+            1.406,
+            -2.998
+          ]
+        ],
+        "radius": [
+          0.558,
+          0.388,
+          0.33,
+          0.309,
+          0.293,
+          0.276,
+          0.26,
+          0.243,
+          0.228,
+          0.214,
+          0.199,
+          0.184,
+          0.169,
+          0.152,
+          0.135
+        ]
+      },
+      "2": {
+        "length": 6.4,
+        "near": 0.66,
+        "last": 0.14,
+        "reach": [
+          1.642,
+          2.28
+        ],
+        "drop": [
+          0.81,
+          0.315
+        ],
+        "sockets": [
+          14,
+          12
+        ],
+        "side": [
+          -1,
+          1
+        ],
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -0.006,
+            0.411,
+            -0.2
+          ],
+          [
+            -0.015,
+            0.852,
+            -0.32
+          ],
+          [
+            -0.008,
+            1.268,
+            -0.51
+          ],
+          [
+            0.008,
+            1.655,
+            -0.753
+          ],
+          [
+            0.003,
+            2.046,
+            -0.989
+          ],
+          [
+            -0.007,
+            2.394,
+            -1.285
+          ],
+          [
+            0.012,
+            2.64,
+            -1.67
+          ],
+          [
+            0.028,
+            2.817,
+            -2.092
+          ],
+          [
+            0.009,
+            2.969,
+            -2.522
+          ],
+          [
+            -0.002,
+            3.041,
+            -2.973
+          ],
+          [
+            0.042,
+            2.979,
+            -3.424
+          ],
+          [
+            0.163,
+            2.724,
+            -3.884
+          ],
+          [
+            0.113,
+            2.455,
+            -4.14
+          ],
+          [
+            0.094,
+            2.044,
+            -4.34
+          ]
+        ],
+        "radius": [
+          0.589,
+          0.409,
+          0.348,
+          0.326,
+          0.309,
+          0.291,
+          0.274,
+          0.256,
+          0.241,
+          0.225,
+          0.21,
+          0.194,
+          0.237,
+          0.161,
+          0.142
+        ]
+      },
+      "3": {
+        "length": 8.8,
+        "near": 0.5,
+        "last": 0.14,
+        "reach": [
+          1.426,
+          1.98,
+          1.584
+        ],
+        "drop": [
+          0.81,
+          0.315,
+          0.945
+        ],
+        "sockets": [
+          14,
+          12,
+          7
+        ],
+        "side": [
+          1,
+          -1,
+          1
+        ],
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -0.009,
+            0.565,
+            -0.276
+          ],
+          [
+            -0.021,
+            1.171,
+            -0.44
+          ],
+          [
+            -0.011,
+            1.743,
+            -0.702
+          ],
+          [
+            0.02,
+            2.275,
+            -1.034
+          ],
+          [
+            0.03,
+            2.814,
+            -1.359
+          ],
+          [
+            0.065,
+            3.292,
+            -1.765
+          ],
+          [
+            0.165,
+            3.551,
+            -2.123
+          ],
+          [
+            0.064,
+            3.868,
+            -2.855
+          ],
+          [
+            -0.026,
+            4.078,
+            -3.441
+          ],
+          [
+            -0.11,
+            4.176,
+            -4.056
+          ],
+          [
+            -0.162,
+            4.091,
+            -4.677
+          ],
+          [
+            -0.251,
+            3.741,
+            -5.324
+          ],
+          [
+            -0.158,
+            3.371,
+            -5.671
+          ],
+          [
+            -0.124,
+            2.806,
+            -5.945
+          ]
+        ],
+        "radius": [
+          0.62,
+          0.431,
+          0.366,
+          0.343,
+          0.325,
+          0.307,
+          0.288,
+          0.371,
+          0.254,
+          0.237,
+          0.221,
+          0.205,
+          0.249,
+          0.169,
+          0.15
+        ]
+      },
+      "4": {
+        "length": 9.8,
+        "near": 0.42,
+        "last": 0.14,
+        "reach": [
+          1.123,
+          1.56,
+          1.248,
+          1.622
+        ],
+        "drop": [
+          0.81,
+          0.315,
+          0.945,
+          0.36
+        ],
+        "sockets": [
+          14,
+          12,
+          9,
+          6
+        ],
+        "side": [
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -0.01,
+            0.629,
+            -0.307
+          ],
+          [
+            -0.024,
+            1.304,
+            -0.49
+          ],
+          [
+            -0.007,
+            1.941,
+            -0.781
+          ],
+          [
+            0.032,
+            2.534,
+            -1.151
+          ],
+          [
+            0.05,
+            3.134,
+            -1.512
+          ],
+          [
+            0.129,
+            3.738,
+            -2.048
+          ],
+          [
+            0.013,
+            4.043,
+            -2.538
+          ],
+          [
+            -0.111,
+            4.314,
+            -3.171
+          ],
+          [
+            -0.253,
+            4.477,
+            -3.595
+          ],
+          [
+            -0.146,
+            4.663,
+            -4.494
+          ],
+          [
+            -0.027,
+            4.569,
+            -5.177
+          ],
+          [
+            0.18,
+            4.179,
+            -5.875
+          ],
+          [
+            0.109,
+            3.767,
+            -6.269
+          ],
+          [
+            0.079,
+            3.138,
+            -6.574
+          ]
+        ],
+        "radius": [
+          0.651,
+          0.452,
+          0.385,
+          0.361,
+          0.341,
+          0.322,
+          0.405,
+          0.284,
+          0.266,
+          0.344,
+          0.232,
+          0.215,
+          0.262,
+          0.178,
+          0.158
+        ]
+      },
+      "5": {
+        "length": 10.6,
+        "near": 0.34,
+        "last": 0.14,
+        "reach": [
+          0.924,
+          1.284,
+          1.027,
+          1.335,
+          1.027
+        ],
+        "drop": [
+          0.81,
+          0.315,
+          0.945,
+          0.36,
+          0.765
+        ],
+        "sockets": [
+          15,
+          13,
+          10,
+          8,
+          5
+        ],
+        "side": [
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ],
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -0.01,
+            0.68,
+            -0.332
+          ],
+          [
+            -0.021,
+            1.411,
+            -0.531
+          ],
+          [
+            0.008,
+            2.099,
+            -0.844
+          ],
+          [
+            0.076,
+            2.741,
+            -1.241
+          ],
+          [
+            0.133,
+            3.233,
+            -1.533
+          ],
+          [
+            -0.029,
+            3.968,
+            -2.094
+          ],
+          [
+            -0.121,
+            4.376,
+            -2.726
+          ],
+          [
+            -0.179,
+            4.517,
+            -3.044
+          ],
+          [
+            -0.059,
+            4.669,
+            -3.399
+          ],
+          [
+            0.128,
+            4.997,
+            -4.335
+          ],
+          [
+            -0.01,
+            5.051,
+            -4.817
+          ],
+          [
+            -0.132,
+            4.949,
+            -5.558
+          ],
+          [
+            -0.271,
+            4.527,
+            -6.333
+          ],
+          [
+            -0.169,
+            4.082,
+            -6.753
+          ],
+          [
+            -0.132,
+            3.401,
+            -7.083
+          ]
+        ],
+        "radius": [
+          0.682,
+          0.474,
+          0.403,
+          0.378,
+          0.358,
+          0.462,
+          0.317,
+          0.297,
+          0.39,
+          0.279,
+          0.344,
+          0.243,
+          0.225,
+          0.274,
+          0.186,
+          0.165
+        ]
+      }
     }
   },
   "growth": {
@@ -271,9 +812,15 @@
       "stem": {
         "stage": "baby",
         "scale": 0.145,
-        "note": "项目设计：以胎次与孩子 UUID 固定取 0.10–0.19，步长 0.0001，同胎不重复；在胎次存档保存，出生为赤油",
+        "note": "项目设计：以胎次与孩子 UUID 固定取 0.10 到这一胎的上限，步长 0.0001，同胎不重复；在胎次存档保存，出生为赤油。上限随一根茎上的只数变小（max_scale_by_count，1–5 只；用户 12-27：生得多时孩子可以更小，茎不能那么长）",
         "min_scale": 0.1,
-        "max_scale": 0.19
+        "max_scale_by_count": [
+          0.19,
+          0.19,
+          0.165,
+          0.13,
+          0.107
+        ]
       },
       "egg": {
         "stage": "baby",
@@ -375,42 +922,32 @@
     }
   },
   "lengthScale": [
-    0.6,
-    0.88,
-    1.33,
-    1.83,
-    2.33
+    0.415,
+    0.604,
+    0.83,
+    0.925,
+    1.0
   ],
-  "radiusScale": [
-    0.85,
-    0.93,
-    1.0,
-    1.1,
-    1.2
-  ],
-  "pedicelReach": 0.0,
-  "pedicelSide": 0.0,
-  "pedicelDropDegrees": 90,
   "variants": {
     "reimu": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.5
       ],
       "crown_height": 9.6,
-      "depth_clearance": 2.0,
-      "clearance_rise": 1.0
+      "depth_clearance": 0,
+      "clearance_rise": 1.2
     },
     "marisa": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.6
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 2,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 17.845,
       "hanging_anchor": [
         1.6,
@@ -436,13 +973,13 @@
     },
     "chen": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.5
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 0,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 11.1661,
       "hanging_anchor": [
         0,
@@ -452,13 +989,13 @@
     },
     "alice": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.5
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 0,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 10.76,
       "hanging_anchor": [
         0,
@@ -468,13 +1005,13 @@
     },
     "patchouli": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.6
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 2.4,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 12.346092,
       "hanging_anchor": [
         0,
@@ -489,8 +1026,8 @@
         -4.9
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1,
+      "depth_clearance": 1,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 11.4,
       "hanging_anchor": [
         0,
@@ -500,13 +1037,13 @@
     },
     "myon": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.5
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 0,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 10.76,
       "hanging_anchor": [
         0,
@@ -521,8 +1058,8 @@
         -4.9
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1,
+      "depth_clearance": 1,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 11.4,
       "hanging_anchor": [
         0,
@@ -559,7 +1096,7 @@
       ]
     ],
     "tip_taper": 2.5,
-    "pedicel_grow": 0.025,
+    "pedicel_grow": 0.02,
     "fruit_emerge": [
       [
         0.13,
@@ -612,12 +1149,12 @@
     "ripe": -30,
     "apart": 20,
     "after": 48,
-    "bend": 28,
+    "bend": 20,
     "spring_hz": 1.7,
     "damping": 0.12,
-    "sway": 9,
+    "sway": 4.5,
     "sway_ticks": 42,
-    "bob": 8,
+    "bob": 5,
     "tremble": 12,
     "shake": 4,
     "shake_hz": 5.5,

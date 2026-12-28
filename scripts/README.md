@@ -21,6 +21,7 @@
 | `<py> scripts/colab_pool.py status\|stop` | 查看 Colab 热池状态或手动停机 |
 | `<py> scripts/event_matrix.py [--colab] [--machine highmem\|l4\|t4] [--preset full\|smoke]` | 多访客成对覆盖矩阵（30 情境 × 25 事件 × 12 体型，冻结逐 tick 步进与真实起始态等待，合并 `behaviour_rules.py` 并去重；精确率 `<80%` 的原因只记为 `hints`）；输出 `total_real_gaps` / `gaps_by_kind` 与 `night_watch` 兼容 JSON，`--rescore` 重评旧结果，`--compare OLD NEW [--compare-out]` 比对两版 |
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`／`--as-played`／`--script`） |
+| `<py> scripts/life_record.py <log> [--json OUT --md OUT]` / `--join <files...>` | 单次流式生成长跑记录（触发／未触发目录／自然场景，`--days` 自动落盘并由 Colab 回传；`--join` 汇总多场） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
 | `<py> scripts/behaviour_rules.py <log> [--explain RULE]` | 通用行为规则扫描（仅报告；复用 `smoke_checks.py`/`demo_digest.py`；`--check-moments` 静态校验 `moments.json`） |
@@ -71,6 +72,7 @@
 - 演示场景的 `demo_track` 按解除定身后的 tick 和演员标签切换首个跟拍机位，第二机位继续跟随第二主角。捕食场景需要录到脱险后的反应时，可用 `demo_ticks` 指定跨段的录制时长，仍保留击杀收尾和 `demo_stop`。
 - 冒烟默认走 `highmem`（约 0.26 CU/hr，从不占 GPU 槽，显式 `--machine l4|t4` 仍可用）；截图默认 `l4`（每机限 1 路并探远端 `capture.lock`，拒退回 `llvmpipe`）；录像默认 `auto`（优先复用热 `l4`/`t4`，被拒按 `l4 -> t4 -> highmem` 指数退避降级；单台 L4 支持 2 路独立 Xvfb `:99`/`:100` 隔离录像）。
 - 补录缺失纯演出录像用一条命令 `<py> scripts/colab_capture.py demo --from-demo-needed` 自动分片并发（默认最多 4 路）；录像跳过无用 readout、复用单客户端批次、仅按场景声明的 `demo_stop` 或既有捕食收尾提前停录（其余完整录制窗口）、管道直编码并逐场实时发布（含 `colab_meta.json`、`digest` 与待看页登记），失败场次自动重试一次并按名汇总报错。
+- 手上动作、轮盘一类要从玩家眼里看的场景加 `demo --view first`：屏幕前的玩家就是场景里的主人，脚本的转头、走动和点击变成真的转身、按键与轮盘，手臂、手里的个体和屏幕下方的提示都录进去；转身、对准和选轮盘要一秒多，场景脚本里两步之间留够时间。
 - 独立看门狗在空闲超时后自动停机（highmem 60 分钟：闲置一小时约 0.26 CU，冷启动让等候的代理多等约 6.5 分钟；T4/L4 12 分钟）；热池按机器类型设并发上限（highmem 4、T4 2、L4 3），池内旧 runner 由 `colab_pool.py` 原地热更新，不误杀在跑会话。
 - 远端任务启动前 Colab CLI 失败（建机／装机、runner／job／bundle／种子上传、启动：非零退出、超时、SSL／连接错误），或结果回传在分块重试后仍失败，均按“Colab 不可用”处理，`colab_smoke.py` 打印 `COLAB_UNAVAILABLE:`，`pkg.py land` 据此退回本机冒烟；已跑完且退出非零的远端冒烟、场景失败与本地代码错误仍是普通失败，不会本机重跑掩盖。
 - 产物回传按 8 MiB 分块下载并逐块校验 sha256，每块超时由块大小与本次实测吞吐算出、最多重试 3 次；回传期间任务仍占着槽位，看门狗不会闲置停机，并每 4 分钟执行一个空 cell，防止 Colab 按内核空闲回收会话；最终仍失败时任务目录保留在 VM 上直到闲置停机，可用 `colab download` 手工取回。
@@ -111,6 +113,7 @@
 |`javac_serial.py`|Run scripts/javac_check.sh for one…|
 |`jfr_summary.py`|Summarize a client JFR profile from the…|
 |`life_census.py`|The census of a long life-area run…|
+|`life_record.py`|Record everything that happened and…|
 |`night_watch.py`|One command that watches over all museum…|
 |`package_ci_runtime.py`|Split a built CI jar into small compiled…|
 |`pkg.py`|Package lifecycle for the lead…|
@@ -324,6 +327,7 @@
 |`test_face_parts.py`|Negative-control unit tests for…|
 |`test_gates.py`|gates.py: trigger matching, land/ci…|
 |`test_library_validation.py`|Negative controls for the rounded source…|
+|`test_life_record.py`|Unit tests for scripts/life_record.py…|
 |`test_moments.py`|Negative reference checks…|
 |`test_motion_compile_cache.py`|Motion cache negative controls and…|
 |`test_motion_diff.py`|Exact motion diff and splice tests…|
