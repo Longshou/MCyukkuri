@@ -1964,7 +1964,7 @@ public final class FamilyLife {
         if(home!=null) {
             if(tether.leavingParent()!=null)return List.of(familyOffer("watch_leave",45,"watch_leave"));
             // Eating from the home store is staying home too: the bed waits until the meal is taken.
-            if(needsBedReturn(home)&&!entity.habitat().meal())return List.of(familyOffer("stay_home",42,"stay_home"));
+            if(needsBedReturn(home)&&!entity.habitat().meal()&&stayHomeAdmits(home))return List.of(familyOffer("stay_home",42,"stay_home"));
             return List.of();
         }
         // A travelling child that can locate its escort follows the live body before answering an old call.
@@ -2094,7 +2094,7 @@ public final class FamilyLife {
             case "migration_follow" -> { var escort=migrationEscort(); if(escort==null||withinFollowDistance(escort)||!followAdmits(escort))yield false;
                 target=escort;task=Task.FOLLOW;taskTicks=0;yield true; }
             case "follow_parent" -> { var parent=closestParent(); if(parent==null||onHost()||ParentCarry.awaitsCarrier(entity)||earlyHomeStand()!=null||entity.distanceToSqr(parent)>=256||withinFollowDistance(parent)||heldBackFromFollow(parent)||!followAdmits(parent))yield false;
-                tether.edgeCue(tether.leash());target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
+                tether.edgeCue(tether.leash(),false);target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
             case "fetch_hat" -> { choreHat=hatChore(); if(choreHat==null)yield false;task=Task.FETCH_HAT;taskTicks=0;yield true; }
             case "first_meal" -> feeding.startFirstMealCare();
             case "land_search" -> {
@@ -2283,7 +2283,7 @@ public final class FamilyLife {
 
     /** The bold lost child's own walk home; false when it has nowhere to walk or cannot (afloat, carried, busy), and it cries instead. */
     boolean startBraveHome(Vec3 goal) {
-        if (goal == null || entity.distanceToSqr(goal) < 2 || task != Task.NONE || !ordinaryLandFree(entity)) return false;
+        if (goal == null || entity.distanceToSqr(goal) < 2 || task != Task.NONE || !ordinaryLandFree(entity) || !route.admits(entity, goal)) return false;
         task = Task.SEARCH;
         searchChild = null;
         target = null;
@@ -2677,6 +2677,11 @@ public final class FamilyLife {
         var stand=followStand(other);
         return stand!=null&&route.admits(entity,stand);
     }
+    /** O(1) offer guard: do not re-offer stay_home to a bed spot that navigation or retry memory already refused. */
+    private boolean stayHomeAdmits(BlockPos home) {
+        var at=FamilyNest.restPosition(entity,home);
+        return at!=null&&!route.refusedOrFailed(entity,at);
+    }
     /** Water, boarding, delivery and braid work retain their dedicated family paths instead of being taken over by land-child search. */
     static boolean ordinaryLandFree(YukkuriEntity member) {
         var family=member.family();
@@ -2961,7 +2966,9 @@ public final class FamilyLife {
                 // Only avoid the body when walking to an offset gathering stand; other.position() itself lies inside its inflated box.
                 var avoid=gatherAt(other)!=null?other:null;
                 double pace=other.family().searchingFor(entity.getUUID())?1+(RUN-1)*(adult()?1:FamilyTetherMath.ramp(maturity())):followPace(other);
-                var result=route.tick("follow",entity,stand,pace,()->followReached(other,stand),avoid);
+                boolean wide=Senses.sees(entity,other)&&gatherAt(other)==null;
+                var result=wide?route.tickPassing("follow",entity,stand,pace,()->followReached(other,stand),avoid)
+                        :route.tick("follow",entity,stand,pace,()->followReached(other,stand),avoid);
                 if(result!=IntentRunner.Result.RUNNING)stop();
             }
             case STAY_HOME -> {

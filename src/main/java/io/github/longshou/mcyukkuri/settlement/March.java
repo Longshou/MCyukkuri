@@ -125,10 +125,21 @@ final class March {
 
     /** One tick of the walk. {@code DONE} at the end of the trail: the next look sets out again from there. */
     ExecutorGate.Step advance(SettlementData.Group group) {
-        while (!trail.isEmpty() && at(trail.peekFirst(), AT_PLACE)) arrived();
+        while (!trail.isEmpty() && at(trail.peekFirst(), AT_PLACE)) {
+            if (travel.active()) {
+                var reachedPlace = trail.peekFirst();
+                if (trail.size() == 1)
+                    travel.tick("settlement_march", entity, Vec3.atBottomCenterOf(reachedPlace), 1.0, () -> at(reachedPlace, AT_PLACE));
+                else
+                    travel.tickPassing("settlement_march", entity, Vec3.atBottomCenterOf(reachedPlace), 1.0, () -> at(reachedPlace, AT_PLACE));
+            }
+            arrived();
+        }
         if (trail.isEmpty()) return ExecutorGate.Step.DONE;
         var place = trail.peekFirst();
-        var result = travel.tick("settlement_march", entity, Vec3.atBottomCenterOf(place), 1.0, () -> at(place, AT_PLACE));
+        var result = trail.size() == 1
+                ? travel.tick("settlement_march", entity, Vec3.atBottomCenterOf(place), 1.0, () -> at(place, AT_PLACE))
+                : travel.tickPassing("settlement_march", entity, Vec3.atBottomCenterOf(place), 1.0, () -> at(place, AT_PLACE));
         if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) return ExecutorGate.Step.RUNNING;
         // Someone sits on that place, or the ground there changed: the one behind it may still be open.
         if (!skipped && trail.size() > 1) {

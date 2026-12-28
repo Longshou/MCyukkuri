@@ -750,7 +750,7 @@ public final class ForageTrip extends DriveGoal {
             var stand = Vec3.atBottomCenterOf(pile.standCell());
             IntentRunner.Result result = null;
             if (pileTravel.admits(entity, stand)) {
-                result = pileTravel.tick("forage_pile", entity, stand, pace, () -> contact.near(pile));
+                result = pileTravel.tickPassing("forage_pile", entity, stand, pace, () -> contact.near(pile));
                 if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) {
                     doorWait = 0;
                     if (result == IntentRunner.Result.DONE) failures = 0;
@@ -762,6 +762,7 @@ public final class ForageTrip extends DriveGoal {
             if (routeLost(result)) giveUp("no_route_home");
             return;
         }
+        travelWalk.stop();
         switch (contact.tick(pile, pileTravel)) {
             case MOVING -> { return; }
             case WAITING -> { waitForOther(); return; }
@@ -797,10 +798,11 @@ public final class ForageTrip extends DriveGoal {
             contact.reset();
             var stand = Vec3.atBottomCenterOf(pile.standCell());
             if (!pileTravel.admits(entity, stand)) { skipLevy("levy_no_route"); return false; }
-            var result = pileTravel.tick("forage_levy", entity, stand, pace, () -> contact.near(pile));
+            var result = pileTravel.tickPassing("forage_levy", entity, stand, pace, () -> contact.near(pile));
             if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { skipLevy("levy_no_route"); return false; }
             return true;
         }
+        travelWalk.stop();
         pileTravel.stop();
         if (!contact.tick(pile)) return true;
         int owed = Math.min(levy, load().getCount());
