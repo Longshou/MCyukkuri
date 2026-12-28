@@ -93,6 +93,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Nullable private BlockPos aimCell;
     @Nullable private Hop activeHop;
     @Nullable private WadeAcross activeWade;
+    private boolean wadeWalkingToBank;
     private int workTicks;
     private boolean finished;
 
@@ -457,7 +458,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
     }
 
-    /** Bounded BFS across shallow water (at foot level or one block below, like normal rivers) to a dry landing on a different bank. */
+    /** Bounded BFS across dry ground (up to 6 blocks from {@code here}) to find the nearest shallow-water crossing (up to {@link EgressPolicy#MAX_WADE_STEPS} cells) to a different bank. */
     @Nullable private static WadePlan findShallowWade(ServerLevel level, BlockPos here, @Nullable BlockPos aim, Set<BlockPos> skip) {
         var dirs = Arrays.copyOf(HORIZONTAL, HORIZONTAL.length);
         if (aim != null) {
@@ -466,23 +467,44 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             Arrays.sort(dirs, Comparator.comparingDouble(
                     (Direction d) -> d.getStepX() * dx + d.getStepZ() * dz).reversed());
         }
-        var queue = new ArrayDeque<BlockPos>();
-        var parent = new HashMap<BlockPos, BlockPos>();
-        var depth = new HashMap<BlockPos, Integer>();
-        var startEntries = new HashSet<BlockPos>();
-        for (var d : dirs) {
-            for (int dy : new int[] { 0, -1 }) {
-                var edge = here.relative(d).above(dy);
-                if (skip.contains(edge) || !shallowWater(level, edge)) continue;
-                if (dy == -1 && !clear(level, here.relative(d))) continue;
-                if (startEntries.add(edge.immutable())) {
-                    var imm = edge.immutable();
-                    queue.add(imm);
-                    parent.put(imm, null);
-                    depth.put(imm, 1);
+        var dryQueue = new ArrayDeque<BlockPos>();
+        var dryDepth = new HashMap<BlockPos, Integer>();
+        var startPos = here.immutable();
+        dryQueue.add(startPos);
+        dryDepth.put(startPos, 0);
+        int dryVisited = 0;
+        while (!dryQueue.isEmpty() && dryVisited++ < 64) {
+            var bankPos = dryQueue.poll();
+            int dSteps = dryDepth.get(bankPos);
+            var plan = findWadeFromBank(level, bankPos, dirs, skip);
+            if (plan != null) return plan;
+            if (dSteps >= 6) continue;
+            for (var d : dirs) {
+                var next = bankPos.relative(d).immutable();
+                if (!dryDepth.containsKey(next) && safeLanding(level, next)) {
+                    dryDepth.put(next, dSteps + 1);
+                    dryQueue.add(next);
                 }
             }
         }
+        return null;
+    }
+
+    @Nullable private static WadePlan findWadeFromBank(ServerLevel level, BlockPos startBank, Direction[] dirs, Set<BlockPos> skip) {
+        var queue = new ArrayDeque<BlockPos>();
+        var parent = new HashMap<BlockPos, BlockPos>();
+        var depth = new HashMap<BlockPos, Integer>();
+        for (var d : dirs) {
+            for (int dy : new int[] { 0, -1 }) {
+                var edge = startBank.relative(d).above(dy).immutable();
+                if (skip.contains(edge) || depth.containsKey(edge) || !shallowWater(level, edge)) continue;
+                if (dy == -1 && !clear(level, startBank.relative(d))) continue;
+                queue.add(edge);
+                parent.put(edge, null);
+                depth.put(edge, 1);
+            }
+        }
+        if (queue.isEmpty()) return null;
         int visited = 0;
         while (!queue.isEmpty() && visited++ < 48) {
             var cur = queue.poll();
@@ -490,11 +512,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             for (var out : dirs) {
                 var bank = cur.relative(out);
                 for (var land : new BlockPos[] { bank, bank.above() }) {
-                    if (EgressPolicy.isDifferentBank(here.getX(), here.getZ(), land.getX(), land.getZ()) && safeLanding(level, land)) {
+                    if (EgressPolicy.isDifferentBank(startBank.getX(), startBank.getZ(), land.getX(), land.getZ()) && safeLanding(level, land)) {
                         var route = new ArrayList<BlockPos>();
                         for (BlockPos node = cur; node != null; node = parent.get(node)) route.add(node);
                         java.util.Collections.reverse(route);
-                        return new WadePlan(route.getFirst(), List.copyOf(route), land.immutable(), here.immutable());
+                        return new WadePlan(route.getFirst(), List.copyOf(route), land.immutable(), startBank.immutable());
                     }
                 }
             }
@@ -674,20 +696,18 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 cachedWade = null;
                 return false;
             }
-            float maxWet = EgressPolicy.maxWadeWetness(entity.life().nutrition());
-            var wade = new WadeAcross(activeWadePlan.shallowSteps(), activeWadePlan.farBank(), activeWadePlan.startBank(), maxWet);
-            if (!entity.motor().run(this, wade)) {
-                triedWades.add(activeWadePlan.edge());
-                cachedWade = null;
-                return false;
-            }
-            activeWade = wade;
             workTicks = 0;
             finished = false;
-            GameplayLog.event(entity, "egress", "wading across edge={} far={} steps={} maxWet={} nutrition={} stuckTicks={}",
-                    activeWadePlan.edge(), activeWadePlan.farBank(), activeWadePlan.shallowSteps().size(),
-                    Math.round(maxWet), Math.round(entity.life().nutrition()), stuckTicks);
-            return true;
+            if (entity.blockPosition().distSqr(activeWadePlan.startBank()) > 2.25) {
+                if (!entity.life().navigate(activeWadePlan.startBank(), 1.05, false)) {
+                    triedWades.add(activeWadePlan.edge());
+                    cachedWade = null;
+                    return false;
+                }
+                wadeWalkingToBank = true;
+                return true;
+            }
+            return startWadeAcross();
         }
         if (activeKind == EgressPolicy.StepKind.DIG && (digCell == null || !edgeSoft(level(), digCell))) {
             if (digCell != null) triedDigs.add(digCell);
@@ -706,7 +726,9 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             return entity.isAlive() && activeHop != null && entity.motor().current() == activeHop;
         }
         if (activeKind == EgressPolicy.StepKind.WADE) {
-            return entity.isAlive() && activeWade != null && entity.motor().current() == activeWade;
+            return wadeWalkingToBank
+                    ? baseCanRun() && activeWadePlan != null && shallowWater(level(), activeWadePlan.edge())
+                    : entity.isAlive() && activeWade != null && entity.motor().current() == activeWade;
         }
         if (!baseCanRun()) return false;
         if (activeKind == EgressPolicy.StepKind.EXIT) {
@@ -720,6 +742,27 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     && entity.distanceToSqr(Vec3.atCenterOf(digCell)) <= 9.0;
         }
         return activeKind == EgressPolicy.StepKind.CALL;
+    }
+
+    private boolean startWadeAcross() {
+        if (activeWadePlan == null || !shallowWater(level(), activeWadePlan.edge())) {
+            cachedWade = null;
+            return false;
+        }
+        float maxWet = EgressPolicy.maxWadeWetness(entity.life().nutrition());
+        var wade = new WadeAcross(activeWadePlan.shallowSteps(), activeWadePlan.farBank(), entity.blockPosition().immutable(), maxWet);
+        if (!entity.motor().run(this, wade)) {
+            triedWades.add(activeWadePlan.edge());
+            cachedWade = null;
+            return false;
+        }
+        activeWade = wade;
+        wadeWalkingToBank = false;
+        workTicks = 0;
+        GameplayLog.event(entity, "egress", "wading across edge={} far={} steps={} maxWet={} nutrition={} stuckTicks={}",
+                activeWadePlan.edge(), activeWadePlan.farBank(), activeWadePlan.shallowSteps().size(),
+                Math.round(maxWet), Math.round(entity.life().nutrition()), stuckTicks);
+        return true;
     }
 
     private void emitHelpCall() {
@@ -756,6 +799,25 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         if (activeKind == EgressPolicy.StepKind.WADE) {
             workTicks++;
+            if (wadeWalkingToBank) {
+                if (activeWadePlan == null) return Step.DONE;
+                if (entity.blockPosition().distSqr(activeWadePlan.startBank()) <= 2.25) {
+                    SurfaceApproach.halt(entity);
+                    wadeWalkingToBank = false;
+                    if (startWadeAcross()) return Step.RUNNING;
+                    nextProbeAt = level().getGameTime() + 40;
+                    finished = true;
+                    return Step.DONE;
+                }
+                if (workTicks >= 160 || entity.getNavigation().isDone()) {
+                    triedWades.add(activeWadePlan.edge());
+                    cachedWade = null;
+                    nextProbeAt = level().getGameTime() + 40;
+                    finished = true;
+                    return Step.DONE;
+                }
+                return Step.RUNNING;
+            }
             if (activeWade != null && entity.motor().current() == activeWade) return Step.RUNNING;
             if (activeWadePlan != null) triedWades.add(activeWadePlan.edge());
             var plan = activeWadePlan;
@@ -857,6 +919,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         exitCell = null;
         jumpCell = null;
         activeWadePlan = null;
+        wadeWalkingToBank = false;
         aimCell = null;
         workTicks = 0;
         finished = false;
