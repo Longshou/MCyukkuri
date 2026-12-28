@@ -2033,9 +2033,9 @@ add('raincoat', 'meadow', '成体雨衣：雨中不湿、水池仍湿、禁配�
         *(box(x, 0, z, x, 1, z, 'minecraft:stone_brick_wall') for x in (-9, -5) for z in (-2, 1)),
         # East 3x3 shallow water pool
         box(5, -1, -1, 7, -1, 1, 'minecraft:water[level=0]'),
-        # South nest canopy for near-term pregnant mother
-        box(-8, 2, 3, -5, 2, 6, 'minecraft:stone_bricks'),
-        *(box(x, 0, z, x, 1, z, 'minecraft:stone_brick_wall') for x in (-8, -5) for z in (3, 6)),
+        # South nest canopy for near-term pregnant mother (clear floor south of the 2x2 large_nest rim)
+        box(-9, 2, 3, -4, 2, 8, 'minecraft:stone_bricks'),
+        *(box(x, 0, z, x, 1, z, 'minecraft:stone_brick_wall') for x in (-9, -4) for z in (3, 8)),
         *large_nest(-7, 4, 'mcyukkuri:large_wild_nest'),
         block(0, 0, 4, 'minecraft:crafting_table'),
         block(2, 0, 4, f'minecraft:chest[facing=north]{{Items:[{_rc_chest}]}}'),
@@ -2047,9 +2047,9 @@ add('raincoat', 'meadow', '成体雨衣：雨中不湿、水池仍湿、禁配�
            nutrition=90, energy=100, hygiene=100), *own('rc_pool'),
         yk('reimu', 1, -5, 'rc_mate_a', label='雨衣禁配', **pair_ready()), *own('rc_mate_a'),
         yk('marisa', 3, -5, 'rc_mate_b', label='配对对照', **pair_ready()), *own('rc_mate_b'),
-        yk('reimu', -6.5, 5.2, 'rc_mother', label='临产穿雨衣', friendliness=85, attachment=90, intelligence=75,
+        yk('reimu', -6.5, 6.4, 'rc_mother', label='临产穿雨衣', friendliness=85, attachment=90, intelligence=75,
            **pair_ready()), *own('rc_mother'),
-        yk('marisa', -4, 4, 'rc_father', label='父油', **pair_ready()), *own('rc_father'),
+        yk('marisa', -3, 5, 'rc_father', label='父油', **pair_ready()), *own('rc_father'),
         f'data modify entity {sel("rc_pool")} YukkuriPet.Care merge value {{Raincoat:1b}}',
         f'data modify entity {sel("rc_pool")} YukkuriPet.Care.WearOwner set from entity @s UUID',
         f'data modify entity {sel("rc_mate_a")} YukkuriPet.Care merge value {{Raincoat:1b}}',
