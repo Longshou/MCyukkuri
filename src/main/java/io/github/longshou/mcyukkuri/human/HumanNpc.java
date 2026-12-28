@@ -345,6 +345,8 @@ public final class HumanNpc extends PathfinderMob {
     }
     boolean avoidingStreet() { return routineDelay < 0; }
     boolean streetObservable() { return street.observable(); }
+    public boolean isStreetActive() { return streetActive(); }
+    public void answerHelpCall(YukkuriEntity caller) { street.answerHelpCall(caller); }
     boolean streetActive() {
         return level().isDay() && residentAvailable();
     }

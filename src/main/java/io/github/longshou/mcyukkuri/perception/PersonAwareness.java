@@ -747,7 +747,7 @@ public final class PersonAwareness {
         boolean inHomeGround = person != null && HomeGround.inside(body, fix.at()) && !HomeGround.isTrustedVisitor(body, person);
         if (inHomeGround && !knowsHarm() && !rushing) {
             if (homePeacefulSeen.size() >= 8 && !homePeacefulSeen.containsKey(fix.id())) homePeacefulSeen.clear();
-            homePeacefulSeen.merge(fix.id(), LOOK, (a, b) -> Math.min(a + b, settling()));
+            homePeacefulSeen.merge(fix.id(), (long) LOOK, (a, b) -> Math.min(a + b, (long) settling()));
         } else if (knowsHarm() || rushing) {
             homePeacefulSeen.remove(fix.id());
         }

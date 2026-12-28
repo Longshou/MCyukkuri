@@ -481,8 +481,8 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             if (z != entity && z.isAlive() && entity.life().canRecognize(z)) z.family().heardHelpCall(entity);
         }
         for (var npc : level.getEntitiesOfClass(HumanNpc.class, entity.getBoundingBox().inflate(Cue.HELP_CALL.loudness, 6, Cue.HELP_CALL.loudness),
-                n -> n.isAlive() && n.streetActive() && n.attitude() == HumanNpc.Attitude.CARING)) {
-            npc.street().answerHelpCall(entity);
+                n -> n.isAlive() && n.isStreetActive() && n.attitude() == HumanNpc.Attitude.CARING)) {
+            npc.answerHelpCall(entity);
         }
     }
 
@@ -568,7 +568,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     }
 
     @Override public void end(String reason) {
-        if (activeHop != null && entity.motor().current() == activeHop) entity.motor().stop(this, reason);
+        if (activeHop != null && entity.motor().current() == activeHop) entity.motor().stop(reason);
         activeHop = null;
         activeKind = EgressPolicy.StepKind.NONE;
         digCell = null;

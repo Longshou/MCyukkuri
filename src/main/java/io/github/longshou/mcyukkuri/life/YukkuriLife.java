@@ -1413,7 +1413,6 @@ public final class YukkuriLife {
     private boolean readyForFood(){ return meal.readyForFood(); }
     /** Food gathered or offered as a normal meal is for a child that can chew independently. */
     public boolean canEat(){ return meal.canEat(); }
-    public boolean canReceiveCareFood(){ return meal.canReceiveCareFood(); }
     /** Caring resident feeding: accepts solid food for chewers or mashed portion for dependent babies, consuming one portion on success. */
     public boolean beginCareMeal(ItemStack portion, UUID giver) {
         return entity.family().needsMash() ? meal.beginStaffMeal(portion, giver) : meal.beginMeal(portion, giver, true);
@@ -3327,7 +3326,7 @@ public final class YukkuriLife {
             if (!drinkAtWaterer()) return;
         } else {
             if (entity.status().reactions().weather().avoidsFloodWater(targetBlock)
-                    || WeatherReaction.approachingWaterAt(level(), entity.blockPosition(), 2) != null) {
+                    || io.github.longshou.mcyukkuri.status.WeatherReaction.approachingWaterAt(level(), entity.blockPosition(), 2) != null) {
                 stopGoal();
                 return;
             }
@@ -3773,7 +3772,7 @@ public final class YukkuriLife {
         float begNut = Math.max(0f, nutrition - entity.conditions().effects().hungerBonus());
         var people = new java.util.ArrayList<LivingEntity>(level().players());
         people.addAll(level().getEntitiesOfClass(HumanNpc.class, entity.getBoundingBox().inflate(10, 4, 10),
-                npc -> npc.isAlive() && npc.streetActive() && !npc.isSleeping()));
+                npc -> npc.isAlive() && npc.isStreetActive() && !npc.isSleeping()));
         for (var person : people) {
             if (!person.isAlive() || person instanceof Player p && p.isSpectator()) continue;
             var relation = personality.relation(person.getUUID());
@@ -3782,7 +3781,7 @@ public final class YukkuriLife {
             boolean holdingFood = person instanceof Player p && seeksOfferedFood(p);
             boolean harmed = entity.person().knowsHarm() && entity.person().knows(person.getUUID());
             if (HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, harmed) <= 0) continue;
-            if (!entity.social().begs().allows(now, nutrition, FoodNoticeGoal.key(person))) continue;
+            if (!entity.social().begs().allows(now, nutrition, person.getUUID().getLeastSignificantBits())) continue;
             double engage = HungryBeg.engageRange(begNut, personality.boldness(), personality.attachment(), holdingFood);
             double distSq = entity.distanceToSqr(person);
             if (distSq > engage * engage || distSq >= bestDistSq) continue;
