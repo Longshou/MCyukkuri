@@ -115,7 +115,7 @@ public final class SurfaceApproach {
         final RouteProgress progress=new RouteProgress();
         String why;
         /** The straight approach stalled against a footprint, or its way round is no clear step: a planned route until it is walked. */
-        boolean routed,shifted;
+        boolean routed,shifted,lastRetried;
         Result result;
         Approach(YukkuriEntity actor,Entity other,AABB body,Vec3 destination){
             navigation=actor.getNavigation();peer=other==null?null:other.getUUID();
@@ -1232,7 +1232,7 @@ public final class SurfaceApproach {
     private Result walkStep(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat,boolean against){
         long started=System.nanoTime();
         Result result=walkStepNow(actor,destination,other,speed,retreat,against);
-        if(result==Result.MOVING&&!(actor.motor().current() instanceof Walk)&&nothingNearer(actor))result=blocked(actor,"nothing_nearer");
+        if(result==Result.MOVING&&!(actor.motor().current() instanceof Walk)&&nothingNearer(actor,speed))result=blocked(actor,"nothing_nearer");
         if(retreat&&result==Result.MOVING&&actor.getNavigation() instanceof YukkuriGroundNavigation ground)
             ground.retreatSteering();
         long millis=(System.nanoTime()-started)/1_000_000;
@@ -1244,9 +1244,13 @@ public final class SurfaceApproach {
     }
 
     /** The request brings the body nothing nearer, as the driver judges a {@link Walk}; the navigation's own rounds past a body have their own end. */
-    private boolean nothingNearer(YukkuriEntity actor){
+    private boolean nothingNearer(YukkuriEntity actor,double speed){
         left(actor,current.goal,current.progress);
-        return current.progress.stuck(actor.level().getGameTime(),actor.getNavigation() instanceof YukkuriGroundNavigation ground&&ground.passing());
+        double req=BodyAbility.frail(actor)&&!BodyAbility.runsOnAdrenaline(actor)?Math.min(speed,1):speed;
+        double pace=actor.crawler()||actor.isCrawling()?actor.crawlSpeed()*actor.species().stride(req):BodyAbility.groundTravel(actor,req);
+        return current.progress.stuck(actor.level().getGameTime(),
+                actor.getNavigation() instanceof YukkuriGroundNavigation ground&&ground.passing(),
+                RouteProgress.epsilon(pace,RouteProgress.DEFAULT_WINDOW));
     }
 
     /** The route still ahead to {@code goal}: the installed path's remaining nodes plus the last leg, or the straight line without one. */
@@ -1319,7 +1323,7 @@ public final class SurfaceApproach {
                 var was=current.goal;
                 current.hatsSig=hats;current.goal=outside(actor,destination,other,body);
                 current.shifted=current.goal!=null&&current.goal!=destination;
-                if(current.goal==null||current.goal.distanceToSqr(was)>1e-6){current.target=null;current.lastStep=null;}
+                if(current.goal==null||current.goal.distanceToSqr(was)>1e-6){current.target=null;current.lastStep=null;current.lastRetried=false;}
             }
         }
         if(current.goal==null){
@@ -1428,15 +1432,21 @@ public final class SurfaceApproach {
                 return observed(actor,Result.MOVING);
             }
             if(arrived(actor,node)){
-                // The node is reached, but the requested stand can still lie beyond it.
-                rememberStep(actor,destination,node,destination,body);
-                return blocked(actor,"last_segment_blocked");
-            }
-            // Finish the checked approach to the corner itself before steering down the next segment.
-            if(direct(actor,node,body)&&(!retreat && tryStraightStep(actor,node,speed) || steer(actor,node,speed,retreat)))
+                // The node is reached, but the requested stand can still lie beyond a peer or corner: replan once from here before failing.
+                if(!current.lastRetried){
+                    current.lastRetried=true;current.lastStep=null;current.routed=true;
+                }else{
+                    rememberStep(actor,destination,node,destination,body);
+                    return blocked(actor,"last_segment_blocked");
+                }
+            }else if(direct(actor,node,body)&&(!retreat && tryStraightStep(actor,node,speed) || steer(actor,node,speed,retreat))){
                 return observed(actor,Result.MOVING);
-            rememberStep(actor,destination,node,node,body);
-            return blocked(actor,"last_step_blocked");
+            }else if(!current.lastRetried){
+                current.lastRetried=true;current.lastStep=null;current.routed=true;
+            }else{
+                rememberStep(actor,destination,node,node,body);
+                return blocked(actor,"last_step_blocked");
+            }
         }
         if(current.result==Result.BLOCKED&&now<current.retryAt)return observed(actor,Result.BLOCKED);
         var route=plan(actor,destination,body,!current.routed);

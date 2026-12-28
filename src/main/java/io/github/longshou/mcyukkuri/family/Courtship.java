@@ -14,16 +14,24 @@ import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStand;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
+import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
+import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -40,22 +48,25 @@ final class Courtship {
     private static final int COURT_ACCEPT_TICKS=28;
     /** A comeback can start 12 blocks away, then still needs time to turn and make contact. */
     static final int ROUND_TICKS=440;
-    /** How long a candidate leaves a paired adult alone after her back turned him down: half a heat period, like a held permit. */
-    private static final int REFUSAL_PAUSE=600;
+    /** How long a candidate leaves the same adult alone after a refusal: 2–4 game days, shifted by character. */
+    private static final int MAX_REFUSALS = 32;
     /** How far he walks back to a partner whose own work cut the last round short (the family search range). */
     private static final double COMEBACK_RANGE=12;
     /** How far round from facing him her body has to be before her back is an answer he can read (a whole turn). */
     private static final float REFUSAL_TURN=160;
     /** How near to facing him counts as her noticing him, the beat before she turns her back. */
     private static final float REFUSAL_NOTICE=30;
-    private UUID arranged, initiatingRuleOwner, receivingRuleOwner, affordedPeer;
+    /** How long a single adult keeps a just-seen suitable peer in mind across brief head-turns and social cooldown (30s, within STAY_NEAR_RANGE). */
+    private static final long SUIT_MEMORY_TICKS = 600L;
+    private UUID arranged, initiatingRuleOwner, receivingRuleOwner, affordedPeer, seenSuitId;
+    private long seenSuitAt = Long.MIN_VALUE;
     /** This round is the refusal he came to hear; this round is his walk back to a partner another goal took from him. */
     private boolean declinedRound, returning;
     /** One failed attempt's real geometry and, only for a MOVE interruption, its actual blocking Goal instance. Not saved. */
     private record FailedCourt(UUID peer, BlockPos from, BlockPos to, boolean heat, boolean ready, Goal receiverBlocker) {}
     private FailedCourt failed;
-    private UUID askedUntilBy;
-    private long askedUntil;
+    private final Map<UUID, Long> refusedUntil = new HashMap<>();
+    private boolean refusalRecorded;
     private int declineTicks;
     /** Her refusal answer has turned to look at him once; the turn away that follows is then really on screen. */
     private boolean refusalFaced;
@@ -69,7 +80,7 @@ final class Courtship {
     private void stopWalks() { rearWalk.stop();approachWalk.stop(); }
     void resetAttempt() {
         stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;failed=null;
-        refusalFaced=false;sawNotice=false;peerJoinedDecline=false;affordedPeer=null;
+        refusalFaced=false;sawNotice=false;peerJoinedDecline=false;affordedPeer=null;refusalRecorded=false;
     }
     /** Called before FamilyLife drops its task/target. Cap and path failures never earn a comeback. */
     void reset() {
@@ -78,24 +89,155 @@ final class Courtship {
         var result=pendingEnded();
         if(result!=null)settleContact(result,peer,result.peerRuleOwner());
         if(o.task()==Task.COURT&&peer!=null&&o.entity().isAlive()) {
-            if(declinedRound){askedUntilBy=peer.getUUID();askedUntil=o.level().getGameTime()+REFUSAL_PAUSE;}
-            else if(failed==null&&(courtLoopTicks==0||courtContactTicks<=requiredTicks()))
+            if(declinedRound) {
+                if(!sawNotice)o.waitTicks(600);
+            } else if(failed==null&&(courtLoopTicks==0||courtContactTicks<=requiredTicks()))
                 failed=failure(peer,null);
         }
-        stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;peerJoinedDecline=false;
+        stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;peerJoinedDecline=false;refusalRecorded=false;
         initiatingRuleOwner=receivingRuleOwner=affordedPeer=null;
     }
 
+    private void pruneRefusals(long now) {
+        refusedUntil.entrySet().removeIf(e -> e.getValue() <= now);
+    }
+    boolean refusedRecently(UUID peer) {
+        if (peer == null || refusedUntil.isEmpty()) return false;
+        Long until = refusedUntil.get(peer);
+        return until != null && until > o.level().getGameTime();
+    }
+    private void recordRefusal(UUID peer) {
+        if (peer == null || refusalRecorded) return;
+        refusalRecorded = true;
+        long now = o.level().getGameTime();
+        pruneRefusals(now);
+        long pause = PairingWish.refusalPauseTicks(o.entity().life().personality().temperament());
+        refusedUntil.put(peer, now + pause);
+        while (refusedUntil.size() > MAX_REFUSALS) {
+            var oldest = refusedUntil.entrySet().stream().min(Map.Entry.comparingByValue()).orElse(null);
+            if (oldest == null) break;
+            refusedUntil.remove(oldest.getKey());
+        }
+        GameplayLog.event(o.entity(), "family", "court refusal pause partner={} pauseTicks={}", peer, pause);
+    }
+    boolean singleAdult() {
+        return o.adult() && o.pairingEligible() && !standingPartner(o.entity());
+    }
+    boolean singlePermitted(YukkuriEntity other) {
+        if (!singleAdult() || other == null || other == o.entity()) return false;
+        return !o.entity().pet().conscience().binds(HouseRule.NO_SUKKIRI) || o.entity().pet().breedingPermitted(other.getUUID());
+    }
+    /** Read-only check whether this single adult strongly wants to greet/stay near/court {@code other} (liking checked separately for courtship). */
+    private boolean singleInterestedBase(YukkuriEntity other) {
+        var me = o.entity();
+        if (me.profile().houseBody() || !singlePermitted(other) || !SettlementSeasons.mayCourtQuietly(me)) return false;
+        if (refusedRecently(other.getUUID()) || standingPartner(other) || !o.compatibleWith(other) || !other.family().pairingEligible()) return false;
+        if (!me.life().canRecognize(other) || !other.life().canRecognize(me)) return false;
+        if (me.danger().isHostile(other.getUUID()) || SettlementSociety.avoids(me, other)) return false;
+        if (me.life().hasUrgentNeed() || me.life().nutrition() < 65 || me.life().energy() < 50) return false;
+        if (me.isPanicking() || me.grieving() || me.mind().nonYukkuri() || other.mind().nonYukkuri()) return false;
+        if (me.life().personality().trust(other.getUUID()) < BondLevels.AFFINITY_NEUTRAL) return false;
+        return true;
+    }
+    boolean singleApproachable(YukkuriEntity other) {
+        return singlePermitted(other) && !standingPartner(other) && !refusedRecently(other.getUUID())
+                && other.distanceToSqr(o.entity()) <= PairingWish.COURT_SIGHT * PairingWish.COURT_SIGHT
+                && Senses.sees(o.entity(), other) && o.entity().life().reachable(other.blockPosition(), false);
+    }
+    double suitScore(YukkuriEntity other) {
+        var me = o.entity();
+        boolean boost = singlePermitted(other) && !standingPartner(other) && !refusedRecently(other.getUUID());
+        int affinity = YukkuriWorldData.get(o.level()).affinity(me.getUUID(), other.getUUID());
+        return PairingWish.courtDesire(boost, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(),
+                me.life().personality().temperament(), affinity);
+    }
+    double singleGreetBonus(YukkuriEntity other) {
+        if (!singleInterestedBase(other) || other.distanceToSqr(o.entity()) > PairingWish.GREET_SIGHT * PairingWish.GREET_SIGHT) return 0.0;
+        if (!Senses.sees(o.entity(), other)) return 0.0;
+        return PairingWish.greetBonus(true, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(), o.entity().life().personality().temperament());
+    }
+    double singleStayScore(YukkuriEntity other) {
+        if (!singleInterestedBase(other) || other.distanceToSqr(o.entity()) > PairingWish.STAY_NEAR_RANGE * PairingWish.STAY_NEAR_RANGE) return 0.0;
+        long now = o.level().getGameTime();
+        if (Senses.sees(o.entity(), other)) {
+            seenSuitId = other.getUUID();
+            seenSuitAt = now;
+        } else if (!remembersSuit(other.getUUID(), now)) {
+            return 0.0;
+        }
+        int affinity = YukkuriWorldData.get(o.level()).affinity(o.entity().getUUID(), other.getUUID());
+        return PairingWish.stayNearScore(true, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(), o.entity().life().personality().temperament(), affinity);
+    }
+    private boolean baseSingleReady() {
+        var me = o.entity();
+        return !o.hasDependentYoung() && singleAdult() && !me.profile().houseBody() && SettlementSeasons.mayCourtQuietly(me)
+                && !me.life().hasUrgentNeed() && me.life().nutrition() >= 65 && me.life().energy() >= 50
+                && !me.isPanicking() && !me.grieving() && !me.mind().nonYukkuri();
+    }
+    private boolean remembersSuit(UUID id, long now) {
+        return id.equals(seenSuitId) && now >= seenSuitAt && now - seenSuitAt <= SUIT_MEMORY_TICKS;
+    }
+    /** Read-only pairing focus in [0, 1] when a suitable single other is seen or just seen nearby (0 when paired, needy, endangered or tending young). */
+    double singleWishFocus() {
+        if (!baseSingleReady()) return 0.0;
+        var me = o.entity();
+        long now = o.level().getGameTime();
+        var seen = o.level().getEntitiesOfClass(YukkuriEntity.class,
+                me.getBoundingBox().inflate(PairingWish.STAY_NEAR_RANGE),
+                peer -> peer.isAlive() && singleInterestedBase(peer) && Senses.sees(me, peer));
+        if (!seen.isEmpty()) {
+            seenSuitId = seen.getFirst().getUUID();
+            seenSuitAt = now;
+            return PairingWish.focus(true, false, o.inBreedingPeriod(), o.pentUp(), me.life().personality().temperament());
+        }
+        if (seenSuitId != null) {
+            if (now >= seenSuitAt && now - seenSuitAt <= SUIT_MEMORY_TICKS
+                    && o.level().getEntity(seenSuitId) instanceof YukkuriEntity peer && peer.isAlive()
+                    && peer.distanceToSqr(me) <= PairingWish.STAY_NEAR_RANGE * PairingWish.STAY_NEAR_RANGE
+                    && singleInterestedBase(peer)) {
+                return PairingWish.focus(true, false, o.inBreedingPeriod(), o.pentUp(), me.life().personality().temperament());
+            }
+            seenSuitId = null;
+        }
+        return 0.0;
+    }
+    void save(CompoundTag tag) {
+        if (refusedUntil.isEmpty()) return;
+        pruneRefusals(o.level().getGameTime());
+        if (refusedUntil.isEmpty()) return;
+        var list = new ListTag();
+        refusedUntil.forEach((id, until) -> {
+            var entry = new CompoundTag();
+            entry.putUUID("Peer", id);
+            entry.putLong("Until", until);
+            list.add(entry);
+        });
+        tag.put("CourtRefusals", list);
+    }
+    void load(CompoundTag tag) {
+        refusedUntil.clear();
+        if (!tag.contains("CourtRefusals", Tag.TAG_LIST)) return;
+        long now = o.entity().level().isClientSide ? 0L : o.level().getGameTime();
+        for (var item : tag.getList("CourtRefusals", Tag.TAG_COMPOUND)) {
+            var entry = (CompoundTag) item;
+            if (!entry.hasUUID("Peer")) continue;
+            long until = entry.getLong("Until");
+            if (now == 0L || until > now) refusedUntil.put(entry.getUUID("Peer"), until);
+        }
+    }
+
     private FailedCourt failure(YukkuriEntity peer, Goal blocker) {
+        boolean needHome = !singleAdult();
         return new FailedCourt(peer.getUUID(),o.entity().blockPosition(),peer.blockPosition(),
-                o.inBreedingPeriod()&&peer.family().inBreedingPeriod(),ready()&&peer.family().ready(),blocker);
+                o.inBreedingPeriod()&&peer.family().inBreedingPeriod(),ready(needHome)&&peer.family().ready(needHome),blocker);
     }
 
     /** A failed court at unchanged geometry is not reopened by the selector's ordinary wait expiring. */
     boolean mayStart(YukkuriEntity peer) {
+        boolean needHome = !singleAdult();
         return failed==null||!failed.peer().equals(peer.getUUID())
                 ||failed.receiverBlocker()==null&&(failed.heat()!=(o.inBreedingPeriod()&&peer.family().inBreedingPeriod())
-                        ||failed.ready()!=(ready()&&peer.family().ready())
+                        ||failed.ready()!=(ready(needHome)&&peer.family().ready(needHome))
                         ||!failed.from().equals(o.entity().blockPosition())||!failed.to().equals(peer.blockPosition()));
     }
 
@@ -130,7 +272,7 @@ final class Courtship {
     FamilyLife presentingCourt() {
         var leader=leader();
         if(o.entity().level().isClientSide||leader==null||leader.courtship().courtNearTicks==0||!safeContact(o.target()))return null;
-        boolean needHome=!o.entity().pet().conscience().trystWith(o.target());
+        boolean needHome=!o.entity().pet().conscience().trystWith(o.target())&&!formingPair(o.target());
         boolean allowSelf=o.canAddStalkWhileCarrying()||o.target().family().canAddStalkWhileCarrying()&&o.brood()==null;
         boolean allowOther=o.target().family().canAddStalkWhileCarrying()||o.canAddStalkWhileCarrying()&&o.target().family().brood()==null;
         if(!leader.courtship().climax()&&(!ready(needHome,allowSelf,o.target())||!o.target().family().ready(needHome,allowOther,o.entity())))return null;
@@ -333,21 +475,38 @@ final class Courtship {
     }
 
     /**
-     * Everything the pairing itself requires of the two, before the walk: readiness, recognition, the ledger's pairing and the
-     * shared nest area. Split out so a comeback can walk back to a partner it is no longer within the court's reach of.
+     * Everything the pairing itself requires of the two, before the walk: readiness, recognition and the ledger's pairing.
+     * Single adults meeting may pair regardless of nest distance or homelessness (giving birth stays nest-gated in FamilyData.plan).
+     * Shared by offer, commit, stillWanted and comeback so there is only one predicate.
      */
-    private boolean pairingAllowed(YukkuriEntity other) {
+    boolean pairingAllowed(YukkuriEntity other) {
         return pairingAllowed(other,false);
+    }
+    private boolean alreadyPartners(YukkuriEntity other) {
+        return other!=null&&other.getUUID().equals(o.entity().family().partner())
+                &&o.entity().getUUID().equals(other.family().partner());
+    }
+    private boolean formingPair(YukkuriEntity other) {
+        return !alreadyPartners(other)&&!hasOtherStandingPartner(o.entity(),other)&&!hasOtherStandingPartner(other,o.entity());
+    }
+    private boolean nestsAllowConception(YukkuriEntity other) {
+        boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
+        boolean tryst=o.entity().pet().conscience().trystWith(other);
+        var a=o.nestStand();var b=other.family().nestStand();
+        boolean both=a!=null&&b!=null;
+        return PairingWish.mayConceive(arr,tryst,both,both?a.distSqr(b):Double.POSITIVE_INFINITY);
     }
     private boolean pairingAllowed(YukkuriEntity other,boolean declined) {
         boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
         boolean tryst=o.entity().pet().conscience().trystWith(other);
+        boolean forming=formingPair(other);
+        boolean needHome=!arr&&!tryst&&!forming;
         boolean arrangedOrMate=arr||other.getUUID().equals(o.partner());
         boolean selfStalk=o.canAddStalkWhileCarrying(),otherStalk=other.family().canAddStalkWhileCarrying();
         if(!arr&&(selfStalk&&!o.wishfulForAnotherStalk()||otherStalk&&!other.family().wishfulForAnotherStalk()))return false;
         boolean allowSelf=selfStalk||arrangedOrMate&&otherStalk&&o.brood()==null;
         boolean allowOther=otherStalk||arrangedOrMate&&selfStalk&&other.family().brood()==null;
-        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst,allowSelf,other)||!other.family().ready(!arr&&!tryst,allowOther,o.entity())
+        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(needHome,allowSelf,other)||!other.family().ready(needHome,allowOther,o.entity())
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
         if(!FamilyData.get(o.level()).canPair(o.entity(),other,true,declined))return false;
@@ -358,12 +517,13 @@ final class Courtship {
                 other)||!arr&&(relations.affinity(o.entity().getUUID(),other.getUUID())<BondLevels.AFFINITY_COOPERATIVE||relations.affinity(other.getUUID(),
                         o.entity().getUUID())<BondLevels.AFFINITY_COOPERATIVE))return false;
         if(arr||tryst)return true;
-        var a=o.nestStand();var b=other.family().nestStand();
-        return a!=null&&b!=null&&a.distSqr(b)<=64;
+        if(!declined&&refusedRecently(other.getUUID()))return false;
+        if(forming)return true;
+        return nestsAllowConception(other);
     }
 
     /** In touch: close enough to court with a real route between them (an arranged pairing never needed the walk). */
-    private boolean withinCourtReach(YukkuriEntity other) {
+    boolean withinCourtReach(YukkuriEntity other) {
         boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
         return other!=o.entity()&&o.entity().level()==other.level()
                 &&(arr||o.entity().distanceToSqr(other)<=9&&o.entity().life().reachable(other.blockPosition(),false));
@@ -505,16 +665,28 @@ final class Courtship {
         }
         if(climaxTick==SukkiriTimeline.PEAK_END) {
             boolean motherHeat=mother.family().inBreedingPeriod(),fatherHeat=father.family().inBreedingPeriod();
-            var brood=FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()));
+            boolean wasPaired=alreadyPartners(peer);
+            boolean hasOther=hasOtherStandingPartner(o.entity(),peer)||hasOtherStandingPartner(peer,o.entity());
+            var brood=nestsAllowConception(peer)
+                    ? FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()))
+                    : null;
+            boolean newlyPaired=false;
             if(brood!=null)PetPrivileges.voluntaryBrood(brood.id, mother, father);
+            else if(PairingWish.shouldPair(false,wasPaired,hasOther)) {
+                newlyPaired=FamilyData.get(o.level()).pair(mother,father,true);
+                if(newlyPaired) {
+                    o.entity().habitat().seekHomeNow();
+                    peer.habitat().seekHomeNow();
+                }
+            }
             // The meeting's result is one shared record; each side reads it and settles its own state on its own tick.
-            ended=new Ended(mother.getUUID(),peer.getUUID(),brood!=null,motherHeat,fatherHeat,contactTick,receivingRuleOwner,o.level().getGameTime());
+            ended=new Ended(mother.getUUID(),peer.getUUID(),brood!=null,newlyPaired,motherHeat,fatherHeat,contactTick,receivingRuleOwner,o.level().getGameTime());
             concludeContact(ended,peer,initiatingRuleOwner);
         }
     }
 
     /** What the contact came to, written once by the initiator at the peak and read by both sides; it is never edited afterwards. */
-    private record Ended(UUID mother, UUID receiver, boolean conceived, boolean motherHeat, boolean fatherHeat, int ticks, UUID peerRuleOwner, long at) {}
+    private record Ended(UUID mother, UUID receiver, boolean conceived, boolean paired, boolean motherHeat, boolean fatherHeat, int ticks, UUID peerRuleOwner, long at) {}
     private Ended ended;
     /** A side that has not yet settled the meeting's result still sees it for this long (the peer reads it on its next tick). */
     private static final int ENDED_WINDOW=20;
@@ -539,7 +711,10 @@ final class Courtship {
         var body=o.entity();settled=e;
         boolean mother=body.getUUID().equals(e.mother());
         if(e.conceived())body.agitation().completePair(mother,mother?e.motherHeat():e.fatherHeat());
-        else {
+        else if(e.paired()) {
+            o.endBreedingPeriod();body.agitation().markRelieved(mother);
+            Performances.play(body, "joy.match_intro", Facts.of("introduced").to(peer));
+        } else {
             o.endBreedingPeriod();body.agitation().markRelieved(mother);
             Performances.play(body, "fear.pairing_fizzled", Facts.of(""));
         }
@@ -562,13 +737,14 @@ final class Courtship {
         if(peer==null)return false;
         if(touching())return safeContact(peer);
         if(canReproduceWith(peer))return true;
+        if(!declinedRound&&pairingAllowed(peer)&&singleApproachable(peer))return true;
         if(declinedRound)return declinedPairing(peer);
         return returning&&pairingAllowed(peer)&&inComebackRange(peer);
     }
 
     /** The candidate searches for an adult whose recorded partner still stands: her back is the whole of the answer. */
     boolean refusedPairing(YukkuriEntity other) {
-        return declinedPairing(other)&&(o.level().getGameTime()>=askedUntil||!other.getUUID().equals(askedUntilBy));
+        return declinedPairing(other)&&!refusedRecently(other.getUUID());
     }
 
     /** A pairing that only the ledger's standing partner blocks, both of them ready, in heat and free to answer. */
@@ -581,8 +757,11 @@ final class Courtship {
 
     /** A partner the ledger still holds as not dead: it blocks the pairing whether or not that partner is loaded right now. */
     private boolean standingPartner(YukkuriEntity other) {
-        UUID mate=other.family().partner();
-        if(mate==null||mate.equals(o.entity().getUUID()))return false;
+        return hasOtherStandingPartner(other,o.entity());
+    }
+    private boolean hasOtherStandingPartner(YukkuriEntity body,YukkuriEntity other) {
+        UUID mate=body.family().partner();
+        if(mate==null||mate.equals(other.getUUID()))return false;
         var person=FamilyData.get(o.level()).person(mate);
         return person!=null&&person.status!=FamilyData.Status.DEAD;
     }
@@ -608,7 +787,7 @@ final class Courtship {
         o.entity().getNavigation().stop();
         if(peer.family().task()!=Task.RECEIVE_COURT||peer.family().target()!=o.entity()) {
             if (peerJoinedDecline) {
-                if (sawNotice) Performances.play(o.entity(), "fear.courtship_turned_away", Facts.of(""));
+                if (sawNotice) acceptedRefusal(peer);
                 o.stop();
             }
             return;
@@ -617,13 +796,21 @@ final class Courtship {
         float facing=(float)(Mth.atan2(o.entity().getZ()-peer.getZ(),o.entity().getX()-peer.getX())*Mth.RAD_TO_DEG)-90;
         double off=Math.abs(Mth.wrapDegrees(facing-peer.getYRot()));
         if(off<=REFUSAL_NOTICE)sawNotice=true;
-        // She looked at him, then turned her back: that whole turn is the answer, and he gives up on her for a while.
+        // She looked at him, then turned her back: that whole turn is the answer, and he gives up on her for days.
         if(sawNotice&&off>=REFUSAL_TURN) {
             GameplayLog.limited(o.entity(),"family","court.giveup",200,"court gave up reason=partner_alive partner={} turnFromFacing={}", () -> new Object[]{
                         peer.getUUID(),Math.round(off)});
-            Performances.play(o.entity(), "fear.courtship_turned_away", Facts.of(""));
+            acceptedRefusal(peer);
             o.stop();
         }
+    }
+
+    /** Accepts the turn-away: brief sadness, a pause measured in days for this peer, and no further pressing. */
+    private void acceptedRefusal(YukkuriEntity peer) {
+        recordRefusal(peer.getUUID());
+        var temp = o.entity().life().personality().temperament();
+        o.entity().mind().feeling().courtshipRefused(PairingWish.refusalSorrow(temp));
+        Performances.play(o.entity(), "fear.courtship_turned_away", Facts.of("courtship_refused").to(peer));
     }
 
     /** The paired adult's own answer: she looks at him, then turns her back and keeps one face until the turn is complete. */

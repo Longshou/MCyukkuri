@@ -102,6 +102,7 @@ def main():
     parser.add_argument('--repeat', type=int, help='Run every scene N times in one server session without automatic reruns')
     parser.add_argument('--seed', type=int, help='Session seed forwarded to smoke_museum.py')
     parser.add_argument('--days', type=float, help='Forwarded to smoke_museum.py: run each life area N game days with the light trace and a census (the job may take hours)')
+    parser.add_argument('--dry', action='store_true', help='Forwarded to smoke_museum.py: keep life areas dry (no scheduled rain/thunder)')
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene')
     parser.add_argument('--machine', choices=MACHINE_CHOICES, default=DEFAULT_MACHINE,
                         help=f'Colab machine shape (default: {DEFAULT_MACHINE} = highmem, never a GPU slot; l4/t4 only when named)')
@@ -136,6 +137,8 @@ def main():
             cmd += ['--repeat', str(args.repeat)]
         if args.days is not None:
             cmd += ['--days', str(args.days)]
+        if args.dry:
+            cmd.append('--dry')
         if args.seed is not None:
             cmd += ['--seed', str(args.seed)]
         cmd.extend(args.scenes)
@@ -154,7 +157,8 @@ def main():
         job_payload={
             # The VM's job runner appends these to the smoke command as they are, so an older warm runner takes the flag too.
             'scenes': [*(['--as-played'] if args.as_played else []), *(['--script'] if args.script else []),
-                       *(['--days', str(args.days)] if args.days is not None else []), *args.scenes],
+                       *(['--days', str(args.days)] if args.days is not None else []),
+                       *(['--dry'] if args.dry else []), *args.scenes],
             'layout': args.layout,
             'seed': args.seed,
             'jfr': args.jfr,
