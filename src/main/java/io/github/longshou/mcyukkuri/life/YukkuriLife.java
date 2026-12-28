@@ -2498,7 +2498,8 @@ public final class YukkuriLife {
         var plants = new ArrayList<BlockPos>();
         var centre = entity.blockPosition();
         for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++)
-            if (level().hasChunkAt(centre.getX() + dx, centre.getZ() + dz)) diet.column(level(), centre.getX() + dx, centre.getZ() + dz, centre.getY(), plants::add);
+            if (level().hasChunkAt(centre.getX() + dx, centre.getZ() + dz))
+                diet.column(level(), centre.getX() + dx, centre.getZ() + dz, centre.getY(), entity.profile().amphibious(), plants::add);
         var finds = diet == Diet.ORDINARY ? entity.forageTrip().pilfer().rank(plants, reach, true).finds() : plants;
         PitSlave.OtherFood forage = finds.stream().limit(6).anyMatch(plant -> {
             var stand = diet.stand(entity, plant);

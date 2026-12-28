@@ -380,7 +380,17 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 amphibiousMeetStand = null;
             }
         }
-        if (!active || now < nextAmphibiousScan) return;
+        if (!active || body.isPassenger() || !AquaticLife.selfReliant(body)) {
+            amphibiousBed = null;
+            amphibiousBedScanned = false;
+            if (!wet) {
+                amphibiousSunStand = null;
+                amphibiousPeer = null;
+                amphibiousMeetStand = null;
+            }
+            return;
+        }
+        if (now < nextAmphibiousScan) return;
         nextAmphibiousScan = now + 20;
         if (!wet) {
             amphibiousBed = null;
@@ -399,10 +409,12 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             return;
         }
         amphibiousSunStand = null;
-        int sunTests = 0;
+        int sunTests = 0, sunChecked = 0;
         for (var edge : Waters.edges(body, body.position(), 12, false)) {
+            if (++sunChecked > 16) break;
             var stand = edge.stand(body.getBbWidth());
             var cell = BlockPos.containing(stand);
+            if (!body.level().canSeeSky(cell)) continue;
             if (++sunTests > 4) break;
             if (body.life().reachable(cell, false)) {
                 amphibiousSunStand = stand;
@@ -431,14 +443,26 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
 
     /** Same {@link WaterHome} wishes and {@link AquaticLife} memory as hat-boat aquatic bodies, adapted to walking in and out of water. */
     private void amphibious(List<Desire> out) {
+        if (body.isPassenger() || !AquaticLife.selfReliant(body)) return;
         var life = body.life();
         var p = life.personality();
+        var headcount = body.family().headcount();
+        var perceived = headcount.perceivedNow();
         long now = body.level().getGameTime();
         String running = runner == null ? null : runner.intent().id();
         boolean wet = body.isInWaterOrBubble();
         boolean dusk = AquaticLife.dusk(body.level()), rain = AquaticLife.rain(body);
         boolean heldShore = dusk || rain || body.isPanicking() || life.nutrition() < 35 || life.energy() < 30 || body.family().shoreBirthDue();
-        if ("sun_ashore".equals(running) && !heldShore && amphibiousSunStand != null) {
+        boolean heldReturn = WaterHome.amphibiousHeld(
+                body.isVehicle() || body.family().carry().carrying(),
+                perceived.stream().anyMatch(y -> y.life().isSleeping()) || headcount.sleeperNear(),
+                body.family().searchingChild() || !headcount.away().isEmpty() || body.family().strayInSight(),
+                !headcount.nursing().isEmpty() || body.family().hasChildAwaitingFeed(),
+                perceived.stream().anyMatch(y -> !y.profile().amphibious() && !y.isInWaterOrBubble()),
+                body.family().shoreBirthDue(),
+                life.energy());
+        boolean sunny = amphibiousSunStand != null && body.level().canSeeSky(BlockPos.containing(amphibiousSunStand));
+        if ("sun_ashore".equals(running) && !heldShore && sunny) {
             var stand = amphibiousSunStand;
             double stay = Math.max(42, WaterHome.sunWish(2400, true, life.temperature().hot(), p.boldness(), p.attachment()));
             out.add(Desire.of(DOMAIN, "sun_ashore", floor(stay), () -> List.of(BlockPos.containing(stand)),
@@ -450,7 +474,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                             amphibiousMeetStand != null ? amphibiousMeetStand : amphibiousPeer.position(),
                             id -> metAshore.put(id, now + 1200 + 12L * (100 - p.attachment())))));
         }
-        if ("return_water".equals(running) && amphibiousRunningBed != null && !body.isPanicking()) {
+        if ("return_water".equals(running) && amphibiousRunningBed != null && !body.isPanicking() && !heldReturn) {
             var bed = amphibiousRunningBed;
             out.add(Desire.of(DOMAIN, "return_water", floor(Math.max(35, homeWish())),
                     () -> List.of(bed, body.blockPosition().getX() >> 3, body.blockPosition().getZ() >> 3),
@@ -462,9 +486,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             double pull = Math.max(Math.max(foodStay, weatherNow().draw()), breed());
             boolean hasNest = life.homeStand() != null;
             double nightPull = dusk && hasNest ? num("night_pull", 60) : 0;
-            boolean held = body.family().searchingChild() || body.family().shoreBirthDue()
-                    || body.family().hasChildAwaitingFeed() || life.energy() < 15;
-            double want = WaterHome.weighed(homeWish(), 0, pull, nightPull, held);
+            double want = WaterHome.weighed(homeWish(), 0, pull, nightPull, heldReturn);
             if (!"return_water".equals(running) && amphibiousBed != null) {
                 var bed = amphibiousBed;
                 out.add(Desire.of(DOMAIN, "return_water", floor(want),
@@ -482,7 +504,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (!"return_water".equals(running)) amphibiousRunningBed = null;
         if (heldShore) return;
         long inWaterTicks = enteredWaterAt < 0 ? 0 : Math.max(0, now - enteredWaterAt);
-        if (!"sun_ashore".equals(running) && amphibiousSunStand != null) {
+        if (!"sun_ashore".equals(running) && sunny) {
             double sun = WaterHome.sunWish(inWaterTicks, true, life.temperature().hot(), p.boldness(), p.attachment());
             if (sun > 0) {
                 var stand = amphibiousSunStand;

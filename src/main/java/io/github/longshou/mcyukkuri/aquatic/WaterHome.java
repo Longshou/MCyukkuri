@@ -174,6 +174,14 @@ public final class WaterHome {
         return (kinOrMate ? 42 : 28) * (0.4 + 0.6 * social) * (0.35 + 0.65 * near);
     }
 
+    /** True when an amphibious body must stay ashore instead of walking into water (carrying, tending or missing young, non-amphibious young ashore, birth due, or spent). */
+    static boolean amphibiousHeld(boolean carrying, boolean youngAsleep, boolean youngMissing,
+                                  boolean nursingOrFeed, boolean nonAmphibiousYoungAshore,
+                                  boolean shoreBirthDue, double energy) {
+        return carrying || youngAsleep || youngMissing || nursingOrFeed
+                || nonAmphibiousYoungAshore || shoreBirthDue || energy < 15;
+    }
+
     /**
      * Unease per minute after {@code ticksAway}: none inside the four-day grace, then growing from nothing over a day.
      * Attached and timid ones feel it most (one the steady ease covers never feels it); beside open water half.

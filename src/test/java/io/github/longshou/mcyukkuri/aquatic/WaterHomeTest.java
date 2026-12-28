@@ -100,6 +100,7 @@ class WaterHomeTest {
 
     @Test void amphibiousShoreWishesGrowWithTimeAndSocialBond() {
         assertEquals(0, WaterHome.sunWish(500, false, false, 50, 50));
+        assertEquals(0, WaterHome.sunWish(5000, false, false, 50, 50));
         assertEquals(0, WaterHome.sunWish(5000, true, true, 50, 50));
         assertEquals(0, WaterHome.sunWish(100, true, false, 50, 50));
         double early = WaterHome.sunWish(1500, true, false, 80, 30);
@@ -110,6 +111,17 @@ class WaterHomeTest {
         double kinNear = WaterHome.meetWish(80, 80, 60, true, 3);
         double strangerFar = WaterHome.meetWish(30, 30, 30, false, 12);
         assertTrue(kinNear > strangerFar && strangerFar > 0);
+    }
+
+    @Test void amphibiousReturnHoldsForPassengersYoungAndNonAmphibiousBroodAshore() {
+        assertFalse(WaterHome.amphibiousHeld(false, false, false, false, false, false, 80));
+        assertTrue(WaterHome.amphibiousHeld(true, false, false, false, false, false, 80));
+        assertTrue(WaterHome.amphibiousHeld(false, true, false, false, false, false, 80));
+        assertTrue(WaterHome.amphibiousHeld(false, false, true, false, false, false, 80));
+        assertTrue(WaterHome.amphibiousHeld(false, false, false, true, false, false, 80));
+        assertTrue(WaterHome.amphibiousHeld(false, false, false, false, true, false, 80));
+        assertTrue(WaterHome.amphibiousHeld(false, false, false, false, false, true, 80));
+        assertTrue(WaterHome.amphibiousHeld(false, false, false, false, false, false, 10));
     }
 
     @Test void itBreaksSeveralTimesAsSlowlyAsALonelyChildAndMakingDoSlowsIt() {
