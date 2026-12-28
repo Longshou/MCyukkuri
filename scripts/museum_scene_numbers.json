@@ -507,6 +507,8 @@
     "greet_forced": "MD-47",
     "home_attacked": "MD-48",
     "swaddle_grown": "MD-49",
-    "hail_shout": "MD-50"
+    "hail_shout": "MD-50",
+    "treasures": "MD-61",
+    "fat_reimu": "MD-63"
   }
 }
