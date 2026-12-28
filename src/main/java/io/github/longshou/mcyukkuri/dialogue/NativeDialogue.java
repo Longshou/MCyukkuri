@@ -397,7 +397,8 @@ public final class NativeDialogue {
                  "parting_gaze", "parting_over",
                  "mold_notice", "mold_warn", "mold_scorn", "mold_sorrow", "mold_plea", "mold_resist", "mold_leave", "mold_child_cry" -> 2;
             case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "ration_give", "ration_get", "rule_blocked",
-                 "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack", "shard_gathered", "accessory_mended",
+                 "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack",
+                 "migrate_look_back", "migrate_set_out", "migrate_arrive", "shard_gathered", "accessory_mended",
                  "hatless_scorn", "hatless_jeer", "hatless_shoo", "hatless_whisper", "hatless_answer", "hatless_monster",
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).

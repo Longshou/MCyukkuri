@@ -629477,6 +629477,1206 @@
       "basis": "wp-swaddle-1227 subadult and young-voiced grown pet swaddle reaction; project-original wording, voiced"
     },
     {
+      "id": "reimu.adult.s_migrate_look_back_plain",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちさん、いままで ありがとう よ。",
+      "chinese": "家先生，谢谢你一直照顾哦。",
+      "english": "Mr. Home, thank you for everything.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "reimu.adult.s_migrate_look_back_timid",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "ゆぅ…… おうちさん、さよなら よ……",
+      "chinese": "油呜……家先生，再见了哦……",
+      "english": "Yuu... goodbye, Mr. Home...",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "reimu.adult.s_migrate_look_back_proud",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちさん、もっと ゆっくりできる とこ いくよ。",
+      "chinese": "家先生，去更能油库里的地方哦。",
+      "english": "Mr. Home, we're off somewhere cozier.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "reimu.juvenile.s_migrate_look_back_plain",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちしゃん、ばいばい にぇ。",
+      "chinese": "家鲜笋，拜拜捏。",
+      "english": "Bye-bye, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "marisa.adult.s_migrate_look_back_plain",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちさん、ありがとう だぜ。",
+      "chinese": "家先生，多谢了贼。",
+      "english": "Thanks for the stay, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "marisa.adult.s_migrate_look_back_timid",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "ゆぅ…… ここ、すこし さみしい ぜ。",
+      "chinese": "油呜……离开这里有点难过贼。",
+      "english": "Yuu... leaving here feels lonely, ze.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "marisa.adult.s_migrate_look_back_proud",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "あばよ おうちさん、つぎ の ほうが いい ぜ！",
+      "chinese": "拜拜家先生，下个地方会更好贼！",
+      "english": "See ya, Mr. Home—the next place'll be better, ze!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "marisa.juvenile.s_migrate_look_back_plain",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちしゃん、ばいばい だじぇ。",
+      "chinese": "家鲜笋，拜拜嗒杰。",
+      "english": "Bye-bye, Mr. Home, je.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "alice.adult.s_migrate_look_back_plain",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちさん、おせわに なった わ。",
+      "chinese": "家先生，多谢照应了呢。",
+      "english": "Thank you for sheltering us, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "alice.adult.s_migrate_look_back_timid",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "ゆぅ…… はなれる の は さみしい わ……",
+      "chinese": "油呜……离开这里真叫油舍不得呢……",
+      "english": "Yuu... it's sad to leave you...",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "alice.adult.s_migrate_look_back_proud",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "さよなら おうちさん、もっと きれいな とこへ いくわ。",
+      "chinese": "再见家先生，要去更整洁的地方呢。",
+      "english": "Goodbye, Mr. Home; we'll find somewhere neater.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "alice.juvenile.s_migrate_look_back_plain",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちしゃん、ありがとう にょ。",
+      "chinese": "家鲜笋，谢谢你哟。",
+      "english": "Thanks, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "chen.adult.s_migrate_look_back_plain",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちさん、ばいばい よー！",
+      "chinese": "家先生，拜拜哟——！",
+      "english": "Bye-bye, Mr. Home!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "chen.adult.s_migrate_look_back_timid",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "みゃー…… おうちさん、さみしい よー……",
+      "chinese": "喵——……家先生，有点舍不得哟——……",
+      "english": "Mya... I'll miss you, Mr. Home...",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "chen.adult.s_migrate_look_back_proud",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちさん、またね！ もっと いい とこ みつける よー！",
+      "chinese": "家先生，再见啦！去找更棒的地方哟——！",
+      "english": "See you, Mr. Home! We'll find an even better spot!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "chen.juvenile.s_migrate_look_back_plain",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "おうちしゃん、ばいばい よー。",
+      "chinese": "家鲜笋，拜拜哟——。",
+      "english": "Bye-bye, Mr. Home!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_look_back_plain",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "むきゅ…… おうちさん、ありがとう わ。",
+      "chinese": "姆啾……家先生，多谢了呢。",
+      "english": "Mukyu... thank you, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_look_back_timid",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "むきゅ…… もう すめない のね…… さみしい わ。",
+      "chinese": "姆啾……这里住不下了呢……好难过呢。",
+      "english": "Mukyu... we can't stay here anymore... how sad.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_look_back_proud",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "むきゅ、ここ は おしまい わ。いい ばしょ へ いくわ。",
+      "chinese": "姆啾，这里到头了呢。去更好的地方呢。",
+      "english": "Mukyu, our time here is done. On to better ground.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "patchouli.juvenile.s_migrate_look_back_plain",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "むきゅ…… おうちしゃん、ばいばい わ。",
+      "chinese": "姆啾……家鲜笋，拜拜呢。",
+      "english": "Mukyu... bye-bye, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_look_back_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "みょん！ おうちさん、ありがとう よ。",
+      "chinese": "咪呦！家先生，谢谢哦。",
+      "english": "Miyo! Thank you, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_look_back_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "みょん…… さよなら おうちさん……",
+      "chinese": "咪呦……再见啦家先生……",
+      "english": "Miyo... goodbye, Mr. Home...",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_look_back_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "みょん！ つぎ の おうち も まもる よ。",
+      "chinese": "咪呦！下一个家先生也要守好哦。",
+      "english": "Miyo! I'll guard the next home too.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "myon.miyo.juvenile.s_migrate_look_back_plain",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "miyo",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "みょん！ おうちしゃん、ばいばい。",
+      "chinese": "咪呦！家鲜笋，拜拜。",
+      "english": "Miyo! Bye-bye, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_look_back_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "ちーんぽ！ おうちさん、ありがとう よ。",
+      "chinese": "金寶！家先生，谢谢哦。",
+      "english": "Kinbao! Thank you, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_look_back_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "ちーんぽ…… さよなら おうちさん……",
+      "chinese": "金寶……再见啦家先生……",
+      "english": "Kinbao... goodbye, Mr. Home...",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_look_back_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "ちーんぽ！ つぎ の おうち も まもる よ。",
+      "chinese": "金寶！下一个家先生也要守好哦。",
+      "english": "Kinbao! I'll guard the next home too.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "myon.kinbao.juvenile.s_migrate_look_back_plain",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_look_back"
+      ],
+      "japanese": "ちーんぽ！ おうちしゃん、ばいばい。",
+      "chinese": "金寶！家鲜笋，拜拜。",
+      "english": "Kinbao! Bye-bye, Mr. Home.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "reimu.adult.s_migrate_set_out_plain",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "さあ、みんな いっしょに いくよ。",
+      "chinese": "好啦，大家一起走哦。",
+      "english": "Come on, let's go together.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "reimu.adult.s_migrate_set_out_timid",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "はぐれないで…… ゆっくり ついて きて よ。",
+      "chinese": "别走散哦……慢慢跟紧哦。",
+      "english": "Don't split up... stay close, okay?",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "reimu.adult.s_migrate_set_out_proud",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "しゅっぱつ よ！ いい くさば へ いくよ！",
+      "chinese": "出发哦！去找好草场哦！",
+      "english": "Off we go! To a lush meadow!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "reimu.juvenile.s_migrate_set_out_plain",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "みんな、いっしょに いくにぇ。",
+      "chinese": "大家一起走捏。",
+      "english": "Let's go together.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "marisa.adult.s_migrate_set_out_plain",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "よし、みんな ついて こい だぜ！",
+      "chinese": "好，大家跟上贼！",
+      "english": "Alright, follow me, ze!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "marisa.adult.s_migrate_set_out_timid",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "ゆっくり いこう ぜ、おいてかない から な。",
+      "chinese": "慢慢走贼，不会丢下谁的。",
+      "english": "Take it slow, ze—nobody gets left behind.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "marisa.adult.s_migrate_set_out_proud",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "まりさ に まかせて しゅっぱつ だぜ！",
+      "chinese": "交给魔理沙，出发贼！",
+      "english": "Leave it to Marisa—move out, ze!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "marisa.juvenile.s_migrate_set_out_plain",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "いくじぇ、おくれない で じぇ！",
+      "chinese": "走咯，别掉队嗒杰！",
+      "english": "Let's go, don't lag behind, je!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "alice.adult.s_migrate_set_out_plain",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "みんな、ならんで あるく わよ。",
+      "chinese": "大家排好一起走呢。",
+      "english": "Everyone, walk together neatly.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "alice.adult.s_migrate_set_out_timid",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "きをつけて、そばに いて ね。",
+      "chinese": "小心点，靠在身边呢。",
+      "english": "Be careful and stay close.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "alice.adult.s_migrate_set_out_proud",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "とかいは らしく しっかり すすむ わよ！",
+      "chinese": "拿出都会派的样子，稳稳前进呢！",
+      "english": "Walk properly like a city-style yukkuri!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "alice.juvenile.s_migrate_set_out_plain",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "いっしょに いく にょ。",
+      "chinese": "一起走哟。",
+      "english": "Let's go together.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "chen.adult.s_migrate_set_out_plain",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "みんな、しゅっぱつ よー！",
+      "chinese": "大家出发哟——！",
+      "english": "Time to go, everyone!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "chen.adult.s_migrate_set_out_timid",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "はぐれちゃ いや よー、ついて きて よー。",
+      "chinese": "不要走散哟——，跟上来哟——。",
+      "english": "Don't get lost, follow along!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "chen.adult.s_migrate_set_out_proud",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "いちばんまえ は ちぇん よー！ いくよー！",
+      "chinese": "最前面是橙哟——！走喽——！",
+      "english": "Chen takes the lead! Let's go!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "chen.juvenile.s_migrate_set_out_plain",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "いくよー、ついてきて よー。",
+      "chinese": "走哟——，跟上哟——。",
+      "english": "Let's go, follow me!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_set_out_plain",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "むきゅ、あしもと に きをつけて いくわ。",
+      "chinese": "姆啾，小心脚下走呢。",
+      "english": "Mukyu, watch your step as we go.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_set_out_timid",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "むきゅ…… おそくても いいから、そろって ね。",
+      "chinese": "姆啾……慢点没关系，别掉队呢。",
+      "english": "Mukyu... go slowly, just stay together.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_set_out_proud",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "むきゅ、みち は おぼえてる わ。ついて きて。",
+      "chinese": "姆啾，路线记着呢。跟我来呢。",
+      "english": "Mukyu, I know the way. Follow me.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "patchouli.juvenile.s_migrate_set_out_plain",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "むきゅ、いっしょに いくわ。",
+      "chinese": "姆啾，一起走呢。",
+      "english": "Mukyu, let's go together.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_set_out_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "みょん！ みんな、いくよ。",
+      "chinese": "咪呦！大家走哦。",
+      "english": "Miyo! Let's move out.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_set_out_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "みょん…… はなれずに きて よ。",
+      "chinese": "咪呦……别离开太远哦。",
+      "english": "Miyo... stay close behind.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_set_out_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "みょん！ まえ は まかせて いくよ！",
+      "chinese": "咪呦！前面交给我，出发哦！",
+      "english": "Miyo! I'll guard the front—let's go!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "myon.miyo.juvenile.s_migrate_set_out_plain",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "miyo",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "みょん！ いっしょに いく。",
+      "chinese": "咪呦！一起走。",
+      "english": "Miyo! Let's go together.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_set_out_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "ちーんぽ！ みんな、いくよ。",
+      "chinese": "金寶！大家走哦。",
+      "english": "Kinbao! Let's move out.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_set_out_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "ちーんぽ…… はなれずに きて よ。",
+      "chinese": "金寶……别离开太远哦。",
+      "english": "Kinbao... stay close behind.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_set_out_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "ちーんぽ！ まえ は まかせて いくよ！",
+      "chinese": "金寶！前面交给我，出发哦！",
+      "english": "Kinbao! I'll guard the front—let's go!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "myon.kinbao.juvenile.s_migrate_set_out_plain",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_set_out"
+      ],
+      "japanese": "ちーんぽ！ いっしょに いく。",
+      "chinese": "金寶！一起走。",
+      "english": "Kinbao! Let's go together.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "reimu.adult.s_migrate_arrive_plain",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ついたよ！ ここ なら ゆっくり できるよ！",
+      "chinese": "到啦哦！这里能油库里了哦！",
+      "english": "We're here! We can take it easy here!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "reimu.adult.s_migrate_arrive_timid",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "よかった…… やっと あんしん できるよ。",
+      "chinese": "太好了……终于能安心了哦。",
+      "english": "Thank goodness... we're safe at last.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "reimu.adult.s_migrate_arrive_proud",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ふふん、ここ が あたらしい おうちさん よ！",
+      "chinese": "哼哼，这里就是新的家先生哦！",
+      "english": "Hmph, this is our brand-new Mr. Home!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "reimu.juvenile.s_migrate_arrive_plain",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ついたにぇ！ ゆっくり できるにぇ！",
+      "chinese": "到啦捏！能油库里啦捏！",
+      "english": "We're here! So cozy!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "marisa.adult.s_migrate_arrive_plain",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ついた ぜ！ いい くさば だぜ！",
+      "chinese": "到了贼！好棒的草场贼！",
+      "english": "Made it, ze! Great meadow, ze!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "marisa.adult.s_migrate_arrive_timid",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ふぅ…… ぶじ に ついて よかった ぜ。",
+      "chinese": "呼……平安到了太好了贼。",
+      "english": "Phew... glad we made it safely, ze.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "marisa.adult.s_migrate_arrive_proud",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "まりさ の みちびき で ばっちり ついた ぜ！",
+      "chinese": "靠魔理沙带路顺顺当当到了贼！",
+      "english": "Marisa led the way right here, ze!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "marisa.juvenile.s_migrate_arrive_plain",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ついた だじぇ！ やった じぇ！",
+      "chinese": "到咯嗒杰！好耶嗒杰！",
+      "english": "We made it, je! Yay, je!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "alice.adult.s_migrate_arrive_plain",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ついた わ。いい ばしょ ね。",
+      "chinese": "到了呢。真是不错的地方呢。",
+      "english": "We're here. What a lovely spot.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "alice.adult.s_migrate_arrive_timid",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "よかった わ…… ここ なら おちつける わ。",
+      "chinese": "太好了呢……在这里能安心了呢。",
+      "english": "Good... we can settle down here safely.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "alice.adult.s_migrate_arrive_proud",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "すてきな とかいは の あたらしい おうち わ！",
+      "chinese": "真是配得上都会派的新家呢！",
+      "english": "A splendid new city-style home!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "alice.juvenile.s_migrate_arrive_plain",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ついた にょ！ きれい にょ！",
+      "chinese": "到啦哟！好漂亮哟！",
+      "english": "We're here! It's so pretty!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "chen.adult.s_migrate_arrive_plain",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ついた よー！ いっぱい むしゃむしゃ よー！",
+      "chinese": "到啦哟——！有好多嚼嚼哟——！",
+      "english": "We're here! Lots of munch-munch!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "chen.adult.s_migrate_arrive_timid",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "みゃー…… やっと ついた よー……",
+      "chinese": "喵——……终于到啦哟——……",
+      "english": "Mya... we finally made it...",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "chen.adult.s_migrate_arrive_proud",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "さいこう の ばしょ みつけた よー！",
+      "chinese": "找到最棒的地方哟——！",
+      "english": "Found the very best place!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "chen.juvenile.s_migrate_arrive_plain",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ついた よー！ うれしい よー！",
+      "chinese": "到啦哟——！好开心哟——！",
+      "english": "We're here! So happy!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_arrive_plain",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "むきゅ、ここ なら たべもの も だいじょうぶ わ。",
+      "chinese": "姆啾，这里的食物先生没问题呢。",
+      "english": "Mukyu, food looks safe here.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_arrive_timid",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "むきゅ…… ぶじ に ついて、ほっと した わ。",
+      "chinese": "姆啾……平安到达，松口气呢。",
+      "english": "Mukyu... relieved we arrived safely.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "patchouli.adult.s_migrate_arrive_proud",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "むきゅ、よみ どおり の いい ばしょ わ。",
+      "chinese": "姆啾，正如预料的好地方呢。",
+      "english": "Mukyu, just as promising as expected.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "patchouli.juvenile.s_migrate_arrive_plain",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "むきゅ、ついた わ。",
+      "chinese": "姆啾，到啦呢。",
+      "english": "Mukyu, we're here.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_arrive_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "みょん！ ぶじ に ついた よ！",
+      "chinese": "咪呦！平安到啦哦！",
+      "english": "Miyo! Arrived safely!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_arrive_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "みょん…… ここ なら あんしん よ。",
+      "chinese": "咪呦……这里就安心了哦。",
+      "english": "Miyo... safe here at last.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "myon.miyo.adult.s_migrate_arrive_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "みょん！ あたらしい おうち、いい ばしょ よ！",
+      "chinese": "咪呦！新的家先生真好哦！",
+      "english": "Miyo! What a fine new home!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "myon.miyo.juvenile.s_migrate_arrive_plain",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "miyo",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "みょん！ ついた よ。",
+      "chinese": "咪呦！到啦哦。",
+      "english": "Miyo! We're here.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_arrive_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ちーんぽ！ ぶじ に ついた よ！",
+      "chinese": "金寶！平安到啦哦！",
+      "english": "Kinbao! Arrived safely!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_arrive_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ちーんぽ…… ここ なら あんしん よ。",
+      "chinese": "金寶……这里就安心了哦。",
+      "english": "Kinbao... safe here at last.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "timid"
+    },
+    {
+      "id": "myon.kinbao.adult.s_migrate_arrive_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ちーんぽ！ あたらしい おうち、いい ばしょ よ！",
+      "chinese": "金寶！新的家先生真好哦！",
+      "english": "Kinbao! What a fine new home!",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "proud"
+    },
+    {
+      "id": "myon.kinbao.juvenile.s_migrate_arrive_plain",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "kinbao",
+      "events": [
+        "migrate_arrive"
+      ],
+      "japanese": "ちーんぽ！ ついた よ。",
+      "chinese": "金寶！到啦哦。",
+      "english": "Kinbao! We're here.",
+      "origin": "project-original",
+      "basis": "wp-migrate-1227-last: household migration beats (last look back, call to set out, arrival) by species, age and temper; project-original wording, voiced",
+      "variant": "plain"
+    },
+    {
       "id": "reimu.adult.db_deibu_developed",
       "species": "reimu",
       "age": "adult",
