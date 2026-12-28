@@ -1763,7 +1763,8 @@ def record_client_batch(source, builder, batch_specs, args,
         mod = runtime / 'mod' if args.worktree is None else smoke.assemble_mod(source, runtime, java, instance)
         compile_s = round(time.monotonic() - t_compile, 2)
 
-        command = cap.client_command(runtime, java, instance, mod, output, args.size, first_person=first_person(args))
+        command = cap.client_command(runtime, java, instance, mod, output, args.size,
+                                     first_person=any(spec['view_settings'].get('first_person') for spec in batch_specs))
         if os.name != 'nt' and os.environ.get('MCY_CLIENT_WRAPPER'):
             command = shlex.split(os.environ['MCY_CLIENT_WRAPPER']) + command
         if not args.no_capture_lock:
