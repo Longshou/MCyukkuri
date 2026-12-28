@@ -748,8 +748,7 @@ public final class RaincoatShell {
             float nx = nxs[k], ny = nys[k], nz = nzs[k];
             float best = planes[k];
             for (int i = 0; i < count; i++) {
-                float d = nx * xs[i] + ny * ys[i] + nz * zs[i];
-                if (d > best) best = d;
+                best = Math.max(best, nx * xs[i] + ny * ys[i] + nz * zs[i]);
             }
             planes[k] = best;
         }
@@ -1614,8 +1613,7 @@ public final class RaincoatShell {
     }
 
     private void writeTransformed(float[] dst, int at, Vector3f pos, Vector3f normal, float u, float v) {
-        bend.bend(outPoint.set(pos));
-        bend.turn(pos.y, outNormal.set(normal));
+        bend.bend(outPoint.set(pos), outNormal.set(normal));
         // cloth that would sink below the body's sole lies on the ground instead
         write(dst, at, outPoint.x, Math.max(outPoint.y, minFloorY), outPoint.z, outNormal.x, outNormal.y, outNormal.z, u, v);
     }

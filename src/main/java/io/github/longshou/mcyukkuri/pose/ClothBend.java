@@ -16,7 +16,9 @@ final class ClothBend {
     /** Per ring the blended matrix and its inverse, three rows of four each. */
     private final float[] way, back;
     private final Matrix4f blend = new Matrix4f();
-    private final float[] m = new float[12];
+    private final float[] blended = new float[12];
+    private float[] m = blended;
+    private int o;
     /** Whether the bend from this ring to the next is one and the same, and the ring under the height last asked for. */
     private final boolean[] even;
     private int level;
@@ -60,33 +62,47 @@ final class ClothBend {
         to[at + 8] = from.m02(); to[at + 9] = from.m12(); to[at + 10] = from.m22(); to[at + 11] = from.m32();
     }
 
+    /** Points {@link #m} from {@link #o} on at the bend for this height, blended only where the ring above bends otherwise. */
     private void at(float[] table, float y) {
         int last = height.length - 1, k = 0;
         while (k < last - 1 && y > height[k + 1]) k++;
         level = k;
-        float share = last == 0 ? 0 : Math.clamp((y - height[k]) / (height[k + 1] - height[k]), 0f, 1f);
-        int a = k * 12, b = Math.min(k + 1, last) * 12;
-        for (int i = 0; i < 12; i++) m[i] = table[a + i] + (table[b + i] - table[a + i]) * share;
+        float share = last == 0 ? 0 : (y - height[k]) / (height[k + 1] - height[k]);
+        if (even[k] || share <= 0) { m = table; o = k * 12; return; }
+        if (share >= 1) { m = table; o = k * 12 + 12; return; }
+        int a = k * 12, b = a + 12;
+        for (int i = 0; i < 12; i++) blended[i] = table[a + i] + (table[b + i] - table[a + i]) * share;
+        m = blended; o = 0;
     }
 
     /** The bend at a height as a whole. */
     void at(float height, Matrix4f out) {
         at(way, height);
-        out.set(m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, m[3], m[7], m[11], 1);
+        out.set(m[o], m[o + 4], m[o + 8], 0, m[o + 1], m[o + 5], m[o + 9], 0, m[o + 2], m[o + 6], m[o + 10], 0, m[o + 3], m[o + 7], m[o + 11], 1);
     }
 
     /** Bends a point of the straight body. */
     void bend(Vector3f p) {
         at(way, p.y);
         float x = p.x, y = p.y, z = p.z;
-        p.set(m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]);
+        p.set(m[o] * x + m[o + 1] * y + m[o + 2] * z + m[o + 3], m[o + 4] * x + m[o + 5] * y + m[o + 6] * z + m[o + 7], m[o + 8] * x + m[o + 9] * y + m[o + 10] * z + m[o + 11]);
+    }
+
+    /** Bends a point and a direction at it, the direction to unit length. */
+    void bend(Vector3f p, Vector3f n) {
+        bend(p);
+        turned(n);
     }
 
     /** Bends a direction at a height, to unit length. */
     void turn(float height, Vector3f n) {
         at(way, height);
+        turned(n);
+    }
+
+    private void turned(Vector3f n) {
         float x = n.x, y = n.y, z = n.z;
-        n.set(m[0] * x + m[1] * y + m[2] * z, m[4] * x + m[5] * y + m[6] * z, m[8] * x + m[9] * y + m[10] * z).normalize();
+        n.set(m[o] * x + m[o + 1] * y + m[o + 2] * z, m[o + 4] * x + m[o + 5] * y + m[o + 6] * z, m[o + 8] * x + m[o + 9] * y + m[o + 10] * z).normalize();
     }
 
     /** The place of a posed point on the straight body. */
@@ -97,9 +113,9 @@ final class ClothBend {
         float x = p.x, y = p.y, z = p.z, u, v = about, w;
         for (int round = 0; ; round++) {
             at(back, v);
-            u = m[0] * x + m[1] * y + m[2] * z + m[3];
-            float next = m[4] * x + m[5] * y + m[6] * z + m[7];
-            w = m[8] * x + m[9] * y + m[10] * z + m[11];
+            u = m[o] * x + m[o + 1] * y + m[o + 2] * z + m[o + 3];
+            float next = m[o + 4] * x + m[o + 5] * y + m[o + 6] * z + m[o + 7];
+            w = m[o + 8] * x + m[o + 9] * y + m[o + 10] * z + m[o + 11];
             boolean still = Math.abs(next - v) < .05f || even[level];
             v = next;
             if (still || round == 3) break;
@@ -110,6 +126,6 @@ final class ClothBend {
         bend(p);
         float dx = x - p.x, dy = y - p.y, dz = z - p.z;
         at(back, v);
-        p.set(u + m[0] * dx + m[1] * dy + m[2] * dz, v + m[4] * dx + m[5] * dy + m[6] * dz, w + m[8] * dx + m[9] * dy + m[10] * dz);
+        p.set(u + m[o] * dx + m[o + 1] * dy + m[o + 2] * dz, v + m[o + 4] * dx + m[o + 5] * dy + m[o + 6] * dz, w + m[o + 8] * dx + m[o + 9] * dy + m[o + 10] * dz);
     }
 }
