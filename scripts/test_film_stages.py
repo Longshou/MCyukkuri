@@ -456,6 +456,101 @@ class FilmStagesTest(unittest.TestCase):
         self.assertEqual(st['from_tick'], 160)
         self.assertEqual(st['to_tick'], 280)
 
+    def test_thing_as_main_character_validate_plan_and_check(self):
+        mother = '352ea27a-f21a-e812-a4c4-9e4e4e01f036'
+        intruder = 'e58b79c3-e3cf-c7e8-1a49-5b7bb126573d'
+        thing_sheet = _sheet(
+            scene='stalk_vase',
+            question='橙汁瓶里的茎和液面看得清楚吗？',
+            stages=[{
+                'title': '橙汁瓶近景',
+                'who': {
+                    'name': '橙汁瓶（含茎与幼体）',
+                    'offset': [-14.0, 0.0, -14.0],
+                    'height': 0.55,
+                    'radius': 0.22,
+                    'counterpart': {'name': '待剪亲油', 'uuid': mother},
+                },
+                'cause': r'tool_click [^\n]*bottle_stem orange_juice',
+                'act': r'\[family\][^\n]*stem cut [^\n]*bottled=true juice=1\b',
+                'end': r'\[family\][^\n]*stem cut [^\n]*bottled=true juice=1\b',
+                'what': '主角是橙汁瓶，看清液面里的茎与幼体',
+                'must_see': [{'label': '瓶中液面与茎', 'kind': 'block', 'offset': [-14.0, 0.0, -14.0], 'height': 0.55}],
+                'camera_side': 'front_3q',
+                'actor_min_frac': 0.30,
+            }],
+        )
+        film_stages.validate_shot_sheet(thing_sheet)
+
+        bad_both = _sheet(stages=[{
+            **thing_sheet['stages'][0],
+            'who': {'name': '瓶', 'uuid': mother, 'world': [0.0, 64.0, 0.0]},
+        }])
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            film_stages.validate_shot_sheet(bad_both)
+
+        bad_vec = _sheet(stages=[{
+            **thing_sheet['stages'][0],
+            'who': {'name': '瓶', 'offset': [1.0, 2.0]},
+        }])
+        with self.assertRaisesRegex(ValueError, 'offset'):
+            film_stages.validate_shot_sheet(bad_vec)
+
+        anchor = (100.0, 200.0)
+        base_y = 64.0
+        bx, by, bz = 86.0, 64.0, 186.0
+        logs = [
+            '[capture] tripod scene=stalk_vase stage=0 tick=80 chosen=0 rank=200000 solid=0 foliage=0 body=0 pos=(86.00,64.70,187.10) aim=(86.00,64.26,186.00) yaw=180.0 pitch=21.8',
+            '[cmd] t=1090 tool_click src_foster bottle_stem orange_juice',
+            '[family] world t=1100 stem cut bottled=true juice=1',
+        ]
+        resolved = film_stages.resolve_sheet_from_log(thing_sheet, logs, start_gt=1000, first_tick=80, last_tick=160)
+        self.assertIsNone(resolved['stages'][0]['resolved_actor'])
+        poses = {mother: [[t, bx - 0.9, by, bz - 0.1, 0.0] for t in range(80, 161, 2)]}
+        profiles = {mother: {'species': 'reimu', 'form': 'reimu', 'stage': 'adult'}}
+        actors = {mother: {'name': '待剪亲油', 'species': 'reimu'}}
+        _, tripods = film_stages.build_tripod_schedule(
+            resolved, {'pose': poses, 'profiles': profiles, 'actors': actors},
+            first_tick=80, last_tick=160, scene_anchor=anchor, field_base_y=base_y,
+        )
+        self.assertTrue(tripods)
+        self.assertEqual(tripods[0]['actor'], '')
+        self.assertGreaterEqual(tripods[0]['actor_med_frac'], 0.30)
+
+        cam_pos = (bx, by + 0.55, bz + 1.05)
+        yaw, pitch = film_stages.tripod_yaw_pitch(cam_pos, (bx - 0.2, by + 0.27, bz))
+        frames = [{'tick': t, 'cam': [cam_pos[0], cam_pos[1], cam_pos[2], yaw, pitch], 'tripodStage': 0} for t in range(80, 161, 2)]
+        ok = film_stages.check_filmed_shot(
+            thing_sheet, log_lines=logs, frames=frames, poses=poses, profiles=profiles,
+            actors=actors, start_gt=1000, camera={'mode': 'tripod'},
+            scene_anchor=anchor, field_base_y=base_y,
+        )
+        self.assertTrue(ok['ok'], ok['errors'])
+
+        # Far camera makes the bottle smaller than 0.30 height -> refused.
+        far_pos = (bx, by + 1.0, bz + 6.0)
+        fy, fp = film_stages.tripod_yaw_pitch(far_pos, (bx - 0.2, by + 0.27, bz))
+        far_frames = [{'tick': t, 'cam': [far_pos[0], far_pos[1], far_pos[2], fy, fp], 'tripodStage': 0} for t in range(80, 161, 2)]
+        small = film_stages.check_filmed_shot(
+            thing_sheet, log_lines=logs, frames=far_frames, poses=poses, profiles=profiles,
+            actors=actors, start_gt=1000, camera={'mode': 'tripod'},
+            scene_anchor=anchor, field_base_y=base_y,
+        )
+        self.assertFalse(small['ok'])
+        self.assertTrue(any('too small' in e for e in small['errors']), small['errors'])
+
+        # Third body standing in front of the bottle -> refused as hidden.
+        poses_hid = {**poses, intruder: [[t, bx, by, bz + 0.5, 0.0] for t in range(80, 161, 2)]}
+        profiles_hid = {**profiles, intruder: {'species': 'marisa', 'form': 'marisa', 'stage': 'adult'}}
+        actors_hid = {**actors, intruder: {'name': '路人魔理沙', 'species': 'marisa'}}
+        hid = film_stages.check_filmed_shot(
+            thing_sheet, log_lines=logs, frames=frames, poses=poses_hid, profiles=profiles_hid,
+            actors=actors_hid, start_gt=1000, camera={'mode': 'tripod'},
+            scene_anchor=anchor, field_base_y=base_y,
+        )
+        self.assertFalse(hid['ok'])
+        self.assertTrue(any('hidden' in e for e in hid['errors']), hid['errors'])
+
 
 if __name__ == '__main__':
     unittest.main()
