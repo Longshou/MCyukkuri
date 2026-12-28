@@ -27,9 +27,4 @@ public final class GreetingMath {
         if (closeness >= BondLevels.AFFINITY_CLOSE) return "happy";
         return !owned && closeness < BondLevels.AFFINITY_ACQUAINTED ? "look_up_curious" : "open_smile";
     }
-
-    /** Whether a greeting line speaks as though babies are present nearby (excludes mere similes like 像教小贝比那样). */
-    public static boolean isBabyPresentLine(String text) {
-        return text != null && !text.contains("像教小贝比") && (text.contains("小贝比") || text.contains("小家伙"));
-    }
 }

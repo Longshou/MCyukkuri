@@ -45,7 +45,7 @@ public final class GreetingReflex {
 
     public enum State {
         GLAD("hello", "open_smile", YukkuriAction.GREET, null),
-        SHY("greet_shy", "shy_peek", YukkuriAction.SHY, null),
+        SHY("greet_shy", "confused_small", YukkuriAction.GREET, null),
         SLEEPY("greet_sleepy", "waking", YukkuriAction.GREET, After.STARTLE),
         MOUTH_FULL("greet_mouth_full", "mouth_full", YukkuriAction.GREET, null),
         HURT("greet_hurt", "squeezed_frown", YukkuriAction.BRACE, After.SOB),
@@ -96,19 +96,6 @@ public final class GreetingReflex {
     /** Whether this event is one of the reflex greetings (excluded from everyday silencing). */
     public static boolean isReflexEvent(String event) {
         return event != null && (event.startsWith("greet_") && !event.startsWith("greet_after_"));
-    }
-
-    /** Whether this event belongs to the greeting reflex or its short after-beat. */
-    public static boolean isGreetingLineEvent(String event) {
-        return isReflexEvent(event) || (event != null && event.startsWith("greet_after_"));
-    }
-
-    /** Whether a living juvenile or baby is nearby (care kin or visible within 8 blocks). */
-    public static boolean hasBabyNear(YukkuriEntity entity) {
-        if (!(entity.level() instanceof ServerLevel level)) return false;
-        return !level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
-                y -> y != entity && y.isAlive() && !y.family().adult()
-                        && (Bonds.careKin(entity, y) || Senses.sees(entity, y))).isEmpty();
     }
 
     /**

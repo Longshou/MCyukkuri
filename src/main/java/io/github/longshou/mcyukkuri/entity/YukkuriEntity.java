@@ -2468,13 +2468,6 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             var clean = spokenChoices.stream().filter(l -> !"cocky".equals(l.variant())).toList();
             if (!clean.isEmpty()) spokenChoices = clean;
         }
-        if (io.github.longshou.mcyukkuri.social.GreetingReflex.isGreetingLineEvent(event)
-                && !io.github.longshou.mcyukkuri.social.GreetingReflex.hasBabyNear(this)) {
-            var clean = spokenChoices.stream()
-                    .filter(l -> !io.github.longshou.mcyukkuri.social.GreetingMath.isBabyPresentLine(NativeDialogue.rawText(l.key())))
-                    .toList();
-            if (!clean.isEmpty()) spokenChoices = clean;
-        }
         // The grunt of a full mouth is over once the mouth is empty: the line that was waiting for it (the relish after a swallow) takes over.
         if (!spokenChoices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
         boolean freshCall = NativeDialogue.ignoresGap(event);
