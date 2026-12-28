@@ -336,7 +336,9 @@ class Biomes(Field):
 class Meadow(Field):
     """Daily life: a plain meadow with a few trees."""
     def features(self):
-        return scatter_trees(self, 8, 11, keep_out=22)
+        # The broken-kotatsu scene turns the middle snowy; every clear puts plains back.
+        return (scatter_trees(self, 8, 11, keep_out=22)
+                + fillbiome_boxes(self.cx - 12, self.cz - 12, self.cx + 12, self.cz + 12, 'minecraft:plains'))
 
 
 class Family(Field):

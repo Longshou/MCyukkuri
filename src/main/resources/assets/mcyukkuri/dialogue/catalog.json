@@ -72101,6 +72101,78 @@
     "sound": "voice.original.marisa.young.s_kotatsu_warm"
   },
   {
+    "id": "marisa.adult.s_kotatsu_stew_ripe",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_kotatsu_stew_ripe",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "kotatsu_stew_ripe"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.marisa.adult.s_kotatsu_stew_ripe"
+  },
+  {
+    "id": "marisa.young.s_kotatsu_stew_ripe",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_kotatsu_stew_ripe",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "kotatsu_stew_ripe"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.marisa.young.s_kotatsu_stew_ripe"
+  },
+  {
+    "id": "marisa.adult.s_kotatsu_stew_robbed",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_kotatsu_stew_robbed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "kotatsu_stew_robbed"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.marisa.adult.s_kotatsu_stew_robbed"
+  },
+  {
+    "id": "marisa.young.s_kotatsu_stew_robbed",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_kotatsu_stew_robbed",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "kotatsu_stew_robbed"
+    ],
+    "ticks": 65,
+    "sound": "voice.original.marisa.young.s_kotatsu_stew_robbed"
+  },
+  {
+    "id": "marisa.adult.s_kotatsu_broken",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_kotatsu_broken",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "kotatsu_broken"
+    ],
+    "ticks": 147,
+    "sound": "voice.original.marisa.adult.s_kotatsu_broken"
+  },
+  {
+    "id": "marisa.young.s_kotatsu_broken",
+    "key": "dialogue.mcyukkuri.original.marisa.young.s_kotatsu_broken",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "kotatsu_broken"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.marisa.young.s_kotatsu_broken"
+  },
+  {
     "id": "reimu.adult.retest_protect_taunt",
     "key": "dialogue.mcyukkuri.original.reimu.adult.retest_protect_taunt",
     "origin": "project-original",
@@ -628426,6 +628498,58 @@
       "remilia.adult": 83
     },
     "variant": "cocky"
+  },
+  {
+    "id": "kotatsu_stew_ask.bite",
+    "key": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "kotatsu_stew_ask"
+    ],
+    "ticks": 89,
+    "sound": "",
+    "voices": {
+      "alice.baby": "voice.original.kotatsu_stew_ask.bite.alice.baby",
+      "alice.juvenile": "voice.original.kotatsu_stew_ask.bite.alice.juvenile",
+      "alice.adult": "voice.original.kotatsu_stew_ask.bite.alice.adult",
+      "chen.baby": "voice.original.kotatsu_stew_ask.bite.chen.baby",
+      "chen.juvenile": "voice.original.kotatsu_stew_ask.bite.chen.juvenile",
+      "chen.adult": "voice.original.kotatsu_stew_ask.bite.chen.adult",
+      "marisa.baby": "voice.original.kotatsu_stew_ask.bite.marisa.baby",
+      "marisa.juvenile": "voice.original.kotatsu_stew_ask.bite.marisa.juvenile",
+      "marisa.adult": "voice.original.kotatsu_stew_ask.bite.marisa.adult",
+      "myon.baby": "voice.original.kotatsu_stew_ask.bite.myon.baby",
+      "myon.juvenile": "voice.original.kotatsu_stew_ask.bite.myon.juvenile",
+      "myon.adult": "voice.original.kotatsu_stew_ask.bite.myon.adult",
+      "patchouli.baby": "voice.original.kotatsu_stew_ask.bite.patchouli.baby",
+      "patchouli.juvenile": "voice.original.kotatsu_stew_ask.bite.patchouli.juvenile",
+      "patchouli.adult": "voice.original.kotatsu_stew_ask.bite.patchouli.adult",
+      "reimu.baby": "voice.original.kotatsu_stew_ask.bite.reimu.baby",
+      "reimu.juvenile": "voice.original.kotatsu_stew_ask.bite.reimu.juvenile",
+      "reimu.adult": "voice.original.kotatsu_stew_ask.bite.reimu.adult"
+    },
+    "voiceTicks": {
+      "alice.baby": 64,
+      "alice.juvenile": 77,
+      "alice.adult": 83,
+      "chen.baby": 55,
+      "chen.juvenile": 65,
+      "chen.adult": 69,
+      "marisa.baby": 62,
+      "marisa.juvenile": 76,
+      "marisa.adult": 82,
+      "myon.baby": 67,
+      "myon.juvenile": 82,
+      "myon.adult": 89,
+      "patchouli.baby": 64,
+      "patchouli.juvenile": 76,
+      "patchouli.adult": 81,
+      "reimu.baby": 62,
+      "reimu.juvenile": 76,
+      "reimu.adult": 82
+    }
   },
   {
     "id": "beg_ask.bite",
