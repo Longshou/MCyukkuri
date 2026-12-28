@@ -33,14 +33,6 @@ public final class Performances {
     }
 
     private static final int MILESTONE_RETRY_FROM = 10, MILESTONE_RETRY_LIMIT = 160;
-    private static final Set<String> MILESTONES = Set.of(
-            "joy.child_grown", "joy.lesson_learned", "joy.skill_shine",
-            "joy.meal_joy", "joy.meal_tasty",
-            "joy.birth_done", "joy.egg_laid", "joy.egg_hatched", "joy.home_egg_hatched",
-            "joy.home_match", "joy.match_intro", "joy.expecting_mother", "joy.expecting_father",
-            "joy.greet_newborn", "joy.late_birth_overjoyed");
-
-    static boolean isMilestone(String semantic) { return MILESTONES.contains(semantic); }
 
     private static boolean canDeferMilestone(YukkuriEntity body, String semantic) {
         if (!body.isAlive() || body.isRemoved() || body.body().dying() || body.coldStiff()
@@ -51,7 +43,7 @@ public final class Performances {
     /** Show the reaction immediately even when the listener needs a moment to answer aloud. */
     public static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
         if (playOnce(body, semantic, facts, speechDelay)) return true;
-        if (isMilestone(semantic) && canDeferMilestone(body, semantic)) {
+        if (Moments.milestone(semantic) && canDeferMilestone(body, semantic)) {
             long now = body.level().getGameTime();
             PetScenes.await(body, now + MILESTONE_RETRY_FROM, now + MILESTONE_RETRY_LIMIT, expired -> {
                 if (!canDeferMilestone(body, semantic)) {

@@ -137,6 +137,16 @@ public final class Moments {
     public static int ticks(String id) { return Math.max(1, (int)Math.ceil(duration(id)*20)); }
     /** The run a row writes for itself, else {@code fallback}. */
     public static int ticks(String id, int fallback) { var value = row(id).get("ticks"); return value == null ? fallback : value.getAsInt(); }
+    private static final java.util.Set<String> MILESTONES = java.util.Set.of(
+            "joy.child_grown", "joy.lesson_learned", "joy.skill_shine",
+            "joy.meal_joy", "joy.meal_tasty",
+            "joy.birth_done", "joy.egg_laid", "joy.egg_hatched", "joy.home_egg_hatched",
+            "joy.home_match", "joy.match_intro", "joy.expecting_mother", "joy.expecting_father",
+            "joy.greet_newborn", "joy.late_birth_overjoyed");
+
+    /** Whether the semantic id is a life milestone that retries briefly if the body is momentarily busy instead of dropping. */
+    public static boolean milestone(String semantic) { return MILESTONES.contains(semantic); }
+
     /** Whether the row is a decorative flourish: it never repaints an activity face and never lingers. */
     public static boolean decorative(String id) { var value = row(id).get("decorative"); return value != null && value.getAsBoolean(); }
     /** Whether the row's line is spoken at its clip's start rather than as the reaction's own line. */

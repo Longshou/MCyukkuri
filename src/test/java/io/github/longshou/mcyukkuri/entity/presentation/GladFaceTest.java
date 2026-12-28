@@ -109,7 +109,7 @@ class GladFaceTest {
             assertEquals(false, Moments.decorative(defaultRow), semantic + " must not be decorative: " + defaultRow);
             assertEquals("teary_smile", opening(semantic, Facts.of("").mood("teary_smile")), semantic + " shows tearful joy in low spirits");
             assertEquals("closed_smile", opening(semantic, Facts.of("").mood("closed_smile")), semantic + " shows a small smile near rest");
-            assertEquals(true, Performances.isMilestone(semantic), semantic + " retries when busy");
+            assertEquals(true, Moments.milestone(semantic), semantic + " retries when busy");
         }
         assertEquals("achievement", PresentationFit.RULES.causes().get("joy.child_grown"));
         assertEquals("achievement", PresentationFit.RULES.causes().get("joy.lesson_learned"));
