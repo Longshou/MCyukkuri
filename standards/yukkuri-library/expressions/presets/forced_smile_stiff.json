@@ -1,0 +1,37 @@
+{
+  "id": "forced_smile_stiff",
+  "label": "吓坏了还咧着嘴",
+  "group": "害怕",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "worry_tall_strong",
+    "eye": "wide_pinpoint_white",
+    "mouth": "grin_slit",
+    "blush": "pallor",
+    "tear": "none",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/694f48153f82fe2e182e.png",
+    "face_eye_right": "expressions/parts/3d8720d5010ffa20faa7.png",
+    "face_brow_left": "expressions/parts/76defdc561158725ec85.png",
+    "face_brow_right": "expressions/parts/b75685439fea3215545c.png",
+    "face_blush_left": "expressions/parts/ad0be37f1e3af51a2124.png",
+    "face_blush_right": "expressions/parts/9aac3c918a8a8c005332.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/f738a85d6a7c57673c37.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the shared eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-28",
+    "card": "face-greet-r4.3"
+  }
+}

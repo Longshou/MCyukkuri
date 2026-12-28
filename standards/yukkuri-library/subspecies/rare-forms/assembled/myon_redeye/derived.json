@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 10561
+    "recoloured_eye_pixels": 10921
   },
   "textures": {
     "admonish": "fd6bcb7106e5034946f4a95de9af3a8d38e75ac0a2e132bbcf5739d85ce4e653",
@@ -39,6 +39,10 @@
     "blurted_clamp": "c0e61efb1bca7733dc4a5f312cbcf75944df71c00167c4d7347c60c4bb85e805",
     "bluster": "d621b28eddf7ecb273f495c00ed9060cdfc06625449e32e51c689657eb0d919d",
     "braced_glare": "0daece141d18f55ade23bdf0d276e2f3590219241d1d35b7177ecf78ff060cb1",
+    "broken_howl": "cbf9f98b2e5dc566b483748abba78a7544a193258dd194e9f1227742630a2438",
+    "broken_howl_b": "66f4cb5e80244e78016165a5fe741e9c7a57cddf33b94a8f7cb9a98ac8b4eb16",
+    "broken_swim": "62a248b010c0ebbec599b586c4b60338f580a4320b7b67a6bad602ba1b9d73b6",
+    "broken_swim_b": "34ea11101b0970e7080db8bed1a4f95a57adadcaccf954be71b21db37fcc128f",
     "caught_mouthful": "70455f6615f6d03002a0306039aaddfcc427943be8d452a2186198f27e7dacf1",
     "chewing": "346550e0087c36d2ed2e9d7aef06b9886e00488d578d76ac65c27926043ff112",
     "closed_smile": "3a6d269fcc53054e1bc417ca9c16ec48b167cd8eb3ab5600307ca0c87813d20b",
@@ -84,6 +88,7 @@
     "fond_look": "aa81e6e4c26af1d0dfa0e78a89b028c3f2f68f5473914554c426ba15039e9d8d",
     "food_squeal": "892752e0cac983958fedbf07d112483e7f9b647ed66ce9be8bf24e4ee7bc390d",
     "forced_smile_pain": "91d4bacaa85ff8ea0475f21fbbe1d0776cb0594f6a42ebebfb304c03eb89a260",
+    "forced_smile_stiff": "0162cd2b71ba33efb7a44c8d68c291293df321908a5cde5a9a568d2268fb965f",
     "forced_smile_teary": "7d05fccbe0c440d5974852d36b75492347b2ec7877166e770b73d4d8e354a1b4",
     "forlorn": "a168c64c8115e87296edf03f893491c7b985e5b12c8f3f2e85bbb7f63114fd9d",
     "frozen": "deaa00dbb350cf6a0fab26147ad38ea6e0083b951f8b4defa926c790232c9b82",
@@ -106,6 +111,8 @@
     "impact_teary": "86599425ad6d3b875c1b22db438f6ce9892488611beb87807e62c69be97ed78b",
     "impatient": "5d126895f0ece0d25fa208201891624122b7c941a1c70ece71892d3e48030a30",
     "indignant_start": "8e5da8b473cd4d50fa84c72f80b2182d6d953bd05d99b76695c0454156862634",
+    "jaw_drag": "f4a0d0a894a5d6d0a900d0b111d2c51cd96462c9d1334b1fbdc0fbee98b05361",
+    "jaw_wave": "7dd1861204cec9492c2f09837d0999d22bedb9f446cb0fdd58efd509499330fa",
     "landing": "f5758958687e5a38385ad4055346b6a0f32fb49271c2b9968465bfc748459785",
     "leak_flow": "92ecd95ee7e0d66823183f05e93a285f0be0c3e3e814f23bc09d74032cd809b8",
     "leak_startle": "dfc5dfbc8e678f26b1cb481a9ee99eeaae7734270ee59b33bc8031e1966bc5b9",
