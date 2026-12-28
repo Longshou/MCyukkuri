@@ -237,6 +237,8 @@ public final class OperationLife {
     /** The player lets go: a held body is lowered to where the player points when it fits there, otherwise it drops from the hand. */
     void letGo(Player player){
         ease();
+        // Set down before it knew the hand: the wonder ends here, not at the bottom of the way down.
+        endWonder();
         setDown=pose==Pose.LIFT?pointedSpot(player):null;
         lowering=0;
         HandHold.tell(entity,operator,HandHold.Lasting.NONE);
@@ -400,11 +402,9 @@ public final class OperationLife {
     boolean perform(Player player,CareAction action){
         // False when a scold arrived inside its cooldown: the pet still answers on screen, but nothing lasting is taught again.
         boolean statApplied=true;
-        // Anything else the hand does cuts the flight short: the act has its own answer.
-        if(action!=CareAction.LIFT)endSky();
         // Asleep, fainted, dazed or out of its senses it does not feel itself leave the ground; read before the hand wakes it.
         boolean aware=action==CareAction.LIFT&&!entity.life().isSleeping()&&!entity.life().groggy()&&entity.life().drugSleep()==0
-                &&!entity.coldStiff()&&!entity.mind().active()&&!entity.body().dying();
+                &&!entity.coldStiff()&&!entity.mind().active()&&!overcome();
         boolean done=switch(action){
             case COLD -> {
                 // A scold that reaches a pet at its secret act (or one that denied) is the catch: the performance then takes the scold as its verdict.
@@ -471,7 +471,7 @@ public final class OperationLife {
                         && player.getUUID().equals(warmedBy)
                         && entity.level().getGameTime() <= warmedUntil;
                 HomeClaim.displaced(entity,player);
-                if(aware)fly();
+                if(aware)fly(player);
                 else takenUp(player);
                 yield true;
             }
@@ -581,20 +581,32 @@ public final class OperationLife {
         return done;
     }
     /**
-     * The first moments off the ground, at every age, wild or pet: a state of its own, wide-eyed and looking about, that feeds neither
-     * mood nor bond. Pain and danger still break in.
+     * The first moments off the ground, at every age, wild or pet: wide-eyed and looking about, feeding neither mood nor bond. It is an
+     * ordinary reaction in the shared order: what already holds the face above it keeps it, and the answer comes at once instead.
      */
-    private void fly(){
+    private void fly(Player player){
         long since=heldAt<0?-1:entity.level().getGameTime()-heldAt;
         var p=entity.life().personality();
-        skyLength=skyLeft=OperationRules.skyTicks(since,p.selfControl(),p.intelligence());
-        entity.holdReaction(YukkuriAction.LOOK_AROUND,"curious","airborne",skyLength);
+        int ticks=OperationRules.skyTicks(since,p.selfControl(),p.intelligence());
+        // The lift is the hand's act, whoever's hand it is: its line is not lost to what the body has just said.
+        entity.ownerAction();
+        if(!entity.showReaction(YukkuriAction.LOOK_AROUND,"curious","airborne",ticks,FaceRules.Tier.MEDIUM)){
+            takenUp(player);
+            return;
+        }
+        skyLength=skyLeft=ticks;
         GameplayLog.event(entity,"interaction","flying; actor={} ticks={} since_held={}",operator,skyLength,since);
     }
-    private void endSky(){
-        if(skyLeft==0)return;
-        skyLeft=0;
-        if(entity.reactingTo("airborne"))entity.cancelReaction();
+    /** Pain, a fresh blow, tears, grief or panic: what such a body feels comes before any wonder. */
+    private boolean overcome(){
+        var feeling=entity.mind().feeling();
+        return entity.hurtTime>0||entity.body().dying()||entity.body().condition().needsPainExpression()||entity.isPanicking()
+                ||entity.fleeing()||entity.grieving()||feeling.terrified()||feeling.kind()==EmotionCourse.Kind.GRIEF&&!feeling.fading()
+                ||FaceRules.Mood.of(entity.presentedFace())==FaceRules.Mood.SAD;
+    }
+    /** The wonder leaves the face at once; whatever the body feels, or the hand has since done to it, shows. */
+    private void endWonder(){
+        if(skyLeft>0&&entity.reactingTo("airborne"))entity.cancelReaction();
     }
     /**
      * What the body makes of the hand holding it: an owned pet (past newcomer settling) by its own numbers and its relation, any other
@@ -874,12 +886,16 @@ public final class OperationLife {
             if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
                 entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,
                         pose==Pose.GRIP?"squeezed":"sudden_lift", "handling", 120L);
+            if(skyLeft>0&&overcome())endWonder();
             if(skyLeft>0&&--skyLeft==0){
                 if(entity.reactingTo("airborne"))entity.cancelReaction();
-                // What it says now answers the hand: the "flying" line, heard long enough by now, does not swallow it.
-                entity.ownerAction();
-                takenUp((Player)actor);
-                entity.pet().contact(operator,true);
+                // A hand that is squeezing by now has its own answer; otherwise the lift gets the one it is owed.
+                if(pose==Pose.LIFT){
+                    // What it says now answers the hand: the "flying" line, heard long enough by now, does not swallow it.
+                    entity.ownerAction();
+                    takenUp((Player)actor);
+                    entity.pet().contact(operator,true);
+                }
             }
             boolean ownPet = entity.pet().ownedBy(actor.getUUID()) && entity.pet().isPet();
             int beat = pose == Pose.LIFT && !ownPet && !entity.life().groggy() ? OperationRules.liftBeat(elapsed - skyLength) : 0;
@@ -1146,7 +1162,10 @@ public final class OperationLife {
         boolean wasLift = pose == Pose.LIFT && !squeezed;
         if (remaining == OperationRules.UNTIL_LET_GO && operator != null) HandHold.tell(entity, operator, HandHold.Lasting.NONE);
         boolean wasWarmed = liftWarmed;
-        endSky();
+        // Still in the air: it never took the hand for what it is, so there is no being put down to answer either.
+        boolean midAir = skyLeft > 0;
+        endWonder();
+        skyLeft = 0;
         if (inHand()) heldAt = entity.level().getGameTime();
         // A gentle put-down or grip release needs the hand actor before fields are cleared.
         var holder = (wasLift || wasGrip) && entity.isAlive() ? loadedOperator() : null;
@@ -1173,7 +1192,9 @@ public final class OperationLife {
         if (wasLift && !"interrupted".equals(reason) && holder instanceof LivingEntity hand
                 && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire()
                 && !entity.life().isSleeping() && !entity.life().groggy() && !entity.isPanicking()) {
-            if (hand instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()) {
+            if (midAir) {
+                GameplayLog.event(entity, "interaction", "set down mid flight; holder={} reason={}", hand.getUUID(), reason);
+            } else if (hand instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()) {
                 var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PUT_DOWN,
                         ownerHandSubject(entity, owner.getUUID(), wasWarmed));
                 playOwnerHand(entity, beat, owner);

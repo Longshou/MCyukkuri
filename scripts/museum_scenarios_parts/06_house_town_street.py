@@ -4112,6 +4112,61 @@ add('wheel_carried', 'town', '拿在手里：抚摸、夸、骂，右键才放�
                        r'\[interaction\][^\n]*let go; ', r'operation ended; actor=\S+ pose=LIFT elapsed=4\d\d [^\n]*reason=released'],
                forbid=[_HELD_ENDS % 'LIFT']))
 
+# The first two seconds in a hand: a wild grown one, a wild baby, a pet lifted twice over and a pet set down while still in the air.
+_lf_ids = {n: _uuid_text('lifted', n) for n in ('lf_wild', 'lf_baby', 'lf_twice', 'lf_brief')}
+_lf_cmds = [(1, 'yukkuri scenario tool_operator enter'),
+            (40, f'yukkuri scenario care_click {sel("lf_wild")} stranger_lift'), (130, f'yukkuri scenario care_click {sel("lf_wild")} hand_end'),
+            (180, f'yukkuri scenario care_click {sel("lf_baby")} stranger_lift'), (270, f'yukkuri scenario care_click {sel("lf_baby")} hand_end'),
+            (320, f'yukkuri scenario owner_at {sel("lf_twice")} watch'), (321, f'yukkuri scenario care_click {sel("lf_twice")} lift'),
+            (400, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
+            (440, f'yukkuri scenario care_click {sel("lf_twice")} lift'), (520, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
+            (580, f'yukkuri scenario owner_at {sel("lf_brief")} watch'), (581, f'yukkuri scenario care_click {sel("lf_brief")} lift'),
+            (596, f'yukkuri scenario care_click {sel("lf_brief")} hand_end'),
+            (700, 'yukkuri scenario tool_operator leave')]
+
+
+def _lifted_check(window):
+    def rows(n, what):
+        return [(int(m[1]), m[2]) for m in re.finditer(rf'uuid={_lf_ids[n]} t=(\d+)[^\n]* {what}', window)]
+
+    def flights(n):
+        return [(t, int(ticks), int(since)) for t, ticks, since in
+                ((int(m[1]), m[2], m[3]) for m in re.finditer(rf'uuid={_lf_ids[n]} t=(\d+)[^\n]* flying; actor=\S+ ticks=(\d+) since_held=(-?\d+)', window))]
+
+    for n in ('lf_wild', 'lf_baby'):
+        flew, answered = flights(n), rows(n, r'lifted beat=0 ()')
+        if not flew or not rows(n, r'line event=airborne ()'):
+            return f'{n} must fly and say so when a stranger lifts it, got {flew}'
+        if not answered or answered[0][0] - flew[0][0] < flew[0][1] - 1:
+            return f'{n} must answer the stranger only after its flight {flew}, got {answered}'
+    twice = flights('lf_twice')
+    if len(twice) != 2 or twice[0][2] != -1 or twice[1][2] < 0 or twice[1][1] >= twice[0][1]:
+        return f'the pet lifted again knows the hand: two flights, the second shorter, got {twice}'
+    brief = flights('lf_brief')
+    if len(brief) != 1:
+        return f'the pet set down in mid-flight must have flown once, got {brief}'
+    if not rows('lf_brief', r'set down mid flight()'):
+        return 'the pet was not set down while still in the air'
+    answers = rows('lf_brief', r'(?:owner_hand moment=|beat=newcomer_lift_|semantic=joy\.feel_valued)()')
+    if answers:
+        return f'set down in mid-flight there is no lift or put-down answer, got {answers}'
+    return None
+
+
+add('lifted', 'meadow', '刚被抱起的头两秒：好像在天上飞', '抱起头两秒：好像在天上飞',
+    '野生灵梦、野生赤油、两只自家宠物。抱起来的头两秒，每只都睁大眼睛东张西望说“好像在天上飞”，之后才按生熟和性子反应；'
+    '同一只马上再抱只愣一小下；两秒没到就放下，它当场收起惊奇，也不会高兴地讨抱。',
+    '约 40 秒', [
+        *_call_court,
+        yk('reimu', -6, 2, 'lf_wild', label='野生', uuid=uid('lifted', 'lf_wild'), lead=True, yaw=0, boldness=60, extra=_CALM),
+        yk('reimu', -2, 2, 'lf_baby', label='野生赤油', uuid=uid('lifted', 'lf_baby'), stage='baby', yaw=0, boldness=60, extra=_CALM),
+        yk('reimu', 2, 2, 'lf_twice', label='抱两次', uuid=uid('lifted', 'lf_twice'), yaw=0, boldness=60, attachment=80, extra=_CALM),
+        yk('marisa', 6, 2, 'lf_brief', label='马上放下', uuid=uid('lifted', 'lf_brief'), yaw=0, boldness=60, attachment=80, extra=_CALM),
+        *own('lf_twice'), *own('lf_brief')], env=DAY, vantage=(0, 10),
+    smoke=dict(ticks=740, commands=_lf_cmds, verify=_lifted_check,
+               expect=[r'\[interaction\][^\n]*flying; actor=\S+ ticks=\d+ since_held=-1'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
+
 _VERDICT_PETS = ('timid_a', 'timid_b', 'bold_a', 'bold_b')
 
 
