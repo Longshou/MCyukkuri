@@ -730,6 +730,7 @@ public final class YukkuriModel {
         Skin.blend(point, new Vector3f(), bind, world);
         int feature = featureBones[v];
         if (feature >= 0) featureTransforms[feature].transformPosition(point);
+        applySqueeze(point);
         var m0 = world[bind.first()].get3x3(new Matrix3f());
         if (bind.weight() > 0) {
             var m1 = world[bind.second()].get3x3(new Matrix3f());
