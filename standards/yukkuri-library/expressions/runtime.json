@@ -1034,7 +1034,7 @@
     "reimu_deibu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json",
       "neutral_source": "art/source/rounded-runtime/reimu_deibu/textures/neutral.png",
-      "angry_source": "art/source/rounded-runtime/reimu_deibu/textures/angry.png",
+      "own_faces": "body-standard/features/deibu-mature/faces.py",
       "existing_textures": [
         "neutral",
         "open_smile",
@@ -1071,22 +1071,6 @@
         "squeezed_sob"
       ],
       "retained_textures": {
-        "neutral": "art/source/rounded-runtime/reimu_deibu/textures/confused.png",
-        "open_smile": "art/source/rounded-runtime/reimu_deibu/textures/open_smile.png",
-        "happy": "art/source/rounded-runtime/reimu_deibu/textures/happy.png",
-        "closed_smile": "art/source/rounded-runtime/reimu_deibu/textures/closed_smile.png",
-        "smug": "art/source/rounded-runtime/reimu_deibu/textures/confused.png",
-        "cry": "art/source/rounded-runtime/reimu_deibu/textures/cry.png",
-        "teary": "art/source/rounded-runtime/reimu_deibu/textures/teary.png",
-        "drool": "art/source/rounded-runtime/reimu_deibu/textures/drool.png",
-        "confused": "art/source/rounded-runtime/reimu_deibu/textures/confused.png",
-        "yawn": "art/source/rounded-runtime/reimu_deibu/textures/yawn.png",
-        "sleep": "art/source/rounded-runtime/reimu_deibu/textures/sleep.png",
-        "puff": "art/source/rounded-runtime/reimu_deibu/textures/angry.png",
-        "surprise": "art/source/rounded-runtime/reimu_deibu/textures/surprise.png",
-        "chewing": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
-        "satisfied": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
-        "sleepy": "art/source/rounded-runtime/reimu_deibu/textures/sleep.png",
         "remains_burned": "art/source/remains/textures/reimu_deibu/remains_burned.png",
         "remains_crushed": "art/source/remains/textures/reimu_deibu/remains_crushed.png",
         "remains_dissolving": "art/source/remains/textures/reimu_deibu/remains_dissolving.png",
@@ -1263,7 +1247,7 @@
     "reimu_wasa_deibu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json",
       "neutral_source": "art/source/rounded-runtime/reimu_deibu/textures/neutral.png",
-      "angry_source": "art/source/rounded-runtime/reimu_deibu/textures/angry.png",
+      "own_faces": "body-standard/features/deibu-mature/faces.py",
       "existing_textures": [
         "neutral",
         "open_smile",
@@ -1300,22 +1284,6 @@
         "squeezed_sob"
       ],
       "retained_textures": {
-        "neutral": "art/source/rounded-runtime/reimu_deibu/textures/confused.png",
-        "open_smile": "art/source/rounded-runtime/reimu_deibu/textures/open_smile.png",
-        "happy": "art/source/rounded-runtime/reimu_deibu/textures/happy.png",
-        "closed_smile": "art/source/rounded-runtime/reimu_deibu/textures/closed_smile.png",
-        "smug": "art/source/rounded-runtime/reimu_deibu/textures/confused.png",
-        "cry": "art/source/rounded-runtime/reimu_deibu/textures/cry.png",
-        "teary": "art/source/rounded-runtime/reimu_deibu/textures/teary.png",
-        "drool": "art/source/rounded-runtime/reimu_deibu/textures/drool.png",
-        "confused": "art/source/rounded-runtime/reimu_deibu/textures/confused.png",
-        "yawn": "art/source/rounded-runtime/reimu_deibu/textures/yawn.png",
-        "sleep": "art/source/rounded-runtime/reimu_deibu/textures/sleep.png",
-        "puff": "art/source/rounded-runtime/reimu_deibu/textures/angry.png",
-        "surprise": "art/source/rounded-runtime/reimu_deibu/textures/surprise.png",
-        "chewing": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
-        "satisfied": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
-        "sleepy": "art/source/rounded-runtime/reimu_deibu/textures/sleep.png",
         "remains_burned": "art/source/remains/textures/reimu_wasa_deibu/remains_burned.png",
         "remains_crushed": "art/source/remains/textures/reimu_wasa_deibu/remains_crushed.png",
         "remains_dissolving": "art/source/remains/textures/reimu_wasa_deibu/remains_dissolving.png",

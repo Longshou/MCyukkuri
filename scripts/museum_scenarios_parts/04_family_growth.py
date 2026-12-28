@@ -895,6 +895,8 @@ add('fat_reimu', 'meadow', '灵胖脾气与带娃：和善灵胖（有伴侣）v
         item('minecraft:apple', 4, 14, 2),
     ],
     env=DAY, vantage=(0, 18, 180, 14),
+    # The demo follows the kind one; the other view stays with the ordinary one, 28 blocks away.
+    capture=dict(views={'': {}, 'solo': dict(follow=f'@e[tag={tag("fr_solo_m")},limit=1]')}),
     reads=[('读左家和善灵胖', f'yukkuri status {sel("fr_deibu_m")} raw'),
            ('读左家魔理沙', f'yukkuri status {sel("fr_partner_f")} raw'),
            ('读右家普通灵胖', f'yukkuri status {sel("fr_solo_m")} raw'),

@@ -35,6 +35,7 @@ import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.SplitMesh;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
+import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Items;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -147,7 +148,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             else if (!entity.getMouthItem().isEmpty() || !entity.getMouthBodyFood().isEmpty()
                     || !entity.getCarriedItem().isEmpty() && !HeldItemPresentation.braidCarried(entity)
                     || ParentCarry.mouthCarrying(entity) || HeldItemPresentation.hasMouthKit(entity))
-                face = "teary_frown";
+                face = (entity.subspeciesFlags() & SubspeciesLife.DEIBU_FLAG) != 0
+                        ? StateOverrides.face("mouth.full") : "teary_frown";
         }
         return FaceLibrary.expression(entity, face);
     }

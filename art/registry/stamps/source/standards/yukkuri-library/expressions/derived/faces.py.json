@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/expressions/derived/faces.py",
   "args": [],
   "code": {
-    "standards/yukkuri-library/expressions/derived/faces.py": "a4316dc11265dca25784edd3f1ada4ce16cf5654",
+    "standards/yukkuri-library/expressions/derived/faces.py": "06b56f22eb7983f2df28ed96202d09ced2f4a43c",
     "standards/yukkuri-library/tools/face_palette.py": "000ed1471537683edf92699032215e82c26cc545"
   },
   "inputs": {
@@ -34,6 +34,12 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/README.md": "85558aa3255391887a1cc6d60212bd85e21c3b73",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "9a52956c4b4368c2ceb189cb9ede86ab198c2848",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/candidate.json": "dc39804cd01696db449da48e5c21cbd716dac4c1",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json": "79e4346f5dcd3e66e6003f9a9ff4cb1e9bf9dfde",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py": "2f188a0d71a9028cb963e17260bbca4eb216af96",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/recipe.json": "744f780c410228a0cc0b0e4dc4b8959cd9a9a0c4",
       "standards/yukkuri-library/expressions/derived/leak_preview.py": "318f8d94c338f7e374cacb160d3328d5d3de2f06"
     }
   },
@@ -41,7 +47,12 @@
     "files": {}
   },
   "read_patterns": [
-    "src/main/resources/assets/mcyukkuri/yukkuri/"
+    "src/main/resources/assets/mcyukkuri/yukkuri/",
+    "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json",
+    "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+    "standards/yukkuri-library/body-standard/features/deibu-mature/recipe.json",
+    "standards/yukkuri-library/character_appearance.py",
+    "standards/yukkuri-library/expressions/runtime.json"
   ],
   "reads": {
     "files": {
@@ -69,7 +80,12 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa"
+      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json": "79e4346f5dcd3e66e6003f9a9ff4cb1e9bf9dfde",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py": "2f188a0d71a9028cb963e17260bbca4eb216af96",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/recipe.json": "744f780c410228a0cc0b0e4dc4b8959cd9a9a0c4",
+      "standards/yukkuri-library/character_appearance.py": "a8ec969e087846507f27725625b6d3605bf3a225",
+      "standards/yukkuri-library/expressions/runtime.json": "70c845ccb7b8395b29a16f7ea7890ee1ea757abd"
     }
   },
   "listed": {},
@@ -77,8 +93,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "cb702db1e05ed7d8a908e02f068dc99921a34e3b",
+    "blob": "13a157b4ade5985a6dfee4969375bd81a57f3cff",
     "inputs_digest": "d1679891d9a0bedc6ef54b3bc12c48489c2b581b283e23309606d2a83fe5f110",
-    "outputs_digest": "d19240417702279856a0525277e195b97c2fe6d8d649c3887cb19eebc541ab53"
+    "outputs_digest": "a8db3700080d4ac62c512d94ea19720ad54ef806710dd017a263be5936a0b5f1"
   }
 }
