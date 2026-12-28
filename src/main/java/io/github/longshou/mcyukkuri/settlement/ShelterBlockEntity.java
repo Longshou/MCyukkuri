@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
+import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.registry.ModItems;
@@ -172,6 +173,81 @@ public final class ShelterBlockEntity extends BlockEntity {
     /** The planned store cell inside the cavity, or null. */
     public BlockPos pileCell() { return naturalPile; }
     public boolean owns(UUID id) { return residents.containsKey(id); }
+    /** True when this burrow is sound, unboarded, not owned by {@code seeker}, and not shared with {@code seeker}'s kin. */
+    public boolean canInspectAsEmpty(YukkuriEntity seeker) {
+        return kind() == ShelterBlock.Kind.BURROW && !owns(seeker.getUUID()) && sound()
+                && moisture < 85 && dirt < 90 && !DenBarrier.sealed(this)
+                && Departure.allowsAddress(seeker, worldPosition)
+                && residents.keySet().stream().noneMatch(id -> related(seeker.getUUID(), id));
+    }
+    /** True when bedding, private nests, or enlarged family beds suggest occupants live here even while absent. */
+    public boolean hasWarmBed() {
+        return lining >= 2 || !privateNests.isEmpty() || !largeBeds.isEmpty() || !nestProjects.isEmpty();
+    }
+    /**
+     * Atomically hands a sound unboarded burrow to {@code winner} (and any fitting {@code joining} members).
+     * Never wipes an absent owner's {@link HabitatLife} address (sight rule); previous residents' personal nest
+     * materials and unfinished nest projects drop as real items while shared stores, lining, large beds, and twigs stay.
+     */
+    public boolean takeOver(YukkuriEntity winner, List<YukkuriEntity> joining) {
+        return takeOver(winner, joining, false, false);
+    }
+    /**
+     * Atomically hands a sound unboarded burrow to {@code winner} (and any fitting {@code joining} members).
+     * Never removes an unrelated resident who is physically lying inside {@code this} den unless {@code allowEvict}
+     * (contest verdict) or {@code allowWithBabies} (scoundrel taking a nest with only babies inside).
+     */
+    public boolean takeOver(YukkuriEntity winner, List<YukkuriEntity> joining, boolean allowEvict, boolean allowWithBabies) {
+        if (!(level instanceof ServerLevel server) || kind() != ShelterBlock.Kind.BURROW || !sound() || DenBarrier.sealed(this))
+            return false;
+        if (beds().isEmpty() || capacity() <= 0 || beds().stream().noneMatch(b -> winner.life().dryStand(b)))
+            return false;
+        var removedBabies = new ArrayList<YukkuriEntity>();
+        if (!allowEvict) {
+            for (var id : residents.keySet()) {
+                if (id.equals(winner.getUUID()) || related(winner.getUUID(), id)) continue;
+                if (server.getEntity(id) instanceof YukkuriEntity occupant && occupant.isAlive() && holds(occupant)) {
+                    if (occupant.family().adult() || !allowWithBabies) return false;
+                    removedBabies.add(occupant);
+                }
+            }
+        }
+        var savedResidents = new LinkedHashMap<>(residents);
+        residents.clear();
+        for (var entry : savedResidents.entrySet()) {
+            var prevId = entry.getKey();
+            int slot = entry.getValue();
+            boolean knownDead = server.getEntity(prevId) instanceof YukkuriEntity prev && !prev.isAlive();
+            if (EmptyNestBalance.keepResidentOnTakeOver(
+                    prevId.equals(winner.getUUID()), related(winner.getUUID(), prevId), knownDead, slot >= 0 && slot < beds().size())) {
+                residents.put(prevId, slot);
+            }
+        }
+        if (!winner.habitat().choose(this)) {
+            residents.clear();
+            residents.putAll(savedResidents);
+            return false;
+        }
+        for (var entry : savedResidents.entrySet()) {
+            var prevId = entry.getKey();
+            if (owns(prevId)) continue;
+            dropNestProject(prevId);
+            if (privateNests.remove(prevId)) {
+                int slot = entry.getValue();
+                if (slot >= 0 && slot < beds().size()) dropBedMaterials(beds().get(slot));
+            }
+        }
+        for (var member : joining) {
+            if (member == null || member == winner || !member.isAlive() || owns(member.getUUID())) continue;
+            if (!member.habitat().choose(this)) break;
+        }
+        // Unrelated babies cannot be carried out by a non-parent scoundrel; frighten them so they cry for returning kin (address stays).
+        for (var baby : removedBabies) {
+            if (baby.isAlive() && !owns(baby.getUUID())) baby.mind().felt(EmotionEvent.FRIGHTENED);
+        }
+        changed();
+        return true;
+    }
     /** The carton's two sleeping cells are left and right of the core. */
     public List<BlockPos> beds() {
         if(kind()==ShelterBlock.Kind.CARDBOARD)return List.of(worldPosition.relative(facing().getClockWise()),worldPosition.relative(facing().getCounterClockWise()));
@@ -425,9 +501,12 @@ public final class ShelterBlockEntity extends BlockEntity {
     }
 
     boolean related(UUID a, UUID b) {
+        if (a.equals(b)) return true;
         var family = FamilyData.get((ServerLevel)level);
-        var person = family.person(a);
-        return a.equals(b) || family.socialKin(a, b) || person != null && b.equals(person.partner());
+        if (family.socialKin(a, b)) return true;
+        var personA = family.person(a);
+        var personB = family.person(b);
+        return personA != null && b.equals(personA.partner()) || personB != null && a.equals(personB.partner());
     }
 
     private boolean claimFound(YukkuriEntity entity) {

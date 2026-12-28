@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 173,
+  "count": 180,
   "entries": [
     {
       "id": "neutral",
@@ -1113,6 +1113,55 @@
       "label": "挤着眼喘 · 合口帧 B",
       "preset": "expressions/presets/winded_squeeze_b.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "forced_smile_stiff",
+      "code": "F84",
+      "label": "吓坏了还咧着嘴",
+      "preset": "expressions/presets/forced_smile_stiff.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "broken_howl",
+      "code": "F85",
+      "label": "外眼角坠着泪嚎哭",
+      "preset": "expressions/presets/broken_howl.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "broken_howl_b",
+      "code": "F86",
+      "label": "外眼角坠着泪嚎哭 · 合口帧 B",
+      "preset": "expressions/presets/broken_howl_b.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "broken_swim",
+      "code": "F87",
+      "label": "泪光把眼睛晃花了",
+      "preset": "expressions/presets/broken_swim.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "broken_swim_b",
+      "code": "F88",
+      "label": "泪光把眼睛晃花了 · 合口帧 B",
+      "preset": "expressions/presets/broken_swim_b.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "jaw_drag",
+      "code": "F89",
+      "label": "扯着一边嘴角，斜瞪着应",
+      "preset": "expressions/presets/jaw_drag.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "jaw_wave",
+      "code": "F90",
+      "label": "憋着火，嘴抿成波浪",
+      "preset": "expressions/presets/jaw_wave.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
     }
   ],
   "deferred_ids": [],
