@@ -28,13 +28,13 @@ public final class HeldCourse {
 
     private static final double RISE = .0016, SQUEEZE = .005, CRY = .0014, FAR = .0018;
     /** Spent per tick by each step; asking, watching and weeping cost next to nothing. */
-    private static final double[] EFFORT = {0, .0004, .0006, .0008, .0011, .0014, 0};
+    private static final double[] EFFORT = {0, .0004, .0006, .0007, .0008, .001, 0};
     private static final double[] OWN_EFFORT = {.0002, .0012, .0008, 0};
     /** A held step is kept until another is clearly ahead of it. */
     private static final double HOLDS = .1;
     /** Ticks in which what is left of a worry falls to about a third, and in which a spent body has all its strength again. */
     private static final double FORGETS = 1200, RECOVERS = 2400;
-    private static final double SHOVE = .18;
+    private static final double SHOVE = .08;
 
     private double worry, strength = 1;
     private boolean soothed;

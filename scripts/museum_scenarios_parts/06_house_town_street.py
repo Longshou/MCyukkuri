@@ -3328,7 +3328,8 @@ _gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), (60, f'yukkuri scenari
              (_GKW_STROKE + 30, f'yukkuri scenario care_click {sel("gkw_child")} hand_stroke'),
              (_GKW_LET_GO, f'yukkuri scenario care_click {sel("gkw_child")} hand_end'),
              # Once they have calmed down together, the mother herself is taken up: her mate and her young watch that hand.
-             (_GKW_MATE, f'yukkuri scenario owner_at {sel("gkw_parent")} watch'),
+             (_GKW_MATE - 1, f'execute at {sel("gkw_parent")} run tp {sel("gkw_father")} ~-2 ~ ~'),
+             (_GKW_MATE, f'execute at {sel("gkw_parent")} positioned ~2 ~ ~ run yukkuri scenario tool_operator move'),
              (_GKW_MATE + 1, f'yukkuri scenario care_click {sel("gkw_parent")} stranger_lift'),
              (_GKW_MATE + 500, f'yukkuri scenario care_click {sel("gkw_parent")} hand_end'),
              (_GKW_MATE + 600, 'yukkuri scenario tool_operator leave')]

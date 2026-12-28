@@ -381,6 +381,9 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         }
     }
 
+    /** Only a grown or half-grown body throws itself at a person. */
+    private boolean grown() { return body.family().adult() || body.family().subadult(); }
+
     /** A parent, a mate or a sibling of the one in the hand. */
     private static boolean watches(YukkuriEntity p, YukkuriEntity held) {
         return Bonds.parentOf(p, held) || Bonds.eitherMate(p, held) || Bonds.careKin(p, held) && !Bonds.directParentChild(p, held);
@@ -498,7 +501,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         said.add(doing);
     }
 
-    /** What the hold does to it since it last looked, and the next thing it does about it: only between two beats, and only what it sees or hears. */
+    /** What the hold does to it since it last looked, and the next thing it does about it: only from what it sees or hears, and not mid-shove. */
     private void weigh(long now) {
         if (now - courseAt < WEIGH_EVERY) return;
         int ticks = (int) Math.min(now - courseAt, 2 * WEIGH_EVERY);
@@ -512,11 +515,11 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         double far = home == null ? 0 : ramp(Math.sqrt(home.distToCenterSqr(kin.position())), 8, 40);
         course.advance(ticks, nature, new HeldCourse.Sight(kin.operations().pose() == OperationLife.Pose.GRIP, kin.operations().cryingOut(), far));
         course.spend(ticks, doing);
-        if (now < nextBeat || shove != null) return;
+        if (shove != null) return;
         boolean owned = body.pet().ownedBy(actor.getUUID());
         // Its owner and a person it trusts are never turned on; only a grown or half-grown body rams.
         var ceiling = owned || p.relation(actor.getUUID()).closeness() >= BondLevels.TRUST_AT_20 ? HeldCourse.Step.PLEAD
-                : body.family().adult() || body.family().subadult() ? HeldCourse.Step.RAM : HeldCourse.Step.SCOLD;
+                : grown() ? HeldCourse.Step.RAM : HeldCourse.Step.SCOLD;
         var next = course.choose(doing, nature, ceiling);
         if (next == doing) return;
         doing = next;
@@ -554,7 +557,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         // Its own owner: the clinging one comes to the feet, one that dreads the owner more than it clings kowtows from a step away.
         // Anyone else: a bold one charges, the rest beg in fright.
         Reaction chosen = owned ? (ramp(p.attachment(), 40, 85) * (1 - .5 * dread) > dread ? Reaction.NUZZLE_PLEA : Reaction.KOWTOW)
-                : KinStand.charges(in) ? Reaction.CHARGE : Reaction.CRY_PLEA;
+                : grown() && KinStand.charges(in) ? Reaction.CHARGE : Reaction.CRY_PLEA;
         boolean mobile = mobile();
         GameplayLog.event(body, "kin", "witness parent={} child={} act=grip reaction={} stage=1 owned={} attachment={} boldness={} dread={} nerve={} mobile={} by={}",
                 body.getId(), young.getUUID(), id(chosen), owned, p.attachment(), p.boldness(), round(dread), round(in.nerve()), mobile, person.getUUID());
