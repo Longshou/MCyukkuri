@@ -432,7 +432,11 @@ public final class ForageTrip extends DriveGoal {
             // Nothing left to graze within reach: a failed outing for the leader's check, at most once per quarter day.
             var group = entity.settlement().group();
             long now = level().getGameTime();
-            if (group != null && now - noMeadowAt >= 6000) { noMeadowAt = now; group.commons.outing(false); }
+            if (now - noMeadowAt >= 6000) {
+                noMeadowAt = now;
+                if (group != null) group.commons.outing(false);
+                entity.settlement().noteEmptyForage(true);
+            }
             return false;
         }
         GameplayLog.event(entity,"forage","household provider={} covered={} food={} target={} urgency={}",
@@ -521,6 +525,8 @@ public final class ForageTrip extends DriveGoal {
         else if (role == Role.FAMILY) {
             var group = entity.settlement().group();
             if (group != null && (gathered > 0 || FAILED.contains(reason))) group.commons.outing(gathered > 0);
+            if (gathered > 0) entity.settlement().noteFoundFood(dest != null ? dest : entity.blockPosition(), gathered >= 3 ? 6 : 3, far);
+            else if (FAILED.contains(reason)) entity.settlement().noteEmptyForage("barren".equals(reason));
         }
         gathered = 0; levy = -1;
         storeAim = null;
