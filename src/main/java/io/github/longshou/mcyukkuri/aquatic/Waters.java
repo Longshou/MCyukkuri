@@ -95,6 +95,11 @@ final class Waters {
         return value;
     }
 
+    /** Package-visible cache helper delegating to {@link #kept} (store value types/UUIDs only, never live entities). */
+    static <T> T cached(Level level, List<Object> key, int ticks, Supplier<T> compute) {
+        return kept(level, key, ticks, compute);
+    }
+
     private static List<Object> key(Level level, Object... parts) {
         return WatersKeys.key(level.dimension(), parts);
     }
@@ -238,10 +243,31 @@ final class Waters {
                 () -> edges(body, from, range, false));
     }
 
-    /** Horizontal distance from {@code from} to the nearest bank edge within {@link #RANGE}, or {@link #RANGE} if none is nearby. */
+    /** Horizontal distance from {@code from} to the nearest dry bank cell within {@link #NEAR_BANKS}, or {@link #NEAR_BANKS} (expanding ring scan). */
     static double nearestBankDist(PlacedHatEntity hat, YukkuriEntity body, Vec3 from) {
-        var list = bankEdges(body, from, RANGE);
-        return list.isEmpty() ? RANGE : list.getFirst().edge().subtract(from).horizontalDistance();
+        var at = BlockPos.containing(from);
+        var level = body.level();
+        return kept(level, key(level, "bank_dist", at.getX() >> 1, at.getY(), at.getZ() >> 1), 40, () -> {
+            int cx = at.getX(), cy = at.getY(), cz = at.getZ();
+            for (int r = 1; r <= NEAR_BANKS; r++) {
+                double best = Double.POSITIVE_INFINITY;
+                for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                    if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
+                    int x = cx + dx, z = cz + dz;
+                    if (!level.hasChunkAt(x, z)) continue;
+                    for (int dy = 0; dy <= 1; dy++) {
+                        var p = new BlockPos(x, cy + dy, z);
+                        if (body.life().dryStand(p)) {
+                            double dist = Math.hypot(x + .5 - from.x, z + .5 - from.z);
+                            if (dist < best) best = dist;
+                            break;
+                        }
+                    }
+                }
+                if (best < Double.POSITIVE_INFINITY) return best;
+            }
+            return (double) NEAR_BANKS;
+        });
     }
 
     /** A reachable bank stand within {@link #RANGE} of {@code hat} not marked bare by {@code isBare}, or null. */
@@ -360,6 +386,12 @@ final class Waters {
     static boolean restable(PlacedHatEntity hat) {
         return AquaticLife.afloat(hat) && cell(hat) != null
                 && hat.getDeltaMovement().horizontalDistanceSqr() <= WaterHome.GENTLE_DRIFT * WaterHome.GENTLE_DRIFT;
+    }
+
+    /** Cached offer check for whether a stranded passenger has a shallow (1-block-deep) water hop exit. */
+    static boolean hasShallowExit(PlacedHatEntity hat, YukkuriEntity body) {
+        return kept(body.level(), key(body.level(), "shallow_exit", hat.getUUID(), hat.blockPosition(), body.getUUID(), body.blockPosition()), 20,
+                () -> shallowExit(hat, body) != null);
     }
 
     /** Shallow (1-block-deep) water stand within hop reach of a stranded passenger's brim when no dry bank reaches it. */
