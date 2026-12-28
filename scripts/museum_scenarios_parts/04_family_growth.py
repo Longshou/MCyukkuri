@@ -565,7 +565,7 @@ add('birth_nest_stem', 'family', '大窝里茎生，实子落在垫上', '大窝
     yk('reimu', .5, 2, 'mother', yaw=180, lead=True, **pair_ready()),
     yk('reimu', 3, 2, 'father', **pair_ready()),
     f'yukkuri scenario bond {sel("mother")} {sel("father")}', home('mother', 0, 0),
-    f'yukkuri scenario birth {sel("mother")} {sel("father")} stem "0.1,0.102,0.104,0.105,0.107"'], spot='pet_birth',
+    f'yukkuri scenario birth {sel("mother")} {sel("father")} stem "0.105,0.1,0.107,0.102,0.104"'], spot='pet_birth',
     # Conception follows scene setup. Growth and the route to the nest start together.
     capture=dict(shots=(1, 40, 200, 480), sequences=((40, 240, 5), (480, 640, 4)), observe=False,
                  views={'nest': dict(follow=f'@e[tag={tag("mother")},limit=1]', offset=(1.6, 1.7, 1.4),

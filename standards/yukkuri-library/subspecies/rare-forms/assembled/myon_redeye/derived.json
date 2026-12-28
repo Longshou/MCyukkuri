@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 10561
+    "recoloured_eye_pixels": 10657
   },
   "textures": {
     "admonish": "fd6bcb7106e5034946f4a95de9af3a8d38e75ac0a2e132bbcf5739d85ce4e653",
@@ -24,6 +24,8 @@
     "bad_taste_closed": "adcf83566dcd85b6a79d499faf85df15b272d13c9a033df58689cb1f614cd2ef",
     "bad_taste_small": "cb6396bfce96ddfc22068313239aef9e52bc73752e97c54482c9c641d5900e83",
     "begging_mercy": "527be26cd872a7ffe0430bfe38d55e3ff70bb8a41b6c5e1ad82181e4f7f72790",
+    "birth_await": "db5cba3c6d14508174e07b9bf31f67d19e1f2a952b2f269ba4a4a7637a4b5d63",
+    "birth_await_moved": "be2581f5fe4f9f8685a71043e9551f16a91729bcd89b215320cd017d31c1e91c",
     "birth_glad_closed": "855c33f7c496bda3cd36698f1b9208779684f2cf942ba69963f325159c8f2eca",
     "birth_glad_heavy": "a99f8a23e2b3a69d8ea3da3effee1bec363fa09eb2fd7cea66fac7a3dddf6e8c",
     "birth_glad_laugh": "83dce51e119dddc044daa204e6bd6d704457f090c040976a27bd8925b3ecd0d6",
