@@ -6073,7 +6073,7 @@
       ]
     },
     "joy_idle_closed_smile_short_t8_ev": {
-      "name": ["闭口微笑一闪", "闭着嘴微笑，一闪而过"],
+      "name": ["闭口微笑一闪（大事）", "闭着嘴微笑，一闪而过"],
       "loop": false,
       "hold": "SHORT",
       "lean": {"friendliness": 1},
@@ -6103,7 +6103,7 @@
       ]
     },
     "bittersweet_idle_teary_smile_short_t8_ev": {
-      "name": ["含泪笑一闪", "笑着含着泪，一闪而过"],
+      "name": ["含泪笑一闪（大事）", "笑着含着泪，一闪而过"],
       "loop": false,
       "hold": "SHORT",
       "ticks": 8,
@@ -6132,7 +6132,7 @@
       ]
     },
     "bittersweet_idle_teary_smile_medium_t100_ev": {
-      "name": ["含泪笑·小歇", "笑着含着泪，停一会儿"],
+      "name": ["含泪笑·小歇（大事）", "笑着含着泪，停一会儿"],
       "loop": false,
       "hold": "MEDIUM",
       "ticks": 100,
@@ -9876,7 +9876,7 @@
       ]
     },
     "joy_idle_open_smile_short_t60_ev": {
-      "name": ["睁眼笑（短）", "站着不动的呼吸，睁着眼的轻快笑脸"],
+      "name": ["睁眼笑（短）（大事）", "站着不动的呼吸，睁着眼的轻快笑脸"],
       "loop": false,
       "hold": "SHORT",
       "lean": {
@@ -9921,7 +9921,7 @@
       ]
     },
     "joy_idle_closed_smile_medium_t100_ev": {
-      "name": ["闭口微笑·开怀小歇", "站着不动的呼吸，闭着嘴的温和微笑"],
+      "name": ["闭口微笑·开怀小歇（大事）", "站着不动的呼吸，闭着嘴的温和微笑"],
       "loop": false,
       "hold": "MEDIUM",
       "lean": {
