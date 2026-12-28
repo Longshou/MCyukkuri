@@ -1226,6 +1226,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!level().isClientSide) sync().syncBodyYaw(yaw);
     }
 
+    /** Told at once as well: a newborn comes into the world asleep and in the shape it was last drawn in on its way. */
+    public void showNewborn(String behavior) {
+        setBehavior(behavior);
+        setAnimation(EcologyPresentation.action(behavior), true);
+        sync().expression("sleep");
+    }
+
     private boolean drivenThisTick;
 
     /** The motor stepped this body toward a goal this tick: it is its own walk, shown from the first step (not a shove or a slide). */

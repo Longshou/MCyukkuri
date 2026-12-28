@@ -10,8 +10,8 @@ def outputs():
     previous=provenance(SOURCE/'provenance.json')
     recipe=json.loads((SOURCE/'recipe.json').read_text(encoding='utf8'))
     read=lambda key:json.loads((ROOT/recipe[key]).read_text(encoding='utf8'))
-    data={'format':1,'stem':read('stem_source'),'growth':read('growth_source'),'action':read('action_source'),
-          'lengthScale':recipe['count_length_scale'],'radiusScale':recipe['count_radius_scale'],'pedicelReach':recipe['pedicel_reach'],'pedicelSide':recipe['pedicel_side'],'pedicelDropDegrees':recipe['pedicel_drop_degrees'],'variants':recipe['variants'],
+    data={'format':1,'stem':{key:value for key,value in read('stem_source').items() if key not in ('shape','note','reference')},'growth':read('growth_source'),'action':read('action_source'),
+          'lengthScale':recipe['count_length_scale'],'variants':recipe['variants'],
           # Continuous growth (art/props/family-life/stem_growth.py is the reference geometry and clearance check).
           'stemGrowth':{key:recipe['growth'][key] for key in ('extend','tip_taper','pedicel_grow','fruit_emerge','fruit_stagger','bud_scale','fruit_ripen')},
           'stemDrop':{key:value for key,value in recipe['drop'].items() if key!='note'}}

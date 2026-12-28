@@ -3764,6 +3764,116 @@
     "terror"
    ],
    "desc": "closed lips pressed to a wave with hanging ends; reads as anger swallowed"
+  },
+  "eye.await": {
+   "slot": "eye",
+   "files": [
+    "352efed30b6209d4eb88",
+    "352efed30b6209d4eb88"
+   ],
+   "fits": [
+    "affection",
+    "eager"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "standard eye lifted to a child, the light high in it and a spark of gold below"
+  },
+  "eye.await_wet": {
+   "slot": "eye",
+   "files": [
+    "9dc56f6440fff4b30ac9",
+    "9dc56f6440fff4b30ac9"
+   ],
+   "fits": [
+    "affection"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "standard eye lifted, the light high, wet glints below"
+  },
+  "mouth.held_smile": {
+   "slot": "mouth",
+   "files": [
+    "a541fb3ea47a4407a5f7"
+   ],
+   "fits": [
+    "affection",
+    "eager"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "closed smile over a held breath, the corners already up"
+  },
+  "mouth.moved_smile": {
+   "slot": "mouth",
+   "files": [
+    "9720c30587ae3e3b93e5"
+   ],
+   "fits": [
+    "affection"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "closed smile that trembles"
+  },
+  "tear.brim": {
+   "slot": "tear",
+   "files": [
+    "161254fc6a4da2208112",
+    "161254fc6a4da2208112"
+   ],
+   "fits": [
+    "affection"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "wet along the lower lid only; it does not run"
   }
  }
 }

@@ -3,55 +3,39 @@
   "stem_source": "standards/yukkuri-v1/components/common/stem.json",
   "growth_source": "standards/yukkuri-v1/profiles/growth.json",
   "action_source": "standards/yukkuri-v1/behaviors/stem-birth.json",
-  "count_length_scale": [
-    0.6,
-    0.88,
-    1.33,
-    1.83,
-    2.33
-  ],
-  "count_radius_scale": [
-    0.85,
-    0.93,
-    1.0,
-    1.1,
-    1.2
-  ],
-  "pedicel_reach": 0.0,
-  "pedicel_side": 0.0,
-  "pedicel_drop_degrees": 90,
+  "count_length_scale": [0.415, 0.604, 0.83, 0.925, 1.0],
   "growth": {
     "note": "One continuous stem and fruit pose per gestation progress p (0-1, about 20 s nominal). Curves are [p, value] knots read with linear interpolation and clamped at the ends. The stem grows by extension: the full-length ripe stalk is revealed from the forehead root toward its tip; extend gives the grown arc-length fraction. The grown part keeps its final width; over the last tip_taper model units behind the growing tip (times maternal scale) the radius narrows to the stalk's own tip radius. Each pedicel starts when the growing tip passes its socket and reaches its full length over pedicel_grow of progress, so pedicels bud from root to tip. Fruit then appear at the pedicel ends: fruit_emerge (bud swelling factor 0-1) is the curve of the fruit nearest the root, each further fruit toward the tip starts fruit_stagger later. fruit_ripen: 0 at bud size, 1 at the child's own birth size. bud_scale: fruit size (adult = 1) once emerged; a child born smaller uses its own size. stem_growth.py --check verifies the order (every fruit after the whole stalk and its own pedicel) and clearance at every percent of p.",
     "extend": [[0, 0], [0.01, 0.07], [0.03, 0.26], [0.06, 0.56], [0.09, 0.84], [0.11, 1]],
     "tip_taper": 2.5,
-    "pedicel_grow": 0.025,
+    "pedicel_grow": 0.02,
     "fruit_emerge": [[0.13, 0], [0.145, 0.6], [0.16, 1]],
     "fruit_stagger": 0.01,
     "bud_scale": 0.06,
     "fruit_ripen": [[0.145, 0], [0.25, 0.18], [0.4, 0.42], [0.55, 0.62], [0.7, 0.79], [0.82, 0.92], [0.92, 1]],
     "samples": {"sprout": 0.03, "stem_grown": 0.12, "small_fruit": 0.25, "half_ripe": 0.5, "full_ripe": 1}
   },
-  "drop": {"note": "The last seconds of a ripe stem (user 12-27, films birth-r4 3 and 4): ticks from the first release on, degrees, turns a second and shares of a length. From `from` the fruit get heavy until `ripe` and bend the stalk by `bend` at its tip, a spring; they sway; each trembles for `tremble` ticks and slips for the last `slip`, `apart` ticks after the one before; `after`: how long after the last release the empty stalk is shed (its landing and forty ticks to spring back).", "from": -100, "ripe": -30, "apart": 20, "after": 48, "bend": 28, "spring_hz": 1.7, "damping": 0.12, "sway": 9, "sway_ticks": 42, "bob": 8, "tremble": 12, "shake": 4, "shake_hz": 5.5, "shiver": 0.8, "stretch": 0.08, "slip": 5, "slip_far": 0.3},
+  "drop": {"note": "The last seconds of a ripe stem (user 12-27, films birth-r4 3 and 4): ticks from the first release on, degrees, turns a second and shares of a length. From `from` the fruit get heavy until `ripe` and bend the stalk by `bend` at its tip, a spring; they sway; each trembles for `tremble` ticks and slips for the last `slip`, `apart` ticks after the one before; `after`: how long after the last release the empty stalk is shed (its landing and forty ticks to spring back).", "from": -100, "ripe": -30, "apart": 20, "after": 48, "bend": 20, "spring_hz": 1.7, "damping": 0.12, "sway": 4.5, "sway_ticks": 42, "bob": 5, "tremble": 12, "shake": 4, "shake_hz": 5.5, "shiver": 0.8, "stretch": 0.08, "slip": 5, "slip_far": 0.3},
   "variants": {
     "reimu": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.5
       ],
       "crown_height": 9.6,
-      "depth_clearance": 2.0,
-      "clearance_rise": 1.0
+      "depth_clearance": 0,
+      "clearance_rise": 1.2
     },
     "marisa": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.6
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 2,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 17.845,
       "hanging_anchor": [
         1.6,
@@ -77,13 +61,13 @@
     },
     "chen": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.5
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 0,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 11.1661,
       "hanging_anchor": [
         0,
@@ -93,13 +77,13 @@
     },
     "alice": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.5
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 0,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 10.76,
       "hanging_anchor": [
         0,
@@ -109,13 +93,13 @@
     },
     "patchouli": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.6
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 2.4,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 12.346092,
       "hanging_anchor": [
         0,
@@ -130,8 +114,8 @@
         -4.9
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1,
+      "depth_clearance": 1,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 11.4,
       "hanging_anchor": [
         0,
@@ -141,13 +125,13 @@
     },
     "myon": {
       "root": [
-        -1.53,
-        9.6,
-        -1.65
+        0,
+        9.7,
+        -4.5
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1.0,
+      "depth_clearance": 0,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 10.76,
       "hanging_anchor": [
         0,
@@ -162,8 +146,8 @@
         -4.9
       ],
       "crown_height": 9.6,
-      "depth_clearance": 3.6,
-      "clearance_rise": 1,
+      "depth_clearance": 1,
+      "clearance_rise": 1.2,
       "hang_clearance_height": 11.4,
       "hanging_anchor": [
         0,
@@ -172,7 +156,7 @@
       ]
     }
   },
-  "note": "Keep the single forward arched stalk topology; every pedicel hangs vertically from its socket. Count spacing is one fruit apart at the ripe size (about 1.1 times the largest fruit); the selected tall-hat children still clear the mother and the ground, and a full litter's hang points stay over one catch hat's opening. The anchor follows maternal scale; stalk extent has a scale-1 floor because fruit size is independent of maternal scale. Early depth clearance reaches full travel after one scaled model unit of actual vertical rise, before the maternal brim. Source character meshes are unchanged; the revised hanging layout awaits user review.",
+  "note": "The stalk leaves the forehead at the hairline; `depth_clearance` carries it out over a hat brim or a fringe within `clearance_rise` of its first rise (model units, scaled with the mother). Its extent has a scale-1 floor because the size of the children does not depend on the mother's. Source character meshes are unchanged.",
   "rounded_source": "art/source/rounded-runtime/attachments.json",
   "placement_fit_note": "marisa and chen hanging anchors follow the hat/cap of art/source/placement-fit (hat -1.5, cap -0.0839); alice anchor lies in the band centre (Hakkei revision: band worn at the hairline)."
 }
