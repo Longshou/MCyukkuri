@@ -115,8 +115,8 @@ final class YukkuriInteractions {
         ItemStack one = stack.copyWithCount(1);
         boolean harmful = Consumables.kind(one) == Consumables.Kind.SPICY || Toxins.dose(one) > 0;
         YukkuriEntity youngForGift = !prepared && !weakHand && !harmful ? hungryYoungForOffer() : null;
-        if (youngForGift != null && owner.life().nutrition() >= 50f
-                && owner.life().personality().temperament().caring() >= 0.48
+        if (youngForGift != null
+                && FeedingResponse.givesToChild(owner.life().nutrition(), youngForGift.life().nutrition(), owner.life().personality().temperament())
                 && owner.family().takeGiftForYoung(youngForGift, one)) {
             if (!player.getAbilities().instabuild) stack.shrink(1);
             Performances.play(owner, "joy.food_for_child", Facts.of("food_for_child").to(player));
@@ -181,7 +181,8 @@ final class YukkuriInteractions {
         if (!owner.family().adult()) return null;
         return owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(YOUNG_NEAR),
                 young -> young != owner && young.isAlive() && !young.family().adult() && owner.family().caresFor(young)
-                        && young.life().needsFood() && Senses.sees(owner, young)).stream().findFirst().orElse(null);
+                        && young.life().needsFood()
+                        && (Senses.sees(owner, young) || owner.family().headcount().perceivesNow(young))).stream().findFirst().orElse(null);
     }
 
     private boolean hungryYoungNear() {

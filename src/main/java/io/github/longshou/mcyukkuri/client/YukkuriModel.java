@@ -1506,7 +1506,7 @@ public final class YukkuriModel {
         }
         boolean slowChew = behavior.equals(Behaviors.CHEW_GRUDGE) || behavior.equals(Behaviors.CHEW_RELUCTANT);
         // Plucking grass with the mouth is biting work too: the mouth opens and closes over each blade like a meal's chew.
-        if (slowChew || behavior.equals(Behaviors.CHEW) || behavior.equals(Behaviors.FAMILY_CHEW) || behavior.equals(Behaviors.SING)
+        if (slowChew || behavior.equals(Behaviors.TAKE_FOOD) || behavior.equals(Behaviors.CHEW) || behavior.equals(Behaviors.FAMILY_CHEW) || behavior.equals(Behaviors.SING)
                 || behavior.equals(Behaviors.NEST_HARVEST) || behavior.equals(Behaviors.LEAF_SWADDLE_HARVEST)) {
             float period = LivingPresentation.chewPeriod * (slowChew ? 1.6f : 1f);
             float wave = (float)(.5 + .5 * Math.sin(behaviorTicks * Math.PI * 2 / period));

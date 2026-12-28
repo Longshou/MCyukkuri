@@ -325,6 +325,8 @@ public final class ScenarioCommands {
                         .then(Commands.literal("away").executes(c -> ownerAt(c, 30)))
                         // in front of the pet, facing it from twelve blocks: a call to come has to carry across the yard
                         .then(Commands.literal("far").executes(c -> ownerAt(c, 12)))))
+                .then(Commands.literal("observer_at").then(Commands.argument("target", EntityArgument.entity())
+                        .then(Commands.literal("watch").executes(c -> observerAt(c, 2.2, 0, true, false)))))
                 .then(Commands.literal("hold").then(Commands.argument("targets", EntityArgument.entities())
                         .then(Commands.literal("on").executes(c -> hold(c, true)))
                         .then(Commands.literal("off").executes(c -> hold(c, false)))))
@@ -1355,6 +1357,12 @@ public final class ScenarioCommands {
             case "premium_grain" -> new ItemStack(ModItems.GRAIN_PREMIUM.get());
             case "orange_juice" -> new ItemStack(ModItems.ORANGE_JUICE.get());
             case "sweet_candy" -> new ItemStack(ModItems.SWEET_CANDY.get());
+            case "custard_pudding" -> new ItemStack(ModItems.CUSTARD_PUDDING.get());
+            case "spicy_grain" -> new ItemStack(Consumables.ITEMS.get(Consumables.Kind.SPICY).get());
+            case "short_grass" -> new ItemStack(Items.SHORT_GRASS);
+            case "apple" -> new ItemStack(Items.APPLE);
+            case "sweet_berries" -> new ItemStack(Items.SWEET_BERRIES);
+            case "brown_mushroom" -> new ItemStack(Items.BROWN_MUSHROOM);
             case "yogurt_drink" -> new ItemStack(Consumables.ITEMS.get(Consumables.Kind.YOGURT).get());
             default -> null;
         };

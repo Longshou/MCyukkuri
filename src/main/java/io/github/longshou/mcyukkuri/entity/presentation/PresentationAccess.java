@@ -19,6 +19,8 @@ public interface PresentationAccess {
     String lingerFace();
     /** Whether the running reaction or row is still inside its admit-time lead-in before its own face begins. */
     boolean inLead();
+    /** Whether the running reaction is a fixed physical reflex whose face ignores discomfort overrides. */
+    default boolean reactionReflex() { return false; }
     void behavior(String behavior);
     void animation(YukkuriAction action);
     void animationId(String animation);

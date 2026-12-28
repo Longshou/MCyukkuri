@@ -142,7 +142,7 @@ E = S[-1]+.75
 parent = dict(yaw_keys=[[.5, 0], [1.15, TURN], [E, TURN], [E+.8, 0]], pitch_keys=[[1.3, -4], *[k for t in S for k in ([t+.08, -5], [t+.42, 0])], [E, -3]],
               height_keys=[[1.3, .98], *[k for t in S for k in ([t+.08, .97], [t+.42, 1.03])], [E, 1]], roll_keys=[[1.3, -4], [E, -4], [E+.7, 0]],
               reach_keys=[[.5, 0], [1.15, -.08], [E, -.08], [E+.8, 0]])
-rear('rear_lick_braid', 'rear_licked_braid', '辫梢扫一扫', S, .75, parent, rocked(S, .75, (-4, -28, 4), (.93, 1.06), .12, (7, -7), toss=.3), face='fond_look',
+rear('rear_lick_braid', 'rear_licked_braid', '辫梢扫一扫', S, .75, parent, rocked(S, .75, (-4, -28, 4), (.93, 1.06), .12, (7, -7), toss=.3), face='quiet_content',
      requires=['marisa_braid'], stand=[[.5, 0], [1.15, 1], [E, 1], [E+.8, 0]], root_weight=1.2, braid_frame='body',
      braid=[[0, 'rest', 'stop'], [.6, 'rest', 'stop'], [1.3, tuft(1.2, 1.2, -6.5), 'turn', 'swap_lead'], *brush(S, .75, tuft(.8, .5, -6.8), tuft(.2, 1.9, -7.1), tuft(1.5, 1.4, -6.8)),
             [E+.1, tuft(1.6, 1.6, -6.4)], [E+.8, 'rest', 'stop', 'turn', 'swap_lead'], [E+3.6, 'rest', 'stop']],
@@ -188,7 +188,7 @@ def rubbing(yaw, lean, nod, slide, stretch, roll, push, near, faces, label, **mo
                near=[[.45, 0], [.98, near], [E+.45, near], [E+.85, 0]] if near else None, press=[[0, .1]], **more)
 
 
-CHEEK = [[0, .95, 'fond_look'], [.95, E+.5, 'closed_smile'], [E+.5, EASED, 'satisfied']]
+CHEEK = [[0, .95, 'quiet_content'], [.95, E+.5, 'closed_smile'], [E+.5, EASED, 'satisfied']]
 SMALL = dict(yaw=(0, 15), lean=5, nod=8, slide=.08, stretch=.16, roll=12, push=0, near=1)
 BIG = dict(yaw=(20, 0), lean=-7, nod=0, slide=0, stretch=.012, roll=1.5, push=.022, near=0)
 EVEN = {k: (tuple((a+b)/2 for a, b in zip(SMALL[k], BIG[k])) if isinstance(SMALL[k], tuple) else round((SMALL[k]+BIG[k])/2, 4)) for k in SMALL}
@@ -256,7 +256,7 @@ turned = dict(pitch_keys=[[E+.45, 0], [E+1.1, -5], *[k for t in pats for k in ([
               yaw_keys=[[E+.3, 0], [E+1.15, TURN], [F, TURN], [F+.9, 0]], roll_keys=[[E+.4, 0], [E+1.15, -4], [F, -4], [F+.8, 0]],
               reach_keys=[[E+.3, 0], [E+1.15, -.34], [F, -.34], [F+.9, 0]])
 patted = merge(*[dict(height_keys=[[t+.1, 1.0], [t+.45, .955], [t+.8, 1.0]], pitch_keys=[[t+.1, 1], [t+.45, -3], [t+.8, 1]]) for t in pats], dict(pitch_keys=[[F+.3, 5]]))
-meal('mouth_feed_pat', 'mouth_fed_pat', '喂完轻拍背', E, merge(nods, turned), gulp, **stays, opened=S, tail=round(F+1.3-E, 3), after='fond_look', requires=['marisa_braid'],
+meal('mouth_feed_pat', 'mouth_fed_pat', '喂完轻拍背', E, merge(nods, turned), gulp, **stays, opened=S, tail=round(F+1.3-E, 3), after='closed_smile', requires=['marisa_braid'],
      stand=[[E+.4, 0], [E+1.15, 1], [F, 1], [F+.9, 0]], root_weight=1.2, braid_frame='body',
      braid=[[0, 'rest', 'stop'], [E+.5, 'rest', 'stop'], [E+1.25, off, 'turn', 'swap_lead'], *[k for t in pats for k in ([t+.42, on, 'stop'], [t+.72, on, 'stop'], [t+1.02, off])],
             [F+.9, 'rest', 'stop', 'turn', 'swap_lead'], [F+1.3, 'rest', 'stop']],

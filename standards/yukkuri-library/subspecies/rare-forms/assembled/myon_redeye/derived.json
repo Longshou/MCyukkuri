@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 11017
+    "recoloured_eye_pixels": 10947
   },
   "textures": {
     "admonish": "fd6bcb7106e5034946f4a95de9af3a8d38e75ac0a2e132bbcf5739d85ce4e653",
@@ -87,7 +87,6 @@
     "flick_dull": "89913495edec1992a7c4f163417afae33ab7ea320feecb0601b8fd13d056e4d3",
     "flushed_smile": "d6bede60222b08229f6bb14d110c69a3227650edc5eb58d955b1e2063d61f555",
     "flushed_tongue": "89db8d2f28d178734db747e651386f8db2cd6dce7cb2d71d5e46cc01d78cd243",
-    "fond_look": "aa81e6e4c26af1d0dfa0e78a89b028c3f2f68f5473914554c426ba15039e9d8d",
     "food_squeal": "892752e0cac983958fedbf07d112483e7f9b647ed66ce9be8bf24e4ee7bc390d",
     "forced_smile_pain": "91d4bacaa85ff8ea0475f21fbbe1d0776cb0594f6a42ebebfb304c03eb89a260",
     "forced_smile_stiff": "0162cd2b71ba33efb7a44c8d68c291293df321908a5cde5a9a568d2268fb965f",

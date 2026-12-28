@@ -32,8 +32,8 @@
       "art/source/standard-runtime/reimu/textures/": "c6d3b1836a90cf0855ff26350ba393be047a8ff5aaa99574f97270dd7108718b",
       "art/source/standard-runtime/remilia/": "10dbce393db5b73d3577e59e3ac266a35fcc7d44510eec812e1ab6657e4f3716",
       "art/source/standard-runtime/remilia/textures/": "9b5e22609d6bad20445c0ecfe959eee7d60049eb098c0d4070ddcc79dbfb0ea7",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "52f1ddd16986fb6593df6a7617b8c91ab5c415eebff08509d13d9a76d824b1c9",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd801a80d9b1ca016827f7e2145860ea3c7b808d5645b9c3277ff8e032bc2b4",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "ed8c6c1f088602c92e6d2b4161829ee1e8d238c5a5290608b78dff4b421a9031",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "f634c66a0dae2e77e842fae76c29673eb4423bd3b804daa1c174a1ac40f75b55",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -62,9 +62,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "cb19c82e29766bbeced51aa8668fc70ff1ce0438",
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "c064d4020b57c41d20c6fea885c648fadd551c7d",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "e234a10d216fc60fda48cbfe39ec0924485b51ae",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "ec9e3dc2bc8cd02deea10d240207173dde438537",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "048977646232ee8735c49c64c816f364f4e79d5c",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "935f0f3ddcd907e546268fd9377f5858994d9955",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "61c143485a17a49e39a7b18042ef0e7bf72923b3",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/flandre.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_marisa.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_reimu.json": null,
@@ -76,7 +76,7 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "031e22c49590edde",
+    "rare-forms": "b6e9eab9545ce36c",
     "subspecies": "1f34c54fc3824ee3"
   },
   "ledger": {

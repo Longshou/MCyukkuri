@@ -45,7 +45,7 @@ public final class PetScenes {
     /** True when the face and clip were taken (a more urgent reaction can refuse them). */
     public static boolean act(YukkuriEntity y, YukkuriAction action, String face, String event, int ticks, Entity look) {
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
-        if (!y.showReaction(action, face, "", ticks, FaceRules.Tier.ofTicks(ticks))) return false;
+        if (!y.showReaction(action, face, "", ticks, FaceRules.Tier.ofTicks(ticks), look)) return false;
         if (!event.isEmpty()) y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, look);
         return true;
     }

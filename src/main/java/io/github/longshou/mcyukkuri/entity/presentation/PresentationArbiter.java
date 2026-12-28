@@ -512,6 +512,15 @@ public final class PresentationArbiter {
             return reflexFace(clipFace(clip, start));
         if (clip.equals(e.life().braidMealClip()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
+        // Active biting/chewing owns the mouth and face over lingering receipt or care-accept smiles (G1, E3);
+        // physical states above (stiff, hit, pain, spicy, cough, spit) and swallow/after-meal reactions keep precedence.
+        if (YukkuriAction.EAT.id().equals(clip) && (e.life().activeEatingMouth() || Behaviors.FAMILY_CHEW.equals(e.getBehaviorId()))) {
+            String chew = !e.getMomentId().isEmpty()
+                    ? Moments.face(e.getMomentId(), Math.max(0, e.level().getGameTime() - start) / 20f, "")
+                    : ExpressionClips.sample(e.assetId(), clip, Math.max(0, e.level().getGameTime() - start) / 20f, StateOverrides.clipFace(clip));
+            if (!chew.isEmpty()) return comfort(e, from(e.getMomentId().isEmpty() ? "clip" : "moment",
+                    e.getMomentId().isEmpty() ? clip : e.getMomentId(), EcologyPresentation.expression(e, chew)));
+        }
         if (clip.equals(Behaviors.BIN_SNIFF) && !rowOverridesClipFace(clip) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
@@ -522,7 +531,9 @@ public final class PresentationArbiter {
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
         String reaction=state.reactionFace();
-        if(!reaction.isEmpty()&&!angerOnFlight(e,reaction)&&!distressOnHunt(e,reaction))return comfort(e,reaction(reaction));
+        boolean reflex=state.reactionReflex();
+        if(!reaction.isEmpty()&&!angerOnFlight(e,reaction)&&!distressOnHunt(e,reaction)&&!joyOnDiscomfort(e,reaction,reflex))
+            return reflex?physicalFace(reaction(reaction)):comfort(e,reaction(reaction));
         if(e.body().dying()){overrideNow=true;return physical("death");}
         // Out of breath after an effort (motor Breathe) it pants, whatever it feels about it.
         if(YukkuriAction.CATCH_BREATH.id().equals(clip))return physicalFace(from("clip",clip,Breathe.face(e)));
@@ -556,7 +567,7 @@ public final class PresentationArbiter {
         var act = e.careApproach().shown();
         if (act != null && clip.equals(act.clip())) return comfort(e, physicalFace(clipFace(clip, start)));
         String linger=state.lingerFace();
-        if(!linger.isEmpty()&&!angerOnFlight(e,linger)&&!distressOnHunt(e,linger))return comfort(e,from("linger",state.reactionEvent(),linger));
+        if(!linger.isEmpty()&&!angerOnFlight(e,linger)&&!distressOnHunt(e,linger)&&!joyOnDiscomfort(e,linger,false))return comfort(e,from("linger",state.reactionEvent(),linger));
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
             String water = StateOverrides.waterState(phase.name());
@@ -696,13 +707,20 @@ public final class PresentationArbiter {
     /** Whether a reaction face (or the hold it leaves) is what the body shows now, over any background state of the body. */
     private boolean reacting(YukkuriEntity e) {
         String face = state.reactionFace().isEmpty() ? state.lingerFace() : state.reactionFace();
-        return !face.isEmpty() && !angerOnFlight(e, face);
+        boolean reflex = !state.reactionFace().isEmpty() && state.reactionReflex();
+        return !face.isEmpty() && !angerOnFlight(e, face) && !distressOnHunt(e, face) && !joyOnDiscomfort(e, face, reflex);
     }
 
     /** A body bolting, hiding or cowering never wears an angry face (HD-04): a held angry-stare or puff beat yields to the fright. */
     private static boolean angerOnFlight(YukkuriEntity e,String face){
         return (e.fleeing()||Behaviors.THREAT_HIDE.equals(e.getBehaviorId())||YukkuriAction.COWER.id().equals(e.getAnimationId()))
                 &&FaceRules.Mood.of(face)==FaceRules.Mood.ANGRY;
+    }
+
+    /** A body actively in pain (not fighting on or pressing a hunt) or suffering spice never wears a non-reflex joy reaction or linger. */
+    private static boolean joyOnDiscomfort(YukkuriEntity e, String face, boolean reflex) {
+        return FaceRules.blocksJoyOnDiscomfort(reflex, e.life().spicyTicks() > 0, e.body().condition().needsPainExpression(),
+                e.fightsOn(), e.predator().pressingHunt(), face);
     }
 
     /** A predator pressing a hunt, dive or search never wears a crying or frightened face over its hunting face. */

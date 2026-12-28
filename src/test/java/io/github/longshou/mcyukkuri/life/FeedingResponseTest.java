@@ -40,6 +40,17 @@ class FeedingResponseTest {
         assertEquals(FeedingResponse.Answer.BOW, FeedingResponse.answer(weakCtx, BOLD_GREEDY), "weak bold one does not lunge-grab");
     }
 
+    @Test void givesToChildWeighsHungerCareAndGreed() {
+        var ordinary = new Temperament(50, 50, 50, 50, 50);
+        assertTrue(FeedingResponse.givesToChild(56f, 24f, POLITE_KIND), "caring fed parent gives to hungry child");
+        assertFalse(FeedingResponse.givesToChild(25f, 24f, POLITE_KIND), "starving parent keeps food to survive");
+        assertFalse(FeedingResponse.givesToChild(56f, 78f, POLITE_KIND), "full child does not need gift");
+        assertFalse(FeedingResponse.givesToChild(50f, 35f, BOLD_GREEDY), "greedy uncaring parent keeps food");
+        assertFalse(FeedingResponse.givesToChild(80f, 12f, BOLD_GREEDY), "maximally selfish parent still hoards");
+        assertFalse(FeedingResponse.givesToChild(50f, 35f, ordinary), "ordinary hungry-ish parent eats first");
+        assertTrue(FeedingResponse.givesToChild(80f, 12f, ordinary), "well-fed ordinary parent yields to starving child");
+    }
+
     @Test void parentWatchingYoungFeedRespondsBySafetyAndTrust() {
         assertEquals(FeedingResponse.ParentMood.ANGRY, FeedingResponse.parentSawFeed(true, true, 30, 0.0));
         assertEquals(FeedingResponse.ParentMood.GLAD, FeedingResponse.parentSawFeed(false, true, 10, 0.1));
