@@ -704,40 +704,41 @@ public final class BodyLife {
     public void died(DamageSource source){died(source,false);}
     public void died(DamageSource source,boolean stemDepletion){died(source,stemDepletion,false);}
     public void died(DamageSource source,boolean stemDepletion,boolean sukkiriExhaustion){
-        died(source,stemDepletion,sukkiriExhaustion,null);
+        died(source,stemDepletion,sukkiriExhaustion,List.of());
     }
-    public void died(DamageSource source,boolean stemDepletion,boolean sukkiriExhaustion,RemainsStem stem){
-        died(source,stemDepletion,sukkiriExhaustion,stem,false);
+    public void died(DamageSource source,boolean stemDepletion,boolean sukkiriExhaustion,List<RemainsStem> stems){
+        died(source,stemDepletion,sukkiriExhaustion,stems,false);
     }
     /**
      * The one death settlement. {@code noRemains}: the body leaves no corpse (one chiselled to pieces); the same list of what the remains
      * would have carried (mouth load, paper cover, the stem, the junk headwear) falls as real items where it stood instead, and the
      * rest of the settlement (shelter claim, {@code settled}, the ledgers of the other death hooks) is unchanged.
      */
-    public void died(DamageSource source,boolean stemDepletion,boolean sukkiriExhaustion,RemainsStem stem,boolean noRemains){
+    public void died(DamageSource source,boolean stemDepletion,boolean sukkiriExhaustion,List<RemainsStem> stems,boolean noRemains){
         if(settled||!(entity.level() instanceof ServerLevel level))return;
         if(source!=null&&source.is(DamageTypes.FELL_OUT_OF_WORLD))return;
+        var stemList=stems==null?List.<RemainsStem>of():stems;
         String internal=internalDeathCause();
         var mouth=entity.component(YukkuriComponents.MOUTH);
         var carried=mouth.itemsForRemains();
         int paperSheets=entity.life().paperCoverCount();
         carried.addAll(entity.life().paperCoverItems());
-        if(noRemains){diedWithoutRemains(level,source,stemDepletion,sukkiriExhaustion,stem,internal,carried,paperSheets);return;}
-        var remains=RemainsEntity.snapshot(entity,source,stemDepletion,sukkiriExhaustion,internal,stem);
+        if(noRemains){diedWithoutRemains(level,source,stemDepletion,sukkiriExhaustion,stemList,internal,carried,paperSheets);return;}
+        var remains=RemainsEntity.snapshot(entity,source,stemDepletion,sukkiriExhaustion,internal,stemList);
         RemainsEntity.retainCarriedItems(remains,carried);
         var found = entity.life().foundShelter();
         var opening = found == null ? null : Vec3.atBottomCenterOf(found.entrance());
         boolean setDown = opening != null && SurfaceApproach.stands(entity, opening) && SurfaceApproach.clearLastStep(entity, opening)
                 && RemainsEntity.place(entity.level(), opening, entity.yBodyRot, remains, true);
         boolean placedBody = setDown || RemainsEntity.place(level,entity.position(),entity.yBodyRot,remains,false);
-        boolean placed = placedBody || stem!=null&&ItemContact.release(entity,remains,entity.position(),Vec3.ZERO)!=null;
+        boolean placed = placedBody || !stemList.isEmpty()&&ItemContact.release(entity,remains,entity.position(),Vec3.ZERO)!=null;
         var head = entity.life().custody();
         if (head.junk() != null && head.releaseJunk(variant -> placed || YukkuriWorldData.get(level).dropDeathHeadwear(entity))) {
             GameplayLog.event(entity, "headwear", "junk death transfer item={} destination={}",
                     JunkHeadwear.item().getItem(), placed ? "remains" : "world");
         }
         if(!placed){
-            if(stem!=null)GameplayLog.event(entity,"body","stem remains refused brood={} progress={} reason=entity_and_item_rejected",stem.brood(),stem.progress());
+            for(var stem:stemList)GameplayLog.event(entity,"body","stem remains refused brood={} progress={} reason=entity_and_item_rejected",stem.brood(),stem.progress());
             return;
         }
         var find = mouth.stack(Purpose.FIND);
@@ -755,7 +756,7 @@ public final class BodyLife {
         var stored=remains.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
         GameplayLog.event(entity,"body","death settled into remains; cause={} internal={} category={} core_hurt={} food={} stem_depletion={} sukkiri_exhaustion={}",
                 source==null?"none":source.getMsgId(),internal.isEmpty()?"none":internal,RemainsCause.of(stored),coreHurt,remainsFood(),stemDepletion,sukkiriExhaustion);
-        if(stem!=null)GameplayLog.event(entity,"body","stem remains brood={} progress={} count={} absent={} placement={}",
+        for(var stem:stemList)GameplayLog.event(entity,"body","stem remains brood={} progress={} count={} absent={} placement={}",
                 stem.brood(),stem.progress(),stem.count(),stem.absentMask(),placedBody?"body":"item");
     }
     /**
@@ -763,7 +764,7 @@ public final class BodyLife {
      * by the world data and dropped later (nothing vanishes); a brood stem leaves as the remains item that holds it, because the stem is
      * only ever the remains' own.
      */
-    private void diedWithoutRemains(ServerLevel level,DamageSource source,boolean stemDepletion,boolean sukkiriExhaustion,RemainsStem stem,
+    private void diedWithoutRemains(ServerLevel level,DamageSource source,boolean stemDepletion,boolean sukkiriExhaustion,List<RemainsStem> stems,
                                     String internal,ListTag carried,int paperSheets){
         var at=entity.position().add(0,.05,0);
         var items=new ArrayList<ItemStack>();
@@ -771,7 +772,7 @@ public final class BodyLife {
             var stack=ItemStack.parseOptional(level.registryAccess(),carried.getCompound(i));
             if(!stack.isEmpty())items.add(stack);
         }
-        if(stem!=null)items.add(RemainsEntity.snapshot(entity,source,stemDepletion,sukkiriExhaustion,internal,stem));
+        if(!stems.isEmpty())items.add(RemainsEntity.snapshot(entity,source,stemDepletion,sukkiriExhaustion,internal,stems));
         for(var stack:items){
             Vec3 ground=Facilities.doll(stack)?ItemContact.releaseSurface(entity,at):null;
             boolean spawned=ground!=null?PlacedDollEntity.place(level,stack,ground,entity.yBodyRot)!=null
@@ -789,7 +790,7 @@ public final class BodyLife {
         if(found!=null)found.release(entity.getUUID());
         settled=true;settledCause=internal;entity.syncBody();
         GameplayLog.event(entity,"body","death settled without remains; cause={} internal={} dropped={} stem={}",
-                source==null?"none":source.getMsgId(),internal.isEmpty()?"none":internal,items.size(),stem!=null);
+                source==null?"none":source.getMsgId(),internal.isEmpty()?"none":internal,items.size(),!stems.isEmpty());
     }
     public CompoundTag save(){var tag=WoundTags.write(wounds);tag.putInt("Version",3);if(!wounds.isEmpty())WoundMigration.record(tag,
             WoundSurface.get(entity.subspecies().assetId()));tag.putInt("ReleaseCursor",releaseCursor);tag.putInt("HealthVersion",1);

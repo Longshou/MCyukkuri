@@ -74,6 +74,13 @@ class MalnutritionRuleTest {
 
         assertTrue(MalnutritionRule.liveBirthSpike(1, 100f) >= SPEC.begins());
         assertTrue(MalnutritionRule.liveBirthSpike(3, 10f) > MalnutritionRule.liveBirthSpike(1, 100f));
+        assertTrue(MalnutritionRule.EARLY_FALL_SPIKE >= SPEC.begins());
+        assertTrue(MalnutritionRule.crowdedStalkSpike(4, 4) >= SPEC.begins());
+        assertTrue(MalnutritionRule.crowdedStalkSpike(5, 5) > MalnutritionRule.crowdedStalkSpike(4, 4));
+        assertTrue(MalnutritionRule.crowdedStalkSpike(3, 9) <= SPEC.max());
+        assertTrue(MalnutritionRule.persistentCause(MalnutritionRule.CAUSE_EARLY_FALL));
+        assertTrue(MalnutritionRule.persistentCause(MalnutritionRule.CAUSE_CROWDED_STALK));
+        assertFalse(MalnutritionRule.persistentCause("hunger"));
     }
 
     @Test void recoveryRequiresFedStateAndRespectsSleepCareAndDeficiency() {

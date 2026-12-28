@@ -20,12 +20,17 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Marks;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -82,6 +87,7 @@ final class YukkuriSync {
     /** Ticks since the first fruit of a ripe stem let go, before it from {@link StemDrop#HEAVY} on. */
     private static final EntityDataAccessor<Integer> STEM_TICKS = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> LIVE_CHILDREN = YukkuriEntity.defineSyncedValue( EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> STALKS = YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Boolean> PREDATOR_FLIGHT = YukkuriEntity.defineSyncedValue( EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SUBSPECIES = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> AGITATION = YukkuriEntity.defineSyncedValue( EntityDataSerializers.COMPOUND_TAG);
@@ -130,6 +136,11 @@ final class YukkuriSync {
     private List<BodyWound> woundsSnapshot;
     private List<BodyWound> sentWounds;
     private YukkuriSyncState.LiveChildren sentLiveChildren;
+    private List<YukkuriView.StalkView> sentStalks;
+    private List<YukkuriView.StalkView> stalksSnapshot = List.of();
+    private final Map<Integer, float[]> stalkProgress = new HashMap<>();
+    private final Map<Integer, Long> stalkRecvAt = new HashMap<>();
+    private final Map<Integer, Long> stalkTicksAt = new HashMap<>();
 
     private final YukkuriEntity owner;
     YukkuriSync(YukkuriEntity owner) { this.owner = owner; }
@@ -338,7 +349,29 @@ final class YukkuriSync {
     /** The clocks of a birth between two ticks, for as long as they run: a held birth stands still. */
     private long deliveryAt=Long.MIN_VALUE,stemAt=Long.MIN_VALUE;
     float liveDeliveryTicks(float partial) { return liveDeliveryTicks()+running(deliveryAt,partial); }
-    float stemTicks(float partial) { return owner.getEntityData().get(STEM_TICKS)+running(stemAt,partial); }
+    float stemTicks(float partial) {
+        float best = owner.getEntityData().get(STEM_TICKS) + running(stemAt, partial);
+        for (var stalk : stalks(partial)) best = Math.max(best, stalk.stemTicks());
+        return best;
+    }
+    List<YukkuriView.StalkView> stalks(float partialTick) {
+        if (stalksSnapshot.isEmpty() || !owner.level().isClientSide) return stalksSnapshot;
+        long now = owner.level().getGameTime();
+        var out = new ArrayList<YukkuriView.StalkView>(stalksSnapshot.size());
+        for (var stalk : stalksSnapshot) {
+            float progress = stalk.progress();
+            var interp = stalkProgress.get(stalk.seed());
+            Long at = stalkRecvAt.get(stalk.seed());
+            if (interp != null && at != null) {
+                float fraction = Math.clamp((now - at + partialTick) / interp[2], 0f, 1f);
+                progress = interp[0] + (interp[1] - interp[0]) * fraction;
+            }
+            Long ticksAt = stalkTicksAt.get(stalk.seed());
+            float ticks = stalk.stemTicks() + (ticksAt != null ? running(ticksAt, partialTick) : 0f);
+            out.add(new YukkuriView.StalkView(stalk.count(), stalk.born(), stalk.types(), progress, stalk.variation(), ticks, stalk.scales(), stalk.seed()));
+        }
+        return out;
+    }
     private float running(long at,float partial) { return owner.level().getGameTime()-at<=1?partial:0; }
     /** Each unborn child's own physical birth size, as packed into {@code LIVE_DELIVERY}'s litter: its birth size times its
      *  form scale, the size its entity will have, so an emerging body is never drawn at the shared default. */
@@ -397,8 +430,51 @@ final class YukkuriSync {
             setChanged(LIVE_CHILDREN,live.encode());
             sentLiveChildren=live;
         }
-        setChanged(STEM_TICKS,brood!=null&&!brood.cancelled&&brood.kind==FamilyData.BirthKind.STEM?Math.max(StemDrop.HEAVY,brood.elapsed-brood.duration):StemDrop.HEAVY);
+        int maxStemTicks=brood!=null&&!brood.cancelled&&brood.kind==FamilyData.BirthKind.STEM?Math.max(StemDrop.HEAVY,brood.elapsed-brood.duration):StemDrop.HEAVY;
+        var stalkBroods=owner.isAlive()?owner.family().stemBroods():List.<FamilyData.Brood>of();
+        if(!stalkBroods.isEmpty()){
+            var nextStalks=new ArrayList<YukkuriView.StalkView>(stalkBroods.size());
+            for(var sb:stalkBroods){
+                int sc=sb.children.size(),sborn=0,stypes=0;
+                int[] sscales=new int[sc];
+                for(int i=0;i<sc;i++){
+                    var child=sb.children.get(i);
+                    if(child.born)sborn|=1<<i;
+                    stypes|=child.variant.ordinal()<<(i*4);
+                    sscales[i]=Math.round(GrowthSize.physicalBirth(sb.kind,child)*10000);
+                }
+                int sticks=Math.max(StemDrop.HEAVY,sb.elapsed-sb.duration);
+                maxStemTicks=Math.max(maxStemTicks,sticks);
+                nextStalks.add(new YukkuriView.StalkView(sc,sborn,stypes,sb.progress(),sb.variation,sticks,sscales,sb.id.hashCode()));
+            }
+            if(!stalksEqual(sentStalks,nextStalks)){
+                var tag=new CompoundTag();var list=new ListTag();
+                for(var s:nextStalks){
+                    var entry=new CompoundTag();
+                    entry.putInt("Count",s.count());entry.putInt("Born",s.born());entry.putInt("Types",s.types());
+                    entry.putFloat("Progress",s.progress());entry.putFloat("Variation",s.variation());
+                    entry.putInt("StemTicks",(int)s.stemTicks());entry.putIntArray("Scales",s.scales());entry.putInt("Seed",s.seed());
+                    list.add(entry);
+                }
+                tag.put("List",list);
+                setChanged(STALKS,tag);
+                sentStalks=List.copyOf(nextStalks);
+            }
+        } else if(sentStalks==null||!sentStalks.isEmpty()){
+            setChanged(STALKS,new CompoundTag());
+            sentStalks=List.of();
+        }
+        setChanged(STEM_TICKS,maxStemTicks);
         setChanged(LIVE_DELIVERY,delivery);setChanged(LIVE_PROGRESS,owner.isAlive()?owner.family().liveBelly():0f);
+    }
+    private static boolean stalksEqual(List<YukkuriView.StalkView> a,List<YukkuriView.StalkView> b){
+        if(a==null||a.size()!=b.size())return false;
+        for(int i=0;i<a.size();i++){
+            var x=a.get(i);var y=b.get(i);
+            if(x.count()!=y.count()||x.born()!=y.born()||x.types()!=y.types()||x.progress()!=y.progress()
+                    ||x.variation()!=y.variation()||x.stemTicks()!=y.stemTicks()||x.seed()!=y.seed()||!Arrays.equals(x.scales(),y.scales()))return false;
+        }
+        return true;
     }
     /** The stem drain stage: its one transition log sits where the synced value changes, so eating and sleeping back are seen too. */
     private void syncDrain() {
@@ -556,7 +632,7 @@ final class YukkuriSync {
         builder.define(BROOD_COUNT,0);builder.define(BROOD_BORN,0);builder.define(BROOD_TYPES,0);
         builder.define(BROOD_PROGRESS,0f);builder.define(BROOD_VARIATION,1f);builder.define(SPENT_STEM,false);
         builder.define(AFTERMATH_STATE,0);
-        builder.define(LIVE_PROGRESS,0f);builder.define(LIVE_DELIVERY,-1);builder.define(STEM_TICKS,StemDrop.HEAVY);builder.define(LIVE_CHILDREN,new CompoundTag());
+        builder.define(LIVE_PROGRESS,0f);builder.define(LIVE_DELIVERY,-1);builder.define(STEM_TICKS,StemDrop.HEAVY);builder.define(LIVE_CHILDREN,new CompoundTag());builder.define(STALKS,new CompoundTag());
         builder.define(WATER_DISTRESS,new CompoundTag());
         builder.define(AGITATION,new CompoundTag());
         builder.define(COURTSHIP,new CompoundTag());
@@ -586,6 +662,7 @@ final class YukkuriSync {
         if (AGITATION.equals(key)) agitationSnapshot = YukkuriSyncState.Agitation.read(owner.getEntityData().get(AGITATION));
         else if (WATER_DISTRESS.equals(key)) waterDistressSnapshot = YukkuriSyncState.WaterDistress.read(owner.getEntityData().get(WATER_DISTRESS));
         else if (LIVE_CHILDREN.equals(key)) liveChildrenSnapshot = YukkuriSyncState.LiveChildren.read(owner.getEntityData().get(LIVE_CHILDREN));
+        else if (STALKS.equals(key)) decodeStalks();
         else if (WOUNDS.equals(key)) woundsSnapshot = WoundTags.read(owner.getEntityData().get(WOUNDS));
         else if (MARKS.equals(key)) marksCache=Marks.read(owner.getEntityData().get(MARKS));
         else if (HELD_PLACE.equals(key)) heldSnapshot = Held.read(owner.getEntityData().get(HELD_PLACE));
@@ -594,7 +671,45 @@ final class YukkuriSync {
     void invalidateSentStructures() {
         sentWounds = null;
         sentLiveChildren = null;
+        sentStalks = null;
         sentHeld.invalidate();
+    }
+    private void decodeStalks() {
+        var tag = owner.getEntityData().get(STALKS);
+        if (!tag.contains("List", Tag.TAG_LIST)) {
+            stalksSnapshot = List.of();
+            stalkProgress.clear();
+            stalkRecvAt.clear();
+            stalkTicksAt.clear();
+            return;
+        }
+        long now = owner.level().getGameTime();
+        var list = tag.getList("List", Tag.TAG_COMPOUND);
+        var next = new ArrayList<YukkuriView.StalkView>(list.size());
+        var seen = new java.util.HashSet<Integer>(list.size());
+        for (Tag raw : list) {
+            var entry = (CompoundTag) raw;
+            int seed = entry.getInt("Seed");
+            float progress = entry.getFloat("Progress");
+            int ticks = entry.getInt("StemTicks");
+            seen.add(seed);
+            if (owner.level().isClientSide) {
+                var prev = stalkProgress.get(seed);
+                Long prevAt = stalkRecvAt.get(seed);
+                boolean continuous = prev != null && prevAt != null && progress >= prev[1] && progress - prev[1] < .1f;
+                float start = continuous ? prev[0] + (prev[1] - prev[0]) * Math.clamp((now - prevAt) / prev[2], 0f, 1f) : progress;
+                float span = continuous ? Math.clamp(now - prevAt, 1f, 5f) : 1f;
+                stalkProgress.put(seed, new float[]{start, progress, span});
+                stalkRecvAt.put(seed, now);
+                stalkTicksAt.put(seed, now);
+            }
+            next.add(new YukkuriView.StalkView(entry.getInt("Count"), entry.getInt("Born"), entry.getInt("Types"),
+                    progress, entry.getFloat("Variation"), ticks, entry.getIntArray("Scales"), seed));
+        }
+        stalkProgress.keySet().retainAll(seen);
+        stalkRecvAt.keySet().retainAll(seen);
+        stalkTicksAt.keySet().retainAll(seen);
+        stalksSnapshot = List.copyOf(next);
     }
     void animationId(String value) { owner.getEntityData().set(ANIMATION, clipFor(value)); }
     void animationStart(long value) { owner.getEntityData().set(ANIMATION_START, value); }

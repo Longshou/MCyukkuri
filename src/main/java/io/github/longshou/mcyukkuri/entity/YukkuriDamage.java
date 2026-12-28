@@ -187,7 +187,8 @@ final class YukkuriDamage {
                 boolean stemDepletion=source.is(DamageTypes.STARVE)&&owner.body().stemDepleting();
                 boolean sukkiriExhaustion=this.sukkiriExhaustion;
                 deathRecorded = true;
-                owner.interrupt(InterruptContext.death(source, stemDepletion, sukkiriExhaustion, RemainsStem.capture(owner), noRemains), InterruptPhase.DEATH_ONCE);
+                owner.family().releaseSurvivingStalks(source);
+                owner.interrupt(InterruptContext.death(source, stemDepletion, sukkiriExhaustion, RemainsStem.captureAll(owner), noRemains), InterruptPhase.DEATH_ONCE);
             }
             owner.interrupt(interruption, InterruptPhase.DEATH_FINISH);
         }
@@ -209,10 +210,10 @@ final class YukkuriDamage {
         owner.removeBase(reason);
     }
     void cancelRemovedBrood() {
-        // Same ledger cancellation as playground clearing; detached broods are excluded by family.brood().
+        // Same ledger cancellation as playground clearing; detached broods are excluded by family.broods().
         // Cancel marks only unborn children LOST. It does not record a death or create/drop remains.
-        var brood = owner.family().brood();
-        if (brood != null) FamilyData.get((ServerLevel) owner.level()).cancel(brood, owner, "body_died");
+        var data = FamilyData.get((ServerLevel) owner.level());
+        for (var brood : owner.family().broods()) data.cancel(brood, owner, "body_died");
     }
     boolean repeatHitIgnored(DamageSource source,float amount){return owner.invulnerableTime>10&&!source.is(DamageTypeTags.BYPASSES_COOLDOWN)&&amount<=owner.lastHurtValue();}
     void saveDeathRecorded(CompoundTag tag) { tag.putBoolean("FamilyDeathRecorded", deathRecorded); }

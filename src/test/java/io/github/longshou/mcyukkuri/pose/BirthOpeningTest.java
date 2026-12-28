@@ -99,4 +99,34 @@ class BirthOpeningTest {
             assertTrue(at.y > 0, id + " " + born + " under the floor " + at.y);
         }
     }
+
+    /** A point of her drawn skin: on her crown, on her cheek and beside the opening. */
+    private static Vector3f[] felt(String id, BirthCourse course, float frame) {
+        var shape = Belly.of(id);
+        var root = BirthWay.root(id, "labor_squeezed", frame);
+        var skin = new SoftSkin(shape, course.press(frame)).on(root);
+        float belly = BirthClock.belly(frame > BirthWay.BORN ? 1 : 0, 1, frame), contraction = BirthClock.contraction(frame);
+        var out = new Vector3f[3];
+        float[][] rest = {{0, 12, 0}, {3, 7, 0}, {2, 3.5f, 0}};
+        for (int i = 0; i < 3; i++) {
+            float y = rest[i][1] * shape.tall();
+            out[i] = new Vector3f(rest[i][0], y, i == 0 ? 0 : shape.profile(y, belly, contraction));
+            root.transformPosition(out[i]);
+            skin.posed(out[i]);
+        }
+        return out;
+    }
+
+    /** The user saw a jump there 12-27: from the last press to the breath after it no part of her moves more than a third of a unit in a tick. */
+    @Test void sheGoesOnSmoothlyWhenTheSqueezedChildIsOut() {
+        for (var id : new String[]{"reimu", "remilia", "flandre", "marisa", "chen", "alice", "patchouli", "myon"}) {
+            var course = BirthCourse.of(BirthWay.SQUEEZED, id, "labor_squeezed", SIZE, (float) BodyShape.of("reimu").height(), 0, 1);
+            var before = felt(id, course, 80);
+            for (float frame = 81; frame <= 120; frame++) {
+                var now = felt(id, course, frame);
+                for (int i = 0; i < 3; i++) assertTrue(now[i].distance(before[i]) < .36f, id + " point " + i + " at " + frame + " moves " + now[i].distance(before[i]));
+                before = now;
+            }
+        }
+    }
 }

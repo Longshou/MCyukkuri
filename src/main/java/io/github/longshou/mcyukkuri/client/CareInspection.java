@@ -177,7 +177,7 @@ final class CareInspection {
         lines.add(new Line(text("identity", Component.translatable(status.identityKey())), false));
         if (!snapshot.roleKey().isEmpty()) lines.add(new Line(text("role", Component.translatable(snapshot.roleKey())), false));
         lines.add(new Line(status.status(), false));
-        if (entity.broodCount() > Integer.bitCount(entity.broodBornMask())) lines.add(new Line(text("stem"), false));
+        if (entity.hasUnbornStem()) lines.add(new Line(text("stem"), false));
         return lines;
     }
 

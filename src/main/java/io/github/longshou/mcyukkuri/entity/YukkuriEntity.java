@@ -1027,6 +1027,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean repeatHitIgnored(DamageSource source,float amount){ return damage().repeatHitIgnored(source, amount); }
     public float growthScale() { return sync().growthScale(); }
     public int lifeStage() { return sync().lifeStage(); }
+    public List<YukkuriView.StalkView> stalks(float partialTick) { return sync().stalks(partialTick); }
     public int broodCount() { return sync().broodCount(); }
     public int broodBornMask() { return sync().broodBornMask(); }
     public float broodProgress() { return sync().broodProgress(); }
@@ -1224,6 +1225,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void setYBodyRot(float yaw) {
         super.setYBodyRot(yaw);
         if (!level().isClientSide) sync().syncBodyYaw(yaw);
+    }
+
+    /** Told at once as well: a newborn comes into the world asleep and in the shape it was last drawn in on its way. */
+    public void showNewborn(String behavior) {
+        setBehavior(behavior);
+        setAnimation(EcologyPresentation.action(behavior), true);
+        sync().expression("sleep");
     }
 
     private boolean drivenThisTick;

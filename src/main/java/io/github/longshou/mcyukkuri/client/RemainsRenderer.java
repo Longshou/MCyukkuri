@@ -22,7 +22,7 @@ import java.util.WeakHashMap;
 public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
     public RemainsRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=.25f;}
     /** Everything a frame derives from one synced snapshot; the synced stack is replaced on every change, so its identity is the change signal. */
-    private record Cached(ItemStack source,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,RemainsStem stem){}
+    private record Cached(ItemStack source,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,java.util.List<RemainsStem> stems){}
     private static final Map<RemainsEntity,Cached> CACHE=new WeakHashMap<>();
     static void reload(){CACHE.clear();RemainsBake.reload();SplitHalfMesh.reload();}
     static void dissolve(RemainsEntity entity){
@@ -33,7 +33,7 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         var source=entity.syncedRemains();var hit=CACHE.get(entity);
         if(hit!=null&&hit.source()==source)return hit;
         var data=entity.data();
-        hit=new Cached(source,data,RemainsAssets.resolve(asset(data),data),YukkuriModel.get(asset(data)).remainsInputs(data),RemainsStem.visible(data));
+        hit=new Cached(source,data,RemainsAssets.resolve(asset(data),data),YukkuriModel.get(asset(data)).remainsInputs(data),RemainsStem.visibleAll(data));
         CACHE.put(entity,hit);return hit;
     }
     static String asset(CompoundTag data){String id=data.getString("Model");if(id.isEmpty())id=data.getString("Variant");return id.isEmpty()?"reimu":id;}
@@ -44,16 +44,16 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         shadowRadius=entity.getBbWidth()*.4f;
         pose.pushPose();pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
         var cached=cached(entity);
-        drawPose(entity,cached.data(),cached.look(),cached.inputs(),cached.stem(),renderScale(cached.data()),true,pose,buffers,light,OverlayTexture.NO_OVERLAY);
+        drawPose(entity,cached.data(),cached.look(),cached.inputs(),cached.stems(),renderScale(cached.data()),true,pose,buffers,light,OverlayTexture.NO_OVERLAY);
         pose.popPose();
         super.render(entity,yaw,partial,pose,buffers,light);
     }
     private static void drawPose(Object key,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,
-                                 RemainsStem stem,float scale,boolean world,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+                                 java.util.List<RemainsStem> stems,float scale,boolean world,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         // Offered bodies lie cleaved in two independent halves with per-half shrink, scoop and empty peel (F14).
         var split=CorpseFood.split(data)?RemainsAssets.split():null;
         if(split!=null){
-            drawSplitPose(data,look,inputs,stem,split,scale,world,pose,buffers,light,overlay);
+            drawSplitPose(data,look,inputs,stems,split,scale,world,pose,buffers,light,overlay);
             return;
         }
         // The death cause and the water stage choose the form: face, squash, tilt, skin overlay and ground decal (RemainsAssets).
@@ -73,19 +73,21 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         pose.scale(sx,sy,sz);
         draw(key,data,look,inputs,pose,buffers,light,overlay);
         pose.popPose();
-        if(stem!=null){
-            var root=FamilyGeometry.root(stem.mother());
-            Vec3 anchor=new Vec3(root.x*sx,root.y*sy,root.z*sz).zRot((float)-Math.toRadians(look.roll()));
-            // The root follows the squashed body. The hanging geometry keeps the death snapshot's proportions.
+        if(!stems.isEmpty()){
             float heldScale=world?1:scale/renderScale(data);
             pose.pushPose();pose.scale(heldScale,heldScale,heldScale);
-            FamilyRenderer.renderRemains(stem,anchor.scale(1/heldScale),look.roll(),world&&data.getBoolean(RemainsStem.FOLDED),rot,pose,buffers,light);
+            for(var stem:stems){
+                var root=FamilyGeometry.root(stem.mother()).add(stem.seat().right(),0,0);
+                Vec3 anchor=new Vec3(root.x*sx,root.y*sy,root.z*sz).zRot((float)-Math.toRadians(look.roll()));
+                // The root follows the squashed body. The hanging geometry keeps the death snapshot's proportions.
+                FamilyRenderer.renderRemains(stem,anchor.scale(1/heldScale),look.roll(),world&&data.getBoolean(RemainsStem.FOLDED),rot,pose,buffers,light);
+            }
             pose.popPose();
         }
     }
     /** Two-half offered remains: each half rolls around its outer ground contact and shrinks continuously per portion. */
     private static void drawSplitPose(CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,
-                                      RemainsStem stem,RemainsAssets.SplitLook split,float scale,boolean world,
+                                      java.util.List<RemainsStem> stems,RemainsAssets.SplitLook split,float scale,boolean world,
                                       PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         int rot=inputs.rotStage();
         float rotSlump=rot==2?.72f:rot==1?.88f:1,rotSpread=rot==2?1.14f:rot==1?1.05f:1;
@@ -102,15 +104,17 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         pose.scale(drawScale,drawScale,drawScale);
         mesh.renderHalves(split,1f,rLeft,sxL,syL,szL,rRight,sxR,syR,szR,rot,pose,buffers,light,overlay);
         pose.popPose();
-        if(stem!=null){
-            var root=FamilyGeometry.root(stem.mother());
-            boolean stemLeft=root.x<0;
-            float sx=stemLeft?sxL:sxR,sy=stemLeft?syL:syR,sz=stemLeft?szL:szR;
-            Vec3 anchor=mesh.transformHostAnchor(root,split,stemLeft,1f,sx,sy,sz).scale(drawScale);
-            float hostRoll=(stemLeft?1f:-1f)*split.halfRollDeg();
+        if(!stems.isEmpty()){
             float heldScale=world?1:drawScale/renderScale(data);
             pose.pushPose();pose.scale(heldScale,heldScale,heldScale);
-            FamilyRenderer.renderRemains(stem,anchor.scale(1/heldScale),hostRoll,world&&data.getBoolean(RemainsStem.FOLDED),rot,pose,buffers,light);
+            for(var stem:stems){
+                var root=FamilyGeometry.root(stem.mother()).add(stem.seat().right(),0,0);
+                boolean stemLeft=root.x<0;
+                float sx=stemLeft?sxL:sxR,sy=stemLeft?syL:syR,sz=stemLeft?szL:szR;
+                Vec3 anchor=mesh.transformHostAnchor(root,split,stemLeft,1f,sx,sy,sz).scale(drawScale);
+                float hostRoll=(stemLeft?1f:-1f)*split.halfRollDeg();
+                FamilyRenderer.renderRemains(stem,anchor.scale(1/heldScale),hostRoll,world&&data.getBoolean(RemainsStem.FOLDED),rot,pose,buffers,light);
+            }
             pose.popPose();
         }
     }
@@ -123,7 +127,7 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
     }
     static void drawItem(Object key,CompoundTag data,float scale,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         var look=RemainsAssets.resolve(asset(data),data);
-        drawPose(key,data,look,YukkuriModel.get(asset(data)).remainsInputs(data),RemainsStem.visible(data),scale,false,pose,buffers,light,overlay);
+        drawPose(key,data,look,YukkuriModel.get(asset(data)).remainsInputs(data),RemainsStem.visibleAll(data),scale,false,pose,buffers,light,overlay);
     }
     private static void draw(Object key,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         // A corpse never changes pose: skin it once in model space per look (RemainsBake) and replay it under the remains pose.

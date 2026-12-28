@@ -112,6 +112,11 @@ final class LiveBirth extends Choreography {
     private int qualificationMisses;
     private final BirthMotion motion = new BirthMotion();
     private String hold="";
+    /** How near a mate stands that looks forward with her (blocks). */
+    private static final double NEAR_MATE=5;
+    /** From when on, before the first one lets go, a parent cannot hold its feeling back (ticks). */
+    private static final int SOON=40;
+    private String motherBeat="",mateBeat="";
     private String rejection="";
     LiveBirth(FamilyLife o,UUID broodId,boolean live,String start){super(live?"live_birth":"stem_birth",start);this.o=o;this.broodId=broodId;this.live=live;}
     /** Casts the bound birth beat: placement (when a catcher still has a hat to put down), else delivery directly. */
@@ -234,6 +239,16 @@ final class LiveBirth extends Choreography {
         if(!hold.equals(before))deliveryReadout(hold.isEmpty()?"resumed":beat().startsWith("exit")?"exit_wait":beat().equals("push")
                 ?b.elapsed-b.duration>LiveBirthGeometry.emergenceStart(pushing)?"mid_push_hold":"push_hold":"preparation_wait",hold);
     }
+    /** The mother under her ripe fruit, and her mate when it stands by and sees it, look forward to the child, each in its own way. */
+    private void awaitFruit(FamilyData.Brood b){
+        var m=o.entity();boolean falling=b.unborn()<b.children.size(),soon=b.elapsed>=b.duration-SOON;
+        motherBeat=BirthAttendance.lookForward(m,motherBeat,soon,falling);
+        if(b.father!=null&&o.level().getEntity(b.father) instanceof YukkuriEntity mate&&mate.isAlive()&&mate.distanceToSqr(m)<NEAR_MATE*NEAR_MATE
+                &&!mate.life().isSleeping()&&mate.hasLineOfSight(m)){
+            mateBeat=BirthAttendance.lookForward(mate,mateBeat,soon,falling);
+            if("joy.birth_await".equals(mate.reactionEntry())&&mate.getNavigation().isDone())mate.getLookControl().setLookAt(m.getX(),m.getEyeY()+m.getBbHeight(),m.getZ(),10,10);
+        }
+    }
     private String advance(FamilyData.Brood b){
         // Read the host's authoritative spot in blocks: vanilla refreshes her world position after her own tick.
         var m=o.entity();Vec3 sample=m.position();
@@ -241,6 +256,7 @@ final class LiveBirth extends Choreography {
             sample=host.riders().contains(m.getUUID())?host.riders().local(m.getUUID()).scale(host.frame().unit()):null;
         double moved=motion.sample(m.getVehicle(),sample==null?null:new Vec(sample.x,sample.y,sample.z));
         if(!live){
+            if(b.incidentSource==null&&b.elapsed>b.duration+StemDrop.HEAVY)awaitFruit(b);
             if(b.elapsed>=b.duration-200&&"place".equals(beat()))return "waiting_for_catcher";
             if(b.elapsed<b.duration||!"drop".equals(beat()))return "";
             if(!o.readyForStemDrop())return "mother_not_ready";
@@ -250,7 +266,7 @@ final class LiveBirth extends Choreography {
                 var at=FamilyGeometry.toWorld(m,ripeFruit(m,b,i,point->LiveBirthGeometry.carried(m,point)));
                 // A blocked attachment delays the birth; it never spawns through the ceiling or into a wall.
                 if(FamilyData.get(o.level()).birth(b,i,o.level(),at,placedHat(),null)!=null){
-                    if(b.incidentSource==null)Performances.play(m,"joy.birth_done",Facts.of(""));
+                    if(b.incidentSource==null){if(b.unborn()==0){if("joy.birth_await".equals(m.reactionEntry()))m.cancelReaction();Performances.play(m,"joy.birth_done",Facts.of(""));}} // until the last one is out she looks forward to the next
                     else Performances.play(m, "sad.birth_attachment_delayed", Facts.of("")); // the child is already out: "about to give birth" is over
                 }
             }
@@ -261,6 +277,8 @@ final class LiveBirth extends Choreography {
             return "";
         }
         if(b.elapsed<b.duration)return o.gestate(b,true);
+        // She gets her breath back between two children on the same clock: only the next one's strain waits for its way out.
+        if(!"push".equals(beat())&&pushing>0&&b.elapsed-b.duration<LiveBirthGeometry.cycleStart(pushing))labour(b);
         if(!"push".equals(beat()))return "place".equals(beat())?"waiting_for_catcher":beat().startsWith("exit")?rejection.isEmpty()?"turning_to_exit":rejection:"";
         if(!o.deliverySupported())return "must_go_ashore";
         if(!o.readyForDelivery())return "mother_not_ready";
@@ -283,8 +301,7 @@ final class LiveBirth extends Choreography {
             }
         }
         if(delivery<LiveBirthGeometry.birthTick(pushing)){
-            b.elapsed++;if(b.elapsed%200==0)m.life().spendNutrition(1);FamilyData.get(o.level()).setDirty();
-            labourBeats(m,++delivery);
+            labour(b);delivery++;
         }
         if(delivery<LiveBirthGeometry.birthTick(pushing))return "";
         var data=FamilyData.get(o.level());var at=cabin==null?LiveBirthGeometry.position(m,pushing):cabin.exit(pushing);
@@ -306,6 +323,11 @@ final class LiveBirth extends Choreography {
         BirthStaging.emerge(m,child.position());
         if(b.complete())o.delivered(b);
         return "";
+    }
+    /** One tick of her labour. */
+    private void labour(FamilyData.Brood b){
+        b.elapsed++;if(b.elapsed%200==0)o.entity().life().spendNutrition(1);FamilyData.get(o.level()).setDirty();
+        labourBeats(o.entity(),b.elapsed-b.duration);
     }
     /** Labour signs in the lead-in and soft sounds at the pushes (project original), each on one clock tick; her faces are those of the clip. */
     private static void labourBeats(YukkuriEntity m,int delivery){
@@ -448,7 +470,7 @@ final class LiveBirth extends Choreography {
     static Vec3 ripeFruit(YukkuriEntity mother,FamilyData.Brood brood,int index,UnaryOperator<Vec3> carried){
         var child=brood.children.get(index);
         return StemLine.release(brood.children.size(),index,mother.growthScale(),brood.variation,
-                mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),carried);
+                mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),carried,mother.family().seatOf(brood));
     }
 
     private record StemStand(Vec3 at,float yaw,double error,double span,double tossSpan,double axisLength){}
@@ -907,6 +929,8 @@ final class LiveBirth extends Choreography {
         if("linger".equals(beat()))return LiveBirthGeometry.restingBelly(now()-beatTick());
         var b=brood();return b==null||b.complete()&&!b.cancelled?LiveBirthGeometry.restingBelly(0):0;
     }
+    /** Since when she rests after the last birth, or -1. */
+    long restSince(){return live&&"linger".equals(beat())?beatTick():-1;}
     String hold(){return hold;}
     /** The labour (or the drops) is on: the catcher holds the hat's brim, or cheers beside the outlet. */
     boolean attending(){return live?LABOUR.contains(beat()):STEM_LABOUR.contains(beat());}

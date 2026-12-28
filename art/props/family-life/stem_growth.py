@@ -7,12 +7,12 @@ model units (16 per block, ground y=0, forward -Z). Inputs: recipe.json "growth"
 (standards/yukkuri-library/drafts/remains/recipe.json: droop, thickness, slack, shrivel, colour).
 
 Living, at gestation progress p (the stem grows by extension, never by scaling):
-- the stalk is always the full-length ripe arc (FamilyGeometry.arc, smoothed as FamilyRenderer.smooth); its final radius
-  runs from the root radius to the tip radius along the smoothed points. Only the part up to arc length
+- the stalk is always the full-length ripe arc (FamilyGeometry.arc, from the points fit_stem.py wrote, smoothed as StemLine.smooth)
+  with its own thickness at each point. Only the part up to arc length
   extend(p) x total is drawn; within tip_taper (x maternal scale) behind the growing end the radius narrows smoothly to
   the stalk's tip radius, so the shoot is pointed while the grown part keeps its final width;
 - a socket sits at arc fraction u (its closest point on the smoothed line). Its pedicel starts when the growing tip
-  reaches u (the first p with extend(p) >= u) and extends straight down to its full pendant over pedicel_grow of p;
+  reaches u (the first p with extend(p) >= u) and grows to its full reach and drop over pedicel_grow of p;
 - the fruit of socket i emerges after the whole stalk and its own pedicel: fruit_emerge shifted by fruit_stagger per
   place from the root (index count-1 is nearest the root), size s = emerge * lerp(min(bud_scale, b), b, ripen(p)) for a
   child of birth size b; not drawn while s = 0. It hangs plumb with its hanging anchor (registered, else crown top) at the
@@ -36,6 +36,7 @@ Remains (frozen at the death progress): the grown part of the living pose at tha
 """
 from pathlib import Path
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 import json
 import math
@@ -46,7 +47,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
-from fit_stem import Stem  # noqa: E402
+from fit_stem import FIT, Stem, largest  # noqa: E402
 
 sys.path.insert(0, str(ROOT/'standards/yukkuri-library/motions/variants/lore'))
 import preview as P  # noqa: E402
@@ -59,9 +60,10 @@ MOTHERS = ['reimu', 'marisa']
 # As fit_stem's spacing set: tails, wings and long hair of the other kinds are soft and only reported.
 FIRM = ['reimu', 'marisa']
 # Allowed: fruit skin grazing hair by LIMIT['mother'], the stalk root embedded within ROOT_EMBED of the root.
-LIMIT = {'mother': 0.15, 'fruit': 0.0, 'ground': 0.0, 'stalk': 0.0, 'body': 0.15}
+# The folded tip of a small Marisa's hat may lean against the stalk, as far as fit_stem allows it.
+LIMIT = {'mother': 0.15, 'fruit': 0.0, 'ground': 0.0, 'stalk': FIT['stalk'], 'body': 0.15}
 ROOT_EMBED = 3.0  # arc length from the root where the stalk may still run through hair or a hat brim
-SUBDIVISIONS = 4  # FamilyRenderer.STALK_SUBDIVISIONS
+SUBDIVISIONS = 2  # StemLine.SUBDIVISIONS
 
 
 def curve(knots, p):
@@ -80,7 +82,6 @@ class Growth:
         self.remains = (remains or read(REMAINS))['stem']
         self.g = self.recipe['growth']
         self.stem = Stem(self.recipe, self.stem_data)
-        self.units = self.stem_data['reference_units_to_model']
 
     # ------------------------------------------------------------ curves
     def extension(self, p):
@@ -110,19 +111,17 @@ class Growth:
     def root(self, mother):
         return np.asarray(self.recipe['variants'][mother]['root'], float)
 
-    def arc(self, count, mother, variance=1.0):
-        """The authored centerline points of the full-length stalk (FamilyGeometry.arc)."""
-        L = self.length(count, variance)
-        return np.asarray([self.stem.point(zy, L, mother) for zy in self.stem_data['centerline']])
+    def made(self, count):
+        return self.stem_data['stalks'][str(count)]
 
-    def radius(self, count, along, variance=1.0):
-        r = self.stem_data['radius']
-        return (r[0]+(r[1]-r[0])*along)*self.recipe['count_radius_scale'][count-1]*variance
+    def arc(self, count, mother, variance=1.0):
+        """The points of the full-length stalk (FamilyGeometry.arc)."""
+        return self.stem.place(self.made(count)['points'], mother, variance)
 
     def line(self, count, mother, variance=1.0):
         """The smoothed full stalk, its final radius per point and the arc length at each point."""
-        pts = smooth(self.arc(count, mother, variance))
-        radii = np.linspace(self.radius(count, 0, variance), self.radius(count, 1, variance), len(pts))
+        pts = smooth(self.arc(count, mother, variance)); radii = np.asarray(self.made(count)['radius'])*variance
+        radii = np.interp(np.arange(len(pts))/SUBDIVISIONS, np.arange(len(radii)), radii)
         return pts, radii, np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
 
     def grown(self, count, p, mother, variance=1.0, scale=1.0):
@@ -131,11 +130,13 @@ class Growth:
         return grow(pts, radii, s, self.extension(p), self.g['tip_taper']*scale)
 
     def sockets(self, count, mother, variance=1.0):
-        L = self.length(count, variance)
-        return np.asarray([self.stem.point(zy, L, mother) for zy in self.stem_data['socket_layouts'][str(count)]])
+        return self.arc(count, mother, variance)[self.made(count)['sockets']]
 
-    def pendant(self):
-        return self.stem_data['pendant_length_reference']*self.units
+    def hang(self, count, index):
+        return self.stem.hang(count, index, self.made(count)['side'], self.made(count)['reach'])
+
+    def pendant(self, count, index):
+        return self.made(count)['drop'][index]
 
     def anchor(self, kind, size):
         var = self.recipe['variants'][kind]
@@ -156,12 +157,20 @@ class Growth:
             q = self.pedicel_growth(p, u)
             size = self.fruit(p, count, i, births[i])
             a = self.anchor(kinds[i], size)
-            drop = q*self.pendant()+(self.hang_clear(kinds[i], size)-a[1] if size > 0 else 0)
-            tip = socket-[0, drop, 0]
+            drop = q*self.pendant(count, i)+(self.hang_clear(kinds[i], size)-a[1] if size > 0 else 0)
+            over = socket+q*self.hang(count, i)
+            tip = over-[0, drop, 0]
             fruit.append(dict(index=i, socket=socket, u=u, q=q, tip=tip, base=tip-a, size=size, shrivel=np.ones(3), kind=kinds[i],
-                              path=np.asarray([socket, tip])))
+                              path=self.pedicel(socket, tip, over-socket, drop, self.pendant(count, i), arc[-1]-arc[-2] if len(arc) > 1 else np.array([0, -1., 0]))))
         return dict(arc=arc, radii=radii, along=along, length=float(s[-1]), fruit=fruit, root=self.root(mother), count=count, p=p,
                     variance=variance)
+
+    def pedicel(self, socket, tip, out, drop, pendant, end):
+        """FamilyRenderer: out over the side and a little up, then bending into the drop; an only child's goes on from the end of the stalk."""
+        from stalk_mesh import bezier
+        if np.linalg.norm(out) < 1e-9:
+            return bezier(socket, socket+end/np.linalg.norm(end)*pendant*.5, tip+[0, drop*.5, 0], tip, 6)
+        return bezier(socket, socket+out*.8+[0, self.stem_data['pedicel']['lift'], 0], tip+[0, drop*.7, 0], tip, 6)
 
     # ------------------------------------------------------------ remains
     def remains_root(self, mother, form):
@@ -188,7 +197,7 @@ class Growth:
             side = 1 if (living['count']-1-index) % 2 == 0 else -1
             size = f['size']
             a = self.anchor(f['kind'], size)*shrivel
-            length = (f['q']*self.pendant()+(self.hang_clear(f['kind'], size)*shrivel[1]-a[1] if size > 0 else 0))*R['pedicel_slack']
+            length = (f['q']*(self.pendant(living['count'], index)+self.made(living['count'])['reach'][index])+(self.hang_clear(f['kind'], size)*shrivel[1]-a[1] if size > 0 else 0))*R['pedicel_slack']
             tip, path = limp(socket, length, a[1], side, math.radians(R['pedicel_splay_degrees']))
             fruit.append(dict(index=index, socket=socket, u=f['u'], q=f['q'], tip=tip, base=tip-a, size=size, shrivel=shrivel, kind=f['kind'], path=path))
         return dict(arc=arc, radii=radii, along=living['along'], length=living['length'], fruit=fruit, root=start,
@@ -418,23 +427,17 @@ def order(G):
     return bad
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--check', action='store_true', help='accepted for scripts/export.py; the script never writes and always exits non-zero on a failure')
-    ap.add_argument('--step', type=float, default=0.01)
-    args = ap.parse_args()
+def clearance(count, step):
+    """The worst of every pose with so many children: (worst, failures, only soft parts)."""
     G, form = Growth(), read(REMAINS)['forms']['starved']
-    misordered = order(G)
-    for row in misordered:
-        print('ORDER count/mother/variance/index emerges', row[4], 'before stalk and pedicel are done at', row[5], row[:4])
     C = Checker(G)
-    progress = [float(p) for p in np.round(np.arange(args.step, 1+1e-9, args.step), 4)]
+    progress = [float(p) for p in np.round(np.arange(step, 1+1e-9, step), 4)]
     worst, failures, soft = {}, {}, {}
     # The ripe stalk may cross a hat brim near its root (Marisa); growth may cross it no deeper than the deepest ripe one.
-    brim = {m: max(C.check(G.living(c, 1, m, [k]*c, [b]*c, v), m)['body'] for c, v, b, k in product(range(1, 6), (0.93, 1.07), (0.10, 0.19), FIRM))
+    brim = {m: max(C.check(G.living(c, 1, m, [k]*c, [b]*c, v), m)['body'] for c, v, k in product(range(1, 6), (0.93, 1.07), FIRM) for b in (0.10, largest(c)))
             for m in MOTHERS}
-    for count, mother in product(range(1, 6), MOTHERS):
-        for variance, birth, kind in product((0.93, 1.07), (0.10, 0.19), KINDS):
+    for mother in MOTHERS:
+        for variance, birth, kind in product((0.93, 1.07), (0.10, largest(count)), KINDS):
             # The ripe living pose is the accepted fit_stem layout; growth and remains may not be worse than it.
             ripe = C.check(G.living(count, 1, mother, [kind]*count, [birth]*count, variance), mother)
             for p in progress:
@@ -450,6 +453,22 @@ def main():
                             rec['p'] = [min(rec['p'][0], p), max(rec['p'][1], p)]
                             if (v < rec['worst']) if k == 'ground' else (v > rec['worst']):
                                 rec['worst'], rec['at'] = v, (variance, birth, kind, p)
+    return worst, failures, soft
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--check', action='store_true', help='accepted for scripts/export.py; the script never writes and always exits non-zero on a failure')
+    ap.add_argument('--step', type=float, default=0.01)
+    args = ap.parse_args()
+    misordered = order(Growth())
+    for row in misordered:
+        print('ORDER count/mother/variance/index emerges', row[4], 'before stalk and pedicel are done at', row[5], row[:4])
+    worst, failures, soft = {}, {}, {}
+    with ProcessPoolExecutor(5) as pool:
+        for found in pool.map(clearance, range(1, 6), [args.step]*5):
+            for table, part in zip((worst, failures, soft), found):
+                table.update(part)
     for (phase, count), s in sorted(worst.items()):
         print(phase, count, {k: round(v, 2) for k, v in s.items()})
     for label, table in (('SOFT', soft), ('FAIL', failures)):

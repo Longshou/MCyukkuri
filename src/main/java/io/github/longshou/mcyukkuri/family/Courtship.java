@@ -130,7 +130,9 @@ final class Courtship {
         var leader=leader();
         if(o.entity().level().isClientSide||leader==null||leader.courtship().courtNearTicks==0||!safeContact(o.target()))return null;
         boolean needHome=!o.entity().pet().conscience().trystWith(o.target());
-        if(!leader.courtship().climax()&&(!ready(needHome)||!o.target().family().ready(needHome)))return null;
+        boolean allowSelf=o.canAddStalkWhileCarrying()||o.target().family().canAddStalkWhileCarrying()&&o.brood()==null;
+        boolean allowOther=o.target().family().canAddStalkWhileCarrying()||o.canAddStalkWhileCarrying()&&o.target().family().brood()==null;
+        if(!leader.courtship().climax()&&(!ready(needHome,allowSelf)||!o.target().family().ready(needHome,allowOther)))return null;
         return leader;
     }
 
@@ -247,11 +249,13 @@ final class Courtship {
         return true;
     }
 
-    boolean ready() { return ready(true); }
+    boolean ready() { return ready(true, false); }
 
-    boolean ready(boolean needHome) {
+    boolean ready(boolean needHome) { return ready(needHome, false); }
+
+    boolean ready(boolean needHome, boolean allowStalkRecovery) {
         var s = Participation.snapshot(o.entity());
-        return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&o.recovery()==0
+        return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&(o.recovery()==0||allowStalkRecovery)
                 &&s.physicalBase(s.aboard(), false, false)&&o.entity().body().coreIntact()
                 &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
                 &&!o.entity().pet().busy()&&!o.entity().grieving()
@@ -315,7 +319,12 @@ final class Courtship {
     private boolean pairingAllowed(YukkuriEntity other,boolean declined) {
         boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
         boolean tryst=o.entity().pet().conscience().trystWith(other);
-        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst)||!other.family().ready(!arr&&!tryst)
+        boolean arrangedOrMate=arr||other.getUUID().equals(o.partner());
+        boolean selfStalk=o.canAddStalkWhileCarrying(),otherStalk=other.family().canAddStalkWhileCarrying();
+        if(!arr&&(selfStalk&&!o.wishfulForAnotherStalk()||otherStalk&&!other.family().wishfulForAnotherStalk()))return false;
+        boolean allowSelf=selfStalk||arrangedOrMate&&otherStalk&&o.brood()==null;
+        boolean allowOther=otherStalk||arrangedOrMate&&selfStalk&&other.family().brood()==null;
+        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst,allowSelf)||!other.family().ready(!arr&&!tryst,allowOther)
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
         if(!FamilyData.get(o.level()).canPair(o.entity(),other,true,declined))return false;

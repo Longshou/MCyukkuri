@@ -31,7 +31,7 @@ public final class DetachedStemGeometry {
         // Reserve the mature envelope, including mixed-species children. The transform stays fixed
         // while fruit grows or detaches, and is identical in placement, rendering and actual birth.
         for(int index=0;index<count;index++)for(var child:YukkuriVariant.values()){
-            float largest=GrowthSize.physicalBirth(GrowthSize.largestBirth(FamilyData.BirthKind.STEM),SubspeciesLife.DEIBU_FLAG);
+            float largest=GrowthSize.physicalBirth(GrowthSize.largestOnStem(count),SubspeciesLife.DEIBU_FLAG);
             double bottom=FamilyGeometry.childBase(count,index,1,1,variation,parent,child,largest).y-root.y;
             height=Math.max(height,CHILD_FLOOR_CLEARANCE-bottom);
         }
