@@ -189,7 +189,7 @@ public final class SettlementLife {
         if (group == null || !Migration.moving(group) || group.migrateTo == null
                 || group.migrateLeg == Migration.Leg.PICK_SITE || group.migrateLeg == Migration.Leg.PICK_NEARBY
                 || !Migration.joins(entity, group) && !canCatchUpOnFoot()
-                || !needsMarch(group) || !level().hasChunkAt(group.migrateTo)) return null;
+                || reached(group) || !level().hasChunkAt(group.migrateTo)) return null;
         return group.migrateTo;
     }
 

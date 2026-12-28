@@ -271,7 +271,9 @@ final class Migration {
     /** While walking into unknown ground, a family settles early once the place underfoot meets its relaxing standard. */
     private static void checkOpportunisticSettle(ServerLevel level, SettlementData data, SettlementData.Group group,
                                                  YukkuriEntity caller, List<YukkuriEntity> members, long now) {
-        if (group.migrateLeg != Leg.DIRECT || SiteLife.bySpot(data, group.migrateTo) != null) return;
+        if (group.migrateLeg != Leg.DIRECT || SiteLife.bySpot(data, group.migrateTo) != null
+                || "found_good_ground".equals(group.commons.migrateReason)
+                || members.stream().anyMatch(m -> m.settlement().reached(group))) return;
         for (var known : group.commons.goodSites) if (known.closerThan(group.migrateTo, 16)) return;
         var here = caller.blockPosition();
         double walked = Math.sqrt(here.distSqr(group.center));
