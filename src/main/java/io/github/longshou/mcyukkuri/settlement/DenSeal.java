@@ -695,6 +695,8 @@ public final class DenSeal {
             if (!grown(y) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
             var threat = y.status().reactions().threat();
             if (threat.flight().shieldsHomeFrom(threat.evidence() == null ? null : threat.evidence().id())) return false;
+            if (y.getUUID().equals(screen.owner()) && y.forageTrip().outing()
+                    && y.forageTrip().phase() == ForageTrip.Phase.OUT) return false;
             return emergency() || !y.getUUID().equals(screen.owner()) || departure(level, home, RETURN_SQR).isEmpty();
         }
 

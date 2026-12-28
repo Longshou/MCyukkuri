@@ -558,7 +558,7 @@ def _empty_nest_scene():
         *[block(x, 0, 12, 'minecraft:short_grass') for x in (-1, 0, 1, 2)],
         box(8, 0, 7, 10, 0, 9, 'minecraft:short_grass'),
         yk('alice', -9, 0, 'alice', uuid=alice_id, label='入住空洞的爱丽丝', yaw=180,
-           nutrition=90, energy=100, rest_wait=1200, boldness=50, friendliness=75, self_control=65, intelligence=60),
+           nutrition=90, energy=30, rest_wait=0, boldness=50, friendliness=75, self_control=65, intelligence=60),
         yk('chen', 0, 12, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
            nutrition=100, energy=100, boldness=22, friendliness=76, attachment=86, self_control=60, intelligence=65,
            extra=_seal_assessed),
@@ -572,10 +572,10 @@ def _empty_nest_scene():
     ]
     late = [
         Retry(f'yukkuri scenario forage_out {sel("owner")}', sel('owner'), tries=10, every=10, first=50),
-        Retry(yk('marisa', 0, 0, 'marisa', uuid=marisa_id, label='迟疑让过的魔理沙', yaw=180,
+        Retry(yk('marisa', 0, -1, 'marisa', uuid=marisa_id, label='迟疑让过的魔理沙', yaw=180,
                  nutrition=90, energy=100, rest_wait=1200, boldness=25, friendliness=85, self_control=55, intelligence=65),
               sel('owner'), tries=1, first=60),
-        Retry(yk('reimu', 1, 1, 'squatter', uuid=squatter_id, label='占窝的流浪油', lead=True, yaw=180,
+        Retry(yk('reimu', 0, -1, 'squatter', uuid=squatter_id, label='占窝的流浪油', lead=True, yaw=180,
                  nutrition=90, energy=100, rest_wait=1200, boldness=88, friendliness=18, self_control=30, intelligence=60),
               sel('owner'), tries=1, first=420),
     ]

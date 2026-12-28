@@ -343,7 +343,9 @@ final class HabitatHomes {
             if(core==search.triedShared||!currentCore(core)||o.avoidsHome(core.getBlockPos()))return Result.DEFERRED;
             boolean wasEmpty=core.residentIds().isEmpty();
             if(o.choose(core)) {
-                if(allowInspect&&wasEmpty)HomeClaim.declareHome(o.entity(),core.getBlockPos());
+                if(wasEmpty&&o.entity().family().adult()&&o.entity().settlement().group()==null
+                        &&HomeClaim.of(o.entity())==null&&core.kind()==ShelterBlock.Kind.BURROW)
+                    HomeClaim.declareHome(o.entity(),core.getBlockPos());
                 return Result.FOUND;
             }
             if(allowInspect&&!core.residentIds().isEmpty()&&core.canInspectAsEmpty(o.entity())&&o.entity().family().adult()
