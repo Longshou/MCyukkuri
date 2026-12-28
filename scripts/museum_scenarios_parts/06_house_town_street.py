@@ -4739,8 +4739,8 @@ _sr_cmds = [
     # down the slab drop toward the 1-block stone brick wall at x=3, stopping without climbing or slipping and righting upright.
     (342, 'execute positioned ~-1.5 ~0.5 ~0.3 run yukkuri scenario tool_operator move'),
     (344, f'yukkuri scenario tool_operator look {sel("sr_grown")}'),
-    (348, f'yukkuri scenario care_click {sel("sr_grown")} lay_down'),
-    (378, f'yukkuri scenario care_click {sel("sr_grown")} wheel_lay_down'),
+    (348, f'yukkuri scenario care_click {sel("sr_grown")} wheel_lay_down'),
+    (380, f'yukkuri scenario care_click {sel("sr_grown")} wheel_lay_down'),
     (510, 'yukkuri scenario tool_operator leave'),
 ]
 
