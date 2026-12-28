@@ -1150,7 +1150,7 @@ class Recorder:
         end = raw.get('end') or self.end_tick or start
         all_bodies = [a for a in raw.get('actors', {}).values() if a.yukkuri]
         bodies = [a for a in all_bodies if a.uuid not in self.probe_uuids]
-        probes_excluded = len(all_bodies) - len(bodies)
+        probes_excluded = len(self.probe_uuids)  # the census leaves them out by itself
         head_days = 0.0
         for a in bodies:
             a_start = max(start, a.first)
