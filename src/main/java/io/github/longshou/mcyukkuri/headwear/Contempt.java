@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.headwear;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -10,6 +11,7 @@ import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.TauntPee;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
@@ -72,7 +74,7 @@ public final class Contempt {
 
     /** What one look found: the sighted body and how the observer takes it. */
     public record Sighting(YukkuriEntity target, Kind kind) {}
-    public enum Kind { HATLESS, JUNK, DIRT }
+    public enum Kind { HATLESS, JUNK, DIRT, STRAY_SHUN }
 
     /** One look around by {@code observer} (the clock's, read-only): the nearest body it would react to, or null. */
     static Sighting look(YukkuriEntity observer) {
@@ -115,6 +117,7 @@ public final class Contempt {
             case HATLESS -> react(level, observer, target, Recognition.grotesque(target));
             case JUNK -> mock(level, observer, target);
             case DIRT -> snubDirt(observer, target);
+            case STRAY_SHUN -> IDLE_WAIT;
         };
     }
 
@@ -123,9 +126,17 @@ public final class Contempt {
     private static boolean rejectsDirt(YukkuriEntity observer, YukkuriEntity target) {
         // A band lives dirty together: bandmates do not snub each other's dirt (candidate C; outsiders still do).
         if (target.status().marks().dirt() < 2 || target.settlement().society().slave() || SettlementSociety.sameBand(observer, target)) return false;
+        // Kept pets shunning strays go through YukkuriSocial's avoid_stray path so there is one reaction per meeting.
+        if (SocialDisposition.strayDislike(observer, target).avoids()) return false;
         var relation = observer.life().personality().relation(target.getUUID());
         double patience = SocialDisposition.ramp(observer.life().personality().friendliness(), 25, 80);
         return SocialDisposition.dirtAversion(target, relation) * (1 - .6 * patience) >= .45;
+    }
+
+    /** Records a disgusted dismissal from a kept pet toward a stray for the shared witness path and sets its cooldown. */
+    public static void recordStrayShun(YukkuriEntity observer, YukkuriEntity target) {
+        observer.headwear().coolHatlessContact(target, AFTER_SCORN);
+        observer.headwear().perform(act(observer, target, Kind.STRAY_SHUN, false, 0, "pet_stray_disgust"));
     }
 
     private static int snubDirt(YukkuriEntity observer, YukkuriEntity target) {
@@ -238,6 +249,7 @@ public final class Contempt {
         observer.headwear().recordScorn(target, rounds, taunt.event());
         // The scorned one answers by its own nature (flee, puff back, answer or go numb) when it has seen this: see answer().
         observer.headwear().perform(act(observer, target, Kind.HATLESS, false, rounds, taunt.event()));
+        if ("scorn_jeer".equals(taunt.beat())) TauntPee.trySpray(observer, target);
         String eventLog = taunt.event().isEmpty() ? "none" : taunt.event();
         GameplayLog.event(observer, "contempt",
                 "scorn target={} known=false intelligence={} affinity={} -> {} rounds={} event={} beat={} face={} quiet={} bored={} sanction=request_not_accepted attempted={}",
@@ -314,11 +326,35 @@ public final class Contempt {
         switch (act.kind()) {
             case JUNK -> self.headwear().markMocked();
             case DIRT -> { if (!self.life().isSleeping()) Performances.play(self, "fear.dirt_snubbed", Facts.of("")); }
+            case STRAY_SHUN -> strayShunned(self, observer);
             case HATLESS -> {
                 if (act.grotesque()) suffer(self, observer, "cry", 100, 2, "feared_as_monster", false);
                 else scorned(self, observer, act, level);
             }
         }
+    }
+
+    private static void strayShunned(YukkuriEntity self, YukkuriEntity observer) {
+        if (self.life().isSleeping()) return;
+        var p = self.life().personality();
+        var bond = p.relation(observer.getUUID());
+        double esteem = SocialDisposition.selfEsteem(self);
+        double wariness = SocialDisposition.wariness(self, bond);
+        double insistence = SocialDisposition.insistence(p, esteem, wariness, bond);
+        int before = bond.closeness();
+        if (before > -10) p.relationshipChanged(observer.getUUID(), -1, 0);
+        boolean retort = wariness < .5 && (insistence >= .2 || p.boldness() >= 65);
+        if (retort) {
+            self.getLookControl().setLookAt(observer, 30, 30);
+            self.showReaction(YukkuriAction.PUFF, "angry", "stray_shun_retort",
+                    YukkuriAction.PUFF.durationTicks(), FaceRules.Tier.SHORT, observer);
+        } else {
+            Performances.play(self, "fear.dirt_snubbed", Facts.of(""));
+        }
+        GameplayLog.event(self, "contempt",
+                "stray shun answered source={} reply={} insistence={} boldness={} closeness={}->{}",
+                observer.getUUID(), retort ? "retort" : "wince",
+                Math.round(insistence * 100) / 100.0, p.boldness(), before, p.trust(observer.getUUID()));
     }
 
     private static void scorned(YukkuriEntity self, YukkuriEntity observer, Act act, ServerLevel level) {

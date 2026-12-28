@@ -139,6 +139,9 @@ public final class YukkuriSocial implements MotorOwner {
     private UUID greetAfterCaller;
     private long greetAfterAt = -1;
     private GreetingReflex.After greetAfterKind;
+    private long greetAnswerUntil = -1;
+    private UUID greetHailCaller;
+    private long greetHailAt = -1;
     private long greetWitnessAt = Long.MIN_VALUE / 2;
     private String returnClip;
     private ContactPhase welcomePhase = ContactPhase.APPROACH;
@@ -191,28 +194,37 @@ public final class YukkuriSocial implements MotorOwner {
         greetAfterAt = -1;
         greetAfterKind = null;
     }
+    void markGreetAnswer(long until) {
+        if (until > greetAnswerUntil) greetAnswerUntil = until;
+        entity.mind().forcedCall().holdUntil(until);
+    }
+    boolean answeringPlayer(long now) {
+        if (greetAfterKind != null) {
+            if (GreetingReflex.canSpeak(entity) && !entity.life().isSleeping()) return true;
+            clearGreetAfter();
+        }
+        return now < greetAnswerUntil && GreetingReflex.canSpeak(entity);
+    }
+    void scheduleHail(UUID caller, long at) {
+        greetHailCaller = caller;
+        greetHailAt = at;
+    }
+    void clearHail() {
+        greetHailCaller = null;
+        greetHailAt = -1;
+    }
+    boolean hailScheduled(long now) {
+        if (greetHailCaller == null) return false;
+        if (GreetingReflex.canSpeak(entity) && !entity.life().isSleeping() && now < greetHailAt + 20) return true;
+        clearHail();
+        return false;
+    }
 
-    /** The empty-hand click, counted once at its actual player entry: an own pet is stroked (or answers why not), anyone else's or a free one answers with the greeting reflex. */
+    /** The empty-hand click greets every individual, the own pet included; stroking, forgiving, praising and allowing food live in the wheel. */
     public void clickedTalk(Player player) {
-        if (entity.life().permitServing(player)) return;
-        boolean feedback = entity.pet().lessons().praise(player)
-                || (entity.life().isSleeping() && entity.pet().care().praise(player));
-        // An own pet's click is the stroke within the hand-action reach (it forgives a penance and answers a request for a touch); there is no third greeting for it.
-        if (entity.pet().owned(player)) {
-            boolean stroked = !feedback && InteractionDispatch.stroke(player, entity);
-            if (stroked) entity.pet().care().praise(player);
-            if (feedback || stroked) greetClicks++;
-            GameplayLog.event(entity, "interaction", "greet click player={} accepted={} stroke={} clicks={}", player.getUUID(), feedback || stroked, stroked, greetClicks);
-            return;
-        }
-        boolean accepted;
-        if (feedback) {
-            accepted = true;
-        } else {
-            var reply = GreetingReflex.answerPlayer(entity, player);
-            accepted = reply.spoke();
-        }
-        greetClicks++;
+        var reply = GreetingReflex.answerPlayer(entity, player);
+        boolean accepted = reply.spoke();
+        if (accepted) greetClicks++;
         GameplayLog.event(entity, "interaction", "greet click player={} accepted={} clicks={}", player.getUUID(), accepted, greetClicks);
     }
     // ==== memory ====
@@ -376,7 +388,16 @@ public final class YukkuriSocial implements MotorOwner {
     // ==== tick, save and talk ====
     public void tick() {
         entity.kindness().clock();
-        if (greetAfterKind != null && entity.level().getGameTime() >= greetAfterAt) {
+        long nowTick = entity.level().getGameTime();
+        if (greetHailCaller != null && nowTick >= greetHailAt) {
+            var caller = greetHailCaller;
+            clearHail();
+            if (entity.level().getPlayerByUUID(caller) instanceof Player player && player.isAlive() && !player.isSpectator()
+                    && !entity.life().isSleeping()) {
+                GreetingReflex.answerHail(entity, player);
+            }
+        }
+        if (greetAfterKind != null && nowTick >= greetAfterAt) {
             var after = greetAfterKind;
             var caller = greetAfterCaller;
             clearGreetAfter();
@@ -552,17 +573,25 @@ public final class YukkuriSocial implements MotorOwner {
         var reunion = regular ? entity.moldExile().reunionPeer() : null;
         if (reunion != null && contactReady(reunion)) offers.add(peerOffer("reunion", reunion, 54));
         for (var peer : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8), this::visiblePeer)) {
-            if (answers(peer)) {
+            boolean incoming = approachedBy(peer);
+            if (incoming && freeToAnswer(peer)) {
                 offers.add(peerOffer("answer", peer, answerWant()));
                 continue;
+            }
+            var dislike = SocialDisposition.strayDislike(entity, peer, incoming);
+            if (dislike.avoids() && !entity.outing().onEscortLead() && !entity.isLeashed() && entity.life().nutrition() >= 15
+                    && entity.distanceTo(peer) < dislike.keepDistance() && contactReady(peer)) {
+                offers.add(peerOffer("avoid_stray", peer, StrayDislike.avoidScore(dislike.distaste())));
             }
             if (!regular || !contactReady(peer) || remembersQuarrelWith(peer) || SettlementSociety.avoids(entity, peer)) continue;
             if (morningPending && entity.distanceToSqr(peer) <= 36 && Bonds.careKin(entity, peer)) {
                 offers.add(peerOffer("morning", peer, 46));
             } else if (entity.life().socialWait() <= 0 && entity.distanceToSqr(peer) <= 25 && personality().trust(peer.getUUID()) >= 0
                     && (!Recognition.unrecognizedHatless(entity, peer) || entity.headwear().readyForHatlessContact(peer))) {
-                offers.add(peerOffer("greet", peer, 10 + 20 * personality().companionshipProbability()
-                        + .1 * personality().trust(peer.getUUID())));
+                double greetScore = 10 + 20 * personality().companionshipProbability()
+                        + .1 * personality().trust(peer.getUUID())
+                        - StrayDislike.greetPenalty(dislike.distaste());
+                if (greetScore > 0) offers.add(peerOffer("greet", peer, greetScore));
             }
         }
         return offers;
@@ -601,6 +630,16 @@ public final class YukkuriSocial implements MotorOwner {
             }
             case "morning" -> morningPending = false;
             case "greet" -> entity.life().deferSocial(240 - personality().attachment());
+            case "avoid_stray" -> {
+                task = Task.PEER;
+                duration = 120;
+                elapsed = 0;
+                greeted = false;
+                retreat = true;
+                greetWhy = "avoid_stray";
+                protectContact(peer);
+                return true;
+            }
         }
         approachPeer(why.equals("greet") ? null : why);
         return true;
@@ -1103,6 +1142,10 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (task == Task.PEER && retreat) {
+            if ("avoid_stray".equals(greetWhy) && target instanceof YukkuriEntity peer) {
+                tickAvoidStray(peer);
+                return;
+            }
             if (!greeted) {
                 greeted = true;
                 boolean afraid = personality().fear(target.getUUID()) > BondLevels.FEAR_AT_15;
@@ -1212,6 +1255,41 @@ public final class YukkuriSocial implements MotorOwner {
 
     private ContactPhase contactPhase() {
         return task == Task.OWNER_RETURN ? welcomePhase : ContactPhase.APPROACH;
+    }
+
+    private void tickAvoidStray(YukkuriEntity peer) {
+        if (!peer.isAlive() || peer.isRemoved() || !visiblePeer(peer)) {
+            stop();
+            return;
+        }
+        var dislike = SocialDisposition.strayDislike(entity, peer, approachedBy(peer));
+        if (!dislike.avoids() || entity.distanceTo(peer) >= dislike.keepDistance() + 0.35) {
+            stop();
+            return;
+        }
+        if (!greeted) {
+            greeted = true;
+            entity.getLookControl().setLookAt(peer, 30, 30);
+            var bond = personality().relation(peer.getUUID());
+            if (dislike.speaks() && entity.headwear().readyForHatlessContact(peer)) {
+                entity.showReaction("sneer", "pet_stray_disgust", FaceRules.Tier.MEDIUM, peer);
+                Contempt.recordStrayShun(entity, peer);
+                if (bond.closeness() > -10) personality().relationshipChanged(peer.getUUID(), -1, 0);
+            } else if (!dislike.speaks()) {
+                entity.showAmbient("pursed", "", 40);
+            }
+            GameplayLog.event(entity, "social", "stray avoid target={} distaste={} style={} keep={} dirt={} closeness={}",
+                    peer.getUUID(), Math.round(dislike.distaste() * 100) / 100.0, dislike.style().id(),
+                    Math.round(dislike.keepDistance() * 100) / 100.0, peer.status().marks().dirt(), bond.closeness());
+        }
+        if (elapsed % 10 == 1) {
+            var route = entity.status().reactions().threat().flight().retreatRoute(peer.position(), dislike.keepDistance() + 0.5);
+            if (route != null) SurfaceApproach.startRetreat(entity, route, 1.0);
+            else {
+                SurfaceApproach.halt(entity);
+                stop();
+            }
+        }
     }
 
     private void tickHumanContact() {
@@ -1716,11 +1794,16 @@ public final class YukkuriSocial implements MotorOwner {
                 target == null ? null : target.getUUID(), elapsed, toyContact, toyTouches);
         if (task == Task.ACCESSORY) accessoryRetry = entity.tickCount + (accessoryFailed ? ACCESSORY_GIVE_UP : ACCESSORY_RESUME);
         accessoryFailed = false;
-        if (task != Task.NONE) entity.life().deferSocial(600);
+        boolean avoidStray = task == Task.PEER && "avoid_stray".equals(greetWhy);
+        if (task != Task.NONE && !avoidStray) entity.life().deferSocial(600);
         if (target != null && (humanContact() || task == Task.PEER)) {
             contactWaits.entrySet().removeIf(e -> e.getValue().until() <= entity.tickCount);
             if (contactWaits.size() >= 64) contactWaits.remove(contactWaits.keySet().iterator().next());
-            contactWaits.put(target.getUUID(), new ContactWait(entity.tickCount + 600, personality().lastInteraction(target.getUUID())));
+            if (!avoidStray) {
+                contactWaits.put(target.getUUID(), new ContactWait(entity.tickCount + 600, personality().lastInteraction(target.getUUID())));
+            } else {
+                contactWaits.put(target.getUUID(), new ContactWait(entity.tickCount + 60, personality().lastInteraction(target.getUUID())));
+            }
         }
         if (protectedContact != null) { personality().releaseRelation(protectedContact); protectedContact = null; }
         if (task == Task.OWNER_RETURN) greetUntil = 0;

@@ -40,6 +40,7 @@ NON_OWNER_EVENTS = frozenset({
     'addr_human_kind', 'addr_human_hostile_wary', 'addr_human_hostile_rude',
     'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_struggle',
     'plea_sad', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
+    'exam_answer_owner_becoming',
     # Wild / non-owner parent defense (KinWitness owned branch uses kin_plea_nuzzle / kin_plea_kowtow)
     'kin_charge', 'kin_charge_more', 'kin_plea_cry', 'kin_plea_cry_more', 'kin_stand', 'kin_beg',
     # Peer, predator, kin-to-kin, or ambient self-talk (no human owner listener)

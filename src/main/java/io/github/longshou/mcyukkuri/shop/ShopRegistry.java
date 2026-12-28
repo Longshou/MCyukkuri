@@ -420,16 +420,6 @@ public final class ShopRegistry extends SavedData {
                 clerk.offset(new BlockPos(40 - clerkX, 13, 18).rotate(rotation)));
     }
 
-    static BlockPos departure(ServerLevel level, Entry shop) {
-        var rotation = authoredRotation(shop);
-        if (rotation != null) {
-            var outside = shop.pos.offset(shop.kind.departure.rotate(rotation));
-            if (!level.hasChunkAt(outside)) return null;
-            return level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, outside);
-        }
-        return shop.dock();
-    }
-
     static BlockPos authoredCounterTop(Entry shop) {
         var rotation = authoredRotation(shop);
         return rotation == null ? null : shop.counter().offset(new BlockPos(1, 1, -1).rotate(rotation));

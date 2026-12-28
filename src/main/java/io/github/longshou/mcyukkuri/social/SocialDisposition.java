@@ -3,8 +3,11 @@ package io.github.longshou.mcyukkuri.social;
 import io.github.longshou.mcyukkuri.entity.SpeciesTraits;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData.Relation;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Locale;
 import net.minecraft.world.entity.Entity;
@@ -144,6 +147,24 @@ public final class SocialDisposition {
 
     public static double dirtAversion(YukkuriEntity target, Relation relation) {
         return ramp(target.status().marks().dirt(), 1, 3) * (1 - ramp(relation.closeness(), 0, 20));
+    }
+
+    /** A kept pet's competing weight against strays from real existing facts; bonds and openness pull the other way. */
+    public static StrayDislike.Result strayDislike(YukkuriEntity observer, YukkuriEntity peer) {
+        return strayDislike(observer, peer, false);
+    }
+
+    /** Same weight including whether {@code peer} is approaching warmly right now. */
+    public static StrayDislike.Result strayDislike(YukkuriEntity observer, YukkuriEntity peer, boolean friendlyApproach) {
+        if (observer == null || peer == null || observer == peer) return StrayDislike.Result.NONE;
+        if (!observer.pet().isPet() || peer.status().identity() != Identity.STRAY) return StrayDislike.Result.NONE;
+        var bond = observer.life().personality().relation(peer.getUUID());
+        return StrayDislike.weigh(new StrayDislike.Inputs(
+                true, true, Bonds.careOrMate(observer, peer), bond.closeness(),
+                observer.status().marks().dirt(), peer.status().marks().dirt(),
+                Recognition.junkCovered(peer), BadgeSocial.visibleRank(peer) == BadgeGrade.NONE,
+                observer.pet().obedience(), grown(observer), observer.mind().lonely(), friendlyApproach,
+                observer.life().personality().temperament(), selfEsteem(observer)));
     }
 
     /** Horizontal speed (blocks/s) at which {@code person} is closing toward {@code entity}. */

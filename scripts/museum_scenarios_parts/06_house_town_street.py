@@ -201,7 +201,7 @@ add('badge', 'town', '钻石章灵梦遇到嫉妒的野油', '钻石章灵梦遇
     yk('marisa', 3, 0, 'wild', yaw=90, nutrition=84, boldness=68, friendliness=0, attachment=0, self_control=38),
     f'yukkuri scenario badge {sel("pet")} platinum false'], env=DAY, vantage=(1, 8))
 
-_PRAISE_HINT = '宠物自己做对且饲主在旁看见时，头上会出现约 4 秒的「？」：这时空手摸它就是夸奖。'
+_PRAISE_HINT = '宠物自己做对且饲主在旁看见时，头上会出现约 4 秒的「？」：这时按住 R 选「亲近」→「夸夸它」就是夸奖。'
 
 
 def _practice_scene(sid, title, hint, wait, props, env, vantage, expect, **need):
@@ -834,7 +834,7 @@ add('rule_song_interrupt', 'town', '禁止唱歌：唱到一半被训斥', '禁�
                        r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
 
 add('rule_eat_wait', 'town', '禁止擅自吃：守着食盆等主人点头', '等主人允许才吃',
-    '勾选「不准擅自吃东西」，把苹果放进面前的食盆。灵梦流口水等候时空手右键，看一份苹果从盆里送进嘴再吞下。', '约 20 秒', [
+    '勾选「不准擅自吃东西」，把苹果放进面前的食盆。灵梦流口水等候时按住 R 选最上方的「准它吃」，看一份苹果从盆里送进嘴再吞下。', '约 20 秒', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=40, self_control=95, boldness=10,
            skills={'wait': 9, 'food_guard': 9}), *own('rule_pet'), home('rule_pet', 0, -4)],
@@ -925,7 +925,7 @@ for _tick in range(40, 2300, 20):
         (_tick + 4, 'execute if score #eat_rub museum matches 28.. run yukkuri scenario tool_operator leave')]
 _eat_commands.append((2390, 'yukkuri scenario tool_operator leave'))
 add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自吃：当场被抓',
-    '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它忍不住偷吃，一看见你就僵住，随后认错发抖，等你发落：摸摸是原谅，训斥是惩罚。', '约 1 分钟', [
+    '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它忍不住偷吃，一看见你就僵住，随后认错发抖，等你发落：按住 R 选「原谅它（摸摸）」是原谅，训斥是惩罚。', '约 1 分钟', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
         # Hungry enough that it seldom holds back, and not yet starving (from 10 on the rule no longer binds it).
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=50, attachment=80, intelligence=30),
@@ -1336,6 +1336,62 @@ add(_RING, 'town', '流浪油在广场边盯上佩章的宠物', '流浪油盯�
            *((f'读{stray[4]}', f'yukkuri status {sel(stray[0])} raw') for stray in _RING_STRAYS)])
 
 
+def _pet_strays_verify(window):
+    proud = _uuid_text('pet_strays', 'ps_proud')
+    bold_stray = _uuid_text('pet_strays', 'ps_dirty_bold')
+    kind = _uuid_text('pet_strays', 'ps_kind')
+    bonded = _uuid_text('pet_strays', 'ps_bonded')
+    if not re.search(rf'\[social\][^\n]*uuid={proud}[^\n]* stray avoid target={bold_stray} [^\n]*style=speak\b', window):
+        return f'expected proud pet {proud} to avoid {bold_stray} with style=speak'
+    if not re.search(rf'\[speech\][^\n]*uuid={proud}[^\n]*event=pet_stray_disgust\b', window):
+        return f'expected proud pet {proud} to speak pet_stray_disgust'
+    if not re.search(rf'\[contempt\][^\n]*uuid={bold_stray}[^\n]* stray shun answered source={proud} reply=retort\b', window):
+        return f'expected bold stray {bold_stray} to answer with reply=retort'
+    if not re.search(rf'\[social\][^\n]*uuid={kind}[^\n]* stray avoid [^\n]*style=distance_only\b', window):
+        return f'expected kind pet {kind} to avoid silently with style=distance_only'
+    if re.search(rf'\[speech\][^\n]*uuid={kind}[^\n]*event=pet_stray_disgust\b', window):
+        return f'kind pet {kind} must not voice pet_stray_disgust'
+    if re.search(rf'\[social\][^\n]*uuid={bonded}[^\n]* stray avoid\b', window):
+        return f'bonded pet {bonded} must not avoid its stray friend'
+    return None
+
+
+add('pet_strays', 'meadow', '宠物嫌弃流浪油：拉开距离、喝开与熟识', '宠物嫌弃流浪油',
+    '从左到右三对宠物与脏流浪油：左边骄傲宠物拉开距离并冷脸喝开，胆大流浪油鼓脸顶嘴；中间善良高数值宠物只默默拉开距离、不出言厌恶；右边已经熟识的宠物照常靠近相处。',
+    '开场约 10 秒内三对分别表现。', [
+        # West: proud pet + bold dirty stray
+        yk('reimu', -12, 0, 'ps_proud', uuid=uid('pet_strays', 'ps_proud'), yaw=-90, label='骄傲宠物', lead=True,
+           grade=1, boldness=88, friendliness=15, self_control=20, intelligence=50, attachment=30, nutrition=80, energy=80),
+        *own('ps_proud'),
+        yk('marisa', -9.5, 0, 'ps_dirty_bold', uuid=uid('pet_strays', 'ps_dirty_bold'), yaw=90, label='嚣张脏流浪油',
+           identity='STRAY', boldness=80, friendliness=15, self_control=20, intelligence=50, attachment=20, nutrition=80, energy=80),
+        set_status('ps_dirty_bold', 'marks.dirt', 3),
+        # Center: kind high-numbers pet + timid dirty stray
+        yk('reimu', 0, 0, 'ps_kind', uuid=uid('pet_strays', 'ps_kind'), yaw=-90, label='善良高数值宠物',
+           grade=1, boldness=35, friendliness=88, self_control=80, intelligence=75, attachment=75, nutrition=80, energy=80),
+        *own('ps_kind'),
+        yk('marisa', 2.5, 0, 'ps_dirty_timid', uuid=uid('pet_strays', 'ps_dirty_timid'), yaw=90, label='胆小脏流浪油',
+           identity='STRAY', boldness=20, friendliness=70, self_control=60, intelligence=55, attachment=40, nutrition=80, energy=80),
+        set_status('ps_dirty_timid', 'marks.dirt', 3),
+        # East: bonded pet + dirty stray friend
+        yk('reimu', 12, 0, 'ps_bonded', uuid=uid('pet_strays', 'ps_bonded'), yaw=-90, label='熟识宠物',
+           grade=1, boldness=88, friendliness=15, self_control=20, intelligence=50, attachment=30, nutrition=80, energy=80),
+        *own('ps_bonded'),
+        yk('marisa', 14.5, 0, 'ps_friend_stray', uuid=uid('pet_strays', 'ps_friend_stray'), yaw=90, label='熟识脏流浪油',
+           identity='STRAY', boldness=50, friendliness=60, self_control=50, intelligence=50, attachment=50, nutrition=80, energy=80),
+        set_status('ps_friend_stray', 'marks.dirt', 3),
+        f'yukkuri scenario relate {sel("ps_bonded")} {sel("ps_friend_stray")} 25',
+        f'yukkuri scenario relate {sel("ps_friend_stray")} {sel("ps_bonded")} 25',
+    ], env=DAY, vantage=(1, 18),
+    reads=[('读骄傲宠物', f'yukkuri status {sel("ps_proud")} raw'),
+           ('读善良宠物', f'yukkuri status {sel("ps_kind")} raw'),
+           ('读熟识宠物', f'yukkuri status {sel("ps_bonded")} raw')],
+    smoke=dict(ticks=360, forbid=[], verify=_pet_strays_verify,
+               expect=[r'\[social\][^\n]* stray avoid [^\n]*style=speak\b',
+                       r'\[social\][^\n]* stray avoid [^\n]*style=distance_only\b',
+                       r'\[contempt\][^\n]* stray shun answered [^\n]*reply=retort\b']))
+
+
 _CONF = 'badge_confiscate'
 _CONF_ACTORS = [
     ('conf_proud', 'reimu', 3, -2, 2, False, '骄傲的自家宠物', dict(boldness=85, friendliness=60, attachment=25, self_control=20)),
@@ -1373,11 +1429,14 @@ add(_CONF, 'town', '没收自家宠物与流浪油的徽章', '没收自家宠�
 
 
 add('certify_bronze', 'town', '领铜章：报名后焦急等结果', '领铜章：报名后焦急等结果',
-    '右键考官选认证。看灵梦等候时发抖、介绍自己，最后免费领到铜章。',
-    '接触后约 10 秒', [*exam_hall(), yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, boldness=25), *own('pet')],
-    smoke=certify_smoke('BRONZE',
+    '右键考官选认证。看考官先问叫什么名字、再问有没有主人和主人是谁；灵梦（哪怕不够善良）自我介绍并认得主人，最后免费领到铜章。',
+    '接触后约 15 秒', [*exam_hall(), yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, boldness=25, friendliness=10), *own('pet')],
+    smoke={**certify_smoke('BRONZE',
+                        r'\[exam\][^\n]*key=exam\.mcyukkuri\.question\.who\b',
                         r'\[exam\][^\n]*action=introduce voice=true name_card=[0-9a-f-]{36}\b',
-                        r'\[exam\][^\n]*action=result [^\n]*outcome=0 grade=NONE->BRONZE emeralds_used=0\b'),
+                        r'\[exam\][^\n]*key=exam\.mcyukkuri\.question\.owner\b',
+                        r'\[exam\][^\n]*action=owner_answer owned=true voice=true [^\n]*owner_card=[0-9a-f-]{36}\b',
+                        r'\[exam\][^\n]*action=result [^\n]*outcome=0 grade=NONE->BRONZE emeralds_used=0\b'), 'ticks': 600},
     **_CERTIFY_VIEW)
 
 add('certify_silver_pass', 'town', '银章认证：通过别章', '银章认证：通过别章',
@@ -1673,7 +1732,7 @@ for sid, title, description, traits, child_pos in (
     ('arc_hide', '躲在遮挡后喂孩子', '站在屏风左边等灵梦躲开，看它在另一边把食物嚼成糜喂给孩子。绕过去才有机会看清亲缘。', dict(friendliness=100), '~3.5 ~ ~1.5'),
     ('arc_lie', '孩子叫妈妈拆穿谎话', '面对母油，听它别过脸说不是自己的孩子，再看亲生孩子追来喊妈妈。', dict(intelligence=70, friendliness=20, attachment=30, self_control=45), '~3.5 ~ ~0.5'),
     ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-4.5'),
-    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，空手右键摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
+    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，对它背后的孩子按住 R 选「亲近」→「摸摸它」，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
     ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~2.5 ~ ~-3'),
     ('arc_naive', '带着孩子找主人炫耀', '面对灵梦，看它朝你走来，回头向自己的孩子笑，邀你一起油库里。', dict(intelligence=30), '~3.5 ~ ~0.5'),
     ('arc_boast', '炫耀小贝比酱求理解', '面对大胆自私、服从度低的灵梦：它没意识到自己犯错，会带着小贝比酱上前得意炫耀、请饲主油库里地理解并期待夸奖（不会顶嘴）。摸摸它会被当成夸奖而大喜，训斥或弹打则惊慌破碎老实认罚，不理它则疑惑失落退开。',
@@ -3845,11 +3904,11 @@ _sb_smoke_cmds = [
 
 add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自由试玩院',
     '院内共 10 只（9 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
-    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
+    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键打招呼、R 盘摸/夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
     '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声、字幕与墙边极淡音符先别露面（不透漏名字与原歌），过几秒绕墙角撞见即停歌惊住并恢复正常表现；若等唱完再上前，点「问乖不乖」「严厉盘问」→「继续逼问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
     '③屋里帕秋莉（胆小怕主·开场即矛盾依恋）潜行轻摸、拿起来捏一下再放下、连训中取饰物看顺延升级、训后喂廉价粮看垂眼含泪慢嚼与优质粮回升、再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
-    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时空手右键准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
+    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时按住 R 选「准它吃」准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
     '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，先大声训斥叫醒看醒后迷糊放慢，醒后可试：把小妖梦拿起来看母亲微笑、当面捏它并取下发带看抬离不消失与放下后舔舐回窝紧贴、训斥母亲看小妖梦贴过来相依安慰、R 盘脱下襁褓布）；'
     '⑧中庭西南自由成油灵梦（非自家宠物）按住 R 也可看她等待并保持距离；'
     '⑨东侧新领养灵梦（亲密 0）：依次轻抚、湿布擦洗、喂优质粮看强笑→探看→含泪笑→安心；按南栏「切到傍晚」按钮再对困倦宠物喊「回窝去」试打哈欠安睡；'
@@ -3876,7 +3935,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         block(3, 0, 3, 'mcyukkuri:food_bowl'),
         block(4, 0, 3, 'mcyukkuri:waterer'),
         block(2, 0, 3, 'minecraft:oak_sign[rotation=0]{front_text:{messages:['
-              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时空手"}\',\'{"text":"右键准吃一份"}\']}}'),
+              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时按住R"}\',\'{"text":"选「准它吃」"}\']}}'),
         block(-5, 0, 5, 'minecraft:oak_wall_sign[facing=east]{front_text:{messages:['
               '\'{"text":"偷唱小角"}\',\'{"text":"关好不准唱歌"}\',\'{"text":"绕东边听闷唱"}\',\'{"text":"再转角抓现行"}\']}}'),
         block(5, 0, -8, 'minecraft:oak_wall_sign[facing=south]{front_text:{messages:['

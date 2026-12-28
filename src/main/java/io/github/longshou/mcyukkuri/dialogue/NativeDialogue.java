@@ -243,7 +243,7 @@ public final class NativeDialogue {
                     "braid_rescue_grip", "braid_rescue_mouth_grip",
                     "self_rescue_hat", "self_rescue_hat_seek", "self_rescue_grip",
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
-                    "sole_burned", "leak",
+                    "sole_burned", "leak", "pee_leak_cry",
                     "hair_cut_fear", "den_sealed_fear", "den_raided_fear", "burrow_collapse", "arm_grabbed",
                     "newborn_hurt_fear", "red_eye_omen", "witnessed_attack", "learned_witness_fear",
                     "learned_cue_fear", "learned_cue_owner", "fire_fear", "predator_swat", "predator_cornered",
@@ -305,6 +305,8 @@ public final class NativeDialogue {
                  "badge_envy", "badge_admire", "badge_glance", "badge_ask", "badge_show_kind", "badge_show_kind_owner", "badge_pull_back", "badge_envy_snark", "badge_humble",
                  "badge_thanks", "badge_mock", "badge_retort", "badge_plaza_retort", "pet_report_hurt", "pet_report_hurt_owner", "plea_sad",
                  "badge_pity", "elder_warn", "elder_kind", "caught_guilty", "scolded",
+                 "pet_stray_disgust", "stray_shun_retort",
+                 "exam_answer_owner", "exam_answer_owner_becoming",
                  // The pet's awe of its owner: rule-change answers, witness reactions, holding back, penance beats and secret-brood responses.
                  "rule_tighten", "rule_tighten_sad", "rule_cower", "rule_sulk", "rule_yield", "rule_loosen", "rule_grateful",
                  "rule_witness_envy", "rule_witness_wary",
@@ -350,6 +352,8 @@ public final class NativeDialogue {
                  "leader_gone_fear", "food_dreaded", "hook_rescue_start", "aftermath_shock",
                  "territory_yield_fear", "treatment_panic", "bout_fear", "learned_nest_safe",
                  "disowned_alone", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
+                 "pee_leak_joy", "pee_leak_ashamed", "pee_leak_shrug", "pee_puddle_disgust",
+                 "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt",
                  "shelter_contest_puff", "gulp_sick",
                  "person_stranger_near", "person_curious_watch",
                  "person_known_near", "person_keeps_following", "person_young_beside",
@@ -402,18 +406,37 @@ public final class NativeDialogue {
         };
     }
 
-    /** Server-side Chinese text matching {@code SpeechBubble.layout}: substitutes {@code {mister}}, {@code {self}} and baby slurring. */
-    public static String shown(String key, String species, boolean small, boolean baby, String customName) {
+    /** Resolves the bare self-name for {@code {self}}: fat Reimu always calls itself Deibu (灵胖) until thin again. */
+    public static String selfName(boolean deibu, String customName, boolean small, boolean chinese,
+                                  String deibuSelf, String smallSelf, String speciesSelf) {
+        if (deibu) return deibuSelf;
+        if (customName != null && !customName.isEmpty()) return customName;
+        if (small && chinese) return smallSelf;
+        return speciesSelf;
+    }
+
+    /** Substitutes hardcoded Reimu self-references in existing lines while fat; unchanged otherwise. */
+    public static String replaceDeibuSelf(String text, boolean deibu, String lang, String deibuSelf) {
+        if (!deibu) return text;
+        if (lang.startsWith("zh")) return text.replace("灵梦", deibuSelf);
+        if (lang.startsWith("ja")) return text.replace("れいむ", deibuSelf);
+        return text.replace("Reimu", deibuSelf);
+    }
+
+    /** Server-side Chinese text matching {@code SpeechBubble.layout}: substitutes {@code {mister}}, {@code {self}}, deibu self-name and baby slurring. */
+    public static String shown(String key, String species, boolean small, boolean baby, String customName, boolean deibu) {
         String raw = ZhCn.TEXT.getOrDefault(key, key);
         String text = raw;
         if (baby) text = text.replace("先生", "先森");
         if (raw.contains("{mister}")) text = text.replace("{mister}", baby ? "先森" : "先生");
+        String deibuSelf = ZhCn.TEXT.getOrDefault("dialogue.self.mcyukkuri.reimu_deibu", "灵胖");
         if (raw.contains("{self}")) {
-            String self = customName != null && !customName.isEmpty() ? customName
-                    : small ? ZhCn.TEXT.getOrDefault("dialogue.self.mcyukkuri.small", "窝")
-                    : ZhCn.TEXT.getOrDefault("dialogue.self.mcyukkuri." + species, species);
+            String self = selfName(deibu, customName, small, true, deibuSelf,
+                    ZhCn.TEXT.getOrDefault("dialogue.self.mcyukkuri.small", "窝"),
+                    ZhCn.TEXT.getOrDefault("dialogue.self.mcyukkuri." + species, species));
             text = text.replace("{self}", self);
         }
+        text = replaceDeibuSelf(text, deibu, "zh", deibuSelf);
         return text.replace('\r', ' ').replace('\n', ' ');
     }
 

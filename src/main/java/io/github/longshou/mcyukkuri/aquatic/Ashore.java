@@ -437,7 +437,7 @@ final class Ashore implements Intent {
             if (stuck(owner, stand)) return null;
             var route = Waters.route(hat, found[0].water());
             if (route.isEmpty()) return null;
-            var waypoint = route.size() > 1 ? Waters.leg(route) : dockPoint(hat, found[0]);
+            var waypoint = route.size() > 1 ? Waters.leg(hat, route) : dockPoint(hat, found[0]);
             if (sameMove(waypoint)) return null;
             var firstPaddle = route.size() > 1 ? new Paddle(waypoint, ARRIVE) : dockPaddle(hat, waypoint);
             return firstPaddle.check(owner).ok() ? new Relocation.PaddleToAnother(hat, found[0], route, waypoint) : null;
@@ -764,7 +764,7 @@ final class Ashore implements Intent {
         if (route.isEmpty()) { landing = null; return null; }
         var edge = landing;
         if (route.size() > 1) {
-            var waypoint = Waters.leg(route);
+            var waypoint = Waters.leg(hat, route);
             if (sameMove(waypoint)) { tried.add(edge.stand()); landing = null; return paddle(hat); }
             recordMove(waypoint);
             return List.of(() -> new Step.Do(new Paddle(waypoint, ARRIVE)));

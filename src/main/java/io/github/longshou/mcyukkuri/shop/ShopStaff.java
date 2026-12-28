@@ -57,7 +57,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 /**
  * Shop staff work (docs/FEATURES.md, 宠物店). The counter clerk stays on the sales counter while the other staff take
  * the most pressing piece of work that the shop's real state calls for, in this order: an animal waiting for its buyer, a companion waiting to be
- * sold, a sick or injured animal, a hungry dependent youngster, a bowl or waterer running low, a basket waiting in the arrivals barrel or on the floor, an animal marked to ship out, a toilet or floor waste to
+ * sold, a sick or injured animal, a hungry dependent youngster, a bowl or waterer running low, a basket waiting in the arrivals barrel or on the floor, a toilet or floor waste to
  * clean. Staff choose work from the site's saved orders, bowls, toilets, barrels and baskets.
  * A job walks to its target (through the shop's iron staff doors), works at hand's reach (the same reach test admits and executes), and if it
  * holds something carries it to where it belongs: the counter, a free nest, the arrivals barrel, the waste barrel. A job is transient; what it
@@ -73,12 +73,12 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  * job work            - work, carrier fill/carry/deliver/release
  * job walk            - walk, approach clearance, reach, make way
  * job end             - fail, end, death, leaving, clear hatch, forget, block entities
- * shop's things       - pens and stock, baskets, dock, ship out, insert
+ * shop's things       - pens and stock, baskets, dock, insert
  * </pre>
  */
 public final class ShopStaff {
     // ==== state ====
-    enum Kind { COUNTER, REFUSE, BUY, SELL, TREAT, SETTLE, SHIP, FEED, FEED_YOUNG, CLEAN, STREET_SCRAP, WATER }
+    enum Kind { COUNTER, REFUSE, BUY, SELL, TREAT, SETTLE, FEED, FEED_YOUNG, CLEAN, STREET_SCRAP, WATER }
     private enum Phase { GO, WORK, CARRY }
     private static final class Job {
         final UUID staff, shop; final Kind kind;
@@ -282,16 +282,10 @@ public final class ShopStaff {
             start(staff, job, shop.dock().getCenter()); return;
         }
         for (var item : level.getEntitiesOfClass(ItemEntity.class, shop.bounds(), i -> i.isAlive() && shopBasket(level, shop, i.getItem())))
-            if (free(item.getUUID(), now) && !shipOut(YukkuriWorldData.get(level).captiveSnapshot(CarrierContents.singleToken(item.getItem())))
-                    && destination(level, shop, item.getItem(), staff.position()) != null) {
+            if (free(item.getUUID(), now) && destination(level, shop, item.getItem(), staff.position()) != null) {
                 var job = new Job(staff.getUUID(), shop.id, Kind.SETTLE); job.loose = item; job.animal = item.getUUID();
                 start(staff, job, item.position()); return;
             }
-        if (shop.dock() != null) for (var y : stock) if (shipOut(y) && !y.pet().busy() && shop.deposit(y.getUUID()) == null && free(y.getUUID(), now)) {
-            var job = new Job(staff.getUUID(), shop.id, Kind.SHIP); job.animal = y.getUUID();
-            if (startWithCarrier(level, staff, shop, job, y.position())) return;
-            break;
-        }
         if (shop.trash() != null) for (var be : blocks) {
             boolean dirty = be instanceof CareBlockEntity toilet && toilet.kind() == CareBlock.Kind.TOILET && toilet.waste() >= 1
                     || be instanceof PoopBlockEntity poop && poop.count() >= 1;
@@ -531,10 +525,6 @@ public final class ShopStaff {
                 String problem = y == null ? "gone" : ShopTrade.orderProblem(level, shop, y, order);
                 if (problem != null) { ShopTrade.cancel(level, shop, job.animal, problem); return problem; }
             }
-            case SHIP -> {
-                var y = animal(level, job);
-                if (y == null || !ShopTrade.stockOf(y, shop.id) || !shipOut(y) || busyElsewhere(y, job) || shop.deposit(y.getUUID()) != null) return "kept";
-            }
             case COUNTER, REFUSE -> throw new IllegalStateException("No work phase for " + job.kind);
             case TREAT -> {
                 if (!level.isDay() || careDose(shop, animal(level, job)) != job.dose) return "care_changed";
@@ -579,7 +569,7 @@ public final class ShopStaff {
         var y = animal(level, job);
         Vec3 point = job.loose != null ? job.loose.position() : y != null ? centre(y) : job.target.getCenter();
         BlockPos block = job.loose != null || y != null ? null : job.target;
-        boolean fetch = job.kind == Kind.BUY || job.kind == Kind.SHIP;
+        boolean fetch = job.kind == Kind.BUY;
         if (fetch && !hatchFetch(level, staff, shop, job, y)) return;
         staff.getLookControl().setLookAt(point.x, point.y, point.z, 30, 30);
         if (!job.reachIn && !reaches(staff, point, block)) { walk(level, staff, shop, job, point); return; }
@@ -693,14 +683,6 @@ public final class ShopStaff {
                 job.token = ShopTrade.captureSold(level, staff, shop, y);
                 if (job.token == null) { end(staff, job, "not_sold"); return; }
                 carryTo(job, destinationOr(level, shop, staff));
-            }
-            case SHIP -> {
-                clearHatch(staff, job);
-                job.token = YukkuriWorldData.get(level).capture(y, y.life()::releaseHome);
-                if (job.token == null) { end(staff, job, "capture_refused"); return; }
-                fillCarrier(level, staff, job.token);
-                GameplayLog.event(staff, "shop", "action=ship_out result=packed shop={} target={} token={}", shop.id, y.getUUID(), job.token);
-                carryTo(job, shop.dock());
             }
             case FEED -> {
                 var bowl = (CareBlockEntity) level.getBlockEntity(job.target);
@@ -1172,15 +1154,13 @@ public final class ShopStaff {
     static int oniPlaces(ServerLevel level, ShopRegistry.Entry shop) { return pens(level, shop).size() * PEN_STOCK; }
 
     static ShopVacancy vacancies(ServerLevel level, ShopRegistry.Entry shop, List<YukkuriEntity> stock, List<CompoundTag> waiting) {
-        var leaving = new HashSet<UUID>();
-        for (var animal : stock) if (shipOut(animal)) leaving.add(animal.getUUID());
         int singles = 0, predators = 0;
         var familyRooms = new HashSet<BlockPos>();
         var occupiedRooms = new HashSet<BlockPos>();
         var housed = new HashSet<UUID>();
         for (var be : blockEntities(level, shop)) {
             if (!(be instanceof CareBlockEntity nest) || nest.kind() != CareBlock.Kind.NEST) continue;
-            var residents = nest.residentIds().stream().filter(id -> !leaving.contains(id)).toList();
+            var residents = nest.residentIds();
             housed.addAll(residents);
             if (shop.familyNest(nest.getBlockPos())) {
                 familyRooms.add(nest.getBlockPos());
@@ -1193,7 +1173,6 @@ public final class ShopStaff {
         var housedLitters = new HashSet<ShopLitter>();
         var waitingLitters = new HashSet<ShopLitter>();
         for (var animal : stock) {
-            if (leaving.contains(animal.getUUID())) continue;
             if (HumanCommerce.data(animal).getBoolean("FamilyStock"))
                 (housed.contains(animal.getUUID()) ? housedLitters : waitingLitters).add(new ShopLitter(animal.family().mother(), animal.family().father()));
             else if (!housed.contains(animal.getUUID())) {
@@ -1256,12 +1235,11 @@ public final class ShopStaff {
         return best;
     }
 
-    /** Where a held or waiting stock basket goes: a free nest for its animal; an animal marked to ship out goes to the barrel. */
+    /** Where a held or waiting stock basket goes: a free nest or pen for its animal. */
     static BlockPos destination(ServerLevel level, ShopRegistry.Entry shop, ItemStack basket, Vec3 near) {
         UUID token = CarrierContents.singleToken(basket);
         if (token == null) return null;
         var snapshot = YukkuriWorldData.get(level).captiveSnapshot(token);
-        if (shipOut(snapshot)) return shop.dock();
         if (shop.kind == ShopKind.ONI) return predator(snapshot) ? null : freePen(level, shop, near);
         return EntityType.create(snapshot, level).orElse(null) instanceof YukkuriEntity body
                 ? freeNest(level, shop, body, familyDelivery(snapshot), near) : null;
@@ -1282,12 +1260,12 @@ public final class ShopStaff {
         var view = Custody.fromSnapshot(YukkuriWorldData.get(level).captiveSnapshot(token));
         return view.role() == Custody.Role.STOCK && view.ownedBy(shop.id);
     }
-    /** The slot of a stock basket in the arrivals barrel that is not shipping out, or -1. */
+    /** The slot of a stock basket in the arrivals barrel ready to be settled, or -1. */
     static int dockBasket(ServerLevel level, ShopRegistry.Entry shop) {
         if (shop.dock() == null || !(level.getBlockEntity(shop.dock()) instanceof Container dock)) return -1;
         for (int slot = 0; slot < dock.getContainerSize(); slot++) {
             var stack = dock.getItem(slot);
-            if (shopBasket(level, shop, stack) && !shipOut(YukkuriWorldData.get(level).captiveSnapshot(CarrierContents.singleToken(stack)))
+            if (shopBasket(level, shop, stack)
                     && (shop.kind == ShopKind.ONI || destination(level, shop, stack, shop.dock().getCenter()) != null)) return slot;
         }
         return -1;
@@ -1334,10 +1312,6 @@ public final class ShopStaff {
                     box.setItem(slot, stack);
                     box.setChanged();
                 }
-    }
-    static boolean shipOut(YukkuriEntity y) { return HumanCommerce.data(y).getBoolean(ShopTrade.SHIP_OUT); }
-    static boolean shipOut(net.minecraft.nbt.CompoundTag snapshot) {
-        return snapshot.getCompound("NeoForgeData").getCompound("HumanCommerce").getBoolean(ShopTrade.SHIP_OUT);
     }
     /** Puts the stack into the container (merging first), returning what did not fit. */
     static ItemStack insert(Container box, ItemStack stack) {

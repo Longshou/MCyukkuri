@@ -333,8 +333,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                              UUID listenerId, String semantic, String reason, String phase) {}
     /** The body's one line that is not said yet: its clip has not reached it, or the gap or somebody's turn is still on. It belongs to the reaction it came with,
      *  unless that reaction gave up only its look ({@link #releaseReaction}). */
-    private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {}
+    private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd, boolean muffled) {
+        WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {
+            this(line, rank, due, deadline, plannedEnd, false);
+        }
+    }
     private WaitingLine waitingLine;
+    private boolean nextSpeechMuffled;
     /** The number of the waiting line whose reaction gave up its look: it outlives the reactions that bring no words ({@link SpeechTurn#endsWaiting}). */
     private long releasedLine;
     /** The tick the owner last acted on this body (a click, a stroke): a line begun that same tick answers it. Never saved. */
@@ -720,6 +725,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public long speechRemaining() { return Math.max(0L, speechEnd() - level().getGameTime()); }
     public int speechSequence() { return sync().speechSequence(); }
     public String speechVoiceTier() { return sync().speechVoiceTier(); }
+    @Override public boolean speechMuffled() { return sync().speechMuffled(); }
+    public void muffleSpeech(boolean value) { if (!level().isClientSide) sync().speechMuffled(value); }
+    public void muffleNextSpeech() { if (!level().isClientSide) nextSpeechMuffled = true; }
+    public boolean hasQueuedMuffle() { return waitingLine != null && waitingLine.muffled(); }
     public ItemStack getMouthItem() { return sync().getMouthItem(); }
     public boolean foodOnBraid() { return level().isClientSide ? sync().foodOnBraid() : life.braidHasFood(); }
     public BlockPos braidMealBin() { return sync().braidMealBin(); }
@@ -1051,8 +1060,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override
     protected void checkFallDamage(double dy, boolean landed, BlockState surface, BlockPos at) {
         float startle = ExcitedLeak.STARTLED_FALL_DISTANCE;
-        if (!landed && !isInWaterOrBubble() && fallDistance < startle && fallDistance - dy >= startle)
-            mind.spike(ExcitedLeak.Stimulus.DROP);
+        if (!landed && !isInWaterOrBubble() && fallDistance < startle && fallDistance - dy >= startle) {
+            float dropDist = (float) (fallDistance - dy);
+            float intensity = Math.clamp(0.65f + 0.08f * (dropDist - startle), 0.65f, 0.98f);
+            mind.senseStimulus(intensity, 0.90f, false, "drop", "drop", 60L);
+        }
         super.checkFallDamage(dy, landed, surface, at);
     }
     @Override public boolean causeFallDamage(float distance,float multiplier,DamageSource damage) {
@@ -1249,7 +1261,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             waitingLine = null;
             // Only a cry comes out of a body that has fallen asleep or broken down meanwhile.
             if (due.rank() != SpeechTurn.Rank.URGENT && (life().isSleeping() || body().dying())) lost(due.line(), due.rank(), "muted");
-            else say(due.line(), SpeechMode.DEFERRED, due.deadline());
+            else {
+                nextSpeechMuffled = due.muffled();
+                say(due.line(), SpeechMode.DEFERRED, due.deadline());
+            }
         }
         if (level().getGameTime() >= speechEnd()) sync().dialogue("");
         if (tickCount % 20 == 0) {
@@ -2005,7 +2020,18 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean again = checkAgain && spokenEventRecently(event);
         boolean withYoung = checkYoung && hasNearbyYoung();
         String other = checkOther ? listenerKind : null;
-        return DialogueStyle.withContext(base, life.personality().temperament(), badlyHurt, again, withYoung, other);
+        List<String> order = DialogueStyle.withContext(base, life.personality().temperament(), badlyHurt, again, withYoung, other);
+        if (subspecies.deibu() && !badlyHurt) {
+            for (var line : choices) {
+                if ("deibu".equals(line.variant())) {
+                    List<String> withDeibu = new ArrayList<>(order.size() + 1);
+                    withDeibu.add("deibu");
+                    withDeibu.addAll(order);
+                    return List.copyOf(withDeibu);
+                }
+            }
+        }
+        return order;
     }
 
     private boolean spokenEventRecently(String event) {
@@ -2189,6 +2215,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** The owner or whoever holds its lead has just acted on this body (a click, a stroke, a question, a pull): the line it begins this tick is the answer to that, so it
      *  is not dropped for a gap, a neighbour's quiet or turn, and may cut a running line below the urgent rank after its minimum dwell. */
+    /** Marks this tick as an answer to the owner (or the examiner asking for the owner): running non-cry lines yield via {@link SpeechTiming#ownerStart}. */
     public void ownerAction() { ownerActionTick = level().getGameTime(); }
 
     private boolean ownerLine() { return ownerActionTick == level().getGameTime(); }
@@ -2334,6 +2361,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      * One whose asker reads the answer at once and gave a floor has chosen its moment itself and does not wait at all.
      */
     private boolean say(Utterance asked, SpeechMode mode, long deadline) {
+        boolean muffled = nextSpeechMuffled;
+        nextSpeechMuffled = false;
         // An empty event is "no line": a reaction that shows only its face says nothing at all, in every voice
         // (a deficient yukkuri's babble is a line for a real event, not for a missing one).
         if (level().isClientSide || asked.event().isEmpty()) return said(asked, false);
@@ -2427,7 +2456,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (at > now) {
             logSpeech("queued", asked, rank, "turn");
             extendHoldForTurn(now, at);
-            keepWaiting(new WaitingLine(asked, rank, at, window, at + duration), "superseded");
+            keepWaiting(new WaitingLine(asked, rank, at, window, at + duration, muffled), "superseded");
             return false; // the outcome comes with the turn
         }
         if (synchronizedBeat) traceSpeechCut(now);
@@ -2440,7 +2469,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 lastChorusTick = now;
             }
         }
-        showSpeech(event, babbles ? "dialogue.mcyukkuri.deficient.babble" : line.key(), tier, now);
+        showSpeech(event, babbles ? "dialogue.mcyukkuri.deficient.babble" : line.key(), tier, now, muffled);
         if (asked.event().equals("newborn")) BirthStaging.greeting(this);
         return said(asked, true);
     }
@@ -2450,7 +2479,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return line != null && line.events().contains("mouth_muffle");
     }
 
-    private void showSpeech(String event, String key, String tier, long now) {
+    private void showSpeech(String event, String key, String tier, long now, boolean muffled) {
         // A beat's face holds at least until the line spoken over it has finished and its tail (LINGER rank).
         if (!reactionDecorative && !holdFace.isEmpty() && (level().getGameTime() < holdEnd || reactionTicks > 0))
             holdEnd = Math.max(holdEnd, speechTiming.end() + faceTier.tail());
@@ -2459,13 +2488,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         recentSpeech.add(key);
         sync().dialogue(key);
         sync().speechVoiceTier(tier);
+        sync().speechMuffled(muffled);
         sync().speechStart(now); sync().speechEnd(speechTiming.end());
         sync().speechSequence(speechSequence() + 1);
         if (StatusEvents.trace()) {
             var entry = NativeDialogue.byKey(key);
             String lineId = entry != null ? entry.id() : key;
             String shown = NativeDialogue.shown(key, variant.dialogueSpecies(), !adult(), newbornStage(),
-                    SceneLabel.selfName(getCustomName()));
+                    SceneLabel.selfName(getCustomName()), subspecies.deibu());
             GameplayLog.event(this, "speech", "line event={} line={} key={} until={} voiceTier={} shown={}",
                     event, lineId, key, speechTiming.end(), tier, shown);
         }

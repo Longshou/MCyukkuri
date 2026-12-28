@@ -57,7 +57,7 @@ final class NightRest implements Intent {
             if (Waters.surface(body.level(), berth).subtract(hat.position()).horizontalDistance() > ARRIVE) {
                 var route = Waters.route(hat, berth);
                 Waters.log(hat, body, berth, route, "night_rest");
-                return route.isEmpty() ? null : List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
+                return route.isEmpty() ? null : List.of(() -> new Step.Do(new Paddle(Waters.leg(hat, route), ARRIVE)));
             }
         }
         return MooredRest.steps(body, hat, false, "night_rest", "captain=" + captain + " ", deadline(), this::satisfied);

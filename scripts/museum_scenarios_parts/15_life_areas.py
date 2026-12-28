@@ -1,6 +1,8 @@
 # ====================================================================================================== life areas
-# Four open-ended living worlds for free exploration and night_watch.py (user 12-26). No staged events, no NoAI,
-# no checks of a specific act: only general behaviour rules, survival (hunger/drowning/cold) and adult variety.
+# Four open-ended living worlds in real vanilla terrain (mcylab:wild, seed 2026) for free exploration and
+# night_watch.py (user 12-26 / 12-27). No staged events, no NoAI, no hand-built sheds or flat lawns: homes come
+# from the mod's own generators/burrowing or natural canopy/street shelters. Only general behaviour rules,
+# survival (hunger/drowning/cold) and adult variety are checked.
 
 from museum_dsl import MATURITY, LIFESPAN, _q, ticks
 
@@ -9,7 +11,7 @@ _ELDER_FAM = (f'Version:2,Initialized:1b,Stage:"ADULT",Age:960000L,Nourishment:9
               f'Maturity:{MATURITY}L,Lifespan:{LIFESPAN}L,AdultScale:1f,Scale:1f')
 _LIFE_TICKS = ticks(600)   # 10 minutes game time
 _LIFE_FORBID = [
-    r'\[body\][^\n]* death settled [^\n]*cause=(?:starve|drown|freeze|soaking)\b',
+    r'\[body\][^\n]* death settled [^\n]*cause=(?:starve|drown|freeze|soaking|inWall)\b',
     r'\[body\][^\n]* death settled [^\n]*internal=(?:starve|stem_nutrition_depletion|drown|freeze|soaking)\b',
 ]
 
@@ -23,71 +25,10 @@ def _sign_text(line):
     return json.dumps({'text': line}, ensure_ascii=False, separators=(',', ':'))
 
 
-def _wall_sign(dx, dy, dz, facing, lines):
-    padded = (list(lines) + ['', '', '', ''])[:4]
-    msgs = ','.join(_q(_sign_text(line)) for line in padded)
-    return f'setblock ~{dx} ~{dy} ~{dz} minecraft:oak_wall_sign[facing={facing}]{{front_text:{{messages:[{msgs}]}},is_waxed:1b}}'
-
-
-def _life_board(sid, dx, dz, sign_lines, facing='south'):
-    """One-sentence sign beside a "start afresh" button backed by a command block."""
-    # South-facing board sits along the north side of the player's vantage; button attaches on its south face.
-    step = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}[facing]
-    fx, fz = step
-    back = {'south': 'north', 'north': 'south', 'east': 'west', 'west': 'east'}[facing]
-    sx, sz = (1, 0) if fz else (0, 1)
-    bx, bz = dx + 2 * sx, dz + 2 * sz
-    return [
-        block(dx, 0, dz, 'minecraft:oak_log[axis=y]'),
-        block(dx, 1, dz, 'minecraft:oak_planks'),
-        _wall_sign(dx + fx, 1, dz + fz, facing, sign_lines),
-        block(bx, 0, bz, 'minecraft:oak_log[axis=y]'),
-        f'setblock ~{bx} ~1 ~{bz} minecraft:command_block[facing={back}]'
-        f'{{Command:"execute as @p[distance=..16] run function mcylab:jump/{sid}"}}',
-        block(bx + fx, 1, bz + fz, f'minecraft:oak_button[face=wall,facing={facing}]'),
-        block(bx, 2, bz, 'minecraft:oak_planks'),
-        _wall_sign(bx + fx, 2, bz + fz, facing, ['重新开始', '点击下方按钮', '', '按 M 回大厅']),
-    ]
-
-
-def _nest_shed(dx, dz, half=3, height=3, large=True):
-    """Open four-post shelter with a 2x2 large nest (or single nest) under its roof."""
-    out = []
-    for px in (dx - half, dx + half):
-        for pz in (dz - half, dz + half):
-            out.append(box(px, 0, pz, px, height - 1, pz, 'minecraft:oak_log[axis=y]'))
-    out.append(box(dx - half, height, dz - half, dx + half, height, dz + half, 'minecraft:oak_planks'))
-    if large:
-        out += large_nest(dx - 1, dz - 1, 'mcyukkuri:large_yukkuri_nest')
-    else:
-        out.append(block(dx, 0, dz, 'mcyukkuri:yukkuri_nest'))
-    return out
-
-
-def _meadow_food(x1, z1, x2, z2, bushes=(), seed=101):
-    """Sustainable plants: Grazing regrows short/tall grass and ferns; vanilla random ticks regrow sweet berries."""
-    out = [
-        f'fill ~{x1} ~0 ~{z1} ~{x2} ~0 ~{z2} minecraft:short_grass keep',
-    ]
-    rng = __import__('random').Random(seed)
-    for _ in range(max(4, (x2 - x1) * (z2 - z1) // 180)):
-        px, pz = rng.randint(x1, x2), rng.randint(z1, z2)
-        plant = rng.choice(('minecraft:fern', 'minecraft:short_grass', 'minecraft:tall_grass[half=lower]'))
-        if plant.startswith('minecraft:tall_grass'):
-            out.append(f'execute if block ~{px} ~0 ~{pz} minecraft:short_grass if block ~{px} ~1 ~{pz} minecraft:air '
-                       f'run setblock ~{px} ~0 ~{pz} minecraft:tall_grass[half=lower] replace')
-            out.append(f'execute if block ~{px} ~0 ~{pz} minecraft:tall_grass[half=lower] '
-                       f'run setblock ~{px} ~1 ~{pz} minecraft:tall_grass[half=upper] replace')
-        else:
-            out.append(f'setblock ~{px} ~0 ~{pz} {plant} keep')
-    for bx, bz in bushes:
-        out.append(block(bx, 0, bz, 'minecraft:sweet_berry_bush[age=3]'))
-    return out
-
-
 def _couples(*pairs):
     """A declared couple already knows and likes each other; the closeness courtship needs is part of the setup."""
-    return [f'yukkuri scenario bond {sel(a)} {sel(b)}' for a, b in pairs]
+    return [f'yukkuri scenario bond {sel(a, radius=100)} {sel(b, radius=100)}' for a, b in pairs]
+
 
 
 def _verify_life_area(window, trace):
@@ -159,7 +100,6 @@ def _life_smoke():
                 verify=_verify_life_area, verify_trace=True)
 
 
-# ---------------------------------------------------------------------------------------------------- 1. 林地 (woodland, mcylab:wild)
 def _at(x, y, z, cmd):
     return f'execute positioned {x}.0 {y}.0 {z}.0 run {cmd}'
 
@@ -168,8 +108,8 @@ def _abs_large_nest(x, y, z, nest_block):
     return [f'setblock {x + (p & 1)} {y} {z + (p >> 1)} {nest_block}[part={p}]' for p in range(4)]
 
 
-def _abs_home(name, x, y, z):
-    return f'yukkuri scenario home {sel(name, radius=80)} {x} {y} {z}'
+def _abs_home(name, x, y, z, radius=100):
+    return f'yukkuri scenario home {sel(name, radius=radius)} {x} {y} {z}'
 
 
 def _abs_sign(x, y, z, facing, lines):
@@ -178,6 +118,49 @@ def _abs_sign(x, y, z, facing, lines):
     return f'setblock {x} {y} {z} minecraft:oak_wall_sign[facing={facing}]{{front_text:{{messages:[{msgs}]}},is_waxed:1b}}'
 
 
+def _abs_life_board(sid, x, y, z, facing, sign_lines):
+    """Low arrival sign + "start afresh" button in real terrain, tucked behind the vantage."""
+    step = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}[facing]
+    fx, fz = step
+    back = {'south': 'north', 'north': 'south', 'east': 'west', 'west': 'east'}[facing]
+    sx, sz = (1, 0) if fz else (0, 1)
+    bx, bz = x + sx, z + sz
+    return [
+        f'setblock {x} {y} {z} minecraft:oak_log[axis=y]',
+        f'setblock {x} {y + 1} {z} minecraft:oak_planks',
+        _abs_sign(x + fx, y + 1, z + fz, facing, sign_lines),
+        f'setblock {bx} {y} {bz} minecraft:command_block[facing={back}]'
+        f'{{Command:"execute as @p[distance=..16] run function mcylab:jump/{sid}"}}',
+        f'setblock {bx + fx} {y} {bz + fz} minecraft:oak_button[face=wall,facing={facing}]',
+        f'setblock {bx} {y + 1} {bz} minecraft:oak_planks',
+        _abs_sign(bx + fx, y + 1, bz + fz, facing, ['重新开始', '点击下方按钮', '', '按 M 打开菜单']),
+    ]
+
+
+def _abs_afloat_now(owner, wx, wy, wz, aboard=True, crew=None, food=0, stick=False, facing=0, radius=100):
+    """Launch a real hat boat at world water cell (wx, wy, wz) in the same tick as summons."""
+    tail = f' {food}' + (' stick' if stick else '') if food or stick else ''
+    if facing:
+        tail += f' {facing}'
+    crew_arg = f' {sel(crew, radius=radius)}' if crew else ''
+    owner_sel = sel(owner, radius=radius)
+    return (f'execute as {owner_sel} run yukkuri scenario afloat {owner_sel} {wx}.5 {wy}.0 {wz}.5 '
+            f'{"true" if aboard else "false"}{crew_arg}{tail}')
+
+
+def _abs_toy(kind, rx, ry, rz, depth=1, facing='south', juice=False):
+    """Place a multi-block PlayBlock facility directly on verified clear village ground (PlayItem.place states)."""
+    out = []
+    for dx in (-1, 0, 1):
+        for dz in range(-depth, depth + 1):
+            for dy in (0, 1):
+                part = dx + 2 + 5 * (dz + 2) + 25 * dy
+                nbt = '{Juice:4}' if juice and part == 12 else ''
+                out.append(f'setblock {rx + dx} {ry + dy} {rz + dz} mcyukkuri:{kind}[facing={facing},part={part}]{nbt}')
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- 1. 林地 (WL-01, mcylab:wild)
 def _woodland_terrain():
     # Generated settlement (band) and separate family use the mod's own generator commands;
     # only the predator's canopy aerie and the arrival board remain scene setup.
@@ -185,15 +168,7 @@ def _woodland_terrain():
         # Predator canopy aerie on east fancy oak (28,66,-88).
         'fill 25 73 -93 28 74 -90 minecraft:air replace minecraft:oak_leaves',
         *_abs_large_nest(26, 73, -92, 'mcyukkuri:predator_nest'),
-        # Low arrival sign + "start afresh" button behind (-4, 68, -100), naming M for the menu.
-        'setblock -2 68 -102 minecraft:oak_log[axis=y]',
-        'setblock -2 69 -102 minecraft:oak_planks',
-        _abs_sign(-2, 69, -101, 'south', ['林地生活区', '自然聚落与独户', '与东侧捕食种', '按 M 打开菜单']),
-        'setblock -1 68 -102 minecraft:command_block[facing=north]'
-        '{Command:"execute as @p[distance=..16] run function mcylab:jump/life_woodland"}',
-        'setblock -1 68 -101 minecraft:oak_button[face=wall,facing=south]',
-        'setblock -1 69 -102 minecraft:oak_planks',
-        _abs_sign(-1, 69, -101, 'south', ['重新开始', '点击下方按钮', '', '按 M 打开菜单']),
+        *_abs_life_board('life_woodland', -2, 68, -102, 'south', ['林地生活区', '自然聚落与独户', '与东侧捕食种', '按 M 打开菜单']),
     ]
 
 
@@ -203,8 +178,8 @@ add('life_woodland', 'woodland', '林地', '林地生活区',
     '真实森林坡地上由同一套生成器造出一处聚落与一户独住家庭，东侧大橡树枝杈栖着一只捕食种',
     '自由逛看（无脚本）', [
         *_woodland_terrain(),
-        # One band settlement (dug burrows, trodden ground, granary, downwind waste pit) west of the ravine.
-        'yukkuri settlement spawn band -19 74 -84',
+        # Shifted west from (-19,74,-84) so the east-edge burrow stays well away from the steep stream (-12..-4, -73..-62).
+        'yukkuri settlement spawn band -27 75 -84',
         # One separate family apart from the settlement on the south-east slope (south of the predator oak).
         'yukkuri settlement spawn family 26 69 -62',
         # Predator on the east fancy oak aerie (well-fed so it perches/roams at first rather than rushing).
@@ -213,235 +188,184 @@ add('life_woodland', 'woodland', '林地', '林地生活区',
     ],
     at_spawn=[
         _abs_home('wl_pred', 26, 73, -92),
-        *_couples(('wl_f1m', 'wl_f1d'), ('wl_f2m', 'wl_f2d'), ('wl_f3e', 'wl_f3m')),
     ],
-    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(0, 0, 30, 2, 0), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(0, 0, 48, 2, 0), life_area=True, smoke=_life_smoke())
 
 
-# ---------------------------------------------------------------------------------------------------- 2. 池塘 (pond)
-def _pond_kelp(every=5):
-    pond_ = BY_ID['pond']
-    out = []
-    for x in range(pond_.px - pond_.RX, pond_.px + pond_.RX + 1):
-        for z in range(pond_.pz - pond_.RZ, pond_.pz + pond_.RZ + 1):
-            d = pond_.depth(x, z)
-            if d >= 2 and (x * 7 + z * 13) % every == 0:
-                dx, dz = x - pond_.bank[0], z - pond_.bank[2]
-                for y in range(-d, -1):
-                    out.append(block(dx, y, dz, 'minecraft:kelp_plant'))
-                out.append(block(dx, -1, dz, 'minecraft:kelp[age=20]'))
-    return out
-
-
+# ---------------------------------------------------------------------------------------------------- 2. 池塘 (WL-02, mcylab:wild lake_NE)
 _lp_am, _lp_ad, _lp_ab, _lp_ac, _lp_at = (uid('life_pond', k) for k in ('am', 'ad', 'ab', 'ac', 'at'))
 _lp_be, _lp_bc, _lp_bb = (uid('life_pond', k) for k in ('be', 'bc', 'bb'))
-_lp_cm, _lp_cd, _lp_cc, _lp_ct, _lp_cb = (uid('life_pond', k) for k in ('cm', 'cd', 'cc', 'ct', 'cb'))
 
-add('life_pond', 'pond', '池塘', '池塘生活区',
-    '两家水生魔理沙带着帽船浮在池上，西岸住着一户陆地家庭，水草海带与浆果草丛自行维持',
+add('life_pond', 'pond_wild', '池塘', '池塘生活区',
+    '林间天然湖湾浮着两家水生魔理沙的帽船，西岸树下由生成器落下一户陆生家庭',
     '自由逛看（无脚本）', [
-        *BY_ID['pond'].biome_commands(),
-        *pond_rim_seagrass(every=1),
-        *_pond_kelp(every=5),
-        *_nest_shed(-10, 0, half=3, height=3, large=True),
-        *_meadow_food(-20, -14, -3, 14, bushes=[(-16, -6), (-14, 7), (-6, -10), (-6, 10)], seed=317),
-        box(-18, 0, 5, -12, 2, 10, 'minecraft:air'),
-        *_life_board('life_pond', -13, 6, ['池塘生活区', '两家水生魔理沙', '西岸住着陆生家庭', '水草与浆果自生'], facing='west'),
-        # Aquatic Family A: bold warm mother + steady father (two hat boats) + baby + child + teen.
-        yk('marisa', bank_dx(-2), -2, 'lp_am', uuid=_lp_am, aquatic=True, lead=True, yaw=-90,
+        *_abs_life_board('life_pond', 96, 64, -98, 'east', ['池塘生活区', '两家水生魔理沙', '西岸一户陆生家', '按 M 打开菜单']),
+        # Land family on the gentle west bank (under real oak canopy; built by the mod's own spawner).
+        'yukkuri settlement spawn family 92 64 -96',
+        # Aquatic Family A: bold warm mother + steady father (two hat boats) + baby + child + teen on the shore.
+        _at(100, 63, -92, yk('marisa', 0, 0, 'lp_am', uuid=_lp_am, aquatic=True, lead=True, yaw=-90,
            boldness=84, friendliness=84, attachment=90, intelligence=68, self_control=72,
-           kin=kin_of(Partner=_lp_ad), nutrition=95, energy=95),
-        yk('marisa', bank_dx(-4), -4, 'lp_ad', uuid=_lp_ad, aquatic=True, yaw=-90,
+           kin=kin_of(Partner=_lp_ad), nutrition=95, energy=95)),
+        _at(100, 64, -94, yk('marisa', 0, 0, 'lp_ad', uuid=_lp_ad, aquatic=True, yaw=-90,
            boldness=68, friendliness=62, attachment=70, intelligence=60, self_control=65,
-           kin=kin_of(Partner=_lp_am), nutrition=95, energy=95),
-        yk('marisa', bank_dx(-2) - 1, -2, 'lp_ab', uuid=_lp_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=35, friendliness=80, attachment=88, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92),
-        yk('marisa', bank_dx(-4) - 1, -4, 'lp_ac', uuid=_lp_ac, aquatic=True, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=72, friendliness=60, attachment=58, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92),
-        yk('marisa', bank_dx(0) - 2, 0, 'lp_at', uuid=_lp_at, aquatic=True, stage='teen', kit='minecraft:stick',
-           boldness=78, friendliness=45, attachment=26, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92, energy=94),
-        # Aquatic Family B: timid prickly elder Marisa + child + baby.
-        yk('marisa', bank_dx(3), 3, 'lp_be', uuid=_lp_be, aquatic=True, fam=_ELDER_FAM, yaw=-90,
+           kin=kin_of(Partner=_lp_am), nutrition=95, energy=95)),
+        _at(99, 64, -92, yk('marisa', 0, 0, 'lp_ab', uuid=_lp_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=35, friendliness=80, attachment=88, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92)),
+        _at(99, 64, -94, yk('marisa', 0, 0, 'lp_ac', uuid=_lp_ac, aquatic=True, stage='child', childhood=CHILDHOOD_HOPPING,
+           boldness=72, friendliness=60, attachment=58, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92)),
+        _at(101, 63, -92, yk('marisa', 0, 0, 'lp_at', uuid=_lp_at, aquatic=True, stage='teen', kit='minecraft:stick',
+           boldness=78, friendliness=45, attachment=26, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92, energy=94)),
+        # Aquatic Family B: timid prickly elder Marisa + baby (afloat) + child (shore).
+        _at(102, 63, -88, yk('marisa', 0, 0, 'lp_be', uuid=_lp_be, aquatic=True, fam=_ELDER_FAM, yaw=-90,
            boldness=14, friendliness=18, attachment=22, intelligence=75, self_control=38,
-           nutrition=95, energy=90),
-        yk('marisa', bank_dx(3) - 1, 3, 'lp_bb', uuid=_lp_bb, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=18, friendliness=60, attachment=75, kin=kin_of(Mother=_lp_be), nutrition=92),
-        yk('marisa', bank_dx(4) - 2, 4, 'lp_bc', uuid=_lp_bc, aquatic=True, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=24, friendliness=74, attachment=80, kin=kin_of(Mother=_lp_be), nutrition=92),
-        # Launch the three hat boats straight into open calm water (depth >= 2).
-        afloat_now('lp_am', water_at(-2, 5), True, sel('lp_ab'), food=6, stick=True),
-        afloat_now('lp_ad', water_at(-5, 11), True, sel('lp_ac'), food=6, stick=True),
-        afloat_now('lp_be', water_at(3, 8), True, sel('lp_bb'), food=6, stick=True),
-        # Land Family C on the west bank.
-        yk_on_nest('reimu', -11, -1, 'lp_cm', large=True, uuid=_lp_cm, boldness=86, friendliness=95, attachment=86,
-                   kin=kin_of(Partner=_lp_cd), nutrition=92, energy=95),
-        yk('alice', -8, 1, 'lp_cd', uuid=_lp_cd, boldness=16, friendliness=16, attachment=38,
-           kin=kin_of(Partner=_lp_cm), nutrition=92, energy=95),
-        yk('reimu', -10, 2, 'lp_cc', uuid=_lp_cc, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=50, friendliness=82, attachment=68, kin=kin_of(Mother=_lp_cm, Father=_lp_cd), nutrition=90),
-        yk('alice', -12, 2, 'lp_ct', uuid=_lp_ct, stage='teen', boldness=92, friendliness=28, attachment=16,
-           kin=kin_of(Mother=_lp_cm, Father=_lp_cd), nutrition=90, energy=92),
-        yk('reimu', -9, -2, 'lp_cb', uuid=_lp_cb, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=30, friendliness=75, attachment=80, kin=kin_of(Mother=_lp_cm, Father=_lp_cd), nutrition=90),
+           nutrition=95, energy=90)),
+        _at(101, 63, -88, yk('marisa', 0, 0, 'lp_bb', uuid=_lp_bb, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=18, friendliness=60, attachment=75, kin=kin_of(Mother=_lp_be), nutrition=92)),
+        _at(102, 63, -87, yk('marisa', 0, 0, 'lp_bc', uuid=_lp_bc, aquatic=True, stage='child', childhood=CHILDHOOD_HOPPING,
+           boldness=24, friendliness=74, attachment=80, kin=kin_of(Mother=_lp_be), nutrition=92)),
+        # Launch the three hat boats into calm deep water (y=62, depth 3-4).
+        _abs_afloat_now('lp_am', 110, 62, -94, True, 'lp_ab', food=6, stick=True),
+        _abs_afloat_now('lp_ad', 116, 62, -90, True, 'lp_ac', food=6, stick=True),
+        _abs_afloat_now('lp_be', 112, 62, -84, True, 'lp_bb', food=6, stick=True),
     ],
     at_spawn=[
-        *(home(n, -11, -1) for n in ('lp_cm', 'lp_cd', 'lp_cb')),
-        *_couples(('lp_am', 'lp_ad'), ('lp_cm', 'lp_cd')),
+        *_couples(('lp_am', 'lp_ad')),
     ],
-    env=DAY, give=('mcyukkuri:yukkuri_compass',), vantage=(-16, 9, -108, 12), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(2, -2, -70, 9, 2), life_area=True, smoke=_life_smoke())
 
 
-# ---------------------------------------------------------------------------------------------------- 3. 街区公园 (park)
-_pk_x, _pk_z = BY_ID['park'].anchor
+# ---------------------------------------------------------------------------------------------------- 3. 街区公园 (WL-03, mcylab:wild village_plains)
 _pk_ids = {k: uid('life_park', k) for k in (
     'marisa_bold', 'reimu_mom', 'reimu_baby', 'reimu_child',
     'chen_bully', 'patch_elder', 'myon_teen', 'alice_cool',
     'kid_shy', 'kid_bold', 'baby_stray',
 )}
 _pk_bin_stock = [('minecraft:apple', 4), ('minecraft:carrot', 6), ('mcyukkuri:oil_grain_budget', 6), ('minecraft:bread', 3)]
-_pk_bin_lines = []
-for _bx, _bz, _tipped, _stock in ((-4, -1, False, _pk_bin_stock), (6, 1, False, _pk_bin_stock), (-10, 5, True, _pk_bin_stock)):
-    _items = ','.join(f'{{Slot:{i}b,id:"{item_id}",count:{cnt}}}' for i, (item_id, cnt) in enumerate(_stock))
-    _pk_bin_lines.append(block(_bx, 0, _bz, f'mcyukkuri:garbage_bin[facing=south,tipped={str(_tipped).lower()}]'))
-    _pk_bin_lines.append(f'data merge block ~{_bx} ~ ~{_bz} {{Items:[{_items}]}}')
+_pk_bin_items = ','.join(f'{{Slot:{i}b,id:"{item_id}",count:{cnt}}}' for i, (item_id, cnt) in enumerate(_pk_bin_stock))
+_pk_real_bins = ((-940, 69, -1060), (-919, 71, -1043))
 
-add('life_park', 'park', '街区公园', '街区公园生活区',
-    '流浪油群聚在游具、草坪与街道边，居民往来路过并留下垃圾桶余粮，浆果与草丛自行长回',
+add('life_park', 'village_park', '街区公园', '街区公园生活区',
+    '真实平原村庄边缘：路边公园配齐四座新游具，流浪油守着村庄垃圾桶、双纸箱屋与人留的余粮，居民沿着街道往来',
     '自由逛看（无脚本）', [
-        *_pk_bin_lines,
-        # Shelters for strays (west hedge & south lot) plus nests under the roofed pavilion (-22, -19).
-        *[block(x, 0, z, f'mcyukkuri:cardboard_shelter[facing=south,part={dx + 12 + 25 * dy}]')
-          for x0, z0 in ((-14, 10), (-26, -6))
-          for dy in range(2) for dx in range(-1, 2)
-          for x, z in ((x0 + dx, z0),)],
-        *large_nest(-23, -19, 'mcyukkuri:large_yukkuri_nest'),
-        rolling_toy('mcyukkuri:yarn_ball', 3, -11, 'pk_yarn'),
-        rolling_toy('mcyukkuri:glass_marble', 10, -11, 'pk_marble'),
-        # Landmarks so the strolling residents roam through the park and along the street.
-        'summon minecraft:marker ~9.5 ~ ~-2.5 {Tags:["mcy_park_walk"]}',
-        'summon minecraft:marker ~-5.5 ~ ~3.5 {Tags:["mcy_yard_street"]}',
-        *_meadow_food(-28, -26, 28, -3, bushes=[(-28, -14), (-16, -12), (2, -14), (26, -14)], seed=409),
-        *_meadow_food(-28, 7, 28, 17, bushes=[(-20, 12), (16, 12)], seed=419),
-        box(-4, 0, 9, 4, 2, 16, 'minecraft:air'),
-        *_life_board('life_park', -2, 10, ['街区公园生活区', '流浪油与游具乐园', '路过居民会投余粮', '草果自行生长']),
-        # Passing humans (ordinary AI, varied attitudes).
-        human('caretaker_sister', -2, 3, 'pk_h_caring', 0, attitude=1, grain=4, yaw=-90),
-        f'data merge entity {sel("pk_h_caring")} {{HumanHome:{_pack_pos(_pk_x - 2, FEET, _pk_z + 5)}L,StreetHomePause:-600}}',
-        human('caretaker_brother', 8, 3, 'pk_h_neutral', 0, attitude=2, grain=2, yaw=90),
-        f'data merge entity {sel("pk_h_neutral")} {{HumanHome:{_pack_pos(_pk_x + 8, FEET, _pk_z + 5)}L,StreetHomePause:-600}}',
-        human('oniisan', -14, 3, 'pk_h_gruff', 0, attitude=0, grain=0, yaw=-90),
-        f'data merge entity {sel("pk_h_gruff")} {{HumanHome:{_pack_pos(_pk_x - 14, FEET, _pk_z + 5)}L,StreetHomePause:-600}}',
-        # Strays & families (11 yukkuri, all ages, wide personalities).
-        yk('marisa', -2, -3, 'pk_marisa_bold', uuid=_pk_ids['marisa_bold'], lead=True,
+        # Stock the mod's own village-generated tipped garbage bins (and modest leavings beside them).
+        *(f'data merge block {x} {y} {z} {{Items:[{_pk_bin_items}]}}' for x, y, z in _pk_real_bins),
+        _at(-939, 69, -1060, item('minecraft:apple', 2, 0, 0, 'pk_drop_a')),
+        _at(-938, 69, -1060, item('minecraft:bread', 2, 0, 0, 'pk_drop_b')),
+        _at(-919, 71, -1044, item('minecraft:carrot', 2, 0, 0, 'pk_drop_c')),
+        # The four new playground toys placed cleanly on flat clear grass (y=69) just south-west of carton 1 (-936,69,-1060).
+        *_abs_toy('ceramic_tunnel', -948, 69, -1051, depth=1, facing='north'),
+        *_abs_toy('yukkuri_trampoline', -944, 69, -1051, depth=1, facing='north'),
+        *_abs_toy('yukkuri_slide', -948, 69, -1046, depth=2, facing='north'),
+        *_abs_toy('yukkuri_pool', -944, 69, -1047, depth=1, facing='north', juice=True),
+        _at(-946, 69, -1049, rolling_toy('mcyukkuri:yarn_ball', 0, 0, 'pk_yarn')),
+        _at(-942, 69, -1049, rolling_toy('mcyukkuri:glass_marble', 0, 0, 'pk_marble')),
+        # Landmarks so passers-by walk along the real plains street and past the playground.
+        'summon minecraft:marker -946.5 69.0 -1052.5 {Tags:["mcy_park_walk"]}',
+        'summon minecraft:marker -938.5 69.0 -1060.5 {Tags:["mcy_yard_street"]}',
+        *_abs_life_board('life_park', -952, 70, -1062, 'east', ['街区公园生活区', '平原街面与新游具', '流浪油与路过居民', '按 M 打开菜单']),
+        # Passing humans along the real plains street (z=-1064..-1060).
+        _at(-949, 71, -1064, human('caretaker_sister', 0, 0, 'pk_h_caring', 0, attitude=1, grain=4, yaw=-90)),
+        f'data merge entity {sel("pk_h_caring", radius=100)} {{HumanHome:{_pack_pos(-954, 71, -1064)}L,StreetHomePause:-600}}',
+        _at(-938, 69, -1061, human('caretaker_brother', 0, 0, 'pk_h_neutral', 0, attitude=2, grain=2, yaw=90)),
+        f'data merge entity {sel("pk_h_neutral", radius=100)} {{HumanHome:{_pack_pos(-944, 69, -1060)}L,StreetHomePause:-600}}',
+        _at(-928, 70, -1064, human('oniisan', 0, 0, 'pk_h_gruff', 0, attitude=0, grain=0, yaw=-90)),
+        f'data merge entity {sel("pk_h_gruff", radius=100)} {{HumanHome:{_pack_pos(-920, 70, -1064)}L,StreetHomePause:-600}}',
+        # Strays & families (11 yukkuri, all ages, wide personalities) by the two clear cartons, bins, pond and toys.
+        _at(-939, 69, -1059, yk('marisa', 0, 0, 'pk_marisa_bold', uuid=_pk_ids['marisa_bold'], lead=True,
            boldness=92, friendliness=20, attachment=16, intelligence=62, self_control=35,
-           nutrition=68, energy=95, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('marisa', -3, -3, 'pk_baby_stray', uuid=_pk_ids['baby_stray'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           nutrition=68, energy=95, extra='YukkuriPet:{TownRoots:1b}')),
+        _at(-940, 69, -1059, yk('marisa', 0, 0, 'pk_baby_stray', uuid=_pk_ids['baby_stray'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=55, friendliness=65, attachment=70, kin=kin_of(Mother=_pk_ids['marisa_bold']),
-           nutrition=85, extra='YukkuriPet:{TownRoots:1b}'),
-        yk_on_nest('reimu', -23, -19, 'pk_reimu_mom', large=True, uuid=_pk_ids['reimu_mom'],
-                   boldness=12, friendliness=92, attachment=92, intelligence=60, self_control=80,
-                   nutrition=90, energy=92, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('reimu', -21, -16, 'pk_reimu_baby', uuid=_pk_ids['reimu_baby'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           nutrition=85, extra='YukkuriPet:{TownRoots:1b}')),
+        _at(-937, 69, -1060, yk('reimu', 0, 0, 'pk_reimu_mom', uuid=_pk_ids['reimu_mom'],
+           boldness=12, friendliness=92, attachment=92, intelligence=60, self_control=80,
+           nutrition=90, energy=92, extra='YukkuriPet:{TownRoots:1b}')),
+        _at(-937, 69, -1059, yk('reimu', 0, 0, 'pk_reimu_baby', uuid=_pk_ids['reimu_baby'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=20, friendliness=85, attachment=90, kin=kin_of(Mother=_pk_ids['reimu_mom']),
-           nutrition=88, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('reimu', -23, -16, 'pk_reimu_child', uuid=_pk_ids['reimu_child'], stage='child', childhood=CHILDHOOD_HOPPING,
+           nutrition=88, extra='YukkuriPet:{TownRoots:1b}')),
+        _at(-937, 69, -1061, yk('reimu', 0, 0, 'pk_reimu_child', uuid=_pk_ids['reimu_child'], stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=24, friendliness=85, attachment=88, kin=kin_of(Mother=_pk_ids['reimu_mom']),
-           nutrition=88, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('chen', 12, -12, 'pk_chen_bully', uuid=_pk_ids['chen_bully'],
+           nutrition=88, extra='YukkuriPet:{TownRoots:1b}')),
+        _at(-946, 69, -1054, yk('chen', 0, 0, 'pk_chen_bully', uuid=_pk_ids['chen_bully'],
            boldness=84, friendliness=12, attachment=14, intelligence=48, self_control=25,
-           nutrition=78, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}'),
-        yk('patchouli', -4, -14, 'pk_patch_elder', uuid=_pk_ids['patch_elder'], fam=_ELDER_FAM,
+           nutrition=78, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}')),
+        _at(-938, 69, -1059, yk('patchouli', 0, 0, 'pk_patch_elder', uuid=_pk_ids['patch_elder'], fam=_ELDER_FAM,
            boldness=18, friendliness=76, attachment=58, intelligence=85, self_control=82,
-           nutrition=88, energy=85, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('myon', 18, -11, 'pk_myon_teen', uuid=_pk_ids['myon_teen'], stage='teen',
+           nutrition=88, energy=85, extra='YukkuriPet:{TownRoots:1b}')),
+        _at(-946, 69, -1050, yk('myon', 0, 0, 'pk_myon_teen', uuid=_pk_ids['myon_teen'], stage='teen',
            boldness=68, friendliness=62, attachment=32,
-           nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:75,Affection:10}'),
-        yk('alice', -9, -6, 'pk_alice_cool', uuid=_pk_ids['alice_cool'],
+           nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:75,Affection:10}')),
+        _at(-943, 69, -1055, yk('alice', 0, 0, 'pk_alice_cool', uuid=_pk_ids['alice_cool'],
            boldness=46, friendliness=34, attachment=14, intelligence=74, self_control=55,
-           nutrition=82, energy=92, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('alice', -8, -6, 'pk_kid_shy', uuid=_pk_ids['kid_shy'], stage='child', childhood=CHILDHOOD_HOPPING,
+           nutrition=82, energy=92, extra='YukkuriPet:{TownRoots:1b}')),
+        _at(-942, 69, -1055, yk('alice', 0, 0, 'pk_kid_shy', uuid=_pk_ids['kid_shy'], stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=14, friendliness=86, attachment=82, kin=kin_of(Mother=_pk_ids['alice_cool']),
-           nutrition=86, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('marisa', 5, -10, 'pk_kid_bold', uuid=_pk_ids['kid_bold'], stage='child', childhood=CHILDHOOD_HOPPING,
+           nutrition=86, extra='YukkuriPet:{TownRoots:1b}')),
+        _at(-949, 69, -1055, yk('marisa', 0, 0, 'pk_kid_bold', uuid=_pk_ids['kid_bold'], stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=90, friendliness=88, attachment=42,
-           nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}'),
+           nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}')),
     ],
-    at_spawn=[
-        *(home(n, -23, -19) for n in ('pk_reimu_mom', 'pk_reimu_baby')),
-    ],
-    env=DAY, give=('mcyukkuri:yukkuri_compass',), spot='gate', vantage=(0, 14, 180, 12), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(-4, -1, -40, 9, 0), life_area=True, smoke=_life_smoke())
 
 
-# ---------------------------------------------------------------------------------------------------- 4. 河岸混居 (riverbank)
+# ---------------------------------------------------------------------------------------------------- 4. 河岸混居 (WL-04, mcylab:wild river_bay_SE)
 _rb_pm, _rb_pd, _rb_pt = (uid('life_riverbank', k) for k in ('pm', 'pd', 'pt'))
 _rb_bm, _rb_bd, _rb_nb1, _rb_nb2, _rb_nb3 = (uid('life_riverbank', k) for k in ('bm', 'bd', 'nb1', 'nb2', 'nb3'))
-_rb_or, _rb_el = (uid('life_riverbank', k) for k in ('or', 'el'))
+_rb_el = uid('life_riverbank', 'el')
 _rb_am, _rb_ad, _rb_ab = (uid('life_riverbank', k) for k in ('am', 'ad', 'ab'))
-_rb_px, _rb_pz = BY_ID['pond'].bank[0], BY_ID['pond'].bank[2]
-_rb_den_cmds, _rb_den_door = den(_rb_px - 11, _rb_pz + 13, half=2, length=4)
-_rb_den_rel = (_rb_den_door[0] - _rb_px, _rb_den_door[2] - _rb_pz)
 
-add('life_riverbank', 'pond', '河岸混居', '河岸混居生活区',
-    '陆生与水生邻里共居河岸：有怀孕的母油、刚出生的幼崽群、孤儿与老人',
+add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
+    '真实河湾两岸混居：坡洞里住着怀孕母油一家与带小幼崽的一家，白桦树荫草窝住着老人，对湾浮着帽船邻里',
     '自由逛看（无脚本）', [
-        *BY_ID['pond'].biome_commands(),
-        *pond_rim_seagrass(every=1),
-        *_pond_kelp(every=4),
-        *_nest_shed(-10, -1, half=3, height=3, large=True),
-        *_nest_shed(-9, -13, half=3, height=3, large=True),
-        *_nest_shed(-19, 13, half=3, height=3, large=True),
-        *_rb_den_cmds,
-        *_meadow_food(-22, -20, -2, 18,
-                      bushes=[(-15, -4), (-14, 4), (-5, -10), (-15, -16), (-6, 15), (-18, 10)], seed=523),
-        box(-20, 0, 2, -13, 2, 8, 'minecraft:air'),
-        *_life_board('life_riverbank', -16, 3, ['河岸混居生活区', '陆水邻里与孕妇', '新生幼崽 孤儿 老人', '草果水草自行维持'], facing='west'),
-        # Land Family 1: pregnant mother + bold caring father + teen (13 living + 2 unborn <= localPopulationCap 16).
-        yk_on_nest('reimu', -11, -2, 'rb_pm', large=True, uuid=_rb_pm, lead=True,
-                   boldness=42, friendliness=90, attachment=90, intelligence=66, self_control=74,
-                   kin=kin_of(Partner=_rb_pd), nutrition=100, energy=100),
-        yk('marisa', -8, -1, 'rb_pd', uuid=_rb_pd,
+        # Homes dug through Burrowing.plan + Homes.recognise, plus one covered wild nest under real birch canopy.
+        'yukkuri scenario burrow 80 63 51 north 12',
+        'yukkuri scenario burrow 75 64 57 west 12',
+        *_abs_large_nest(83, 64, 63, 'mcyukkuri:large_wild_nest'),
+        *_abs_life_board('life_riverbank', 111, 64, 60, 'south', ['河岸混居生活区', '孕妇与幼崽之家', '老人与对湾帽船', '按 M 打开菜单']),
+        # Land Family 1: pregnant mother + bold caring father + teen (north bluff burrow, doorway 80,63,50).
+        _at(80, 63, 51, yk('reimu', 0, 0, 'rb_pm', uuid=_rb_pm, lead=True,
+           boldness=42, friendliness=90, attachment=90, intelligence=66, self_control=74,
+           kin=kin_of(Partner=_rb_pd), nutrition=100, energy=100)),
+        _at(81, 63, 51, yk('marisa', 0, 0, 'rb_pd', uuid=_rb_pd,
            boldness=84, friendliness=70, attachment=82, intelligence=62, self_control=68,
-           kin=kin_of(Partner=_rb_pm), nutrition=100, energy=100),
-        yk('reimu', -9, 1, 'rb_pt', uuid=_rb_pt, stage='teen',
-           boldness=62, friendliness=50, attachment=42, kin=kin_of(Mother=_rb_pm, Father=_rb_pd), nutrition=92, energy=92),
-        f'yukkuri scenario birth {sel("rb_pm")} {sel("rb_pd")} pregnant "0.14,0.16"',
-        # Land Family 2: Alice + Chen + newborn brood (3 babies).
-        yk_on_nest('alice', -10, -14, 'rb_bm', large=True, uuid=_rb_bm,
-                   boldness=48, friendliness=86, attachment=94, intelligence=70, self_control=76,
-                   kin=kin_of(Partner=_rb_bd), nutrition=95, energy=95),
-        yk('chen', -7, -13, 'rb_bd', uuid=_rb_bd,
+           kin=kin_of(Partner=_rb_pm), nutrition=100, energy=100)),
+        _at(79, 63, 51, yk('reimu', 0, 0, 'rb_pt', uuid=_rb_pt, stage='teen',
+           boldness=62, friendliness=50, attachment=42, kin=kin_of(Mother=_rb_pm, Father=_rb_pd), nutrition=92, energy=92)),
+        f'yukkuri scenario birth {sel("rb_pm", radius=100)} {sel("rb_pd", radius=100)} pregnant "0.14,0.16"',
+        # Land Family 2: Alice + Chen + three small babies (west bank burrow, doorway 74,64,57).
+        _at(75, 64, 57, yk('alice', 0, 0, 'rb_bm', uuid=_rb_bm,
+           boldness=48, friendliness=86, attachment=94, intelligence=70, self_control=76,
+           kin=kin_of(Partner=_rb_bd), nutrition=95, energy=95)),
+        _at(76, 64, 57, yk('chen', 0, 0, 'rb_bd', uuid=_rb_bd,
            boldness=88, friendliness=24, attachment=20, intelligence=45, self_control=32,
-           kin=kin_of(Partner=_rb_bm), nutrition=95, energy=95),
-        yk('alice', -10, -11, 'rb_nb1', uuid=_rb_nb1, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=20, friendliness=80, attachment=90, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90),
-        yk('chen', -9, -11, 'rb_nb2', uuid=_rb_nb2, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=75, friendliness=55, attachment=60, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90),
-        yk('alice', -8, -11, 'rb_nb3', uuid=_rb_nb3, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=45, friendliness=70, attachment=82, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90),
-        # Orphan child in the south-west earth den; old Patchouli in her own shelter beside it.
-        yk('reimu', -11, 14, 'rb_or', uuid=_rb_or, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=16, friendliness=80, attachment=92, nutrition=85, energy=90),
-        yk_on_nest('patchouli', -20, 12, 'rb_el', large=True, uuid=_rb_el, fam=_ELDER_FAM,
-                   boldness=26, friendliness=84, attachment=66, intelligence=86, self_control=88, nutrition=90, energy=88),
-        # Water neighbours: aquatic Marisa family on hat boats (father solo so his hat stays well below its load limit).
-        yk('marisa', bank_dx(0), 0, 'rb_am', uuid=_rb_am, aquatic=True, yaw=-90,
+           kin=kin_of(Partner=_rb_bm), nutrition=95, energy=95)),
+        _at(75, 64, 56, yk('alice', 0, 0, 'rb_nb1', uuid=_rb_nb1, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=20, friendliness=80, attachment=90, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90)),
+        _at(76, 64, 56, yk('chen', 0, 0, 'rb_nb2', uuid=_rb_nb2, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=75, friendliness=55, attachment=60, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90)),
+        _at(76, 64, 57, yk('alice', 0, 0, 'rb_nb3', uuid=_rb_nb3, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=45, friendliness=70, attachment=82, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90)),
+        # Elder Patchouli on her covered wild nest under the birch canopy by the shore.
+        _at(83, 64, 63, yk_on_nest('patchouli', 0, 0, 'rb_el', large=True, uuid=_rb_el, fam=_ELDER_FAM,
+           boldness=26, friendliness=84, attachment=66, intelligence=86, self_control=88, nutrition=90, energy=88)),
+        # Water neighbours across the calm river bay (depth 4-10 at y=62).
+        _at(92, 63, 66, yk('marisa', 0, 0, 'rb_am', uuid=_rb_am, aquatic=True, yaw=-90,
            boldness=76, friendliness=74, attachment=84,
-           kin=kin_of(Partner=_rb_ad), nutrition=95, energy=95),
-        yk('marisa', bank_dx(-4), -4, 'rb_ad', uuid=_rb_ad, aquatic=True, yaw=-90,
+           kin=kin_of(Partner=_rb_ad), nutrition=95, energy=95)),
+        _at(92, 63, 64, yk('marisa', 0, 0, 'rb_ad', uuid=_rb_ad, aquatic=True, yaw=-90,
            boldness=28, friendliness=16, attachment=18,
-           kin=kin_of(Partner=_rb_am), nutrition=95, energy=95),
-        yk('marisa', bank_dx(0) - 1, 0, 'rb_ab', uuid=_rb_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=30, friendliness=72, attachment=80, kin=kin_of(Mother=_rb_am, Father=_rb_ad), nutrition=92),
-        afloat_now('rb_am', water_at(0, 5), True, sel('rb_ab'), food=6, stick=True),
-        afloat_now('rb_ad', water_at(-4, 11), True, sel('rb_ad'), food=6, stick=True),
+           kin=kin_of(Partner=_rb_am), nutrition=95, energy=95)),
+        _at(91, 63, 66, yk('marisa', 0, 0, 'rb_ab', uuid=_rb_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=30, friendliness=72, attachment=80, kin=kin_of(Mother=_rb_am, Father=_rb_ad), nutrition=92)),
+        _abs_afloat_now('rb_am', 104, 62, 70, True, 'rb_ab', food=6, stick=True),
+        _abs_afloat_now('rb_ad', 108, 62, 62, True, 'rb_ad', food=6, stick=True),
     ],
     at_spawn=[
-        *(home(n, -11, -2) for n in ('rb_pm', 'rb_pd')),
-        *(home(n, -10, -14) for n in ('rb_bm', 'rb_bd', 'rb_nb1', 'rb_nb2', 'rb_nb3')),
-        home('rb_or', *_rb_den_rel),
-        home('rb_el', -20, 12),
+        *(_abs_home(n, 80, 63, 50) for n in ('rb_pm', 'rb_pd', 'rb_pt')),
+        *(_abs_home(n, 74, 64, 57) for n in ('rb_bm', 'rb_bd', 'rb_nb1', 'rb_nb2', 'rb_nb3')),
+        _abs_home('rb_el', 83, 64, 63),
         *_couples(('rb_pm', 'rb_pd'), ('rb_bm', 'rb_bd'), ('rb_am', 'rb_ad')),
     ],
-    env=DAY, give=('mcyukkuri:yukkuri_compass',), vantage=(-19, 6, -98, 12), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(14, 5, 76, 8, 1), life_area=True, smoke=_life_smoke())
 
 _number_scenes()

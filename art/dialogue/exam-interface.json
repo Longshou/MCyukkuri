@@ -1,6 +1,10 @@
 {
   "en_us": {
     "exam.mcyukkuri.reply.name": "I'm %s!",
+    "exam.mcyukkuri.reply.owner": "I have an owner—it's %s!",
+    "exam.mcyukkuri.reply.owner_becoming": "I want to be %s's!",
+    "exam.mcyukkuri.question.who": "Who are you?",
+    "exam.mcyukkuri.question.owner": "Do you have an owner? Who is your owner?",
     "exam.mcyukkuri.reply.sound": "Yuu…!",
     "exam.mcyukkuri.comment.name": "○ I heard you, %s. Thank you.",
     "exam.mcyukkuri.comment.sound": "○ I heard you. Thank you.",
@@ -75,6 +79,10 @@
   },
   "zh_cn": {
     "exam.mcyukkuri.reply.name": "我叫%s！",
+    "exam.mcyukkuri.reply.owner": "我有主人，是%s！",
+    "exam.mcyukkuri.reply.owner_becoming": "我想成为%s的油！",
+    "exam.mcyukkuri.question.who": "你叫什么名字？",
+    "exam.mcyukkuri.question.owner": "你有主人吗？你的主人是谁？",
     "exam.mcyukkuri.reply.sound": "油……！",
     "exam.mcyukkuri.comment.name": "○ 我听到了，%s。谢谢你。",
     "exam.mcyukkuri.comment.sound": "○ 我听到你的声音了。谢谢你。",
@@ -149,6 +157,10 @@
   },
   "ja_jp": {
     "exam.mcyukkuri.reply.name": "%sだよ！",
+    "exam.mcyukkuri.reply.owner": "飼い主さんは%sだよ！",
+    "exam.mcyukkuri.reply.owner_becoming": "%sのゆっくりになりたいよ！",
+    "exam.mcyukkuri.question.who": "あなたのお名前は？",
+    "exam.mcyukkuri.question.owner": "飼い主さんはいるかな？誰の子かな？",
     "exam.mcyukkuri.reply.sound": "ゆぅ……！",
     "exam.mcyukkuri.comment.name": "○ %s、聞こえたよ。ありがとう。",
     "exam.mcyukkuri.comment.sound": "○ 声が聞こえたよ。ありがとう。",

@@ -957,6 +957,9 @@ class WildField(Field):
                  for bx1, by1, bz1, bx2, by2, bz2 in slices]
         cmds.append(f'execute in {self.dimension} run kill @e[type=minecraft:bee,'
                     f'x={x1},y={y1},z={z1},dx={x2 - x1},dy={y2 - y1},dz={z2 - z1}]')
+        # Keep the read-only clone source empty so structure/ambient spawns never waste ticks during wild scenes.
+        cmds.append(f'execute in {self.source_dimension} run kill @e[type=!minecraft:player,'
+                    f'x={x1},y={y1},z={z1},dx={x2 - x1},dy={y2 - y1},dz={z2 - z1}]')
         return cmds
 
     def biome_commands(self):
@@ -964,9 +967,18 @@ class WildField(Field):
 
 
 FIELDS = [
-    WildField('woodland', '林地', 'wild', -2, -81, 38, 25, 'minecraft:forest',
+    WildField('woodland', '林地', 'wild', 2, -81, 42, 30, 'minecraft:forest',
               box=(-56, 48, -120, 48, 135, -44), anchor=(-4, -100), base_y=68,
               blurb='真实森林与草甸坡地：生成器造出的一处聚落、一户独住家庭与东侧捕食种'),
+    WildField('pond_wild', '林间池塘', 'wild', 104, -92, 40, 28, 'minecraft:forest',
+              box=(64, 48, -128, 143, 103, -57), anchor=(96, -90), base_y=62,
+              blurb='真实林间湖泊：两家水生魔理沙浮在平静湖湾，西岸一户陆生家庭'),
+    WildField('village_park', '村庄公园', 'wild', -956, -1066, 44, 30, 'minecraft:plains',
+              box=(-972, 56, -1088, -893, 95, -1009), anchor=(-946, -1061), base_y=70,
+              blurb='真实平原村庄边缘与主街设施：公园游具、垃圾桶余粮、双纸箱屋、流浪油与路过居民'),
+    WildField('riverbank', '河岸混居', 'wild', 98, 56, 40, 32, 'minecraft:birch_forest',
+              box=(56, 48, 24, 135, 103, 95), anchor=(96, 56), base_y=62,
+              blurb='真实河湾：陆生孕妇家庭、带幼崽家庭、独居老人与对岸帽船水生邻里'),
     Dens('den', '野外住所', 'wild', -900, 300, 44, 36, 'minecraft:plains', blurb='山坡洞穴一家三口、独立、搬往大洞'),
     Forage('forage', '流浪与觅食', 'wild', -750, 300, 96, 72, 'minecraft:plains', blurb='村边纸箱、垃圾桶与挡风处；另有野生家庭演示'),
     Biomes('biomes', '群系聚落', 'biome', -884, 468, 128, 64, 'minecraft:plains', plots=BIOME_PLOTS, cols=4,

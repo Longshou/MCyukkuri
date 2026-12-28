@@ -629553,6 +629553,174 @@
       "english": "Uuu! Hey hey look, this is Flandre’s favorite cloth, yo!",
       "origin": "project-original",
       "basis": "wp-swaddle-1227 subadult and young-voiced grown pet swaddle reaction; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.db_deibu_developed",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "deibu_developed"
+      ],
+      "japanese": "ふふん！ きょうから この まるまるの からだは でいぶの もの よー！",
+      "chinese": "呼哼！从今天起，这副圆滚滚的身子就是灵胖的啦哦！",
+      "english": "Hmph! From today on, this big round body belongs to Deibu!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_idle_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "idle"
+      ],
+      "japanese": "ふふっ、おおきくて ぷにぷに、でいぶは いちばん ゆっくりな ゆ よー！",
+      "chinese": "呼呼，又大又软，灵胖可是最会慢慢来的油呢！",
+      "english": "Heh heh, big and plush—Deibu is the most easygoing yukkuri around!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_idle_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "idle"
+      ],
+      "japanese": "でいぶ こんなに まるいから、ここに いるだけで じゅうぶん いばっていい ね！",
+      "chinese": "灵胖这么圆润，站在这儿就够威风了哦！",
+      "english": "Deibu is so wonderfully round, just sitting here is grand enough!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_peer",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "peer"
+      ],
+      "japanese": "ねえ、ほそい ゆっ、さっさと でいぶに みちを あけて よー！",
+      "chinese": "喂，瘦巴巴的油，快给灵胖让开大路哟！",
+      "english": "Hey, skinny one, hurry up and clear the path for Deibu!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_parent_accept_care",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "parent_accept_care"
+      ],
+      "japanese": "ちっ、めんどう だなー！ でいぶが やすんでから みてあげる よ！",
+      "chinese": "啧，真麻烦！等灵胖先歇够了再去管你呢！",
+      "english": "Tch, what a bother! Wait until Deibu rests before I deal with you!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_parent_feed_care",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "parent_feed_care"
+      ],
+      "japanese": "ほら、これだけの くず でも でいぶから もらえるだけ ありがたく おもえ よー！",
+      "chinese": "给，就这点碎渣，能从灵胖这儿讨到就偷着乐吧哦！",
+      "english": "Here—just these scraps! Count yourself lucky Deibu spares you anything!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_parent_meet_kin",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "parent_meet_kin"
+      ],
+      "japanese": "うるさい なー、でいぶの おなか まだ いっぱい じゃないのに ちかよらないで よー！",
+      "chinese": "吵死了，灵胖的肚子还没吃饱呢，别挨这么近哟！",
+      "english": "So noisy! Deibu's belly isn't even full yet—stop crowding me!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_contest_won_food",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "contest_won_food"
+      ],
+      "japanese": "ふふん！ おいしいのは もちろん でいぶが さき よ、ちびは すみで みてて ね！",
+      "chinese": "哼！好吃的当然先归灵胖，小不点一边看着去哦！",
+      "english": "Hmph! The tasty food goes to Deibu first—little ones can watch from the side!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_contest_puff",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "contest_puff"
+      ],
+      "japanese": "でいぶに さからう の？ この たいかくを よく みる が いい よー！",
+      "chinese": "敢和灵胖顶嘴？瞧瞧灵胖这身分量哟！",
+      "english": "Daring to talk back to Deibu? Take a good look at all this weight!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_food_delight",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "food_delight"
+      ],
+      "japanese": "あむあむ！ こんな あまいもの、やっぱり ぜんぶ でいぶの おなかに はいるべき ね！",
+      "chinese": "啊呜啊呜！这么多甜甜的，果然全都该进灵胖肚子里哦！",
+      "english": "Nom nom! Sweet things like this obviously all belong in Deibu's belly!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_food_full",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "food_full"
+      ],
+      "japanese": "ぷっ…… でいぶは もう ぽんぽん よ、だれにも でいぶに しごと なんて させない ね！",
+      "chinese": "嗝——灵胖吃得彭彭的啦，谁也别想叫灵胖干活呢！",
+      "english": "Urp—Deibu is completely stuffed! Nobody's making Deibu do a lick of work!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
+    },
+    {
+      "id": "reimu.adult.db_home_declare",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "home_declare"
+      ],
+      "japanese": "こんな ひろい おうち、でいぶが ごろごろ するのに ぴったり ね！",
+      "chinese": "这么宽敞的好窝，正配得上灵胖躺着享福哦！",
+      "english": "A wide cozy nest like this is just right for Deibu to lounge in!",
+      "origin": "project-original",
+      "basis": "wp-fat-reimu-1228: self-satisfied fat Reimu voice, project-original wording, voiced",
+      "variant": "deibu"
     }
   ]
 }

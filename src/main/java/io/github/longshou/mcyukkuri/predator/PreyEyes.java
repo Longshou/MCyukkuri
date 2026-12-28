@@ -51,6 +51,11 @@ public final class PreyEyes {
         return concealment(body) > 0;
     }
 
+    /** Whether the body is hidden deeply enough in vegetation to count as under cover. */
+    public static boolean inCover(YukkuriEntity body) {
+        return concealment(body) >= HIDING_COVER;
+    }
+
     /** Whether this cell holds vegetation tall enough to hide a full-grown body (short grass is not); a body of its own
      *  size uses {@link #hides(BlockState, YukkuriEntity)} instead. */
     public static boolean hides(BlockState state) { return coverHeight(state) > 0 && state.getBlock() != Blocks.SHORT_GRASS; }

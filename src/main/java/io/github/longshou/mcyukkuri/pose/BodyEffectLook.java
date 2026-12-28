@@ -12,7 +12,7 @@ public final class BodyEffectLook {
 
     public enum Kind {
         FILLING("textures/effects/leak_splat.png", 600, 100),
-        PUDDLE("textures/effects/leak_puddle.png", 1800, 600);
+        PUDDLE("textures/effects/leak_puddle.png", 1200, 600);
 
         public final String texture;
         public final int lifetime;
