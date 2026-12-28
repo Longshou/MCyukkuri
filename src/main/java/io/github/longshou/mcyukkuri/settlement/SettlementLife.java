@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
@@ -11,8 +12,11 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.season.Season;
 import io.github.longshou.mcyukkuri.season.Seasons;
+import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
@@ -275,12 +279,18 @@ public final class SettlementLife {
         if (entity.level().isClientSide || entity.inert()) return;
         if (wait > 0) wait--;
         var group = group();
-        if (pendingEvictionMigrate) {
-            if (entity.habitat().address() != null || group == null || !Migration.isSimple(group) || Migration.moving(group)) {
-                pendingEvictionMigrate = false;
-            } else if (!entity.isPanicking() && !entity.life().isSleeping()) {
-                if (Migration.start(entity, group, true) != io.github.longshou.mcyukkuri.world.SearchBudget.Result.DEFERRED)
-                    pendingEvictionMigrate = false;
+        if (entity.tickCount % 20 == 0 && group != null) {
+            long now = level().getGameTime();
+            if (EmptyNestBalance.shouldRetryEvictionMigration(
+                    entity.family().adult() && entity.habitat().wildLiver() && entity.habitat().address() == null,
+                    Migration.isSimple(group) && !Migration.moving(group),
+                    !entity.isPanicking() && !entity.life().isSleeping(),
+                    now >= group.migrateRetry && !hasUnawareAdultAtOldDen(level(), group, group.center, List.of(entity)),
+                    entity.habitat().lastDenLossAt(),
+                    group.commons.settledAt,
+                    now)) {
+                if (Migration.start(entity, group, true) == io.github.longshou.mcyukkuri.world.SearchBudget.Result.NOT_FOUND)
+                    group.migrateRetry = now + 2400L;
             }
         }
         if (group != null && canMoveWithFamily(group)) look(); else plan = null;
@@ -492,9 +502,19 @@ public final class SettlementLife {
         Migration.start(entity, household, false);
     }
 
+    private static boolean hasUnawareAdultAtOldDen(ServerLevel level, SettlementData.Group group,
+                                                   BlockPos oldDen, List<YukkuriEntity> aware) {
+        if (group == null || oldDen == null) return false;
+        for (var member : Migration.members(level, group)) {
+            if (!aware.contains(member) && member.family().adult() && oldDen.equals(member.habitat().address())) return true;
+        }
+        return false;
+    }
+
     /**
      * Triggers household migration after losing a burrow (never migrates a FOREST settlement or BANDITS gang).
-     * If the leader is still panicking or asleep, defers the start until calm inside {@link #tick()}.
+     * When the leader is still panicking or asleep (or a search is deferred), {@link #tick()} re-evaluates from
+     * persisted loss memory once calm and awake; if an absent adult kin still thinks {@code oldDen} is home, wait.
      */
     static void evictedAndMigrate(BlockPos oldDen, List<YukkuriEntity> household) {
         YukkuriEntity leader = null;
@@ -519,17 +539,20 @@ public final class SettlementLife {
             existing = group;
         }
         if (!Migration.isSimple(existing) || Migration.moving(existing)) return;
+        if (hasUnawareAdultAtOldDen(level, existing, oldDen, household)) {
+            GameplayLog.event(leader, "settlement", "eviction migration deferred reason=unaware_kin_at_old_den group={} old={}",
+                    existing.id, oldDen.toShortString());
+            return;
+        }
         if (!leader.isPanicking() && !leader.life().isSleeping()) {
             Migration.start(leader, existing, true);
-        } else {
-            leader.settlement().pendingEvictionMigrate = true;
         }
     }
 
     /**
      * Moves a household together to a chosen burrow through wp-migrate-1227's moving state
-     * (food packing, carrying young, slowest-member pacing). A scout already owning {@code targetDen}
-     * stays settled there while the rest of the household marches over and joins via shared home.
+     * (food/treasure packing, carrying young, slowest-member pacing). The scout walks back like any
+     * other member to pack and carry young from {@code oldDen} instead of marking itself arrived early.
      */
     static void moveHouseholdToDen(BlockPos oldDen, BlockPos targetDen, List<YukkuriEntity> household, String cause) {
         YukkuriEntity leader = null;
@@ -555,8 +578,11 @@ public final class SettlementLife {
         existing.migrateSince = now;
         existing.migrateMarchAt = 0;
         existing.migrateVanguard = null;
+        existing.migrateArrivedAt = 0;
         existing.migrateFirstSite = targetDen.immutable();
         existing.migrateRegroupAt = null;
+        existing.migrateLeg = Migration.Leg.DIRECT;
+        existing.migrateLegAt = now;
         existing.migrateParty.clear();
         existing.commons.migrateCause = cause;
         for (var member : household) {
@@ -564,14 +590,11 @@ public final class SettlementLife {
             if (member.settlement().group() == null) member.settlement().join(existing);
             if (existing.id.equals(member.settlement().groupId())) {
                 existing.migrateParty.add(member.getUUID());
-                if (member.settlement().origin == null) {
+                if (member.settlement().origin == null || targetDen.equals(member.settlement().origin.pos())) {
                     member.settlement().origin = GlobalPos.of(level.dimension(), oldDen.immutable());
                 }
-                if (targetDen.equals(member.habitat().address())) {
-                    member.settlement().origin = GlobalPos.of(level.dimension(), targetDen.immutable());
-                    member.settlement().arrivedFor = now;
-                    member.settlement().packedFor = now;
-                } else {
+                if (member == leader || Senses.sees(member, leader)
+                        || Senses.hears(member, leader.getEyePosition(), leader.blockPosition(), Cue.FAMILY_CALL)) {
                     member.settlement().hearMove();
                 }
             }
@@ -640,7 +663,7 @@ public final class SettlementLife {
     /** What this member would do about its settlement now: the intent, where, and until when the look stays fresh. */
     private record Plan(String intent, BlockPos destination, long until) {
         /** Done in place on the first step: greet, hear out, pack. */
-        boolean act() { return intent.equals("hello") || intent.equals("discuss") || intent.equals("pack"); }
+        boolean act() { return intent.equals("hello") || intent.equals("discuss") || intent.equals("pack") || intent.equals("pack_treasure"); }
         /** Following the community's move: this walk has no 48-block return leash. */
         boolean march() { return intent.equals("march") || intent.equals("regroup"); }
         double reach() { return march() ? 8 : 1.5; }
@@ -650,7 +673,6 @@ public final class SettlementLife {
     private static final double MIGRATION_WANT = 72, RETURN_WANT = 50;
     /** What the clock last saw it could do, and the one thing it is doing now. */
     private Plan plan, running;
-    private boolean pendingEvictionMigrate;
     private boolean marching() { return running != null && running.march(); }
     /** Attending a selected local succession meeting. */
     private boolean meeting() { return running != null && running.intent.equals("meeting"); }
@@ -701,16 +723,21 @@ public final class SettlementLife {
         plan = compute(level().getGameTime());
     }
 
-    /** A grown-up with nothing to carry (or a mouth kept for its child) is ready to leave: its own record, not an act. */
+    /** A grown-up with nothing to carry (or a mouth kept for its child) is ready to leave once back beside dependents. */
     private void skipPacking(SettlementData.Group group) {
         if (Migration.phase(group, level().getGameTime()) != Migration.Phase.PREPARE || packedFor == group.migrateSince
                 || !entity.family().adult() || !Migration.joins(entity, group)) return;
         if (ParentCarry.reservesMouth(entity)) {
+            if (entity.distanceToSqr(Vec3.atCenterOf(group.center)) > 6 * 6 && hasDependentAt(group)) return;
             packedFor = group.migrateSince;
             GameplayLog.event(entity, "settlement", "packing skipped group={} migration={} reason=mouth_reserved_for_child", groupId, group.migrateSince);
             return;
         }
         var pile = packPile();
+        var mouth = entity.component(YukkuriComponents.MOUTH);
+        if (pile != null && pile.food() > 0 && mouth.freeForExternalWork()) return;
+        if (mouth.freeForExternalWork() && packTreasure(group) != null) return;
+        if (entity.distanceToSqr(Vec3.atCenterOf(group.center)) > 6 * 6 && hasDependentAt(group)) return;
         if (pile == null || pile.food() == 0 || !entity.habitat().carrying().isEmpty()) {
             packedFor = group.migrateSince;
             GameplayLog.event(entity, "settlement", "packing skipped group={} migration={} reason={} carried={} stock={}",
@@ -720,8 +747,35 @@ public final class SettlementLife {
     }
 
     private ForagePileBlockEntity packPile() {
+        var group = group();
+        if (Migration.moving(group) && Migration.isSimple(group) && level().hasChunkAt(group.center)
+                && ShelterBlock.shelter(level(), group.center) instanceof ShelterBlockEntity oldHome
+                && oldHome.pile() != null) {
+            return oldHome.pile();
+        }
         var home = entity.habitat().shelter();
         return home == null ? null : home.pile();
+    }
+
+    private PlacedTreasureEntity packTreasure(SettlementData.Group group) {
+        if (group == null || !Migration.isSimple(group) || !level().hasChunkAt(group.center)) return null;
+        if (!(ShelterBlock.shelter(level(), group.center) instanceof ShelterBlockEntity oldHome)) return null;
+        var displays = level().getEntitiesOfClass(PlacedTreasureEntity.class, oldHome.interior().inflate(1),
+                t -> t.isAlive() && !t.item().isEmpty() && t.owner() != null
+                        && (t.owner().equals(entity.getUUID())
+                                || group.role(t.owner()) == SettlementData.Role.MEMBER
+                                || group.role(t.owner()) == SettlementData.Role.LEADER));
+        displays.sort(Comparator.comparingInt((PlacedTreasureEntity t) -> t.owner().equals(entity.getUUID()) ? 0 : 1)
+                .thenComparingDouble(entity::distanceToSqr));
+        return displays.isEmpty() ? null : displays.getFirst();
+    }
+
+    private boolean hasDependentAt(SettlementData.Group group) {
+        if (group == null || !Migration.isSimple(group) || !entity.family().adult()) return false;
+        var area = new net.minecraft.world.phys.AABB(group.center).inflate(10, 4, 10);
+        return !LoadedGroupMembers.query(level(), group.id, area,
+                e -> e != entity && e.isAlive() && e.childhood().shouldStayWithParents()
+                        && entity.family().careParentOf(e) && !e.isPassenger()).isEmpty();
     }
 
     /** Pure: this member's want right now, by the same order the old walk tried them. */
@@ -751,7 +805,8 @@ public final class SettlementLife {
         BlockPos destination = entity.life().homeStand();
         if (destination == null) {
             var raw = entity.habitat().shelter();
-            if (raw != null && entity.habitat().displacedAtHome(raw)) destination = raw.entrance();
+            if (raw != null && entity.habitat().displacedAtHome(raw))
+                destination = DenBarrier.sealed(raw) ? raw.entrance() : raw.getBlockPos();
         }
         // On a planned site the evening gathering is at the speaker's stump on the plaza, leader included.
         boolean plaza = gathering && leaderId != null && SiteLife.of(level(), group) != null;
@@ -799,16 +854,30 @@ public final class SettlementLife {
             return d > 48 * 48 ? null : plan("discuss_walk", group.center, now);
         }
         if (phase == Migration.Phase.PREPARE) {
-            // Only the grown-ups carry food; children wait by the gathering place.
-            if (packedFor == group.migrateSince || !entity.family().adult()) return null;
+            // Adults pack food or treasures; walking juveniles with free mouths may carry a treasure too.
+            if (packedFor == group.migrateSince) return null;
+            boolean reservesMouth = ParentCarry.reservesMouth(entity);
+            var mouth = entity.component(YukkuriComponents.MOUTH);
             var pile = packPile();
-            if (ParentCarry.reservesMouth(entity) || pile == null || pile.food() == 0 || !entity.habitat().carrying().isEmpty()) return null;
-            var home = entity.habitat().shelter();
-            // Close enough to put the mouth to the store (inside the burrow or at its feeding side).
-            if (entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 3.5 * 3.5
-                    || home.holds(entity) && entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 6 * 6)
-                return plan("pack", null, now);
-            return plan("pack_walk", pile.standCell(), now);
+            var packHome = Migration.isSimple(group) && level().hasChunkAt(group.center)
+                    && ShelterBlock.shelter(level(), group.center) instanceof ShelterBlockEntity oldHome
+                    ? oldHome : entity.habitat().shelter();
+            if (entity.family().adult() && !reservesMouth && pile != null && pile.food() > 0 && mouth.freeForExternalWork()) {
+                if (entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 3.5 * 3.5
+                        || packHome != null && packHome.holds(entity) && entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 6 * 6)
+                    return plan("pack", null, now);
+                return plan("pack_walk", pile.standCell(), now);
+            }
+            if (!reservesMouth && mouth.freeForExternalWork() && packTreasure(group) instanceof PlacedTreasureEntity treasure) {
+                if (entity.distanceToSqr(treasure.position()) <= 2.5 * 2.5
+                        || packHome != null && packHome.holds(entity) && entity.distanceToSqr(treasure.position()) <= 5 * 5)
+                    return plan("pack_treasure", treasure.blockPosition(), now);
+                return plan("pack_walk", treasure.blockPosition(), now);
+            }
+            if (entity.family().adult() && entity.distanceToSqr(Vec3.atCenterOf(group.center)) > 6 * 6 && hasDependentAt(group)) {
+                return plan("pack_walk", group.center, now);
+            }
+            return null;
         }
         var destination = marchTarget(group);
         if (destination == null) return null;
@@ -857,11 +926,28 @@ public final class SettlementLife {
                 Migration.discuss(entity, group);
             }
             case "pack" -> {
-                packedFor = group.migrateSince;
                 int packed = entity.habitat().packForMove(packPile(), Math.min(Rations.FETCH_MAX, MouthOccupancy.capacity(entity)));
                 if (packed > 0) {
+                    packedFor = group.migrateSince;
                     Performances.play(entity, "sad.migrate_pack", Facts.of("migrate_pack"));
                     StatusEvents.note(entity, "migrate packed " + packed);
+                } else if (ParentCarry.reservesMouth(entity) || packTreasure(group) == null) {
+                    packedFor = group.migrateSince;
+                }
+            }
+            case "pack_treasure" -> {
+                var mouth = entity.component(YukkuriComponents.MOUTH);
+                var treasure = packTreasure(group);
+                if (treasure != null && !ParentCarry.reservesMouth(entity) && mouth.freeForExternalWork()
+                        && entity.distanceToSqr(treasure.position()) <= 5 * 5) {
+                    var prevOwner = treasure.owner();
+                    var stack = treasure.withdraw();
+                    mouth.set(MouthOccupancy.Purpose.FIND, stack);
+                    packedFor = group.migrateSince;
+                    GameplayLog.event(entity, "settlement", "treasure packed group={} item={} owner={}", groupId, stack.getItem(), prevOwner);
+                } else {
+                    wait = 20;
+                    return false;
                 }
             }
             case "march", "regroup" -> {
@@ -1127,7 +1213,6 @@ public final class SettlementLife {
         if (arrivedFor >= 0) tag.putLong("ArrivedFor", arrivedFor);
         if (lastFreedAt >= 0) tag.putLong("LastFreedAt", lastFreedAt);
         tag.putBoolean("PendingNatural", pendingNatural);
-        if (pendingEvictionMigrate) tag.putBoolean("PendingEvictionMigrate", true);
         tag.put("Duties", duties.save());
         entity.moldExile().save(tag);
         if (soloEmptyTrips > 0f || soloHungryDays > 0f || soloBareGround > 0f || soloLeakingDays > 0f
@@ -1154,7 +1239,6 @@ public final class SettlementLife {
         if (origin == null) groupId = null;
         migrationDeparture = FamilyData.position(tag, "MigrationDeparture");
         pendingNatural = tag.getBoolean("PendingNatural") && groupId == null;
-        pendingEvictionMigrate = tag.getBoolean("PendingEvictionMigrate");
         running = null;
         wait = 0;
         startedAt = 0;

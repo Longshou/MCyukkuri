@@ -79,11 +79,13 @@ public final class DenTakeover {
     public static boolean perceivesIntruder(YukkuriEntity viewer, ShelterBlockEntity den) {
         if (den == null || den.isRemoved()) return false;
         var mouth = Vec3.atCenterOf(den.entrance());
-        double distSqr = viewer.distanceToSqr(mouth);
-        if (distSqr > 100) return false;
-        if (DenBarrier.sealed(den) && Senses.sees(viewer, den.entrance(), null)) return true;
-        if (!perceivedAdults(viewer, den).isEmpty()) return true;
-        return distSqr <= 16 && (!den.residentIds().isEmpty() || DenBarrier.sealed(den));
+        if (viewer.distanceToSqr(mouth) > 100) return false;
+        boolean seesScreen = DenBarrier.sealed(den) && Senses.sees(viewer, den.entrance(), null);
+        boolean perceivesOccupants = !perceivedAdults(viewer, den).isEmpty()
+                || perceivedBabies(viewer, den).stream().anyMatch(b -> !den.related(viewer.getUUID(), b.getUUID()));
+        boolean insideWithStrangers = den.holds(viewer) && den.residentIds().stream()
+                .anyMatch(id -> !id.equals(viewer.getUUID()) && !den.related(viewer.getUUID(), id));
+        return EmptyNestBalance.perceivesTakeoverAtDen(seesScreen, perceivesOccupants, insideWithStrangers);
     }
 
     /** Perceived extra adult allies backing {@code body} (same group, mate, or social kin within sight). */
@@ -124,7 +126,7 @@ public final class DenTakeover {
             if (loserWasOwner) {
                 var excluded = new HashSet<UUID>();
                 excluded.add(winner.getUUID());
-                var loserHousehold = householdAround(level, den, loser, false, excluded);
+                var loserHousehold = witnessedHousehold(level, den, loser, winner, false, excluded);
                 finishLoserEviction(level, den, winner, loser, loserHousehold, now, false);
                 GameplayLog.event(winner, "habitat", "den takeover outcome=reclaim_failed den={} winner={} loser={} scoundrel={}",
                         den.getBlockPos().toShortString(), winner.getUUID(), loser.getUUID(), challengerIsScoundrel);
@@ -136,10 +138,10 @@ public final class DenTakeover {
         }
         var loserExcluded = new HashSet<UUID>();
         loserExcluded.add(winner.getUUID());
-        var loserHousehold = householdAround(level, den, loser, false, loserExcluded);
+        var loserHousehold = witnessedHousehold(level, den, loser, winner, false, loserExcluded);
         var loserIds = new HashSet<UUID>();
         for (var member : loserHousehold) loserIds.add(member.getUUID());
-        var winnerHousehold = householdAround(level, den, winner, true, loserIds);
+        var winnerHousehold = witnessedHousehold(level, den, winner, loser, true, loserIds);
 
         var pile = den.pile();
         int packed = 0;
@@ -173,7 +175,9 @@ public final class DenTakeover {
         var winnerMove = new ArrayList<YukkuriEntity>();
         for (var member : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(den.getBlockPos()).inflate(48, 12, 48),
                 y -> y != winner && y.isAlive() && !y.habitat().roaming() && !loserIds.contains(y.getUUID())
-                        && den.related(winner.getUUID(), y.getUUID()))) {
+                        && den.related(winner.getUUID(), y.getUUID())
+                        && (Senses.sees(y, winner)
+                                || Senses.hears(y, winner.getEyePosition(), winner.blockPosition(), Cue.FAMILY_CALL)))) {
             var addr = member.habitat().address();
             if (addr != null && !addr.equals(den.getBlockPos())) {
                 if (winnerOld == null) winnerOld = addr;
@@ -236,21 +240,49 @@ public final class DenTakeover {
         }
     }
 
-    private static List<YukkuriEntity> householdAround(ServerLevel level, ShelterBlockEntity den, YukkuriEntity anchor,
-                                                       boolean includeUnassignedKin, Set<UUID> exclude) {
+    /**
+     * Anchor plus kin linked to {@code den} who are actually inside it, see the contest/anchor/rival,
+     * hear the alarm at the mouth, or are carried by a witnessed member. Absent kin keep their address.
+     */
+    static List<YukkuriEntity> witnessedHousehold(ServerLevel level, ShelterBlockEntity den, YukkuriEntity anchor,
+                                                  YukkuriEntity rival, boolean includeUnassignedKin, Set<UUID> exclude) {
         var out = new ArrayList<YukkuriEntity>();
         out.add(anchor);
+        var witnessedIds = new HashSet<UUID>();
+        witnessedIds.add(anchor.getUUID());
         var groupId = anchor.settlement().groupId();
         var group = anchor.settlement().group();
         boolean familyGroup = group != null && Migration.isSimple(group);
-        for (var peer : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(den.getBlockPos()).inflate(32, 8, 32),
+        var mouthCenter = Vec3.atCenterOf(den.entrance());
+        var candidates = level.getEntitiesOfClass(YukkuriEntity.class, new AABB(den.getBlockPos()).inflate(32, 8, 32),
                 y -> y != anchor && y.isAlive() && !y.habitat().roaming() && !y.profile().houseBody()
-                        && !y.profile().dangerToYukkuri() && !exclude.contains(y.getUUID()))) {
+                        && !y.profile().dangerToYukkuri() && !exclude.contains(y.getUUID()));
+        var linked = new ArrayList<YukkuriEntity>();
+        for (var peer : candidates) {
             boolean kin = den.related(anchor.getUUID(), peer.getUUID())
                     || familyGroup && groupId.equals(peer.settlement().groupId());
             if (!kin) continue;
             boolean linkedToDen = den.owns(peer.getUUID()) || den.getBlockPos().equals(peer.habitat().address());
-            if (linkedToDen || includeUnassignedKin && peer.habitat().address() == null) out.add(peer);
+            if (!linkedToDen && !(includeUnassignedKin && peer.habitat().address() == null)) continue;
+            linked.add(peer);
+            boolean witnessed = EmptyNestBalance.evictionAffectsMember(
+                    false,
+                    den.holds(peer),
+                    Senses.sees(peer, anchor),
+                    rival != null && Senses.sees(peer, rival),
+                    Senses.hears(peer, mouthCenter, null, Cue.THREAT_ALARM),
+                    false);
+            if (witnessed) {
+                out.add(peer);
+                witnessedIds.add(peer.getUUID());
+            }
+        }
+        for (var peer : linked) {
+            if (witnessedIds.contains(peer.getUUID())) continue;
+            if (peer.getVehicle() instanceof YukkuriEntity carrier && witnessedIds.contains(carrier.getUUID())) {
+                out.add(peer);
+                witnessedIds.add(peer.getUUID());
+            }
         }
         return out;
     }

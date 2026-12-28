@@ -7,8 +7,10 @@ package io.github.longshou.mcyukkuri.settlement;
 public final class EmptyNestBalance {
     /** How long a losing household avoids retaking the den it lost (1 game day). */
     public static final long EVICTED_AVOID_TICKS = 24000L;
-    /** How long a seeker skips a den it doubted, saw occupied, sealed, or judged too risky (2 minutes). */
+    /** How long a seeker skips a den it doubted, saw sealed, or could not enter (2 minutes). */
     public static final long SKIP_AVOID_TICKS = 2400L;
+    /** How long a seeker remembers a den it actually found lived-in (adults or babies inside; 1 game day). */
+    public static final long LIVED_IN_AVOID_TICKS = 24000L;
     /** Repeated failed eviction risk checks lengthen the pause. */
     public static final long RISK_REPEAT_AVOID_TICKS = 3600L;
     /** How long a body's own den loss strongly boosts sealing before leaving (5 game days). */
@@ -167,6 +169,39 @@ public final class EmptyNestBalance {
     public static int packAmount(int pileFood, int mouthCap, int fetchMax, boolean mouthReservedForYoung) {
         if (mouthReservedForYoung || pileFood <= 0 || mouthCap <= 0 || fetchMax <= 0) return 0;
         return Math.min(pileFood, Math.min(mouthCap, fetchMax));
+    }
+
+    /** Whether a displaced owner/partner perceives a takeover right at the den (never from afar or merely outside an empty unsealed burrow). */
+    public static boolean perceivesTakeoverAtDen(boolean seesScreen, boolean perceivesOccupants, boolean insideWithStrangers) {
+        return seesScreen || perceivesOccupants || insideWithStrangers;
+    }
+
+    /** Whether a kin member actually witnessed/endured an eviction and should react instead of keeping its address until return. */
+    public static boolean evictionAffectsMember(boolean isLoser, boolean insideDen, boolean seesLoser,
+                                                boolean seesWinner, boolean heardAlarm, boolean carriedByWitness) {
+        return isLoser || insideDen || seesLoser || seesWinner || heardAlarm || carriedByWitness;
+    }
+
+    /** Non-scoundrels pick a vacant burrow or enclosed cave to dig/claim over inspecting an occupied-looking neighbour. */
+    public static boolean preferOwnSiteOverInspect(boolean isScoundrel, boolean hasVacantChoice) {
+        return hasVacantChoice && !isScoundrel;
+    }
+
+    /** Avoidance memory duration after an inspection refusal; lived-in dens are remembered for a full game day. */
+    public static long inspectAvoidTicks(String reason) {
+        return switch (reason) {
+            case "occupied", "babies" -> LIVED_IN_AVOID_TICKS;
+            case "risk" -> RISK_REPEAT_AVOID_TICKS;
+            default -> SKIP_AVOID_TICKS;
+        };
+    }
+
+    /** Re-evaluated from persisted eviction loss memory and group state (no saved pending bridge flag). */
+    public static boolean shouldRetryEvictionMigration(boolean adultWildHomeless, boolean simpleGroupNotMoving,
+                                                       boolean calmAndAwake, boolean retryDue,
+                                                       long lastDenLossAt, long settledAt, long now) {
+        return adultWildHomeless && simpleGroupNotMoving && calmAndAwake && retryDue
+                && lastDenLossAt > 0L && lastDenLossAt >= settledAt && now - lastDenLossAt < EVICTED_AVOID_TICKS;
     }
 
     /** Whether a loser pleads / cries a tearful farewell rather than stamping or shrugging. */

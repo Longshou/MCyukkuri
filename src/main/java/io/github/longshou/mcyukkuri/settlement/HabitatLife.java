@@ -180,7 +180,7 @@ public final class HabitatLife {
     public boolean hasMoveFoodFor(YukkuriEntity child) {
         return canUseMoveFood() && child.life().canReceiveCareFood(carrying());
     }
-    public boolean carryingMoveFood() { return moveLoad && !carrying().isEmpty(); }
+    public boolean carryingMoveFood() { return moveLoad && !carrying().isEmpty() && carrying().is(YukkuriEntity.FOOD); }
     public boolean canUseMoveFood() {
         return carryingMoveFood() && (carrying().getCount() == 1 || ItemContact.hasReleaseSupport(entity, MouthPlacement.position(entity)));
     }
@@ -459,7 +459,6 @@ public final class HabitatLife {
         var current=shelter();
         if(displacedAtHome(current)&&!takeoverDiscovered(current)&&DenTakeover.perceivesIntruder(entity,current)) {
             noteTakeoverDiscovered(current.getBlockPos());
-            GameplayLog.event(entity,"habitat","den takeover discovered den={}",current.getBlockPos().toShortString());
         }
     }
     /** Plans that do not wait for the clock, then the plans of the last look (those made for another address are stale). */
@@ -1030,6 +1029,7 @@ public final class HabitatLife {
     void noteNeighborDenLoss(long now) {
         if (now > neighborDenLossAt) neighborDenLossAt = now;
     }
+    long lastDenLossAt() { return lastDenLossAt; }
     public double ownLossMemory(long now) {
         return lastDenLossAt <= 0L ? 0.0 : EmptyNestBalance.memoryWeight(now - lastDenLossAt, EmptyNestBalance.OWN_LOSS_MEMORY_TICKS);
     }
@@ -1055,17 +1055,24 @@ public final class HabitatLife {
     boolean takeoverDiscovered(ShelterBlockEntity value) {
         return displacedAtHome(value) && discoveredTakeover != null && discoveredTakeover.equals(value.getBlockPos());
     }
-    void noteTakeoverDiscovered(BlockPos pos) { discoveredTakeover = pos.immutable(); }
+    void noteTakeoverDiscovered(BlockPos pos) {
+        BlockPos next = pos.immutable();
+        if (next.equals(discoveredTakeover)) return;
+        discoveredTakeover = next;
+        GameplayLog.event(entity, "habitat", "den takeover discovered den={}", next.toShortString());
+    }
     void clearDiscoveredTakeover() { discoveredTakeover = null; }
     ItemStack useCarriedMoveLoad() {
         var stack = oral().takeFirst(HABITAT);
         moveLoad = false;
         return stack;
     }
-    public boolean absorbForageLoad(ItemStack stack) {
-        if (stack.isEmpty() || !mouthFreeForLoad()) return false;
-        carry(stack.copy());
+    /** Atomically shifts this body's {@code FORAGE} load into {@code HABITAT} move food so discovery never drops it. */
+    public boolean absorbForageLoad() {
+        if (oral().stack(MouthOccupancy.Purpose.FORAGE).isEmpty()) return false;
+        if (!oral().transferPurpose(MouthOccupancy.Purpose.FORAGE, HABITAT)) return false;
         moveLoad = true;
+        garbageLoad = false;
         return true;
     }
     void carry(ItemStack next) { oral().set(HABITAT,next);moveLoad=garbageLoad=false; }

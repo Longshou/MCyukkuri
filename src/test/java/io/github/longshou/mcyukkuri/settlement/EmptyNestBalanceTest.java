@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.longshou.mcyukkuri.motor.CarrierSlot;
 import io.github.longshou.mcyukkuri.settlement.EmptyNestBalance.InspectAction;
 import io.github.longshou.mcyukkuri.settlement.EmptyNestBalance.InspectInputs;
 import io.github.longshou.mcyukkuri.settlement.EmptyNestBalance.SealInputs;
@@ -97,5 +98,59 @@ final class EmptyNestBalanceTest {
         assertEquals(0, EmptyNestBalance.packAmount(0, 4, 6, false));
         assertTrue(EmptyNestBalance.pleadsOnLoss(20, 85, 70));
         assertFalse(EmptyNestBalance.pleadsOnLoss(85, 20, 15));
+    }
+
+    @Test
+    void finding1TakeoverDiscoveryRequiresRealCueAtDen() {
+        assertFalse(EmptyNestBalance.perceivesTakeoverAtDen(false, false, false));
+        assertTrue(EmptyNestBalance.perceivesTakeoverAtDen(true, false, false));
+        assertTrue(EmptyNestBalance.perceivesTakeoverAtDen(false, true, false));
+        assertTrue(EmptyNestBalance.perceivesTakeoverAtDen(false, false, true));
+    }
+
+    @Test
+    void finding2EvictionAffectsOnlyLoserAndWitnesses() {
+        // Absent partner out gathering keeps its address and is unaffected.
+        assertFalse(EmptyNestBalance.evictionAffectsMember(false, false, false, false, false, false));
+        assertTrue(EmptyNestBalance.evictionAffectsMember(true, false, false, false, false, false));
+        assertTrue(EmptyNestBalance.evictionAffectsMember(false, true, false, false, false, false));
+        assertTrue(EmptyNestBalance.evictionAffectsMember(false, false, true, false, false, false));
+        assertTrue(EmptyNestBalance.evictionAffectsMember(false, false, false, true, false, false));
+        assertTrue(EmptyNestBalance.evictionAffectsMember(false, false, false, false, true, false));
+        assertTrue(EmptyNestBalance.evictionAffectsMember(false, false, false, false, false, true));
+    }
+
+    @Test
+    void finding5AtomicSlotTransferKeepsForageLoadInMouth() {
+        var mouth = new CarrierSlot<String>();
+        String forageLoad = "forage:apple*4";
+        String habitatLoad = "habitat:apple*4";
+        assertTrue(mouth.acquire(forageLoad));
+        assertTrue(mouth.replace(forageLoad, habitatLoad));
+        assertFalse(mouth.isEmpty());
+        assertEquals(habitatLoad, mouth.contents().orElseThrow());
+        assertFalse(mouth.replace(forageLoad, "habitat:other"));
+    }
+
+    @Test
+    void finding6NonScoundrelPrefersOwnSiteAndRemembersLivedInDens() {
+        assertTrue(EmptyNestBalance.preferOwnSiteOverInspect(false, true));
+        assertFalse(EmptyNestBalance.preferOwnSiteOverInspect(true, true));
+        assertFalse(EmptyNestBalance.preferOwnSiteOverInspect(false, false));
+        assertEquals(EmptyNestBalance.LIVED_IN_AVOID_TICKS, EmptyNestBalance.inspectAvoidTicks("occupied"));
+        assertEquals(EmptyNestBalance.LIVED_IN_AVOID_TICKS, EmptyNestBalance.inspectAvoidTicks("babies"));
+        assertEquals(EmptyNestBalance.RISK_REPEAT_AVOID_TICKS, EmptyNestBalance.inspectAvoidTicks("risk"));
+        assertEquals(EmptyNestBalance.SKIP_AVOID_TICKS, EmptyNestBalance.inspectAvoidTicks("traces"));
+    }
+
+    @Test
+    void finding7EvictionMigrationReevaluatesFromLossMemory() {
+        assertTrue(EmptyNestBalance.shouldRetryEvictionMigration(true, true, true, true, 5000L, 4000L, 6000L));
+        // Panicking/sleeping, already housed, before retry, after arriving at a new site, or expired memory all stay quiet.
+        assertFalse(EmptyNestBalance.shouldRetryEvictionMigration(true, true, false, true, 5000L, 4000L, 6000L));
+        assertFalse(EmptyNestBalance.shouldRetryEvictionMigration(false, true, true, true, 5000L, 4000L, 6000L));
+        assertFalse(EmptyNestBalance.shouldRetryEvictionMigration(true, true, true, false, 5000L, 4000L, 6000L));
+        assertFalse(EmptyNestBalance.shouldRetryEvictionMigration(true, true, true, true, 5000L, 5001L, 6000L));
+        assertFalse(EmptyNestBalance.shouldRetryEvictionMigration(true, true, true, true, 5000L, 4000L, 5000L + EmptyNestBalance.EVICTED_AVOID_TICKS));
     }
 }

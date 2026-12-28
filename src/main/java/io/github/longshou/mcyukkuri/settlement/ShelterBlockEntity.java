@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
+import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.registry.ModItems;
@@ -201,11 +202,13 @@ public final class ShelterBlockEntity extends BlockEntity {
             return false;
         if (beds().isEmpty() || capacity() <= 0 || beds().stream().noneMatch(b -> winner.life().dryStand(b)))
             return false;
+        var removedBabies = new ArrayList<YukkuriEntity>();
         if (!allowEvict) {
             for (var id : residents.keySet()) {
                 if (id.equals(winner.getUUID()) || related(winner.getUUID(), id)) continue;
                 if (server.getEntity(id) instanceof YukkuriEntity occupant && occupant.isAlive() && holds(occupant)) {
                     if (occupant.family().adult() || !allowWithBabies) return false;
+                    removedBabies.add(occupant);
                 }
             }
         }
@@ -227,6 +230,10 @@ public final class ShelterBlockEntity extends BlockEntity {
         for (var member : joining) {
             if (member == null || member == winner || !member.isAlive() || owns(member.getUUID())) continue;
             if (!member.habitat().choose(this)) break;
+        }
+        // Unrelated babies cannot be carried out by a non-parent scoundrel; frighten them so they cry for returning kin (address stays).
+        for (var baby : removedBabies) {
+            if (baby.isAlive() && !owns(baby.getUUID())) baby.mind().felt(EmotionEvent.FRIGHTENED);
         }
         changed();
         return true;
