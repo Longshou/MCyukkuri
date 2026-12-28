@@ -697,7 +697,7 @@ final class Courtship {
         recordRefusal(peer.getUUID());
         var temp = o.entity().life().personality().temperament();
         o.entity().mind().feeling().courtshipRefused(PairingWish.refusalSorrow(temp));
-        Performances.play(o.entity(), "sad.courtship_refused", Facts.of("courtship_refused").to(peer));
+        Performances.play(o.entity(), "fear.courtship_turned_away", Facts.of("courtship_refused").to(peer));
     }
 
     /** The paired adult's own answer: she looks at him, then turns her back and keeps one face until the turn is complete. */
