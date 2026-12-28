@@ -482,6 +482,11 @@ public final class PresentationArbiter {
             overrideNow=true;
             return physicalFace(from("clip",clip,e.family().birthFace(ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.face("rest")))));
         }
+        // Coming out of the shell it peeks, looks to either side and breathes out as the clip draws it; while it shuts, the fright shows.
+        if(e.shellRetraction().emerging()&&YukkuriAction.SHELL_RETRACT.id().equals(clip)&&!e.body().dying()){
+            overrideNow=true;
+            return physicalFace(from("clip",clip,ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.face("shell"))));
+        }
         // Two faces pressed together strain, whatever either feels.
         if(YukkuriAction.SUMO_SHOVE.id().equals(clip)&&!e.body().dying()){overrideNow=true;return physicalFace(clipFace(clip,start));}
         // Only ready and win lock the authored sumo face. The ready clip's playful grin is for the opening of a friendly sumo: in a

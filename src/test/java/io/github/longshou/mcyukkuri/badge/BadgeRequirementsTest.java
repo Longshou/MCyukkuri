@@ -9,14 +9,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BadgeRequirementsTest {
     @Test
-    void bronzeHasNoSkillRequirement() {
-        assertNull(firstMissing(1, new Candidate(0, 0, 0, 0, 0, 0, false, false, 0, true)));
+    void bronzeHasNoSkillOrKindnessRequirement() {
+        assertNull(firstMissing(1, new Candidate(0, 0, 0, 0, 0, 0, false, false, 0, false)));
+        assertNull(firstMissing(1, new Candidate(0, 0, 0, 0, 0, 0, false, false, 10, false)));
     }
 
     @Test
-    void everyGradeFromBronzeNeedsAKindlyNature() {
+    void silverAndAboveRequireKindnessFirst() {
         var selfish = new Candidate(3, 3, 3, 3, 3, 8, true, true, 90, false);
-        for (int grade = 1; grade <= 4; grade++) assertEquals(KINDLY, firstMissing(grade, selfish));
+        for (int grade = 2; grade <= 4; grade++) assertEquals(KINDLY, firstMissing(grade, selfish));
         assertNull(firstMissing(4, new Candidate(3, 3, 3, 3, 3, 8, true, true, 90, true)));
     }
 

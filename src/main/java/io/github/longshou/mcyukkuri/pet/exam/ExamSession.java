@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.badge.BadgeRequirements;
 import io.github.longshou.mcyukkuri.badge.BadgeRequirements.Need;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
@@ -67,10 +68,10 @@ public final class ExamSession {
     private Phase phase = Phase.APPROACH;
     private int phaseTicks;
     private BlockPos approachTarget;
-    private UUID sayCard, nameCard;
-    private boolean passed;
-    /** The tick of the look at which the candidate's introduction ended (0 until then). */
-    private int introducedAt;
+    private UUID sayCard, nameCard, ownerCard;
+    private boolean passed, askedOwner, ownerAnswering;
+    /** The tick of the look at which the candidate's introduction ended and owner question ran (0 until then). */
+    private int introducedAt, ownerAskedAt, ownerAnsweredAt;
 
     private ExamSession(HumanNpc examiner, Player owner, YukkuriEntity candidate, TownMarkers.BadgeCounter counter) {
         this.level = (ServerLevel) examiner.level();
@@ -250,9 +251,21 @@ public final class ExamSession {
                     interrupt("disqualified");
                     return;
                 }
+                if (phaseTicks == 10) say(owner, "exam.mcyukkuri.question.who");
                 if (phaseTicks == 20) introduce();
                 if (phaseTicks == 40) examiner.swing(InteractionHand.MAIN_HAND);
-                if (introducedAt > 0 && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
+                if (target == BadgeGrade.BRONZE) {
+                    if (!askedOwner && introducedAt > 0 && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
+                        askedOwner = true;
+                        ownerAskedAt = phaseTicks;
+                        say(owner, "exam.mcyukkuri.question.owner");
+                    } else if (askedOwner && !ownerAnswering && phaseTicks >= ownerAskedAt + 20) {
+                        answerOwner(owner);
+                    } else if (ownerAnsweredAt > 0 && phaseTicks >= ownerAnsweredAt + 40) {
+                        if (candidate.pet().talent() >= BadgeRequirements.TALENT) say(owner, "exam.mcyukkuri.say.talent");
+                        next(Phase.VERDICT);
+                    }
+                } else if (introducedAt > 0 && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
                     if (candidate.pet().talent() >= BadgeRequirements.TALENT) say(owner, "exam.mcyukkuri.say.talent");
                     next(Phase.VERDICT);
                 }
@@ -332,6 +345,8 @@ public final class ExamSession {
         String given = Naming.ownName(candidate, custom) ? custom : candidate.mind().givenName();
         var name = given.isBlank() ? candidate.getType().getDescription() : Component.literal(given);
         Performances.play(candidate, "joy.exam_greeting", Facts.of("").band(shy ? "shy" : ""));
+        // The examiner's direct question comes first: any running non-cry line (such as greeting the stranger) yields.
+        candidate.ownerAction();
         candidate.speakCueTo("introduced", null, 2, examiner, spoken -> introduced(name, deficient, spoken));
     }
 
@@ -346,6 +361,33 @@ public final class ExamSession {
         var reply = deficient ? Component.translatable("exam.mcyukkuri.reply.sound") : Component.translatable("exam.mcyukkuri.reply.name", name);
         nameCard = Staging.card(level, candidate.position().add(0, candidate.getBbHeight() + .6, 0), reply, hold, 1.3f);
         GameplayLog.event(candidate, "exam", "action=introduce voice={} name_card={}", voice, nameCard);
+    }
+
+    private void answerOwner(Player owner) {
+        ownerAnswering = true;
+        boolean hasOwner = candidate.pet().owner() != null;
+        boolean deficient = candidate.subspecies().congenital() != Congenital.NORMAL;
+        String event = hasOwner ? "exam_answer_owner" : "exam_answer_owner_becoming";
+        SpeechAddress.OwnerTerm term = hasOwner ? SpeechAddress.ownerTerm(candidate.getUUID(), owner.getUUID()) : null;
+        face(owner);
+        candidate.ownerAction();
+        candidate.speakCueTo(event, null, 2, owner, spoken -> ownerAnswered(owner, hasOwner, deficient, event, term, spoken));
+    }
+
+    private void ownerAnswered(Player owner, boolean hasOwner, boolean deficient, String event, SpeechAddress.OwnerTerm term, boolean spoken) {
+        if (ACTIVE.get(examiner.getUUID()) != this) return;
+        ownerAnsweredAt = phaseTicks;
+        var line = NativeDialogue.byKey(candidate.getDialogueKey());
+        boolean voice = spoken && (deficient ? candidate.getDialogueKey().equals("dialogue.mcyukkuri.deficient.babble")
+                : line != null && line.events().contains(event));
+        int hold = voice ? (int) Math.max(60, candidate.speechEnd() - level.getGameTime()) : 60;
+        var reply = deficient ? Component.translatable("exam.mcyukkuri.reply.sound")
+                : Component.translatable(hasOwner ? "exam.mcyukkuri.reply.owner" : "exam.mcyukkuri.reply.owner_becoming", owner.getDisplayName());
+        ownerCard = Staging.card(level, candidate.position().add(0, candidate.getBbHeight() + .6, 0), reply, hold, 1.3f);
+        examiner.swing(InteractionHand.MAIN_HAND);
+        face(owner);
+        GameplayLog.event(candidate, "exam", "action=owner_answer owned={} voice={} term={} owner={} owner_card={}",
+                hasOwner, voice, term == null ? "none" : term.name().toLowerCase(java.util.Locale.ROOT), owner.getUUID(), ownerCard);
     }
 
     private void verdict(Player owner) {
@@ -428,6 +470,7 @@ public final class ExamSession {
     private void release(String reason) {
         Staging.removeCard(level, sayCard);
         Staging.removeCard(level, nameCard);
+        Staging.removeCard(level, ownerCard);
         candidate.pet().unlock(LOCK);
         examiner.getNavigation().stop();
         ACTIVE.remove(examiner.getUUID());
