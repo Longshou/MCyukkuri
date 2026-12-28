@@ -45,7 +45,7 @@ public final class GreetingReflex {
 
     public enum State {
         GLAD("hello", "open_smile", YukkuriAction.GREET, null),
-        SHY("greet_shy", "shy_peek", YukkuriAction.SHY, null),
+        SHY("greet_shy", "confused_small", YukkuriAction.GREET, null),
         SLEEPY("greet_sleepy", "waking", YukkuriAction.GREET, After.STARTLE),
         MOUTH_FULL("greet_mouth_full", "mouth_full", YukkuriAction.GREET, null),
         HURT("greet_hurt", "squeezed_frown", YukkuriAction.BRACE, After.SOB),

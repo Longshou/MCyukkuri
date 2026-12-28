@@ -1296,7 +1296,7 @@ public final class YukkuriSocial implements MotorOwner {
         var relation = personality().relation(target.getUUID());
         if(humanMayAsk&&LearnedFear.waryOf(entity,target)){
             if (entity.pet().ownedBy(target.getUUID()) && SocialDisposition.ownerStance(entity, target.getUUID()) == OwnerFear.Stance.TORN) {
-                entity.showReaction(YukkuriAction.SHY, "shy_peek", "owner_welcome_torn", 40, FaceRules.Tier.SHORT, target);
+                entity.showReaction(YukkuriAction.DROOP, "confused_small", "owner_welcome_torn", 40, FaceRules.Tier.SHORT, target);
             }
             stop();return;
         }
@@ -1318,7 +1318,7 @@ public final class YukkuriSocial implements MotorOwner {
             // Comes forward and stops short of contact; the travel budget ends an approach to an owner who keeps moving off.
             if (!approachHuman(TORN_STOP)) return;
             double tornDread = SocialDisposition.ownerDread(entity, target.getUUID());
-            entity.showReaction(YukkuriAction.SHY, "shy_peek", "owner_welcome_torn", 50, FaceRules.Tier.MEDIUM, target);
+            entity.showReaction(YukkuriAction.DROOP, "confused_small", "owner_welcome_torn", 50, FaceRules.Tier.MEDIUM, target);
             GameplayLog.event(entity, "pet", "owner return torn owner={} dread={} torn={} distance={}",
                     target.getUUID(), Math.round(tornDread * 100) / 100.0,
                     Math.round(SocialDisposition.ownerTorn(entity, target.getUUID()) * 100) / 100.0, entity.distanceTo(target));

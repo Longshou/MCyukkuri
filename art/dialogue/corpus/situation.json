@@ -764,7 +764,7 @@
     {"id":"parent_meet_kin","event":"parent_meet_kin","zh":"亲油初见刚出生的幼油","ja":"おやがうまれたばかりの子にあいさつする","en":"Parent or mate greets its newborn","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.happiness"]},
     {"id":"malnutrition_start","event":"malnutrition_start","zh":"开始营养不良，感到干皱发虚","ja":"栄養不良になり、かさかさして力が出なくなる","en":"Becomes malnourished, feeling dry and drained","basis":["P"],"status":"ready","axis_refs":["special.hungry_overlay","common.uneasy_feeling"]},
     {"id":"malnutrition_recover","event":"malnutrition_recover","zh":"营养不良好转，恢复饱满有精神","ja":"栄養不良から回復し、ぷっくり元気になる","en":"Recovers from malnutrition, feeling plump and lively again","basis":["P"],"status":"ready","axis_refs":["common.easy_feeling","common.happiness"]},
-    {"id":"greet_shy","event":"greet_shy","zh":"害羞回礼","ja":"てれながらあいさつをかえす","en":"Shy greeting reply","basis":["P"],"status":"rule","axis_refs":["common.welcome_take_it_easy"]},
+    {"id":"greet_shy","event":"greet_shy","zh":"胆怯拘谨回礼","ja":"おずおずあいさつをかえす","en":"Timid guarded greeting reply","basis":["P"],"status":"rule","axis_refs":["common.welcome_take_it_easy"]},
     {"id":"greet_sleepy","event":"greet_sleepy","zh":"困倦迷糊回礼","ja":"ねむいままあいさつをかえす","en":"Sleepy woken greeting reply","basis":["P"],"status":"rule","axis_refs":["common.welcome_take_it_easy"]},
     {"id":"greet_mouth_full","event":"greet_mouth_full","zh":"满嘴含食含糊回礼","ja":"くちいっぱいでむぐむぐあいさつをかえす","en":"Mouth-full muffled greeting reply","basis":["P"],"status":"rule","axis_refs":["common.welcome_take_it_easy"]},
     {"id":"greet_hurt","event":"greet_hurt","zh":"忍痛回礼","ja":"いたみにたえながらあいさつをかえす","en":"Hurt greeting reply through pain","basis":["P"],"status":"rule","axis_refs":["common.welcome_take_it_easy","common.cry_yuu"]},
