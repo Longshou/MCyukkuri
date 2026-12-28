@@ -547,7 +547,7 @@ def _empty_nest_scene():
             box(x0, 0, -2, x0, 3, -2, 'minecraft:air'),
             box(x0 - 1, 0, -6, x0 + 1, 1, -3, 'minecraft:air'),
             block(x0, 0, -3, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:{lining},Branches:{branches},'
-                  f'NaturalBeds:[L;{cell(x0 - 1, -5)},{cell(x0 + 1, -5)},{cell(x0 - 1, -6)},{cell(x0 + 1, -6)}],'
+                  f'NaturalBeds:[L;{cell(x0 - 1, -5)},{cell(x0, -5)},{cell(x0 + 1, -5)},{cell(x0 - 1, -6)},{cell(x0, -6)},{cell(x0 + 1, -6)}],'
                   f'NaturalPile:{cell(x0 - 1, -4)},NaturalPileStand:{cell(x0, -4)}'
                   + (f',Pile:{cell(x0 - 1, -4)}' if stock_items is not None else '') + '}'),
         ]
@@ -617,6 +617,7 @@ def _empty_nest_scene():
     late = [
         f'yukkuri scenario bond {sel("alice")} {sel("alice_mate")}',
         Retry(f'yukkuri scenario forage_out {sel("owner")}', sel('owner'), tries=10, every=10, first=10),
+        Retry(f'yukkuri scenario forage_out {sel("east")}', sel('east'), tries=20, every=5, first=5),
         Retry(yk('marisa', 0, -1, 'marisa', uuid=marisa_id, label='迟疑让过的魔理沙', yaw=0,
                  nutrition=90, energy=100, rest_wait=1200, boldness=25, friendliness=85, self_control=55, intelligence=65),
               sel('owner'), tries=1, first=20),
