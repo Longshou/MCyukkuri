@@ -140,45 +140,69 @@ final class FamilyRenderer {
         return !mother.stalks(0).isEmpty() && mother.isAlive() && !mother.profile().houseBody();
     }
 
-    static void render(YukkuriView mother,float partialTick,PoseStack pose,MultiBufferSource buffers,int light) {
+    static void render(YukkuriView mother,float partialTick,YukkuriModel.StemFrame stemFrame,PoseStack pose,MultiBufferSource buffers,int light) {
         var stalks=mother.stalks(partialTick);
         if(stalks.isEmpty())return;
         float scale=mother.growthScale();
         var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         var root=FamilyGeometry.root(mother.getVariant()).scale(scale);
-        // The solid rim is the minimum height of a hanging fruit while the hull tilts.
         var hat=mother.vehicleHat();
-        float floor=hat==null?Float.NEGATIVE_INFINITY:(float)((hat.getPosition(partialTick).y
-                +hat.profile().rimY()*hat.hullScale()/16-mother.getPosition(partialTick).y)/mother.getScale());
+        // World rim height relative to camera so tilted/squashed parents still clamp fruits cleanly above the solid brim.
+        double hatRimY=hat==null?Double.NEGATIVE_INFINITY:hat.getPosition(partialTick).y
+                +hat.profile().rimY()*hat.hullScale()/16-camera.y;
+        // Anchor directly on the posed forehead skin point in camera space (includes squash, lean, roll, and head slice bones).
+        var bodyMat=pose.last().pose();
+        var anchor=stemFrame.anchor();
+        var rootCam=bodyMat.transformPosition(anchor.x/16f,anchor.y/16f,anchor.z/16f,TMP_POS);
+        var bodyLin=bodyMat.get3x3(TMP_LINEAR);
+        var headLin=new Matrix3f(bodyLin).mul(stemFrame.basis());
+        var up=new Vector3f(headLin.m10,headLin.m11,headLin.m12);
+        var back=new Vector3f(headLin.m20,headLin.m21,headLin.m22);
+        if(up.lengthSquared()<1e-8f)up.set(0,1,0);else up.normalize();
+        back.fma(-back.dot(up),up);
+        if(back.lengthSquared()<1e-8f)back.set(0,0,1);else back.normalize();
+        var right=new Vector3f(up).cross(back).normalize();
+        // Preserve entity scale while keeping stalk thickness and hanging children free of non-uniform body squash.
+        float entityScale=mother.getScale();
+        pose.pushPose();
+        var placed=pose.last().pose();
+        placed.set(right.x*entityScale,right.y*entityScale,right.z*entityScale,0,
+                up.x*entityScale,up.y*entityScale,up.z*entityScale,0,
+                back.x*entityScale,back.y*entityScale,back.z*entityScale,0,
+                rootCam.x,rootCam.y,rootCam.z,1);
+        pose.last().normal().set(right.x,right.y,right.z,up.x,up.y,up.z,back.x,back.y,back.z);
+        pose.translate(-root.x,-root.y,-root.z);
         int total=stalks.size();
+        double now=mother.ageTicks()+partialTick;
         for(int s=0;s<total;s++){
             var stalk=stalks.get(s);
-            var seat=FamilyGeometry.seat(total,s);
-            double shiftX=seat.right()*scale;
-            // Where this stalk's forehead root really is, with her step, her lean and her breath: from there it hangs behind.
-            var forehead=pose.last().pose().transformPosition((float)(root.x+shiftX),(float)root.y,(float)root.z,TMP_POS);
             var sway=StemSway.of(mother,stalk.seed());
-            sway.follow(forehead.x+camera.x,forehead.y+camera.y,forehead.z+camera.z,mother.ageTicks()+partialTick);
-            pose.pushPose();
-            if(seat.right()!=0||seat.turn()!=0){
-                pose.translate(root.x+shiftX,root.y,root.z);
-                pose.mulPose(Axis.YP.rotationDegrees(-seat.turn()));
-                pose.translate(-root.x,-root.y,-root.z);
+            var seat=sway.easeSeat(FamilyGeometry.seat(total,s),now);
+            // Drive sway from the rigid tip position so both body translation and head pitch/yaw/nod whip the tip behind the pinned root.
+            var tipArc=StemLine.of(stalk.count(),stalk.progress()>0?FamilyGeometry.extension(stalk.progress()):0,scale,stalk.variation(),mother.getVariant(),seat).points();
+            if(!tipArc.isEmpty()){
+                var tipLocal=tipArc.getLast();
+                var tipCam=pose.last().pose().transformPosition((float)tipLocal.x,(float)tipLocal.y,(float)tipLocal.z,TMP_POS);
+                sway.follow(tipCam.x+camera.x,tipCam.y+camera.y,tipCam.z+camera.z,now);
             }
             renderStem(stalk.count(),stalk.progress(),scale,stalk.variation(),mother.getVariant(),stalk.born(),stalk.types(),false,
-                    mother.ageTicks()+partialTick,stalk.stemTicks(),sway,stalk.seed(),floor,stalk::childScale,pose,buffers,light);
-            pose.popPose();
+                    (float)now,stalk.stemTicks(),sway,stalk.seed(),hatRimY,stalk::childScale,seat,pose,buffers,light);
         }
+        pose.popPose();
     }
     /** {@code sway}: how it hangs behind its mother's movement, none on a planted stem; {@code seed}: when its children stir; {@code drop} are the
      *  ticks since the first ripe fruit let go ({@link StemDrop}): then the stalk moves only with that, as the server reckons. */
     static void renderStem(int count,float progress,float scale,float variation,YukkuriVariant parent,int born,int types,boolean spent,
-                           float ticks,float drop,StemSway sway,int seed,float floor,IntFunction<Float> birthSizes,PoseStack pose,MultiBufferSource buffers,int light){
+                           float ticks,float drop,StemSway sway,int seed,double hatRimY,IntFunction<Float> birthSizes,PoseStack pose,MultiBufferSource buffers,int light){
+        renderStem(count,progress,scale,variation,parent,born,types,spent,ticks,drop,sway,seed,hatRimY,birthSizes,FamilyGeometry.Seat.CENTER,pose,buffers,light);
+    }
+    static void renderStem(int count,float progress,float scale,float variation,YukkuriVariant parent,int born,int types,boolean spent,
+                           float ticks,float drop,StemSway sway,int seed,double hatRimY,IntFunction<Float> birthSizes,FamilyGeometry.Seat seat,PoseStack pose,MultiBufferSource buffers,int light){
         if(count<1||!Float.isFinite(progress)||!spent&&progress<=0)return;
         // The visible stem grows only from actual gestation progress, never from a fresh reservation: the full stalk is
         // revealed from the root, pedicels follow its tip, and fruit set once both are grown.
-        var straight=StemLine.of(count,spent?1:FamilyGeometry.extension(progress),scale,variation,parent);
-        var stalk=straight.heavy(count,scale,variation,parent,drop);
+        var straight=StemLine.of(count,spent?1:FamilyGeometry.extension(progress),scale,variation,parent,seat);
+        var stalk=straight.heavy(count,scale,variation,parent,drop,seat);
         var linear=pose.last().pose().get3x3(TMP_LINEAR);
         // It hangs still by the time the first one lets go, where the server has it.
         float free=1-(float)Mth.smoothstep(Math.clamp((drop+28)/22,0,1));
@@ -192,29 +216,29 @@ final class FamilyRenderer {
         int knots=0;for(int i=0;i<count;i++)knots|=3<<StemLine.ring(count,i);
         sweep(pose,stemBuffer,stalk.points(),stalk.radii(),knots,light,tones);
         float extension=spent?1:FamilyGeometry.extension(progress);
-        for(var leaf:LEAVES)leaf(pose,stemBuffer,stalk,leaf,scale*Math.clamp((extension-leaf.at())/.2,0,1),light,tones);
-        tendril(pose,stemBuffer,stalk,scale*Math.clamp((extension-TENDRIL.at())/.2,0,1),light,tones);
+        for(var leaf:LEAVES)leaf(pose,stemBuffer,stalk,leaf,scale*Math.clamp((extension-leaf.at())/.2,0,1),seat,light,tones);
+        tendril(pose,stemBuffer,stalk,scale*Math.clamp((extension-TENDRIL.at())/.2,0,1),seat,light,tones);
         ensureFruits(count);
         int fruitCount=0;
         for(int i=0;i<count;i++) {
             boolean empty=(born&(1<<i))!=0;
             var child=VARIANTS[Math.min(VARIANTS.length-1,(types>>(i*4))&15)];
-            Vec3 socket=FamilyGeometry.socket(count,i,scale,variation,parent);
+            Vec3 socket=FamilyGeometry.socket(count,i,scale,variation,parent,seat);
             double share=straight.fraction(socket);
             float grown=spent?1:FamilyGeometry.pedicelGrowth(progress,share);
             if(grown<=0)continue;
             socket=stalk.at(share);
             float birthScale=birthSizes.apply(i),childScale=empty?0:FamilyGeometry.fruitScale(progress,count,i,birthScale);
             Vec3 anchor=FamilyGeometry.hangingAnchor(child,childScale);
-            Vec3 hangPoint=socket.add(FamilyGeometry.hangOffset(count,i,scale).scale(grown));
+            Vec3 hangPoint=socket.add(FamilyGeometry.hangOffset(count,i,scale,seat).scale(grown));
             // The lower part hangs along world gravity (swung by sway and lag), whatever tilt the mother's root carries.
             Vector3f down=hang(linear,sway,i,free,empty?0:free*StemSway.stir(seed,i,ticks,progress),empty?STILL:StemDrop.swing(count,i,drop,ticks));
             double length=childScale>0?FamilyGeometry.pedicel(count,i,scale,child,childScale)*StemDrop.stretch(i,drop)
                     :FamilyGeometry.pendant(count,i,scale)*(empty?StemDrop.stub(drop-StemDrop.release(i)):grown);
-            if(Float.isFinite(floor)){
-                float worldSocketY=linear.transform(TMP_POS.set((float)hangPoint.x,(float)hangPoint.y,(float)hangPoint.z)).y;
+            if(Double.isFinite(hatRimY)){
+                float worldSocketY=pose.last().pose().transformPosition(TMP_POS.set((float)hangPoint.x,(float)hangPoint.y,(float)hangPoint.z)).y;
                 float worldDown=linear.transform(TMP_POS.set(down)).y;
-                length=Math.min(length,Math.max(0,(-floor+worldSocketY-anchor.y*linear.m11())/-worldDown));
+                if(worldDown<-1e-5f)length=Math.min(length,Math.max(0,(worldSocketY-hatRimY-anchor.y*linear.m11())/-worldDown));
             }
             double hx=hangPoint.x+down.x*length,hy=hangPoint.y+down.y*length,hz=hangPoint.z+down.z*length;
             // One continuous twig: it leaves the stalk outward and a little upward, then bends into the drop; an only child's goes on from the end.
@@ -315,18 +339,18 @@ final class FamilyRenderer {
             double at=3.0*k/PEDICEL_SEGMENTS;int i=Math.min(2,(int)at);PEDICEL_RADII[k]=Mth.lerp(at-i,PEDICEL[i],PEDICEL[i+1])/16*scale;
         }
     }
-    private static void leaf(PoseStack pose,VertexConsumer buffer,StemLine stalk,Leaf leaf,double size,int light,int[][] tones){
+    private static void leaf(PoseStack pose,VertexConsumer buffer,StemLine stalk,Leaf leaf,double size,FamilyGeometry.Seat seat,int light,int[][] tones){
         if(size<=0)return;
         var at=stalk.at(leaf.at());var rows=leaf.rows();
         for(int k=1;k<rows.length;k++){
-            sheet(pose,buffer,at,size,rows[k-1][0],rows[k][0],rows[k][1],rows[k-1][1],light,tones[k==2?LIGHT:BASE]);
-            sheet(pose,buffer,at,size,rows[k-1][0],rows[k-1][2],rows[k][2],rows[k][0],light,tones[k==2?GLEAM:LIGHT]);
+            sheet(pose,buffer,at,size,seat.orient(rows[k-1][0]),seat.orient(rows[k][0]),seat.orient(rows[k][1]),seat.orient(rows[k-1][1]),light,tones[k==2?LIGHT:BASE]);
+            sheet(pose,buffer,at,size,seat.orient(rows[k-1][0]),seat.orient(rows[k-1][2]),seat.orient(rows[k][2]),seat.orient(rows[k][0]),light,tones[k==2?GLEAM:LIGHT]);
         }
     }
-    private static void tendril(PoseStack pose,VertexConsumer buffer,StemLine stalk,double size,int light,int[][] tones){
+    private static void tendril(PoseStack pose,VertexConsumer buffer,StemLine stalk,double size,FamilyGeometry.Seat seat,int light,int[][] tones){
         if(size<=0)return;
         var at=stalk.at(TENDRIL.at());int n=TENDRIL.points().length;ensureSweep(n);
-        for(int k=0;k<n;k++){var p=TENDRIL.points()[k];px[k]=at.x+p.x*size;py[k]=at.y+p.y*size;pz[k]=at.z+p.z*size;sweepRadii[k]=TENDRIL.radii()[k]*size;}
+        for(int k=0;k<n;k++){var p=seat.orient(TENDRIL.points()[k]);px[k]=at.x+p.x*size;py[k]=at.y+p.y*size;pz[k]=at.z+p.z*size;sweepRadii[k]=TENDRIL.radii()[k]*size;}
         sweepPoints(pose,buffer,n,sweepRadii,0,light,tones);
     }
     /** Green leaflets on the crown of a child whose hanging point is the origin; {@code size} in blocks a model unit. */

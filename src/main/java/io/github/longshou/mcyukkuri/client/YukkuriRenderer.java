@@ -434,7 +434,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // The stool keeps the clock its body clip is sampled on (YukkuriModel: the action's own clock when the action is that clip), so
             // the server's release at clip tick DROP_TICKS is the tick this prop hands over to the item.
             ToiletPresentation.renderStool(entity,behavior,behavior.equals(action)?clock*20:phaseTicks,pose,buffers,packedLight);
-            var stemRoot=FamilyRenderer.visible(entity)?model.rootPose():null;
+            var stemFrame=FamilyRenderer.visible(entity)?model.stemFrame(entity.getVariant()):null;
             MomentEmote.mark(entity,expression,model,partialTick,pose,buffers,packedLight,overlay);
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
@@ -547,20 +547,13 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(contact.equals("HOOK")||contact.equals("WRAPPED"))OperationAttachments.render(entity,toolContact,start,pose,buffers,packedLight,partialTick);
             if(delivery!=null)delivery.render(pose,buffers,packedLight,start,partialTick);
             if(fixed&&!preview)RestraintStraps.render(entity,partialTick,origin,pose.last().pose(),buffers,packedLight);
+            // The stem grows from the posed forehead skin: draw inside the same pose/squash/tilt/scale transform as the body.
+            if (stemFrame!=null) FamilyRenderer.render(entity,partialTick,stemFrame,pose,buffers,packedLight);
             // Translucent bevelled ice shell (R5 cold-stiff): drawn last in body space over opaque body, hair, headwear and wear.
             if(entity.visibleStiff())IceShellRenderer.render(model.takeIceShell(),pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);
             model.setDelivery(null);model.setPregnancy(0,0);
             pose.popPose();
             pose.popPose();
-            // The stem grows from the forehead: carry it with the body's root motion, in this block-scaled space.
-            if (stemRoot!=null) {
-                pose.pushPose();
-                float units=entity.growthScale()/16f;
-                stemRoot.m30(stemRoot.m30()*units);stemRoot.m31(stemRoot.m31()*units);stemRoot.m32(stemRoot.m32()*units);
-                pose.last().pose().mul(stemRoot);pose.last().normal().mul(new Matrix3f(stemRoot));
-                FamilyRenderer.render(entity,partialTick,pose,buffers,packedLight);
-                pose.popPose();
-            }
             pose.popPose();
             }
         }

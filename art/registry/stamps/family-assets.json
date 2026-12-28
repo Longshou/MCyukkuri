@@ -19,7 +19,7 @@
       "art/props/family-life/shed-stem.json": "d1229231231e6a5159a05b54d4b539eb4572b663",
       "art/props/family-life/stalk.py": "1ddcf5e615d2fd420933e31f543368ac0f5a74af",
       "art/props/family-life/stalk_mesh.py": "1b3009a22188d5831a0ab1b652d4a98f97bf9917",
-      "art/props/family-life/stem_growth.py": "33dd89f93213b9b845de7e85b65f0dad209fec98",
+      "art/props/family-life/stem_growth.py": "784110cdc952491ed245bf7a48daca4dd2b09a93",
       "standards/yukkuri-library/motions/procedural/catalog.js": "2977bb07dc013fedbd3cc293ae92463ffac090de",
       "standards/yukkuri-library/motions/procedural/index.json": "be2788b10529f4fb049e5fe4a5b9782ccedbfe71",
       "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
@@ -38,8 +38,8 @@
   "ledger": {
     "path": "art/props/family-life/provenance.json",
     "kind": "provenance",
-    "blob": "c4981f7cbe2eebaecc3e32785a7ce6efc7139652",
-    "inputs_digest": "f6fbbf6b1cfd4cda959f1ca88f8cc365321f1d747ccd4dc4251f8d6486d53f9b",
-    "outputs_digest": "783897b9f6aa452e393c11337f0c94acdb73058c79630707b35cbe3a681dce1c"
+    "blob": "9d3b511c437568935cfcfb6487bfe92c2cc9d6fe",
+    "inputs_digest": "59c99dda4eddda1a34e6b7f48ed0669fe3a10b197b1e1b0e01bbc646787f4790",
+    "outputs_digest": "87e40b748463d49ffeb68492411dca331cb01f105e712565218e696b3fcabbad"
   }
 }

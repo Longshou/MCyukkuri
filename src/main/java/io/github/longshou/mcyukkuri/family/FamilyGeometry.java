@@ -25,17 +25,27 @@ public final class FamilyGeometry {
             STAGGER=GROWTH.get("fruit_stagger").getAsFloat(), TIP_TAPER=GROWTH.get("tip_taper").getAsFloat()/16;
     private static final JsonObject PEDICEL=STEM.getAsJsonObject("pedicel");
     private static final double AHEAD=PEDICEL.get("forward").getAsDouble();
-    /** Forehead placement of one stalk among {@code 1..3} side by side (from {@code stem.json} {@code seats}): offset to her right in blocks and yaw turn in degrees. */
-    public record Seat(double right,float turn){
-        public static final Seat CENTER=new Seat(0,0);
+    /** Forehead placement of one stalk among {@code 1..3} springing from one spot (from {@code stem.json} {@code seats}): small root offset to her right (blocks), yaw turn and pitch tilt (degrees). */
+    public record Seat(double right,float turn,float pitch){
+        public Seat(double right,float turn){this(right,turn,0f);}
+        public static final Seat CENTER=new Seat(0,0,0);
         Vec3 turn(Vec3 v){return turn==0?v:v.yRot((float)-Math.toRadians(turn));}
+        /** Applies pitch around X (matching {@code Axis.XP.rotationDegrees(pitch)}) then yaw around Y ({@code -turn}). */
+        public Vec3 orient(Vec3 v){
+            Vec3 r=pitch==0?v:v.xRot((float)-Math.toRadians(pitch));
+            return turn==0?r:r.yRot((float)-Math.toRadians(turn));
+        }
     }
     private static final Seat[][] SEATS=seats();
     private static Seat[][] seats(){
         var raw=STEM.getAsJsonObject("seats");var out=new Seat[StalkRules.MAX_STALKS][];
         for(int total=1;total<=StalkRules.MAX_STALKS;total++){
             var row=raw.getAsJsonArray(String.valueOf(total));out[total-1]=new Seat[row.size()];
-            for(int slot=0;slot<row.size();slot++){var pair=row.get(slot).getAsJsonArray();out[total-1][slot]=new Seat(pair.get(0).getAsDouble()/16,pair.get(1).getAsFloat());}
+            for(int slot=0;slot<row.size();slot++){
+                var vals=row.get(slot).getAsJsonArray();
+                float pitch=vals.size()>=3?vals.get(2).getAsFloat():0f;
+                out[total-1][slot]=new Seat(vals.get(0).getAsDouble()/16,vals.get(1).getAsFloat(),pitch);
+            }
         }
         return out;
     }
@@ -113,7 +123,7 @@ public final class FamilyGeometry {
         double extent=Math.max(1,scale),rise=at.y*variance*extent;
         double out=variant.has("depth_clearance")?variant.get("depth_clearance").getAsDouble()/16*extent*Math.clamp(rise/(variant.get("clearance_rise").getAsDouble()/16*extent),0,1):0;
         var relative=new Vec3(at.x*variance*extent,rise,at.z*variance*extent-out);
-        return root(mother).scale(scale).add(seat.right()*scale,0,0).add(seat.turn(relative));
+        return root(mother).scale(scale).add(seat.right()*scale,0,0).add(seat.orient(relative));
     }
     /** The authored points of the full-length stalk; a growing stem shows only its first part. */
     public static List<Vec3> arc(int count,float scale,float variance,YukkuriVariant mother) {
