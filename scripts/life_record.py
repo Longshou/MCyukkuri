@@ -186,12 +186,29 @@ PERF_CAUSE_THEMES = {
 }
 
 PERF_PLAYER_PAT = re.compile(
-    r'(?:^|[._])(?:owner|pet|command|training|exam|praise|scold|houseware|house|basket|kotatsu|rule|window|box_calm|chiller|pane)(?:$|[._])'
+    r'(?:^|[._])(?:owner|pet|command|training|exam|praise|scold|houseware|house|basket|kotatsu|rule|window|box_calm|chiller|pane|doll)(?:$|[._])'
     r'|released_from_hand|bowl_hand|hand_feed|human_'
 )
 PERF_TOWN_PAT = re.compile(
     r'(?:^|[._])(?:shop|badge|pit|bin|carton|stall|sanction|street|sold_bow|hat_stores)(?:$|[._])'
 )
+PERF_EXCLUDED_ITEMS = {
+    'joy.food_full': '玩家喂食交互',
+    'disgust.food_smells_bad': '玩家喂食交互',
+    'joy.food_for_child': '玩家喂食交互',
+    'sad.forage_gave_up': '向手持食物玩家乞食失败',
+    'anger.jealous_puff': '玩家偏心吃醋交互',
+    'anger.wake_grumpy': '玩家斥责叫醒交互',
+    'joy.hat_food_stored': '玩家往帽内放粮交互',
+    'joy.healed_light': '玩家治疗道具交互',
+    'anger.home_claim': '玩家宠物窝/房屋宣示',
+    'anger.release_puff': '玩家抓放操作反馈',
+    'joy.food_notice': '玩家投喂新鲜遗体切片',
+    'joy.meal_content': '需要玩偶（PlacedDollEntity）',
+    'joy.invite_play': '需要玩偶（PlacedDollEntity）',
+    'joy.offer_bite': '需要玩偶（PlacedDollEntity）',
+    'joy.play_together': '需要滚动玩具（RollingToyEntity）',
+}
 
 CLIP_EXCLUDED_FAMILIES = {
     '宠物店与表情': '需要宠物店、训练或玩家面对面互动',
@@ -206,6 +223,7 @@ CLIP_EXCLUDED_ITEMS = {
     'paper_pull': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
     'paper_cover_under': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
     'paper_cover_child': ('城镇垃圾箱与纸箱道具', '需要垃圾桶或纸箱等城镇/人为道具'),
+    'meal_content': ('玩家抚摸交互', '仅在玩家轻拍/抚摸反馈中播放'),
 }
 
 DIALOGUE_EXCLUDED_GROUPS = [
@@ -219,6 +237,8 @@ DIALOGUE_EXCLUDED_GROUPS = [
      re.compile(r'^(?:house|basket|kotatsu|bin|carton)(?:_|$)')),
     ('加工厂设施', '需要人类加工厂或收容槽设施',
      re.compile(r'^pit(?:_|$)')),
+    ('玩偶道具', '需要人类玩偶道具（PlacedDollEntity）',
+     re.compile(r'^(?:doll_|contest_won_doll$)')),
 ]
 
 DIALOGUE_THEMES = {
@@ -628,6 +648,8 @@ class Recorder:
         self._seen_pf = set()
         self._seen_sp = set()
         self._seen_share = set()
+        self._lead_notes = {}  # (uuid, sem, row) -> (note, t, pos, label, species, age)
+        self._saw_speech_line = False
 
         # Index scene steps by [cat] or keyword for fast streaming match
         self._scenes = self.cats['scenes']
@@ -650,12 +672,22 @@ class Recorder:
         self._scene_done_count = Counter()
         self._scene_last_done = {}  # (si, uuid) -> t
 
+    def _flush_lead_notes(self):
+        """Record any lead refused line from the previous tick that had no matching pf/play event."""
+        if not self._lead_notes:
+            return
+        for (uuid, sem, row_id), (note, t, pos, label, species, age) in list(self._lead_notes.items()):
+            if note == 'lead_refused' and (uuid, sem, row_id) not in self._seen_pf:
+                self._record_row(t, pos, label, species, age, sem, row_id, False, ('lead_refused',))
+        self._lead_notes.clear()
+
     def _tick_bounds(self, t):
         if self.start_tick is None or t < self.start_tick:
             self.start_tick = t
         if self.end_tick is None or t > self.end_tick:
             self.end_tick = t
         if self._dedup_tick != t:
+            self._flush_lead_notes()
             self._dedup_tick = t
             self._seen_pf.clear()
             self._seen_sp.clear()
@@ -669,8 +701,6 @@ class Recorder:
         out = 'SHOWN' if shown else 'NOT_SHOWN'
         if row:
             self.rows[row].add(t, pos, label, species, age, kind=kind, outcome=out, reasons=reasons, start_tick=self.start_tick or 0)
-            for clip in self.cats['row_clips'].get(row, ()):
-                self.clips[clip].add(t, pos, label, species, age, kind=kind, outcome=out, reasons=reasons, start_tick=self.start_tick or 0)
         if sem:
             self.semantics[sem].add(t, pos, label, species, age, kind=kind, outcome=out, reasons=reasons, start_tick=self.start_tick or 0)
 
@@ -690,6 +720,11 @@ class Recorder:
                 src = row.get('from') or ''
                 self.faces[face].add(t, pos, label, species, age, kind='event',
                                      outcome=f'trace:{src}' if src else 'trace', start_tick=self.start_tick or 0)
+        elif kind == 'ch':
+            if row.get('key') == 'behavior.animation':
+                clip = row.get('b')
+                if clip and clip != 'none':
+                    self.clips[clip].add(t, pos, label, species, age, kind='event', outcome='ch', start_tick=self.start_tick or 0)
         elif kind == 'pf':
             sem = row.get('sem') or ''
             row_id = row.get('row') or ''
@@ -697,17 +732,18 @@ class Recorder:
             if dk in self._seen_pf:
                 return
             self._seen_pf.add(dk)
+            note = self._lead_notes.pop(dk, None)
             shown = bool(row.get('shown', True))
-            reasons = () if shown else ('not_shown',)
+            if shown:
+                reasons = (note[0],) if note else ()
+            else:
+                reasons = (note[0],) if note and note[0] == 'lead_refused' else ('not_shown',)
             self._record_row(t, pos, label, species, age, sem, row_id, shown, reasons)
             if sem == 'joy.meal_share' and (who, sem) not in self._seen_share:
                 self._seen_share.add((who, sem))
                 self._add_social('gift_share', t, pos, label, species, age, 'meal_share')
         elif kind == 'st':
             st = row.get('st') or {}
-            anim = st.get('animation')
-            if anim and anim != 'idle':
-                self.clips[anim].add(t, pos, label, species, age, kind='event', outcome='trace', start_tick=self.start_tick or 0)
             face = st.get('face')
             if face and face != 'none':
                 self.faces[face].add(t, pos, label, species, age, kind='event', outcome='trace:st', start_tick=self.start_tick or 0)
@@ -774,8 +810,13 @@ class Recorder:
                 dk = (uuid, sem, row_id)
                 if dk not in self._seen_pf:
                     self._seen_pf.add(dk)
+                    note = self._lead_notes.pop(dk, None)
                     shown = (sh[1] == 'true') if sh else True
-                    self._record_row(t, pos, label, species, age, sem, row_id, shown, () if shown else ('not_shown',))
+                    if shown:
+                        reasons = (note[0],) if note else ()
+                    else:
+                        reasons = (note[0],) if note and note[0] == 'lead_refused' else ('not_shown',)
+                    self._record_row(t, pos, label, species, age, sem, row_id, shown, reasons)
                 if sem == 'joy.meal_share' and (uuid, sem) not in self._seen_share:
                     self._seen_share.add((uuid, sem))
                     self._add_social('gift_share', t, pos, label, species, age, 'meal_share')
@@ -784,23 +825,20 @@ class Recorder:
                     self.faces[fm[1]].add(t, pos, label, species, age, kind='event', outcome='play', start_tick=st0)
             elif msg.startswith('lead refused '):
                 sm, rm = KV_SEM.search(msg), KV_ROW.search(msg)
-                self._record_row(t, pos, label, species, age, sm[1] if sm else '', rm[1] if rm else '', False, ('lead_refused',))
+                dk = (uuid, sm[1] if sm else '', rm[1] if rm else '')
+                # Defer recording: Performances emits pf(shown=false) on the same tick; flush only if absent.
+                self._lead_notes[dk] = ('lead_refused', t, pos, label, species, age)
             elif msg.startswith('lead '):
                 sm, rm = KV_SEM.search(msg), KV_ROW.search(msg)
                 if sm or rm:
                     dk = (uuid, sm[1] if sm else '', rm[1] if rm else '')
-                    if dk not in self._seen_pf:
-                        self._seen_pf.add(dk)
-                        self._record_row(t, pos, label, species, age, dk[1], dk[2], True, ('lead_in',))
+                    # Performances logs lead BEFORE showPerformance; wait for play/pf so ~-row failures are never dropped.
+                    self._lead_notes.setdefault(dk, ('lead_in', t, pos, label, species, age))
                 fm = KV_FACE.search(msg)
                 if fm and fm[1] != 'none':
                     self.faces[fm[1]].add(t, pos, label, species, age, kind='event', outcome='lead', start_tick=st0)
             elif msg.startswith('fit '):
-                cm = KV_CLIP.search(msg)
-                if cm and cm[1] != 'none':
-                    rm = KV_REASON.search(msg)
-                    self.clips[cm[1]].add(t, pos, label, species, age, kind='event', outcome='fit',
-                                          reasons=(f'fit:{rm[1]}',) if rm else (), start_tick=st0)
+                # fit lines are diagnostic warnings, never played clips (clips come from trace k=ch behavior.animation).
                 fm = KV_FACE.search(msg)
                 if fm and fm[1] != 'none':
                     self.faces[fm[1]].add(t, pos, label, species, age, kind='event', outcome='fit', start_tick=st0)
@@ -821,6 +859,7 @@ class Recorder:
             if msg.startswith('line cut'):
                 self.speech_lines['(cut)'].add(t, pos, label, species, age, kind='interrupted', outcome='CUT', start_tick=st0)
             elif msg.startswith('line '):
+                self._saw_speech_line = True
                 km = KV_LINE_KEY.search(msg)
                 em = KV_EVENT.search(msg)
                 key = km[1] if km else ''
@@ -1010,6 +1049,9 @@ class Recorder:
         excluded = defaultdict(list)
         for sem, meta in sorted(self.cats['performances'].items()):
             cause = meta['cause']
+            if sem in PERF_EXCLUDED_ITEMS:
+                excluded[f'玩家/玩偶/玩具演出: {PERF_EXCLUDED_ITEMS[sem]}'].append(sem)
+                continue
             if PERF_TOWN_PAT.search(sem):
                 excluded['城镇/商店/加工厂演出（需要宠物店、徽章或加工厂）'].append(sem)
                 continue
@@ -1061,15 +1103,16 @@ class Recorder:
                     excluded[f'{gname}: {reason}'].append(ev)
                     skip = True
                     break
-            if skip or ev in seen_evs:
+            if skip or not self._saw_speech_line or ev in seen_evs:
                 continue
             pfx = ev.split('_', 1)[0]
             theme = DIALOGUE_THEMES.get(pfx, '其他日常话题')
             grouped[theme].append(ev)
         return dict(
             catalogue_size=len(self.cats['dialogue_events']),
-            never_count=sum(len(v) for v in grouped.values()),
-            by_theme={k: v for k, v in sorted(grouped.items())},
+            logged=self._saw_speech_line,
+            never_count=sum(len(v) for v in grouped.values()) if self._saw_speech_line else 0,
+            by_theme={k: v for k, v in sorted(grouped.items())} if self._saw_speech_line else {},
             excluded={k: len(v) for k, v in sorted(excluded.items())},
         )
 
@@ -1102,6 +1145,7 @@ class Recorder:
         )
 
     def build(self, raw, scene_id=None, run_index=None, source_log=None):
+        self._flush_lead_notes()
         start = raw.get('start') or self.start_tick or 0
         end = raw.get('end') or self.end_tick or start
         all_bodies = [a for a in raw.get('actors', {}).values() if a.yukkuri]
@@ -1211,19 +1255,31 @@ def join_records(records):
             for k, v in sorted(acc.items())
         }
 
-    # Never in ANY run = intersection of each run's never-by-theme sets
+    # Never in ANY run = intersection of each run's never-by-theme sets (skip unlogged speech runs)
     never = {}
     for cat in ('drives', 'presentations', 'clips', 'speech_events'):
-        first = records[0]['never'][cat]
+        eligible = [r['never'][cat] for r in records if cat != 'speech_events' or r['never'][cat].get('logged', True)]
+        if not eligible:
+            sample = records[0]['never'][cat]
+            never[cat] = dict(
+                catalogue_size=sample.get('catalogue_size', 0),
+                logged=False,
+                never_count=0,
+                by_theme={},
+                excluded=sample.get('excluded', {}),
+            )
+            continue
+        first = eligible[0]
         themes = {}
         for theme, items in (first.get('by_theme') or {}).items():
             common = set(items)
-            for r in records[1:]:
-                common &= set((r['never'][cat].get('by_theme') or {}).get(theme, ()))
+            for sec in eligible[1:]:
+                common &= set((sec.get('by_theme') or {}).get(theme, ()))
             if common:
                 themes[theme] = sorted(common)
         never[cat] = dict(
             catalogue_size=first.get('catalogue_size', 0),
+            **({'logged': True} if cat == 'speech_events' else {}),
             never_count=sum(len(v) for v in themes.values()),
             by_theme=themes,
             excluded=first.get('excluded', {}),
@@ -1356,7 +1412,8 @@ def render_md(record):
     lines.append(f'| 动作片段 | {len(h["clips"])} | {nv["clips"]["never_count"]} | {nv["clips"]["catalogue_size"]} |')
     lines.append(f'| 表情 | {len(h["faces"])} | - | - |')
     lines.append(f'| 演出语义/行 | {len(h["presentation_semantics"])} / {len(h["presentation_rows"])} | {nv["presentations"]["never_count"]} | {nv["presentations"]["catalogue_size"]} |')
-    lines.append(f'| 台词话题/句 | {len(h["speech_events"])} / {len(h["speech_lines"])} | {nv["speech_events"]["never_count"]} | {nv["speech_events"]["catalogue_size"]} |')
+    speech_never = '-' if nv['speech_events'].get('logged') is False else str(nv['speech_events']['never_count'])
+    lines.append(f'| 台词话题/句 | {len(h["speech_events"])} / {len(h["speech_lines"])} | {speech_never} | {nv["speech_events"]["catalogue_size"]} |')
     lines.append(f'| 博物馆自然场景 | 发生 {len(sc["happened"])} / 部分 {len(sc["partly"])} | {len(sc["never"])} | {sc["eligible"]} |')
 
     fails = _top_failures(record)
@@ -1395,14 +1452,18 @@ def render_md(record):
     lines.append('')
     for label, key in (('驱动/目标', 'drives'), ('演出语义', 'presentations'), ('动作片段', 'clips'), ('台词话题', 'speech_events')):
         sec = nv[key]
-        lines.append(f'### {label}（{sec["never_count"]} / {sec["catalogue_size"]}）')
-        if sec['by_theme']:
-            for theme, items in sorted(sec['by_theme'].items(), key=lambda kv: (-len(kv[1]), kv[0])):
-                shown = ', '.join(f'`{x}`' for x in items[:8])
-                more = f' 等共 {len(items)} 项' if len(items) > 8 else f'（{len(items)}）'
-                lines.append(f'- **{theme}**：{shown}{more}')
+        if key == 'speech_events' and sec.get('logged') is False:
+            lines.append(f'### {label}（未记录 / {sec["catalogue_size"]}）')
+            lines.append('- 本次日志未输出 `[speech] line`（旧版 light 模式），不统计未触发话题。')
         else:
-            lines.append('- 全部可自然触发项均已出现。')
+            lines.append(f'### {label}（{sec["never_count"]} / {sec["catalogue_size"]}）')
+            if sec['by_theme']:
+                for theme, items in sorted(sec['by_theme'].items(), key=lambda kv: (-len(kv[1]), kv[0])):
+                    shown = ', '.join(f'`{x}`' for x in items[:8])
+                    more = f' 等共 {len(items)} 项' if len(items) > 8 else f'（{len(items)}）'
+                    lines.append(f'- **{theme}**：{shown}{more}')
+            else:
+                lines.append('- 全部可自然触发项均已出现。')
         if sec['excluded']:
             lines.append('- 已排除：' + '；'.join(f'{k}（{v}）' for k, v in sec['excluded'].items()))
         lines.append('')

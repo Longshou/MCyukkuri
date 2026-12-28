@@ -35,10 +35,18 @@ SAMPLE_LOG_1 = ''.join([
     _tr({'v': 1, 't': 120, 'u': U1, 'k': 'pf', 'sem': 'joy.meal_joy', 'row': 'joy_idle_open_smile_short', 'shown': True}),
     _ev('reimu', 10, U1, 120, 10, 64, 20, 'presentation',
         'play semantic=joy.meal_joy row=joy_idle_open_smile_short face=open_smile tone=warm line=meal_joy shown=true'),
+    # Refused lead followed by pf(shown=false) on same tick: must count as ONE failure (lead_refused), not two.
     _ev('reimu', 10, U1, 125, 10, 64, 20, 'presentation',
         'lead refused semantic=sad.wrap_stuck row=sad_shake_endure_short_t60 lead=confused_small'),
+    _tr({'v': 1, 't': 125, 'u': U1, 'k': 'pf', 'sem': 'sad.wrap_stuck', 'row': 'sad_shake_endure_short_t60', 'shown': False}),
+    # Lead variant (~ row) followed by pf(shown=false): must NOT be dropped or counted as done.
+    _ev('reimu', 10, U1, 127, 10, 64, 20, 'presentation',
+        'lead semantic=joy.parent_lift row=joy_lift_short~lead lead=neutral'),
+    _tr({'v': 1, 't': 127, 'u': U1, 'k': 'pf', 'sem': 'joy.parent_lift', 'row': 'joy_lift_short~lead', 'shown': False}),
+    # fit warning must NOT populate clips; real clips come from k=ch behavior.animation.
     _ev('reimu', 10, U1, 130, 10, 64, 20, 'presentation',
         'fit reason=clip rule=M1 face=closed_smile clip=cower fit=cower family=joy intensity=1'),
+    _tr({'v': 1, 't': 131, 'u': U1, 'k': 'ch', 'src': 'server', 'key': 'behavior.animation', 'a': 'idle', 'b': 'joy_hop'}),
     _ev('reimu', 10, U1, 140, 10, 64, 20, 'intent', 'start id=temperature_refuge deadline=none commitment=NONE'),
     _ev('reimu', 10, U1, 200, 10, 64, 20, 'intent', 'end id=temperature_refuge result=EXHAUSTED reasons=[NO_PATH:1.25]'),
     _ev('reimu', 10, U1, 140, 10, 64, 20, 'action', 'start id=walk owner=temperature_refuge'),
@@ -123,8 +131,13 @@ def _fake_catalogues():
             'joy.meal_joy': dict(family='joy', cause='meal', tag='glad'),
             'joy.child_found': dict(family='joy', cause='reunion', tag='glad'),
             'sad.wrap_stuck': dict(family='sad', cause='obstacle', tag='worry'),
+            'joy.parent_lift': dict(family='joy', cause='affection', tag='glad'),
             'fear.danger_alert': dict(family='fear', cause='danger', tag='fright'),
             'joy.shop_chosen': dict(family='joy', cause='achievement', tag='glad'),
+            'joy.food_full': dict(family='joy', cause='meal', tag='glad'),
+            'joy.meal_content': dict(family='joy', cause='meal', tag='glad'),
+            'joy.play_together': dict(family='joy', cause='play', tag='glad'),
+            'joy.food_notice': dict(family='joy', cause='meal', tag='glad'),
         },
         row_clips={
             'joy_idle_open_smile_short': ('joy_hop',),
@@ -137,13 +150,14 @@ def _fake_catalogues():
             'cower': dict(name='畏缩', family='交流与情绪'),
             'tremble': dict(name='发抖', family='交流与情绪'),
             'beg': dict(name='乞求', family='宠物店与表情'),
+            'meal_content': dict(name='满足晃身', family='日常生活'),
         },
         faces={'happy': '开心', 'open_smile': '张嘴笑', 'fond_look': '慈爱'},
         dialogue_keys={
             'dialogue.mcyukkuri.original.reimu.adult.l2_cold_1': ('reimu.adult.l2_cold_1', ('cold_complaint',)),
             'dialogue.mcyukkuri.original.marisa.juv.h1': ('marisa.juv.h1', ('hunger_cry',)),
         },
-        dialogue_events={'cold_complaint', 'hello', 'hunger_cry', 'mold_warn', 'shop_appeal', 'rule_accept'},
+        dialogue_events={'cold_complaint', 'hello', 'hunger_cry', 'mold_warn', 'shop_appeal', 'rule_accept', 'doll_talk'},
         scenes=[
             dict(
                 id='dig_pair', number='T-01', title='挖洞测试', field='forage', window=2400,
@@ -210,11 +224,17 @@ class LifeRecordTest(unittest.TestCase):
             # pf + play on same tick/actor/row deduplicated to 1 done event
             mj = h['presentation_semantics']['joy.meal_joy']
             self.assertEqual((mj['done'], mj['failed']), (1, 0))
-            # row -> clip mapping populated joy_hop
+            # Real clips come ONLY from k=ch behavior.animation (fit warning cower and row_clips must not pollute).
             self.assertIn('joy_hop', h['clips'])
-            self.assertIn('cower', h['clips'])
-            # lead refused recorded as failed
-            self.assertEqual(h['presentation_semantics']['sad.wrap_stuck']['failed'], 1)
+            self.assertNotIn('cower', h['clips'])
+            # Refused lead + pf(shown=false) counts ONCE with reason=lead_refused.
+            ws = h['presentation_semantics']['sad.wrap_stuck']
+            self.assertEqual((ws['done'], ws['failed']), (0, 1))
+            self.assertEqual(ws['fail_reasons'], {'lead_refused': 1})
+            # ~ lead variant followed by pf(shown=false) is recorded as failure, never dropped as done.
+            pl = h['presentation_semantics']['joy.parent_lift']
+            self.assertEqual((pl['done'], pl['failed']), (0, 1))
+            self.assertEqual(pl['fail_reasons'], {'not_shown': 1})
 
             # Speech line deduplicated across [speech] line and [temperature] line=
             sl = h['speech_lines']['reimu.adult.l2_cold_1']
@@ -222,16 +242,19 @@ class LifeRecordTest(unittest.TestCase):
             self.assertIn('cold_complaint', h['speech_events'])
             self.assertIn('hello', h['speech_events'])
 
-            # Never-happened excludes player/pet/shop groups and omits seen items
+            # Never-happened excludes player/pet/shop/doll/toy groups and omits seen items
             nv = rec1['never']
             self.assertEqual(nv['drives']['by_theme'], {'家庭育儿': ['family:call_child'], '觅食采集': ['forage:graze']})
             self.assertTrue(any('pet:' in k for k in nv['drives']['excluded']))
             self.assertTrue(any('home_claim:' in k for k in nv['drives']['excluded']))
             self.assertEqual(nv['presentations']['by_theme'], {'危险与躲避': ['fear.danger_alert'], '重逢': ['joy.child_found']})
-            self.assertTrue(nv['presentations']['excluded'])
-            self.assertEqual(nv['clips']['by_theme'], {'交流与情绪': ['look_around(张望)', 'tremble(发抖)']})
+            self.assertTrue(any('玩偶' in k for k in nv['presentations']['excluded']))
+            self.assertEqual(nv['clips']['by_theme'], {'交流与情绪': ['cower(畏缩)', 'look_around(张望)', 'tremble(发抖)']})
             self.assertTrue(any('宠物店与表情' in k for k in nv['clips']['excluded']))
+            self.assertTrue(any('玩家抚摸交互' in k for k in nv['clips']['excluded']))
+            self.assertTrue(nv['speech_events']['logged'])
             self.assertEqual(nv['speech_events']['by_theme'], {'饮食与味道': ['hunger_cry'], '霉病与驱逐': ['mold_warn']})
+            self.assertTrue(any('玩偶' in k for k in nv['speech_events']['excluded']))
 
             # Probe excluded from actors and head-days
             self.assertEqual(rec1['probes_excluded'], 1)
@@ -271,7 +294,7 @@ class LifeRecordTest(unittest.TestCase):
             joined = life_record.join_records([rec1, rec2])
             self.assertEqual(joined['never']['drives']['by_theme'], {'家庭育儿': ['family:call_child']})
             self.assertEqual(joined['never']['presentations']['by_theme'], {'危险与躲避': ['fear.danger_alert']})
-            self.assertEqual(joined['never']['clips']['by_theme'], {'交流与情绪': ['tremble(发抖)']})
+            self.assertEqual(joined['never']['clips']['by_theme'], {'交流与情绪': ['cower(畏缩)', 'look_around(张望)', 'tremble(发抖)']})
             self.assertEqual(joined['never']['speech_events']['by_theme'], {'霉病与驱逐': ['mold_warn']})
             self.assertEqual([s['id'] for s in joined['scenes']['happened']], ['dig_pair'])
             self.assertEqual([s['id'] for s in joined['scenes']['partly']], ['forage_pair'])
@@ -294,6 +317,25 @@ class LifeRecordTest(unittest.TestCase):
         crew = life_record._compile_step(r'uuid=acfea756-ee93-694e-c41e-868bd51d4025 [^\n]*den raid crew wait')
         self.assertNotEqual(crew[2], 'acfea')
         self.assertFalse(crew[3])
+
+    def test_unlogged_speech_and_orphan_lead_refused(self):
+        cats = _fake_catalogues()
+        log = ''.join([
+            _tr({'v': 1, 't': 100, 'u': U1, 'k': 'pr', 'species': 'reimu', 'stage': 'adult'}),
+            _tr({'v': 1, 't': 100, 'u': U1, 'k': 'st', 'st': {'p': [1.0, 64.0, 1.0], 'stage': 'adult', 'animation': 'droop'}}),
+            _ev('reimu', 10, U1, 110, 1, 64, 1, 'presentation',
+                'lead refused semantic=sad.wrap_stuck row=sad_shake_endure_short_t60 lead=confused_small'),
+        ])
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'old_light-1.log'
+            p.write_text(log, encoding='utf-8')
+            _, rec = life_record.record_of(p, catalogues=cats)
+            self.assertFalse(rec['never']['speech_events']['logged'])
+            self.assertEqual(rec['never']['speech_events']['never_count'], 0)
+            self.assertEqual(rec['never']['speech_events']['by_theme'], {})
+            self.assertEqual(rec['happened']['clips'], {})
+            self.assertEqual(rec['happened']['presentation_semantics']['sad.wrap_stuck']['failed'], 1)
+            self.assertIn('未输出 `[speech] line`', life_record.render_md(rec))
 
 
 if __name__ == '__main__':
