@@ -163,6 +163,8 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
             cat, msg = found['cat'], found['msg']
             # SiteAccess placement probes never join the world and only log site_check relocations.
             if cat == 'body' and msg.startswith('relocate cause=site_check '):
+                if observer is not None:
+                    observer.on_event(cat, found, None, line)
                 continue
             a = actor(found['uuid'], t)
             who = found['who'].lower()
