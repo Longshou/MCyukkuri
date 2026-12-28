@@ -148,6 +148,9 @@ final class HabitatHomes {
             old=owner.o.address();dimension=owner.level().dimension();oldCore=value;this.deficit=deficit;
             minimum=Math.max(deficit.equals("crowded")?value.capacity()+2:0,owner.o.householdNeed()+3);
             cores=new ArrayList<>(Homes.loadedWithin(owner.level(),owner.o.entity().blockPosition().offset(-48,-2,-48),owner.o.entity().blockPosition().offset(48,2,48)));
+            int need=owner.o.householdNeed();
+            cores.sort(Comparator.comparingDouble(core->fit(core.capacity(),core.capacity(),need,
+                    owner.o.entity().distanceToSqr(Vec3.atBottomCenterOf(core.getBlockPos())))+(core.residentIds().isEmpty()?0:25)));
             cells=BlockPos.withinManhattan(old,32,2,32).iterator();
             var original=new ArrayList<YukkuriEntity>();
             for(var member:owner.level().getEntitiesOfClass(YukkuriEntity.class,owner.o.entity().getBoundingBox().inflate(32),

@@ -673,6 +673,7 @@ public final class SettlementLife {
     private static final double MIGRATION_WANT = 72, RETURN_WANT = 50;
     /** What the clock last saw it could do, and the one thing it is doing now. */
     private Plan plan, running;
+    private boolean stepFailed;
     private boolean marching() { return running != null && running.march(); }
     /** Attending a selected local succession meeting. */
     private boolean meeting() { return running != null && running.intent.equals("meeting"); }
@@ -970,6 +971,7 @@ public final class SettlementLife {
         }
         startedAt = now;
         running = seen;
+        stepFailed = false;
         return true;
     }
 
@@ -1156,6 +1158,7 @@ public final class SettlementLife {
         }
         var result = travel.tick("settlement_walk", entity, stand, 1.0, () -> entity.distanceToSqr(stand) <= 2.25);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
+            stepFailed = true;
             GameplayLog.limited(entity, "settlement", "route_failed", 200, "route failed group={} destination={}", groupId, target);
             return ExecutorGate.Step.FAILED;
         }
@@ -1193,6 +1196,8 @@ public final class SettlementLife {
 
     public void stop() {
         boolean marched = marching();
+        boolean packReady = !stepFailed && running != null && (running.act() && (running.intent.equals("pack") || running.intent.equals("pack_treasure"))
+                || running.intent.equals("pack_walk") && entity.distanceToSqr(Vec3.atBottomCenterOf(running.destination)) <= 3.5 * 3.5);
         if (marched) GameplayLog.limited(entity, "settlement", "march.stop", 1200,
                 "march stopped group={} target={} origin={} elapsed={} distanceSqr={} nutrition={} energy={} panic={} mealTicks={}", () -> new Object[]{
                     groupId, running.destination, origin, level().getGameTime() - startedAt, entity.distanceToSqr(Vec3.atBottomCenterOf(running.destination)),
@@ -1200,8 +1205,9 @@ public final class SettlementLife {
         march.stop();
         travel.stop();
         running = null;
+        stepFailed = false;
         startedAt = 0;
-        wait = marched ? 20 : 100;
+        wait = packReady ? 0 : marched ? 20 : 100;
         entity.getNavigation().stop();
     }
 

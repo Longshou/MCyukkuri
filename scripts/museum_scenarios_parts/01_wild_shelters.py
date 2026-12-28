@@ -604,7 +604,7 @@ def _empty_nest_scene():
         yk('chen', 16, 19, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
            nutrition=100, energy=100, boldness=22, friendliness=76, attachment=86, self_control=60, intelligence=65,
            extra=_seal_assessed),
-        yk('reimu', 9, 0, 'east', uuid=east_id, label='出门前封洞的灵梦', yaw=180,
+        yk('reimu', 9, -5, 'east', uuid=east_id, label='出门前封洞的灵梦', yaw=180,
            nutrition=90, energy=100, rest_wait=1200, boldness=55, friendliness=60, self_control=100, intelligence=95,
            skills=_seal_skill, extra='YukkuriHabitat:{LastDenLossAt:6500L}'),
     ]
@@ -617,7 +617,6 @@ def _empty_nest_scene():
     late = [
         f'yukkuri scenario bond {sel("alice")} {sel("alice_mate")}',
         Retry(f'yukkuri scenario forage_out {sel("owner")}', sel('owner'), tries=10, every=10, first=10),
-        Retry(f'yukkuri scenario forage_out {sel("east")}', sel('east'), tries=10, every=10, first=10),
         Retry(yk('marisa', 0, -1, 'marisa', uuid=marisa_id, label='迟疑让过的魔理沙', yaw=0,
                  nutrition=90, energy=100, rest_wait=1200, boldness=25, friendliness=85, self_control=55, intelligence=65),
               sel('owner'), tries=1, first=20),
@@ -626,7 +625,7 @@ def _empty_nest_scene():
         # then open the doorway and flood it together so Marisa can never claim it first.
         Retry(old_mound_core, marisa_avoided, tries=90, every=20, first=10),
         Retry(f'execute if block ~-1 ~0 ~12 mcyukkuri:forest_burrow run ' +
-              yk('marisa', -1, 14, 'squatter', uuid=squatter_id, label='探窝占家的魔理沙', lead=True, yaw=180,
+              yk('marisa', -1, 13, 'squatter', uuid=squatter_id, label='探窝占家的魔理沙', lead=True, yaw=180,
                  nutrition=90, energy=100, rest_wait=1200, boldness=88, friendliness=18, self_control=30, intelligence=60,
                  kin=kin_of(Partner=squatter_mate_id)),
               marisa_avoided, tries=90, every=20, first=11),
