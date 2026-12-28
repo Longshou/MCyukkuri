@@ -1692,7 +1692,7 @@ def _verify_alone(window):
 
 add('alone', 'meadow', '幼体落单不安呼唤；单身成体相遇主动亲近求偶', '落单幼体与单身成体求偶',
     '西边木墙围出的凹坑里有一只落单的子油灵梦，看不到也听不到别的油或人：过了两三个游戏时辰就会越来越不安，左右张望、呼唤呜咽，但只要吃得上饭就不会停止长大。'
-    '隔得很远的东边围栏里有两只互不相识的单身成体（灵梦与魔理沙），各自有一只相邻的草窝：见面后会有强烈的结伴愿望，主动走近、待在附近、反复问候攒好感，然后走进现有的求偶流程。',
+    '隔得很远的东边围栏里有两只互不相识的单身成体（灵梦与魔理沙），各自有一座相邻的小窝棚：见面后会有强烈的结伴愿望，主动走近、待在附近、反复问候攒好感，然后走进现有的求偶流程。',
     '约 2–3 分钟', [
         # West: solid walled hollow (5x5 inside, open top for daylight), isolated far from adults and spawn.
         box(-27, -1, -3, -21, -1, 3, 'minecraft:dirt'),
@@ -1701,11 +1701,11 @@ add('alone', 'meadow', '幼体落单不安呼唤；单身成体相遇主动亲�
         yk('reimu', -24, 0, 'alone_young', uuid=_ALONE['young'], stage='child', share=.35, label='落单子油',
            boldness=20, attachment=90, self_control=25, friendliness=70, nutrition=95, energy=95, yaw=0, lead=True),
         item('minecraft:apple', 2, -25, 0, name='alone_apple'),
-        # East: low fenced meadow with two nearby nests and two single compatible adult strangers.
-        box(4, 0, -6, 20, 0, 6, 'minecraft:oak_fence'),
-        box(5, 0, -5, 19, 0, 5, 'minecraft:air'),
-        block(9, 0, -3, 'mcyukkuri:straw_nest[facing=south]'),
-        block(15, 0, -3, 'mcyukkuri:straw_nest[facing=south]'),
+        # East: low fenced meadow with two nearby roofed nests and two single compatible adult strangers.
+        box(4, 0, -7, 20, 0, 6, 'minecraft:oak_fence'),
+        box(5, 0, -6, 19, 0, 5, 'minecraft:air'),
+        *shed(9, -3),
+        *shed(15, -3),
         yk('reimu', 8, 0, 'alone_a', uuid=_ALONE['a'], label='单身灵梦',
            boldness=70, friendliness=85, attachment=85, self_control=40, nutrition=95, energy=95, social_wait=0, yaw=-90),
         yk('marisa', 16, 0, 'alone_b', uuid=_ALONE['b'], label='单身魔理沙',
