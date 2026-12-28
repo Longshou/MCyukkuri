@@ -73,6 +73,11 @@ public final class CloseIn {
     /** Near enough for a blow or a bite. */
     public boolean reaches(LivingEntity other) { return entity.distanceToSqr(other) <= reach(other) * reach(other) || against(other); }
 
+    /** Target lies in the front hemisphere of this body's facing. */
+    public boolean inFront(LivingEntity other) {
+        return StrikeCheck.inFront(other.getX() - entity.getX(), other.getZ() - entity.getZ(), entity.yBodyRot);
+    }
+
     /** Their boxes meet: a walk gets no nearer, though corner to corner the feet are farther apart than face to face. */
     private boolean against(LivingEntity other) { return entity.getBoundingBox().inflate(Occupancy.MARGIN).intersects(other.getBoundingBox()); }
 
@@ -87,6 +92,10 @@ public final class CloseIn {
         // A walk under way goes on until the two meet; a body that stands steps after the other only once that is out of reach.
         if (near && (breath() == 0 || !travel.active())) {
             travel.stop();
+            if (!inFront(other)) {
+                SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), other.position()));
+                return Result.CLOSING;
+            }
             return breath() == 0 ? Result.READY : Result.CLOSING;
         }
         // One thrown or hopping comes down first: the way is judged from the ground.

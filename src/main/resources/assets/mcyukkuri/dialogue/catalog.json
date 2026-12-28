@@ -598611,7 +598611,7 @@
     ],
     "ticks": 146,
     "sound": "voice.original.remilia.juvenile.gf_greet_angry_2",
-    "variant": "cocky"
+    "variant": "with_young"
   },
   {
     "id": "remilia.juvenile.gf_greet_angry_3",
@@ -599085,7 +599085,7 @@
     ],
     "ticks": 154,
     "sound": "voice.original.remilia.adult.gf_greet_angry_2",
-    "variant": "cocky"
+    "variant": "with_young"
   },
   {
     "id": "remilia.adult.gf_greet_angry_3",

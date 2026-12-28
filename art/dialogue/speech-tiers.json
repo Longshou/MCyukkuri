@@ -620476,7 +620476,7 @@
       "english": "Step back, shit slave! Take it easy... touch the little ones and you're done nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_angry",
-      "variant": "cocky"
+      "variant": "with_young"
     },
     {
       "id": "remilia.juvenile.gf_greet_angry_3",
@@ -620989,7 +620989,7 @@
       "english": "Step back, shit slave! Take it easy... touch the little ones and you'll pay, da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_angry",
-      "variant": "cocky"
+      "variant": "with_young"
     },
     {
       "id": "remilia.adult.gf_greet_angry_3",

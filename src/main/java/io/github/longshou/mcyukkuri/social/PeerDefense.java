@@ -34,6 +34,7 @@ public final class PeerDefense extends Goal {
     private String decision = "none";
     private double score;
     private boolean puffBack;
+    private final StrikeWindup strikeWindup = new StrikeWindup();
     private long nextPuffResponse;
 
     PeerDefense(YukkuriEntity entity) {
@@ -153,6 +154,7 @@ public final class PeerDefense extends Goal {
         attacker = source;
         closeIn.perceive(source);
         puffBack = result.equals("puff_back");
+        strikeWindup.cancel();
         until = now + (puffBack ? YukkuriAction.PUFF.durationTicks() : 240);
         closeIn.breathe(12);
         entity.groupInteraction().stop(); entity.sanction().halt(); entity.cannibalism().driven(source);
@@ -223,6 +225,7 @@ public final class PeerDefense extends Goal {
         decision = defend ? "counterattack" : refusal == null ? "outmatched_or_afraid" : refusal;
         if (defend) {
             puffBack = false;
+            strikeWindup.cancel();
             boolean fresh = attacker != aggressor;
             attacker = aggressor;
             closeIn.perceive(aggressor);
@@ -354,22 +357,37 @@ public final class PeerDefense extends Goal {
         if (!canUse()) return;
         var target = attacker;
         var fix = closeIn.watch(target);
-        if (puffBack) { EcologyMovement.halt(entity); return; }
+        if (puffBack) {
+            strikeWindup.cancel();
+            if (fix == null || !fix.perceived()) { opponentFled(); return; }
+            EcologyMovement.halt(entity);
+            return;
+        }
+        if (strikeWindup.active()) {
+            var stage = strikeWindup.tick(entity, target);
+            if (stage != StrikeCheck.Windup.IMPACT) return;
+            boolean lands = fix != null && StrikeCheck.landsAtImpact(closeIn.reaches(target), closeIn.inFront(target),
+                    fix.perceived() && entity.hasLineOfSight(target));
+            if (!lands) { closeIn.breathe(StrikeWindup.RECOVERY_TICKS); return; }
+            closeIn.breathe(30);
+            float before = target.getHealth();
+            boolean accepted = target.hurt(entity.damageSources().mobAttack(entity), 1);
+            GameplayLog.event(entity, "social", "self defense strike attacker={} accepted={} health={} -> {} energy={}",
+                    target.getUUID(), accepted, before, target.getHealth(), entity.life().energy());
+            if (accepted) {
+                target.knockback(.25, entity.getX() - target.getX(), entity.getZ() - target.getZ());
+                target.hurtMarked = true;
+                if (attacker == target && target.isAlive() && !target.body().dying() && over(entity, target, true)) opponentFled();
+            }
+            return;
+        }
         var chase = closeIn.tick(fix, 1.2);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) { decision = "out_of_reach"; stop(); return; }
-        closeIn.breathe(30);
-        if (!entity.life().spendEnergy(2)) return;
-        float before = target.getHealth();
-        boolean accepted = target.hurt(entity.damageSources().mobAttack(entity), 1);
-        GameplayLog.event(entity, "social", "self defense strike attacker={} accepted={} health={} -> {} energy={}",
-                target.getUUID(), accepted, before, target.getHealth(), entity.life().energy());
-        if (accepted) {
-            Performances.play(entity, "anger.defense_strike", Facts.of("").band(fierceAttacker() ? "harsh" : "plain"));
-            target.knockback(.25, entity.getX() - target.getX(), entity.getZ() - target.getZ());
-            target.hurtMarked = true;
-            if (attacker == target && target.isAlive() && !target.body().dying() && over(entity, target, true)) opponentFled();
-        }
+        if (entity.life().energy() < 2 || !strikeWindup.prepare(entity, target)) return;
+        if (Performances.play(entity, "anger.defense_strike", Facts.of("").band(fierceAttacker() ? "harsh" : "plain"))
+                && entity.life().spendEnergy(2))
+            strikeWindup.commit(entity, target, false);
     }
 
     @Override public void stop() {
@@ -379,6 +397,7 @@ public final class PeerDefense extends Goal {
         attacker = null;
         closeIn.stop();
         puffBack = false;
+        strikeWindup.cancel();
         entity.getNavigation().stop();
     }
 }

@@ -989,8 +989,10 @@ public final class PresentationArbiter {
         // A contest's own beats (the puff, the ram, the bow, the sulk) are the clip the bout declared; the group rows cover every
         // other group interaction and the bouts with no declared action.
         YukkuriAction contested = actions == Actions.GROUP ? e.groupInteraction().contestPose() : null;
+        YukkuriAction groupBase = actions == Actions.GROUP ? EcologyPresentation.group(behavior) : null;
         YukkuriAction stationary = contested != null ? contested
-                : actions == Actions.GROUP ? EcologyPresentation.group(behavior) : stationaryAction(state, behavior, actions);
+                : actions == Actions.GROUP ? (e.reactionAction() != null && groupBase == YukkuriAction.IDLE ? e.reactionAction() : groupBase)
+                : stationaryAction(state, behavior, actions);
         // Decide walk/idle by real horizontal displacement (GaitHysteresis.isMoving): sub-pixel drift and wall-scrape never keep a
         // walk clip alive; a walk already showing bridges a brief stop (STOP_TICKS) or pause with its way in hand (PAUSE_TICKS).
         // A facility movement is not the body's walk: the facility's declared behaviour keeps its own clip for the whole movement.
@@ -1009,6 +1011,7 @@ public final class PresentationArbiter {
                 && pauseAllowed && (e.onGround() || airborneStep);
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
                 && !e.component(YukkuriComponents.BODY_ROLL).tumbling()
+                && e.reactionAction() != YukkuriAction.LUNGE_RAM
                 && !carried && !inWater && (
                 movingHere || airborneStep || stopWalk);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
