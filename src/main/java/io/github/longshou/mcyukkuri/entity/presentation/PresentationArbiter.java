@@ -886,14 +886,14 @@ public final class PresentationArbiter {
                 return;
             }
             boolean shell = e.shellRetraction().active();
-            if (!shell && !e.isInWaterOrBubble() && e.status().reactions().threat().cornered(e.getLastHurtByMob())) {
+            if (!shell && !e.inHostileWater() && e.status().reactions().threat().cornered(e.getLastHurtByMob())) {
                 state.behavior(Behaviors.THREAT_HIDE);
                 state.animation(EcologyPresentation.action(Behaviors.THREAT_HIDE));
                 state.expression(StateOverrides.face("panic.cornered"));
                 return;
             }
             if (!shell) {
-                boolean water = e.isInWaterOrBubble();
+                boolean water = e.inHostileWater();
                 // An action that owns the body (a Grab lifting the young onto the brim, a climb) plays its own authored clip from
                 // its clock; the fright still sets the behaviour and the face below. In water the struggle clip stays the panic's.
                 var pose = water ? null : actionPose(e);
@@ -920,7 +920,7 @@ public final class PresentationArbiter {
             }
             // The frame retains the pre-decrement count used to choose the clip.
             state.expression(e.panicFace());
-            state.behavior(e.isInWaterOrBubble() ? Behaviors.ESCAPE_WATER : shell ? Behaviors.SHELL_RETRACT : Behaviors.FLEE);
+            state.behavior(e.inHostileWater() ? Behaviors.ESCAPE_WATER : shell ? Behaviors.SHELL_RETRACT : Behaviors.FLEE);
             return;
         });
     }
@@ -997,7 +997,7 @@ public final class PresentationArbiter {
         String walkId = walking(e, behavior).id();
         boolean hasMove = GaitHysteresis.isMoving(m.distanceSquared(), walkId);
         boolean carried = e.isPassenger() || Pin.heldTicks(e) >= 0 || ParentCarry.predatorHeldTicks(e) >= 0;
-        boolean inWater = e.isInWaterOrBubble();
+        boolean inWater = e.inHostileWater();
         boolean showingWalk = isWalkGait(e.getAnimationId());
         boolean airborneStep = showingWalk && !e.onGround() && !inWater && !carried
                 && hasMove && stillTicks < GaitHysteresis.STOP_TICKS;

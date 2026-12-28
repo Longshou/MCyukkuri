@@ -196,7 +196,7 @@ public final class BodyDriver {
     public TravelMode tickTravel(Vec3 input) {
         if (body.level().isClientSide) return TravelMode.PASS;
         TravelMode mode = current == null ? fall() : drive();
-        if (mode == TravelMode.PASS && body.isAlive() && body.isInWaterOrBubble() && !body.predatorFlying()) buoy();
+        if (mode == TravelMode.PASS && body.isAlive() && body.inHostileWater() && !body.predatorFlying()) buoy();
         if (StatusEvents.trace()) {
             String action = current == null ? "none" : current.id();
             Vec3 velocity = body.getDeltaMovement();
