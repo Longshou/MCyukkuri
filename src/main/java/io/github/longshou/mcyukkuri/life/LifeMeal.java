@@ -125,6 +125,8 @@ final class LifeMeal {
     private static final int MELT_TAIL_TICKS = 20;
     /** No contented melt before this tick: a moment after a filling meal, not a habit. */
     private long contentAfter;
+    /** Routine unliked grass bites counted per body so swallow performances play now and then instead of every bite. */
+    private int grazeSwallowCount;
     private MouthOccupancy occupancy() { return o.entity().component(YukkuriComponents.MOUTH); }
     ItemStack mouth() { return occupancy().stack(Purpose.MEAL); }
     BodyFood.Bite mouthBodyFood() { return occupancy().bite(); }
@@ -994,18 +996,31 @@ final class LifeMeal {
                         : liked && fedLine.equals("fed") ? "food_delight" : fedLine;
                 // Never the delight line over a quieter face: a small content smile says the plain line, a tearful one nothing.
                 if (softened) line = face.equals("closed_smile") ? fedLine : "";
-                boolean shown = !coughing() && (!eater.body().sick() || !harmful)
-                        && (harmful ? eater.showReaction(face, line, FaceRules.Tier.MEDIUM)
-                            : eater.showAmbient(face, "", waste || grass && !liked && !unhappy || preparedMeal
-                                    || (meltFace == null && finishFace == null && !line.isEmpty()) ? 100 : SWALLOW_TICKS));
-                if (shown && !harmful && !line.isEmpty()) {
-                    // The jeer is heard by the pile's keepers when it really plays (a deferred line plays later), who answer by their own stats.
-                    if (line.equals("food_delight_bandit")) {
+                boolean shown;
+                if (coughing() || eater.body().sick() && harmful) {
+                    shown = false;
+                } else if (harmful) {
+                    shown = eater.showReaction(face, line, FaceRules.Tier.MEDIUM);
+                } else {
+                    boolean routineGraze = MealFace.isRoutineGraze(swallowIn, bondTarget != null, preparedMeal, sharedMeal);
+                    int offset = eater.getUUID().hashCode();
+                    boolean playRow = MealFace.shouldPlaySwallow(routineGraze, offset, grazeSwallowCount);
+                    if (routineGraze) grazeSwallowCount++;
+                    if (playRow) {
+                        String semantic = MealFace.swallowPerformance(swallowIn, false, false);
+                        String swallowState = meltFace != null || finishFace != null || line.isEmpty() && !waste && !(grass && !liked && !unhappy) && !preparedMeal
+                                ? "swallow" : "";
                         var den = o.raidDen();
-                        if (eater.subspecies().congenital() == io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital.NORMAL)
-                            eater.speakCueThen(line, null, () -> PileTheft.gloated(eater, den));
-                        else eater.speakCue(line, null);
-                    } else eater.speakCue(line, line.equals("fed") ? "plain" : null);
+                        boolean gloatNormal = line.equals("food_delight_bandit")
+                                && eater.subspecies().congenital() == io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital.NORMAL;
+                        var facts = Facts.of(line).state(swallowState)
+                                .whenSpoken(spoken -> {
+                                    if (spoken && gloatNormal) PileTheft.gloated(eater, den);
+                                });
+                        shown = Performances.play(eater, semantic, facts);
+                    } else {
+                        shown = eater.showAmbient(face, "", 100);
+                    }
                 }
                 if (bowlMeal) { bowlMeal = false; eater.pet().routineCompleted(Ability.FOOD_GUARD); }
                 }

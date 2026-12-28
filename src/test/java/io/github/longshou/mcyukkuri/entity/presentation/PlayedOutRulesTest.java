@@ -101,4 +101,14 @@ class PlayedOutRulesTest {
         assertFalse(FaceRules.shouldFaceAddressee(false, false, false, false, true, false, false, true), "no body turn while motor busy");
         assertTrue(FaceRules.shouldFaceAddressee(false, false, false, false, true, false, true, true), "free standing turns body");
     }
+
+    @Test void calmEventBeatsReuseMilestoneDeferral() {
+        for (String sem : new String[]{"joy.meet_kin", "sad.stray_snubbed", "joy.settlement_hello",
+                "sad.nest_yield", "joy.pee_leak_joy", "joy.street_joy"}) {
+            assertTrue(Moments.milestone(sem), sem + " should defer behind held faces/lines");
+        }
+        assertTrue(FaceRules.milestoneDisplaces(false, true, false, false), "event beat replaces idle decorative face");
+        assertFalse(FaceRules.milestoneDisplaces(false, false, true, false), "waits behind sounding line");
+        assertFalse(FaceRules.milestoneDisplaces(false, false, false, true), "waits behind bound beat");
+    }
 }

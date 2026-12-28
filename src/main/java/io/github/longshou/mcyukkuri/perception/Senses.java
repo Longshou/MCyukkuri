@@ -273,6 +273,10 @@ public final class Senses {
     }
 
     /** Solid cells (full blocks other than leaves, glass, shut doors) on the straight line from the source to the listener's ear. */
+    public static int wallLayers(Level level, Vec3 at, BlockPos accept, LivingEntity body) {
+        return layers(level, at, accept, body);
+    }
+
     private static int layers(Level level, Vec3 at, BlockPos accept, LivingEntity body) {
         var source = BlockPos.containing(at);
         var ear = BlockPos.containing(body.getEyePosition());

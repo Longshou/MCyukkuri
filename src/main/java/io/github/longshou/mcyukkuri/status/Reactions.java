@@ -8,12 +8,22 @@ import io.github.longshou.mcyukkuri.life.NeedWarnings.Need;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.random.ModRandom;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Perception and reaction arbitration for ordinary (prey) individuals.
@@ -157,15 +167,57 @@ public final class Reactions {
                 || YukkuriWorldData.get(level).affinity(a.getUUID(), b.getUUID()) >= BondLevels.AFFINITY_CLOSE;
     }
 
-    /** Every yukkuri that sees or hears a lightning strike reacts to the clap (CommonRegistration, shared perception layer). */
-    public static void lightning(EntityJoinLevelEvent event) {
-        if (event.loadedFromDisk() || !(event.getEntity() instanceof LightningBolt bolt) || !(event.getLevel() instanceof ServerLevel level)) return;
+    private static final Map<ResourceKey<Level>, Long> NEXT_THUNDER_CLAP = new ConcurrentHashMap<>();
+
+    /** Dispatches a perceived thunder clap (from a real bolt or an ambient storm roll) through the shared Senses layer. */
+    public static void dispatchThunder(ServerLevel level, Vec3 at, String source) {
         long now = level.getGameTime();
-        var at = bolt.position();
         for (var witness : Senses.witnesses(level, at, null, Cue.THUNDER)) {
             var y = witness.body();
             if (!thunderListener(y)) continue;
-            y.status().reactions().weather.clap(now, Math.sqrt(y.distanceToSqr(bolt)), witness.via());
+            boolean muffled = Senses.wallLayers(level, at, null, y) > 0;
+            y.status().reactions().weather.clap(now, Math.sqrt(y.distanceToSqr(at)), witness.via(), muffled, source);
         }
+    }
+
+    /** Ambient thunder rolls during active rain-bearing storms so thunder fright does not depend solely on direct lightning hits. */
+    public static void tickThunder(ServerTickEvent.Post event) {
+        for (var level : event.getServer().getAllLevels()) {
+            if (!ThunderFear.stormActive(level.isRaining(), level.isThundering(), level.getThunderLevel(1.0f))) {
+                NEXT_THUNDER_CLAP.remove(level.dimension());
+                continue;
+            }
+            long now = level.getGameTime();
+            if (now % 20 != 0) continue;
+            long due = NEXT_THUNDER_CLAP.getOrDefault(level.dimension(), 0L);
+            if (now < due) continue;
+            var listeners = new ArrayList<YukkuriEntity>();
+            for (var entity : level.getAllEntities()) {
+                if (entity instanceof YukkuriEntity y && thunderListener(y) && Sky.open(level, y.blockPosition()) == Sky.STORM)
+                    listeners.add(y);
+            }
+            var rng = ModRandom.world(level);
+            if (listeners.isEmpty()) {
+                NEXT_THUNDER_CLAP.put(level.dimension(), now + 100);
+                continue;
+            }
+            var anchor = listeners.get(rng.nextInt(listeners.size()));
+            double angle = rng.nextDouble() * Math.PI * 2.0;
+            double dist = 18.0 + rng.nextDouble() * 38.0;
+            int bx = (int) Math.round(anchor.getX() + Math.cos(angle) * dist);
+            int bz = (int) Math.round(anchor.getZ() + Math.sin(angle) * dist);
+            var probe = new BlockPos(bx, anchor.blockPosition().getY(), bz);
+            if (level.hasChunkAt(probe) && Sky.open(level, probe) == Sky.STORM) {
+                int by = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
+                dispatchThunder(level, new Vec3(bx + 0.5, by + 2.0, bz + 0.5), "ambient");
+            }
+            NEXT_THUNDER_CLAP.put(level.dimension(), now + ThunderFear.nextClapInterval(rng.nextDouble()));
+        }
+    }
+
+    /** Every yukkuri that sees or hears a lightning strike reacts to the clap (CommonRegistration, shared perception layer). */
+    public static void lightning(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() || !(event.getEntity() instanceof LightningBolt bolt) || !(event.getLevel() instanceof ServerLevel level)) return;
+        dispatchThunder(level, bolt.position(), "bolt");
     }
 }

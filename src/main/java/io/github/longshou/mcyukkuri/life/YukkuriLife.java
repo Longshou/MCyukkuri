@@ -1285,8 +1285,8 @@ public final class YukkuriLife {
     public void poolRinse(){hygiene=Math.min(100,hygiene+15);wetness=Math.min(100,wetness+5);}
     /** A step of a juice soak: cleaner, and the marks fade a grade now and then. Orange juice is not water, so it does not wet the body. */
     public void juiceSoakStep(boolean washMarks){hygiene=Math.min(100,hygiene+JuiceTub.HYGIENE_STEP);if(washMarks)entity.status().marks().washed();}
-    /** A finished shake throws half the water off the body (project design); returns the wetness before. */
-    public float shakeOff(){float before=wetness;wetness=wetness/2;return before;}
+    /** A finished shake throws water off the body; dirty, matted skin retains more dampness (MoldContagion#shakeKeep). */
+    public float shakeOff(){float before=wetness;wetness=wetness*io.github.longshou.mcyukkuri.body.MoldContagion.shakeKeep(hygiene);return before;}
     public long ageTicks() { return ageTicks; }
     public GlobalPos home(){ return home.home(); }
     public boolean naturalHome(){ return home.naturalHome(); }
@@ -1815,7 +1815,7 @@ public final class YukkuriLife {
             } else {
                 if (entity.isInWaterOrBubble()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(8));
                 else if (rainOnBody()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(3));
-                else wetness = Math.max(0, wetness - 3);
+                else wetness = Math.max(0, wetness - io.github.longshou.mcyukkuri.body.MoldContagion.dryRate(hygiene));
                 if (!entity.isInWaterOrBubble() && wetness >= YukkuriConfig.WET_DAMAGE_THRESHOLD.get() && ageTicks % 100 == 0) {
                     float before = entity.getHealth();
                     boolean accepted = entity.hurt(soaking(), 1);
