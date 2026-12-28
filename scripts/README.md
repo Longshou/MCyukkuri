@@ -123,6 +123,7 @@
 |`safe_edit.py`|Replace one exact occurrence in a file…|
 |`scene_script.py`|Print what a scene shows as a script to…|
 |`update_museum_runtime.py`|Install a local or CI runtime for this…|
+|`wild_review.py`|Judge acts as they happen by themselves…|
 
 ### 统一导出与资源生成
 
@@ -354,4 +355,5 @@
 |`test_smoke_tiers.py`|The two tiers of a smoke run…|
 |`test_update_museum_runtime.py`|Unit tests for update_museum_runtime.py…|
 |`test_wiki_fandom.py`|Offline regressions for fandom cache…|
+|`test_wild_review.py`|Unit tests for scripts/wild_review.py…|
 <!-- script-index:end -->
