@@ -32,7 +32,7 @@ final class MooredRest {
             return List.of(() -> new Step.Wait(asked, 40, Behaviors.BOAT_DRIFT));
         }
         // Only wait briefly when the hull is gliding down; if her own body cannot rest now, end cleanly instead of hanging 2400 ticks.
-        if (!body.life().readyForCarrierRest(skipHunger) || Waters.cell(hat) == null) {
+        if (!body.life().readyForCarrierRest(skipHunger) || Waters.floatCell(hat) == null) {
             GameplayLog.limited(body, "aquatic", id + ".hold", 400, "{} declined {}restable={} hold={}", id, detail, Waters.restable(hat),
                     String.valueOf(body.life().carrierRestHold(skipHunger)));
             return null;
