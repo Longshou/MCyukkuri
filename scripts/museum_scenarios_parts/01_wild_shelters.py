@@ -559,12 +559,16 @@ def _empty_nest_scene():
     def flooded_north_mound(x0, z0, stock_items=('apple',)):
         stock = ','.join(f'{{Slot:{i}b,id:"minecraft:{item}",count:1}}' for i, item in enumerate(stock_items))
         core_cmd = block(x0, 0, z0, f'mcyukkuri:forest_burrow[facing=north]{{Condition:100,Lining:2,Branches:0,'
-                         f'NaturalBeds:[L;{cell(x0 - 1, z0 + 2)},{cell(x0 + 1, z0 + 2)},{cell(x0 - 1, z0 + 3)},{cell(x0 + 1, z0 + 3)}],'
+                         f'NaturalBeds:[L;{cell(x0 - 1, z0 + 2)},{cell(x0 + 1, z0 + 2)},{cell(x0 - 1, z0 + 3)},{cell(x0 + 1, z0 + 5)}],'
                          f'NaturalPile:{cell(x0 + 1, z0 + 1)},NaturalPileStand:{cell(x0, z0 + 1)},Pile:{cell(x0 + 1, z0 + 1)}}}')
         base = [
-            box(x0 - 2, 0, z0, x0 + 2, 2, z0 + 5, 'minecraft:dirt'),
-            box(x0 - 2, 3, z0, x0 + 2, 3, z0 + 5, 'minecraft:grass_block'),
+            box(x0 - 2, 0, z0, x0 + 2, 2, z0 + 6, 'minecraft:dirt'),
+            box(x0 - 2, 3, z0, x0 + 2, 3, z0 + 6, 'minecraft:grass_block'),
             box(x0 - 1, 0, z0 + 1, x0 + 1, 1, z0 + 4, 'minecraft:air'),
+            # Sealed 1x1 rear bed alcove flooded after assignment: triggers real flooded() without soaking the doorway or babies.
+            block(x0 + 1, 0, z0 + 4, 'minecraft:dirt'),
+            block(x0 + 1, 1, z0 + 4, 'minecraft:dirt'),
+            block(x0 + 1, 0, z0 + 5, 'minecraft:air'),
             # Keep the doorway closed and core absent until Marisa skips the middle mound, so she never claims this backup box.
             block(x0, 0, z0 - 1, 'minecraft:dirt'),
             block(x0, 1, z0 - 1, 'minecraft:dirt'),
@@ -646,7 +650,7 @@ def _empty_nest_scene():
               f'run {box(-1, 0, 11, -1, 3, 11, "minecraft:air")}',
               squatter_housed, tries=90, every=10, first=14),
         Retry(f'execute if entity {squatter_mate_housed} if entity {squatter_baby_housed} '
-              f'run {block(-1, -1, 12, "minecraft:oak_slab[type=top,waterlogged=true]")}',
+              f'run {block(0, 0, 17, "minecraft:water")}',
               squatter_housed, tries=90, every=10, first=14),
     ]
     add(sid, 'meadow', '占空窝：空洞安家、痕迹迟疑、全家迁占、归家相争与出门封洞', '没挡板的洞算空窝：入住、迟疑、搬家、相争与封洞',
