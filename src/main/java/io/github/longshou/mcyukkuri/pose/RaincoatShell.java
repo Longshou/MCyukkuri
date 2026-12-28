@@ -547,14 +547,17 @@ public final class RaincoatShell {
             n.set(0, -1, 0); point(a0, tops[i] - deep, -.02f * unit, e1); point(a1, tops[i + 1] - deep, -.02f * unit, e2);
             quad(INSIDE_UV, d, n, 0, 0, c, n, 1, 0, e2, n, 1, 1, e1, n, 0, 1);
             n.set(0, 1, 0); skin(a1, tops[i + 1], c); skin(a0, tops[i], d);
-            quad(BAND_UV, a, n, u0, 0, b, n, u1, 0, c, n, u1, .6f, d, n, u0, .6f);
+            // the border's width, then the cloth that tucks in against the cheeks
+            float rim = 1.2f * thick; point(a0, tops[i], thick - rim, e1); point(a1, tops[i + 1], thick - rim, e2);
+            quad(BAND_UV, a, n, u0, 0, b, n, u1, 0, e2, n, u1, .4f, e1, n, u0, .4f);
+            quad(SKIRT_UV, e1, n, .05f + u0 / 10, .4f, e2, n, .05f + u1 / 10, .4f, c, n, .05f + u1 / 10, .9f, d, n, .05f + u0 / 10, .9f);
         }
     }
 
     /** The place on the bare skin just under the front edge, where the border tucks in. */
     private void skin(float angle, float y, Vector3f out) {
         y -= .1f * unit;
-        float r = radius(flesh, angle, y) - .35f * unit;
+        float r = radius(flesh, angle, y) - 1.3f * unit; // the body narrows towards its sole
         out.set(axisX + (float) Math.sin(angle) * r, y, axisZ - (float) Math.cos(angle) * r);
     }
 
