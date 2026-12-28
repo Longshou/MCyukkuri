@@ -5,6 +5,8 @@ import io.github.longshou.mcyukkuri.random.ModRandom;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.headwear.ShellItems;
+import io.github.longshou.mcyukkuri.headwear.ShellLife;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -35,6 +37,14 @@ import net.minecraft.world.phys.Vec3;
 public final class AccessoryItem extends Item {
     public AccessoryItem(Properties properties) { super(properties); }
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){
+        if(ShellItems.isShell(stack)){
+            var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+            float max=tag.contains(ShellItems.KEY_MAX)&&tag.getFloat(ShellItems.KEY_MAX)>0f?tag.getFloat(ShellItems.KEY_MAX):ShellLife.BASE_ADULT_MAX;
+            float life=tag.contains(ShellItems.KEY_LIFE)?Math.clamp(tag.getFloat(ShellItems.KEY_LIFE),0f,max)
+                    :ShellLife.lifeForGrade(Math.clamp(tag.getInt("HatDamage"),0,ShellLife.CRITICAL),max);
+            int grade=Math.max(0,ShellLife.grade(life,max));
+            lines.add(Component.translatable("item.mcyukkuri.marisa_shell.life",Math.round(life*10)/10f,Math.round(max*10)/10f,grade).withStyle(ChatFormatting.GRAY));
+        }
         lines.add(Component.translatable("operation.mcyukkuri.hint.accessory").withStyle(ChatFormatting.GRAY));
     }
     @Override public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {

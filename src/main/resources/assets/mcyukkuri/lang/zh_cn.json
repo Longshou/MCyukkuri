@@ -1786,6 +1786,7 @@
   "notebook.mcyukkuri.chapter.accessories": "饰物与徽章\n\n按互动键（默认 R）对准它打开互动轮盘取下饰物；剪刀右键个体可剪断饰物。手持饰物右键归还，潜行右键挂到上方支撑物下。饰物有主人，复制外观不能复制身份。\n\n失饰可能影响同伴识别，不删除家谱。徽章的获得与补发，请看宠物手册，以及考官处的考试菜单。",
   "notebook.mcyukkuri.chapter.community": "野外家庭与遭遇\n\n森林可有多户聚落，亲代会照料真实幼体；流浪油也会觅食找住所。观察群落页区分成员、领袖和床位。\n\n野外情景卡仍在专项验收。观察不算喂食或收养；明确弃养与普通运输分开。",
   "item.mcyukkuri.marisa_shell": "魔理沙螺壳",
+  "item.mcyukkuri.marisa_shell.life": "螺壳耐久：%s/%s（破损 %s 级）",
   "item.mcyukkuri.marisa_kotatsu": "魔理沙的被炉",
   "activity.mcyukkuri.event_adoption": "家庭请求饲养",
   "activity.mcyukkuri.event_abandonment": "回应明确弃养",
