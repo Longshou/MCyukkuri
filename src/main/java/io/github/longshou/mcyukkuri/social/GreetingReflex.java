@@ -51,12 +51,12 @@ public final class GreetingReflex {
         HURT("greet_hurt", "squeezed_frown", YukkuriAction.BRACE, After.SOB),
         AFRAID("greet_afraid", "forced_smile_teary", YukkuriAction.TREMBLE, After.STARTLE),
         BEATEN("greet_beaten", "teary_frown", YukkuriAction.TREMBLE, After.SOB),
-        ANGRY("greet_angry", "angry", YukkuriAction.PUFF, After.RESENT),
-        EXHAUSTED("greet_exhausted", "sleepy", YukkuriAction.DROOP, null),
+        ANGRY("greet_angry", "jaw_drag", YukkuriAction.PUFF, After.RESENT),
+        EXHAUSTED("greet_exhausted", "winded_heavy", YukkuriAction.DROOP, null),
         TORMENT_PUZZLED("greet_puzzled", "confused_small", YukkuriAction.GREET, null),
         TORMENT_BOTHERED("greet_bothered", "annoyed", YukkuriAction.MOOD_FLICK, After.RESENT),
         TORMENT_PLEAD("greet_plead", "teary", YukkuriAction.BEG, After.SOB),
-        TORMENT_BROKEN("greet_broken", "squeezed_sob", YukkuriAction.TREMBLE, After.SOB);
+        TORMENT_BROKEN("greet_broken", "broken_howl", YukkuriAction.TREMBLE, After.WAIL);
 
         public final String event;
         public final String face;
@@ -74,6 +74,7 @@ public final class GreetingReflex {
     public enum After {
         STARTLE("greet_after_startle", "blurted_clamp", YukkuriAction.MOOD_FLICK),
         SOB("greet_after_sob", "squeezed_sob", YukkuriAction.COWER),
+        WAIL("greet_after_sob", "broken_swim", YukkuriAction.COWER),
         RESENT("greet_after_resent", "hmph", YukkuriAction.SULK);
 
         final String event;
@@ -409,7 +410,7 @@ public final class GreetingReflex {
         if (state == State.GLAD && !directPlayer && "first_meet".equals(why)) {
             lineEvent = "peer_stranger_greet";
         }
-        String face = chooseFace(entity, caller, state, hidden, fleeing);
+        String face = chooseFace(entity, caller, state, outcome, hidden, fleeing);
         YukkuriAction clip = hidden ? YukkuriAction.TREMBLE : chooseClip(entity, state);
 
         // Keep flight bodies on their run pose; a hidden body trembles in place with muffled audio and no bubble text (queued lines keep muffling).
@@ -459,10 +460,25 @@ public final class GreetingReflex {
                 && entity.humanRelation(caller) != SpeechAddress.HumanRelation.OWNER_HOSTILE;
     }
 
-    private static String chooseFace(YukkuriEntity entity, LivingEntity caller, State state, boolean hiding, boolean fleeing) {
+    private static String chooseFace(YukkuriEntity entity, LivingEntity caller, State state, ForcedCall.Outcome outcome,
+                                     boolean hiding, boolean fleeing) {
         if (state == State.GLAD && caller instanceof YukkuriEntity peer) {
             return entity.social().peerGreetingFaceFor(peer);
         }
+        var personality = entity.life().personality();
+        if (state == State.GLAD) {
+            return GreetingMath.gladFace(personality.relation(caller.getUUID()).closeness(), entity.pet().ownedBy(caller.getUUID()),
+                    personality.temperament().cocky());
+        }
+        if (state == State.SHY) {
+            var feeling = entity.mind().feeling();
+            if (feeling.kind() == EmotionCourse.Kind.GRIEF && !feeling.fading()) return "forlorn";
+            var contact = SocialDisposition.contact(entity, caller);
+            return contact.wariness() >= 0.30 || contact.closeness() < 0 ? "wary_squint" : state.face;
+        }
+        if (state == State.SLEEPY && outcome.angry()) return "grumpy_wake";
+        // The bold gape, the timid are uneasy.
+        if (state == State.TORMENT_PUZZLED && personality.boldness() >= 50) return "confused";
         if (state == State.MOUTH_FULL) {
             boolean worried = isFleeing(entity) || isHiding(entity) || entity.mind().unease() >= 40f
                     || entity.life().personality().fear(caller.getUUID()) >= 20;
@@ -470,9 +486,15 @@ public final class GreetingReflex {
         }
         // Eyes screwed up and smiling: only while the blow itself still stings, never as the face it keeps.
         if ((state == State.HURT || state == State.BEATEN) && entity.hurtTime > 0) return "forced_smile_pain";
+        // Out of its wits: the grin freezes on the face.
+        if (state == State.AFRAID && entity.mind().feeling().kind() == EmotionCourse.Kind.TERROR && !entity.mind().feeling().fading()) {
+            return "forced_smile_stiff";
+        }
         if (state == State.AFRAID && !fleeing && !hiding && entity.life().personality().boldness() < 40) {
             return "fawn_aside";
         }
+        // The timid swallow their anger, the others throw it at the caller.
+        if (state == State.ANGRY && personality.boldness() < 45) return "jaw_wave";
         if (state == State.EXHAUSTED && entity.mind().unease() >= 45f) {
             return "teary_pant";
         }

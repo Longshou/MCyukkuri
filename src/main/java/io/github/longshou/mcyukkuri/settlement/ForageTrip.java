@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
@@ -78,7 +79,7 @@ public final class ForageTrip extends DriveGoal {
     private Role role = Role.NONE;
     private BlockPos home, dest;
     private int radius;
-    private long startedAt, deadline, lastTrip = Long.MIN_VALUE / 2;
+    private long startedAt = -1L, deadline, lastTrip = Long.MIN_VALUE / 2;
     private int scanAfter, ticks, failures, barren, far, doorWait;
     private long failedAt;
     private double pace;
@@ -141,6 +142,11 @@ public final class ForageTrip extends DriveGoal {
     public double farthest() { return far; }
     public boolean hunting() { return hunting && phase != Phase.NONE; }
     public boolean familyOuting() { return outing() && !hunting; }
+    long startedAt() { return startedAt; }
+    boolean departureSealEligible() {
+        return outing() && phase == Phase.OUT && role == Role.FAMILY
+                && !"already_out".equals(reason) && !"leftover_load".equals(reason);
+    }
     /** Body and circumstances allow a trip now (the same gate as for family trips); read by {@link CommonHunt}. */
     boolean able() { return entity.level() instanceof ServerLevel && wild() && body(); }
     public CompoundTag debug() {
@@ -341,12 +347,14 @@ public final class ForageTrip extends DriveGoal {
         if (urgent() || !canCarryForage()) return false;
         if (entity.independence().seeOffDue()) return false;
         if (load().isEmpty() && entity.mind().feeling().prefersPartingGaze()) return false;
+        var own = shelter();
+        // Yield before starting or resuming a trip while sealing before departure or opening the own sealed door on return.
+        if (own != null && entity.status().reactions().threat().seal().blocksForage(own)) return false;
         if (phase != Phase.NONE) return true;
         if (wild() && CommonHunt.drafted(entity) != null) return true;
         if (entity.tickCount < scanAfter) return false;
-        var home = shelter();
-        // Shut in behind the twigs it opens the mouth first (DenSeal).
-        if (home == null || doorHeld(home) || home.holds(entity) && DenBarrier.sealed(home)) return false;
+        var home = own;
+        if (home == null || doorHeld(home)) return false;
         if (!load().isEmpty()) return true;
         if (!familyConditions()) return false;
         var household = household(home);
@@ -398,7 +406,11 @@ public final class ForageTrip extends DriveGoal {
         if (phase != Phase.NONE) {
             if (hunting) return true; // a hunt trip ends through its own phases (tick)
             var inside = shelter();
-            if (inside == null || !inside.getBlockPos().equals(home)) { giveUp("home_lost"); return false; }
+            if (inside == null || !inside.getBlockPos().equals(home)) {
+                var raw = entity.habitat().shelter();
+                if (raw != null && raw.getBlockPos().equals(this.home) && entity.habitat().displacedAtHome(raw)) return true;
+                giveUp("home_lost"); return false;
+            }
             // Sent home (rain, dusk) and already indoors with nothing to deliver: the trip is over; it must not hold the next one back.
             if (phase == Phase.BACK && load().isEmpty() && inside.holds(entity)) { finish(false); return false; }
             return true;
@@ -497,6 +509,8 @@ public final class ForageTrip extends DriveGoal {
     @Override public boolean stillValid() {
         if (phase == Phase.NONE || !body() || entity.bereaving()) return false;
         if (urgent()) { recoveringNeeds = true; return false; }
+        var own = shelter();
+        if (own != null && entity.status().reactions().threat().seal().blocksForage(own)) return false;
         if (!canCarryForage()) return false; // the state survives; the goal resumes when the mouth is available
         return true;
     }
@@ -580,7 +594,32 @@ public final class ForageTrip extends DriveGoal {
         ticks++;
         var level = level(); long now = level.getGameTime();
         var home = shelter();
-        if (!hunting && (home == null || !home.getBlockPos().equals(this.home))) { giveUp("home_lost"); return; }
+        ShelterBlockEntity displaced = null;
+        if (!hunting && (home == null || !home.getBlockPos().equals(this.home))) {
+            var raw = entity.habitat().shelter();
+            if (raw != null && raw.getBlockPos().equals(this.home) && entity.habitat().displacedAtHome(raw)) {
+                displaced = raw;
+                if (DenTakeover.perceivesIntruder(entity, displaced)) {
+                    if (!load().isEmpty() && !entity.habitat().absorbForageLoad()) putDownLoad();
+                    entity.habitat().noteTakeoverDiscovered(displaced.getBlockPos());
+                    reason = "home_taken";
+                    finish(false);
+                    return;
+                }
+                if (DenTakeover.perceivesOnlyOwnFamily(entity, displaced) && entity.habitat().choose(displaced)) {
+                    if (!load().isEmpty() && !entity.habitat().absorbForageLoad()) putDownLoad();
+                    entity.habitat().clearDiscoveredTakeover();
+                    GameplayLog.event(entity, "habitat", "den reclaimed own_family den={}", displaced.getBlockPos().toShortString());
+                    reason = "own_family";
+                    finish(false);
+                    return;
+                }
+            } else {
+                giveUp("home_lost");
+                return;
+            }
+        }
+        var activeDen = home != null ? home : displaced;
         far = (int) Math.max(far, Math.sqrt(entity.blockPosition().distSqr(this.home)));
         if (hunting) {
             var hunt = CommonHunt.of(entity);
@@ -599,7 +638,7 @@ public final class ForageTrip extends DriveGoal {
             case OUT -> {
                 if (!hunting && ForageThreat.threatZone(entity, dest)) { recall("threat_zone"); return; }
                 // From inside the burrow the straight line to the meadow runs through the hill: walk out of the mouth first.
-                if (!hunting && leavingHome(home)) { travel(outside(home), () -> !leavingHome(home)); return; }
+                if (!hunting && activeDen != null && leavingHome(activeDen)) { travel(outside(activeDen), () -> !leavingHome(activeDen)); return; }
                 if (horizontal(dest) < 6) {
                     travelWalk.stop();
                     phase = Phase.GATHER; ticks = 0; barren = 0; plants.stop();
@@ -610,8 +649,12 @@ public final class ForageTrip extends DriveGoal {
                 if (chief != null && chief.forageTrip() != null && chief.forageTrip().phase() == Phase.OUT && entity.distanceToSqr(chief) > 7 * 7) { travel(chief.blockPosition()); return; }
                 travel(dest);
             }
-            case GATHER -> gather(home);
-            case BACK -> { if (hunting) backToStore(); else back(home); }
+            case GATHER -> gather(activeDen);
+            case BACK -> {
+                if (hunting) backToStore();
+                else if (displaced != null) backDisplaced(displaced);
+                else back(home);
+            }
             default -> { }
         }
     }
@@ -671,6 +714,16 @@ public final class ForageTrip extends DriveGoal {
         if (load().isEmpty() && entity.life().nutrition() < OWN_MEAL_NUTRITION && entity.life().beginMeal(portion, null, false)) return;
         if (load().isEmpty()) carry(portion); else load().grow(1);
         gathered++;
+    }
+    /** Walk back toward a displaced home without touching someone else's pile until the takeover is actually perceived. */
+    private void backDisplaced(ShelterBlockEntity displaced) {
+        if (!load().isEmpty() && levy < 0) levy = Levy.portions(load().getCount(), Levy.rate(entity, false));
+        if (levy > 0 && !load().isEmpty() && payLevy(null)) return;
+        if (!displaced.holds(entity) && horizontal(outside(displaced)) > 2.5) {
+            travel(outside(displaced));
+            return;
+        }
+        travel(displaced.getBlockPos());
     }
     private void back(ShelterBlockEntity home) {
         if (!load().isEmpty() && levy < 0) levy = Levy.portions(load().getCount(), Levy.rate(entity, false));

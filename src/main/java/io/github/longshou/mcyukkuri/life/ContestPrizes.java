@@ -4,7 +4,9 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
+import io.github.longshou.mcyukkuri.settlement.DenTakeover;
 import io.github.longshou.mcyukkuri.settlement.ForagePileBlockEntity;
+import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.social.ContestOdds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -105,6 +107,52 @@ public final class ContestPrizes {
         };
     }
 
+    /**
+     * A burrow home claimed between a returning owner, a squatter, or a scoundrel evicting residents at home.
+     * Plays through all five {@link ContestOdds.Level} outcomes; ownership, food, treasures, sealing lessons,
+     * neighbor memory, and eviction migration settle atomically once a verdict is reached.
+     */
+    public static Contest.Prize denClaim(ShelterBlockEntity den, YukkuriEntity challenger, YukkuriEntity defender,
+                                         boolean challengerIsScoundrel) {
+        return new Contest.Prize() {
+            private boolean resolved;
+            @Override public String kind() { return "den_claim"; }
+            @Override public String where() { return den.getBlockPos().toString(); }
+            @Override public boolean present(YukkuriEntity probe) {
+                return !den.isRemoved() && den.sound() && !io.github.longshou.mcyukkuri.settlement.DenBarrier.sealed(den)
+                        && den.owns(defender.getUUID());
+            }
+            @Override public int need(YukkuriEntity body) {
+                if (body == defender) return 85;
+                if (body.habitat().shelter() == null) return 80;
+                return Math.max(55, 100 - Math.round(body.life().energy()));
+            }
+            @Override public int importance(YukkuriEntity body) {
+                var level = body.level();
+                int weather = (level.isNight() ? 10 : 0) + (level.isRaining() ? 8 : 0)
+                        + (level.getBiome(den.getBlockPos()).value().getBaseTemperature() < .3 ? 7 : 0);
+                int base = body == defender ? 74 : (challengerIsScoundrel ? 70 : 62);
+                return (int) Math.round(Math.clamp(base + weather, 0, 100));
+            }
+            @Override public String winLine() { return "contest_won_bed"; }
+            @Override public String contestLine(YukkuriEntity speaker) {
+                return speaker == challenger && challengerIsScoundrel ? "contest_puff_raid" : "contest_puff";
+            }
+            @Override public String puffEntry(YukkuriEntity body) {
+                return body == challenger && challengerIsScoundrel ? "anger.contest_puff_raid_size" : "anger.contest_puff_size";
+            }
+            @Override public int backing(YukkuriEntity body, YukkuriEntity rival) {
+                return DenTakeover.countVisibleAllies(body, den);
+            }
+            @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
+                if (!won || resolved) return;
+                resolved = true;
+                if (!(body.level() instanceof ServerLevel server) || !(server.getEntity(rival) instanceof YukkuriEntity other)) return;
+                DenTakeover.resolveContest(den, body, other, challenger, challengerIsScoundrel);
+            }
+        };
+    }
+
     /** The stew on a kotatsu: its keeper defends what it grew, the other wants it as hungry as it is, and hears whether it may have it. */
     public static Contest.Prize stew(YukkuriEntity keeper, Consumer<Boolean> verdict) {
         return new Contest.Prize() {
@@ -121,7 +169,6 @@ public final class ContestPrizes {
             }
         };
     }
-
     /** One portion of loose food too small for both: wanted as much as its claimant is hungry, more when it is tasty and the only food near. */
     public static Contest.Prize food(ItemEntity food) {
         return new Contest.Prize() {

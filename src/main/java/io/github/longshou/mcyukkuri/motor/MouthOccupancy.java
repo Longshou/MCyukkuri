@@ -245,6 +245,14 @@ public final class MouthOccupancy {
         return held.replace(before, new Load(Purpose.MEAL, new ArrayList<>(List.of(stack)), BodyFood.Bite.EMPTY));
     }
 
+    /** Transfers a held item load between oral purposes atomically without dropping or duplicating items. */
+    public boolean transferPurpose(Purpose from, Purpose to) {
+        var before = load();
+        if (before == null || before.purpose() != from || before.items().isEmpty() || kitInMouth() || ParentCarry.mouthCarrying(owner))
+            return false;
+        return held.replace(before, new Load(to, before.items(), BodyFood.Bite.EMPTY));
+    }
+
     public boolean releaseMeal(Predicate<ItemStack> item, Predicate<BodyFood.Bite> bite) {
         return purpose() == Purpose.MEAL
                 && held.release(load -> load.bite().isEmpty() ? item.test(load.items().getFirst()) : bite.test(load.bite()));
