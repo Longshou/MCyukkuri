@@ -635,7 +635,7 @@ def _empty_nest_scene():
                  kin=kin_of(Partner=squatter_mate_id) + ',Recovery:3600'),
               marisa_avoided, tries=90, every=20, first=11),
         Retry(f'execute if block ~-1 ~0 ~8 mcyukkuri:forest_burrow run ' +
-              yk('reimu', 0, 12, 'squatter_mate', uuid=squatter_mate_id, label='携宝搬家的灵梦', yaw=0,
+              yk('reimu', -1, 12, 'squatter_mate', uuid=squatter_mate_id, label='携宝搬家的灵梦', yaw=0,
                  nutrition=90, energy=100, rest_wait=1200, boldness=50, friendliness=60, self_control=60, intelligence=55,
                  kin=kin_of(Partner=squatter_id) + ',Recovery:3600'),
               marisa_avoided, tries=90, every=20, first=11),
