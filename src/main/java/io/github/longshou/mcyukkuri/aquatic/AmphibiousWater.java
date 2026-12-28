@@ -65,30 +65,32 @@ final class AmphibiousWater {
 
         @Override public String id() { return "return_water"; }
         @Override public long deadline() { return started + ENTER_DEADLINE; }
-        @Override public boolean satisfied() { return settled; }
+        @Override public boolean satisfied() {
+            return settled || body.isInWaterOrBubble() && body.onGround()
+                    && body.distanceToSqr(Vec3.atBottomCenterOf(bed)) <= 2.25;
+        }
         @Override public boolean ownsBodyInWater() { return true; }
         @Override public List<Method> methods() { return List.of(Plan.of("walk_into_water", this::derive)); }
 
         private List<Supplier<Step>> derive() {
             var target = Vec3.atBottomCenterOf(bed);
-            if (!body.isInWaterOrBubble() || body.distanceToSqr(target) > 1.0) {
-                if (body.isInWaterOrBubble() && body.distanceToSqr(target) <= 2.25) {
-                    settled = true;
-                    body.speak("shell_underwater");
-                    GameplayLog.event(body, "aquatic", "shell_water enter done at={}", GameplayLog.at(body.position()));
-                    return List.of();
-                }
+            if (!body.isInWaterOrBubble() || body.distanceToSqr(target) > 2.25) {
                 return List.of(() -> new Step.Do(new Walk(target)));
             }
+            if (!body.onGround()) {
+                return List.of(() -> new Step.Wait(() -> body.onGround() || !body.isInWaterOrBubble(), 60, "settle_bed"));
+            }
             settled = true;
-            body.speak("shell_underwater");
-            GameplayLog.event(body, "aquatic", "shell_water enter done at={}", GameplayLog.at(body.position()));
             return List.of();
         }
 
         @Override public void ended(IntentRunner.Result result) {
-            if (result != IntentRunner.Result.DONE)
+            if (result == IntentRunner.Result.DONE) {
+                body.speak("shell_underwater");
+                GameplayLog.event(body, "aquatic", "shell_water enter done at={}", GameplayLog.at(body.position()));
+            } else {
                 GameplayLog.event(body, "aquatic", "shell_water enter end result={} bed={}", result, bed.toShortString());
+            }
         }
     }
 

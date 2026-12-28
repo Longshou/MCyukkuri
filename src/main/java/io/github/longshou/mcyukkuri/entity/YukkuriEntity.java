@@ -712,9 +712,18 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             if (!level().isClientSide) Motor.brakeFledglingFall(this);
             Vec3 move = !level().isClientSide && family.freeFalling() ? Vec3.ZERO
                     : !level().isClientSide && profile().amphibious() && isInWaterOrBubble() && !isPassenger()
-                    ? new Vec3(input.x * 0.45, input.y, input.z * 0.45) : input;
+                    ? calmWaterMove(input) : input;
             super.travel(move);
         }
+    }
+
+    /** Scales fluid travel input so amphibious bodies walk calmly across the bed at ~half their land pace (vanilla 0.02 accel / 0.8 drag). */
+    private Vec3 calmWaterMove(Vec3 input) {
+        double len = Math.hypot(input.x, input.z);
+        if (len <= 1e-6) return input;
+        double desired = BodyAbility.groundTravel(this, Math.max(0.2, moveControl.getSpeedModifier())) * 0.5;
+        double factor = Math.min(0.95, desired * 10.0) / len;
+        return new Vec3(input.x * factor, input.y, input.z * factor);
     }
 
     /** While {@link Motor#dismount} runs the passenger stays where it actually stands; vanilla must not move it to the carrier centre. */
