@@ -88,4 +88,12 @@ class WatersKeyTest {
         assertFalse(WatersKeys.comfortAllowed(true, false, true, true, true));
         assertFalse(WatersKeys.comfortAllowed(true, true, false, true, true));
     }
+
+    @Test void waterPassableAllowsOpenWaterOnlyWhenEscapingNonCalmStart() {
+        assertTrue(WatersKeys.waterPassable(true, false, false));
+        assertTrue(WatersKeys.waterPassable(true, false, true));
+        assertFalse(WatersKeys.waterPassable(false, true, false));
+        assertTrue(WatersKeys.waterPassable(false, true, true));
+        assertFalse(WatersKeys.waterPassable(false, false, true));
+    }
 }

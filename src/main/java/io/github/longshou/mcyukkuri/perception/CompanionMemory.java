@@ -67,6 +67,16 @@ public final class CompanionMemory {
     public List<UUID> dependents() {
         return entries.values().stream().filter(Entry::dependent).map(Entry::id).toList();
     }
+    /** Parents, foster caregivers or mates seen/heard recently in this dimension and not yet found vacant. */
+    public List<Entry> recentKin(long maxAge) {
+        long now = now();
+        var out = new ArrayList<Entry>();
+        for (var e : entries.values()) {
+            if (e.relation() == Relation.PARENT_OR_MATE && local(e) && e.lastPos() != null
+                    && !vacant.contains(e.id()) && e.age(now) >= 0 && e.age(now) <= maxAge) out.add(e);
+        }
+        return out;
+    }
 
     /** Reading an offer never spends a witnessed return. The observer who just came home leaves the welcome to others. */
     public List<UUID> homecomings() {

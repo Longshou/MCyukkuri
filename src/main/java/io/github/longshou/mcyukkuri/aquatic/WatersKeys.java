@@ -87,6 +87,11 @@ public final class WatersKeys {
         return mayTry && safe && dry && (!sameHost || hasFloorRoute);
     }
 
+    /** Whether a route cell may be crossed: calm always, non-falling open water only while escaping non-calm water. */
+    static boolean waterPassable(boolean calm, boolean openWater, boolean escaping) {
+        return calm || escaping && openWater;
+    }
+
     /** Scans up to {@code limit} new candidates beyond {@code skip}, independent of how many entries {@code skip} already held. */
     static <K, T> T pickNew(Set<K> skip, int limit, Function<Set<K>, K> find, Function<K, T> accept) {
         for (int checked = 0; checked < limit; checked++) {

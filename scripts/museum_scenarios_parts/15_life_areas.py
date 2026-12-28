@@ -5,8 +5,47 @@
 # survival (hunger/drowning/cold) and adult variety are checked.
 
 from museum_dsl import MATURITY, LIFESPAN, _q, ticks
+import random
 
-LIFE_AREAS = ('life_woodland', 'life_pond', 'life_park', 'life_riverbank')
+LIFE_AREAS = ('life_woodland', 'life_pond', 'life_park', 'life_riverbank', 'life_village', 'life_snow')
+_LIFE_DAY = 24000
+
+
+def weather_schedule(seed, total_ticks, scene_id=''):
+    """Deterministic rain/thunder schedule from ``(seed, scene_id)`` at varied times of day.
+
+    Returns ``[(tick, command), ...]`` covering ``[0, total_ticks)``: starts clear, schedules one shower per game day
+    in a shuffled time-of-day band (morning/noon/dusk/night) so consecutive days differ, and guarantees thunder at least
+    once in every two-day window.
+    """
+    if total_ticks <= 0:
+        return []
+    rng = random.Random(f'{seed}:{scene_id}:life_weather')
+    bands = ((2000, 6200), (7000, 11200), (12000, 16200), (17500, 21200))
+    num_days = max(1, (total_ticks + _LIFE_DAY - 1) // _LIFE_DAY)
+    thunder_days = set()
+    for start_d in range(0, num_days, 2):
+        span = min(2, num_days - start_d)
+        thunder_days.add(start_d + rng.randrange(span))
+    order = []
+    events = []
+    for day in range(num_days):
+        if day % len(bands) == 0:
+            order = list(bands)
+            rng.shuffle(order)
+        lo, hi = order[day % len(bands)]
+        start_t = day * _LIFE_DAY + rng.randint(lo, hi)
+        if start_t >= total_ticks:
+            continue
+        is_thunder = day in thunder_days
+        dur_t = rng.randint(1400, 2800) if is_thunder else rng.randint(2000, 4200)
+        kind = 'thunder' if is_thunder else 'rain'
+        events.append((start_t, f'weather {kind} {max(1, dur_t // 20)}'))
+        end_t = start_t + dur_t
+        if end_t < total_ticks:
+            events.append((end_t, 'weather clear'))
+    events.sort(key=lambda pair: pair[0])
+    return events
 _ELDER_FAM = (f'Version:2,Initialized:1b,Stage:"ADULT",Age:960000L,Nourishment:960000L,'
               f'Maturity:{MATURITY}L,Lifespan:{LIFESPAN}L,AdultScale:1f,Scale:1f')
 _LIFE_TICKS = ticks(600)   # 10 minutes game time
@@ -194,20 +233,33 @@ def _woodland_terrain():
 
 
 _wl_pred = uid('life_woodland', 'pred')
+_wl_fm, _wl_fd, _wl_fb1, _wl_fb2 = (uid('life_woodland', k) for k in ('fm', 'fd', 'fb1', 'fb2'))
 
 add('life_woodland', 'woodland', '林地', '林地生活区',
-    '真实森林坡地上由同一套生成器造出一处聚落与一户独住家庭，东侧大橡树枝杈栖着一只捕食种',
+    '真实森林坡地上由同一套生成器造出一处聚落，东南坡大草窝住着一户独住家庭，东侧大橡树枝杈栖着一只捕食种',
     '自由逛看（无脚本）', [
         *_woodland_terrain(),
         # Shifted west from (-19,74,-84) so the east-edge burrow stays well away from the steep stream (-12..-4, -73..-62).
         'yukkuri settlement spawn band -27 75 -84',
-        # One separate family apart from the settlement on the south-east slope (south of the predator oak).
-        'yukkuri settlement spawn family 26 69 -62',
+        # Separate household on a real covered wild nest at (25..26,69,-62..-61): yk_on_nest(large=True) centers at +0.5,+0.5 -> (26,-61).
+        *_abs_large_nest(25, 69, -62, 'mcyukkuri:large_wild_nest'),
+        _at(25, 69, -62, yk_on_nest('reimu', -0.35, -0.35, 'wl_fm', large=True, uuid=_wl_fm,
+           boldness=46, friendliness=84, attachment=88, intelligence=62, self_control=72,
+           kin=kin_of(Partner=_wl_fd), nutrition=95, energy=95)),
+        _at(25, 69, -62, yk_on_nest('marisa', 0.35, -0.35, 'wl_fd', large=True, uuid=_wl_fd,
+           boldness=78, friendliness=66, attachment=76, intelligence=58, self_control=64,
+           kin=kin_of(Partner=_wl_fm), nutrition=95, energy=95)),
+        _at(25, 69, -62, yk_on_nest('reimu', -0.35, 0.35, 'wl_fb1', large=True, uuid=_wl_fb1, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=34, friendliness=78, attachment=84, kin=kin_of(Mother=_wl_fm, Father=_wl_fd), nutrition=92)),
+        _at(25, 69, -62, yk_on_nest('marisa', 0.35, 0.35, 'wl_fb2', large=True, uuid=_wl_fb2, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=68, friendliness=62, attachment=70, kin=kin_of(Mother=_wl_fm, Father=_wl_fd), nutrition=92)),
         # Predator on the east fancy oak aerie (well-fed so it perches/roams at first rather than rushing).
         _at(26, 73, -92, yk_on_nest('remilia', 0, 0, 'wl_pred', aerie=True, uuid=_wl_pred,
            boldness=58, friendliness=16, attachment=20, nutrition=100, energy=100)),
     ],
     at_spawn=[
+        *(_abs_home(n, 25, 69, -62) for n in ('wl_fm', 'wl_fd', 'wl_fb1', 'wl_fb2')),
+        *_couples(('wl_fm', 'wl_fd')),
         _abs_home('wl_pred', 26, 73, -92),
     ],
     env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(0, 0, 48, 2, 0), life_area=True, smoke=_life_smoke())
@@ -379,6 +431,7 @@ add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
         _at(91, 63, 66, yk('marisa', 0, 0, 'rb_ab', uuid=_rb_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=30, friendliness=72, attachment=80, kin=kin_of(Mother=_rb_am, Father=_rb_ad), nutrition=92)),
         _abs_afloat_now('rb_am', 104, 62, 70, True, 'rb_ab', food=6, stick=True),
+        # Brigadier requires a non-empty crew selector before food/stick; ScenarioCommands.afloat filters out owner.
         _abs_afloat_now('rb_ad', 108, 62, 62, True, 'rb_ad', food=6, stick=True),
     ],
     at_spawn=[
@@ -388,5 +441,35 @@ add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
         *_couples(('rb_pm', 'rb_pd'), ('rb_bm', 'rb_bd'), ('rb_am', 'rb_ad')),
     ],
     env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(14, 5, 76, 8, 1), life_area=True, smoke=_life_smoke())
+
+# ---------------------------------------------------------------------------------------------------- 5. 族长村庄 (WL-05, mcylab:wild birch_-176_208)
+_lv_pred = uid('life_village', 'pred')
+
+add('life_village', 'village_wild', '族长村庄', '族长村庄生活区',
+    '真实白桦林地里由生成器建起有族长、族规、公仓、嗯嗯坑与多户家庭（含赤油）的完整村庄，东侧树梢栖着一只捕食种',
+    '自由逛看（无脚本）', [
+        # Canopy aerie on the east birch edge (-146,85,208), ~30 blocks from the village plaza.
+        'fill -147 85 207 -144 86 210 minecraft:air replace minecraft:birch_leaves',
+        'fill -147 85 207 -144 86 210 minecraft:air replace minecraft:oak_leaves',
+        *_abs_large_nest(-146, 85, 208, 'mcyukkuri:predator_nest'),
+        *_abs_life_board('life_village', -194, 78, 188, 'south', ['族长村庄生活区', '族规公仓与狩猎队', '东侧树梢捕食种', '按 M 打开菜单']),
+        'yukkuri settlement spawn village_led_babies -176 78 208',
+        _at(-146, 85, 208, yk_on_nest('remilia', 0, 0, 'lv_pred', aerie=True, uuid=_lv_pred,
+           boldness=58, friendliness=16, attachment=20, nutrition=100, energy=100)),
+    ],
+    at_spawn=[
+        _abs_home('lv_pred', -146, 85, 208),
+    ],
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(-18, -22, -40, 14, 6), life_area=True, smoke=_life_smoke())
+
+
+# ---------------------------------------------------------------------------------------------------- 6. 雪原越冬 (WL-06, mcylab:wild snowy_plains_624_-176)
+add('life_snow', 'snow_wild', '雪原越冬', '雪原越冬生活区',
+    '真实雪原冬季群系里由生成器造出带保暖洞穴与越冬存粮的小群聚落，降水自然化雪',
+    '自由逛看（无脚本）', [
+        *_abs_life_board('life_snow', 612, 72, -190, 'south', ['雪原越冬生活区', '冬季群系与保暖窝', '降水自动化雪', '按 M 打开菜单']),
+        'yukkuri settlement spawn band 624 73 -176',
+    ],
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(-12, -18, -32, 12, 5), life_area=True, smoke=_life_smoke())
 
 _number_scenes()

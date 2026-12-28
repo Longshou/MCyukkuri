@@ -50,6 +50,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -114,6 +115,16 @@ final class Waters {
                 && level.getFluidState(p.above()).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty();
     }
 
+    /** Loaded non-falling water open above: a floating hull stays upright here and may rest or route back out to calm water. */
+    private static boolean openWater(Level level, BlockPos p) {
+        if (!level.hasChunkAt(p) || !level.hasChunkAt(p.above())) return false;
+        var water = level.getFluidState(p);
+        return water.is(FluidTags.WATER)
+                && (!water.hasProperty(FlowingFluid.FALLING) || !water.getValue(FlowingFluid.FALLING))
+                && level.getFluidState(p.above()).isEmpty()
+                && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty();
+    }
+
     /** The water's top over a cell's centre. */
     static Vec3 surface(Level level, BlockPos p) {
         return new Vec3(p.getX() + .5, p.getY() + level.getFluidState(p).getHeight(level, p), p.getZ() + .5);
@@ -131,6 +142,14 @@ final class Waters {
         return calm(hat.level(), p) ? p : calm(hat.level(), p.above()) ? p.above() : null;
     }
 
+    /** The calm cell a hat floats in, else its non-falling open water cell so it can rest or route back out to calm water. */
+    static BlockPos floatCell(PlacedHatEntity hat) {
+        var calmCell = cell(hat);
+        if (calmCell != null) return calmCell;
+        var p = BlockPos.containing(hat.getX(), hat.getY() - .2, hat.getZ());
+        return openWater(hat.level(), p) ? p : openWater(hat.level(), p.above()) ? p.above() : null;
+    }
+
     static List<Object> bodyKey(YukkuriEntity body) {
         var ability = BodyAbility.of(body);
         return WatersKeys.bodyKey(body.getUUID(), body.getBbWidth(), HatScale.of(body), ability.canJump(), ability.hopReach(), ability.hopHeight());
@@ -143,7 +162,7 @@ final class Waters {
      */
     static List<Vec3> route(PlacedHatEntity hat, BlockPos goal) {
         var level = hat.level();
-        var from = cell(hat);
+        var from = floatCell(hat);
         if (from == null || goal == null || goal.getY() != from.getY() || !calm(level, goal)) return List.of();
         return kept(level, WatersKeys.routeKey(level.dimension(), hat.getUUID(), hat.hullScale(), from, goal.immutable()), () -> plan(hat, from, goal));
     }
@@ -154,9 +173,12 @@ final class Waters {
         int y = from.getY();
         var taken = hulls(hat, from, RANGE);
         double x0 = from.getX() - RANGE, z0 = from.getZ() - RANGE;
+        boolean escaping = !calm(level, from);
         var grid = new HeightGrid(x0, z0, x0 + 2 * RANGE + 1, z0 + 2 * RANGE + 1, 1, (x, z) -> {
             var p = BlockPos.containing(x, y, z);
-            return calm(level, p) && (p.getX() == from.getX() && p.getZ() == from.getZ() || !hullIn(taken, p)) ? 0 : Double.NaN;
+            if (!(p.getX() == from.getX() && p.getZ() == from.getZ() || !hullIn(taken, p))) return Double.NaN;
+            boolean c = calm(level, p);
+            return WatersKeys.waterPassable(c, !c && escaping && openWater(level, p), escaping) ? 0 : Double.NaN;
         });
         var path = GridPath.find(grid, from.getX() + .5, from.getZ() + .5, goal.getX() + .5, goal.getZ() + .5, .5, SHORE_COST);
         var out = new ArrayList<Vec3>();
@@ -178,7 +200,7 @@ final class Waters {
 
     /** The next leg a paddler aims at: up to three cells along a straight stretch from {@code hat}'s cell, never cutting a bend. */
     static Vec3 leg(PlacedHatEntity hat, List<Vec3> route) {
-        var from = cell(hat);
+        var from = floatCell(hat);
         if (from == null || route.size() <= 1) return route.get(0);
         int limit = Math.min(route.size(), 3);
         var steps = new ArrayList<int[]>(limit);
@@ -384,9 +406,9 @@ final class Waters {
     /** The hull lies still: a young leaves it for the bank only then, not while it still glides into the bank under the hop. */
     static boolean moored(PlacedHatEntity hat) { return hat.getDeltaMovement().horizontalDistanceSqr() <= MOORED * MOORED; }
 
-    /** Calm or gently drifting water where a tired rider can rest without waiting indefinitely for strict mooring. */
+    /** Calm or gently drifting open non-falling water where a tired rider can rest without waiting indefinitely for strict mooring. */
     static boolean restable(PlacedHatEntity hat) {
-        return AquaticLife.afloat(hat) && cell(hat) != null
+        return AquaticLife.afloat(hat) && floatCell(hat) != null
                 && hat.getDeltaMovement().horizontalDistanceSqr() <= WaterHome.GENTLE_DRIFT * WaterHome.GENTLE_DRIFT;
     }
 
@@ -511,7 +533,7 @@ final class Waters {
     /** The bank edge nearest the hat whose calm cell in front the hat can be paddled to, not one of {@code tried}, or null (a
      *  landing, ComeAshore). */
     static Edge landing(PlacedHatEntity hat, YukkuriEntity owner, Set<BlockPos> tried, BlockPos toward) {
-        var from = cell(hat);
+        var from = floatCell(hat);
         return kept(owner.level(), WatersKeys.landingKey(owner.level().dimension(), hat.getUUID(), hat.hullScale(), owner.getUUID(),
                         from == null ? hat.blockPosition() : from, tried, toward),
                 () -> findLanding(hat, owner, tried, toward));
@@ -844,7 +866,7 @@ final class Waters {
 
     /** Nearest reachable calm water cell under overhead cover (leaves, bank overhang, roof) within {@code range}, or null. */
     static BlockPos rainShelter(PlacedHatEntity hat, YukkuriEntity body, int range) {
-        var from = cell(hat);
+        var from = floatCell(hat);
         if (from == null) return null;
         boolean skipFrom = body.life().rainOnBody()
                 && surface(hat.level(), from).subtract(hat.position()).horizontalDistance() <= ShelterAfloat.ARRIVE_DRY;
@@ -886,7 +908,7 @@ final class Waters {
      */
     static BlockPos mooring(PlacedHatEntity hat) {
         var level = hat.level();
-        var from = cell(hat);
+        var from = floatCell(hat);
         if (from == null) return null;
         if (quiet(level, from)) return from;
         var found = new ArrayList<BlockPos>();
@@ -904,12 +926,12 @@ final class Waters {
     /** A calm cell {@code min}..{@code max} blocks from the hat that it can be paddled to, picked at random among the open water
      *  on that ring, or null. */
     static BlockPos wander(PlacedHatEntity hat, int min, int max) {
-        return ring(hat, cell(hat), min, max);
+        return ring(hat, floatCell(hat), min, max);
     }
 
     /** Water a few blocks off that lies farther from {@code danger} than the hull does, the farthest she can paddle to; null when there is none. */
     static BlockPos away(PlacedHatEntity hat, Vec3 danger, int min, int max) {
-        var from = cell(hat);
+        var from = floatCell(hat);
         if (from == null) return null;
         var level = hat.level();
         var open = new ArrayList<BlockPos>();
@@ -925,7 +947,7 @@ final class Waters {
 
     /** {@link #wander} on the ring round another hat's cell (the water a convoying hat keeps alongside its parent's), or null. */
     static BlockPos around(PlacedHatEntity hat, PlacedHatEntity anchor, int min, int max) {
-        var from = cell(hat);
+        var from = floatCell(hat);
         var centre = cell(anchor);
         return from == null || centre == null || from.getY() != centre.getY() ? null : ring(hat, centre, min, max);
     }
@@ -1035,7 +1057,7 @@ final class Waters {
         synchronized (CACHE) { var k = CACHE.get(chosenKey); chosen = k == null ? null : (UUID) k.value(); }
         if (chosen != null && level instanceof ServerLevel server && server.getEntity(chosen) instanceof ItemEntity item && item.isAlive()
                 && !item.getItem().isEmpty() && wanted.test(item) && hat.getBoundingBox().inflate(range, 3, range).intersects(item.getBoundingBox())) return item;
-        var from = cell(hat);
+        var from = floatCell(hat);
         UUID id = kept(level, WatersKeys.looseKey(level.dimension(), what, hat.getUUID(), hat.hullScale(), who, from == null ? hat.blockPosition() : from, range), () -> {
             var found = findLoose(hat, range, wanted);
             return found == null ? null : found.getUUID();
@@ -1047,7 +1069,7 @@ final class Waters {
 
     private static ItemEntity findLoose(PlacedHatEntity hat, int range, Predicate<ItemEntity> wanted) {
         var level = hat.level();
-        var from = cell(hat);
+        var from = floatCell(hat);
         var items = level.getEntitiesOfClass(ItemEntity.class, hat.getBoundingBox().inflate(range, 3, range),
                 item -> item.isAlive() && !item.hasPickUpDelay() && wanted.test(item));
         items.sort(Comparator.comparingDouble(hat::distanceToSqr));
@@ -1094,7 +1116,7 @@ final class Waters {
         var diet = body.profile().diet();
         if (!diet.picks() || !body.life().seeksFood(diet.sample())) return null;
         var level = hat.level();
-        var from = cell(hat);
+        var from = floatCell(hat);
         var centre = hat.blockPosition();
         boolean canRow = Paddle.canRow(body, hat).ok();
         return kept(level, WatersKeys.key(level.dimension(), "water_plant", hat.getUUID(), hat.hullScale(), body.getUUID(), from == null ? centre : from, range, canRow), () -> {

@@ -144,6 +144,17 @@ public final class BodyDriver {
         stop(why == null ? "cancelled" : why);
     }
 
+    /** Ends a running {@link Walk} cleanly as {@link Outcome.Done} when its caller's arrival fact became true; non-walk actions still cancel. */
+    public void complete(MotorOwner candidate, String detail) {
+        if (current == null || owner == null || candidate == null) return;
+        if (candidate.ownerId() == null || !candidate.ownerId().equals(owner.ownerId())) return;
+        if (current.interruptible() && current instanceof Walk) {
+            finish(new Outcome.Done(detail == null || detail.isEmpty() ? "reached" : detail));
+            return;
+        }
+        stop(detail == null ? "reached" : detail);
+    }
+
     /** An active owner other than {@code ownerId} holds the body with its action: {@link #run} would refuse an action of {@code ownerId}. */
     public boolean heldByOther(String ownerId) {
         return current != null && owner != null && !ownerId.equals(owner.ownerId()) && owner.active() && !owner.yields();
