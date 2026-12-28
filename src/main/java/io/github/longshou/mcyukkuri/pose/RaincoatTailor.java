@@ -409,9 +409,20 @@ final class RaincoatTailor {
             coat.face(bound, ring[SIDES + next], ring[SIDES + k], ring[k], ring[next], u1, 0, u0, .62f);
             coat.face(bound, ring[2 * SIDES + next], ring[2 * SIDES + k], ring[SIDES + k], ring[SIDES + next], u1, .7f, u0, 1);
         }
-        // the dark of the opening
-        for (int k = 0; k < SIDES; k++) at(o, around, (float) Math.cos(2 * Math.PI * (k + .5) / SIDES) * 1.1f * o.half, (float) Math.sin(2 * Math.PI * (k + .5) / SIDES) * 1.1f * o.high, .07f, ring[k]);
-        for (int k = 0; k < SIDES / 2 - 1; k++) coat.face(slit, ring[k + 1], ring[SIDES - 2 - k], ring[SIDES - 1 - k], ring[k], 0, 0, 1, 1);
+        // the dark of the opening, bent round the body in four strips
+        for (int k = 0; k < SIDES / 2 - 1; k++) {
+            double over = 2 * Math.PI * (k + .5) / SIDES - Math.PI / 2, under = 2 * Math.PI * (k + 1.5) / SIDES - Math.PI / 2;
+            float x0 = (float) Math.cos(over) * 1.1f * o.half, x1 = (float) Math.cos(under) * 1.1f * o.half;
+            float y0 = (float) Math.sin(over) * 1.1f * o.high, y1 = (float) Math.sin(under) * 1.1f * o.high;
+            for (int strip = 0; strip < 4; strip++) {
+                float from = strip / 2f - 1, to = from + .5f;
+                at(o, around, x1 * from, y1, .13f, a);
+                at(o, around, x1 * to, y1, .13f, b);
+                at(o, around, x0 * to, y0, .13f, c);
+                at(o, around, x0 * from, y0, .13f, d);
+                coat.face(slit, a, b, c, d, strip / 4f, 0, (strip + 1) / 4f, 1);
+            }
+        }
 
         float wide = o.half + BOUND + (o.flap ? .35f : .3f), top, bottom;
         if (o.flap) { top = o.high + BOUND + .35f; bottom = o.high - .95f; }
