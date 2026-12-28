@@ -1637,7 +1637,7 @@ add('alone', 'meadow', '幼体落单不安呼唤；单身成体相遇主动亲�
            boldness=70, friendliness=85, attachment=85, self_control=40, nutrition=95, energy=95, social_wait=0, yaw=90),
         home('alone_a', 9, -3),
         home('alone_b', 15, -3),
-    ], env=DAY, vantage=(12, 16), note=NEW,
+    ], env=DAY, vantage=(12, 16), note='待验证：新场景，尚未在游戏里实测。',
     reads=[('读落单子油', f'yukkuri status {sel("alone_young")} raw'),
            ('读单身灵梦', f'yukkuri status {sel("alone_a")} raw'),
            ('读单身魔理沙', f'yukkuri status {sel("alone_b")} raw')],
