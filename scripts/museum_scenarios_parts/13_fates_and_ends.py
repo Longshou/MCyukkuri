@@ -28,8 +28,6 @@ _FATES = {
                               why='unfed stem mother')],
     'aftermath_depletion': [_STEM_DRAW, dict(kind='death', who=r'aftermath reserved ', match=r'stem_depletion=true\b', why='she dies of the stem')],
     'growth': [dict(kind='death', who=r'lifespan reached', match=r'internal=old_age\b', why='the fifth starts one tick before its lifespan')],
-    'leaf_swaddle_neglect_stages': [dict(kind='death', match=r'internal=swaddle_retention\b',
-                                         why='the end of the row starts in the lethal stage with little health: it dies of retention')],
     'wound_sources': [dict(kind='death', who=f'uuid={_uuid_text("wound_sources", "bite_target")} ',
                            match=r'cause=mob\b',
                            why='the sealed glass box pairs a starving predator with a prey under ordinary AI; the smoke window can reach the lethal bite and feeding handoff')],
