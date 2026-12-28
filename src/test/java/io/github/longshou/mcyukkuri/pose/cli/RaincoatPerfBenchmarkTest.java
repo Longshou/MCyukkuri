@@ -80,7 +80,7 @@ class RaincoatPerfBenchmarkTest {
             float[] vs = drawn.vertices();
             var rootMat = readMat(drawn.data().getAsJsonArray("world").get(root).getAsJsonArray());
 
-            var shell = new RaincoatShell(vs, 8, coatParts(model, headwear));
+            var shell = new RaincoatShell(id, vs, 8, coatParts(model, headwear));
             var snap = new RaincoatShell.Snapshot();
             assertTrue(shell.build((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), rootMat, idx -> true, false));
             assertTrue(shell.buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), rootMat, idx -> true, false, snap));
@@ -149,7 +149,7 @@ class RaincoatPerfBenchmarkTest {
             var idle = rp.draw(idleReq, null);
             stillVerts[m] = idle.vertices();
             stillRoots[m] = readMat(idle.data().getAsJsonArray("world").get(root).getAsJsonArray());
-            shells[m] = new RaincoatShell(stillVerts[m], 8, coatParts(model, living.getAsJsonObject(id).getAsJsonArray("accessory_prefixes")));
+            shells[m] = new RaincoatShell(id, stillVerts[m], 8, coatParts(model, living.getAsJsonObject(id).getAsJsonArray("accessory_prefixes")));
             for (int f = 0; f < FRAMES; f++) {
                 var drawReq = new JsonObject();
                 drawReq.addProperty("action", "waddle");

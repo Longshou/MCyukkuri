@@ -1704,7 +1704,7 @@ public final class YukkuriModel {
 
     private void ensureRaincoat() {
         if(raincoat!=null)return;
-        raincoat=new RaincoatShell(restVertices,8,parts.stream()
+        raincoat=new RaincoatShell(id,restVertices,8,parts.stream()
                 .map(part->new RaincoatShell.Part(part.name,part.start,part.count,accessoryPart(part),!part.anatomy.isEmpty())).toList());
         var bodySet=new java.util.TreeSet<Integer>();
         var featSet=new java.util.TreeSet<Integer>();
@@ -1728,6 +1728,7 @@ public final class YukkuriModel {
         // A broken replacement hat has no brim: hide the absent native headwear so the hood peaks as for no hat.
         boolean showNativeAcc=accessory&&brokenHat()==null;
         boolean prop=hatProp!=null||junkHat;
+        raincoat.pregnant(Belly.of(id),pregnancyBelly>.001f?pregnancyBelly:0,pregnancyContraction);
         if(entity==null){
             coated=raincoat.buildInto(this::skin,world[rootBone()],
                     index->!hairHidden(parts.get(index),hairLoss)&&(showNativeAcc||!accessoryPart(parts.get(index))),

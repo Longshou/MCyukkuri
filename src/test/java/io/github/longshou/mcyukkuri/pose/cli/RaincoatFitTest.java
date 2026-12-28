@@ -10,12 +10,15 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** The raincoat closes over skin and hair on the shipped bodies as they move (user 12-28: no clipping beside the face on the move). */
 class RaincoatFitTest {
     private static final String[] MODELS = {"reimu", "marisa", "alice", "chen", "patchouli", "myon", "remilia", "flandre", "reimu_deibu", "marisa_bean", "reimu_wasa"};
     private static final String[] CLIPS = {"idle", "waddle", "hop", "turn", "sleep", "eat", "puff", "stretch", "side_bend", "press", "be_cradled", "restrain", "rump_dance"};
+    /** What comes out of each kind: the ribbon's knot, both tails together, each wing. */
+    private static final Map<String, Integer> OPENINGS = Map.of("reimu", 1, "chen", 1, "remilia", 2, "flandre", 2);
     private static final int FLOATS = 8;
 
     private static JsonObject read(String path) throws IOException {
@@ -39,6 +42,7 @@ class RaincoatFitTest {
         var fit = drawn.getAsJsonObject("raincoat_fit");
         assertNotNull(fit, where + ": no coat");
         assertTrue(fit.get("out").getAsFloat() <= 0, where + ": " + fit);
+        assertTrue(fit.get("strays").getAsFloat() <= 0, where + ": a limb beside its opening " + fit);
         for (var value : drawn.getAsJsonArray("raincoat")) assertTrue(Float.isFinite(value.getAsFloat()), where + ": broken mesh");
     }
 
@@ -54,6 +58,9 @@ class RaincoatFitTest {
             var headwear = (living.has(id) ? living : subspecies).getAsJsonObject(id).getAsJsonArray("accessory_prefixes");
             for (String clip : CLIPS) for (float time : new float[]{.15f, .5f, .9f})
                 covers(id + " " + clip + "@" + time, pose.draw(frame(clip, time, headwear, false, 0), null).data());
+            var cut = pose.draw(frame("idle", 0, headwear, false, 0), null).data().getAsJsonObject("raincoat_fit");
+            assertEquals(OPENINGS.getOrDefault(id.split("_")[0], 0), cut.get("openings").getAsInt(), id + " openings");
+            assertEquals(id.startsWith("chen") ? 2 : 0, cut.get("pockets").getAsInt(), id + " ear pockets");
             covers(id + " without headwear", pose.draw(frame("waddle", .3f, headwear, true, 0), null).data());
             covers(id + " pregnant", pose.draw(frame("waddle", .3f, headwear, false, 1), null).data());
         }

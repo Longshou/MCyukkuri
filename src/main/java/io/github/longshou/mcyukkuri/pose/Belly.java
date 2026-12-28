@@ -122,6 +122,15 @@ public final class Belly {
         }
         throw new IllegalStateException();
     }
+    /** The corners of the grown belly's skin, both sides, in the frame of the root bone (x, y, z each). */
+    float[] surface(float belly,float contraction){
+        var out=new float[HEAD*rest[0].length*6];var p=new Vector3f();int at=0;
+        for(int r=0;r<HEAD;r++)for(var corner:rest[r]){
+            swell(p.set(corner),belly,contraction,Layer.SKIN);
+            for(int side=1;side>=-1;side-=2){out[at++]=side*p.x;out[at++]=p.y;out[at++]=p.z;}
+        }
+        return out;
+    }
     /** How high the crown of the head stands. */
     public float height(float belly){return height+(grownHeight-height)*Math.clamp(belly,0,1);}
     /** How far ahead its front lies, and the front edge of its foot. */

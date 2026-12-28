@@ -20,7 +20,8 @@ import org.joml.Vector3f;
  * and the hair behind the opening give one supporting plane per direction, and every point of the cloth lies on the planes' common
  * surface, {@link #PAD} outside all of them. Nothing under the coat can therefore come through it. What does not belong under it stays
  * outside: bangs, headbands and ears stand in the opening, hats sit on the hood, sidelocks and braids hang over the skirt
- * ({@link #clear}), a ribbon on the back of the head is carried out onto the hood, tails and wings reach through.</p>
+ * ({@link #clear}), a ribbon on the back of the head is carried out onto the hood, tails and wings reach through. The openings for them, the
+ * fittings and the print are {@link RaincoatTailor}'s.</p>
  *
  * <p>All lengths are model units (16 per block) of the standard round body; other bodies scale them by their width.</p>
  */
@@ -33,7 +34,7 @@ public final class RaincoatShell {
     /** Floats per quad in {@link Snapshot#quads}: 4 corners of (x, y, z, u, v, nx, ny, nz). */
     public static final int QUAD = 32;
     /** Width and height of the texture sheet the coordinates address (textures/misc/raincoat_wear.png). */
-    public static final int SHEET = 64;
+    public static final int SHEET = 256;
     /**
      * Distance (blocks for scale 1) beyond which non-rigid cloth drift relative to the root bone drops below a pixel: at 1080p and 70 deg
      * vertical FOV, 1 model unit = 48.2 / d px, so at 16 blocks a 0.25-unit cloth shift is ~0.75 px (matching {@link HairLod#FULL}). Beyond
@@ -48,7 +49,7 @@ public final class RaincoatShell {
      * unchanged (zero rebuild, {@link #carry} null), or carried rigidly by the live root bone when far away ({@link #carry} non-null).
      */
     public static final class Snapshot {
-        public float[] quads = new float[960 * QUAD];
+        public float[] quads = new float[1200 * QUAD];
         public int quadLength;
         public final Matrix4f toWorld = new Matrix4f(), toRoot = new Matrix4f();
         /** Non-null only on far-LOD bone-carried reuse: transforms cached model-space vertices into the live root frame. */
@@ -88,6 +89,8 @@ public final class RaincoatShell {
     private static final float CHIN = .72f, CAPE = 3.0f;
     private static final float HEM = .34f, HEM_BAND = .55f;
     private static final float CAPE_DROP = .95f, CAPE_OUT = .42f, CAPE_TRIM = .32f;
+    /** How far and how wide the hood's border is cut back over the middle of the head for a headband. */
+    private static final float NOTCH = 1.05f, NOTCH_WIDE = 1.9f;
     private static final float BAND_WIDTH = .85f, BAND_THICK = .26f;
     /** How far the skirt stands out at the hem at the front and round the sides and back, and the depth of its folds there. */
     private static final float FLARE_FRONT = .3f, FLARE = 1.05f, FOLD = .17f;
@@ -101,10 +104,13 @@ public final class RaincoatShell {
     private static final float[] EL_INV_COS = new float[ELEVATIONS], EL_TAN = new float[ELEVATIONS];
 
     /** Hood grid: arches from the right side over the crown to the left, rows from the opening to the middle and on round the back. */
-    private static final int ARCH = 24, ARCH1 = ARCH + 1, SLICES = 4, ROUND = 12, ROWS = SLICES + ROUND + 1, HOOD_VERTS = ROWS * ARCH1;
+    static final int ARCH = 24, ROWS = 17;
+    private static final int ARCH1 = ARCH + 1, SLICES = 4, ROUND = ROWS - SLICES - 1, HOOD_VERTS = ROWS * ARCH1;
     /** Skirt columns: across the front between the ends of the opening (shares of its angle), then round the back. */
-    private static final float[] FRONT = {-1, -.94f, -.88f, -.81f, -.72f, -.5f, -.25f, 0, .25f, .5f, .72f, .81f, .88f, .94f, 1};
-    private static final int BACK = 32, COLUMNS = FRONT.length + BACK - 1, FALLS = 6, SKIRT_VERTS = FALLS * COLUMNS;
+    static final float[] FRONT = {-1, -.94f, -.88f, -.81f, -.72f, -.5f, -.25f, 0, .25f, .5f, .72f, .81f, .88f, .94f, 1};
+    private static final int BACK = 32;
+    static final int COLUMNS = FRONT.length + BACK - 1, FALLS = 6;
+    private static final int SKIRT_VERTS = FALLS * COLUMNS;
     /** Heights at which a sidelock's way out over the cloth is found, up to where it leaves its root, how deep it may lie in the cloth (at least, and as a share of its thickness), and the way it goes (x, z; right side). */
     private static final int LIFTS = 16;
     private static final float LIFT_TOP = 3.6f, LOCK_SINK = .4f, LOCK_HALF = .55f, OUT_X = .89f, OUT_Z = -.45f;
@@ -186,10 +192,6 @@ public final class RaincoatShell {
         HOOD_RAY_TOWARD = Arrays.copyOf(tmpInv, totalActive);
     }
 
-    // texture sheet rectangles in texels {x, y, w, h}
-    private static final float[] HOOD_UV = {0, 0, 36, 32}, SKIRT_UV = {0, 32, 64, 16}, BAND_UV = {40, 0, 24, 4}, INSIDE_UV = {40, 8, 8, 8},
-            PEG_UV = {48, 8, 8, 8}, LOOP_UV = {56, 8, 8, 8}, HEM_UV = {0, 48, 64, 4};
-
     /** A wrapped point: a vertex, or the place where an edge between two of them crosses the opening's plane. */
     private record Point(int a, int b, float share) {}
 
@@ -224,11 +226,11 @@ public final class RaincoatShell {
     private static final float AZ_SCALE = (float) (AZIMUTHS / (2.0 * Math.PI));
     private static final float GUARD = 1.000002f;
     private static final float T0 = EL_TAN[0], T1 = EL_TAN[1], T2 = EL_TAN[2], T3 = EL_TAN[3], T4 = EL_TAN[4], T5 = EL_TAN[5];
-    private final float[] hoodX = new float[HOOD_VERTS], hoodY = new float[HOOD_VERTS], hoodZ = new float[HOOD_VERTS];
-    private final float[] hoodNX = new float[HOOD_VERTS], hoodNY = new float[HOOD_VERTS], hoodNZ = new float[HOOD_VERTS];
+    final float[] hoodX = new float[HOOD_VERTS], hoodY = new float[HOOD_VERTS], hoodZ = new float[HOOD_VERTS];
+    final float[] hoodNX = new float[HOOD_VERTS], hoodNY = new float[HOOD_VERTS], hoodNZ = new float[HOOD_VERTS];
     private final float[] hoodWX = new float[HOOD_VERTS], hoodWY = new float[HOOD_VERTS], hoodWZ = new float[HOOD_VERTS];
     private final float[] hoodWNX = new float[HOOD_VERTS], hoodWNY = new float[HOOD_VERTS], hoodWNZ = new float[HOOD_VERTS];
-    private final float[] skirtX = new float[SKIRT_VERTS], skirtY = new float[SKIRT_VERTS], skirtZ = new float[SKIRT_VERTS];
+    final float[] skirtX = new float[SKIRT_VERTS], skirtY = new float[SKIRT_VERTS], skirtZ = new float[SKIRT_VERTS];
     private final float[] skirtNX = new float[SKIRT_VERTS], skirtNY = new float[SKIRT_VERTS], skirtNZ = new float[SKIRT_VERTS];
     private final float[] skirtWX = new float[SKIRT_VERTS], skirtWY = new float[SKIRT_VERTS], skirtWZ = new float[SKIRT_VERTS];
     private final float[] skirtWNX = new float[SKIRT_VERTS], skirtWNY = new float[SKIRT_VERTS], skirtWNZ = new float[SKIRT_VERTS];
@@ -238,11 +240,20 @@ public final class RaincoatShell {
     private final Snapshot own = new Snapshot();
     private float[] mesh = new float[2400 * TRIANGLE];
     private int length, cloth;
-    private float floor, minFloorY, axisX, axisZ, opening, cape, chin, hem, openingAngle, ceiling, unit;
+    private float floor, minFloorY, chin, hem;
+    float axisX, axisZ, opening, cape, openingAngle, ceiling, unit;
+    /** The belly under the coat: its form, how far it has grown and how it presses. */
+    private Belly belly;
+    private float grown, contraction;
+    private final boolean banded;
+    /** Null only for a model without a body. */
+    private final RaincoatTailor tailor;
+    private Snapshot sewn;
+    private boolean triangles;
     private final Vector3f p = new Vector3f(), q = new Vector3f(), outPoint = new Vector3f(), outNormal = new Vector3f();
 
     /** Chooses once, on the rest mesh ({@code stride} floats per vertex), which vertices can touch the cloth and which hang over it. */
-    public RaincoatShell(float[] rest, int stride, List<Part> parts) {
+    public RaincoatShell(String model, float[] rest, int stride, List<Part> parts) {
         this.parts = List.copyOf(parts);
         int partCount = this.parts.size();
         partAccessory = new boolean[partCount];
@@ -389,7 +400,30 @@ public final class RaincoatShell {
         for (int v : ornamentV) sampled.add(v);
         for (int i = 0; i < ptA.length; i++) { sampled.add(ptA[i]); sampled.add(ptB[i]); }
         for (int v : aheadV) sampled.add(v);
+
+        boolean band = false;
+        var knots = new ArrayList<Part>();
+        if (!crownWorn) for (int i = 0; i < ornaments.size(); i++) {
+            var part = this.parts.get(ornaments.get(i));
+            float[] ownBox = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+            grow(ownBox, rest, stride, part);
+            if (ornamentVertices.get(i).length == 0) band |= ownBox[0] < 0 && ownBox[1] > 0;
+            else if (part.name.endsWith("knot")) knots.add(part);
+        }
+        banded = band;
+        if (shape((v, out) -> out.set(rest[v * stride], rest[v * stride + 1], rest[v * stride + 2]), new Matrix4f(), i -> true, false, own))
+            tailor = new RaincoatTailor(this, model, rest, stride, this.parts, knots, ceiling);
+        else tailor = null;
+        own.built = false;
+        if (tailor != null) for (int v : tailor.followed()) sampled.add(v);
         sampledVertices = sampled.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** The belly under the coat of the next wraps ({@code grown} 0..1, none at 0): the mesh of the ordinary body has one flat pane where it rounds. */
+    public void pregnant(Belly belly, float grown, float contraction) {
+        this.belly = belly;
+        this.grown = grown;
+        this.contraction = contraction;
     }
 
     private static int[] toIntArray(List<Integer> list) {
@@ -474,10 +508,18 @@ public final class RaincoatShell {
     }
 
     private boolean wrap(LeashRing.Skin skin, Matrix4f root, IntPredicate shown, boolean prop, Snapshot target, boolean writeTriangles) {
+        if (writeTriangles) length = 0;
+        if (!shape(skin, root, shown, prop, target)) return false;
+        emit(target.toWorld, target, writeTriangles, skin, shown);
+        return true;
+    }
+
+    /** Fits the cloth's surfaces round the posed body. */
+    private boolean shape(LeashRing.Skin skin, Matrix4f root, IntPredicate shown, boolean prop, Snapshot target) {
         target.built = false;
         target.quadLength = 0;
         target.carry = null;
-        if (writeTriangles) length = 0;
+        sewn = target;
         Matrix4f toWorld = target.toWorld.set(root);
         Matrix4f toRoot = target.toRoot.set(root).invert();
         float x0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, z0 = x0, z1 = x1, y0 = x0, y1 = x1;
@@ -544,6 +586,15 @@ public final class RaincoatShell {
                 if (py < aheadLowY) { covAheadX[nAhead] = px; covAheadY[nAhead] = py; covAheadZ[nAhead] = pz; nAhead++; }
             }
         }
+        if (grown > 0) {
+            var skinPoints = belly.surface(grown, contraction);
+            int count = skinPoints.length / 3;
+            var xs = new float[count]; var ys = new float[count]; var zs = new float[count];
+            for (int i = 0; i < count; i++) { xs[i] = skinPoints[i * 3]; ys[i] = skinPoints[i * 3 + 1]; zs[i] = skinPoints[i * 3 + 2]; }
+            coverBatch(bare, xs, ys, zs, count);
+            coverBatch(flesh, xs, ys, zs, count);
+            coverBatch(ahead, xs, ys, zs, count);
+        }
         coverBatch(bare, covBareX, covBareY, covBareZ, nBare);
         coverBatch(flesh, covFleshX, covFleshY, covFleshZ, nFlesh);
         coverBatch(ahead, covAheadX, covAheadY, covAheadZ, nAhead);
@@ -592,7 +643,6 @@ public final class RaincoatShell {
         target.clearToWorld.set(toWorld);
         target.clearToRoot.set(toRoot);
         target.built = true;
-        emit(toWorld, target, writeTriangles);
         return true;
     }
 
@@ -776,6 +826,11 @@ public final class RaincoatShell {
                 hoodZ[idx] += peakZ * w;
             }
         }
+        if (banded) for (int r = 0; r < 3; r++) for (int i = 0; i < ARCH1; i++) {
+            int idx = r * ARCH1 + i;
+            float across = (hoodX[idx] - axisX) / (NOTCH_WIDE * unit);
+            if (across > -1 && across < 1 && i > 3 && i < ARCH - 3) hoodZ[idx] += NOTCH * unit * (1 - across * across) * (1 - r / 3f);
+        }
         normals(ROWS, ARCH1, hoodX, hoodY, hoodZ, hoodNX, hoodNY, hoodNZ);
     }
 
@@ -818,6 +873,24 @@ public final class RaincoatShell {
     private void point(float angle, float y, float lift, Vector3f out) {
         point(angle, (float) Math.sin(angle), (float) Math.cos(angle), y, lift, out);
     }
+
+    /** A point {@code lift} outside the outermost cloth at a height: the hood, below its edge the cape, then the skirt. */
+    void wall(float angle, float y, float lift, Vector3f out) {
+        angle = wrap(angle);
+        float sin = (float) Math.sin(angle), cos = (float) Math.cos(angle);
+        if (y < cape) { point(angle, sin, cos, y, CAPE_OUT * unit * Math.min(1, (cape - y) / (CAPE_DROP * unit)) + lift, out); return; }
+        float r = radius(hPlane, angle, sin, cos, y) + lift;
+        out.set(axisX + sin * r, y, axisZ - cos * r);
+    }
+
+    /** A point {@code lift} outside the skirt. */
+    void skirtAt(float angle, float y, float lift, Vector3f out) { point(angle, y, lift, out); }
+
+    /** How far the skirt stands before the body's middle at a height. */
+    float front(float y) { return skirtRadius(0, 0, 1, y); }
+
+    /** A posed point in the frame of the root of the last wrap. */
+    void toFrame(Vector3f posed) { sewn.toRoot.transformPosition(posed); }
 
     private void normals(int rows, int columns, float[] gx, float[] gy, float[] gz, float[] ox, float[] oy, float[] oz) {
         float refY = cape - 2 * unit;
@@ -970,29 +1043,29 @@ public final class RaincoatShell {
         }
     }
 
-    private void emit(Matrix4f toWorld, Snapshot target, boolean writeTriangles) {
-        target.ensureQuads(960 * QUAD);
+    private void emit(Matrix4f toWorld, Snapshot target, boolean writeTriangles, LeashRing.Skin skin, IntPredicate shown) {
+        triangles = writeTriangles;
+        target.ensureQuads(1200 * QUAD);
         transformGrid(toWorld, HOOD_VERTS, hoodX, hoodY, hoodZ, hoodNX, hoodNY, hoodNZ, hoodWX, hoodWY, hoodWZ, hoodWNX, hoodWNY, hoodWNZ);
         transformGrid(toWorld, SKIRT_VERTS, skirtX, skirtY, skirtZ, skirtNX, skirtNY, skirtNZ, skirtWX, skirtWY, skirtWZ, skirtWNX, skirtWNY, skirtWNZ);
-        float invRow = 1f / (ROWS - 1f), invArch = 1f / ARCH, invFall = 1f / (FALLS - 1f);
         for (int r = 0; r + 1 < ROWS; r++) {
-            float v0 = r * invRow, v1 = (r + 1) * invRow;
             int row0 = r * ARCH1, row1 = (r + 1) * ARCH1;
             for (int i = 0; i < ARCH; i++) {
-                float u0 = i * invArch, u1 = (i + 1) * invArch;
-                emitGridQuad(target, writeTriangles, HOOD_UV,
-                        hoodWX, hoodWY, hoodWZ, hoodWNX, hoodWNY, hoodWNZ,
-                        row0 + i, u0, v0, row0 + i + 1, u1, v0, row1 + i + 1, u1, v1, row1 + i, u0, v1);
+                emitGridQuad(target, writeTriangles, tailor.hood, (r * ARCH + i) * 8,
+                        hoodWX, hoodWY, hoodWZ, hoodWNX, hoodWNY, hoodWNZ, row0 + i, row0 + i + 1, row1 + i + 1, row1 + i);
             }
         }
         for (int i = 0; i < COLUMNS; i++) {
             int j = (i + 1) % COLUMNS;
-            float u0 = shares[i], u1 = shares[j] > u0 ? shares[j] : 1f;
+            boolean front = i < FRONT.length - 1;
             for (int k = 0; k + 1 < FALLS; k++) {
                 int k0 = k * COLUMNS, k1 = (k + 1) * COLUMNS;
-                emitGridQuad(target, writeTriangles, SKIRT_UV,
-                        skirtWX, skirtWY, skirtWZ, skirtWNX, skirtWNY, skirtWNZ,
-                        k0 + i, u0, k * invFall, k0 + j, u1, k * invFall, k1 + j, u1, (k + 1) * invFall, k1 + i, u0, (k + 1) * invFall);
+                tailor.skirt(i, front, (skirtY[k0 + i] - hem) / unit, corners, 0);
+                tailor.skirt(j, front, (skirtY[k0 + j] - hem) / unit, corners, 2);
+                tailor.skirt(j, front, (skirtY[k1 + j] - hem) / unit, corners, 4);
+                tailor.skirt(i, front, (skirtY[k1 + i] - hem) / unit, corners, 6);
+                emitGridQuad(target, writeTriangles, corners, 0,
+                        skirtWX, skirtWY, skirtWZ, skirtWNX, skirtWNY, skirtWNZ, k0 + i, k0 + j, k1 + j, k1 + i);
             }
         }
         if (writeTriangles) cloth = length;
@@ -1002,7 +1075,16 @@ public final class RaincoatShell {
         }
         capeEdge(toWorld, target, writeTriangles);
         band(toWorld, target, writeTriangles);
+        tailor.sew(skin, shown);
         peg(toWorld, target, writeTriangles);
+    }
+    private final float[] corners = new float[8];
+
+    /** A flat piece of the fittings in the coat's frame: from its upper corner towards greater angles, then down. */
+    void face(float[] uv, Vector3f p0, Vector3f p1, Vector3f p2, Vector3f p3, float u0, float v0, float u1, float v1) {
+        e1.set(p2).sub(p0).cross(e2.set(p3).sub(p1));
+        if (e1.lengthSquared() < 1e-10f) e1.set(0, 1, 0); else e1.normalize();
+        quad(sewn.toWorld, sewn, triangles, uv, p0, e1, u0, v0, p1, e1, u1, v0, p2, e1, u1, v1, p3, e1, u0, v1);
     }
 
     private final Vector3f a = new Vector3f(), b = new Vector3f(), c = new Vector3f(), d = new Vector3f(),
@@ -1023,18 +1105,22 @@ public final class RaincoatShell {
             b.set(fx1, fy1, fz1);
             lower(fx1, fy1, fz1, trim, c);
             lower(fx0, fy0, fz0, trim, d);
-            quad(toWorld, target, writeTriangles, SKIRT_UV, a, na, .25f + u0 / 2, 0, b, nb, .25f + u1 / 2, 0, c, nb, .25f + u1 / 2, .3f, d, na, .25f + u0 / 2, .3f);
+            tailor.cape(i, 0, corners, 0);
+            tailor.cape(i + 1, 0, corners, 2);
+            tailor.cape(i + 1, trim, corners, 4);
+            tailor.cape(i, trim, corners, 6);
+            quad(toWorld, target, writeTriangles, corners, a, na, b, nb, c, nb, d, na);
             lower(fx0, fy0, fz0, CAPE_DROP, a);
             lower(fx1, fy1, fz1, CAPE_DROP, b);
-            quad(toWorld, target, writeTriangles, BAND_UV, d, na, u0, 0, c, nb, u1, 0, b, nb, u1, 1, a, na, u0, 1);
+            quad(toWorld, target, writeTriangles, tailor.band, d, na, u0, 0, c, nb, u1, 0, b, nb, u1, 1, a, na, u0, 1);
             // its underside, back to the skirt
             c.set(b).fma(-CAPE_OUT * unit, nb).add(0, inner, 0);
             d.set(a).fma(-CAPE_OUT * unit, na).add(0, inner, 0);
-            quad(toWorld, target, writeTriangles, INSIDE_UV, a, na, 0, 0, b, nb, 1, 0, c, nb, 1, 1, d, na, 0, 1);
+            quad(toWorld, target, writeTriangles, tailor.inside, a, na, 0, 0, b, nb, 1, 0, c, nb, 1, 1, d, na, 0, 1);
         }
     }
 
-    private static int capeIndex(int i) { return i < ROWS ? i * ARCH1 : (2 * ROWS - 2 - i) * ARCH1 + ARCH; }
+    static int capeIndex(int i) { return i < ROWS ? i * ARCH1 : (2 * ROWS - 2 - i) * ARCH1 + ARCH; }
 
     private void outward(float x, float z, Vector3f out) {
         out.set(x - axisX, 0, z - axisZ);
@@ -1058,15 +1144,15 @@ public final class RaincoatShell {
         int ni = (FALLS - 1) * COLUMNS + i, nj = (FALLS - 1) * COLUMNS + j;
         na.set(skirtNX[ni], skirtNY[ni], skirtNZ[ni]);
         nb.set(skirtNX[nj], skirtNY[nj], skirtNZ[nj]);
-        quad(toWorld, target, writeTriangles, HEM_UV, a, na, u0, 0, b, nb, u1, 0, c, nb, u1, 1, d, na, u0, 1);
+        quad(toWorld, target, writeTriangles, tailor.hem, a, na, u0, 0, b, nb, u1, 0, c, nb, u1, 1, d, na, u0, 1);
         // the inside of the hem, seen when the body leaves the ground
         n.set(0, -1, 0);
         point(ai, si, ci, hem + .35f * unit, -.5f * unit, a);
         point(aj, sj, cj, hem + .35f * unit, -.5f * unit, b);
-        quad(toWorld, target, writeTriangles, INSIDE_UV, d, n, 0, 0, c, n, 1, 0, b, n, 1, 1, a, n, 0, 1);
+        quad(toWorld, target, writeTriangles, tailor.inside, d, n, 0, 0, c, n, 1, 0, b, n, 1, 1, a, n, 0, 1);
     }
 
-    private static float wrap(float angle) { return angle > Math.PI ? angle - (float) (2 * Math.PI) : angle; }
+    static float wrap(float angle) { return angle > Math.PI ? angle - (float) (2 * Math.PI) : angle; }
 
     /**
      * The turned-back border of the opening: along the arch of the hood, then down both cheeks and under the mouth, closing the gap between
@@ -1082,15 +1168,15 @@ public final class RaincoatShell {
             d.set(hoodX[i], hoodY[i], hoodZ[i]).fma(thick, na).add(0, 0, -.1f * unit);
             a.set(hoodX[i], hoodY[i], hoodZ[i]).fma(thick, na).add(0, 0, wide);
             b.set(hoodX[i + 1], hoodY[i + 1], hoodZ[i + 1]).fma(thick, nb).add(0, 0, wide);
-            quad(toWorld, target, writeTriangles, BAND_UV, a, na, u0, 0, b, nb, u1, 0, c, nb, u1, 1, d, na, u0, 1);
+            quad(toWorld, target, writeTriangles, tailor.band, a, na, u0, 0, b, nb, u1, 0, c, nb, u1, 1, d, na, u0, 1);
             n.set(0, 0, 1);
             e1.set(a).fma(-2 * thick, na);
             e2.set(b).fma(-2 * thick, nb);
-            quad(toWorld, target, writeTriangles, INSIDE_UV, a, n, 0, 0, b, n, 1, 0, e2, n, 1, 1, e1, n, 0, 1);
+            quad(toWorld, target, writeTriangles, tailor.inside, a, n, 0, 0, b, n, 1, 0, e2, n, 1, 1, e1, n, 0, 1);
             n.set(0, 0, -1);
             a.set(hoodX[i], hoodY[i], hoodZ[i]).fma(-in, na).add(0, 0, .05f * unit);
             b.set(hoodX[i + 1], hoodY[i + 1], hoodZ[i + 1]).fma(-in, nb).add(0, 0, .05f * unit);
-            quad(toWorld, target, writeTriangles, BAND_UV, d, n, u0, .25f, c, n, u1, .25f, b, n, u1, 1, a, n, u0, 1);
+            quad(toWorld, target, writeTriangles, tailor.band, d, n, u0, .25f, c, n, u1, .25f, b, n, u1, 1, a, n, u0, 1);
         }
         for (int i = 0; i + 1 < FRONT.length; i++) {
             float a0 = angles[i], a1 = angles[i + 1], s0 = colSin[i], c0 = colCos[i], s1 = colSin[i + 1], c1 = colCos[i + 1];
@@ -1102,11 +1188,11 @@ public final class RaincoatShell {
             point(a1, s1, c1, tops[i + 1], thick, b);
             point(a1, s1, c1, tops[i + 1] - deep, thick, c);
             point(a0, s0, c0, tops[i] - deep, thick, d);
-            quad(toWorld, target, writeTriangles, BAND_UV, a, na, u0, .25f, b, nb, u1, .25f, c, nb, u1, 1, d, na, u0, 1);
+            quad(toWorld, target, writeTriangles, tailor.band, a, na, u0, .25f, b, nb, u1, .25f, c, nb, u1, 1, d, na, u0, 1);
             n.set(0, -1, 0);
             point(a0, s0, c0, tops[i] - deep, -.02f * unit, e1);
             point(a1, s1, c1, tops[i + 1] - deep, -.02f * unit, e2);
-            quad(toWorld, target, writeTriangles, INSIDE_UV, d, n, 0, 0, c, n, 1, 0, e2, n, 1, 1, e1, n, 0, 1);
+            quad(toWorld, target, writeTriangles, tailor.inside, d, n, 0, 0, c, n, 1, 0, e2, n, 1, 1, e1, n, 0, 1);
             n.set(0, 1, 0);
             skinPoint(a1, s1, c1, tops[i + 1], c);
             skinPoint(a0, s0, c0, tops[i], d);
@@ -1114,8 +1200,8 @@ public final class RaincoatShell {
             float rim = 1.2f * thick;
             point(a0, s0, c0, tops[i], thick - rim, e1);
             point(a1, s1, c1, tops[i + 1], thick - rim, e2);
-            quad(toWorld, target, writeTriangles, BAND_UV, a, n, u0, 0, b, n, u1, 0, e2, n, u1, .4f, e1, n, u0, .4f);
-            quad(toWorld, target, writeTriangles, SKIRT_UV, e1, n, .05f + u0 / 10, .4f, e2, n, .05f + u1 / 10, .4f, c, n, .05f + u1 / 10, .9f, d, n, .05f + u0 / 10, .9f);
+            quad(toWorld, target, writeTriangles, tailor.band, a, n, u0, 0, b, n, u1, 0, e2, n, u1, .4f, e1, n, u0, .4f);
+            quad(toWorld, target, writeTriangles, tailor.plain, e1, n, u0, 0, e2, n, u1, 0, c, n, u1, 1, d, n, u0, 1);
         }
     }
 
@@ -1126,43 +1212,45 @@ public final class RaincoatShell {
         out.set(axisX + sin * r, y, axisZ - cos * r);
     }
 
-    /** The wooden peg that closes the front, held by a loop of cord on either side. */
+    /** The wooden peg that closes the front, held by a loop of cord on either side; over a belly it moves aside with its edge of the gusset. */
     private void peg(Matrix4f toWorld, Snapshot target, boolean writeTriangles) {
-        float y = (chin + hem) / 2 + .02f * unit, high = .32f * unit, half = .8f * unit;
-        float rMid = skirtRadius(0, 0, 1, y);
-        for (int side = -1; side <= 1; side += 2) {
-            float from = side * .45f * unit, to = side * 1.8f * unit;
-            n.set(0, 0, -1);
-            point(from / rMid, y + .12f * unit, .5f * unit, a);
-            point(to / rMid, y + .12f * unit, .3f * unit, b);
-            point(to / rMid, y - .12f * unit, .3f * unit, c);
-            point(from / rMid, y - .12f * unit, .5f * unit, d);
-            quad(toWorld, target, writeTriangles, LOOP_UV, a, n, 0, 0, b, n, 1, 0, c, n, 1, 1, d, n, 0, 1);
-        }
-        point(0, 0, 1, y, .28f * unit, p);
-        float back = p.z, front = back - .5f * unit, x = axisX;
-        box(toWorld, target, writeTriangles, x - half, x + half, y - high, y + high, front, back);
+        float y = (chin + hem) / 2 + .02f * unit, high = .32f * unit, half = .8f * unit, open = RaincoatTailor.GUSSET * Math.min(1, grown);
+        tailor.close(y, open, chin - Math.min(BAND_WIDTH * unit, (chin - hem) * .36f), hem + HEM_BAND * unit);
+        point(-open * unit / front(y), y, .28f * unit, p);
+        box(toWorld, target, writeTriangles, p.x - half, p.x + half, y - high, y + high, p.z - .5f * unit, p.z);
     }
 
     private void box(Matrix4f toWorld, Snapshot target, boolean writeTriangles, float x0, float x1, float y0, float y1, float z0, float z1) {
-        n.set(0, 0, -1); quad(toWorld, target, writeTriangles, PEG_UV, a.set(x0, y1, z0), n, 0, 0, b.set(x1, y1, z0), n, 1, 0, c.set(x1, y0, z0), n, 1, 1, d.set(x0, y0, z0), n, 0, 1);
-        n.set(0, 1, 0); quad(toWorld, target, writeTriangles, PEG_UV, a.set(x0, y1, z1), n, 0, 0, b.set(x1, y1, z1), n, 1, 0, c.set(x1, y1, z0), n, 1, .3f, d.set(x0, y1, z0), n, 0, .3f);
-        n.set(0, -1, 0); quad(toWorld, target, writeTriangles, PEG_UV, a.set(x0, y0, z0), n, 0, .7f, b.set(x1, y0, z0), n, 1, .7f, c.set(x1, y0, z1), n, 1, 1, d.set(x0, y0, z1), n, 0, 1);
-        n.set(-1, 0, 0); quad(toWorld, target, writeTriangles, PEG_UV, a.set(x0, y1, z1), n, 0, 0, b.set(x0, y1, z0), n, .2f, 0, c.set(x0, y0, z0), n, .2f, 1, d.set(x0, y0, z1), n, 0, 1);
-        n.set(1, 0, 0); quad(toWorld, target, writeTriangles, PEG_UV, a.set(x1, y1, z0), n, .8f, 0, b.set(x1, y1, z1), n, 1, 0, c.set(x1, y0, z1), n, 1, 1, d.set(x1, y0, z0), n, .8f, 1);
+        n.set(0, 0, -1); quad(toWorld, target, writeTriangles, tailor.peg, a.set(x0, y1, z0), n, 0, 0, b.set(x1, y1, z0), n, 1, 0, c.set(x1, y0, z0), n, 1, 1, d.set(x0, y0, z0), n, 0, 1);
+        n.set(0, 1, 0); quad(toWorld, target, writeTriangles, tailor.peg, a.set(x0, y1, z1), n, 0, 0, b.set(x1, y1, z1), n, 1, 0, c.set(x1, y1, z0), n, 1, .3f, d.set(x0, y1, z0), n, 0, .3f);
+        n.set(0, -1, 0); quad(toWorld, target, writeTriangles, tailor.peg, a.set(x0, y0, z0), n, 0, .7f, b.set(x1, y0, z0), n, 1, .7f, c.set(x1, y0, z1), n, 1, 1, d.set(x0, y0, z1), n, 0, 1);
+        n.set(-1, 0, 0); quad(toWorld, target, writeTriangles, tailor.peg, a.set(x0, y1, z1), n, 0, 0, b.set(x0, y1, z0), n, .2f, 0, c.set(x0, y0, z0), n, .2f, 1, d.set(x0, y0, z1), n, 0, 1);
+        n.set(1, 0, 0); quad(toWorld, target, writeTriangles, tailor.peg, a.set(x1, y1, z0), n, .8f, 0, b.set(x1, y1, z1), n, 1, 0, c.set(x1, y0, z1), n, 1, 1, d.set(x1, y0, z0), n, .8f, 1);
     }
 
-    private void emitGridQuad(Snapshot target, boolean writeTriangles, float[] uv,
-                              float[] wx, float[] wy, float[] wz, float[] wnx, float[] wny, float[] wnz,
-                              int i0, float u0, float v0, int i1, float u1, float v1,
-                              int i2, float u2, float v2, int i3, float u3, float v3) {
+    private void emitGridQuad(Snapshot target, boolean writeTriangles, float[] at, int from,
+                              float[] wx, float[] wy, float[] wz, float[] wnx, float[] wny, float[] wnz, int i0, int i1, int i2, int i3) {
         int qBase = target.quadLength;
         target.ensureQuads(qBase + QUAD);
         float[] qbuf = target.quads;
-        writePre(qbuf, qBase, uv, wx[i0], wy[i0], wz[i0], wnx[i0], wny[i0], wnz[i0], u0, v0);
-        writePre(qbuf, qBase + 8, uv, wx[i1], wy[i1], wz[i1], wnx[i1], wny[i1], wnz[i1], u1, v1);
-        writePre(qbuf, qBase + 16, uv, wx[i2], wy[i2], wz[i2], wnx[i2], wny[i2], wnz[i2], u2, v2);
-        writePre(qbuf, qBase + 24, uv, wx[i3], wy[i3], wz[i3], wnx[i3], wny[i3], wnz[i3], u3, v3);
+        write(qbuf, qBase, wx[i0], wy[i0], wz[i0], wnx[i0], wny[i0], wnz[i0], at[from], at[from + 1]);
+        write(qbuf, qBase + 8, wx[i1], wy[i1], wz[i1], wnx[i1], wny[i1], wnz[i1], at[from + 2], at[from + 3]);
+        write(qbuf, qBase + 16, wx[i2], wy[i2], wz[i2], wnx[i2], wny[i2], wnz[i2], at[from + 4], at[from + 5]);
+        write(qbuf, qBase + 24, wx[i3], wy[i3], wz[i3], wnx[i3], wny[i3], wnz[i3], at[from + 6], at[from + 7]);
+        target.quadLength = qBase + QUAD;
+        if (writeTriangles) copyQuadToMesh(qbuf, qBase);
+    }
+
+    /** A quad whose corners lie at these places of the sheet. */
+    private void quad(Matrix4f toWorld, Snapshot target, boolean writeTriangles, float[] at,
+                      Vector3f p0, Vector3f n0, Vector3f p1, Vector3f n1, Vector3f p2, Vector3f n2, Vector3f p3, Vector3f n3) {
+        int qBase = target.quadLength;
+        target.ensureQuads(qBase + QUAD);
+        float[] qbuf = target.quads;
+        writeTransformed(toWorld, qbuf, qBase, p0, n0, at[0], at[1]);
+        writeTransformed(toWorld, qbuf, qBase + 8, p1, n1, at[2], at[3]);
+        writeTransformed(toWorld, qbuf, qBase + 16, p2, n2, at[4], at[5]);
+        writeTransformed(toWorld, qbuf, qBase + 24, p3, n3, at[6], at[7]);
         target.quadLength = qBase + QUAD;
         if (writeTriangles) copyQuadToMesh(qbuf, qBase);
     }
@@ -1173,10 +1261,10 @@ public final class RaincoatShell {
         int qBase = target.quadLength;
         target.ensureQuads(qBase + QUAD);
         float[] qbuf = target.quads;
-        writeTransformed(toWorld, qbuf, qBase, uv, p0, n0, u0, v0);
-        writeTransformed(toWorld, qbuf, qBase + 8, uv, p1, n1, u1, v1);
-        writeTransformed(toWorld, qbuf, qBase + 16, uv, p2, n2, u2, v2);
-        writeTransformed(toWorld, qbuf, qBase + 24, uv, p3, n3, u3, v3);
+        writeTransformed(toWorld, qbuf, qBase, p0, n0, inU(uv, u0), inV(uv, v0));
+        writeTransformed(toWorld, qbuf, qBase + 8, p1, n1, inU(uv, u1), inV(uv, v1));
+        writeTransformed(toWorld, qbuf, qBase + 16, p2, n2, inU(uv, u2), inV(uv, v2));
+        writeTransformed(toWorld, qbuf, qBase + 24, p3, n3, inU(uv, u3), inV(uv, v3));
         target.quadLength = qBase + QUAD;
         if (writeTriangles) copyQuadToMesh(qbuf, qBase);
     }
@@ -1190,23 +1278,26 @@ public final class RaincoatShell {
         length += 24;
     }
 
-    private static void writePre(float[] dst, int at, float[] uv, float x, float y, float z, float nx, float ny, float nz, float u, float v) {
+    /** A share of a rectangle of the sheet, half a texel inside it, so neighbouring rectangles never bleed in. */
+    private static float inU(float[] uv, float u) { return (uv[0] + .5f + Math.clamp(u, 0f, 1f) * (uv[2] - 1)) / SHEET; }
+    private static float inV(float[] uv, float v) { return (uv[1] + .5f + Math.clamp(v, 0f, 1f) * (uv[3] - 1)) / SHEET; }
+
+    private static void write(float[] dst, int at, float x, float y, float z, float nx, float ny, float nz, float u, float v) {
         dst[at] = x;
         dst[at + 1] = y;
         dst[at + 2] = z;
-        // half a texel inside each rectangle, so neighbouring rectangles never bleed in
-        dst[at + 3] = (uv[0] + .5f + Math.clamp(u, 0f, 1f) * (uv[2] - 1)) / SHEET;
-        dst[at + 4] = (uv[1] + .5f + Math.clamp(v, 0f, 1f) * (uv[3] - 1)) / SHEET;
+        dst[at + 3] = u;
+        dst[at + 4] = v;
         dst[at + 5] = nx;
         dst[at + 6] = ny;
         dst[at + 7] = nz;
     }
 
-    private void writeTransformed(Matrix4f toWorld, float[] dst, int at, float[] uv, Vector3f pos, Vector3f normal, float u, float v) {
+    private void writeTransformed(Matrix4f toWorld, float[] dst, int at, Vector3f pos, Vector3f normal, float u, float v) {
         toWorld.transformPosition(outPoint.set(pos));
         toWorld.transformDirection(outNormal.set(normal)).normalize();
         // cloth that would sink below the body's sole lies on the ground instead
-        writePre(dst, at, uv, outPoint.x, Math.max(outPoint.y, minFloorY), outPoint.z, outNormal.x, outNormal.y, outNormal.z, u, v);
+        write(dst, at, outPoint.x, Math.max(outPoint.y, minFloorY), outPoint.z, outNormal.x, outNormal.y, outNormal.z, u, v);
     }
 
     // ---- check -----------------------------------------------------------------------------------------------------------
@@ -1229,6 +1320,13 @@ public final class RaincoatShell {
         float x = point.x - axisX, z = point.z - axisZ, angle = (float) Math.atan2(x, -z);
         return point.y < edge(angle) && point.y > hem && Math.sqrt(x * x + z * z) >= reachOrigin(bare, axisX, point.y, axisZ, (float) Math.sin(angle), 0, (float) -Math.cos(angle));
     }
+
+    /** How far wings and tails reach past the edges of their openings in the pose of the last {@link #build}, in standard units; not positive when all pass through. */
+    public float strays(LeashRing.Skin skin, IntPredicate shown) { return tailor.strays(skin, shown); }
+
+    /** How many slits this body's coat has, and how many ear pockets. */
+    public int openings() { return tailor.openings(); }
+    public int pockets() { return tailor.pockets(); }
 
     /** Whether this vertex hangs over the coat. */
     public boolean hanging(int vertex) { return over[vertex] == 1 || over[vertex] == 2; }

@@ -191,8 +191,8 @@ def _lace(colours):
 
 
 # the raincoat: the colours of wear.py's worn sheet (oilcloth, leather binding, lining, peg)
-COAT = {'o': '#a8780c', 'd': '#dcaa14', 'y': '#fcdc30', 'L': '#fff4a4', 'b': '#ac682e', 'B': '#7a4218', 'i': '#5e3c14', 'j': '#452a0e', 'k': '#3c2414'}
-COAT_ROWS = [   # hung up empty: the pointed hood over its dark opening, the bound cape edge, the skirt closed by a peg
+COAT = {'o': '#a8780c', 'd': '#dcaa14', 'y': '#fcdc30', 'L': '#fff4a4', 'b': '#ac682e', 'B': '#7a4218', 'i': '#5e3c14', 'w': '#4f94c4', 'g': '#5ea044', 'j': '#452a0e', 'k': '#3c2414'}
+COAT_ROWS = [   # hung up empty: the pointed hood over its dark opening, the bound cape edge, the skirt with its row of drops, closed by a peg
     '................',
     '.......oo.......',
     '......oLLo......',
@@ -205,8 +205,8 @@ COAT_ROWS = [   # hung up empty: the pointed hood over its dark opening, the bou
     '.oBbbbiiiibbbBo.',
     '.oLyyybbbbyyydo.',
     '.oLyyyBkkByyydo.',
-    'oLyyLyyyyyyLyydo',
-    'oLyyLyyddyyLyydo',
+    'oLyyyyyyyyyyyydo',
+    'oLywyyywyyywyydo',
     'BbbbbbbbbbbbbbbB',
     '................']
 

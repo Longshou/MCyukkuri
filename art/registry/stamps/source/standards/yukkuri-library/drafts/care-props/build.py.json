@@ -12,7 +12,7 @@
     "standards/yukkuri-library/drafts/care-props/bags.py": "0e7181b05f71ed3db0a3f7d61c7b1ddc9f48b6e4",
     "standards/yukkuri-library/drafts/care-props/bowl.py": "95d143162adae58f55e5bb138dc7526cf0d510a0",
     "standards/yukkuri-library/drafts/care-props/build.py": "3e6241a1e8fad36270f5d34c5f462ffc35c4c0fb",
-    "standards/yukkuri-library/drafts/care-props/goods.py": "08bd6f017ea40e622f2596788e929ea86d87d21c",
+    "standards/yukkuri-library/drafts/care-props/goods.py": "a59dbcc64e1f691cf89e1f605a2543e83605e931",
     "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
     "standards/yukkuri-library/drafts/care-props/placed.py": "87cce59edd2f0be8aea07f3faaaa1ce1c2fa0d4d",
     "standards/yukkuri-library/drafts/care-props/shapes.py": "84db367e89b2904ef6482fd2f18a6902a7529ba1",
@@ -32,14 +32,14 @@
       "art/props/item-icons/": "a4937d3138cf3e0cddbb4ba81bbe1f8ca5b84a0f5bca913fb574411f64ac93ad",
       "art/props/item-icons/compass/": "d42b4c72c5fad641f5a80c1899fffd9bd014099dadaf1932bb4074088984789a",
       "standards/yukkuri-library/drafts/block-props/": "16e7dc6456674632c50152246f6b3593af018b8b8fbaba56ddc086852aafc2f9",
-      "standards/yukkuri-library/drafts/care-props/": "e76d5b483de1b9c0d1a34e5e8ad359de2e803531a0a8fde44e58b7eae11c7521",
+      "standards/yukkuri-library/drafts/care-props/": "74076fd975ed655023f91e76af1c45c5be16ae12de3372db27afdb83323d4705",
       "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
     }
   },
   "outputs": {
     "buckets": {
       "art/props/pet-goods/": "e4d72fdfe80024618f12bb0fe1104d92fd3d0ffe9598daea71750dc4facea8c5",
-      "art/props/runtime-peripheral/": "c5c9afae5e7fda840a708bdcc4f32ae7895fab77c5a97bdd3009e8e0c454dd98",
+      "art/props/runtime-peripheral/": "8bc5ae854f205e09b75353078af45b6c599a5798c8d45213f86382eec0187515",
       "art/props/runtime-peripheral/selected/burial_mound/": "f79cdfae2ad652c2302ba145b07d74a4c2d176fa5b61dad72c9f95a855fac6a1",
       "art/props/runtime-peripheral/selected/food_bowl/": "88d646d91b0a1fb00dc66e5b0973d4662f497ba3d748c5cd811475cd696a8e05",
       "art/props/runtime-peripheral/selected/food_bowl_forage/": "cd70f1baee9bed898708697430fb3159dcb415f9f22507e51ff35da4b12678d8",
@@ -120,7 +120,7 @@
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
       "art/props/pet-goods/custard_pudding.png": "8c1a4d9462c524a81a97c58ab080933ac57f87ef",
-      "art/props/pet-goods/raincoat.png": "c08e9b19236723176d01a88e4035c285d071651a",
+      "art/props/pet-goods/raincoat.png": "d54f432d66f6025f95d56161e7bbd9bce5bdac2d",
       "art/props/pet-goods/swaddle_cloth_fleece.png": "972a3a7a5bad0dedb33eea25e3c6b1daabc835e9",
       "art/props/pet-goods/swaddle_cloth_floral.png": "7ed138643577c0d09e7bb2cc4356441ce910d915",
       "art/props/pet-goods/swaddle_cloth_frill.png": "ae7aa03085552ef6162dbb1963c4a5631b4168d3",

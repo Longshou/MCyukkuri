@@ -601,8 +601,9 @@ final class RenderPose implements Overlays.Contact {
                 var part = raw.getAsJsonObject(); String name = part.get("name").getAsString();
                 parts.add(new RaincoatShell.Part(name, start(part), count(part), accessory(spec, name), !organ(part).isEmpty()));
             }
-            raincoat = new RaincoatShell(rest, 8, parts);
+            raincoat = new RaincoatShell(data.get("id").getAsString(), rest, 8, parts);
         }
+        raincoat.pregnant(shape, belly, contraction);
         return raincoat.build((vertex, out) -> out.set(belly > 0 ? grown(vertex) : skin(vertex)), world[root], raincoatShown(spec), false);
     }
     private java.util.function.IntPredicate raincoatShown(JsonObject spec) {
@@ -628,7 +629,15 @@ final class RenderPose implements Overlays.Contact {
                 if (out < worst[1]) { worst[1] = out; where[1] = part.get("name").getAsString(); }
             }
         }
+        // the belly as it is drawn, rounder than the model's own panes
+        if (belly > 0) for (int i = 0; i < bellySkin.cornerCount(); i++) {
+            var at = new Vector3f(); bellySkin.corner(i, at);
+            float out = raincoat.outside(at);
+            if (out > worst[0]) { place[0] = at.x; place[1] = at.y; place[2] = at.z; worst[0] = out; where[0] = "belly"; }
+        }
         var fit = new JsonObject();
+        fit.addProperty("openings", raincoat.openings()); fit.addProperty("pockets", raincoat.pockets());
+        fit.addProperty("strays", raincoat.strays((vertex, out) -> out.set(belly > 0 ? grown(vertex) : skin(vertex)), raincoatShown(spec)));
         fit.addProperty("out", worst[0]); fit.add("out_at", OfflineModel.array(place)); fit.addProperty("out_part", where[0]); fit.addProperty("sunk", worst[1]); fit.addProperty("sunk_part", where[1]);
         return fit;
     }
