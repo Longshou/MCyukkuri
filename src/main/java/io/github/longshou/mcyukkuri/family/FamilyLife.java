@@ -428,6 +428,10 @@ public final class FamilyLife {
     void taskTicks(int value) { taskTicks=value; }
     public Stage stage() { return stage; }
     public long age() { return age; }
+    /** Continuous developmental age in [0, 1] from newborn baby (0) to grown adult (1). */
+    public float leakAgeFraction() {
+        return stage == Stage.ADULT ? 1f : Math.clamp(age / (float) GrowthTiming.ADULT_START, 0f, 1f);
+    }
     public long nourishment() { return nourishment; }
     public long lifespan() { return lifespan; }
     public long maturityAge() { return maturity; }

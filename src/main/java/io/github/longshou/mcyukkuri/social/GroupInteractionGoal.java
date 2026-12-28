@@ -439,6 +439,7 @@ public final class GroupInteractionGoal {
                 GameplayLog.event(entity, "social", "bully strike peer={} accepted={} health={} -> {}", peer.getUUID(), hit, healthBefore, peer.getHealth());
                 stole = entity.treasure().snatchFrom(peer);
                 if (hit || stole) YukkuriSocial.quarrelled(entity, peer);
+                if (hit || stole) TauntPee.trySpray(entity, peer);
                 if(stole) {
                     entity.species().narrateTheft(true);
                     if (!hit) peer.respondToBullying(entity);

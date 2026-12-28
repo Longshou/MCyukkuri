@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.TauntPee;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
@@ -248,6 +249,7 @@ public final class Contempt {
         observer.headwear().recordScorn(target, rounds, taunt.event());
         // The scorned one answers by its own nature (flee, puff back, answer or go numb) when it has seen this: see answer().
         observer.headwear().perform(act(observer, target, Kind.HATLESS, false, rounds, taunt.event()));
+        if ("scorn_jeer".equals(taunt.beat())) TauntPee.trySpray(observer, target);
         String eventLog = taunt.event().isEmpty() ? "none" : taunt.event();
         GameplayLog.event(observer, "contempt",
                 "scorn target={} known=false intelligence={} affinity={} -> {} rounds={} event={} beat={} face={} quiet={} bored={} sanction=request_not_accepted attempted={}",
