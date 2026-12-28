@@ -149,7 +149,7 @@ def outputs(bases=False):
             for key in drawn.FRAMES:
                 buf = io.BytesIO(); hair_swatches.stamp(ident, drawn.paint(rest, face_boxes(model, rest.width), key)).save(buf, format='PNG')
                 atlases[key] = buf.getvalue()
-            for name in living:
+            for name in sorted(living):
                 files[ASSETS/'textures/entity'/ident/(name+'.png')] = atlases[drawn.key_of(name)]
             models[ident] = dict(bone_names=[b['name'] for b in model['bones']],clips={},
                                 expression_patches={name: [] for name in model.get('expression_patches', {})},selectable=selectable)
