@@ -370,6 +370,14 @@ public final class Headcount {
 
     public boolean unresolved(UUID id) { return missing(id) || seeking(id); }
 
+    /** True when this parent has noticed a dependent child missing or is actively searching for one. */
+    public boolean knowsMissingChild() {
+        for (var id : roster()) {
+            if (seeking(id) || missing(id) && foundMissing(id)) return true;
+        }
+        return false;
+    }
+
     public Account account(UUID id) {
         var e = episodes.get(id);
         return e == null ? Account.NONE : e.account;

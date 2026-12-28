@@ -12,15 +12,19 @@ final class GroomingRound {
         return canContinue && (!starting || !hasReaction);
     }
 
-    static double selfWant(float hygiene, float unease) {
+    static double selfWant(float hygiene, float unease, int boldness, int selfControl) {
         if (hygiene >= SELF_MINDS) return 0;
-        return Math.max(0, 16 + (SELF_MINDS - hygiene) * .4 - 10 * Math.clamp(unease / 70.0, 0, 1));
+        double ease = LeisureMath.leisureEaseFactor(unease, boldness, selfControl);
+        if (ease <= 0) return 0;
+        return Math.max(0, (16 + (SELF_MINDS - hygiene) * .4 - LeisureMath.worryPenalty(unease)) * ease);
     }
 
-    static double peerWant(float hygiene, float unease, double caring, int affinity) {
+    static double peerWant(float hygiene, float unease, int boldness, int selfControl, double caring, int affinity) {
         if (hygiene >= PEER_MINDS) return 0;
-        return Math.max(0, 18 + (PEER_MINDS - hygiene) * .35 + 8 * Math.clamp(caring, 0, 1)
-                + 4 * Math.clamp(affinity / 40.0, 0, 1) - 10 * Math.clamp(unease / 70.0, 0, 1));
+        double ease = LeisureMath.leisureEaseFactor(unease, boldness, selfControl);
+        if (ease <= 0) return 0;
+        return Math.max(0, (18 + (PEER_MINDS - hygiene) * .35 + 8 * Math.clamp(caring, 0, 1)
+                + 4 * Math.clamp(affinity / 40.0, 0, 1) - LeisureMath.worryPenalty(unease)) * ease);
     }
 
     static long nextAt(long now) {

@@ -295,11 +295,15 @@ public final class DailyLife {
     public static boolean wellAndFree(YukkuriEntity e, boolean continuing) {
         return wellAndFree(e, continuing, false);
     }
-    /** Variant allowing mild unease to weigh in the caller's choice instead of forbidding it; distress/weak/care still forbid. */
+    /** Variant letting mild unease fade out between 35 and 55 (shifted by boldness and self-control) instead of cutting off at 35; distress/weak/care/missing-child still forbid. */
     public static boolean wellAndFree(YukkuriEntity e, boolean continuing, boolean allowMildUnease) {
         if (e.body().weak() || e.body().dying() || Participation.distressed(e) || e.family().carry().carrying()
-                || (!allowMildUnease && e.mind().unease() >= MindLife.UNEASY) || e.leafSwaddle().needsCare() || e.woundComfort().active()) return false;
+                || e.leafSwaddle().needsCare() || e.woundComfort().active()) return false;
+        var p = e.life().personality();
+        double uneaseLimit = allowMildUnease ? LeisureMath.leisureUneaseEnd(p.boldness(), p.selfControl()) : MindLife.UNEASY;
+        if (e.mind().unease() >= uneaseLimit) return false;
         if (continuing || !e.family().adult()) return true;
+        if (e.family().headcount().knowsMissingChild()) return false;
         if (e.family().inBreedingPeriod() && e.family().partner() != null
                 && e.level() instanceof ServerLevel level && level.getEntity(e.family().partner()) instanceof YukkuriEntity mate
                 && mate.isAlive() && mate.family().inBreedingPeriod() && e.distanceToSqr(mate) <= 256 && e.hasLineOfSight(mate)) return false;
@@ -577,9 +581,12 @@ public final class DailyLife {
             boolean comfortJoin = invite.kind == Kind.NUZZLE;
             if (!available(entity, false, invite.kind == Kind.EXERCISE, false, comfortJoin)
                     || !unafraidOf(leader) || !invite.welcome && !trustsPeer(leader)
-                    || invite.kind == Kind.EXERCISE && !entity.childhood().canExercise()) continue;
+                    || invite.kind == Kind.EXERCISE && !entity.childhood().canExercise()
+                    || invite.kind == Kind.SING && entity.family().headcount().knowsMissingChild()) continue;
             var id = leader.getUUID();
-            out.add(Desire.offer(DOMAIN, "join", id, 65 + .15 * entity.life().personality().attachment(), 0,
+            double joinScore = LeisureMath.joinWant(entity.life().personality().attachment(), cooldown, invite.welcome);
+            if (joinScore <= 0) continue;
+            out.add(Desire.offer(DOMAIN, "join", id, joinScore, 0,
                     Tier.ORDINARY, () -> peerFacts(id), () -> "invited=" + invite.kind));
         }
         boolean plainAvailable = available(entity, false, false);
@@ -617,7 +624,8 @@ public final class DailyLife {
                 if (!lonely && !dollComfort && !kinComfort) continue;
                 hasVisiblePeer = true;
                 double trust = Math.clamp(entity.life().personality().trust(peer.getUUID()), 0, 100);
-                double score = lonely || dollComfort ? LeisureMath.nuzzleWant(affection, trust, entity.mind().unease()) : 0;
+                var p = entity.life().personality();
+                double score = lonely || dollComfort ? LeisureMath.nuzzleWant(affection, trust, entity.mind().unease(), p.boldness(), p.selfControl()) : 0;
                 if (kinComfort) score = Math.max(score, 38 + 24 * caring + 0.06 * trust);
                 if (score <= 0) continue;
                 UUID peerId = peer.getUUID();
@@ -636,8 +644,9 @@ public final class DailyLife {
                         () -> peerFacts(dollId), () -> "doll affection=" + affection));
             }
         }
-        // 5. Ordinary leisure (sing / dance / exercise) when bored and calm (mild unease and night weigh down).
-        double leisureScore = LeisureMath.leisureWant(boredom, entity.mind().unease(), level().isNight());
+        // 5. Ordinary leisure (sing / dance / exercise) when bored and calm (worry fades 35..55 by boldness/self-control, night weighs down).
+        var selfTraits = entity.life().personality();
+        double leisureScore = LeisureMath.leisureWant(boredom, entity.mind().unease(), selfTraits.boldness(), selfTraits.selfControl(), level().isNight());
         if (plainAvailable && leisureScore > 0 && !entity.mind().feeling().subdued() && room()
                 && TravelRange.nearHomeForLeisure(entity) && anyLeisureEligible()) {
             out.add(Desire.offer(DOMAIN, "leisure", null, leisureScore, 0, Tier.ORDINARY,
@@ -669,7 +678,8 @@ public final class DailyLife {
             return Math.max(48, 35 + 0.30 * affection);
         }
         if (s.kind == Kind.EXERCISE && entity.life().dryConstipated()) return 56;
-        return Math.max(32, LeisureMath.leisureWant(Math.max(boredom, LeisureMath.LEISURE_BOREDOM_FROM), 0, level().isNight()));
+        var p = entity.life().personality();
+        return Math.max(32, LeisureMath.leisureWant(Math.max(boredom, LeisureMath.LEISURE_BOREDOM_FROM), 0, p.boldness(), p.selfControl(), level().isNight()));
     }
 
     private Object selfFacts() { return List.of(entity.blockPosition(), boredom / 10, affection / 10); }

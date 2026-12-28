@@ -64,9 +64,11 @@ public final class Grooming extends DriveGoal implements MotorOwner {
     }
 
     private boolean canContinue() {
+        var p = entity.life().personality();
         return free(entity) && handsOff(entity) && entity.level().getGameTime() >= nextGroomAt
                 && !entity.life().groggyScoldPending()
                 && !entity.life().hasUrgentNeed() && entity.life().mealTicks() == 0 && !Participation.distressed(entity)
+                && entity.mind().unease() < LeisureMath.leisureUneaseEnd(p.boldness(), p.selfControl())
                 && !entity.family().active() && !entity.pet().busy() && !entity.dailyLife().active() && !entity.groupInteraction().active()
                 && !entity.isCommandPlaying() && !entity.family().carry().carrying()
                 && entity.component(YukkuriComponents.MOUTH).freeForExternalWork();
@@ -94,9 +96,10 @@ public final class Grooming extends DriveGoal implements MotorOwner {
         float own = entity.life().hygiene();
         float unease = entity.mind().unease();
         var other = entity.getVehicle() == null ? soiledCompanion() : null;
-        double self = GroomingRound.selfWant(own, unease);
+        var p = entity.life().personality();
+        double self = GroomingRound.selfWant(own, unease, p.boldness(), p.selfControl());
         double theirs = other == null ? 0 : GroomingRound.peerWant(other.life().hygiene(), unease,
-                entity.life().personality().temperament().caring(),
+                p.boldness(), p.selfControl(), p.temperament().caring(),
                 YukkuriWorldData.get((ServerLevel) entity.level()).affinity(entity.getUUID(), other.getUUID()));
         if (self <= 0 && theirs <= 0) return List.of();
         var target = theirs > self ? other : null;
