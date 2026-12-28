@@ -4,16 +4,18 @@
   "path": "art/props/family-life/fit_stem.py",
   "args": [],
   "code": {
-    "art/props/family-life/fit_stem.py": "eb246b1bdcef1245c196a067293c9b34edc4c533",
-    "art/props/family-life/stem_growth.py": "48ca2b080cf2428c8b0a55726e38364c06c32c11",
+    "art/props/family-life/fit_stem.py": "51d64c4a23c9586a2bf67f7a797c7a783ca1a5af",
+    "art/props/family-life/stalk.py": "693872b8d9781f7af6eb2deaf9d8022cf0753ee8",
+    "art/props/family-life/stalk_mesh.py": "1b3009a22188d5831a0ab1b652d4a98f97bf9917",
+    "art/props/family-life/stem_growth.py": "e532da04aab108a9b67dc667c7be1b6cb72702b1",
     "standards/yukkuri-library/motions/variants/lore/preview.py": "3251067758caff74b18753e24a2e7d06f9f4be0c"
   },
   "inputs": {
     "files": {
       "art/props/family-life/README.md": "8b968120432c6b41936d5fcb91e5249e2d68143b",
       "art/props/family-life/export_shed_stem.py": "7da352e94a4e4e1bc8dcdef209a186dda5c9835a",
-      "art/props/family-life/preview_stem.py": "d78e1585336bc71496bb57bb5bfcbcdaa3f69114",
-      "art/props/family-life/provenance.json": "143b62cd34f62b7371e8a72ea293013ebe152609",
+      "art/props/family-life/preview_stem.py": "c7bf9b922e16eb62a61247f313a41819bd247fb1",
+      "art/props/family-life/provenance.json": "0b63fe8c847d1f7f40c73bec7da2f60a67b696af",
       "art/props/family-life/render_growth.cjs": "2c442e5652d064cab2aa38de762e2d8c8ecc1418",
       "art/props/family-life/shed-stem-provenance.json": "3aecd58bc6899cc4901c416f29a6d831c454dcc8",
       "art/props/family-life/shed-stem.json": "d1229231231e6a5159a05b54d4b539eb4572b663",
@@ -79,11 +81,11 @@
   "listed": {},
   "producers": {},
   "input_slices": {
-    "art/props/family-life/recipe.json#inputs": "4cd8cb7668482937c376f052c41f00a7aaf4aa78956672085f57b088fbad7a72",
-    "standards/yukkuri-v1/components/common/stem.json#inputs": "cceb27f3f8318e44ee8c918c8a24dc53460590598d8abfe4f9281592858c5691"
+    "art/props/family-life/recipe.json#inputs": "8557689825e1dc44542cc21426065a3afa70121b73b23845231c2f50f96881e2",
+    "standards/yukkuri-v1/components/common/stem.json#inputs": "51b6a4f45878f3a0efc5e412426a9769b203e428cd9b16d62b6c963fd3d834bf"
   },
   "output_slices": {
-    "art/props/family-life/recipe.json#count_length_scale": "147fb17bcb27489e01994bf410094565532c2f66b1c6f75398cb5f537389851e",
-    "standards/yukkuri-v1/components/common/stem.json#fit": "911220cad0c4f4c819760e932a52c61ff75e4ae912fc1bc0b01c486d77edb02c"
+    "art/props/family-life/recipe.json#count_length_scale": "714f2e0881a0eca24fba1008a91dd635bbdb2a70444d403478d6e48400ec9970",
+    "standards/yukkuri-v1/components/common/stem.json#fit": "39b5640029fd6776ce714f6b59688ea9d35e85f0f8b2dd48c0983bbc4bea5adb"
   }
 }
