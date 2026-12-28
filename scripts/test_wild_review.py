@@ -205,6 +205,56 @@ class WildReviewTests(unittest.TestCase):
         md = wr.render_summary_md(rep)
         self.assertLessEqual(len(md.splitlines()), 60)
 
+    def test_discover_inputs_pairs_notrace_with_trace_gz(self):
+        import ast
+        import gzip
+        import colab_pool
+        tree = ast.parse(colab_pool.REMOTE_JOB_RUNNER)
+        fn_node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'split_trace_and_gz')
+        ns: dict = {}
+        exec(compile(ast.Module(body=[fn_node], type_ignores=[]), 'REMOTE_JOB_RUNNER', 'exec'), ns)
+        split_fn = ns['split_trace_and_gz']
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            raw = root / 'raw.log'
+            trace_line = '[trace] ' + json.dumps({
+                'v': 1, 'run': 'r1', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'wild',
+                'u': U1, 'k': 'pr', 'src': 'server', 'species': 'marisa', 'form': 'marisa', 'stage': 'adult',
+                'traits': {'intelligence': 50, 'friendliness': 60, 'boldness': 70, 'attachment': 50, 'self_control': 40},
+            })
+            st_line = '[trace] ' + json.dumps({
+                'v': 1, 'run': 'r1', 'seq': 2, 't': 100, 'dim': 'minecraft:overworld', 'win': 'wild',
+                'u': U1, 'k': 'st', 'src': 'server',
+                'st': {'p': [1.0, 64.0, 2.0], 'by': 45.0, 'scale': 1.0, 'hp': 10.0, 'need': {'nut': 60, 'en': 80, 'wet': 0}},
+            })
+            ch_line = '[trace] ' + json.dumps({
+                'v': 1, 'run': 'r1', 'seq': 3, 't': 102, 'dim': 'minecraft:overworld', 'win': 'wild',
+                'u': U1, 'k': 'ch', 'src': 'server', 'key': 'behavior.animation', 'a': 'idle', 'b': 'hop',
+            })
+            ev_line = f'[00:00:05] [Server thread/INFO]: [family] Marisa #1 uuid={U1} t=100 dim=minecraft:overworld pos=1, 64, 2 drive evaluated gameTime=100 from=null to=forage:graze top=[graze:70]'
+            end_line = f'[00:00:08] [Server thread/INFO]: [family] Marisa #1 uuid={U1} t=160 dim=minecraft:overworld pos=1, 64, 2 drive ended key=forage:graze reason=done held=60'
+            raw.write_text('\n'.join([trace_line, st_line, ch_line, ev_line, end_line]) + '\n', encoding='utf-8')
+            failed = root / 'failed'
+            plain = failed / 'life_pond-1.notrace.log'
+            gz = failed / 'life_pond-1.trace.log.gz'
+            split_fn(raw, plain, gz, ('[trace]',))
+            raw.unlink()
+            self.assertNotIn('[trace]', plain.read_text(encoding='utf-8'))
+            self.assertIn('drive evaluated', plain.read_text(encoding='utf-8'))
+            with gzip.open(gz, 'rt', encoding='utf-8') as fh:
+                gz_text = fh.read()
+            self.assertEqual(gz_text.count('[trace]'), 3)
+            items = wr.discover_inputs([root])
+            self.assertEqual(len(items), 1)
+            self.assertEqual(items[0]['path'], plain.resolve())
+            self.assertEqual(items[0]['extra_trace'], gz.resolve())
+            run = wr.load_log_run(items[0]['path'], items[0]['checks_dir'], extra_trace=items[0]['extra_trace'])
+            self.assertEqual(run['tier'], 'light-trace')
+            self.assertEqual(run['clip_transitions'], 1)
+            self.assertEqual(run['poses'][U1][0]['by'], 45.0)
+            self.assertEqual(run['actors'][U1]['traits']['boldness'], 70)
+            self.assertEqual(len(run['events']), 2)
+
     def test_discover_inputs_prefers_full_over_notrace(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

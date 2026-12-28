@@ -261,12 +261,13 @@ def discover_inputs(paths: list[Path]) -> list[dict[str, Any]]:
     found: list[dict[str, Any]] = []
     seen: set[Path] = set()
 
-    def add(kind: str, path: Path, checks_dir: Path | None = None):
+    def add(kind: str, path: Path, checks_dir: Path | None = None, extra_trace: Path | None = None):
         rp = path.resolve()
         if rp in seen:
             return
         seen.add(rp)
-        found.append(dict(kind=kind, path=rp, checks_dir=checks_dir))
+        found.append(dict(kind=kind, path=rp, checks_dir=checks_dir,
+                          extra_trace=extra_trace.resolve() if extra_trace else None))
 
     for raw in paths:
         p = Path(raw)
@@ -294,15 +295,26 @@ def discover_inputs(paths: list[Path]) -> list[dict[str, Any]]:
                     continue
                 if item.name.endswith(('.log', '.log.gz')) and 'latest_tail' not in item.name and 'server_stdout_tail' not in item.name:
                     candidates.append(item)
-        # Prefer full trace logs over stripped `.notrace.log` when both exist for the same stem.
-        by_stem: dict[str, Path] = {}
+        # Prefer full trace logs; otherwise pair `.notrace.log` with sibling `.trace.log.gz` returned by `colab_smoke.py --days`.
+        by_stem: dict[str, dict[str, Path]] = {}
         for item in candidates:
-            stem = item.name.replace('.notrace.log', '').replace('.log.gz', '').replace('.log', '')
-            prev = by_stem.get(stem)
-            if prev is None or ('.notrace.' in prev.name and '.notrace.' not in item.name):
-                by_stem[stem] = item
-        for item in sorted(by_stem.values()):
-            add('log', item, checks_dir=checks)
+            if item.name.endswith('.trace.log.gz'):
+                stem = item.name[:-len('.trace.log.gz')]
+                by_stem.setdefault(stem, {})['trace_gz'] = item
+            elif item.name.endswith('.notrace.log'):
+                stem = item.name[:-len('.notrace.log')]
+                by_stem.setdefault(stem, {})['notrace'] = item
+            else:
+                stem = item.name.replace('.log.gz', '').replace('.log', '')
+                by_stem.setdefault(stem, {})['full'] = item
+        for stem in sorted(by_stem):
+            slot = by_stem[stem]
+            if 'full' in slot:
+                add('log', slot['full'], checks_dir=checks)
+            elif 'notrace' in slot:
+                add('log', slot['notrace'], checks_dir=checks, extra_trace=slot.get('trace_gz'))
+            elif 'trace_gz' in slot:
+                add('log', slot['trace_gz'], checks_dir=checks)
     return found
 
 
@@ -613,9 +625,10 @@ def load_subtitles_run(sub_path: Path) -> dict[str, Any]:
     return run_data
 
 
-def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviour: bool = True) -> dict[str, Any]:
-    """Stream one server log (dense `[trace]`, light `[trace]`, or stripped `.notrace.log`) in a single pass."""
-    label = log_path.name.replace('.notrace.log', '').replace('.log.gz', '').replace('.log', '')
+def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviour: bool = True,
+                 extra_trace: Path | None = None) -> dict[str, Any]:
+    """Stream one server log (plus optional sibling `.trace.log.gz`) in a single pass."""
+    label = log_path.name.replace('.notrace.log', '').replace('.trace.log.gz', '').replace('.log.gz', '').replace('.log', '')
     checks = _load_sibling_checks(log_path, checks_dir)
     actors: dict[str, dict[str, Any]] = {}
     events: list[dict[str, Any]] = []
@@ -669,183 +682,185 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
         if end_t is None or t > end_t:
             end_t = t
 
-    with _open_log(log_path) as fh:
-        for line in fh:
-            if '[trace] ' in line:
-                trace_count += 1
-                try:
-                    row = json.loads(line.split('[trace] ', 1)[1])
-                except ValueError:
-                    continue
-                k = row.get('k')
-                t = row.get('t')
-                u = row.get('u')
-                if t is None or not u:
-                    continue
-                t = int(t)
-                touch_tick(t)
-                if keep_trace_records and len(trace_records) < 250000:
-                    row.setdefault('_window', row.get('win') or label)
-                    trace_records.append(row)
-                if k == 'pr':
-                    a = get_actor(u, t)
-                    a['species'] = row.get('species') or a['species']
-                    a['form'] = row.get('form') or a['form'] or a['species']
-                    a['stage'] = row.get('stage') or a['stage']
-                    if row.get('traits'):
-                        a['traits'] = row['traits']
-                    a['yukkuri'] = True
-                    ca = get_ca(u, t)
-                    ca.species, ca.stage, ca.yukkuri = a['species'], a['stage'], True
-                    if life_obs is not None:
-                        life_obs.on_trace(k, row, ca)
-                elif k == 'st':
-                    st_delta = row.get('st') or {}
-                    if 'animation' in st_delta or 'face' in st_delta:
-                        saw_dense_key = True
-                    merged = _merge_state(st_cache.get(u, {}), st_delta)
-                    st_cache[u] = merged
-                    a = get_actor(u, t)
-                    if merged.get('stage'):
-                        a['stage'] = merged['stage']
-                    snap = _snapshot_tuple(t, merged)
-                    if snap is not None:
-                        # Subsample identical 1t snapshots? Keep all if position/yaw/clip/face changed or every 10t.
-                        prev_p = poses[u][-1] if poses[u] else None
-                        if (prev_p is None or t - prev_p['t'] >= 10
-                                or snap['p'] != prev_p['p'] or snap['by'] != prev_p['by']
-                                or snap['animation'] != prev_p['animation'] or snap['face'] != prev_p['face']
-                                or snap['hold'] != prev_p['hold']):
-                            poses[u].append(snap)
-                    anim = st_delta.get('animation')
-                    if anim and anim != 'none' and anim != last_anim.get(u):
-                        last_anim[u] = anim
-                        clips[u].append(dict(t=t, clip=anim, src='st'))
-                        clip_transitions += 1
-                    face = st_delta.get('face')
-                    if face and face != 'none' and face != last_face.get(u):
-                        last_face[u] = face
-                        faces[u].append(dict(t=t, face=face, src='st', id='', want=None))
-                    ca = get_ca(u, t)
-                    if merged.get('p'):
-                        ca.pos = merged['p']
-                    if life_obs is not None:
-                        life_obs.on_trace(k, row, ca)
-                elif k == 'ch':
-                    if row.get('key') == 'behavior.animation':
-                        b = row.get('b')
-                        if b and b != 'none' and b != last_anim.get(u):
-                            last_anim[u] = b
-                            clips[u].append(dict(t=t, clip=b, src='ch'))
+    read_paths = ([extra_trace, log_path] if extra_trace and Path(extra_trace).is_file() else [log_path])
+    for rp in read_paths:
+        with _open_log(rp) as fh:
+            for line in fh:
+                if '[trace] ' in line:
+                    trace_count += 1
+                    try:
+                        row = json.loads(line.split('[trace] ', 1)[1])
+                    except ValueError:
+                        continue
+                    k = row.get('k')
+                    t = row.get('t')
+                    u = row.get('u')
+                    if t is None or not u:
+                        continue
+                    t = int(t)
+                    touch_tick(t)
+                    if keep_trace_records and len(trace_records) < 250000:
+                        row.setdefault('_window', row.get('win') or label)
+                        trace_records.append(row)
+                    if k == 'pr':
+                        a = get_actor(u, t)
+                        a['species'] = row.get('species') or a['species']
+                        a['form'] = row.get('form') or a['form'] or a['species']
+                        a['stage'] = row.get('stage') or a['stage']
+                        if row.get('traits'):
+                            a['traits'] = row['traits']
+                        a['yukkuri'] = True
+                        ca = get_ca(u, t)
+                        ca.species, ca.stage, ca.yukkuri = a['species'], a['stage'], True
+                        if life_obs is not None:
+                            life_obs.on_trace(k, row, ca)
+                    elif k == 'st':
+                        st_delta = row.get('st') or {}
+                        if 'animation' in st_delta or 'face' in st_delta:
+                            saw_dense_key = True
+                        merged = _merge_state(st_cache.get(u, {}), st_delta)
+                        st_cache[u] = merged
+                        a = get_actor(u, t)
+                        if merged.get('stage'):
+                            a['stage'] = merged['stage']
+                        snap = _snapshot_tuple(t, merged)
+                        if snap is not None:
+                            # Subsample identical 1t snapshots? Keep all if position/yaw/clip/face changed or every 10t.
+                            prev_p = poses[u][-1] if poses[u] else None
+                            if (prev_p is None or t - prev_p['t'] >= 10
+                                    or snap['p'] != prev_p['p'] or snap['by'] != prev_p['by']
+                                    or snap['animation'] != prev_p['animation'] or snap['face'] != prev_p['face']
+                                    or snap['hold'] != prev_p['hold']):
+                                poses[u].append(snap)
+                        anim = st_delta.get('animation')
+                        if anim and anim != 'none' and anim != last_anim.get(u):
+                            last_anim[u] = anim
+                            clips[u].append(dict(t=t, clip=anim, src='st'))
                             clip_transitions += 1
-                    if life_obs is not None:
-                        life_obs.on_trace(k, row, census_raw_actors.get(u))
-                elif k == 'fs':
-                    face = row.get('face')
-                    if face and face != 'none':
-                        last_face[u] = face
-                        faces[u].append(dict(t=t, face=face, src='fs', id=row.get('id', ''), want=row.get('want')))
-                    if life_obs is not None:
-                        life_obs.on_trace(k, row, census_raw_actors.get(u))
-                elif k == 'pf':
-                    facts = row.get('facts') or {}
-                    perfs.append(dict(
-                        t=t, u=u, sem=row.get('sem') or '', row=row.get('row') or '',
-                        shown=bool(row.get('shown', True)), face='', tone=facts.get('tone') or '',
-                        line=facts.get('line') or '', facts=facts, at=row.get('at') or [],
-                    ))
-                    if life_obs is not None:
-                        life_obs.on_trace(k, row, census_raw_actors.get(u))
-                elif k == 'pl':
-                    p = row.get('p')
-                    people[u].append(dict(
-                        t=t, p=(float(p[0]), float(p[1]), float(p[2])) if p else None,
-                        name=row.get('name') or 'person', npc=bool(row.get('npc')), spec=bool(row.get('spec')),
-                        item=row.get('item') or '',
-                    ))
-                elif k == 'life':
-                    a = get_actor(u, t)
-                    if 'out' in row:
-                        a['out'] = (t, row['out'])
-                continue
+                        face = st_delta.get('face')
+                        if face and face != 'none' and face != last_face.get(u):
+                            last_face[u] = face
+                            faces[u].append(dict(t=t, face=face, src='st', id='', want=None))
+                        ca = get_ca(u, t)
+                        if merged.get('p'):
+                            ca.pos = merged['p']
+                        if life_obs is not None:
+                            life_obs.on_trace(k, row, ca)
+                    elif k == 'ch':
+                        if row.get('key') == 'behavior.animation':
+                            b = row.get('b')
+                            if b and b != 'none' and b != last_anim.get(u):
+                                last_anim[u] = b
+                                clips[u].append(dict(t=t, clip=b, src='ch'))
+                                clip_transitions += 1
+                        if life_obs is not None:
+                            life_obs.on_trace(k, row, census_raw_actors.get(u))
+                    elif k == 'fs':
+                        face = row.get('face')
+                        if face and face != 'none':
+                            last_face[u] = face
+                            faces[u].append(dict(t=t, face=face, src='fs', id=row.get('id', ''), want=row.get('want')))
+                        if life_obs is not None:
+                            life_obs.on_trace(k, row, census_raw_actors.get(u))
+                    elif k == 'pf':
+                        facts = row.get('facts') or {}
+                        perfs.append(dict(
+                            t=t, u=u, sem=row.get('sem') or '', row=row.get('row') or '',
+                            shown=bool(row.get('shown', True)), face='', tone=facts.get('tone') or '',
+                            line=facts.get('line') or '', facts=facts, at=row.get('at') or [],
+                        ))
+                        if life_obs is not None:
+                            life_obs.on_trace(k, row, census_raw_actors.get(u))
+                    elif k == 'pl':
+                        p = row.get('p')
+                        people[u].append(dict(
+                            t=t, p=(float(p[0]), float(p[1]), float(p[2])) if p else None,
+                            name=row.get('name') or 'person', npc=bool(row.get('npc')), spec=bool(row.get('spec')),
+                            item=row.get('item') or '',
+                        ))
+                    elif k == 'life':
+                        a = get_actor(u, t)
+                        if 'out' in row:
+                            a['out'] = (t, row['out'])
+                    continue
 
-            if 'uuid=' not in line:
-                continue
-            found = lc.EVENT.search(line)
-            if found is None:
-                continue
-            cat, who, u, t, msg = found['cat'], found['who'], found['uuid'], int(found['t']), found['msg']
-            if cat == 'body' and msg.startswith('relocate cause=site_check '):
-                probe_uuids.add(u)
-                continue
-            if u in probe_uuids:
-                continue
-            touch_tick(t)
-            pos = (float(found['x']), float(found['y']), float(found['z']))
-            a = get_actor(u, t)
-            who_l = who.lower()
-            a['name'] = a['name'] or who
-            if who_l in lc.SPECIES:
-                a['species'] = a['species'] or who_l
-                a['form'] = a['form'] or who_l
-                a['yukkuri'] = True
-            ca = get_ca(u, t)
-            ca.name = who
-            if who_l in lc.SPECIES:
-                ca.yukkuri = True
-                ca.species = ca.species or who_l
-                ca.pos = list(pos)
-            if life_obs is not None:
-                life_obs.on_event(cat, found, ca, line)
-            if keep_trace_records and len(raw_event_lines_for_br) < 120000:
-                raw_event_lines_for_br.append(line)
+                if 'uuid=' not in line:
+                    continue
+                found = lc.EVENT.search(line)
+                if found is None:
+                    continue
+                cat, who, u, t, msg = found['cat'], found['who'], found['uuid'], int(found['t']), found['msg']
+                if cat == 'body' and msg.startswith('relocate cause=site_check '):
+                    probe_uuids.add(u)
+                    continue
+                if u in probe_uuids:
+                    continue
+                touch_tick(t)
+                pos = (float(found['x']), float(found['y']), float(found['z']))
+                a = get_actor(u, t)
+                who_l = who.lower()
+                a['name'] = a['name'] or who
+                if who_l in lc.SPECIES:
+                    a['species'] = a['species'] or who_l
+                    a['form'] = a['form'] or who_l
+                    a['yukkuri'] = True
+                ca = get_ca(u, t)
+                ca.name = who
+                if who_l in lc.SPECIES:
+                    ca.yukkuri = True
+                    ca.species = ca.species or who_l
+                    ca.pos = list(pos)
+                if life_obs is not None:
+                    life_obs.on_event(cat, found, ca, line)
+                if keep_trace_records and len(raw_event_lines_for_br) < 120000:
+                    raw_event_lines_for_br.append(line)
 
-            # Record sparse event position if no trace pose arrived recently (needed for .notrace.log!).
-            prev_pe = last_pos_ev.get(u)
-            if (prev_pe is None or prev_pe[1] != pos or t - prev_pe[0] >= 40) and (not poses[u] or t - poses[u][-1]['t'] >= 20):
-                last_pos_ev[u] = (t, pos)
-                if not trace_count:
-                    poses[u].append(dict(
-                        t=t, p=pos, by=None, hy=None, yaw=None,
-                        scale=fs._STAGE_SCALE.get(a['stage'], 1.0), hold=None, need=None, hp=None,
-                        sleeping=False, seen=(), person=None, behavior=None, drive_why=None,
-                        att='free', veh=None, animation=None, face=None,
-                    ))
+                # Record sparse event position if no trace pose arrived recently (needed for .notrace.log!).
+                prev_pe = last_pos_ev.get(u)
+                if (prev_pe is None or prev_pe[1] != pos or t - prev_pe[0] >= 40) and (not poses[u] or t - poses[u][-1]['t'] >= 20):
+                    last_pos_ev[u] = (t, pos)
+                    if not trace_count:
+                        poses[u].append(dict(
+                            t=t, p=pos, by=None, hy=None, yaw=None,
+                            scale=fs._STAGE_SCALE.get(a['stage'], 1.0), hold=None, need=None, hp=None,
+                            sleeping=False, seen=(), person=None, behavior=None, drive_why=None,
+                            att='free', veh=None, animation=None, face=None,
+                        ))
 
-            if cat == 'body':
-                if msg.startswith(('death settled ', 'core hurt (')):
-                    a['died'] = a['died'] or t
-            elif cat == 'emotion' and msg.startswith('course '):
-                m = re.match(r'course (begun|renewed|stage|ended|resolved)\b(.*)', msg)
-                if m:
-                    rest = m[2]
-                    s_val = _parse_kv(rest, 'strength')
-                    courses[u].append(dict(
-                        t=t, verb=m[1], kind=_parse_kv(rest, 'kind') or '', stage=_parse_kv(rest, 'stage') or '',
-                        strength=float(s_val) if s_val and re.fullmatch(r'[\d.]+', s_val) else 0.0,
-                        about=_parse_kv(rest, 'about'),
-                    ))
-            elif cat == 'presentation':
-                pm = PLAY_RE.match(msg)
-                if pm:
-                    sem, row_id, face, tone, line_ev, shown_s = pm.groups()
-                    perfs.append(dict(
-                        t=t, u=u, sem=sem, row=row_id, shown=(shown_s == 'true'),
-                        face=face if face and face != 'none' else '', tone=tone or '', line=line_ev or '', facts={}, at=[],
-                    ))
-                    if face and face != 'none' and trace_count == 0:
-                        faces[u].append(dict(t=t, face=face, src='play', id=row_id, want=None))
-            elif cat == 'speech':
-                sm = SPEECH_LINE_RE.match(msg)
-                if sm:
-                    ev_id, lid, lkey, until_s, vt, shown_txt = sm.groups()
-                    speeches.append(dict(
-                        t=t, u=u, end_t=int(until_s), event=ev_id, line_id=lid, key=lkey,
-                        shown=(shown_txt or '').strip(), voice_tier=vt or '',
-                    ))
-            # Store interesting events (drop ultra-noisy move/status/layout chatter on huge logs).
-            if cat not in ('move', 'layout') or ('exit.' in msg or 'hop ' in msg or 'relocate' in msg):
-                events.append(dict(t=t, u=u, cat=cat, pos=pos, msg=msg))
+                if cat == 'body':
+                    if msg.startswith(('death settled ', 'core hurt (')):
+                        a['died'] = a['died'] or t
+                elif cat == 'emotion' and msg.startswith('course '):
+                    m = re.match(r'course (begun|renewed|stage|ended|resolved)\b(.*)', msg)
+                    if m:
+                        rest = m[2]
+                        s_val = _parse_kv(rest, 'strength')
+                        courses[u].append(dict(
+                            t=t, verb=m[1], kind=_parse_kv(rest, 'kind') or '', stage=_parse_kv(rest, 'stage') or '',
+                            strength=float(s_val) if s_val and re.fullmatch(r'[\d.]+', s_val) else 0.0,
+                            about=_parse_kv(rest, 'about'),
+                        ))
+                elif cat == 'presentation':
+                    pm = PLAY_RE.match(msg)
+                    if pm:
+                        sem, row_id, face, tone, line_ev, shown_s = pm.groups()
+                        perfs.append(dict(
+                            t=t, u=u, sem=sem, row=row_id, shown=(shown_s == 'true'),
+                            face=face if face and face != 'none' else '', tone=tone or '', line=line_ev or '', facts={}, at=[],
+                        ))
+                        if face and face != 'none' and trace_count == 0:
+                            faces[u].append(dict(t=t, face=face, src='play', id=row_id, want=None))
+                elif cat == 'speech':
+                    sm = SPEECH_LINE_RE.match(msg)
+                    if sm:
+                        ev_id, lid, lkey, until_s, vt, shown_txt = sm.groups()
+                        speeches.append(dict(
+                            t=t, u=u, end_t=int(until_s), event=ev_id, line_id=lid, key=lkey,
+                            shown=(shown_txt or '').strip(), voice_tier=vt or '',
+                        ))
+                # Store interesting events (drop ultra-noisy move/status/layout chatter on huge logs).
+                if cat not in ('move', 'layout') or ('exit.' in msg or 'hop ' in msg or 'relocate' in msg):
+                    events.append(dict(t=t, u=u, cat=cat, pos=pos, msg=msg))
 
     if start_t is None or end_t is None:
         start_t = end_t = 0
@@ -2384,7 +2399,8 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
     idxs = []
     all_occs = []
     for ri, item in enumerate(discovered):
-        run = load_subtitles_run(item['path']) if item['kind'] == 'subtitles' else load_log_run(item['path'], item['checks_dir'], run_behaviour=run_behaviour)
+        run = (load_subtitles_run(item['path']) if item['kind'] == 'subtitles'
+               else load_log_run(item['path'], item['checks_dir'], run_behaviour=run_behaviour, extra_trace=item.get('extra_trace')))
         idx = _RunIndex(run)
         occs = cut_occurrences(run)
         runs.append(run)
