@@ -25,6 +25,38 @@ def _sample_subtitles():
     }
 
 
+def _sheet(scene='sample', *, title='示例', question='看得清楚吗？', stages=None):
+    return {
+        'scene': scene,
+        'title': title,
+        'question': question,
+        'stages': stages if stages is not None else [
+            _stage('第一段', '6029f067-67cc-f3f7-7c60-4d9331848eec', from_tick=80, to_tick=100),
+        ],
+    }
+
+
+def _stage(title, actor_uuid, *, name='灵梦', counterpart=None, from_tick=80, to_tick=100,
+           cause='cause_ev', act='act_ev', end='end_ev', what='触发动作',
+           must_see=('主角脸部',), camera_side='front', **extra):
+    who = {'name': name, 'uuid': actor_uuid}
+    if counterpart is not None:
+        who['counterpart'] = counterpart
+    return {
+        'title': title,
+        'who': who,
+        'cause': cause,
+        'act': act,
+        'end': end,
+        'what': what,
+        'must_see': list(must_see),
+        'camera_side': camera_side,
+        'from_tick': from_tick,
+        'to_tick': to_tick,
+        **extra,
+    }
+
+
 class FilmStagesTest(unittest.TestCase):
     def test_resolve_slices_single_and_cross_segment(self):
         spans = film_stages._segment_spans(_sample_subtitles())
@@ -34,25 +66,17 @@ class FilmStagesTest(unittest.TestCase):
         self.assertEqual(cross, [('demo-01.mp4', 1.5, 2.0), ('demo-02.mp4', 0.0, 0.5)])
 
     def test_no_sketch_column_when_absent_and_pair_when_present(self):
-        plain = {
-            'scene': 'sample',
-            'title': '示例',
-            'stages': [{'title': '第一段', 'from_tick': 80, 'to_tick': 100, 'what': '走过去', 'question': '顺不顺？'}],
-        }
+        plain = _sheet(stages=[_stage('第一段', '6029f067-67cc-f3f7-7c60-4d9331848eec', what='走过去', question='顺不顺？')])
         html_plain = film_stages.render_stages_block(plain, ['stage-01.mp4'])
         self.assertNotIn('class="pair"', html_plain)
         self.assertNotIn('示意里没有这一段', html_plain)
         self.assertIn('src="stage-01.mp4"', html_plain)
         self.assertIn('看这里：', html_plain)
 
-        with_sketch = {
-            'scene': 'sample',
-            'title': '示例',
-            'stages': [
-                {'title': '有示意', 'from_tick': 80, 'to_tick': 100, 'what': '走过去', 'question': '像吗？', 'sketch': 's1.mp4'},
-                {'title': '没示意', 'from_tick': 101, 'to_tick': 120, 'what': '回头', 'question': '对吗？'},
-            ],
-        }
+        with_sketch = _sheet(stages=[
+            _stage('有示意', '6029f067-67cc-f3f7-7c60-4d9331848eec', what='走过去', question='像吗？', sketch='s1.mp4'),
+            _stage('没示意', '6029f067-67cc-f3f7-7c60-4d9331848eec', from_tick=101, to_tick=120, what='回头', question='对吗？'),
+        ])
         html_pair = film_stages.render_stages_block(with_sketch, ['stage-01.mp4', 'stage-02.mp4'])
         self.assertIn('class="pair"', html_pair)
         self.assertIn('src="s1.mp4"', html_pair)
@@ -65,7 +89,7 @@ class FilmStagesTest(unittest.TestCase):
             '<details><summary>timeline</summary></details></body></html>\n'
         )
         block1 = film_stages.render_stages_block(
-            {'scene': 'sample', 'stages': [{'title': 'A', 'from_tick': 80, 'to_tick': 90, 'what': 'x', 'question': 'y?'}]},
+            _sheet(stages=[_stage('A', '6029f067-67cc-f3f7-7c60-4d9331848eec', from_tick=80, to_tick=90, what='x', question='y?')]),
             ['stage-01.mp4'],
         )
         once = film_stages.inject_stages_html(existing, '新标题', block1)
@@ -83,11 +107,7 @@ class FilmStagesTest(unittest.TestCase):
             topic = root / 'demo-sample'
             topic.mkdir()
             (topic / 'subtitles.json').write_text(json.dumps(_sample_subtitles()), encoding='utf-8')
-            table = {
-                'scene': 'sample',
-                'title': '示例',
-                'stages': [{'title': 'S1', 'from_tick': 110, 'to_tick': 129, 'what': '跨段', 'question': '自然吗？'}],
-            }
+            table = _sheet(stages=[_stage('S1', '6029f067-67cc-f3f7-7c60-4d9331848eec', from_tick=110, to_tick=129, what='跨段', question='自然吗？')])
             _, report = film_stages.build_stage_page(table, root, dry_run=True)
             self.assertEqual(len(report), 1)
             self.assertAlmostEqual(report[0][4], 1.0, places=2)
@@ -135,13 +155,13 @@ class FilmStagesTest(unittest.TestCase):
             ],
         }
         table = film_stages.plan_stages('street_contact', subtitles=sub)
-        actors = [st['actor'] for st in table['stages']]
+        actors = [film_stages.stage_actor_uuid(st) for st in table['stages']]
         self.assertNotIn(marisa, actors, 'bystander Marisa with only give_way_notice must never be filmed')
         self.assertEqual(actors, [reimu, chen, myon, patchouli, alice])
         # ~2s lead-in before cause (161 - 40 = 121) and speech answer covered (3918 - 3629 = 289, +40 tail = 329).
         self.assertEqual(table['stages'][0]['from_tick'], 121)
         self.assertEqual(table['stages'][0]['to_tick'], 329)
-        self.assertEqual(table['stages'][0]['counterpart'], film_stages.PLAYER_SELECTOR)
+        self.assertEqual(film_stages.stage_counterpart_uuid(table['stages'][0]), film_stages.PLAYER_SELECTOR)
 
         # Raw log lines with expect + passer-by contact: selects the one bumped/touched (and counterpart), never bystander Marisa.
         logs = [
@@ -155,16 +175,10 @@ class FilmStagesTest(unittest.TestCase):
             expect=[r'\[social\][^\n]* stray ask start ', r'\[social\][^\n]* bumped '],
             start_gt=3629, first_tick=80, last_tick=1000,
         )
-        self.assertEqual([(s['actor'], s['counterpart']) for s in log_table['stages']], [
+        self.assertEqual([(film_stages.stage_actor_uuid(s), film_stages.stage_counterpart_uuid(s)) for s in log_table['stages']], [
             (reimu, chen),
             (alice, patchouli),
         ])
-        sched = film_stages.schedule_from_stages(log_table['stages'])
-        self.assertEqual(sched[0]['selector'], reimu)
-        self.assertEqual(sched[0]['partner'], chen)
-        self.assertEqual(sched[1]['selector'], alice)
-        self.assertEqual(sched[1]['partner'], patchouli)
-        self.assertLess(sched[0]['tick'], sched[1]['tick'])
 
     def test_build_stage_page_rejects_mismatched_camera_actor(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -175,13 +189,9 @@ class FilmStagesTest(unittest.TestCase):
             (topic / 'topic.json').write_text(json.dumps({
                 'inputs': {'camera': {'mode': 'follow', 'selector': '@e[tag=scn_lead,distance=..48,limit=1]'}}
             }), encoding='utf-8')
-            table = {
-                'scene': 'street_contact',
-                'stages': [{
-                    'title': '灵梦怯问', 'from_tick': 80, 'to_tick': 110,
-                    'actor': 'cfcaf1f4-bd58-6898-ab59-bf062bdadd17', 'what': 'ask', 'question': 'ok?',
-                }],
-            }
+            table = _sheet('street_contact', stages=[
+                _stage('灵梦怯问', 'cfcaf1f4-bd58-6898-ab59-bf062bdadd17', from_tick=80, to_tick=110, what='ask', question='ok?'),
+            ])
             with self.assertRaisesRegex(ValueError, 'camera mismatch'):
                 film_stages.build_stage_page(table, root, dry_run=True)
             _, report = film_stages.build_stage_page(table, root, dry_run=True, allow_mismatch=True)
@@ -210,10 +220,10 @@ class FilmStagesTest(unittest.TestCase):
             actor: {'species': 'reimu', 'form': 'reimu', 'stage': 'adult'},
             partner: {'species': 'marisa', 'form': 'marisa', 'stage': 'adult'},
         }
-        plan = {'stages': [{
-            'title': 'pair', 'from_tick': 80, 'to_tick': 180, 'cause_tick': 120, 'answer_end_tick': 150,
-            'actor': actor, 'counterpart': partner, 'what': 'talk', 'question': 'clear?',
-        }]}
+        plan = _sheet(stages=[_stage(
+            'pair', actor, name='灵梦', counterpart={'name': '魔理沙', 'uuid': partner},
+            from_tick=80, to_tick=180, cause_tick=120, answer_end_tick=150, what='talk', question='clear?',
+        )])
         _, tripods = film_stages.build_tripod_schedule(plan, {'pose': poses, 'profiles': profiles}, first_tick=80, last_tick=180)
         self.assertEqual(len(tripods), 1)
         top = tripods[0]['candidates'][0]
@@ -255,20 +265,20 @@ class FilmStagesTest(unittest.TestCase):
             reimu: {'species': 'reimu', 'form': 'reimu', 'stage': 'adult'},
         }
         # Far simultaneous counterpart (Chen + flying Remilia): never shrinks Chen below 20% height.
-        shout_plan = {'stages': [{
-            'title': '草丛闷声', 'from_tick': 330, 'to_tick': 480, 'cause_tick': 352, 'answer_end_tick': 420,
-            'actor': chen, 'counterpart': remilia, 'what': 'muffled', 'question': 'clear?',
-        }]}
+        shout_plan = _sheet(stages=[_stage(
+            '草丛闷声', chen, name='橙', counterpart={'name': '蕾米莉亚', 'uuid': remilia},
+            from_tick=330, to_tick=480, cause_tick=352, answer_end_tick=420, what='muffled', question='clear?',
+        )])
         _, tripods_shout = film_stages.build_tripod_schedule(shout_plan, {'pose': poses_hail, 'profiles': profiles}, first_tick=330, last_tick=480)
         self.assertGreaterEqual(len(tripods_shout), 1)
         for tr in tripods_shout:
             self.assertGreaterEqual(tr['actor_med_frac'], 0.20, f'chen must stay >= 20% tall: {tr}')
             self.assertIn(tr['framing'], ('actor_only', 'pair'))
         # Walking actor (Reimu moving 9+ blocks in 160t): cuts into >=2 still stages, never pans.
-        walk_plan = {'stages': [{
-            'title': '走动', 'from_tick': 80, 'to_tick': 240, 'cause_tick': 100, 'answer_end_tick': 200,
-            'actor': reimu, 'counterpart': None, 'what': 'walk', 'question': 'still?',
-        }]}
+        walk_plan = _sheet(stages=[_stage(
+            '走动', reimu, name='灵梦', from_tick=80, to_tick=240, cause_tick=100, answer_end_tick=200,
+            what='walk', question='still?',
+        )])
         _, tripods_walk = film_stages.build_tripod_schedule(walk_plan, {'pose': poses_hail, 'profiles': profiles}, first_tick=80, last_tick=240)
         self.assertGreaterEqual(len(tripods_walk), 2, 'long walk must split into cuts between still tripods')
         for tr in tripods_walk:
@@ -297,6 +307,154 @@ class FilmStagesTest(unittest.TestCase):
             'cfcaf1f4-bd58-6898-ab59-bf062bdadd17',
             {'mode': 'tripod', 'tripods': [{'actor': '6029f067-67cc-f3f7-7c60-4d9331848eec'}]},
         ))
+
+    def test_validate_shot_sheet_rejects_incomplete_or_bad_entries(self):
+        with self.assertRaisesRegex(ValueError, 'question'):
+            film_stages.validate_shot_sheet(_sheet(question=''))
+        with self.assertRaisesRegex(ValueError, 'must_see'):
+            film_stages.validate_shot_sheet(_sheet(stages=[_stage('S', '6029f067-67cc-f3f7-7c60-4d9331848eec', must_see=())]))
+        with self.assertRaisesRegex(ValueError, 'camera_side'):
+            film_stages.validate_shot_sheet(_sheet(stages=[_stage('S', '6029f067-67cc-f3f7-7c60-4d9331848eec', camera_side='spin')]))
+        with self.assertRaisesRegex(ValueError, 'invalid regex'):
+            film_stages.validate_shot_sheet(_sheet(stages=[_stage('S', '6029f067-67cc-f3f7-7c60-4d9331848eec', act='[unclosed')]))
+        with self.assertRaisesRegex(ValueError, 'who.uuid'):
+            film_stages.validate_shot_sheet(_sheet(stages=[_stage('S', 'not-a-uuid')]))
+
+    def test_camera_side_honors_side_and_side_above(self):
+        actor = '6029f067-67cc-f3f7-7c60-4d9331848eec'
+        partner = 'd11ac75f-f1bc-4590-d99b-b2aa23e46f71'
+        # Pair stands along X axis (actor at 0, partner at 1.8): side view should place camera near +/-Z.
+        poses = {
+            actor: [[t, 0.0, 64.0, 0.0, -90.0] for t in range(80, 141, 2)],
+            partner: [[t, 1.8, 64.0, 0.0, 90.0] for t in range(80, 141, 2)],
+        }
+        profiles = {
+            actor: {'species': 'reimu', 'form': 'reimu', 'stage': 'adult'},
+            partner: {'species': 'marisa', 'form': 'marisa', 'stage': 'adult'},
+        }
+        side_sheet = _sheet(stages=[_stage(
+            '侧视', actor, counterpart={'name': '魔理沙', 'uuid': partner},
+            from_tick=80, to_tick=140, camera_side='side',
+        )])
+        _, tr_side = film_stages.build_tripod_schedule(side_sheet, {'pose': poses, 'profiles': profiles}, first_tick=80, last_tick=140)
+        top_side = tr_side[0]['candidates'][0]
+        self.assertGreater(abs(top_side['pos'][2]), abs(top_side['pos'][0] - 0.9))
+
+        above_sheet = _sheet(stages=[_stage(
+            '俯侧', actor, counterpart={'name': '魔理沙', 'uuid': partner},
+            from_tick=80, to_tick=140, camera_side='side_above',
+        )])
+        _, tr_above = film_stages.build_tripod_schedule(above_sheet, {'pose': poses, 'profiles': profiles}, first_tick=80, last_tick=140)
+        self.assertGreaterEqual(tr_above[0]['candidates'][0]['eye_factor'], 1.8)
+
+    def test_check_filmed_shot_passes_clean_and_refuses_all_four_failures(self):
+        actor = '6029f067-67cc-f3f7-7c60-4d9331848eec'
+        intruder = 'e58b79c3-e3cf-c7e8-1a49-5b7bb126573d'
+        cam_pos = (0.0, 65.0, 2.2)
+        yaw, pitch = film_stages.tripod_yaw_pitch(cam_pos, (0.0, 64.45, 0.0))
+        cam_ok = [cam_pos[0], cam_pos[1], cam_pos[2], yaw, pitch]
+        sheet = _sheet(stages=[_stage(
+            '动作段', actor, from_tick=80, to_tick=160,
+            cause=r'cause_hit', act=r'act_hit', end=r'end_hit',
+            must_see=[{'label': '小瓶子', 'kind': 'block', 'world': [0.0, 64.0, 0.0], 'height': 0.85}],
+        )])
+        logs = [
+            f'[social] reimu #1 uuid={actor} t=1090 dim=minecraft:overworld pos=0, 64, 0 cause_hit',
+            f'[social] reimu #1 uuid={actor} t=1110 dim=minecraft:overworld pos=0, 64, 0 act_hit',
+            f'[social] reimu #1 uuid={actor} t=1140 dim=minecraft:overworld pos=0, 64, 0 end_hit',
+            '[capture] tripod scene=sample stage=0 tick=80 chosen=0 rank=200000 solid=0 foliage=0 body=0 pos=(0.00,65.00,2.20) aim=(0.00,64.45,0.00) yaw=180.0 pitch=14.0',
+        ]
+        frames = [{'tick': t, 'cam': list(cam_ok), 'tripodStage': 0} for t in range(80, 161, 2)]
+        poses = {actor: [[t, 0.0, 64.0, 0.0, 0.0] for t in range(80, 161, 2)]}
+        profiles = {actor: {'species': 'reimu', 'form': 'reimu', 'stage': 'adult'}}
+        actors = {actor: {'name': '灵梦', 'species': 'reimu'}}
+
+        ok = film_stages.check_filmed_shot(sheet, log_lines=logs, frames=frames, poses=poses, profiles=profiles,
+                                           actors=actors, start_gt=1000, camera={'mode': 'tripod'})
+        self.assertTrue(ok['ok'], ok['errors'])
+
+        # 1. Act did not happen inside the stage.
+        no_act = film_stages.check_filmed_shot(sheet, log_lines=[logs[0], logs[2], logs[3]], frames=frames, poses=poses,
+                                               profiles=profiles, actors=actors, start_gt=1000, camera={'mode': 'tripod'})
+        self.assertFalse(no_act['ok'])
+        self.assertTrue(any('act pattern' in e for e in no_act['errors']), no_act['errors'])
+
+        # 2. Camera moved inside the stage.
+        moved_frames = [dict(f, cam=list(cam_ok)) for f in frames]
+        moved_frames[10]['cam'][0] += 0.25
+        moved = film_stages.check_filmed_shot(sheet, log_lines=logs, frames=moved_frames, poses=poses,
+                                              profiles=profiles, actors=actors, start_gt=1000, camera={'mode': 'tripod'})
+        self.assertFalse(moved['ok'])
+        self.assertTrue(any('camera moved' in e for e in moved['errors']), moved['errors'])
+
+        # 3a. Actor too small (< 1/5 frame height).
+        far_pos = (0.0, 65.5, 12.0)
+        fy, fp = film_stages.tripod_yaw_pitch(far_pos, (0.0, 64.45, 0.0))
+        far_frames = [{'tick': t, 'cam': [far_pos[0], far_pos[1], far_pos[2], fy, fp], 'tripodStage': 0} for t in range(80, 161, 2)]
+        small = film_stages.check_filmed_shot(sheet, log_lines=logs, frames=far_frames, poses=poses,
+                                              profiles=profiles, actors=actors, start_gt=1000, camera={'mode': 'tripod'})
+        self.assertFalse(small['ok'])
+        self.assertTrue(any('too small' in e for e in small['errors']), small['errors'])
+
+        # 3b. Actor out of picture (camera looks away).
+        away_frames = [{'tick': t, 'cam': [0.0, 65.0, 2.2, 0.0, 0.0], 'tripodStage': 0} for t in range(80, 161, 2)]
+        out = film_stages.check_filmed_shot(sheet, log_lines=logs, frames=away_frames, poses=poses,
+                                            profiles=profiles, actors=actors, start_gt=1000, camera={'mode': 'tripod'})
+        self.assertFalse(out['ok'])
+        self.assertTrue(any('out of picture' in e for e in out['errors']), out['errors'])
+
+        # 3c. Actor hidden behind foliage (tripod log) or behind third body (pose track).
+        fol_logs = list(logs)
+        fol_logs[3] = '[capture] tripod scene=sample stage=0 tick=80 chosen=0 rank=99800 solid=0 foliage=2 body=0 pos=(0.00,65.00,2.20) aim=(0.00,64.45,0.00) yaw=180.0 pitch=14.0'
+        fol = film_stages.check_filmed_shot(sheet, log_lines=fol_logs, frames=frames, poses=poses,
+                                            profiles=profiles, actors=actors, start_gt=1000, camera={'mode': 'tripod'})
+        self.assertFalse(fol['ok'])
+        self.assertTrue(any('hidden' in e for e in fol['errors']), fol['errors'])
+
+        # 3d. Actor hidden behind a third body (pose track ray intersection).
+        poses_hid = {
+            actor: [[t, 0.0, 64.0, 0.0, 0.0] for t in range(80, 161, 2)],
+            intruder: [[t, 0.0, 64.0, 1.0, 0.0] for t in range(80, 161, 2)],
+        }
+        profiles_int = {**profiles, intruder: {'species': 'marisa', 'form': 'marisa', 'stage': 'adult'}}
+        actors_int = {**actors, intruder: {'name': '路人魔理沙', 'species': 'marisa'}}
+        hid = film_stages.check_filmed_shot(sheet, log_lines=logs, frames=frames, poses=poses_hid,
+                                            profiles=profiles_int, actors=actors_int, start_gt=1000, camera={'mode': 'tripod'})
+        self.assertFalse(hid['ok'])
+        self.assertTrue(any('hidden behind' in e for e in hid['errors']), hid['errors'])
+
+        # 4. Another body is larger and nearer the centre than the actor (clear line of sight to both).
+        poses_int = {
+            actor: [[t, -1.1, 64.0, 0.0, 0.0] for t in range(80, 161, 2)],
+            intruder: [[t, 0.1, 64.0, 0.8, 0.0] for t in range(80, 161, 2)],
+        }
+        sheet_int = _sheet(stages=[_stage(
+            '动作段', actor, from_tick=80, to_tick=160,
+            cause=r'cause_hit', act=r'act_hit', end=r'end_hit',
+        )])
+        intr = film_stages.check_filmed_shot(sheet_int, log_lines=logs, frames=frames, poses=poses_int,
+                                             profiles=profiles_int, actors=actors_int, start_gt=1000, camera={'mode': 'tripod'})
+        self.assertFalse(intr['ok'])
+        self.assertTrue(any('larger' in e and 'nearer centre' in e for e in intr['errors']), intr['errors'])
+
+    def test_resolve_dynamic_uuid_from_log(self):
+        baby = '77777777-8888-9999-aaaa-bbbbbbbbbbbb'
+        sheet = _sheet('stalk_vase', stages=[_stage(
+            '认亲', 'dynamic:baby', name='新生宝宝', from_tick=None, to_tick=None,
+            cause=r'stem culture birth', act=r'stem birth choice outcome=foster', end=r'stem birth choice outcome=foster',
+            who_extra=None,
+        )])
+        sheet['stages'][0]['who']['resolve_re'] = rf'stem birth choice [^\n]*child=(?P<uuid>[0-9a-f-]+)'
+        sheet['stages'][0].pop('who_extra', None)
+        logs = [
+            f'[family] reimu #9 uuid={baby} t=1200 dim=minecraft:overworld pos=0, 64, 0 stem culture birth culture=orange_juice',
+            f'[family] reimu #9 uuid={baby} t=1240 dim=minecraft:overworld pos=0, 64, 0 stem birth choice outcome=foster child={baby}',
+        ]
+        resolved = film_stages.resolve_sheet_from_log(sheet, logs, start_gt=1000)
+        st = resolved['stages'][0]
+        self.assertEqual(st['resolved_actor'], baby)
+        self.assertEqual(st['from_tick'], 160)
+        self.assertEqual(st['to_tick'], 280)
 
 
 if __name__ == '__main__':

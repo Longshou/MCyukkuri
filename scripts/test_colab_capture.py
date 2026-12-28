@@ -48,6 +48,18 @@ class PublishFinishedDemosTests(unittest.TestCase):
 
     def test_publish_demo_topic_writes_commit_and_registers_inbox(self):
         self.make_scene('demo-live', b'mp4bytes')
+        # Without shot_check.json, inbox registration is refused.
+        refused_calls = []
+        with patch.object(colab_capture.preview, 'inbox', lambda ns: refused_calls.append(ns)):
+            info_bad = colab_capture.publish_demo_topic(
+                self.extract / 'previews/demo-live', 'demo-live',
+                {'mode': 'demo', 'commit': 'abc123456', 'incremental': True},
+                no_inbox=False,
+            )
+        self.assertFalse(info_bad['inbox_added'])
+        self.assertEqual(refused_calls, [])
+
+        (self.extract / 'previews/demo-live/shot_check.json').write_text(json.dumps({'ok': True, 'errors': []}), encoding='utf-8')
         published = set()
         inbox_calls = []
         with patch.object(colab_capture.preview, 'inbox', lambda ns: inbox_calls.append(ns)):
@@ -201,9 +213,22 @@ class PlanAndOrchestratorTests(unittest.TestCase):
 
     def test_build_demo_args_passes_stages_and_no_scout(self):
         table_path = self.root / 'stages.json'
-        table = {'scene': 'street_contact', 'stages': [
-            {'title': 'ask', 'from_tick': 121, 'to_tick': 329, 'actor': 'cfcaf1f4-bd58-6898-ab59-bf062bdadd17', 'what': 'ask'},
-        ]}
+        table = {
+            'scene': 'street_contact',
+            'question': '主角对不对？',
+            'stages': [{
+                'title': 'ask',
+                'who': {'name': '灵梦', 'uuid': 'cfcaf1f4-bd58-6898-ab59-bf062bdadd17'},
+                'cause': 'stray ask start',
+                'act': 'stray ask start',
+                'end': 'stray ask refused',
+                'what': 'ask',
+                'must_see': ['灵梦脸部'],
+                'camera_side': 'front',
+                'from_tick': 121,
+                'to_tick': 329,
+            }],
+        }
         table_path.write_text(json.dumps(table), encoding='utf-8')
         args = argparse.Namespace(
             camera='auto', follow_offset=None, step=1, fps=20, max_seconds=40.0, size=[1280, 720],
@@ -217,7 +242,13 @@ class PlanAndOrchestratorTests(unittest.TestCase):
         self.assertIn('--stages-json', cmd)
         idx = cmd.index('--stages-json')
         parsed = json.loads(cmd[idx + 1])
-        self.assertEqual(parsed['stages'][0]['actor'], 'cfcaf1f4-bd58-6898-ab59-bf062bdadd17')
+        self.assertEqual(parsed['stages'][0]['who']['uuid'], 'cfcaf1f4-bd58-6898-ab59-bf062bdadd17')
+
+    def test_demo_cli_refuses_inbox_without_shot_sheet(self):
+        with patch.object(sys, 'argv', ['colab_capture.py', 'demo', 'street_contact']):
+            with self.assertRaises(SystemExit) as cm:
+                colab_capture.main()
+            self.assertEqual(cm.exception.code, 2)
 
 
 if __name__ == '__main__':

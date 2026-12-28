@@ -196,7 +196,7 @@ def build_demo_args(args, parser, scenes_override=None):
     if getattr(args, 'no_scout', False):
         cmd.append('--no-scout')
     if getattr(args, 'stages', None):
-        table = json.loads(Path(args.stages).read_text(encoding='utf-8'))
+        table = film_stages.load_shot_sheet(args.stages, expected_scene=scene_list[0])
         cmd += ['--stages-json', json.dumps(table, ensure_ascii=False, separators=(',', ':'))]
     elif getattr(args, 'from_log', None):
         log_path = Path(args.from_log)
@@ -268,6 +268,25 @@ def _topic_display_meta(topic_dir, topic):
     return title, scene_label, videos
 
 
+def _shot_check_ok(topic_dir, topic):
+    """Return True only when `shot_check.json` exists in `topic_dir` and reports `ok: true`."""
+    check_path = Path(topic_dir) / 'shot_check.json'
+    if not check_path.is_file():
+        print(f'SHOT_CHECK_FAILED {topic}: missing shot_check.json (shot sheet required to register card)',
+              file=sys.stderr, flush=True)
+        return False
+    try:
+        check = json.loads(check_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        print(f'SHOT_CHECK_FAILED {topic}: unreadable shot_check.json ({exc})', file=sys.stderr, flush=True)
+        return False
+    if not check.get('ok'):
+        detail = '; '.join(str(e) for e in (check.get('errors') or ())) or 'check failed'
+        print(f'SHOT_CHECK_FAILED {topic}: {detail}', file=sys.stderr, flush=True)
+        return False
+    return True
+
+
 def publish_demo_topic(src_topic, topic, meta, *, no_inbox=False, decision=None, stdout_file=None,
                        published_topics=None, pub_lock=None, announce_incremental=False):
     """Atomically publish one completed demo topic to preview.OUT, refresh digest, and register inbox."""
@@ -288,8 +307,15 @@ def publish_demo_topic(src_topic, topic, meta, *, no_inbox=False, decision=None,
                   flush=True)
         title, scene_label, videos = _topic_display_meta(dst_topic, topic)
         inbox_added = False
-        if videos and not no_inbox:
-            final_decision = (decision or
+        if videos and not no_inbox and _shot_check_ok(dst_topic, topic):
+            sheet_q = None
+            sheet_path = dst_topic / 'stage_plan.json'
+            if sheet_path.is_file():
+                try:
+                    sheet_q = json.loads(sheet_path.read_text(encoding='utf-8')).get('question')
+                except (OSError, ValueError):
+                    sheet_q = None
+            final_decision = (decision or sheet_q or
                               f'看 {scene_label} 的自动交互录像（玩家操作、台词与表情动作字幕），确认表现是否满意')
             preview.inbox(argparse.Namespace(
                 action='add', id=topic, title=title,
@@ -330,7 +356,7 @@ def publish_finished_demos(extract_dir, source, error, *, commit=None, no_inbox=
             if (dst_topic / 'subtitles.json').is_file() and demo_digest.available():
                 demo_digest.write(dst_topic, demo_digest.digest_of(dst_topic))
             title, scene_label, mp4s = _topic_display_meta(dst_topic, src_topic.name)
-            if mp4s and not no_inbox:
+            if mp4s and not no_inbox and _shot_check_ok(dst_topic, src_topic.name):
                 final_decision = (decision or
                                   f'看 {scene_label} 的自动交互录像（玩家操作、台词与表情动作字幕），确认表现是否满意')
                 preview.inbox(argparse.Namespace(
@@ -419,6 +445,8 @@ def main():
             args.scenes = list(dict.fromkeys([*needed, *args.scenes]))
         if not args.scenes:
             p_demo.error('Specify at least one scene or pass --from-demo-needed')
+        if not args.no_inbox and not args.stages:
+            p_demo.error('Refusing to register a demo card without a shot sheet (--stages <sheet.json>)')
         _, scene_ids, _ = build_demo_args(args, p_demo)
         source = pool.require_clean_worktree(args.worktree, purpose='Colab demo')
         scenes = validate_scenes_locally(source, scene_ids, require_smoke_demo=(not args.window))

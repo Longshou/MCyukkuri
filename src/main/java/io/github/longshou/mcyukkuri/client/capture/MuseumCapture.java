@@ -59,7 +59,8 @@ import org.lwjgl.glfw.GLFW;
 public final class MuseumCapture {
     private record Scene(String id, String field, String dimension, int[] ticks, int[][] chunks, String view, String[] reads, JsonObject settings) {}
     private record Frame(int requested, long tick, long gameTime, long poseFrame, double seconds, String file,
-                         boolean visible, boolean focused, boolean cameraReady, CaptureScreen.MagnifierFrame magnifier) {}
+                         boolean visible, boolean focused, boolean cameraReady, CaptureScreen.MagnifierFrame magnifier,
+                         double[] cam, int tripodStage) {}
     private static final Gson JSON = new Gson();
     private static final Path ROOT = Path.of(System.getProperty("mcyukkuri.capture.output"));
     private static final Scene[] PLAN = readPlan();
@@ -197,7 +198,7 @@ public final class MuseumCapture {
     }
 
     /** 2 = target seen, clear of foliage and passers-by, room around lens; 1 = seen but crowded/passer-by near sightline; 0 = blocked. */
-    private static int quality(Minecraft mc, Entity target, Entity partner, Vec3 from, Vec3 to) {
+    private static int quality(Minecraft mc, Entity target, Vec3 from, Vec3 to) {
         var level = mc.level;
         BlockPos lens = BlockPos.containing(from);
         if (level.getBlockState(lens).isCollisionShapeFullBlock(level, lens)) return 0;
@@ -214,8 +215,7 @@ public final class MuseumCapture {
         var vTo = new CaptureCameraMath.Vec3d(to.x, to.y, to.z);
         for (Entity other : level.getEntities(target, new AABB(from, to).inflate(1.2),
                 e -> e instanceof LivingEntity && !(e instanceof Player) && e.isAlive())) {
-            if (other == partner || other == target.getVehicle() || other.getVehicle() == target) continue;
-            if (partner != null && (other == partner.getVehicle() || other.getVehicle() == partner)) continue;
+            if (other == target.getVehicle() || other.getVehicle() == target) continue;
             AABB box = other.getBoundingBox().inflate(.05);
             if (box.contains(to)) continue;   // overlapping the target itself is not standing in front of it
             if (box.contains(from) || box.clip(from, to).isPresent()) return 0;
@@ -375,7 +375,7 @@ public final class MuseumCapture {
         }
         long now = mc.level.getGameTime();
         Vec3 current = spot(at, yaw, left, up, front, chosen[view]);
-        int have = quality(mc, target, null, current, aim);
+        int have = quality(mc, target, current, aim);
         if (have == 2) {
             blockedAt[view] = -1;
             return current;
@@ -389,7 +389,7 @@ public final class MuseumCapture {
         for (int i = 0; i < SPOTS.length && bestQuality < 2; i++) {
             if (i == chosen[view]) continue;
             Vec3 alternative = spot(at, yaw, left, up, front, i);
-            int q = quality(mc, target, null, alternative, aim);
+            int q = quality(mc, target, alternative, aim);
             if (q > bestQuality) {
                 best = i;
                 bestQuality = q;
@@ -637,10 +637,20 @@ public final class MuseumCapture {
             while (nextFrame < current.ticks.length && current.ticks[nextFrame] <= tick) nextFrame++;
             String file = String.format("tick-%06d-at-%06d-frame-%06d.png", requested, tick, PoseTap.frameId());
             long window = mc.getWindow().getWindow();
+            Camera mainCam = mc.gameRenderer.getMainCamera();
+            Vec3 cp = mainCam.getPosition();
+            double[] camPose = {
+                    Math.round(cp.x * 1000.0) / 1000.0,
+                    Math.round(cp.y * 1000.0) / 1000.0,
+                    Math.round(cp.z * 1000.0) / 1000.0,
+                    Math.round(mainCam.getYRot() * 100.0) / 100.0,
+                    Math.round(mainCam.getXRot() * 100.0) / 100.0
+            };
+            int stageIdx = (current.settings != null && current.settings.has("tripods")) ? tripodIndex : -1;
             FRAMES.add(new Frame(requested, tick, mc.level.getGameTime(), PoseTap.frameId(), (System.nanoTime() - began) / 1e9, file,
                     GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE) != 0,
                     GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != 0, cameraReady,
-                    screenCapture == null ? null : screenCapture.magnifierFrame()));
+                    screenCapture == null ? null : screenCapture.magnifierFrame(), camPose, stageIdx));
             Path output = ROOT.resolve(current.id).resolve(file);
             long shooting = CaptureProfile.now();
             NativeImage pixels = Screenshot.takeScreenshot(mc.getMainRenderTarget());
@@ -797,7 +807,7 @@ public final class MuseumCapture {
         String file = String.format("tick-%06d-at-%06d-frame-%06d.png", pendingRequested, tick, PoseTap.frameId());
         long window = mc.getWindow().getWindow();
         FRAMES_B.add(new Frame(pendingRequested, tick, mc.level.getGameTime(), PoseTap.frameId(), (System.nanoTime() - began) / 1e9, file,
-                GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE) != 0, GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != 0, true, null));
+                GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE) != 0, GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != 0, true, null, null, -1));
         Path output = ROOT.resolve(current.id).resolve("b").resolve(file);
         NativeImage pixels = Screenshot.takeScreenshot(mc.getMainRenderTarget());
         WRITES.add(CompletableFuture.runAsync(() -> {

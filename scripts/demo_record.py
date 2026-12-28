@@ -375,16 +375,6 @@ def follow_selector(name):
     return f'@e[tag=scn_{name},distance=..48,limit=1]'
 
 
-def _normalize_schedule_item(item):
-    """Return (tick, actor_selector, partner_selector_or_None) for tuple or dict schedule items."""
-    if isinstance(item, dict):
-        partner = item.get('partner') or None
-        return int(item['tick']), str(item['selector']), (str(partner) if partner else None)
-    if len(item) >= 3 and item[2]:
-        return int(item[0]), str(item[1]), str(item[2])
-    return int(item[0]), str(item[1]), None
-
-
 def _expect_actor_selectors(scene):
     """Return ordered unique actor selectors named via `uuid=<uuid>` in scene.smoke['expect']."""
     smoke = getattr(scene, 'smoke', None) or {}
@@ -498,12 +488,10 @@ def demo_camera(scene, hold_ticks, forced_vantage=False, stage_plan=None):
     if forced_vantage:
         return (), dict(mode='vantage', selector=None, line='vantage (--camera vantage)')
     if stage_plan and stage_plan.get('stages'):
-        sched = film_stages.schedule_from_stages(stage_plan['stages'])
-        if sched:
-            first_sel = sched[0]['selector']
-            first_partner = sched[0].get('partner')
-            line = f'follow {first_sel}' + (f' +pair {first_partner}' if first_partner else '') + f' ({len(sched)} stage(s))'
-            return sched, dict(mode='follow', selector=first_sel, line=line, schedule=sched, source='stage_plan')
+        first_actor = film_stages.stage_actor_uuid(stage_plan['stages'][0]) or ''
+        return (), dict(mode='tripod', selector=first_actor,
+                        line=f'tripod {first_actor} ({len(stage_plan["stages"])} stage(s), shot_sheet)',
+                        source='shot_sheet')
     schedule = demo_follow_schedule(scene, hold_ticks)
     if schedule:
         selector = schedule[0][1]
@@ -1234,18 +1222,21 @@ def demo_page(timeline, labels):
 
 def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
                      max_seconds=40.0, fps=20, add_inbox=True, step=1, camera=None, source_root=None,
-                     stage_plan=None):
+                     stage_plan=None, field_base_y=None):
     """Build burned-in MP4(s), subtitles.json, video-first HTML page and optional inbox entry."""
+    if add_inbox and stage_plan is None:
+        raise ValueError('Refusing to register a demo card without a shot sheet (--stages <sheet.json>)')
+    if stage_plan is not None:
+        film_stages.validate_shot_sheet(stage_plan, expected_scene=scene.id)
     view_dir = Path(view_dir).resolve()
     frames = json.loads((view_dir / 'frames.json').read_text(encoding='utf-8'))
     if not frames:
         raise ValueError(f'No frames in {view_dir / "frames.json"}')
     scene_meta = dict(id=scene.id, number=getattr(scene, 'number', ''), title=scene.title,
                       label=scene.label, field=scene.field, watch=scene.watch)
-    with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
-        frames = trim_to_story(frames, stream, story_seconds(scene, max_seconds), stop=getattr(scene, 'demo_stop', None))
-    with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
-        timeline = build_timeline(stream, frames, labels, scene_meta=scene_meta)
+    log_lines = Path(log_path).read_text(encoding='utf-8', errors='replace').splitlines()
+    frames = trim_to_story(frames, log_lines, story_seconds(scene, max_seconds), stop=getattr(scene, 'demo_stop', None))
+    timeline = build_timeline(log_lines, frames, labels, scene_meta=scene_meta)
     second_view = load_second_view(view_dir, frames)
     last_second = second_view[min(second_view)] if second_view else None   # every video frame has the same width
 
@@ -1268,7 +1259,28 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     )
 
     page_title = f'{scene.label}（交互录像）'
-    final_decision = decision or f'看 {scene.label} 的自动交互录像（玩家操作、台词与表情动作字幕），确认表现是否满意'
+    sheet_question = stage_plan.get('question') if stage_plan is not None else None
+    final_decision = decision or sheet_question or f'看 {scene.label} 的自动交互录像（玩家操作、台词与表情动作字幕），确认表现是否满意'
+    shot_check = None
+    if stage_plan is not None:
+        player_uuids = {u for u, p in (timeline.get('profiles') or {}).items() if p.get('species') == 'player'}
+        shot_check = film_stages.check_filmed_shot(
+            stage_plan,
+            log_lines=log_lines,
+            frames=frames,
+            poses=timeline.get('pose') or {},
+            profiles=timeline.get('profiles') or {},
+            actors=timeline.get('actors') or {},
+            player_uuids=player_uuids,
+            start_gt=int(timeline['start_game_time']),
+            camera=camera,
+            scene_anchor=getattr(scene, 'anchor', None),
+            field_base_y=field_base_y,
+        )
+    publish_inbox = bool(add_inbox and shot_check is not None and shot_check['ok'])
+    if add_inbox and not publish_inbox:
+        detail = '; '.join(shot_check['errors']) if shot_check else 'missing shot sheet'
+        print(f'SHOT_CHECK_FAILED {topic}: {detail}', file=sys.stderr, flush=True)
     video_entries = []
     frame_subtitles = []
     thumb_saved = False
@@ -1389,9 +1401,12 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         if stage_plan is not None:
             preview.write_json(stage / 'stage_plan.json', stage_plan)
             inputs['stage_plan'] = 'stage_plan.json'
+        if shot_check is not None:
+            preview.write_json(stage / 'shot_check.json', shot_check)
+            inputs['shot_check'] = 'shot_check.json'
         preview.write_json(stage / 'topic.json', dict(title=page_title, command='demo_record', inputs=inputs))
 
-    if add_inbox:
+    if publish_inbox:
         with _INBOX_LOCK:
             preview.inbox(argparse.Namespace(
                 action='add', id=topic, title=page_title,
@@ -1406,8 +1421,9 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         url=f'{preview.REVIEW_BASE}/.local/previews/{topic}/index.html',
         videos=[str(out_dir / v['file']) for v in video_entries],
         subtitles=str(out_dir / 'subtitles.json'),
-        inbox_id=topic if add_inbox else None,
-        inbox_kind='motion' if add_inbox else None,
+        inbox_id=topic if publish_inbox else None,
+        inbox_kind='motion' if publish_inbox else None,
+        shot_check=shot_check,
         counts=dict(actions=len(timeline['player_actions']), speeches=len(timeline['speeches']),
                     beats=len(timeline['beats']), videos=len(video_entries)),
     )
@@ -1814,10 +1830,11 @@ def _snapshot_log_slice(log_path, start_offset, dst_path):
 SCOUT_SEED = 2026
 
 
-def _apply_tripods_to_spec(spec, stage_plan, scout_data, hold_ticks):
+def _apply_tripods_to_spec(spec, stage_plan, scout_data, hold_ticks, *, scene_anchor=None, field_base_y=None):
     """Compute immutable tripod stages from `stage_plan` + `scout_data`; returns True if tripods were built."""
     expanded, tripods = film_stages.build_tripod_schedule(
         stage_plan, scout_data, first_tick=spec['first'], last_tick=spec['last'],
+        scene_anchor=scene_anchor, field_base_y=field_base_y,
     )
     if not tripods:
         return False
@@ -1829,9 +1846,9 @@ def _apply_tripods_to_spec(spec, stage_plan, scout_data, hold_ticks):
         + f' ({len(tripods)} still stage(s), seed={SCOUT_SEED})'
     )
     spec['stage_plan'] = {
+        **stage_plan,
         'scene': spec['scene'].id,
         'title': stage_plan.get('title') or spec['scene'].label,
-        **({'intro': stage_plan['intro']} if stage_plan.get('intro') else {}),
         'stages': expanded,
     }
     spec['tripods'] = tripods
@@ -1883,8 +1900,7 @@ def _fallback_stage_from_scout(scene, spec, scout_data):
             'to_tick': spec['last'],
             'cause_tick': spec['first'],
             'answer_end_tick': spec['last'],
-            'actor': actor,
-            'counterpart': None,
+            'who': {'name': ((scout_data or {}).get('actors') or {}).get(actor, {}).get('name', actor), 'uuid': actor},
             'event': 'scene',
             'what': scene.watch or scene.label,
             'question': '',
@@ -1919,7 +1935,13 @@ def _scout_stage_plans(builder, specs, runtime, java, mod, scout_root, hold_tick
                     total_ticks = (int(scene.smoke['ticks']) + hold_ticks) if (scene.smoke and 'ticks' in scene.smoke) else None
                     scout_data = film_stages.parse_scout_tracks(lines, total_ticks=total_ticks)
                     plan = spec.get('stage_plan')
-                    if not (plan and plan.get('stages')):
+                    if plan and plan.get('stages') and plan.get('question'):
+                        plan = film_stages.resolve_sheet_from_log(
+                            plan, lines, scout_data['start_gt'],
+                            first_tick=spec['first'], last_tick=spec['last'],
+                            player_uuids=scout_data['player_uuids'],
+                        )
+                    elif not (plan and plan.get('stages')):
                         plan = film_stages.plan_stages(
                             scene.id,
                             title=scene.label,
@@ -1932,7 +1954,11 @@ def _scout_stage_plans(builder, specs, runtime, java, mod, scout_root, hold_tick
                         )
                     if not (plan and plan.get('stages')):
                         plan = _fallback_stage_from_scout(scene, spec, scout_data)
-                    if plan and _apply_tripods_to_spec(spec, plan, scout_data, hold_ticks):
+                    field = getattr(builder, 'BY_ID', {}).get(scene.field)
+                    base_y = getattr(field, 'base_y', None) if field is not None else None
+                    if plan and _apply_tripods_to_spec(spec, plan, scout_data, hold_ticks,
+                                                       scene_anchor=getattr(scene, 'anchor', None),
+                                                       field_base_y=base_y):
                         print(f'{scene.id}: scout camera: {spec["camera"]["line"]}', flush=True)
                     else:
                         print(f'WARNING: {scene.id}: scout found no trackable actor for tripod', file=sys.stderr, flush=True)
@@ -1952,12 +1978,8 @@ def _apply_schedule_to_settings(settings, spec, args):
         settings['tripods'] = spec['tripods']
         settings['seed'] = int(spec.get('seed', SCOUT_SEED))
         return
-    norm = [_normalize_schedule_item(item) for item in spec['schedule']]
-    settings['follow'] = norm[0][1]
-    settings['follow_schedule'] = [
-        [tick, sel, partner] if partner else [tick, sel]
-        for tick, sel, partner in norm
-    ]
+    settings['follow'] = spec['schedule'][0][1]
+    settings['follow_schedule'] = [[int(tick), str(sel)] for tick, sel in spec['schedule']]
     if spec['follow_extra']:
         settings['follow_extra'] = spec['follow_extra']
     else:
@@ -2329,9 +2351,9 @@ def main(argv=None):
     hold_ticks = getattr(builder, 'HOLD_TICKS', 80)
     stage_plan_override = None
     if args.stages:
-        stage_plan_override = json.loads(args.stages.read_text(encoding='utf-8'))
+        stage_plan_override = film_stages.load_shot_sheet(args.stages, expected_scene=ordered_ids[0])
     elif args.stages_json:
-        stage_plan_override = json.loads(args.stages_json)
+        stage_plan_override = film_stages.validate_shot_sheet(json.loads(args.stages_json), expected_scene=ordered_ids[0])
     elif args.from_log:
         sc = scenes[ordered_ids[0]]
         if args.from_log.suffix.lower() == '.json':
@@ -2344,6 +2366,8 @@ def main(argv=None):
                 sc.id, title=sc.label, log_lines=args.from_log.read_text(encoding='utf-8', errors='replace').splitlines(),
                 expect=(sc.smoke or {}).get('expect'),
             )
+    if not args.list_cameras and not args.no_inbox and not (args.stages or args.stages_json):
+        ap.error('Refusing to register a demo card without a shot sheet (--stages <sheet.json>)')
 
     if args.list_cameras:
         for sid in ordered_ids:
@@ -2369,11 +2393,13 @@ def main(argv=None):
             raise FileNotFoundError(f'No view directory with frames.json for {sid} in {cap_dir}')
         log_path = find_capture_log(cap_dir)
         topic = args.topic or f'demo-{sid}'
+        field = getattr(builder, 'BY_ID', {}).get(scene.field)
+        base_y = getattr(field, 'base_y', None) if field is not None else None
         result = render_demo_page(
             scene, candidates[0], log_path, topic, labels,
             decision=args.decision, max_seconds=args.max_seconds,
             fps=args.fps, add_inbox=not args.no_inbox, step=args.step, camera=None,
-            source_root=source,
+            source_root=source, stage_plan=stage_plan_override, field_base_y=base_y,
         )
         if args.complete_dir:
             preview.write_json(args.complete_dir / f'{topic}.json', result)
@@ -2424,11 +2450,13 @@ def main(argv=None):
         topic = args.topic or f'demo-{sid}'
         t_enc = time.monotonic()
         try:
+            field = getattr(builder, 'BY_ID', {}).get(spec['scene'].field)
+            base_y = getattr(field, 'base_y', None) if field is not None else None
             result = render_demo_page(
                 spec['scene'], view_dir, log_path, topic, labels,
                 decision=args.decision, max_seconds=args.max_seconds,
                 fps=args.fps, add_inbox=not args.no_inbox, step=args.step, camera=spec['camera'],
-                source_root=source, stage_plan=spec.get('stage_plan'),
+                source_root=source, stage_plan=spec.get('stage_plan'), field_base_y=base_y,
             )
             enc_s = round(time.monotonic() - t_enc, 2)
             with encode_lock:

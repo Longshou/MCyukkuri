@@ -244,13 +244,17 @@ class DemoRecordTimelineTests(unittest.TestCase):
             capture={}, body=lambda: ['summon mcyukkuri:yukkuri ~ ~ ~ {Tags:["scn_lead"]}'],
         )
         self.assertEqual(dr.demo_follow_schedule(sc, 80), [(0, UUID_BOLD)])
-        # Stage plan overrides with partner pairing.
-        sched, cam = dr.demo_camera(sc, 80, stage_plan={'stages': [
-            {'from_tick': 80, 'to_tick': 180, 'cause_tick': 120, 'actor': UUID_BOLD, 'counterpart': UUID_SOFT},
-        ]})
-        self.assertEqual(sched[0]['selector'], UUID_BOLD)
-        self.assertEqual(sched[0]['partner'], UUID_SOFT)
-        self.assertEqual(cam['source'], 'stage_plan')
+        # Shot sheet reports tripod mode targeting the stage actor.
+        _, cam = dr.demo_camera(sc, 80, stage_plan={
+            'scene': 'auto_x', 'question': 'ok?', 'stages': [{
+                'title': 'S1', 'who': {'name': '蕾米', 'uuid': UUID_BOLD, 'counterpart': {'name': '帕秋莉', 'uuid': UUID_SOFT}},
+                'cause': 'c', 'act': 'a', 'end': 'e', 'what': 'w', 'must_see': ['脸'], 'camera_side': 'front',
+                'from_tick': 80, 'to_tick': 180,
+            }],
+        })
+        self.assertEqual(cam['mode'], 'tripod')
+        self.assertEqual(cam['selector'], UUID_BOLD)
+        self.assertEqual(cam['source'], 'shot_sheet')
         self.assertEqual(dr.camera_actor_at(cam, 120, tl), UUID_BOLD)
 
     def test_expedition_cuts_keep_the_captain_and_recovery_in_view(self):
@@ -339,10 +343,18 @@ class DemoRecordTimelineTests(unittest.TestCase):
                 fname = f'frame_{i:03d}.png'
                 Image.new('RGB', (640, 360), (40 + i * 8, 70, 95)).save(view_dir / fname)
                 frames.append(dict(requested=t, tick=t, gameTime=5000 + t, poseFrame=i,
-                                   seconds=(t - 80) / 20.0, file=fname, visible=False, focused=False, cameraReady=True))
+                                   seconds=(t - 80) / 20.0, file=fname, visible=False, focused=False,
+                                   cameraReady=True, cam=[0.0, 65.0, 2.2, 180.0, 14.0], tripodStage=0))
             (view_dir / 'frames.json').write_text(json.dumps(frames), encoding='utf-8')
             log_file.write_text('\n'.join([
                 _trace(5080, UUID_SOFT, face='neutral', animation='idle'),
+                '[0312月2026 19:00:00.000] [Server thread/INFO] [MCYukkuri/]: [trace] ' + json.dumps(
+                    dict(v=1, run='r1', seq=1, t=5080, dim='minecraft:overworld', win='pet_answers', u=UUID_SOFT, k='pr',
+                         species='reimu', form='reimu', stage='adult', traits={})),
+                '[0312月2026 19:00:00.000] [Server thread/INFO] [MCYukkuri/]: [trace] ' + json.dumps(
+                    dict(v=1, run='r1', seq=2, t=5080, dim='minecraft:overworld', win='pet_answers', u=UUID_SOFT, k='st',
+                         st=dict(p=[0.0, 64.0, 0.0], by=0.0))),
+                '[0312月2026 19:00:00.000] [Server thread/INFO] [MCYukkuri/]: [capture] tripod scene=pet_answers stage=0 tick=80 chosen=0 rank=200000 solid=0 foliage=0 body=0 pos=(0.00,65.00,2.20) aim=(0.00,64.45,0.00) yaw=180.0 pitch=14.0',
                 _ev('interaction', 'reimu', 1, UUID_SOFT, 5084,
                     'ack action=ask latency=0 variant=warm face=open_smile shown=true escalated=false player=00000000-0000-0000-0000-000000000001'),
                 _ev('speech', 'reimu', 1, UUID_SOFT, 5084,
@@ -354,13 +366,35 @@ class DemoRecordTimelineTests(unittest.TestCase):
                 id='pet_answers', number='HS-99', title='点轮盘测试',
                 label='HS-99 点轮盘测试', field='house', watch='测试自动录像与字幕烧录。',
             )
+            shot_sheet = {
+                'scene': 'pet_answers',
+                'title': '点轮盘测试',
+                'question': '表情和回应清楚吗？',
+                'stages': [{
+                    'title': '回应问话',
+                    'who': {'name': '灵梦', 'uuid': UUID_SOFT},
+                    'cause': r'ack action=ask',
+                    'act': r'line event=ask_ok',
+                    'end': r'line event=ask_ok',
+                    'what': '灵梦微笑回应玩家',
+                    'must_see': ['灵梦的脸'],
+                    'camera_side': 'front',
+                    'from_tick': 80,
+                    'to_tick': 98,
+                }],
+            }
             old_out = preview.OUT
             preview.OUT = base / 'previews'
             try:
+                with self.assertRaisesRegex(ValueError, 'shot sheet'):
+                    dr.render_demo_page(scene, view_dir, log_file, 'demo-pet_answers', self.labels,
+                                        max_seconds=40.0, fps=20, add_inbox=True)
                 result = dr.render_demo_page(scene, view_dir, log_file, 'demo-pet_answers', self.labels,
-                                             max_seconds=40.0, fps=20, add_inbox=True)
+                                             max_seconds=40.0, fps=20, add_inbox=True,
+                                             stage_plan=shot_sheet, camera={'mode': 'tripod'})
             finally:
                 preview.OUT = old_out
+            self.assertTrue(result['shot_check']['ok'], result['shot_check'])
 
             out_dir = Path(result['preview_dir'])
             self.assertTrue((out_dir / 'demo.mp4').is_file())
@@ -379,6 +413,21 @@ class DemoRecordTimelineTests(unittest.TestCase):
             self.assertEqual(len(inbox_items), 1)
             self.assertEqual(inbox_items[0]['id'], 'demo-pet_answers')
             self.assertEqual(inbox_items[0]['kind'], 'motion')
+            self.assertTrue((out_dir / 'shot_check.json').is_file())
+            # A shot sheet whose act never occurred refuses inbox registration without raising.
+            bad_sheet = json.loads(json.dumps(shot_sheet))
+            bad_sheet['stages'][0]['act'] = r'never_happened_event'
+            old_out = preview.OUT
+            preview.OUT = base / 'previews-bad'
+            try:
+                bad_res = dr.render_demo_page(scene, view_dir, log_file, 'demo-pet_answers', self.labels,
+                                              max_seconds=40.0, fps=20, add_inbox=True,
+                                              stage_plan=bad_sheet, camera={'mode': 'tripod'})
+            finally:
+                preview.OUT = old_out
+            self.assertFalse(bad_res['shot_check']['ok'])
+            self.assertIsNone(bad_res['inbox_id'])
+            self.assertFalse((base / 'previews-bad/inbox/items.json').exists())
             inbox_html = (base / 'previews/inbox/index.html').read_text(encoding='utf-8')
             self.assertIn('data-kind="motion"', inbox_html)
             self.assertIn('../demo-pet_answers/thumb.jpg', inbox_html)

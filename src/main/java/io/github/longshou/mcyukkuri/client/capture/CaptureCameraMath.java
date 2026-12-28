@@ -10,12 +10,6 @@ public final class CaptureCameraMath {
 
     private CaptureCameraMath() {}
 
-    /** Unit forward direction on the XZ plane for Minecraft yaw in degrees (0 = +Z, 90 = -X). */
-    public static Vec3d forward(double yawDeg) {
-        double r = Math.toRadians(yawDeg);
-        return new Vec3d(-Math.sin(r), 0.0, Math.cos(r));
-    }
-
     /** Exact Minecraft camera pose {@code {x, y, z, yawDeg, pitchDeg}} looking from {@code pos} at {@code aim}. */
     public static double[] tripodPose(Vec3d pos, Vec3d aim) {
         double dx = aim.x - pos.x;

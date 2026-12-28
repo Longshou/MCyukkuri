@@ -1,28 +1,36 @@
 #!/usr/bin/env python
-"""Slice a demo recording into stacked stage clips, or plan actor-targeted stages from logs.
+"""Shot-sheet validation, fixed-tripod planning, stage slicing, and post-film checks.
 
 Usage:
-    <py> scripts/film_stages.py <table.json> [--out-root PATH] [--dry-run] [--allow-mismatch]
+    <py> scripts/film_stages.py <sheet.json> [--out-root PATH] [--dry-run] [--allow-mismatch]
+    <py> scripts/film_stages.py check <sheet.json> <topic_dir>
     <py> scripts/film_stages.py plan --scene <id> --log <log_or_subtitles.json> [--out PATH]
                                      [--first-tick 80] [--last-tick N] [--lead-in 40] [--tail 40]
 
-Table JSON fields:
-    scene        Scene ID (required unless `topic` is set)
-    topic        Preview folder name (default: `demo-<scene>`)
-    title        Page heading
+Shot sheet JSON (single format used by demo_record, colab_capture, and film_stages):
+    scene        Scene ID (required)
+    topic        Optional preview folder name (default: `demo-<scene>`)
+    title        Optional page heading
     intro        Optional one-line intro under the heading
-    stages       List of stage dicts:
-                   title        Stage heading (numbered automatically)
-                   from_tick    Start scene tick (inclusive)
-                   to_tick      End scene tick (inclusive)
-                   what         One line describing what happens
-                   question     One question for the user to judge
-                   actor        Optional UUID or `@e[...]` selector of who acts
-                   counterpart  Optional UUID or `@e[...]` selector of who they interact with
-                   event        Optional event/expect label
-                   note         Optional extra note (e.g. difference from sketch)
-                   sketch       Optional relative video filename; two-column layout is
-                                only used when at least one stage provides `sketch`
+    view         Optional `tripod` (default) or `first` (first-person player eyes)
+    question     Question to the user (required)
+    stages       Non-empty list of stage dicts:
+                   title        Stage heading (required, numbered automatically)
+                   who          {name, uuid, counterpart?: {name, uuid}|null, resolve_re?} (required)
+                   cause        Regex matching the log line that causes the stage (required)
+                   act          Regex matching the log line that proves the act happened (required)
+                   end          Regex matching the log line that ends the stage (required)
+                   what         One line describing what happens (required)
+                   must_see     Non-empty list of things that must be seen (string or {label, kind, ...})
+                   camera_side  front | front_3q | side | side_above | above | first_person (required)
+                   camera_note  Optional plain note on framing
+                   question     Optional stage-specific question (overrides top-level question)
+                   from_tick    Optional start scene tick (else derived from cause - lead_in)
+                   to_tick      Optional end scene tick (else derived from end + tail)
+                   actor_min_frac Optional minimum actor fraction of picture height (default 0.20)
+                   scene        Optional scene ID for multi-scene cards (defaults to top-level scene)
+                   note         Optional extra note
+                   sketch       Optional relative video filename
 
 Reads `subtitles.json` and `demo-*.mp4` in `<out-root>/<topic>/`, writes
 `stage-01.mp4`, `stage-02.mp4`, ... and updates `index.html` idempotently
@@ -60,6 +68,20 @@ TRIPOD_MIN_ACTOR_FRAC = 0.20
 TRIPOD_MAX_ACTOR_ONLY_FRAC = 0.42
 TRIPOD_EYE_FACTORS = (1.25, 1.50, 1.00)
 TRIPOD_FALLBACK_EYE_FACTORS = (2.00, 2.50)
+TRIPOD_SIDE_ABOVE_EYE_FACTORS = (1.80, 2.15, 2.50)
+TRIPOD_SIDE_ABOVE_FALLBACK_EYE_FACTORS = (2.90, 3.30)
+TRIPOD_ABOVE_EYE_FACTORS = (2.25, 2.65, 3.00)
+TRIPOD_ABOVE_FALLBACK_EYE_FACTORS = (3.40, 3.80)
+CAMERA_SIDES = frozenset({'front', 'front_3q', 'side', 'side_above', 'above', 'first_person'})
+MIN_CAMERA_POS_MOVE = 0.01
+MIN_CAMERA_ANG_MOVE = 0.1
+TRIPOD_LOG_RE = re.compile(
+    r'\[capture\] tripod scene=(\S+) stage=(\d+) tick=(-?\d+) chosen=(\d+) rank=(-?\d+) '
+    r'solid=(\d+) foliage=(\d+) body=(\d+) pos=\(([^,]+),([^,]+),([^)]+)\) '
+    r'aim=\(([^,]+),([^,]+),([^)]+)\) yaw=([^\s]+) pitch=([^\s]+)'
+)
+LOG_TIME_RE = re.compile(r'\bt=(\d+)\b')
+LOG_UUID_RE = re.compile(r'\buuid=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\b')
 TRIPOD_MIN_SPLIT_TICKS = 35
 TRIPOD_MAX_SPLIT_DEPTH = 3
 TRIPOD_MAX_CANDIDATES = 36
@@ -122,6 +144,145 @@ TRACE_LINE_RE = re.compile(r'"t":\s*(\d+)')
 
 def _is_uuid(val):
     return bool(val and UUID_RE.fullmatch(str(val).strip()))
+
+
+def stage_actor_uuid(stage):
+    """Return the acting entity's uuid/ref from a shot-sheet stage."""
+    who = stage.get('who')
+    if isinstance(who, dict) and who.get('uuid'):
+        return str(who['uuid']).strip()
+    return None
+
+
+def stage_actor_name(stage):
+    who = stage.get('who')
+    if isinstance(who, dict) and who.get('name'):
+        return str(who['name']).strip()
+    return ''
+
+
+def stage_counterpart_uuid(stage):
+    who = stage.get('who')
+    if isinstance(who, dict):
+        cp = who.get('counterpart')
+        if isinstance(cp, dict) and cp.get('uuid'):
+            return str(cp['uuid']).strip()
+    return None
+
+
+def _is_valid_who_ref(val):
+    if not isinstance(val, str) or not val.strip():
+        return False
+    s = val.strip()
+    return _is_uuid(s) or s == 'player' or s == PLAYER_SELECTOR or s.startswith(('dynamic:', 'tag:'))
+
+
+def _compile_pattern(pat, label, errors):
+    if not isinstance(pat, str) or not pat.strip():
+        errors.append(f'{label}: must be a non-empty regex string')
+        return
+    try:
+        re.compile(pat)
+    except re.error as exc:
+        errors.append(f'{label}: invalid regex ({exc})')
+
+
+def validate_shot_sheet(sheet, *, expected_scene=None):
+    """Validate the single shot-sheet JSON schema; raises ValueError listing every missing/bad field."""
+    errors = []
+    if not isinstance(sheet, dict):
+        raise ValueError('Shot sheet must be a JSON object')
+    scene = str(sheet.get('scene') or '').strip()
+    if not scene:
+        errors.append('scene: required non-empty string')
+    elif expected_scene and scene != expected_scene:
+        # Multi-scene cards (e.g. demo-blows) are valid when at least one stage matches expected_scene.
+        stage_scenes = {str(st.get('scene') or scene).strip() for st in (sheet.get('stages') or ()) if isinstance(st, dict)}
+        if expected_scene not in stage_scenes:
+            errors.append(f'scene: sheet targets {scene!r}, expected {expected_scene!r}')
+    if not str(sheet.get('question') or '').strip():
+        errors.append('question: required non-empty string for the user')
+    view = sheet.get('view')
+    if view is not None and view not in ('tripod', 'first'):
+        errors.append(f'view: expected "tripod" or "first", got {view!r}')
+    stages = sheet.get('stages')
+    if not isinstance(stages, list) or not stages:
+        errors.append('stages: required non-empty list')
+    else:
+        for idx, st in enumerate(stages, 1):
+            p = f'stages[{idx}]'
+            if not isinstance(st, dict):
+                errors.append(f'{p}: must be an object')
+                continue
+            for key in ('title', 'what'):
+                if not str(st.get(key) or '').strip():
+                    errors.append(f'{p}.{key}: required non-empty string')
+            who = st.get('who')
+            if not isinstance(who, dict):
+                errors.append(f'{p}.who: required object {{name, uuid}}')
+            else:
+                if not str(who.get('name') or '').strip():
+                    errors.append(f'{p}.who.name: required non-empty string')
+                if not _is_valid_who_ref(who.get('uuid')):
+                    errors.append(f'{p}.who.uuid: required UUID, "player", "tag:<tag>", or "dynamic:<role>"')
+                if who.get('resolve_re') is not None:
+                    _compile_pattern(who['resolve_re'], f'{p}.who.resolve_re', errors)
+                cp = who.get('counterpart')
+                if cp is not None:
+                    if not isinstance(cp, dict):
+                        errors.append(f'{p}.who.counterpart: must be an object {{name, uuid}} or null')
+                    else:
+                        if not str(cp.get('name') or '').strip():
+                            errors.append(f'{p}.who.counterpart.name: required non-empty string')
+                        if not _is_valid_who_ref(cp.get('uuid')):
+                            errors.append(f'{p}.who.counterpart.uuid: required UUID, "player", "tag:<tag>", or "dynamic:<role>"')
+            for key in ('cause', 'act', 'end'):
+                _compile_pattern(st.get(key), f'{p}.{key}', errors)
+            must_see = st.get('must_see')
+            if not isinstance(must_see, list) or not must_see:
+                errors.append(f'{p}.must_see: required non-empty list of things that must be seen')
+            else:
+                for m_idx, item in enumerate(must_see, 1):
+                    if isinstance(item, str):
+                        if not item.strip():
+                            errors.append(f'{p}.must_see[{m_idx}]: empty string')
+                    elif isinstance(item, dict):
+                        if not str(item.get('label') or '').strip():
+                            errors.append(f'{p}.must_see[{m_idx}].label: required non-empty string')
+                        if 'offset' in item:
+                            off = item['offset']
+                            if not (isinstance(off, (list, tuple)) and len(off) == 3 and all(isinstance(v, (int, float)) for v in off)):
+                                errors.append(f'{p}.must_see[{m_idx}].offset: must be [dx, dy, dz]')
+                        if 'world' in item:
+                            wp = item['world']
+                            if not (isinstance(wp, (list, tuple)) and len(wp) == 3 and all(isinstance(v, (int, float)) for v in wp)):
+                                errors.append(f'{p}.must_see[{m_idx}].world: must be [x, y, z]')
+                        if 'min_frac' in item and (not isinstance(item['min_frac'], (int, float)) or item['min_frac'] <= 0):
+                            errors.append(f'{p}.must_see[{m_idx}].min_frac: must be > 0')
+                        if 'height' in item and (not isinstance(item['height'], (int, float)) or item['height'] < 0):
+                            errors.append(f'{p}.must_see[{m_idx}].height: must be >= 0')
+                    else:
+                        errors.append(f'{p}.must_see[{m_idx}]: must be a string or object')
+            cam_side = st.get('camera_side')
+            if cam_side not in CAMERA_SIDES:
+                errors.append(f'{p}.camera_side: expected one of {sorted(CAMERA_SIDES)}, got {cam_side!r}')
+            if 'from_tick' in st and st['from_tick'] is not None and not isinstance(st['from_tick'], int):
+                errors.append(f'{p}.from_tick: must be an integer')
+            if 'to_tick' in st and st['to_tick'] is not None and not isinstance(st['to_tick'], int):
+                errors.append(f'{p}.to_tick: must be an integer')
+            if (isinstance(st.get('from_tick'), int) and isinstance(st.get('to_tick'), int)
+                    and st['to_tick'] < st['from_tick']):
+                errors.append(f'{p}: to_tick ({st["to_tick"]}) < from_tick ({st["from_tick"]})')
+            if 'actor_min_frac' in st and (not isinstance(st['actor_min_frac'], (int, float)) or st['actor_min_frac'] <= 0):
+                errors.append(f'{p}.actor_min_frac: must be > 0')
+    if errors:
+        raise ValueError('Invalid shot sheet:\n  - ' + '\n  - '.join(errors))
+    return sheet
+
+
+def load_shot_sheet(path, *, expected_scene=None):
+    data = json.loads(Path(path).read_text(encoding='utf-8'))
+    return validate_shot_sheet(data, expected_scene=expected_scene)
 
 
 def _extract_counterpart(msg, actor_uuid):
@@ -464,7 +625,69 @@ def tripod_yaw_pitch(pos, aim):
     return yaw, pitch
 
 
-def _stage_bbox(samples_a, h_a, r_a, samples_b=(), h_b=0.0, r_b=0.0):
+def _camera_basis_from_yaw_pitch(yaw_deg, pitch_deg):
+    """Exact Minecraft camera basis (fwd, right, up) from yaw/pitch degrees."""
+    yr = math.radians(float(yaw_deg))
+    pr = math.radians(float(pitch_deg))
+    cp = math.cos(pr)
+    fwd = (-math.sin(yr) * cp, -math.sin(pr), math.cos(yr) * cp)
+    raw_right = _v_cross(fwd, (0.0, 1.0, 0.0))
+    if math.sqrt(_v_dot(raw_right, raw_right)) < 1e-6:
+        right = (-math.cos(yr), 0.0, -math.sin(yr))
+    else:
+        right = _v_norm(raw_right)
+    up = _v_cross(right, fwd)
+    return fwd, right, up
+
+
+def _project_point_basis(cam_pos, fwd, right, up, pt, fov_v_deg=DEFAULT_FOV_V_DEG, aspect=DEFAULT_ASPECT):
+    """Project a 3D world point onto NDC `(u, v, zc)` where visible screen is `[-1, 1] x [-1, 1]`, `zc > 0.05`."""
+    d = _v_sub(pt, cam_pos)
+    zc = _v_dot(d, fwd)
+    if zc <= 0.05:
+        return 0.0, 0.0, zc
+    tan_v = math.tan(math.radians(fov_v_deg) * 0.5)
+    tan_h = tan_v * aspect
+    u = _v_dot(d, right) / (zc * tan_h)
+    v = _v_dot(d, up) / (zc * tan_v)
+    return u, v, zc
+
+
+def _ray_intersects_aabb(origin, target, box_min, box_max, t_lo=0.02, t_hi=0.98):
+    """Slab-method 3D segment vs AABB intersection test."""
+    tmin, tmax = t_lo, t_hi
+    for i in range(3):
+        d = target[i] - origin[i]
+        if abs(d) < 1e-9:
+            if origin[i] < box_min[i] or origin[i] > box_max[i]:
+                return False
+        else:
+            inv = 1.0 / d
+            t1 = (box_min[i] - origin[i]) * inv
+            t2 = (box_max[i] - origin[i]) * inv
+            if t1 > t2:
+                t1, t2 = t2, t1
+            tmin = max(tmin, t1)
+            tmax = min(tmax, t2)
+            if tmin > tmax:
+                return False
+    return True
+
+
+def _height_frac_basis(cam_pos, fwd, up, base_pos, height, fov_v_deg=DEFAULT_FOV_V_DEG):
+    """Fraction of vertical frame height covered by a vertical segment from `base_pos` to `base_pos + height`."""
+    tan_v = math.tan(math.radians(fov_v_deg) * 0.5)
+    d0 = _v_sub((base_pos[0], base_pos[1], base_pos[2]), cam_pos)
+    d1 = _v_sub((base_pos[0], base_pos[1] + height, base_pos[2]), cam_pos)
+    z0, z1 = _v_dot(d0, fwd), _v_dot(d1, fwd)
+    if z0 <= 0.05 or z1 <= 0.05:
+        return 0.0
+    v0 = _v_dot(d0, up) / (z0 * tan_v)
+    v1 = _v_dot(d1, up) / (z1 * tan_v)
+    return abs(v1 - v0) * 0.5
+
+
+def _stage_bbox(samples_a, h_a, r_a, samples_b=(), h_b=0.0, r_b=0.0, extra_points=()):
     xs, ys, zs = [], [], []
     for s in samples_a:
         xs += [s[1] - r_a, s[1] + r_a]
@@ -474,6 +697,13 @@ def _stage_bbox(samples_a, h_a, r_a, samples_b=(), h_b=0.0, r_b=0.0):
         xs += [s[1] - r_b, s[1] + r_b]
         ys += [s[2], s[2] + h_b]
         zs += [s[3] - r_b, s[3] + r_b]
+    for pt in extra_points:
+        px, py, pz = pt[0], pt[1], pt[2]
+        ph = pt[3] if len(pt) > 3 else 0.0
+        pr = 0.35
+        xs += [px - pr, px + pr]
+        ys += [py, py + ph]
+        zs += [pz - pr, pz + pr]
     return (min(xs), min(ys), min(zs), max(xs), max(ys), max(zs))
 
 
@@ -594,9 +824,29 @@ def _third_body_hits(cam_pos, actor_samples, cp_samples, t0, t1, actor_uid, cp_u
     return hits
 
 
+def _eye_factors_for_side(camera_side):
+    if camera_side == 'above':
+        return TRIPOD_ABOVE_EYE_FACTORS, TRIPOD_ABOVE_FALLBACK_EYE_FACTORS
+    if camera_side == 'side_above':
+        return TRIPOD_SIDE_ABOVE_EYE_FACTORS, TRIPOD_SIDE_ABOVE_FALLBACK_EYE_FACTORS
+    return TRIPOD_EYE_FACTORS, TRIPOD_FALLBACK_EYE_FACTORS
+
+
 def _best_azimuth_candidates(bbox, actor_samples, h_a, cp_samples, cp_is_player, t0, t1, cause_tick, answer_end_tick,
                              actor_uid, cp_uid, poses, profiles, actors, player_uuids, *,
-                             fov_v_deg=DEFAULT_FOV_V_DEG, aspect=DEFAULT_ASPECT, actor_only=False):
+                             fov_v_deg=DEFAULT_FOV_V_DEG, aspect=DEFAULT_ASPECT, actor_only=False,
+                             camera_side='front'):
+    eye_factors, fallback_eye_factors = _eye_factors_for_side(camera_side)
+    # Precompute pair axis when camera_side prefers a side-on view of actor and counterpart.
+    axis_perp = None
+    if camera_side in ('side', 'side_above') and cp_samples:
+        ax = statistics.median(s[1] for s in actor_samples)
+        az_a = statistics.median(s[3] for s in actor_samples)
+        bx = statistics.median(s[1] for s in cp_samples)
+        bz = statistics.median(s[3] for s in cp_samples)
+        ln = math.hypot(bx - ax, bz - az_a)
+        if ln > 0.25:
+            axis_perp = (-(bz - az_a) / ln, (bx - ax) / ln)
     scored = []
     for deg in range(0, 360, 15):
         az = math.radians(deg)
@@ -623,25 +873,34 @@ def _best_azimuth_candidates(bbox, actor_samples, h_a, cp_samples, cp_is_player,
                 dot_b += w * (ox * fx + oz * fz)
                 wb_sum += w
             face_b = dot_b / wb_sum if wb_sum > 0 else 0.0
-        face_score = face_a + 0.35 * face_b
+        if camera_side in ('side', 'side_above'):
+            if axis_perp is not None:
+                side_align = abs(ox * axis_perp[0] + oz * axis_perp[1])
+                angle_score = side_align + 0.25 * (face_a + face_b)
+            else:
+                angle_score = (1.0 - abs(face_a)) + 0.15 * face_a
+        elif camera_side == 'front_3q':
+            angle_score = (1.0 - abs(face_a - 0.82)) + 0.30 * face_b
+        else:
+            angle_score = face_a + 0.35 * face_b
         pos, aim, fill, min_frac, med_frac = _solve_tripod_pose(
-            bbox, actor_samples, h_a, az, TRIPOD_EYE_FACTORS[0],
+            bbox, actor_samples, h_a, az, eye_factors[0],
             fov_v_deg=fov_v_deg, aspect=aspect, actor_only=actor_only,
         )
         hits = _third_body_hits(pos, actor_samples, () if actor_only else cp_samples, t0, t1,
                                 actor_uid, cp_uid, poses, profiles, actors, player_uuids)
         bucket = 0 if hits == 0 else (1 if hits <= 3 else 2)
         too_small = (
-            0 if (med_frac >= TRIPOD_MIN_ACTOR_FRAC and face_score > 0.15)
-            else 1 if (face_score > 0.15)
+            0 if (med_frac >= TRIPOD_MIN_ACTOR_FRAC and face_a > (-0.2 if camera_side in ('side', 'side_above') else 0.15))
+            else 1 if (face_a > (-0.2 if camera_side in ('side', 'side_above') else 0.15))
             else 2 if (med_frac >= TRIPOD_MIN_ACTOR_FRAC)
             else 3
         )
-        scored.append((bucket, hits if hits > 0 else 0, too_small, -face_score, az, face_score, pos, aim, fill, min_frac, med_frac))
+        scored.append((bucket, hits if hits > 0 else 0, too_small, -angle_score, az, face_a, pos, aim, fill, min_frac, med_frac))
     scored.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
     candidates = []
     top_az = scored[:10]
-    for ef in TRIPOD_EYE_FACTORS:
+    for ef in eye_factors:
         for _, hits, _, _, az, face_score, _, _, _, _, _ in top_az:
             pos, aim, fill, min_frac, med_frac = _solve_tripod_pose(
                 bbox, actor_samples, h_a, az, ef,
@@ -664,7 +923,7 @@ def _best_azimuth_candidates(bbox, actor_samples, h_a, cp_samples, cp_is_player,
                 break
         if len(candidates) >= TRIPOD_MAX_CANDIDATES - 6:
             break
-    for ef in TRIPOD_FALLBACK_EYE_FACTORS:
+    for ef in fallback_eye_factors:
         for _, _, _, _, az, face_score, _, _, _, _, _ in scored[:3]:
             pos, aim, fill, min_frac, med_frac = _solve_tripod_pose(
                 bbox, actor_samples, h_a, az, ef,
@@ -711,7 +970,26 @@ def _pick_split_tick(actor_samples, cp_samples, h_a, r_a, h_b, r_b, t0, t1):
     return best_mid
 
 
-def _stage_check_points(actor_samples, h_a, cp_samples, h_b, actor_only):
+def _must_see_world_points(stage, scene_anchor=None, field_base_y=None):
+    """Extract explicit 3D points `[x, y, z, height]` from a stage's `must_see` items."""
+    pts = []
+    for item in stage.get('must_see') or ():
+        if not isinstance(item, dict):
+            continue
+        h = float(item.get('height') or 0.0)
+        if 'world' in item:
+            wp = item['world']
+            pts.append((float(wp[0]), float(wp[1]), float(wp[2]), h, item.get('label') or 'thing', item.get('min_frac')))
+        elif 'offset' in item and scene_anchor is not None and field_base_y is not None:
+            off = item['offset']
+            pts.append((float(scene_anchor[0]) + float(off[0]),
+                        float(field_base_y) + float(off[1]),
+                        float(scene_anchor[1]) + float(off[2]),
+                        h, item.get('label') or 'thing', item.get('min_frac')))
+    return pts
+
+
+def _stage_check_points(actor_samples, h_a, cp_samples, h_b, actor_only, extra_points=()):
     pts = []
     idxs = sorted({0, len(actor_samples) // 2, len(actor_samples) - 1})
     for i in idxs:
@@ -721,6 +999,8 @@ def _stage_check_points(actor_samples, h_a, cp_samples, h_b, actor_only):
         for i in sorted({0, len(cp_samples) - 1}):
             s = cp_samples[i]
             pts.append([round(s[1], 3), round(s[2] + h_b * 0.55, 3), round(s[3], 3)])
+    for ep in extra_points:
+        pts.append([round(ep[0], 3), round(ep[1] + ep[3] * 0.5, 3), round(ep[2], 3)])
     return pts
 
 
@@ -731,15 +1011,18 @@ def _merge_stationary_actor_only(stages, poses, profiles, actors, player_uuids, 
     merged = [stages[0]]
     for st in stages[1:]:
         prev = merged[-1]
-        if (prev['actor'] == st['actor']
+        prev_actor = stage_actor_uuid(prev)
+        cur_actor = stage_actor_uuid(st)
+        if (prev_actor == cur_actor
                 and prev['framing'] == 'actor_only' and st['framing'] == 'actor_only'
+                and prev.get('camera_side', 'front') == st.get('camera_side', 'front')
                 and int(st['from_tick']) <= int(prev['to_tick']) + 2):
             comb_t0, comb_t1 = int(prev['from_tick']), int(st['to_tick'])
-            actor_uid = prev['actor']
+            actor_uid = prev_actor
             samples = _sample_track(poses[actor_uid], comb_t0, comb_t1, step=2)
             h_a, r_a = actor_dimensions(actor_uid, profiles, actors, player_uuids)
             bbox = _stage_bbox(samples, h_a, r_a)
-            cp_uid = _resolve_actor_uuid(prev.get('counterpart'), player_uuids)
+            cp_uid = _resolve_actor_uuid(stage_counterpart_uuid(prev), player_uuids)
             cp_is_player = cp_uid in (player_uuids or ()) or cp_uid == PLAYER_UUID
             cp_samples = _sample_track(poses[cp_uid], comb_t0, comb_t1, step=2) if (cp_uid and cp_uid in poses and cp_uid != actor_uid) else []
             cands, min_frac, med_frac = _best_azimuth_candidates(
@@ -747,6 +1030,7 @@ def _merge_stationary_actor_only(stages, poses, profiles, actors, player_uuids, 
                 int(prev.get('cause_tick', comb_t0)), int(st.get('answer_end_tick', comb_t1)),
                 actor_uid, cp_uid, poses, profiles, actors, player_uuids,
                 fov_v_deg=fov_v_deg, aspect=aspect, actor_only=True,
+                camera_side=prev.get('camera_side', 'front'),
             )
             if cands and cands[0]['bbox_fill'] <= TRIPOD_TARGET_FILL + 0.05 and med_frac >= TRIPOD_MIN_ACTOR_FRAC:
                 merged[-1] = {
@@ -765,14 +1049,18 @@ def _merge_stationary_actor_only(stages, poses, profiles, actors, player_uuids, 
 
 
 def plan_tripods_for_stage(stage, poses, profiles=None, actors=None, player_uuids=None, *,
-                           fov_v_deg=DEFAULT_FOV_V_DEG, aspect=DEFAULT_ASPECT, _depth=0):
+                           fov_v_deg=DEFAULT_FOV_V_DEG, aspect=DEFAULT_ASPECT,
+                           scene_anchor=None, field_base_y=None, _depth=0):
     """Compute one or more fixed-tripod stages for `stage` so actor stays >= 20% tall and bbox fits ~2/3 of frame."""
     t0 = int(stage['from_tick'])
     t1 = int(stage['to_tick'])
     cause_t = int(stage.get('cause_tick', t0))
     ans_end_t = int(stage.get('answer_end_tick', t1))
-    actor_uid = _resolve_actor_uuid(stage.get('actor'), player_uuids)
-    cp_uid = _resolve_actor_uuid(stage.get('counterpart'), player_uuids)
+    camera_side = stage.get('camera_side') or 'front'
+    if camera_side == 'first_person':
+        return []
+    actor_uid = _resolve_actor_uuid(stage.get('resolved_actor') or stage_actor_uuid(stage), player_uuids)
+    cp_uid = _resolve_actor_uuid(stage.get('resolved_counterpart') or stage_counterpart_uuid(stage), player_uuids)
     if not actor_uid or actor_uid not in (poses or {}):
         return []
     actor_samples = _sample_track(poses[actor_uid], t0, t1, step=2)
@@ -782,13 +1070,14 @@ def plan_tripods_for_stage(stage, poses, profiles=None, actors=None, player_uuid
     cp_is_player = cp_uid in (player_uuids or ()) or cp_uid == PLAYER_UUID
     cp_samples = _sample_track(poses[cp_uid], t0, t1, step=2) if (cp_uid and cp_uid in poses and cp_uid != actor_uid) else []
     h_b, r_b = actor_dimensions(cp_uid, profiles, actors, player_uuids) if cp_samples else (0.0, 0.0)
+    extra_pts = _must_see_world_points(stage, scene_anchor=scene_anchor, field_base_y=field_base_y)
 
     solo_start = not cp_samples
-    bbox = _stage_bbox(actor_samples, h_a, r_a, cp_samples, h_b, r_b)
+    bbox = _stage_bbox(actor_samples, h_a, r_a, cp_samples, h_b, r_b, extra_points=extra_pts)
     candidates, min_frac, med_frac = _best_azimuth_candidates(
         bbox, actor_samples, h_a, cp_samples, cp_is_player, t0, t1, cause_t, ans_end_t,
         actor_uid, cp_uid, poses, profiles, actors, player_uuids,
-        fov_v_deg=fov_v_deg, aspect=aspect, actor_only=solo_start,
+        fov_v_deg=fov_v_deg, aspect=aspect, actor_only=solo_start, camera_side=camera_side,
     )
     framing = 'pair' if cp_samples else 'actor'
     if med_frac < TRIPOD_MIN_ACTOR_FRAC:
@@ -799,39 +1088,49 @@ def plan_tripods_for_stage(stage, poses, profiles=None, actors=None, player_uuid
                 right = {**stage, 'from_tick': mid + 1, 'cause_tick': max(cause_t, mid + 1)}
                 parts = (
                     plan_tripods_for_stage(left, poses, profiles, actors, player_uuids,
-                                           fov_v_deg=fov_v_deg, aspect=aspect, _depth=_depth + 1)
+                                           fov_v_deg=fov_v_deg, aspect=aspect,
+                                           scene_anchor=scene_anchor, field_base_y=field_base_y, _depth=_depth + 1)
                     + plan_tripods_for_stage(right, poses, profiles, actors, player_uuids,
-                                             fov_v_deg=fov_v_deg, aspect=aspect, _depth=_depth + 1)
+                                             fov_v_deg=fov_v_deg, aspect=aspect,
+                                             scene_anchor=scene_anchor, field_base_y=field_base_y, _depth=_depth + 1)
                 )
                 return _merge_stationary_actor_only(parts, poses, profiles, actors, player_uuids, fov_v_deg, aspect)
-        bbox_solo = _stage_bbox(actor_samples, h_a, r_a)
+        bbox_solo = _stage_bbox(actor_samples, h_a, r_a, extra_points=extra_pts)
         candidates, min_frac, med_frac = _best_azimuth_candidates(
             bbox_solo, actor_samples, h_a, cp_samples, cp_is_player, t0, t1, cause_t, ans_end_t,
             actor_uid, cp_uid, poses, profiles, actors, player_uuids,
-            fov_v_deg=fov_v_deg, aspect=aspect, actor_only=True,
+            fov_v_deg=fov_v_deg, aspect=aspect, actor_only=True, camera_side=camera_side,
         )
         bbox = bbox_solo
         framing = 'actor_only'
 
+    who_out = dict(stage.get('who') or {'name': '', 'uuid': actor_uid})
+    who_out['uuid'] = actor_uid
+    if cp_uid:
+        cp_out = dict(who_out.get('counterpart') or {'name': ''})
+        cp_out['uuid'] = cp_uid
+        who_out['counterpart'] = cp_out
     return [{
         **stage,
         'from_tick': t0,
         'to_tick': t1,
-        'actor': actor_uid,
-        'counterpart': cp_uid if cp_uid else stage.get('counterpart'),
+        'who': who_out,
+        'resolved_actor': actor_uid,
+        'resolved_counterpart': cp_uid,
         'framing': framing,
         'bbox': [round(c, 3) for c in bbox],
         'actor_height': h_a,
         'actor_min_frac': round(min_frac, 3),
         'actor_med_frac': round(med_frac, 3),
-        'check_points': _stage_check_points(actor_samples, h_a, cp_samples, h_b, framing == 'actor_only'),
+        'check_points': _stage_check_points(actor_samples, h_a, cp_samples, h_b, framing == 'actor_only', extra_points=extra_pts),
         'candidates': candidates,
     }]
 
 
 def build_tripod_schedule(stage_plan, scout_data, *, first_tick=80, last_tick=None,
-                          fov_v_deg=DEFAULT_FOV_V_DEG, aspect=DEFAULT_ASPECT):
-    """Turn a stage plan + scouted tracks into non-overlapping fixed tripod stages for MuseumCapture."""
+                          fov_v_deg=DEFAULT_FOV_V_DEG, aspect=DEFAULT_ASPECT,
+                          scene_anchor=None, field_base_y=None):
+    """Turn a shot sheet + scouted tracks into non-overlapping fixed tripod stages for MuseumCapture."""
     poses = (scout_data or {}).get('pose') or {}
     profiles = (scout_data or {}).get('profiles') or {}
     actors = (scout_data or {}).get('actors') or {}
@@ -841,6 +1140,7 @@ def build_tripod_schedule(stage_plan, scout_data, *, first_tick=80, last_tick=No
     for st in ordered:
         expanded.extend(plan_tripods_for_stage(
             st, poses, profiles, actors, player_uuids, fov_v_deg=fov_v_deg, aspect=aspect,
+            scene_anchor=scene_anchor, field_base_y=field_base_y,
         ))
     if not expanded:
         return [], []
@@ -879,8 +1179,8 @@ def build_tripod_schedule(stage_plan, scout_data, *, first_tick=80, last_tick=No
         tripods.append({
             'tick': start_t,
             'end_tick': end_t,
-            'actor': st['actor'],
-            'counterpart': st.get('counterpart') or '',
+            'actor': st['resolved_actor'],
+            'counterpart': st.get('resolved_counterpart') or '',
             'framing': st['framing'],
             'bbox': st['bbox'],
             'actor_height': st['actor_height'],
@@ -890,6 +1190,355 @@ def build_tripod_schedule(stage_plan, scout_data, *, first_tick=80, last_tick=No
             'candidates': st['candidates'],
         })
     return cleaned, tripods
+
+
+def _log_line_tick(line, start_gt):
+    if '[trace] ' in line:
+        return None
+    m = LOG_TIME_RE.search(line)
+    return (int(m.group(1)) - start_gt) if m else None
+
+
+def _match_log_event(log_lines, pattern, start_gt, *, actor_uid=None, min_tick=None, max_tick=None):
+    """Find matching non-trace log lines `(scene_tick, line)` within `[min_tick, max_tick]`, preferring `actor_uid`."""
+    rx = re.compile(pattern)
+    exact = []
+    general = []
+    for line in log_lines:
+        if '[trace] ' in line:
+            continue
+        if not rx.search(line):
+            continue
+        t = _log_line_tick(line, start_gt)
+        if t is None:
+            continue
+        if min_tick is not None and t < min_tick:
+            continue
+        if max_tick is not None and t > max_tick:
+            continue
+        em = LOG_UUID_RE.search(line)
+        line_uid = em.group(1).lower() if em else None
+        if actor_uid and _is_uuid(actor_uid):
+            au = actor_uid.lower()
+            if au in line.lower():
+                exact.append((t, line))
+            elif line_uid is None:
+                general.append((t, line))
+        else:
+            general.append((t, line))
+    return exact or general
+
+
+def _resolve_dynamic_uuid(who_ref, resolve_re, log_lines, start_gt, act_pattern, player_uuids=None):
+    if not who_ref:
+        return None
+    s = str(who_ref).strip()
+    if s == 'player' or s == PLAYER_SELECTOR or 'type=minecraft:player' in s:
+        return _resolve_actor_uuid(s, player_uuids)
+    if _is_uuid(s):
+        return s.lower()
+    if resolve_re:
+        rx = re.compile(resolve_re)
+        for line in log_lines:
+            if '[trace] ' in line:
+                continue
+            m = rx.search(line)
+            if m:
+                cand = (m.groupdict().get('uuid') or (m.group(1) if m.lastindex else '')).strip()
+                if _is_uuid(cand):
+                    return cand.lower()
+    if act_pattern:
+        rx = re.compile(act_pattern)
+        for line in log_lines:
+            if '[trace] ' in line:
+                continue
+            if rx.search(line):
+                for key in ('child', 'foster', 'target', 'uuid'):
+                    km = re.search(rf'\b{key}=([0-9a-fA-F-]{{36}})\b', line)
+                    if km:
+                        return km.group(1).lower()
+    return None
+
+
+def resolve_sheet_from_log(sheet, log_lines, start_gt, *, first_tick=80, last_tick=None,
+                           lead_in=STAGE_LEAD_IN_TICKS, tail=STAGE_TAIL_TICKS, player_uuids=None):
+    """Resolve a shot sheet's dynamic UUIDs and cause/act/end ticks against a server log."""
+    lines = list(log_lines or ())
+    resolved_stages = []
+    for st in sheet.get('stages') or ():
+        who = st.get('who') or {}
+        actor_uid = _resolve_dynamic_uuid(who.get('uuid'), who.get('resolve_re'), lines, start_gt, st.get('act'), player_uuids)
+        cp_spec = who.get('counterpart') or {}
+        cp_uid = _resolve_dynamic_uuid(cp_spec.get('uuid'), cp_spec.get('resolve_re'), lines, start_gt, st.get('act'), player_uuids) if cp_spec else None
+
+        lo_bound = int(st['from_tick']) if isinstance(st.get('from_tick'), int) else None
+        hi_bound = int(st['to_tick']) if isinstance(st.get('to_tick'), int) else None
+        cause_hits = _match_log_event(lines, st['cause'], start_gt, actor_uid=actor_uid, min_tick=lo_bound, max_tick=hi_bound) if st.get('cause') else []
+        act_hits = _match_log_event(lines, st['act'], start_gt, actor_uid=actor_uid, min_tick=lo_bound, max_tick=hi_bound) if st.get('act') else []
+        end_hits = _match_log_event(lines, st['end'], start_gt, actor_uid=actor_uid, min_tick=lo_bound, max_tick=hi_bound) if st.get('end') else []
+
+        cause_t = cause_hits[0][0] if cause_hits else (act_hits[0][0] if act_hits else lo_bound)
+        act_t = act_hits[0][0] if act_hits else cause_t
+        end_t = next((t for t, _ in end_hits if act_t is None or t >= act_t), end_hits[-1][0] if end_hits else act_t)
+
+        if lo_bound is not None:
+            f_tick = lo_bound
+        elif cause_t is not None:
+            f_tick = max(int(first_tick), int(cause_t) - lead_in)
+        else:
+            f_tick = int(first_tick)
+        if hi_bound is not None:
+            t_tick = hi_bound
+        elif end_t is not None:
+            t_tick = int(end_t) + tail
+            if last_tick is not None:
+                t_tick = min(int(last_tick), t_tick)
+        else:
+            t_tick = int(last_tick) if last_tick is not None else f_tick
+        t_tick = max(f_tick, t_tick)
+
+        resolved_stages.append({
+            **st,
+            'from_tick': f_tick,
+            'to_tick': t_tick,
+            'cause_tick': int(cause_t) if cause_t is not None else f_tick,
+            'act_tick': int(act_t) if act_t is not None else f_tick,
+            'answer_end_tick': int(end_t) if end_t is not None else t_tick,
+            'resolved_actor': actor_uid,
+            'resolved_counterpart': cp_uid,
+        })
+    return {**sheet, 'stages': resolved_stages}
+
+
+def _parse_tripod_logs(log_lines):
+    out = []
+    for line in log_lines:
+        m = TRIPOD_LOG_RE.search(line)
+        if not m:
+            continue
+        scene, stage, tick, chosen, rank, solid, foliage, body, px, py, pz, ax, ay, az, yaw, pitch = m.groups()
+        out.append({
+            'scene': scene, 'stage': int(stage), 'tick': int(tick), 'chosen': int(chosen),
+            'rank': int(rank), 'solid': int(solid), 'foliage': int(foliage), 'body': int(body),
+            'pos': (float(px), float(py), float(pz)),
+            'aim': (float(ax), float(ay), float(az)),
+            'yaw': float(yaw), 'pitch': float(pitch),
+        })
+    return out
+
+
+def _interp_pose(rows, tick):
+    if not rows:
+        return None
+    if tick <= rows[0][0]:
+        return rows[0]
+    if tick >= rows[-1][0]:
+        return rows[-1]
+    for i in range(len(rows) - 1):
+        a, b = rows[i], rows[i + 1]
+        if a[0] <= tick <= b[0]:
+            alpha = (tick - a[0]) / max(1, b[0] - a[0])
+            return [tick, a[1] + (b[1] - a[1]) * alpha, a[2] + (b[2] - a[2]) * alpha, a[3] + (b[3] - a[3]) * alpha, a[4]]
+    return rows[-1]
+
+
+def _angle_delta(a, b):
+    return abs(((float(a) - float(b) + 180.0) % 360.0) - 180.0)
+
+
+def check_filmed_shot(sheet, *, log_lines, frames, poses, profiles=None, actors=None, player_uuids=None,
+                      start_gt=0, camera=None, scene_anchor=None, field_base_y=None,
+                      fov_v_deg=DEFAULT_FOV_V_DEG, aspect=DEFAULT_ASPECT):
+    """Verify a filmed demo against its shot sheet; returns `{'ok': bool, 'errors': [...], 'stages': [...]}`.
+
+    Refuses the card when any stage fails:
+      1. act (or cause/end) log line did not occur inside the stage tick window;
+      2. camera moved inside a non-first-person stage (or stillness is unproven);
+      3. actor or any measurable `must_see` thing is out of picture, hidden, or smaller than min_frac (default 1/5 height);
+      4. another visible body is both larger in projected height and nearer the frame centre than the actor.
+    """
+    validate_shot_sheet(sheet)
+    lines = list(log_lines or ())
+    poses = poses or {}
+    profiles = profiles or {}
+    actors = actors or {}
+    player_uuids = set(player_uuids or ())
+    resolved = resolve_sheet_from_log(sheet, lines, start_gt, player_uuids=player_uuids)
+    tripod_logs = _parse_tripod_logs(lines)
+    sheet_first_person = sheet.get('view') == 'first'
+    errors = []
+    stage_reports = []
+    frames_sorted = sorted((f for f in (frames or ()) if isinstance(f.get('tick'), int)), key=lambda f: f['tick'])
+
+    for idx, st in enumerate(resolved['stages'], 1):
+        label = f'stage {idx} ({st["title"]})'
+        st_errors = []
+        f_tick, t_tick = int(st['from_tick']), int(st['to_tick'])
+        actor_uid = st.get('resolved_actor')
+        cp_uid = st.get('resolved_counterpart')
+        min_frac = float(st.get('actor_min_frac') or TRIPOD_MIN_ACTOR_FRAC)
+        is_fp = sheet_first_person or st.get('camera_side') == 'first_person'
+
+        # 1. Act, cause, and end must occur inside [from_tick, to_tick].
+        cause_hits = _match_log_event(lines, st['cause'], start_gt, actor_uid=actor_uid, min_tick=f_tick, max_tick=t_tick)
+        act_hits = _match_log_event(lines, st['act'], start_gt, actor_uid=actor_uid, min_tick=f_tick, max_tick=t_tick)
+        end_hits = _match_log_event(lines, st['end'], start_gt, actor_uid=actor_uid, min_tick=f_tick, max_tick=t_tick)
+        if not act_hits:
+            st_errors.append(f'{label}: act pattern did not occur inside ticks {f_tick}..{t_tick}')
+        if not cause_hits:
+            st_errors.append(f'{label}: cause pattern did not occur inside ticks {f_tick}..{t_tick}')
+        if not end_hits:
+            st_errors.append(f'{label}: end pattern did not occur inside ticks {f_tick}..{t_tick}')
+
+        stage_frames = [f for f in frames_sorted if f_tick <= f['tick'] <= t_tick]
+        if not stage_frames:
+            st_errors.append(f'{label}: no captured frames in ticks {f_tick}..{t_tick}')
+
+        # 2. Camera must stand still inside a non-first-person stage.
+        cam_frames = [f for f in stage_frames if isinstance(f.get('cam'), (list, tuple)) and len(f['cam']) >= 5]
+        if not is_fp:
+            if cam_frames:
+                groups = {}
+                for fr in cam_frames:
+                    key = fr.get('tripodStage', -1)
+                    groups.setdefault(key, []).append(fr)
+                for gkey, gframes in groups.items():
+                    p0 = gframes[0]['cam']
+                    for fr in gframes[1:]:
+                        p = fr['cam']
+                        dp = math.sqrt((p[0] - p0[0]) ** 2 + (p[1] - p0[1]) ** 2 + (p[2] - p0[2]) ** 2)
+                        dyaw = _angle_delta(p[3], p0[3])
+                        dpitch = abs(float(p[4]) - float(p0[4]))
+                        if dp > MIN_CAMERA_POS_MOVE or dyaw > MIN_CAMERA_ANG_MOVE or dpitch > MIN_CAMERA_ANG_MOVE:
+                            st_errors.append(
+                                f'{label}: camera moved inside stage (group={gkey} tick={fr["tick"]} '
+                                f'dp={dp:.3f}m dyaw={dyaw:.2f}d dpitch={dpitch:.2f}d)'
+                            )
+                            break
+            else:
+                if (camera or {}).get('mode') != 'tripod':
+                    st_errors.append(f'{label}: camera stillness unproven (no per-frame cam and mode!=\'tripod\')')
+                elif not tripod_logs:
+                    st_errors.append(f'{label}: camera stillness unproven (missing [capture] tripod log)')
+
+        # Check tripod occlusion log lines covering this stage.
+        stage_tripods = [tl for tl in tripod_logs if f_tick <= tl['tick'] <= t_tick]
+        if not stage_tripods and tripod_logs:
+            prior = [tl for tl in tripod_logs if tl['tick'] <= f_tick]
+            if prior:
+                stage_tripods = [prior[-1]]
+        for tl in stage_tripods:
+            if tl['rank'] < 0 or tl['solid'] > 0 or tl['foliage'] > 0 or tl['body'] > 0:
+                st_errors.append(
+                    f'{label}: tripod view hidden/blocked at tick {tl["tick"]} '
+                    f'(rank={tl["rank"]} solid={tl["solid"]} foliage={tl["foliage"]} body={tl["body"]})'
+                )
+
+        # 3 & 4. Projection, height (>= 1/5), occlusion, and no larger/more-centered intruder during the act.
+        if act_hits:
+            a_t0 = act_hits[0][0]
+            a_t1 = max(a_t0, next((t for t, _ in end_hits if t >= a_t0), a_t0))
+            if a_t1 == a_t0:
+                a_t1 = min(t_tick, a_t0 + 20)
+            check_frames = [f for f in stage_frames if a_t0 <= f['tick'] <= a_t1]
+            if not check_frames and stage_frames:
+                check_frames = [min(stage_frames, key=lambda f: abs(f['tick'] - a_t0))]
+            stride = max(1, len(check_frames) // 20)
+            sampled = check_frames[::stride]
+            if actor_uid and actor_uid not in poses:
+                st_errors.append(f'{label}: actor {actor_uid} has no recorded pose track')
+            elif actor_uid and sampled:
+                h_a, r_a = actor_dimensions(actor_uid, profiles, actors, player_uuids)
+                extra_pts = _must_see_world_points(st, scene_anchor=scene_anchor, field_base_y=field_base_y)
+                cp_is_player = cp_uid in player_uuids or cp_uid == PLAYER_UUID
+                out_reason = small_reason = hidden_reason = intruder_reason = None
+                for fr in sampled:
+                    tk = fr['tick']
+                    if isinstance(fr.get('cam'), (list, tuple)) and len(fr['cam']) >= 5:
+                        cam_pos = (float(fr['cam'][0]), float(fr['cam'][1]), float(fr['cam'][2]))
+                        fwd, right, up = _camera_basis_from_yaw_pitch(fr['cam'][3], fr['cam'][4])
+                    elif tripod_logs:
+                        tl = next((x for x in reversed(tripod_logs) if x['tick'] <= tk), tripod_logs[0])
+                        cam_pos = tl['pos']
+                        fwd, right, up = _camera_basis_from_yaw_pitch(tl['yaw'], tl['pitch'])
+                    else:
+                        continue
+                    a_row = _interp_pose(poses[actor_uid], tk)
+                    if not a_row:
+                        continue
+                    a_center = (a_row[1], a_row[2] + h_a * 0.5, a_row[3])
+                    u_a, v_a, zc_a = _project_point_basis(cam_pos, fwd, right, up, a_center, fov_v_deg, aspect)
+                    frac_a = _height_frac_basis(cam_pos, fwd, up, (a_row[1], a_row[2], a_row[3]), h_a, fov_v_deg)
+                    if out_reason is None and (zc_a <= 0.05 or abs(u_a) > 1.0 or abs(v_a) > 1.0):
+                        out_reason = f'{label}: actor out of picture at tick {tk} (u={u_a:.2f} v={v_a:.2f} zc={zc_a:.2f})'
+                    if small_reason is None and zc_a > 0.05 and frac_a < min_frac:
+                        small_reason = f'{label}: actor too small at tick {tk} (height={frac_a:.3f} < {min_frac:.2f})'
+                    # Check measurable must_see things.
+                    for ep_x, ep_y, ep_z, ep_h, ep_label, ep_min in extra_pts:
+                        ec = (ep_x, ep_y + ep_h * 0.5, ep_z)
+                        ue, ve, ze = _project_point_basis(cam_pos, fwd, right, up, ec, fov_v_deg, aspect)
+                        if out_reason is None and (ze <= 0.05 or abs(ue) > 1.0 or abs(ve) > 1.0):
+                            out_reason = f'{label}: must_see {ep_label!r} out of picture at tick {tk}'
+                        if small_reason is None and ze > 0.05 and ep_h > 0.0:
+                            req_frac = float(ep_min) if ep_min is not None else min_frac
+                            efrac = _height_frac_basis(cam_pos, fwd, up, (ep_x, ep_y, ep_z), ep_h, fov_v_deg)
+                            if efrac < req_frac:
+                                small_reason = f'{label}: must_see {ep_label!r} too small at tick {tk} (height={efrac:.3f} < {req_frac:.2f})'
+                    if cp_uid and cp_uid in poses and cp_uid != actor_uid:
+                        h_b, _ = actor_dimensions(cp_uid, profiles, actors, player_uuids)
+                        b_row = _interp_pose(poses[cp_uid], tk)
+                        if b_row:
+                            bc = (b_row[1], b_row[2] + h_b * 0.5, b_row[3])
+                            ub, vb, zb = _project_point_basis(cam_pos, fwd, right, up, bc, fov_v_deg, aspect)
+                            if out_reason is None and (zb <= 0.05 or abs(ub) > 1.0 or abs(vb) > 1.0):
+                                out_reason = f'{label}: counterpart out of picture at tick {tk}'
+                    # Occlusion and intruder checks against third living bodies.
+                    d_a = math.hypot(u_a, v_a) if zc_a > 0.05 else 999.0
+                    for o_uid, o_rows in poses.items():
+                        if o_uid == actor_uid or o_uid == cp_uid:
+                            continue
+                        if not cp_is_player and (o_uid in player_uuids or o_uid == PLAYER_UUID):
+                            continue
+                        o_row = _interp_pose(o_rows, tk)
+                        if not o_row:
+                            continue
+                        h_o, r_o = actor_dimensions(o_uid, profiles, actors, player_uuids)
+                        bmin = (o_row[1] - r_o, o_row[2], o_row[3] - r_o)
+                        bmax = (o_row[1] + r_o, o_row[2] + h_o, o_row[3] + r_o)
+                        o_name = (actors.get(o_uid) or {}).get('name') or o_uid[:8]
+                        if hidden_reason is None and _ray_intersects_aabb(cam_pos, a_center, bmin, bmax):
+                            hidden_reason = f'{label}: actor hidden behind {o_name} at tick {tk}'
+                        if hidden_reason is None:
+                            for ep_x, ep_y, ep_z, ep_h, ep_label, _ in extra_pts:
+                                if _ray_intersects_aabb(cam_pos, (ep_x, ep_y + ep_h * 0.5, ep_z), bmin, bmax):
+                                    hidden_reason = f'{label}: must_see {ep_label!r} hidden behind {o_name} at tick {tk}'
+                                    break
+                        o_center = (o_row[1], o_row[2] + h_o * 0.5, o_row[3])
+                        u_o, v_o, zc_o = _project_point_basis(cam_pos, fwd, right, up, o_center, fov_v_deg, aspect)
+                        if zc_o > 0.05 and abs(u_o) <= 1.0 and abs(v_o) <= 1.0:
+                            frac_o = _height_frac_basis(cam_pos, fwd, up, (o_row[1], o_row[2], o_row[3]), h_o, fov_v_deg)
+                            d_o = math.hypot(u_o, v_o)
+                            if intruder_reason is None and frac_o > frac_a and d_o < d_a:
+                                intruder_reason = (
+                                    f'{label}: body {o_name} is larger ({frac_o:.3f}>{frac_a:.3f}) '
+                                    f'and nearer centre ({d_o:.2f}<{d_a:.2f}) than actor at tick {tk}'
+                                )
+                for reason in (out_reason, small_reason, hidden_reason, intruder_reason):
+                    if reason:
+                        st_errors.append(reason)
+
+        errors.extend(st_errors)
+        stage_reports.append({
+            'stage': idx,
+            'title': st['title'],
+            'from_tick': f_tick,
+            'to_tick': t_tick,
+            'actor': actor_uid,
+            'act_ticks': [t for t, _ in act_hits],
+            'ok': not st_errors,
+            'errors': st_errors,
+        })
+    return {'ok': not errors, 'errors': errors, 'stages': stage_reports}
 
 
 def _merge_stage_events(events, speeches, start_gt, first_tick, last_tick, lead_in, tail):
@@ -936,8 +1585,11 @@ def _merge_stage_events(events, speeches, start_gt, first_tick, last_tick, lead_
             'to_tick': int(max(lo, hi)),
             'cause_tick': int(m['cause_tick']),
             'answer_end_tick': int(m['answer_end_tick']),
-            'actor': m['actor'],
-            'counterpart': m['counterpart'],
+            'who': {
+                'name': '',
+                'uuid': m['actor'],
+                **({'counterpart': {'name': '', 'uuid': m['counterpart']}} if m['counterpart'] else {}),
+            },
             'source': m['source'],
             'event': m['event'],
             'what': m['event'],
@@ -949,7 +1601,7 @@ def _merge_stage_events(events, speeches, start_gt, first_tick, last_tick, lead_
 def plan_stages(scene_id, *, title=None, log_lines=None, subtitles=None, expect=None,
                 start_gt=None, first_tick=80, last_tick=None, manual_stages=None,
                 lead_in=STAGE_LEAD_IN_TICKS, tail=STAGE_TAIL_TICKS, total_ticks=None):
-    """Build a stage table purely from who acted in expect / topic logs / performances (or manual_stages)."""
+    """Build a draft shot sheet purely from who acted in expect / topic logs / performances (or manual_stages)."""
     if manual_stages:
         stages = []
         for st in manual_stages:
@@ -985,42 +1637,18 @@ def plan_stages(scene_id, *, title=None, log_lines=None, subtitles=None, expect=
     sub_events = _parse_subtitle_events(subtitles) if subtitles else []
     stages = _merge_stage_events(events + log_events + sub_events, speeches, start_gt, int(first_tick), last_tick, lead_in, tail)
     for st in stages:
-        actor_info = actors_map.get(st['actor']) or {}
+        actor_uid = stage_actor_uuid(st)
+        actor_info = actors_map.get(actor_uid) or {}
         if actor_info.get('name'):
-            st['actor_name'] = actor_info['name']
+            st['who']['name'] = actor_info['name']
             st['title'] = f'{actor_info["name"]}：{st["event"]}'
             st['what'] = f'{actor_info["name"]} 触发 {st["event"]}'
-        if st.get('counterpart') == PLAYER_SELECTOR:
-            st['counterpart_name'] = '玩家'
-        elif st.get('counterpart') in actors_map:
-            st['counterpart_name'] = actors_map[st['counterpart']]['name']
+        cp_uid = stage_counterpart_uuid(st)
+        if cp_uid == PLAYER_SELECTOR:
+            st['who']['counterpart']['name'] = '玩家'
+        elif cp_uid in actors_map:
+            st['who']['counterpart']['name'] = actors_map[cp_uid]['name']
     return {'scene': scene_id, 'title': title or (subtitles or {}).get('scene', {}).get('label') or scene_id, 'stages': stages}
-
-
-def schedule_from_stages(stages, *, switch_lead=20):
-    """Convert ordered stages into non-overlapping camera schedule entries for demo_record/MuseumCapture.
-
-    Each entry is `{tick, selector, partner?, focus_actor}` where `selector` is the acting entity
-    and `partner` (when present) keeps the counterpart in frame too.
-    """
-    ordered = sorted((st for st in stages if st.get('actor')), key=lambda s: int(s.get('cause_tick', s['from_tick'])))
-    schedule = []
-    prev_end = -1
-    for i, st in enumerate(ordered):
-        actor = st['actor']
-        partner = st.get('counterpart') or None
-        start = 0 if i == 0 else max(
-            prev_end + 1 if prev_end < int(st['from_tick']) else int(st.get('cause_tick', st['from_tick'])) - switch_lead,
-            schedule[-1]['tick'] + 1,
-        )
-        if i > 0 and start > int(st['from_tick']):
-            start = max(schedule[-1]['tick'] + 1, int(st['from_tick']))
-        entry = {'tick': int(max(0, start)), 'selector': actor, 'focus_actor': actor}
-        if partner:
-            entry['partner'] = partner
-        schedule.append(entry)
-        prev_end = int(st['to_tick'])
-    return schedule
 
 
 def _actor_matches_camera(stage_actor, camera_info):
@@ -1054,8 +1682,8 @@ def _check_camera_matches(stages, topic_dir, allow_mismatch=False):
         return
     mismatched = []
     for idx, st in enumerate(stages, 1):
-        actor = st.get('actor')
-        if not actor:
+        actor = st.get('resolved_actor') or stage_actor_uuid(st)
+        if not actor or actor.startswith(('dynamic:', 'tag:')):
             continue
         if not _actor_matches_camera(str(actor), camera):
             mismatched.append((idx, actor, camera.get('selector') or camera.get('line')))
@@ -1226,13 +1854,16 @@ def render_stages_block(table, stage_files):
             media = f'<div class="pair">{left}{right}</div>'
         else:
             media = f'<figure><video autoplay loop muted controls playsinline src="{E(fname, quote=True)}"></video></figure>'
-        question = f'<p class="question"><b>看这里：</b>{E(st["question"])}</p>' if st.get('question') else ''
+        q_text = st.get('question') or table.get('question') or ''
+        question = f'<p class="question"><b>看这里：</b>{E(q_text)}</p>' if q_text else ''
         note = f'<p class="note">{E(st["note"])}</p>' if st.get('note') else ''
         attrs = ''
-        if st.get('actor'):
-            attrs += f' data-actor="{E(str(st["actor"]), quote=True)}"'
-        if st.get('counterpart'):
-            attrs += f' data-counterpart="{E(str(st["counterpart"]), quote=True)}"'
+        actor_ref = st.get('resolved_actor') or stage_actor_uuid(st)
+        cp_ref = st.get('resolved_counterpart') or stage_counterpart_uuid(st)
+        if actor_ref:
+            attrs += f' data-actor="{E(str(actor_ref), quote=True)}"'
+        if cp_ref:
+            attrs += f' data-counterpart="{E(str(cp_ref), quote=True)}"'
         chunks.append(f'<section class="stage"{attrs}>{head}{what}{media}{question}{note}</section>')
     chunks.append('<h2>整段录像</h2>')
     chunks.append(STAGES_END)
@@ -1275,14 +1906,13 @@ def inject_stages_html(existing_html, title, block, full_videos=()):
 
 
 def build_stage_page(table, out_root, *, dry_run=False, allow_mismatch=False):
-    """Validate table, cut stage MP4s, and update `<out_root>/<topic>/index.html`."""
+    """Validate shot sheet, cut stage MP4s, and update `<out_root>/<topic>/index.html`."""
+    validate_shot_sheet(table)
     topic = table.get('topic') or (f'demo-{table["scene"]}' if table.get('scene') else '')
     if not topic:
-        raise ValueError('Table requires `scene` or `topic`')
+        raise ValueError('Shot sheet requires `scene` or `topic`')
     preview.valid_topic(topic)
     stages = table.get('stages') or []
-    if not stages:
-        raise ValueError('Table requires at least one entry in `stages`')
     topic_dir = Path(out_root) / topic
     sub_path = topic_dir / 'subtitles.json'
     if not sub_path.is_file():
@@ -1362,10 +1992,38 @@ def _main_plan(argv):
     return 0
 
 
+def _main_check(argv):
+    ap = argparse.ArgumentParser(prog='film_stages.py check', description='Check a filmed demo topic against its shot sheet')
+    ap.add_argument('sheet', type=Path, help='Shot sheet JSON path')
+    ap.add_argument('topic_dir', type=Path, help='Recorded demo preview directory')
+    args = ap.parse_args(argv)
+    sheet = load_shot_sheet(args.sheet)
+    topic_dir = args.topic_dir
+    sub = json.loads((topic_dir / 'subtitles.json').read_text(encoding='utf-8'))
+    log_path = Path(sub['log_file']) if sub.get('log_file') else None
+    log_lines = log_path.read_text(encoding='utf-8', errors='replace').splitlines() if (log_path and log_path.is_file()) else []
+    cap_dir = Path(sub['capture_dir']) if sub.get('capture_dir') else None
+    frames_path = (cap_dir / 'frames.json') if cap_dir else (topic_dir / 'frames.json')
+    frames = json.loads(frames_path.read_text(encoding='utf-8')) if frames_path.is_file() else []
+    topic_meta = json.loads((topic_dir / 'topic.json').read_text(encoding='utf-8')) if (topic_dir / 'topic.json').is_file() else {}
+    camera = (topic_meta.get('inputs') or {}).get('camera')
+    player_uuids = {u for u, p in (sub.get('profiles') or {}).items() if p.get('species') == 'player'}
+    result = check_filmed_shot(
+        sheet, log_lines=log_lines, frames=frames, poses=sub.get('pose') or {},
+        profiles=sub.get('profiles') or {}, actors=sub.get('actors') or {},
+        player_uuids=player_uuids, start_gt=int(sub.get('start_game_time') or 0),
+        camera=camera,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result['ok'] else 1
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == 'plan':
         return _main_plan(argv[1:])
+    if argv and argv[0] == 'check':
+        return _main_check(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('table', type=Path, help='JSON table describing scene and stages')
     ap.add_argument('--out-root', type=Path, default=preview.OUT, help='Previews root (default: main .local/previews)')
