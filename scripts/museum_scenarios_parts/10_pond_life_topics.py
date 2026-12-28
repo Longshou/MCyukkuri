@@ -699,7 +699,7 @@ pond('rest_aboard', '体力耗尽上不了岸：先在停稳的帽船上歇一�
       afloat_now('a', water_at(0, 3), True)],
      note='日志顺序：[intent] start id=come_ashore（why 中 land_food=true）→ 划去岸边，起跳能力归零（ability=cannot_jump），反复换岸都上不去 → [intent] end id=come_ashore result=EXHAUSTED → '
           '[aquatic] rest_aboard asked → [sleep] begin source=fatigue full=true … carrier=true（躺下，帽内睡姿）→ [sleep] end source=fatigue full=true cause=rested … → '
-          '体力恢复后原本失败的上岸被重新评估（AquaticGoal.owner 的 tired 世界事实翻转）：[intent] start id=come_ashore → [intent] end id=come_ashore result=DONE → [meal] swallowed item=minecraft:apple。'
+          '睡醒后上岸重新评估：[intent] start id=come_ashore → [intent] end id=come_ashore result=DONE → [meal] swallowed item=minecraft:apple。'
           '读 aquatic.desire 看 rest_aboard 欲望的得分与来由，得分总低于同一刻还可行的 come_ashore。' + _DESIRE_NOTE,
      reads=[('读船主', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
      # The window ends at the meal: one apple feeds her through the landing, and a longer tail would only watch the pond's
