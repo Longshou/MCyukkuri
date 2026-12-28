@@ -767,7 +767,7 @@ public final class YukkuriLife {
         boolean struckDaze = dazeCause == SleepWakeMath.WakeCause.DAMAGE;
         // Real danger clears her head at once, so a groggy pace never slows an escape; a blow's own waking daze outlasts that blow's
         // hurt flash and is shortened by a second one.
-        if (dazed() && (entity.fallDistance > 1 || entity.isInWaterOrBubble() || entity.isOnFire() || entity.isPanicking()
+        if (dazed() && (entity.fallDistance > 1 || entity.inHostileWater() || entity.isOnFire() || entity.isPanicking()
                 || !struckDaze && (entity.hurtTime > 0
                         || entity.status().reactions().threat().stage() == io.github.longshou.mcyukkuri.status.ThreatReaction.Stage.RETREAT)
                 || scold && BehaviorContinuity.hazard(entity, groggyPlayer))) {
@@ -958,7 +958,7 @@ public final class YukkuriLife {
     }
     private void accountEnvironmentalWake() {
         if (carrierRest || energy >= 50 || !inSleepTask()) return;
-        if(entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || hotFloor.active()
+        if(entity.isPanicking() || entity.isOnFire() || entity.inHostileWater() || hotFloor.active()
                 || rainOnBody() || temperature.unsafeSleep() && !coldPaperSleepAllowed()) {
             GameplayLog.event(entity,"sleep","woken during interruption sleepiness={} -> 50",100-energy);
             energy=50;
@@ -1449,7 +1449,7 @@ public final class YukkuriLife {
         if (!excludeFood && nutrition < 30) return "hunger";
         if (entity.family().stemFoodUrgent()) return "stem_food";
         if (entity.isOnFire()) return "fire";
-        if (entity.isInWaterOrBubble()) return "water";
+        if (entity.inHostileWater()) return "water";
         if (toiletPressure() >= 90) return "toilet";
         if (energy < 25) return "energy";
         return null;
@@ -1460,14 +1460,14 @@ public final class YukkuriLife {
             case "hunger" -> nutrition < 30;
             case "stem_food" -> entity.family().stemFoodUrgent();
             case "fire" -> entity.isOnFire();
-            case "water" -> entity.isInWaterOrBubble();
+            case "water" -> entity.inHostileWater();
             case "toilet" -> toiletPressure() >= 90;
             case "energy" -> energy < 25;
             default -> hasUrgentNeedBesidesWet();
         };
     }
     public boolean hasUrgentNonFoodNeed() { return bodyNeedUrgent() || soaked(); }
-    private boolean bodyNeedUrgent() { return energy < 25 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire(); }
+    private boolean bodyNeedUrgent() { return energy < 25 || toiletPressure() >= 90 || entity.inHostileWater() || entity.isOnFire(); }
     private boolean soaked() { return wetness > 40; }
     /** Thirst at the threshold the daytime plan drinks by (dryness 40 or something spicy in the mouth), and only with a free mouth and a drink really in reach. */
     private boolean mouthFree() { return oral().freeForExternalWork(); }
@@ -1524,7 +1524,7 @@ public final class YukkuriLife {
     /** Grounded recovery between short hops (e.g. catching breath in rain before hopping to cover), reusing the fatigue-rest rate. */
     public void recoverBreath(float amount) {
         if (!entity.level().isClientSide && entity.onGround() && !entity.isPanicking()
-                && !entity.isInWaterOrBubble() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + amount);
+                && !entity.inHostileWater() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + amount);
     }
     public void wakeInHat() {
         if (!wakeableByVoice()) return;
@@ -2049,14 +2049,14 @@ public final class YukkuriLife {
         if (entity.mind().nonYukkuri()) return false;
         // A bout holds the body (a bed contest stands both claimants down from their errand); the errand starts again after it.
         if (entity.groupInteraction().active() || entity.family().awaitingLanding() || entity.predator().active()) return false;
-        if (entity.isPanicking() || entity.isCommandPlaying() || entity.isInWaterOrBubble()) return false;
+        if (entity.isPanicking() || entity.isCommandPlaying() || entity.inHostileWater()) return false;
         return !(BadgeArcs.running(entity) && (!hasUrgentNeed() || BadgeArcs.handlesFoodHunger(entity)));
     }
     /** Whether ordinary life may hold this body at all right now. Reads only. */
     public boolean eligible() {
         if (entity.mind().nonYukkuri() || entity.groupInteraction().active() || entity.family().awaitingLanding() || entity.predator().active())
             return false;
-        if (entity.isPanicking() || entity.isCommandPlaying() || entity.isInWaterOrBubble()) return false;
+        if (entity.isPanicking() || entity.isCommandPlaying() || entity.inHostileWater()) return false;
         if (mealTicks() > 0) return true;
         return !(BadgeArcs.running(entity) && (!hasUrgentNeed() || BadgeArcs.handlesFoodHunger(entity)));
     }
@@ -2344,7 +2344,7 @@ public final class YukkuriLife {
         }
         // Asleep it says nothing: a line that waits for its turn is said before it settles down, as before a stroll.
         if (entity.hasDelayedLine()) return;
-        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), rainOnBody(), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
+        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), rainOnBody(), foothold(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
         if (mayRest()) {
             var here = entity.blockPosition();
             want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(),
@@ -2740,7 +2740,7 @@ public final class YukkuriLife {
     /** Pure mirror of {@link #startRest()}'s cheap gates so {@code life:rest} is not offered only to be declined at begin. */
     private boolean canRestNow() {
         var here = entity.blockPosition();
-        if (entity.settlement().underway()) return dryStand(here) && restable(here);
+        if (entity.settlement().underway()) return foothold(here) && restable(here);
         boolean awaitsCarrier = ParentCarry.awaitsCarrier(entity);
         if (awaitsCarrier && energy > 10) return false;
         boolean penned = penned();

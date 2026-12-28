@@ -368,7 +368,8 @@ public final class SurfaceApproach {
     private static boolean supported(LevelReader level, Entity actor, double width, AABB body, Vec3 feet, boolean planning) {
         if (!level.hasChunkAt(BlockPos.containing(feet))) return false;
         AABB clearance = body.deflate(.005);
-        return StandFace.supports(feet.x, feet.z, supportRadius(width), wetArea(level, body, feet),
+        double wet = actor instanceof YukkuriEntity y && y.profile().amphibious() ? 0 : wetArea(level, body, feet);
+        return StandFace.supports(feet.x, feet.z, supportRadius(width), wet,
                 () -> planning ? !level.getBlockCollisions(actor, clearance).iterator().hasNext() : level.noCollision(actor, clearance),
                 (x, z) -> soleSupported(level, actor, x, feet.y, z));
     }
@@ -591,7 +592,7 @@ public final class SurfaceApproach {
         var blockPos = BlockPos.containing(feet);
         if (!WeatherReaction.allowsStep(actor, blockPos)) return false;
         if (!level.hasChunkAt(blockPos)) return false;
-        if (checkFluid && wetArea(actor, feet, false) > wet + 1.0E-8) return false;
+        if (checkFluid && !actor.profile().amphibious() && wetArea(actor, feet, false) > wet + 1.0E-8) return false;
         AABB body = actor.getBoundingBox().move(feet.subtract(actor.position()));
         if (!hullClear && !level.noCollision(actor, body.deflate(.005))) return false;
         // Match the physical feet: vanilla can land while only part of the bounding box touches
@@ -1059,7 +1060,7 @@ public final class SurfaceApproach {
         if(at==null)return "notop";
         if(!WeatherReaction.allowsStep(actor,BlockPos.containing(at)))return "weather";
         var body=actor.getBoundingBox().move(at.subtract(actor.position()));
-        if(wetArea(actor.level(),body,at)>0)return "wet";
+        if(!actor.profile().amphibious() && wetArea(actor.level(),body,at)>0)return "wet";
         if(!actor.level().noCollision(actor,body.deflate(.005)))return "blocked";
         return "sole";
     }
