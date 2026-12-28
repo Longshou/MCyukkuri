@@ -185,6 +185,8 @@ final class Ashore implements Intent {
     private boolean reclaim() { return purpose == Purpose.RECLAIM; }
     /** She calls a young aboard from the hull she lies in, rather than landing on the bank. */
     boolean calling() { return purpose == Purpose.CALL; }
+    /** She is carrying out a landing ashore (not a reclaim or a call from the water). */
+    boolean landing() { return purpose == Purpose.COME; }
 
     /** An unsailed young only asks for its hat when it can do something from a reachable stand. */
     static boolean canReclaim(YukkuriEntity body, PlacedHatEntity hat) {
@@ -549,7 +551,7 @@ final class Ashore implements Intent {
                 boolean first = setDown.add(putBack.getUUID());
                 GameplayLog.limited(owner, "aquatic", "land.carry_refused", WAIT, "land hop with held child refused child={} first={} reason={}",
                         putBack.getUUID(), first, owner.motor().last());
-                if (first) {
+                if (first && hat.restSpot(putBack) != null && Release.counted(putBack, hat).check(owner).ok()) {
                     attemptedReleases.add(putBack.getUUID());
                     return List.of(() -> new Step.Do(Release.counted(putBack, hat)));
                 }

@@ -197,4 +197,37 @@ class WaterHomeTest {
         assertTrue(WaterHome.youngRainHuddle(true, boldDim, boldDim));
         assertFalse(WaterHome.youngRainHuddle(false, 20f, timidSmart));
     }
+
+    @Test void rainRefugeWeighsCoverAgainstBankWithEnergyBeforehand() {
+        double speed = 0.008, cost = 1.0 / 80.0;
+        // Thunder overrides dry cover and sends her ashore when possible; otherwise waits to recover.
+        assertEquals(WaterHome.RainRefuge.COME_ASHORE,
+                WaterHome.chooseRainRefuge(true, true, true, 0, true, false, 10, 5, speed, cost));
+        assertEquals(WaterHome.RainRefuge.NONE,
+                WaterHome.chooseRainRefuge(true, true, true, 0, false, false, 10, 0, speed, cost));
+        // Already dry under cover stays put without spending energy.
+        assertEquals(WaterHome.RainRefuge.SHELTER_AFLOAT,
+                WaterHome.chooseRainRefuge(false, true, true, 0, true, true, 1, 0, speed, cost));
+        // Both affordable: free shore hop wins immediately; otherwise nearer wins.
+        assertEquals(WaterHome.RainRefuge.COME_ASHORE,
+                WaterHome.chooseRainRefuge(false, false, true, 1.5, true, true, 1.0, 20, speed, cost));
+        assertEquals(WaterHome.RainRefuge.SHELTER_AFLOAT,
+                WaterHome.chooseRainRefuge(false, false, true, 2.0, true, false, 4.0, 20, speed, cost));
+        assertEquals(WaterHome.RainRefuge.COME_ASHORE,
+                WaterHome.chooseRainRefuge(false, false, true, 4.0, true, false, 2.0, 20, speed, cost));
+        // Energy counts beforehand: #1789 woke at 15 with cover 10 blocks away (cost 15.625) and bank 2 blocks away (cost 3.125).
+        assertEquals(WaterHome.RainRefuge.COME_ASHORE,
+                WaterHome.chooseRainRefuge(false, false, true, 10.0, true, false, 2.0, 15.0, speed, cost));
+        assertEquals(WaterHome.RainRefuge.SHELTER_AFLOAT,
+                WaterHome.chooseRainRefuge(false, false, true, 2.0, true, false, 10.0, 15.0, speed, cost));
+        // Neither affordable in one leg: positive energy advances toward the cheaper refuge; spent rests first.
+        assertEquals(WaterHome.RainRefuge.COME_ASHORE,
+                WaterHome.chooseRainRefuge(false, false, true, 14.0, true, false, 11.0, 15.0, speed, cost));
+        assertEquals(WaterHome.RainRefuge.SHELTER_AFLOAT,
+                WaterHome.chooseRainRefuge(false, false, true, 11.0, true, false, 14.0, 15.0, speed, cost));
+        assertEquals(WaterHome.RainRefuge.NONE,
+                WaterHome.chooseRainRefuge(false, false, true, 11.0, true, false, 14.0, 0.0, speed, cost));
+        assertEquals(WaterHome.RainRefuge.NONE,
+                WaterHome.chooseRainRefuge(false, false, false, 0.0, false, false, 0.0, 15.0, speed, cost));
+    }
 }

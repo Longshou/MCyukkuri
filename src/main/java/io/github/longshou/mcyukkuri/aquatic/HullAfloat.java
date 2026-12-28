@@ -585,6 +585,7 @@ public final class HullAfloat implements PlacedHatBehavior {
         // A rising hop is above the dry cloth even after it leaves standing occupancy at the floor.
         var local = hat.frame().toLocal(rider.position());
         return (phase == Phase.UPRIGHT || phase == Phase.ROCKING) && (hat.hasPassenger(rider)
+                || rider.getVehicle() instanceof YukkuriEntity carrier && hat.hasPassenger(carrier)
                 || hat.profile().inOpening(local.x, local.z)
                 && local.y >= hat.profile().surface(local.x, local.z) - Occupancy.MARGIN / hat.unit());
     }
