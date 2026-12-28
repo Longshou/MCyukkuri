@@ -182,6 +182,7 @@ class DemoRecordTimelineTests(unittest.TestCase):
         unknown_clip = self.labels.clip_name('custom_spin_dance')
         self.assertNotEqual(unknown_clip, 'custom_spin_dance')
         self.assertNotIn('_', unknown_clip)
+        self.assertEqual(self.labels.clip_name('feed_peck'), '喂食啄食')
 
     def test_demo_follow_schedule_tracks_acting_pets_and_skips_setup_clicks(self):
         import build_museum_full as bmf
@@ -219,6 +220,38 @@ class DemoRecordTimelineTests(unittest.TestCase):
                          [(0, '@e[tag=scn_a,distance=..48,limit=1]')])
         self.assertEqual(dr.demo_follow_schedule(scenes['shop_kin_room'], hold),
                          [(0, '@e[tag=scn_kin_bold,distance=..48,limit=1]')])
+
+    def test_camera_actor_pins_blue_caption_and_expect_beats_scn_lead(self):
+        tl = {
+            'actors': {UUID_SOFT: {'name': '帕秋莉', 'species': 'patchouli'}, UUID_BOLD: {'name': '蕾米莉亚', 'species': 'remilia'}},
+            'player_actions': [],
+            'speeches': [dict(tick=100, end_tick=140, actor=UUID_SOFT, text='帕秋莉：「呜哇！」')],
+            'beats': [],
+            'trace_states': {
+                UUID_SOFT: [(100, 'afraid', 'run', False)],
+                UUID_BOLD: [(100, 'angry_stare', 'predator_fly', False)],
+            },
+        }
+        # Without camera_actor, speech steals the blue caption; with camera_actor, the filmed predator keeps it.
+        self.assertTrue(dr.subtitle_at(tl, 105, self.labels)['beat'].startswith('帕秋莉'))
+        sub_cam = dr.subtitle_at(tl, 105, self.labels, camera_actor=UUID_BOLD)
+        self.assertTrue(sub_cam['beat'].startswith('蕾米莉亚'))
+        self.assertEqual(sub_cam['speeches'], ['帕秋莉：「呜哇！」'])
+
+        # Autonomous scene with scn_lead but an explicit expect UUID prefers the expect actor over scn_lead.
+        sc = types.SimpleNamespace(
+            id='auto_x', smoke={'ticks': 200, 'expect': [rf'\[intent\][^\n]*uuid={UUID_BOLD}\b[^\n]* start id=set_out']},
+            capture={}, body=lambda: ['summon mcyukkuri:yukkuri ~ ~ ~ {Tags:["scn_lead"]}'],
+        )
+        self.assertEqual(dr.demo_follow_schedule(sc, 80), [(0, UUID_BOLD)])
+        # Stage plan overrides with partner pairing.
+        sched, cam = dr.demo_camera(sc, 80, stage_plan={'stages': [
+            {'from_tick': 80, 'to_tick': 180, 'cause_tick': 120, 'actor': UUID_BOLD, 'counterpart': UUID_SOFT},
+        ]})
+        self.assertEqual(sched[0]['selector'], UUID_BOLD)
+        self.assertEqual(sched[0]['partner'], UUID_SOFT)
+        self.assertEqual(cam['source'], 'stage_plan')
+        self.assertEqual(dr.camera_actor_at(cam, 120, tl), UUID_BOLD)
 
     def test_expedition_cuts_keep_the_captain_and_recovery_in_view(self):
         import build_museum_full as bmf

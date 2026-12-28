@@ -36,6 +36,7 @@ sys.dont_write_bytecode = True
 import colab_pool as pool
 import demo_digest
 import demo_record
+import film_stages
 import headless_server as server
 import preview
 
@@ -177,6 +178,10 @@ def build_demo_args(args, parser, scenes_override=None):
         parser.error('--topic accepts exactly one scene')
     if args.topic:
         preview.valid_topic(args.topic)
+    if (getattr(args, 'stages', None) or getattr(args, 'from_log', None)) and len(scene_list) != 1:
+        parser.error('--stages and --from-log accept exactly one scene')
+    if getattr(args, 'stages', None) and getattr(args, 'from_log', None):
+        parser.error('Specify at most one of --stages or --from-log')
     if min(args.size) <= 0:
         parser.error('--size requires positive dimensions')
 
@@ -188,6 +193,27 @@ def build_demo_args(args, parser, scenes_override=None):
         '--max-seconds', str(args.max_seconds),
         '--size', str(args.size[0]), str(args.size[1]),
     ]
+    if getattr(args, 'no_scout', False):
+        cmd.append('--no-scout')
+    if getattr(args, 'stages', None):
+        table = json.loads(Path(args.stages).read_text(encoding='utf-8'))
+        cmd += ['--stages-json', json.dumps(table, ensure_ascii=False, separators=(',', ':'))]
+    elif getattr(args, 'from_log', None):
+        log_path = Path(args.from_log)
+        sid = scene_list[0]
+        expect = None
+        try:
+            import build_museum_full as bmf
+            sc = next((s for s in bmf.museum_scenarios.S if s.id == sid), None)
+            if sc and sc.smoke:
+                expect = sc.smoke.get('expect')
+        except Exception:
+            pass
+        if log_path.suffix.lower() == '.json':
+            table = film_stages.plan_stages(sid, subtitles=json.loads(log_path.read_text(encoding='utf-8')), expect=expect)
+        else:
+            table = film_stages.plan_stages(sid, log_lines=log_path.read_text(encoding='utf-8', errors='replace').splitlines(), expect=expect)
+        cmd += ['--stages-json', json.dumps(table, ensure_ascii=False, separators=(',', ':'))]
     if args.window:
         cmd += ['--window', str(args.window[0]), str(args.window[1])]
     if args.topic:
@@ -369,6 +395,9 @@ def main():
     p_demo.add_argument('--decision')
     p_demo.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
     p_demo.add_argument('--view', action='append', help='declared view ID; `first`: through the eyes of the scripted owner')
+    p_demo.add_argument('--stages', type=Path, help='Stage table JSON driving camera actors/counterparts (single scene)')
+    p_demo.add_argument('--from-log', type=Path, help='Plan stage camera actors/counterparts from a local log or subtitles.json (single scene)')
+    p_demo.add_argument('--no-scout', action='store_true', help='Disable automatic headless scout pass for autonomous scenes')
     p_demo.add_argument('--no-inbox', action='store_true')
     p_demo.add_argument('scenes', nargs='*')
 

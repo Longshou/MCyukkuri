@@ -32,7 +32,7 @@
 | `<py> scripts/preview.py inbox video <卡片ID> [--fps 30]` | 重渲染放映室卡片的流畅 MP4（`inbox add --entry`／`moment --decision` 登记时自动渲染，`--no-video` 跳过） |
 | `<py> scripts/preview.py inbox add\|remove\|set-by\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片、放映室卡片与全部通过的逐项复审卡；放映室卡片的结论记在卡片自己的编号下；手动试玩卡一律列出，纯观看场景也是（有手动卡的场景按动手场景算，由卡自己的结论验收，不再录演示）；各待审计数在页内随结论每 5 秒自动更新）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示（客户端冻结世界逐 tick 步进，每帧同一时刻渲染，均匀 20 fps）或按 `段:秒` 出诊断摘要 |
-| `<py> scripts/film_stages.py <表.json>` | 按小表（场景、各段起止 tick、一句话、看什么）把交互录像切成逐段短片并生成「待你查看」页面 |
+| `<py> scripts/film_stages.py <表.json>` | 按小表（或 `plan --scene/--log` 从 `expect` 与演出日志选取主角与对手）把交互录像切成逐段短片并生成「待你查看」页面 |
 | `<py> scripts/playtest_list.py` / `feedback_intake.py` | 输出待办试玩清单、生成试玩场「今天要看的」卡片与「生活区」菜单 JSON，及归档试玩日志 |
 | `<py> scripts/safe_edit.py replace <文件> <旧> <新>` | 精确单处替换，保换行与 UTF-8 |
 | `<py> scripts/check_doc_refs.py --check [文件...]` | 查文档死链、锚点、Java 名与场景号 |

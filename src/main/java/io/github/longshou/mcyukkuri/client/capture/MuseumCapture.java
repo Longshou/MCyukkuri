@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import io.github.longshou.mcyukkuri.client.FirstPersonDirector;
@@ -26,12 +27,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -68,9 +71,13 @@ public final class MuseumCapture {
     private static int nextFrame;
     private static long began;
     private static long nextReadyCheck;
+    private record FollowPlan(String actor, String partner) {}
     private static CompletableFuture<Integer> follow;
     private static String followSelector;
     private static int followId=-1;
+    private static CompletableFuture<Integer> followPartner;
+    private static String partnerSelector;
+    private static int followPartnerId=-1;
     private static long cameraFrame=-1;
     private static long refreshedTick;
     private static boolean followBlocks;
@@ -103,6 +110,7 @@ public final class MuseumCapture {
     private static final int[] chosen = new int[2];
     private static final long[] blockedAt = {FRESH, FRESH};
     private static final int[] lastTarget = {-1, -1};
+    private static final int[] lastPartner = {-1, -1};
     private static boolean sectionsRefreshed;
     private static CaptureScreen screenCapture;
 
@@ -150,10 +158,26 @@ public final class MuseumCapture {
                 return null;
             }
             var at=entity.getPosition(partial);
-            var offset=settings.getAsJsonArray("offset");double left=offset.get(0).getAsDouble(),up=offset.get(1).getAsDouble(),front=offset.get(2).getAsDouble();
-            tx=at.x;ty=at.y+entity.getBbHeight()*.6;tz=at.z;
-            var lens=clearView(mc,entity,new Vec3(tx,ty,tz),at,yaw,left,up,front);
-            x=lens.x;y=lens.y;z=lens.z;
+            var partner=(!secondary && followPartnerId>=0) ? mc.level.getEntity(followPartnerId) : null;
+            if(partner!=null && partner!=entity && partner.isAlive()) {
+                double yawDeg=Math.toDegrees(yaw);
+                double pYawDeg=partner instanceof YukkuriView pView
+                        ? Mth.rotLerp(partial, pView.previousBodyYaw(), pView.bodyYaw())
+                        : partner.getYRot();
+                var pAt=partner.getPosition(partial);
+                var plan=CaptureCameraMath.pairCandidates(
+                        new CaptureCameraMath.Vec3d(at.x, at.y, at.z), entity.getBbHeight(), yawDeg,
+                        new CaptureCameraMath.Vec3d(pAt.x, pAt.y, pAt.z), partner.getBbHeight(), pYawDeg,
+                        partner instanceof Player);
+                tx=plan.aim().x();ty=plan.aim().y();tz=plan.aim().z();
+                var lens=clearPairView(mc, entity, partner, plan);
+                x=lens.x;y=lens.y;z=lens.z;
+            } else {
+                var offset=settings.getAsJsonArray("offset");double left=offset.get(0).getAsDouble(),up=offset.get(1).getAsDouble(),front=offset.get(2).getAsDouble();
+                tx=at.x;ty=at.y+entity.getBbHeight()*.6;tz=at.z;
+                var lens=clearView(mc,entity,new Vec3(tx,ty,tz),at,yaw,left,up,front);
+                x=lens.x;y=lens.y;z=lens.z;
+            }
         }
         double dx=tx-x,dy=ty-y,dz=tz-z;
         var result=new double[]{x,y,z,Math.toDegrees(Math.atan2(-dx,dz)),-Math.toDegrees(Math.atan2(dy,Math.hypot(dx,dz)))};
@@ -165,7 +189,8 @@ public final class MuseumCapture {
     // {angle from straight ahead in degrees (NaN = the asked one, -NaN-style mirror handled below), radius factor, extra height}.
     private static final double[][] SPOTS = {
             {Double.NaN, 1, 0}, {-1000, 1, 0}, {0, 1, .1}, {40, 1.1, .1}, {-40, 1.1, .1}, {65, 1.2, .15}, {-65, 1.2, .15},
-            {0, 1.7, .4}, {30, 1.7, .4}, {-30, 1.7, .4}, {0, .6, 0}, {25, .6, 0}, {-25, .6, 0}};
+            {0, 1.7, .4}, {30, 1.7, .4}, {-30, 1.7, .4}, {0, .6, 0}, {25, .6, 0}, {-25, .6, 0},
+            {0, 1.0, .95}, {0, 1.25, .7}};
 
     private static Vec3 spot(Vec3 at, double yaw, double left, double up, double front, int index) {
         double radius = Math.hypot(left, front), angle = Math.atan2(left, front);
@@ -176,20 +201,43 @@ public final class MuseumCapture {
         return new Vec3(at.x + l * Math.cos(yaw) - f * Math.sin(yaw), at.y + up + s[2], at.z + l * Math.sin(yaw) + f * Math.cos(yaw));
     }
 
-    /** 2 = the target is seen and the lens has room (no wall within 1.5 blocks); 1 = seen but crowded; 0 = blocked: a block that
-     *  draws, another body, or the lens inside either. */
-    private static int quality(Minecraft mc, Entity target, Vec3 from, Vec3 to) {
+    private static boolean isFaceBlockingFoliage(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        if (state.isAir()) return false;
+        return state.is(Blocks.TALL_GRASS) || state.is(Blocks.LARGE_FERN) || state.is(Blocks.SHORT_GRASS)
+                || state.is(Blocks.FERN) || state.is(Blocks.SUGAR_CANE) || state.is(Blocks.VINE)
+                || state.is(BlockTags.LEAVES) || state.is(BlockTags.TALL_FLOWERS);
+    }
+
+    /** 2 = target seen, clear of foliage and passers-by, room around lens; 1 = seen but crowded/passer-by near sightline; 0 = blocked. */
+    private static int quality(Minecraft mc, Entity target, Entity partner, Vec3 from, Vec3 to) {
         var level = mc.level;
         BlockPos lens = BlockPos.containing(from);
         if (level.getBlockState(lens).isCollisionShapeFullBlock(level, lens)) return 0;
         if (level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) return 0;
-        for (Entity other : level.getEntities(target, new AABB(from, to).inflate(.3),
+        double totalDist = from.distanceTo(to);
+        int samples = Math.max(1, (int) Math.ceil(totalDist / 0.25));
+        for (int i = 0; i <= samples; i++) {
+            double alpha = (double) i / samples;
+            BlockPos bp = BlockPos.containing(Mth.lerp(alpha, from.x, to.x), Mth.lerp(alpha, from.y, to.y), Mth.lerp(alpha, from.z, to.z));
+            if (isFaceBlockingFoliage(level, bp)) return 0;
+        }
+        boolean crowded = false;
+        var vFrom = new CaptureCameraMath.Vec3d(from.x, from.y, from.z);
+        var vTo = new CaptureCameraMath.Vec3d(to.x, to.y, to.z);
+        for (Entity other : level.getEntities(target, new AABB(from, to).inflate(1.2),
                 e -> e instanceof LivingEntity && !(e instanceof Player) && e.isAlive())) {
-            if (other == target.getVehicle() || other.getVehicle() == target) continue;
+            if (other == partner || other == target.getVehicle() || other.getVehicle() == target) continue;
+            if (partner != null && (other == partner.getVehicle() || other.getVehicle() == partner)) continue;
             AABB box = other.getBoundingBox().inflate(.05);
             if (box.contains(to)) continue;   // overlapping the target itself is not standing in front of it
             if (box.contains(from) || box.clip(from, to).isPresent()) return 0;
+            Vec3 c = box.getCenter();
+            if (CaptureCameraMath.crowdsSightline(vFrom, vTo, new CaptureCameraMath.Vec3d(c.x, c.y, c.z), other.getBbWidth() * 0.5)) {
+                crowded = true;
+            }
         }
+        if (crowded) return 1;
         for (int k = 0; k < 8; k++) {
             Vec3 around = from.add(Math.cos(k * Math.PI / 4) * 1.5, 0, Math.sin(k * Math.PI / 4) * 1.5);
             if (level.clip(new ClipContext(from, around, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) return 1;
@@ -197,18 +245,62 @@ public final class MuseumCapture {
         return 2;
     }
 
+    private static Vec3 clearPairView(Minecraft mc, Entity target, Entity partner, CaptureCameraMath.PairPlan plan) {
+        int view = 0;
+        if (lastTarget[view] != target.getId() || lastPartner[view] != partner.getId()) {
+            lastTarget[view] = target.getId();
+            lastPartner[view] = partner.getId();
+            chosen[view] = 0;
+            blockedAt[view] = FRESH;
+        }
+        long now = mc.level.getGameTime();
+        Vec3 targetHead = target.position().add(0, target.getBbHeight() * 0.6, 0);
+        Vec3 partnerHead = partner.position().add(0, partner.getBbHeight() * 0.55, 0);
+        boolean checkPartner = target.distanceTo(partner) <= 8.5;
+        var spots = plan.candidates();
+        int idx = Math.min(chosen[view], spots.length - 1);
+        Vec3 current = new Vec3(spots[idx].x(), spots[idx].y(), spots[idx].z());
+        int have = quality(mc, target, partner, current, targetHead);
+        if (checkPartner) have = Math.min(have, quality(mc, target, partner, current, partnerHead));
+        if (have == 2) {
+            blockedAt[view] = -1;
+            return current;
+        }
+        if (blockedAt[view] != FRESH) {
+            if (blockedAt[view] < 0) blockedAt[view] = now;
+            if (now - blockedAt[view] < GRACE_TICKS) return current;
+        }
+        int best = idx, bestQuality = have;
+        Vec3 bestSpot = current;
+        for (int i = 0; i < spots.length && bestQuality < 2; i++) {
+            if (i == idx) continue;
+            Vec3 alt = new Vec3(spots[i].x(), spots[i].y(), spots[i].z());
+            int q = quality(mc, target, partner, alt, targetHead);
+            if (checkPartner) q = Math.min(q, quality(mc, target, partner, alt, partnerHead));
+            if (q > bestQuality) {
+                best = i;
+                bestQuality = q;
+                bestSpot = alt;
+            }
+        }
+        chosen[view] = best;
+        blockedAt[view] = bestQuality == 2 ? -1 : now;
+        return bestSpot;
+    }
+
     /** The camera spot for this view: the chosen one while it is good; when it is not for GRACE_TICKS (a passer-by gets that long
      *  to walk through), the best spot of the arc (an open one first). A new target is placed at once. */
     private static Vec3 clearView(Minecraft mc, Entity target, Vec3 aim, Vec3 at, double yaw, double left, double up, double front) {
         int view = secondary ? 1 : 0;
-        if (lastTarget[view] != target.getId()) {
+        if (lastTarget[view] != target.getId() || lastPartner[view] != -1) {
             lastTarget[view] = target.getId();
+            lastPartner[view] = -1;
             chosen[view] = 0;
             blockedAt[view] = FRESH;
         }
         long now = mc.level.getGameTime();
         Vec3 current = spot(at, yaw, left, up, front, chosen[view]);
-        int have = quality(mc, target, current, aim);
+        int have = quality(mc, target, null, current, aim);
         if (have == 2) {
             blockedAt[view] = -1;
             return current;
@@ -222,7 +314,7 @@ public final class MuseumCapture {
         for (int i = 0; i < SPOTS.length && bestQuality < 2; i++) {
             if (i == chosen[view]) continue;
             Vec3 alternative = spot(at, yaw, left, up, front, i);
-            int q = quality(mc, target, alternative, aim);
+            int q = quality(mc, target, null, alternative, aim);
             if (q > bestQuality) {
                 best = i;
                 bestQuality = q;
@@ -284,9 +376,10 @@ public final class MuseumCapture {
         current = scene;
         nextFrame = 0;
         follow=null;followSelector=null;followId=-1;cameraFrame=-1;sectionsRefreshed=false;refreshedTick=-1;followBlocks=false;
+        followPartner=null;partnerSelector=null;followPartnerId=-1;
         follow2=null;followId2=-1;secondary=false;secondaryFrames=0;settled=SETTLE_FRAMES;
         FRAMES_B.clear();
-        for(int view=0;view<2;view++){lastTarget[view]=-1;blockedAt[view]=FRESH;chosen[view]=0;}
+        for(int view=0;view<2;view++){lastTarget[view]=-1;lastPartner[view]=-1;blockedAt[view]=FRESH;chosen[view]=0;}
         lockstep=false;lockTime=-1;stepping=false;clientStepped=false;stepFrames=0;
         FRAMES.clear();
         WRITES.clear();
@@ -392,7 +485,16 @@ public final class MuseumCapture {
                     mc.levelRenderer.needsUpdate();
                 }
             }
-            String wanted = wantedFollow(current.settings, tick);
+            if (followPartner != null && followPartner.isDone()) {
+                int nextId = followPartner.join();
+                followPartner = null;
+                if (nextId != followPartnerId) {
+                    followPartnerId = nextId;
+                }
+            }
+            FollowPlan plan = wantedFollow(current.settings, tick);
+            String wanted = plan == null ? null : plan.actor();
+            String wantedPartner = plan == null ? null : plan.partner();
             if (wanted != null && follow == null) {
                 boolean changed = !wanted.equals(followSelector);
                 boolean refresh = tick % 20 == 0 && tick != refreshedTick;
@@ -402,6 +504,17 @@ public final class MuseumCapture {
                     followBlocks = changed || followId >= 0;
                     followSelector = wanted;
                     follow = find(mc, wanted);
+                }
+            }
+            if (wantedPartner == null || wantedPartner.isEmpty()) {
+                partnerSelector = null;
+                followPartnerId = -1;
+            } else if (followPartner == null) {
+                boolean pChanged = !wantedPartner.equals(partnerSelector);
+                if (pChanged || followPartnerId < 0 || tick % 20 == 0) {
+                    if (pChanged) followPartnerId = -1;
+                    partnerSelector = wantedPartner;
+                    followPartner = find(mc, wantedPartner);
                 }
             }
             if (follow2 != null && follow2.isDone()) {
@@ -588,6 +701,16 @@ public final class MuseumCapture {
         var server = mc.getSingleplayerServer();
         var observer = mc.player.getUUID();
         return server.submit(() -> {
+            if (selector.length() == 36 && selector.indexOf('-') == 8) {
+                try {
+                    UUID uuid = UUID.fromString(selector);
+                    for (var level : server.getAllLevels()) {
+                        var hit = level.getEntity(uuid);
+                        if (hit != null) return hit.getId();
+                    }
+                    return -1;
+                } catch (IllegalArgumentException ignored) {}
+            }
             try {
                 var targets = new EntitySelectorParser(new StringReader(selector), true).parse()
                         .findEntities(server.getPlayerList().getPlayer(observer).createCommandSourceStack());
@@ -615,20 +738,22 @@ public final class MuseumCapture {
         }, Util.ioPool()));
     }
 
-    private static String wantedFollow(JsonObject settings, long tick) {
+    private static FollowPlan wantedFollow(JsonObject settings, long tick) {
         if (settings.has("follow_schedule")) {
-            String chosen = null;
+            FollowPlan chosen = null;
             for (var item : settings.getAsJsonArray("follow_schedule")) {
                 var entry = item.getAsJsonArray();
                 if (chosen == null || tick >= entry.get(0).getAsLong()) {
-                    chosen = entry.get(1).getAsString();
+                    String actor = entry.get(1).getAsString();
+                    String partner = (entry.size() >= 3 && !entry.get(2).isJsonNull()) ? entry.get(2).getAsString() : null;
+                    chosen = new FollowPlan(actor, partner == null || partner.isEmpty() ? null : partner);
                 } else {
                     break;
                 }
             }
             if (chosen != null) return chosen;
         }
-        return settings.has("follow") ? settings.get("follow").getAsString() : null;
+        return settings.has("follow") ? new FollowPlan(settings.get("follow").getAsString(), null) : null;
     }
 
     /** The playground's labels stand right over the face of a body looked at from close by: they are no part of what the owner's eyes show. */

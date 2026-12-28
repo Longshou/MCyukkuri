@@ -46,6 +46,7 @@ from PIL import Image, ImageDraw
 
 sys.dont_write_bytecode = True
 import demo_digest
+import film_stages
 import headless_server as server
 import preview
 
@@ -162,7 +163,7 @@ TOKEN_GLOSS = {
     'blank': '白眼', 'boat': '帽船', 'braid': '辫子', 'calm': '平静', 'cheek': '鼓腮',
     'closed': '闭眼', 'cold': '寒冷', 'confused': '困惑', 'cry': '哭喊', 'decline': '推辞',
     'defiant': '抗拒', 'down': '低头', 'drool': '流口水', 'droop': '低落', 'dull': '失神',
-    'eat': '进食', 'flee': '逃跑', 'frown': '哭丧', 'glad': '开心', 'greet': '问候',
+    'eat': '进食', 'fed': '投喂', 'feed': '喂食', 'flee': '逃跑', 'frown': '哭丧', 'glad': '开心', 'greet': '问候', 'peck': '啄食',
     'happy': '开心', 'hat': '帽子', 'hide': '躲藏', 'hop': '跳跃', 'idle': '待机',
     'look': '张望', 'mouth': '张嘴', 'neutral': '普通', 'open': '睁眼', 'pant': '喘气',
     'peek': '偷看', 'polite': '委婉', 'praise': '夸奖', 'proud': '得意', 'puff': '噗咕',
@@ -374,6 +375,54 @@ def follow_selector(name):
     return f'@e[tag=scn_{name},distance=..48,limit=1]'
 
 
+def _normalize_schedule_item(item):
+    """Return (tick, actor_selector, partner_selector_or_None) for tuple or dict schedule items."""
+    if isinstance(item, dict):
+        partner = item.get('partner') or None
+        return int(item['tick']), str(item['selector']), (str(partner) if partner else None)
+    if len(item) >= 3 and item[2]:
+        return int(item[0]), str(item[1]), str(item[2])
+    return int(item[0]), str(item[1]), None
+
+
+def _expect_actor_selectors(scene):
+    """Return ordered unique actor selectors named via `uuid=<uuid>` in scene.smoke['expect']."""
+    smoke = getattr(scene, 'smoke', None) or {}
+    seen = []
+    uuid_pat = re.compile(r'uuid=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})')
+    for entry in smoke.get('expect') or ():
+        patterns = entry if isinstance(entry, (tuple, list)) else (entry,)
+        for pat in patterns:
+            if not isinstance(pat, str):
+                continue
+            for m in uuid_pat.finditer(pat):
+                val = m.group(1)
+                if val not in seen:
+                    seen.append(val)
+    return seen
+
+
+def scene_needs_scout(scene):
+    """True when an autonomous scene has no explicit camera cuts, protagonists, or per-pet smoke commands."""
+    if getattr(scene, 'demo_track', ()) or getattr(scene, 'protagonists', ()):
+        return False
+    smoke = getattr(scene, 'smoke', None) or {}
+    if 'ticks' not in smoke:
+        return False
+    for _, cmd in smoke.get('commands', ()):
+        if (m := CARE_CLICK_RE.search(cmd)) and m.group(2) not in SETUP_CARE_CLICKS:
+            return False
+        if SCENARIO_TARGET_RE.search(cmd):
+            return False
+    capture = getattr(scene, 'capture', None) or {}
+    if capture.get('follow'):
+        return False
+    for view in capture.get('views', {}).values():
+        if isinstance(view, dict) and view.get('follow'):
+            return False
+    return True
+
+
 def demo_follow_schedule(scene, hold_ticks, lead_in=10):
     """Derive timed close-up follow switches [(scene_tick, selector), ...] for a demo scene.
 
@@ -429,6 +478,10 @@ def demo_follow_schedule(scene, hold_ticks, lead_in=10):
     for view in capture.get('views', {}).values():
         if isinstance(view, dict) and view.get('follow'):
             return [(0, view['follow'])]
+    # Autonomous scenes: prefer actors explicitly named in smoke.expect over a blind scn_lead tag.
+    expect_uuids = _expect_actor_selectors(scene)
+    if expect_uuids:
+        return [(0, expect_uuids[0])]
     body = scene.body() if callable(getattr(scene, 'body', None)) else ()
     if any('scn_lead' in line for line in body):
         return [(0, '@e[tag=scn_lead,distance=..48,limit=1]')]
@@ -455,10 +508,17 @@ def first_person(args):
     return FIRST_PERSON in views
 
 
-def demo_camera(scene, hold_ticks, forced_vantage=False):
+def demo_camera(scene, hold_ticks, forced_vantage=False, stage_plan=None):
     """The capture camera for one demo: the follow schedule plus the mode/selector a batch can audit in topic.json."""
     if forced_vantage:
         return (), dict(mode='vantage', selector=None, line='vantage (--camera vantage)')
+    if stage_plan and stage_plan.get('stages'):
+        sched = film_stages.schedule_from_stages(stage_plan['stages'])
+        if sched:
+            first_sel = sched[0]['selector']
+            first_partner = sched[0].get('partner')
+            line = f'follow {first_sel}' + (f' +pair {first_partner}' if first_partner else '') + f' ({len(sched)} stage(s))'
+            return sched, dict(mode='follow', selector=first_sel, line=line, schedule=sched, source='stage_plan')
     schedule = demo_follow_schedule(scene, hold_ticks)
     if schedule:
         selector = schedule[0][1]
@@ -814,7 +874,32 @@ def trace_state_at(trace_states, uid, tick):
     return face, anim
 
 
-def subtitle_at(timeline, game_time, labels):
+def camera_actor_at(camera, scene_tick, timeline):
+    """Return the actor UUID the camera is following at `scene_tick`, if uniquely known."""
+    if not camera or camera.get('mode') == 'first':
+        return None
+    sched = camera.get('schedule') or ()
+    chosen = None
+    for item in sched:
+        t = int(item['tick']) if isinstance(item, dict) else int(item[0])
+        if chosen is None or scene_tick >= t:
+            chosen = item.get('focus_actor') or item.get('selector') if isinstance(item, dict) else item[1]
+        else:
+            break
+    if chosen is None:
+        chosen = camera.get('selector')
+    if not chosen:
+        return None
+    actors = timeline.get('actors') or {}
+    if chosen in actors:
+        return chosen
+    for uid in actors:
+        if uid in str(chosen):
+            return uid
+    return None
+
+
+def subtitle_at(timeline, game_time, labels, camera_actor=None):
     """Compute the active subtitle lines (action, speeches, face/clip beat) at one frame's gameTime."""
     active_action = None
     for act in timeline['player_actions']:
@@ -822,14 +907,18 @@ def subtitle_at(timeline, game_time, labels):
             active_action = act
     active_speeches = [sp for sp in timeline['speeches'] if sp['tick'] <= game_time < sp['end_tick']]
     active_speeches.sort(key=lambda sp: sp['tick'], reverse=True)
+    if camera_actor:
+        active_speeches.sort(key=lambda sp: 0 if sp['actor'] == camera_actor else 1)
     active_speeches = active_speeches[:2]
 
     active_beats = [b for b in timeline['beats'] if b['tick'] <= game_time < b['end_tick']]
     active_beats.sort(key=lambda b: b['tick'], reverse=True)
 
-    # Pick focus actor: latest speaker > latest beat > current action target > most recent action > first actor.
+    # Pick focus actor for the blue status bar: filmed camera actor > latest speaker > latest beat > action target > first actor.
     focus = None
-    if active_speeches:
+    if camera_actor and (camera_actor in timeline['actors'] or camera_actor in timeline['trace_states']):
+        focus = camera_actor
+    elif active_speeches:
         focus = active_speeches[0]['actor']
     elif active_beats:
         focus = active_beats[0]['actor']
@@ -1138,7 +1227,8 @@ def demo_page(timeline, labels):
 
 
 def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
-                     max_seconds=40.0, fps=20, add_inbox=True, step=1, camera=None, source_root=None):
+                     max_seconds=40.0, fps=20, add_inbox=True, step=1, camera=None, source_root=None,
+                     stage_plan=None):
     """Build burned-in MP4(s), subtitles.json, video-first HTML page and optional inbox entry."""
     view_dir = Path(view_dir).resolve()
     frames = json.loads((view_dir / 'frames.json').read_text(encoding='utf-8'))
@@ -1197,7 +1287,8 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
                     mm, ss = divmod(elapsed, 60)
                     # The scene's name and premise stay on the page, never in the picture (an auditor reads the frames cold).
                     header = f'{int(mm):02d}:{ss:04.1f} (t={row["tick"]})'
-                    sub = subtitle_at(timeline, int(row['gameTime']), labels)
+                    cam_actor = camera_actor_at(camera, int(row['tick']), timeline)
+                    sub = subtitle_at(timeline, int(row['gameTime']), labels, camera_actor=cam_actor)
                     frame_subtitles.append(dict(
                         video=video_name, frame=row['file'], tick=row['tick'],
                         gameTime=row['gameTime'], seconds=round(elapsed, 3),
@@ -1289,6 +1380,9 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         inputs = dict(scene=scene.id, view_dir=str(view_dir), log_file=str(log_path))
         if camera is not None:
             inputs['camera'] = camera
+        if stage_plan is not None:
+            preview.write_json(stage / 'stage_plan.json', stage_plan)
+            inputs['stage_plan'] = 'stage_plan.json'
         preview.write_json(stage / 'topic.json', dict(title=page_title, command='demo_record', inputs=inputs))
 
     if add_inbox:
@@ -1711,6 +1805,72 @@ def _snapshot_log_slice(log_path, start_offset, dst_path):
     return end_offset
 
 
+def _scout_stage_plans(builder, specs, runtime, java, mod, scout_root, hold_ticks):
+    """Run a quick headless pass on autonomous specs to discover real expect/performance actors before filming."""
+    pending = [s for s in specs if s.get('needs_scout')]
+    if not pending:
+        return
+    import smoke_museum as smoke
+    scout_root = Path(scout_root)
+    scout_root.mkdir(parents=True, exist_ok=True)
+    datapack = smoke.build_pack(builder, scout_root / 'pack', False)
+    st = server.start(runtime, java, datapack, 'scout', mod, scout_root)
+    try:
+        smoke.sprint_build(st)
+        server.wait_log(st, r'MCYMUSEUM_BUILD_COMPLETE')
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            for spec in pending:
+                scene = spec['scene']
+                try:
+                    fut = smoke.run_scene(st, scene, builder, 0, 2026, pool)
+                    fut.result()
+                    log_file = Path(st['rundir']).parent / f'{scene.id}-0.log'
+                    if not log_file.is_file():
+                        continue
+                    lines = log_file.read_text(encoding='utf-8', errors='replace').splitlines()
+                    plan = film_stages.plan_stages(
+                        scene.id,
+                        title=scene.label,
+                        log_lines=lines,
+                        expect=(scene.smoke or {}).get('expect'),
+                        first_tick=spec['first'],
+                        last_tick=spec['last'],
+                    )
+                    if plan.get('stages'):
+                        sched, cam = demo_camera(scene, hold_ticks, stage_plan=plan)
+                        if sched:
+                            spec['stage_plan'] = plan
+                            spec['schedule'] = sched
+                            spec['camera'] = cam
+                            spec['follow_extra'] = None
+                            print(f'{scene.id}: scout camera: {cam["line"]}', flush=True)
+                except Exception as exc:
+                    print(f'WARNING: scout failed for {scene.id} ({exc}); falling back to static camera', file=sys.stderr, flush=True)
+    finally:
+        server.stop(st)
+        shutil.rmtree(scout_root, ignore_errors=True)
+
+
+def _apply_schedule_to_settings(settings, spec, args):
+    settings.pop('look_at', None)
+    settings.pop('position', None)
+    norm = [_normalize_schedule_item(item) for item in spec['schedule']]
+    settings['follow'] = norm[0][1]
+    settings['follow_schedule'] = [
+        [tick, sel, partner] if partner else [tick, sel]
+        for tick, sel, partner in norm
+    ]
+    if spec['follow_extra']:
+        settings['follow_extra'] = spec['follow_extra']
+    else:
+        settings.pop('follow_extra', None)
+    settings['offset'] = list(spec['offset'])
+    if spec['scene'].demo_tracks and args.follow_offset is None and not spec.get('stage_plan'):
+        settings['tracks'] = spec['scene'].demo_tracks
+    else:
+        settings.pop('tracks', None)
+
+
 def record_client_batch(source, builder, batch_specs, args,
                         capture_root=None, on_scene_ready=None):
     """Launch ONE hidden Minecraft client for ``batch_specs`` without running capture_museum's unused pose
@@ -1739,22 +1899,14 @@ def record_client_batch(source, builder, batch_specs, args,
         for spec in batch_specs:
             settings = {k: v for k, v in spec['view_settings'].items() if v is not None}
             if spec['schedule']:
-                settings.pop('look_at', None)
-                settings.pop('position', None)
-                settings['follow'] = spec['schedule'][0][1]
-                settings['follow_schedule'] = [[tick, sel] for tick, sel in spec['schedule']]
-                if spec['follow_extra']:
-                    settings['follow_extra'] = spec['follow_extra']
-                settings['offset'] = list(spec['offset'])
-                if spec['scene'].demo_tracks and args.follow_offset is None:
-                    settings['tracks'] = spec['scene'].demo_tracks
+                _apply_schedule_to_settings(settings, spec, args)
             elif settings.get('follow') and args.follow_offset is not None:
                 settings['offset'] = list(spec['offset'])
             settings['sample_window'] = True
             settings['pose_rows_only'] = True   # a demo reads game time from pose rows, never mesh evidence
             ticks = list(range(spec['first'], spec['last'] + 1, spec['step']))
             entries.append((spec['scene'], spec['view_id'], settings, ticks))
-        instance, _ = cap.prepare_capture_run(
+        instance, plan_data = cap.prepare_capture_run(
             builder, output, entries, hide_names=True, smoke_commands=True, vantage=(args.camera == 'vantage'),
         )
         pack_s = round(time.monotonic() - t_pack, 2)
@@ -1762,6 +1914,14 @@ def record_client_batch(source, builder, batch_specs, args,
         t_compile = time.monotonic()
         mod = runtime / 'mod' if args.worktree is None else smoke.assemble_mod(source, runtime, java, instance)
         compile_s = round(time.monotonic() - t_compile, 2)
+
+        if any(spec.get('needs_scout') for spec in batch_specs):
+            hold_ticks = getattr(builder, 'HOLD_TICKS', 80)
+            _scout_stage_plans(builder, batch_specs, runtime, java, mod, output / 'scout', hold_ticks)
+            for idx, spec in enumerate(batch_specs):
+                if spec.get('stage_plan'):
+                    _apply_schedule_to_settings(plan_data[idx]['settings'], spec, args)
+            (output / 'plan.json').write_text(json.dumps(plan_data), encoding='utf-8')
 
         command = cap.client_command(runtime, java, instance, mod, output, args.size,
                                      first_person=any(spec['view_settings'].get('first_person') for spec in batch_specs))
@@ -1946,7 +2106,7 @@ def record_client_batch(source, builder, batch_specs, args,
         return output, errors, dict(pack_s=pack_s, compile_s=compile_s, client_s=client_s)
 
 
-def _resolve_scene_spec(scene, args, hold_ticks):
+def _resolve_scene_spec(scene, args, hold_ticks, stage_plan=None):
     """Build capture settings and camera plan for one scene."""
     first, last = tuple(args.window) if args.window else scene_capture_window(scene, hold_ticks)
     if first_person(args):
@@ -1955,11 +2115,19 @@ def _resolve_scene_spec(scene, args, hold_ticks):
             first=first, last=last, step=args.step, schedule=(),
             camera=dict(mode=FIRST_PERSON, selector=None, line='first person (the scripted owner is the player at the screen)'),
             follow_extra=None, offset=None, allow_early_stop=not args.no_early_stop and not args.window,
+            stage_plan=stage_plan, needs_scout=False,
         )
-    schedule, camera = demo_camera(scene, hold_ticks, forced_vantage=args.camera == 'vantage')
+    schedule, camera = demo_camera(scene, hold_ticks, forced_vantage=args.camera == 'vantage', stage_plan=stage_plan)
     offset = (getattr(scene, 'demo_offset', None) if args.follow_offset is None else args.follow_offset) \
         or (getattr(scene, 'capture', None) or {}).get('offset', DEFAULT_FOLLOW_OFFSET)
     follow_extra = camera.get('extra')
+    needs_scout = (
+        args.camera == 'auto'
+        and not getattr(args, 'no_scout', False)
+        and stage_plan is None
+        and not args.view
+        and scene_needs_scout(scene)
+    )
 
     views = ({'': {}} if args.camera == 'vantage' or (schedule and not args.view)
              else scene.capture.get('views', {'': dict(follow=scene.capture.get('follow'))}))
@@ -1977,6 +2145,7 @@ def _resolve_scene_spec(scene, args, hold_ticks):
         schedule=schedule, camera=camera, follow_extra=follow_extra,
         offset=offset,
         allow_early_stop=not args.no_early_stop and not args.window,
+        stage_plan=stage_plan, needs_scout=needs_scout,
     )
 
 
@@ -2017,6 +2186,10 @@ def main(argv=None):
     ap.add_argument('--follow-offset', type=float, nargs=3, default=None,
                     metavar=('LEFT', 'UP', 'FRONT'),
                     help='Entity-local close-up follow camera offset in blocks (default scene capture.offset or -0.45 0.56 1.60)')
+    ap.add_argument('--stages', type=Path, help='Stage table JSON driving camera actors/counterparts (single scene)')
+    ap.add_argument('--stages-json', help='Inline stage table JSON string driving camera actors/counterparts (single scene)')
+    ap.add_argument('--from-log', type=Path, help='Plan stage camera actors/counterparts from an existing log or subtitles.json (single scene)')
+    ap.add_argument('--no-scout', action='store_true', help='Disable automatic headless scout pass for autonomous scenes')
     args = ap.parse_args(argv)
 
     if args.from_demo_needed:
@@ -2038,6 +2211,10 @@ def main(argv=None):
         ap.error('--reuse accepts exactly one scene')
     if args.topic and len(args.scenes) != 1:
         ap.error('--topic accepts exactly one scene')
+    if (args.stages or args.stages_json or args.from_log) and len(args.scenes) != 1:
+        ap.error('--stages, --stages-json and --from-log accept exactly one scene')
+    if sum(bool(x) for x in (args.stages, args.stages_json, args.from_log)) > 1:
+        ap.error('Specify at most one of --stages, --stages-json, or --from-log')
     if args.topic:
         preview.valid_topic(args.topic)
 
@@ -2056,9 +2233,28 @@ def main(argv=None):
         ap.error('Unknown scenes: ' + ', '.join(unknown))
 
     hold_ticks = getattr(builder, 'HOLD_TICKS', 80)
+    stage_plan_override = None
+    if args.stages:
+        stage_plan_override = json.loads(args.stages.read_text(encoding='utf-8'))
+    elif args.stages_json:
+        stage_plan_override = json.loads(args.stages_json)
+    elif args.from_log:
+        sc = scenes[ordered_ids[0]]
+        if args.from_log.suffix.lower() == '.json':
+            stage_plan_override = film_stages.plan_stages(
+                sc.id, title=sc.label, subtitles=json.loads(args.from_log.read_text(encoding='utf-8')),
+                expect=(sc.smoke or {}).get('expect'),
+            )
+        else:
+            stage_plan_override = film_stages.plan_stages(
+                sc.id, title=sc.label, log_lines=args.from_log.read_text(encoding='utf-8', errors='replace').splitlines(),
+                expect=(sc.smoke or {}).get('expect'),
+            )
+
     if args.list_cameras:
         for sid in ordered_ids:
-            _, camera = demo_camera(scenes[sid], hold_ticks, forced_vantage=args.camera == 'vantage')
+            _, camera = demo_camera(scenes[sid], hold_ticks, forced_vantage=args.camera == 'vantage',
+                                    stage_plan=stage_plan_override if len(ordered_ids) == 1 else None)
             print(f'{sid}: camera: {camera["line"]}', flush=True)
         return 0
 
@@ -2092,8 +2288,9 @@ def main(argv=None):
 
     specs = []
     for sid in ordered_ids:
-        spec = _resolve_scene_spec(scenes[sid], args, hold_ticks)
-        print(f'{sid}: camera: {spec["camera"]["line"]}', flush=True)
+        spec = _resolve_scene_spec(scenes[sid], args, hold_ticks, stage_plan=stage_plan_override)
+        print(f'{sid}: camera: {spec["camera"]["line"]}'
+              + (' (will scout)' if spec.get('needs_scout') else ''), flush=True)
         if spec['camera']['mode'] == 'vantage' and args.camera != 'vantage':
             print(f'WARNING: {sid} has no followable subject; the static vantage camera may miss the action', flush=True)
         specs.append(spec)
@@ -2115,7 +2312,7 @@ def main(argv=None):
                 spec['scene'], view_dir, log_path, topic, labels,
                 decision=args.decision, max_seconds=args.max_seconds,
                 fps=args.fps, add_inbox=not args.no_inbox, step=args.step, camera=spec['camera'],
-                source_root=source,
+                source_root=source, stage_plan=spec.get('stage_plan'),
             )
             enc_s = round(time.monotonic() - t_enc, 2)
             with encode_lock:
