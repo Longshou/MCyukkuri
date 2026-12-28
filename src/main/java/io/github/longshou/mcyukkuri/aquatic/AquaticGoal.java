@@ -284,7 +284,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (!AquaticLife.captainDisabled(body, ride)) return;
         AquaticLife.callForHelp(body);
         var exit = Waters.brimAshore(ride, body);
-        boolean canAbandon = AquaticLife.jumper(body) && (exit != null || Waters.shallowExit(ride, body) != null);
+        boolean canAbandon = AquaticLife.jumper(body) && (exit != null || Waters.hasShallowExit(ride, body));
         if (!canAbandon) return;
         var captain = ride.owner();
         boolean urgent = captain == null || !captain.isAlive() || captain.mind().nonYukkuri()

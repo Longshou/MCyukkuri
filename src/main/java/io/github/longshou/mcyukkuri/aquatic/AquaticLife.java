@@ -67,6 +67,8 @@ public final class AquaticLife {
     private record HullWatch(BlockPos at, long since) {}
     private static final Map<PlacedHatEntity, HullWatch> HULL_WATCH = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<YukkuriEntity, Long> STRANDED_CALL_AT = Collections.synchronizedMap(new WeakHashMap<>());
+    private record CachedStranded(long tick, UUID id) {}
+    private static final Map<YukkuriEntity, CachedStranded> STRANDED_SEEN = Collections.synchronizedMap(new WeakHashMap<>());
     /** How far (blocks) a parent looks for her young and a young for its parent's hat. */
     static final double FAMILY_RANGE = 16;
 
@@ -265,9 +267,16 @@ public final class AquaticLife {
         if (!rider.family().adult()) rider.speakCue("child_lost_brave");
     }
 
-    /** Nearest visible or recently heard kin stranded aboard a boat whose captain is incapacitated, or null. */
+    /** Nearest visible or recently heard kin stranded aboard a boat whose captain is incapacitated, or null (cached 20t per rescuer). */
     static YukkuriEntity seenStrandedPassenger(YukkuriEntity rescuer) {
         if (!(rescuer.level() instanceof ServerLevel level)) return null;
+        long now = level.getGameTime();
+        var cached = STRANDED_SEEN.get(rescuer);
+        if (cached != null && now >= cached.tick() && now - cached.tick() < 20) {
+            if (cached.id() == null) return null;
+            if (level.getEntity(cached.id()) instanceof YukkuriEntity y && y.isAlive()
+                    && y.getVehicle() instanceof PlacedHatEntity ride && captainDisabled(y, ride)) return y;
+        }
         var mem = rescuer.component(io.github.longshou.mcyukkuri.entity.YukkuriComponents.COMPANION_MEMORY);
         var ownHat = hat(rescuer);
         YukkuriEntity best = null;
@@ -277,11 +286,12 @@ public final class AquaticLife {
             boolean kin = rescuer.family().careParentOf(y) || y.getUUID().equals(rescuer.family().partner());
             if (!kin || !captainDisabled(y, ride)) continue;
             boolean heardCry = Senses.hears(rescuer, y.getEyePosition(), null, Cue.LOST_CRY)
-                    || mem.entry(y.getUUID()) != null && mem.entry(y.getUUID()).cry() > 0 && level.getGameTime() - mem.entry(y.getUUID()).cry() <= 400;
+                    || mem.entry(y.getUUID()) != null && mem.entry(y.getUUID()).cry() > 0 && now - mem.entry(y.getUUID()).cry() <= 400;
             if (!Senses.sees(rescuer, y) && !heardCry) continue;
             double d = rescuer.distanceToSqr(y);
             if (d < bestDist) { bestDist = d; best = y; }
         }
+        STRANDED_SEEN.put(rescuer, new CachedStranded(now, best == null ? null : best.getUUID()));
         return best;
     }
 

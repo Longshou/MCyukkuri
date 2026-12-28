@@ -36,6 +36,7 @@ public final class CareApproach {
         Places(Vec3 child, Vec3 parent) { this(child, parent, null); }
     }
     private record Refusal(long until, Places failedAt) {}
+    private record MeetCache(long tick, Vec3 parentPos, Vec3 childPos, float parentYaw, boolean ok) {}
     private static final int RETRY_MEMORY = 16;
     /** How long both wait at the meeting for the contact itself (ticks). */
     private static final long CONTACT_WAIT_TICKS = 70;
@@ -43,6 +44,7 @@ public final class CareApproach {
     private static final double NEW_START_SQR = .25 * .25;
     private final YukkuriEntity owner;
     private final Map<UUID, Refusal> blocked = new LinkedHashMap<>();
+    private final Map<UUID, MeetCache> meetCache = new LinkedHashMap<>();
     private final List<Vec3> rejected = new ArrayList<>();
     private CareApproach incoming;
     private YukkuriEntity child;
@@ -125,7 +127,18 @@ public final class CareApproach {
         boolean sameHost = owner.getVehicle() instanceof SurfaceHost && sameFloor(owner, target);
         boolean hasRoute = false;
         if (mayTry && safe && dry && sameHost && Floor.standing(owner) && Floor.standing(target)) {
-            hasRoute = !floorRoute((SurfaceHost) owner.getVehicle(), owner, target, req).isEmpty();
+            long now = owner.level().getGameTime();
+            var cached = meetCache.get(target.getUUID());
+            if (cached != null && now >= cached.tick() && now - cached.tick() < 20
+                    && cached.parentPos().distanceToSqr(owner.position()) < 0.0025
+                    && cached.childPos().distanceToSqr(target.position()) < 0.0025
+                    && Math.abs(Mth.wrapDegrees(owner.yBodyRot - cached.parentYaw())) < 5f) {
+                hasRoute = cached.ok();
+            } else {
+                hasRoute = !floorRoute((SurfaceHost) owner.getVehicle(), owner, target, req).isEmpty();
+                meetCache.put(target.getUUID(), new MeetCache(now, owner.position(), target.position(), owner.yBodyRot, hasRoute));
+                if (meetCache.size() > 8) meetCache.remove(meetCache.keySet().iterator().next());
+            }
         }
         return io.github.longshou.mcyukkuri.aquatic.WatersKeys.comfortAllowed(mayTry, safe, dry, sameHost, hasRoute);
     }

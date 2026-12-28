@@ -84,11 +84,14 @@ final class BoatToilet implements Intent {
         // A young does not go out over the rim of a hull being paddled: it would come down ahead of the moving hull (the captain in turn
         // does not set off while it is out there, overboard).
         if (!adult && hat.owner() != null && hat.owner().motor().current() instanceof Paddle) return;
-        // Check open water and usable release beyond the rim before offering/starting boat_toilet.
+        // Check open water and usable release beyond the rim before offering/starting boat_toilet (cached 20t per pose/cell).
         boolean onBrim = "brim".equals(place);
-        if (!WatersKeys.boatToiletAllowed(adult, onBrim,
+        var cacheKey = WatersKeys.key(body.level().dimension(), "toilet_ok", hat.getUUID(), hat.blockPosition(),
+                body.getUUID(), place, kind, Math.round(body.yBodyRot / 15f));
+        boolean allowed = Waters.cached(body.level(), cacheKey, 20, () -> WatersKeys.boatToiletAllowed(adult, onBrim,
                 (adult || onBrim) && outward(body, hat, kind) != null,
-                !adult && !onBrim && brimHop(body, hat, kind) != null)) return;
+                !adult && !onBrim && brimHop(body, hat, kind) != null));
+        if (!allowed) return;
         double want = AquaticGoal.num("toilet_want", 40) + Math.max(0, pressure - from) * AquaticGoal.num("toilet_slope", 2);
         var desire = Desire.of(AquaticGoal.DOMAIN, "boat_toilet", want,
                 () -> List.of(hat.getUUID(), Objects.requireNonNullElse(PlayAboard.place(body, hat), "none"),
