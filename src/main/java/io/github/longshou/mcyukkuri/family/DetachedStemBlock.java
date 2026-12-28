@@ -43,7 +43,7 @@ public final class DetachedStemBlock extends Block implements EntityBlock {
         boolean isSugar=stack.is(Items.SUGAR),isJuice=stack.is(ModItems.ORANGE_JUICE.get());
         if((isSugar||isJuice)&&level.getBlockEntity(pos) instanceof DetachedStemBlockEntity stem
                 &&(level.isClientSide?bottled&&stem.count()>0&&Integer.bitCount(stem.born())<stem.count()
-                &&(isSugar?stem.sugar()<DetachedCulture.MAX_SUGAR:stem.juice()<DetachedCulture.MAX_JUICE):stem.canSupply(stack))){
+                &&(isSugar?stem.sugar()<DetachedCulture.MAX_SUGAR:stem.progress()<1f&&stem.juice()<DetachedCulture.MAX_JUICE):stem.canSupply(stack))){
             if(!level.isClientSide&&stem.supply(stack)){
                 if(isJuice){
                     if(!player.getAbilities().instabuild)player.setItemInHand(hand,ItemUtils.createFilledResult(stack,player,new ItemStack(Items.GLASS_BOTTLE)));

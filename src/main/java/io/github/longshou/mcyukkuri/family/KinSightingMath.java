@@ -50,6 +50,16 @@ public final class KinSightingMath {
         return anyGone;
     }
 
+    /** Cut-stalk young with no perceived parent are orphaned until one is seen/heard; once perceived, the normal rule holds. */
+    public static boolean orphaned(boolean bornDetached, boolean[] gone, boolean[] unknown) {
+        if (bornDetached) {
+            boolean allUnknown = true;
+            for (boolean u : unknown) allUnknown &= u;
+            if (allUnknown) return true;
+        }
+        return orphaned(gone, unknown);
+    }
+
     /** A young is waiting for kin only when it last saw her leave: not for one it placed at home, and not for one it never saw. */
     public static boolean awaiting(boolean unseen, boolean confirmed, boolean movedOn, boolean placedAtHome) {
         return unseen && !confirmed && !movedOn && !placedAtHome;

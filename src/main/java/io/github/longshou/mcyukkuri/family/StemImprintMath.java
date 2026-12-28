@@ -14,6 +14,7 @@ public final class StemImprintMath {
             boolean aquaticMatch,
             boolean speciesGroupMatch,
             boolean wildRoomOk,
+            boolean recognizes,
             boolean sameSpecies,
             boolean samePool,
             double caring,
@@ -32,6 +33,7 @@ public final class StemImprintMath {
         if (!in.speciesGroupMatch()) return new Decision(false, -1, "kind_mismatch");
         if (in.dependents() >= MAX_DEPENDENTS) return new Decision(false, -1, "max_dependents");
         if (!in.wildRoomOk()) return new Decision(false, -1, "no_room");
+        if (!in.recognizes()) return new Decision(false, -1, "no_recognition");
 
         double kinBonus = in.sameSpecies() ? 0.18 : (in.samePool() ? 0.06 : -0.05);
         double childPenalty = Math.max(0, in.dependents()) * 0.12;

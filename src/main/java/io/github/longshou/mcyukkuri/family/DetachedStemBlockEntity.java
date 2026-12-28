@@ -23,8 +23,10 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.Level;
@@ -101,7 +103,9 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         holder.broodId=brood.id;holder.source=mother.getVariant();brood.detachedHolder=holder.identity;
         if(useJuice){holder.juice=1;server.playSound(null,destination,SoundEvents.BOTTLE_EMPTY,SoundSource.BLOCKS,1,1);}
         brood.anchor=GlobalPos.of(server.dimension(),destination);data.setDirty();
-        if(bottle&&!player.getAbilities().instabuild)offhand.shrink(1);
+        if(useJuice){
+            if(!player.getAbilities().instabuild)player.setItemInHand(InteractionHand.OFF_HAND,ItemUtils.createFilledResult(offhand,player,new ItemStack(Items.GLASS_BOTTLE)));
+        }else if(bottle&&!player.getAbilities().instabuild)offhand.shrink(1);
         mother.family().detached(brood.id);mother.life().personality().confiscated(player.getUUID());
         float stemMag = mother.mind().deathMag(null, null);
         if (stemMag > 0) mother.mind().felt(EmotionEvent.FAMILY_DEATH, stemMag, GriefMath.stemLossId(brood.id));
@@ -137,7 +141,7 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         var brood=brood();
         if(!bottled()||brood==null||brood.cancelled||brood.complete())return false;
         if(stack.is(Items.SUGAR))return sugar<DetachedCulture.MAX_SUGAR;
-        return stack.is(ModItems.ORANGE_JUICE.get())&&juice<DetachedCulture.MAX_JUICE;
+        return stack.is(ModItems.ORANGE_JUICE.get())&&brood.elapsed<brood.duration&&juice<DetachedCulture.MAX_JUICE;
     }
     public boolean supply(ItemStack stack){
         if(!canSupply(stack))return false;

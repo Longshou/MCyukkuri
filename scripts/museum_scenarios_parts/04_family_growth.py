@@ -1059,10 +1059,10 @@ def _verify_stalk_vase(window):
     foster = re.search(rf'\[family\][^\n]*stem birth choice outcome=foster [^\n]*foster={pet_mom} owner=([0-9a-f-]+) identity=pet\b', window)
     if not foster:
         return 'NW orange-juice baby must be fostered by warm pet_mom and inherit her owner as PET'
-    if not re.search(rf'\[family\][^\n]*uuid={cold_aunt} [^\n]*stem foster weighed [^\n]*accepted=false\b', window):
-        return 'NE cold_aunt must hear and refuse the sugar-water baby'
-    if not re.search(rf'\[family\][^\n]*uuid={hungry_aunt} [^\n]*stem foster weighed [^\n]*accepted=false\b', window):
-        return 'NE hungry_aunt must hear and refuse the sugar-water baby'
+    if not re.search(rf'\[family\][^\n]*uuid={cold_aunt} [^\n]*stem foster weighed [^\n]*accepted=false [^\n]*reason=cold\b', window):
+        return 'NE cold_aunt must hear and refuse the sugar-water baby with reason=cold'
+    if not re.search(rf'\[family\][^\n]*uuid={hungry_aunt} [^\n]*stem foster weighed [^\n]*accepted=false [^\n]*reason=hungry\b', window):
+        return 'NE hungry_aunt must hear and refuse the sugar-water baby with reason=hungry'
     if not re.search(r'\[family\][^\n]*stem birth choice outcome=stray_refused [^\n]*identity=stray\b', window):
         return 'NE sugar-water baby refused by all adults must become stray'
     if not re.search(r'\[family\][^\n]*stem birth choice outcome=player_owner [^\n]*identity=pet\b', window):
@@ -1087,7 +1087,7 @@ add('stalk_vase', 'meadow', '剪茎橙汁水培与出生认亲：养亲传主、
     '约 30 秒看清橙汁与糖水快慢/状态对比及全部出生认亲去处', [
         *_sv_pen(0, 0, 3),
         *_sv_pen(-14, -14, 5), *large_nest(-17, -17, 'mcyukkuri:large_wild_nest'),
-        *_sv_pen(14, -14, 5), *large_nest(16, -17, 'mcyukkuri:large_wild_nest'),
+        *_sv_pen(14, -14, 5), *large_nest(16, -17, 'mcyukkuri:large_wild_nest'), *large_nest(12, -17, 'mcyukkuri:large_wild_nest'),
         *_sv_pen(-14, 14, 5), *large_nest(-17, 16, 'mcyukkuri:large_wild_nest'),
         *_sv_pen(14, 14, 5), *large_nest(16, 16, 'mcyukkuri:large_wild_nest'),
         yk('reimu', -14, -14, 'src_foster', uuid=_SV_IDS['src_foster'], **pair_ready()),
@@ -1114,6 +1114,7 @@ add('stalk_vase', 'meadow', '剪茎橙汁水培与出生认亲：养亲传主、
     at_spawn=[
         home('src_foster', -17, -17), home('dad_foster', -17, -17),
         home('src_refuse', 16, -17), home('dad_refuse', 16, -17),
+        home('cold_aunt', 12, -17), home('hungry_aunt', 12, -17),
         home('src_owner', -17, 16), home('dad_owner', -17, 16),
         home('src_alone', 16, 16), home('dad_alone', 16, 16),
     ],
