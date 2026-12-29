@@ -644,18 +644,6 @@
     "sound": "voice.original.marisa.adult.o_house_listen"
   },
   {
-    "id": "alice.adult.o_rapem_review_good",
-    "key": "dialogue.mcyukkuri.native112.alice.adult.o_rapem_review_good",
-    "origin": "hakkei112",
-    "species": "alice",
-    "age": "adult",
-    "events": [
-      "rapem_review_good"
-    ],
-    "ticks": 59,
-    "sound": "voice.native112.alice.adult.o_rapem_review_good"
-  },
-  {
     "id": "alice.adult.o_rapem_buffet",
     "key": "dialogue.mcyukkuri.native112.alice.adult.o_rapem_buffet",
     "origin": "hakkei112",

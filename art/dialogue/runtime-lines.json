@@ -998,24 +998,6 @@
       "english": "Yu? Did Mr. Egg move?"
     },
     {
-      "id": "alice.adult.o_rapem_review_good",
-      "origin": "hakkei112",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "さいっこうの まむまむ だったわ！",
-      "chinese": "是最棒的麻姆麻姆呢！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/arisu/sei/seima_serifu.txt",
-        "line": 6904,
-        "raw": "\"さいっこうの まむまむ だったわ！\""
-      },
-      "source_sha256": "9d86ebcb618bccaea1c2bb8232e7c4c23dd7c3c910c1a6875ece712397385ff8",
-      "events": [
-        "rapem_review_good"
-      ],
-      "english": "That was the best!"
-    },
-    {
       "id": "alice.adult.o_rapem_buffet",
       "origin": "hakkei112",
       "species": "alice",

@@ -31152,7 +31152,7 @@
         "family_alarm_call"
       ],
       "japanese": "ゆぅ…… はやく いこ、 わるいの！",
-      "chinese": "呜……快走，坏家伙！",
+      "chinese": "呜……快走，坏油！",
       "english": "Yu... hurry, bad guy!",
       "origin": "project-original",
       "basis": "nov_ch003_L1773_1",
@@ -31166,7 +31166,7 @@
         "family_alarm_call"
       ],
       "japanese": "みんな にげろ！ はやく にげる のぜ！",
-      "chinese": "大家快闪！快逃诺杰！",
+      "chinese": "大家快闪！快逃诺贼！",
       "english": "Scatter! Run, noze!",
       "origin": "project-original",
       "basis": "nov_ch234_L0287_1"
@@ -31400,7 +31400,7 @@
         "family_alarm_call"
       ],
       "japanese": "きんぽう！ いけ！",
-      "chinese": "金宝！快走！",
+      "chinese": "金寶！快走！",
       "english": "Kinbao! Go!",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -31414,7 +31414,7 @@
         "family_alarm_call"
       ],
       "japanese": "きんぽう！ ふりむくな！",
-      "chinese": "金宝！别回头！",
+      "chinese": "金寶！别回头！",
       "english": "Kinbao! Don't look back!",
       "origin": "project-original",
       "basis": "nov_ch025_L0851_1",
@@ -31688,7 +31688,7 @@
         "family_alarm_answer"
       ],
       "japanese": "きんぽう！ こわい！",
-      "chinese": "金宝！怕！",
+      "chinese": "金寶！怕！",
       "english": "Kinbao! Scary!",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -31797,7 +31797,7 @@
         "family_alarm_flee"
       ],
       "japanese": "はしれ のぜ！",
-      "chinese": "快跑诺杰！",
+      "chinese": "快跑诺贼！",
       "english": "Run, noze!",
       "origin": "project-original",
       "basis": "eh07_p004_b08"
@@ -32043,7 +32043,7 @@
         "family_alarm_flee"
       ],
       "japanese": "きんぽう！ すすめ！",
-      "chinese": "金宝！冲！",
+      "chinese": "金寶！冲！",
       "english": "Kinbao! Push!",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -32221,7 +32221,7 @@
         "family_alarm_calm"
       ],
       "japanese": "はぁ…… あんよが がくがく のじぇ。",
-      "chinese": "哈……脚脚还在发软诺杰。",
+      "chinese": "哈……脚脚还在发软诺贼。",
       "english": "Ha... feet are still jelly, noje.",
       "origin": "project-original",
       "basis": "nov_ch257_L0403_1",
@@ -32562,7 +32562,7 @@
         "protect_child_flee"
       ],
       "japanese": "まずは にげる のじぇ！",
-      "chinese": "打不过先溜诺杰！",
+      "chinese": "打不过先溜诺贼！",
       "english": "Can't win, bolt first noje!",
       "origin": "project-original",
       "basis": "eh07_p004_b08"
@@ -33076,7 +33076,7 @@
         "protect_taunt"
       ],
       "japanese": "きんぽう！ おちびに さわるな！",
-      "chinese": "金宝！休碰小贝比！",
+      "chinese": "金寶！休碰小贝比！",
       "english": "Kinbao! Touch not the young!",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -33090,7 +33090,7 @@
         "protect_taunt"
       ],
       "japanese": "きんぽう！ みょんが まもる！",
-      "chinese": "金宝！妖梦挡着！",
+      "chinese": "金寶！妖梦挡着！",
       "english": "Kinbao! Myon stands guard!",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -33356,7 +33356,7 @@
         "protect_threat"
       ],
       "japanese": "きんぽう！ さがれ！ さわるな！",
-      "chinese": "金宝！退后！不许碰！",
+      "chinese": "金寶！退后！不许碰！",
       "english": "Kinbao! Back! Hands off!",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -33449,7 +33449,7 @@
         "sacrifice"
       ],
       "japanese": "きんぽう！ こっち！ いけ！",
-      "chinese": "金宝！这边！快走！",
+      "chinese": "金寶！这边！快走！",
       "english": "Kinbao! Here! Move!",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -33476,7 +33476,7 @@
         "watch_startle"
       ],
       "japanese": "あっちに だれだ のじぇ！",
-      "chinese": "谁在那边鬼鬼祟祟诺杰！",
+      "chinese": "谁在那边鬼鬼祟祟诺贼！",
       "english": "Who's sneaking over there, noje!",
       "origin": "project-original",
       "basis": "nov_ch022_L0129_1"
@@ -33720,7 +33720,7 @@
         "afraid"
       ],
       "japanese": "ゆわあっ！ こわい のじぇ！",
-      "chinese": "油哇啊！好可怕诺杰！",
+      "chinese": "油哇啊！好可怕诺贼！",
       "english": "Yuwaa! So scary, noje!",
       "origin": "project-original",
       "basis": "nov_ch261_L0021_1"
@@ -33789,7 +33789,7 @@
         "afraid"
       ],
       "japanese": "ちから が…… かんべん のじぇ……",
-      "chinese": "没力气了……饶了魔理沙诺杰……",
+      "chinese": "没力气了……饶了魔理沙诺贼……",
       "english": "No strength... spare Marisa, noje...",
       "origin": "project-original",
       "basis": "nov_ch176_L0115_1",
@@ -33803,7 +33803,7 @@
         "afraid"
       ],
       "japanese": "また か…… かんべん のじぇ。",
-      "chinese": "又来了吗……饶了我诺杰。",
+      "chinese": "又来了吗……饶了我诺贼。",
       "english": "Again...? Give me a break, noje.",
       "origin": "project-original",
       "basis": "nov_ch217_L0249_1",
@@ -34058,7 +34058,7 @@
         "afraid"
       ],
       "japanese": "きんぽう…… へんだ。",
-      "chinese": "金宝……不对劲。",
+      "chinese": "金寶……不对劲。",
       "english": "Kinbao... bad feeling.",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -34072,7 +34072,7 @@
         "afraid"
       ],
       "japanese": "きんぽう！ こわい！",
-      "chinese": "金宝！怕！",
+      "chinese": "金寶！怕！",
       "english": "Kinbao! Scared!",
       "origin": "project-original",
       "basis": "nov_ch197_L0387_1",
@@ -34263,7 +34263,7 @@
         "afraid_owner"
       ],
       "japanese": "おい、 きょうは こわい のじぇ？",
-      "chinese": "喂，今天怎么这么吓人诺杰？",
+      "chinese": "喂，今天怎么这么吓人诺贼？",
       "english": "Hey, why so scary today, noje?",
       "origin": "project-original",
       "basis": "nov_ch261_L0233_1",
@@ -34600,7 +34600,7 @@
         "afraid_owner"
       ],
       "japanese": "きんぽう！ おどかすな！",
-      "chinese": "金宝！休得吓我！",
+      "chinese": "金寶！休得吓我！",
       "english": "Kinbao! Stop startling me!",
       "origin": "project-original",
       "basis": "nov_ch227_L0095_1",
@@ -36215,7 +36215,7 @@
         "forage_gave_up"
       ],
       "japanese": "ついて いけない……やすむ のじぇ……",
-      "chinese": "跟不住了……先歇着吧杰……",
+      "chinese": "跟不住了……先歇着吧贼……",
       "english": "Can't keep up... resting now...",
       "origin": "project-original",
       "basis": "nov_ch014_L0244_1",
@@ -39679,7 +39679,7 @@
         "thing_san"
       ],
       "japanese": "いきてる でんせつ みたいなのじぇ！",
-      "chinese": "就像活着的传说诺杰！",
+      "chinese": "就像活着的传说诺贼！",
       "english": "Just like a living legend!",
       "origin": "project-original",
       "basis": "eh03_p003_b02",
@@ -40814,7 +40814,7 @@
         "wrap_ask"
       ],
       "japanese": "うんうんさん でちゃうのじぇ！",
-      "chinese": "嗯嗯先生要出来了诺杰！",
+      "chinese": "嗯嗯先生要出来了诺贼！",
       "english": "Mr. Poop is coming out!",
       "origin": "project-original",
       "basis": "nov_ch261_L0127_1"
@@ -46782,7 +46782,7 @@
         "shaken_check"
       ],
       "japanese": "き、 きゅうに でてくるな じぇ……",
-      "chinese": "别……别突然冒出来杰……",
+      "chinese": "别……别突然冒出来贼……",
       "english": "D-don't jump out, je...",
       "origin": "project-original",
       "basis": "nov_ch015_L1578_1",
@@ -55431,7 +55431,7 @@
         "hurt_flee"
       ],
       "japanese": "にげろ のじぇ！",
-      "chinese": "快跑诺杰！！",
+      "chinese": "快跑诺贼！！",
       "english": "Run for it, noje!",
       "origin": "project-original",
       "basis": "eh07_p004_b08"
@@ -56194,7 +56194,7 @@
         "hurt_plea"
       ],
       "japanese": "やめて のじぇ…… いたい！",
-      "chinese": "快住手诺杰……好痛！",
+      "chinese": "快住手诺贼……好痛！",
       "english": "Stop, noje... it hurts!",
       "origin": "project-original",
       "basis": "eh34_p020_b06"
@@ -56221,7 +56221,7 @@
         "hurt_plea"
       ],
       "japanese": "まりさ まだ しにたくない のじぇ！",
-      "chinese": "魔理沙还不想死诺杰！",
+      "chinese": "魔理沙还不想死诺贼！",
       "english": "Marisa doesn't want to die, noje!",
       "origin": "project-original",
       "basis": "eh24_p007_b03",
@@ -56569,7 +56569,7 @@
         "plea_spare"
       ],
       "japanese": "ごめん…… ゆるして のじぇ。",
-      "chinese": "对不起……原谅魔理沙诺杰。",
+      "chinese": "对不起……原谅魔理沙诺贼。",
       "english": "Sorry... forgive Marisa, noje.",
       "origin": "project-original",
       "basis": "eh32_p036_b03",
@@ -57472,7 +57472,7 @@
         "hair_cut_fear"
       ],
       "japanese": "やめて！ そらないで じぇ！",
-      "chinese": "住手！不要剃头发杰！",
+      "chinese": "住手！不要剃头发贼！",
       "english": "Stop! Don't shave my hair, je!",
       "origin": "project-original",
       "basis": "nov_ch003_L0937_1",
@@ -58988,7 +58988,7 @@
         "stray_ask_timid"
       ],
       "japanese": "あの…… まりちゃを かってくれるのぜ？",
-      "chinese": "那个……能收留麻里恰吗诺贼？",
+      "chinese": "那个……能收留魔理沙吗诺贼？",
       "english": "Um... will you keep Mawicha?",
       "origin": "project-original",
       "basis": "nov_ch024_L0501_1"
@@ -59053,7 +59053,7 @@
         "stray_ask_pester"
       ],
       "japanese": "まりちゃ ぺっとゆに なりたいのぜ！",
-      "chinese": "麻里恰想当宠物油诺贼！",
+      "chinese": "魔理沙想当宠物油诺贼！",
       "english": "Mawicha wants to be a pet!",
       "origin": "project-original",
       "basis": "nov_ch030_L0069_1"
@@ -61836,7 +61836,7 @@
         "kin_dying"
       ],
       "japanese": "まりさを おいていかないで のじぇ！",
-      "chinese": "不要丢下魔理沙诺杰！",
+      "chinese": "不要丢下魔理沙诺贼！",
       "english": "Don't leave Marisa behind, noje!",
       "origin": "project-original",
       "basis": "nov_ch115_L0200_1",
@@ -63495,7 +63495,7 @@
         "parent_accept_care"
       ],
       "japanese": "おちび、 こわがるなよ、 パパ すぐ もどるからな。",
-      "chinese": "小贝比别怕，爸爸马上回来诺杰。",
+      "chinese": "小贝比别怕，爸爸马上回来诺贼。",
       "english": "Don't be scared, Papa's right back.",
       "origin": "project-original",
       "basis": "nov_ch025_L0523_1",
@@ -64023,7 +64023,7 @@
         "parent_feed_care"
       ],
       "japanese": "じゃまな くささん、 まりさに みちを あけるのぜ！",
-      "chinese": "挡路的草先生，全给魔理沙让开诺杰！",
+      "chinese": "挡路的草先生，全给魔理沙让开诺贼！",
       "english": "In-the-way Mister Grass, clear out for Marisa!",
       "origin": "project-original",
       "basis": "nov_ch215_L0643_1",
@@ -64494,7 +64494,7 @@
         "parent_meet_kin"
       ],
       "japanese": "このこは しょうらい さいきょうに なるのぜ！",
-      "chinese": "这小贝比将来肯定是最强的诺杰！",
+      "chinese": "这小贝比将来肯定是最强的诺贼！",
       "english": "This little one's gonna be the strongest!",
       "origin": "project-original",
       "basis": "nov_ch234_L0535_1",
@@ -64797,7 +64797,7 @@
         "share"
       ],
       "japanese": "ふん、 しかたないから わけてやるのぜ！",
-      "chinese": "看你可怜才分你的诺杰！",
+      "chinese": "看你可怜才分你的诺贼！",
       "english": "Hmph, only sharing 'cause I pity you!",
       "origin": "project-original",
       "basis": "nov_ch215_L0643_1",
@@ -65290,7 +65290,7 @@
         "lesson_praised"
       ],
       "japanese": "ほめるだけじゃ たりないのぜ、 ごほうびだのぜ！",
-      "chinese": "光夸可不够，得有点奖励诺杰！",
+      "chinese": "光夸可不够，得有点奖励诺贼！",
       "english": "Praise isn't enough—where's the reward!",
       "origin": "project-original",
       "basis": "nov_ch003_L0569_1",
@@ -65466,7 +65466,7 @@
         "lesson_refused"
       ],
       "japanese": "ゆ、 ごめんのぜ…… つぎは がまん するぜ！",
-      "chinese": "油、对不起诺杰……下回一定忍住！",
+      "chinese": "油、对不起诺贼……下回一定忍住！",
       "english": "Uh, sorry... I'll hold back next time!",
       "origin": "project-original",
       "basis": "nov_ch217_L0249_1",
@@ -82098,7 +82098,7 @@
         "scold_shrink"
       ],
       "japanese": "まりちゃ すみっこ いく……",
-      "chinese": "麻里恰这就缩角落去……",
+      "chinese": "魔理沙这就缩角落去……",
       "english": "Maricha'll shrink to the corner...",
       "origin": "project-original",
       "basis": "nov_ch086_L0729_1",
@@ -110233,7 +110233,7 @@
       ],
       "japanese": "ふん…… すこし だけだよ。",
       "chinese": "哼……就一小下嘛。",
-      "english": "Hmph... just a tiny break.",
+      "english": "Hmph... just a tiny bit.",
       "origin": "project-original",
       "basis": "eh31_p002_b04"
     },
@@ -136191,7 +136191,7 @@
         "hunt_refuse"
       ],
       "japanese": "そと なんか こわい…… いかないのじぇ。",
-      "chinese": "外面怪怪的……不去杰。",
+      "chinese": "外面怪怪的……不去贼。",
       "english": "Outside feels weird... not going.",
       "origin": "project-original",
       "basis": "eh22_p002_b03",
@@ -137053,7 +137053,7 @@
         "bandit_gloat"
       ],
       "japanese": "あぶなかった…… どきどき なのじぇ……",
-      "chinese": "差点被抓……心跳好快杰……",
+      "chinese": "差点被抓……心跳好快贼……",
       "english": "Close call... heart's racing...",
       "origin": "project-original",
       "basis": "eh02_p005_b03",
@@ -137213,7 +137213,7 @@
         "den_sealed_fear"
       ],
       "japanese": "あけない…… はいってくるの こわい……",
-      "chinese": "魔理沙不开……怕进来杰……",
+      "chinese": "魔理沙不开……怕进来贼……",
       "english": "Not opening... scared it'll get in...",
       "origin": "project-original",
       "basis": "eh02_p005_b03",

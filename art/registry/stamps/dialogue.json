@@ -12,7 +12,7 @@
   "inputs": {
     "files": {
       "art/audio/aquestalk/README.md": "020bd3d92e374d17dfff7e09f5ea4d487e50bb01",
-      "art/audio/aquestalk/clips/alice.json": "3e5b33298ada82fa38d181e63a4a2a79ea45a477",
+      "art/audio/aquestalk/clips/alice.json": "ba5f5028a992d8b1554dda413392addcd5bd2f61",
       "art/audio/aquestalk/clips/chen.json": "da5e5d172ef367547354b85a88578a95a1dbb1b4",
       "art/audio/aquestalk/clips/flandre.json": "647e0979e4ae6941beb16923379f7f0ff4522064",
       "art/audio/aquestalk/clips/marisa.json": "ac884ffcc889dfc3d970e42a732e61c1004215be",
@@ -40,10 +40,10 @@
       "art/dialogue/legacy-zh-cn.json": "7206f40149325206b249b8f952da67e9e71274e5",
       "art/dialogue/native-u/index.html": "1e9a51f6e6da6a5538d0dcda3df3201ff2bbd2a8",
       "art/dialogue/native-u/sources.json": "b3bca1a07fcf6d2e4b13c341a55e3b5ddabd8345",
-      "art/dialogue/runtime-lines.json": "cf308e0cc4ff4e3e152bccdbe154601f59a7c0d3",
+      "art/dialogue/runtime-lines.json": "18d18d939e38a7a6935ebe3195a77a8c0e8fde88",
       "art/dialogue/self-names.json": "42d94a1e70f195f1a0ae8990a774ece70a2db220",
       "art/dialogue/species-original.json": "f1e733b0fa6f164a2733135ad28c6e334ac8de05",
-      "art/dialogue/speech-tiers.json": "a017583c3b054c9d214867f23c74afbe5d0678fc",
+      "art/dialogue/speech-tiers.json": "3da3198d24d06ef56e80bf4a2a155a7cf842f56d",
       "art/dialogue/training-interface.json": "1306fb61811de3e8a356e5d5a54f5470af89ca2d",
       "art/dialogue/voice-bank/README.md": "bee89c54ac3333182696d11fedf0f26b2baa7fea",
       "art/dialogue/voice-bank/cn_term_evidence.json": "0cedfd1135f0a951c61589898a248e52fb21172e",
@@ -59,8 +59,8 @@
   },
   "outputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/dialogue/": "47e3f684be55202dd251c1fbe383783c4c2fb05817384dcb2a5141f72d7bd2bd",
-      "src/main/resources/assets/mcyukkuri/sounds/": "3c65721cdc99645d174c2ded9890b993cc09864fe5dc881b2bbb52f15ba5831f"
+      "src/main/resources/assets/mcyukkuri/dialogue/": "974b7624d896183bfb0826965b00e636b40e980a17fa4855d5fa83efabc1571e",
+      "src/main/resources/assets/mcyukkuri/sounds/": "c0374455067c0908bebe89a17703f4ace908a752c0e648f0dd7caf2476093890"
     }
   },
   "read_patterns": [
@@ -77,7 +77,7 @@
   "reads": {
     "files": {
       "art/audio/aquestalk/README.md": "020bd3d92e374d17dfff7e09f5ea4d487e50bb01",
-      "art/audio/aquestalk/clips/alice.json": "3e5b33298ada82fa38d181e63a4a2a79ea45a477",
+      "art/audio/aquestalk/clips/alice.json": "ba5f5028a992d8b1554dda413392addcd5bd2f61",
       "art/audio/aquestalk/clips/chen.json": "da5e5d172ef367547354b85a88578a95a1dbb1b4",
       "art/audio/aquestalk/clips/flandre.json": "647e0979e4ae6941beb16923379f7f0ff4522064",
       "art/audio/aquestalk/clips/marisa.json": "ac884ffcc889dfc3d970e42a732e61c1004215be",
@@ -90,19 +90,19 @@
       "art/dialogue/corpus/situation.json": "06b7dc2afc29cf23659683fd0906625d7bc25e1a",
       "art/dialogue/exam-interface.json": "c1e0d48c0e5712c70f4ffeabf920e3f4de5ea504",
       "art/dialogue/legacy-zh-cn.json": "7206f40149325206b249b8f952da67e9e71274e5",
-      "art/dialogue/runtime-lines.json": "cf308e0cc4ff4e3e152bccdbe154601f59a7c0d3",
+      "art/dialogue/runtime-lines.json": "18d18d939e38a7a6935ebe3195a77a8c0e8fde88",
       "art/dialogue/self-names.json": "42d94a1e70f195f1a0ae8990a774ece70a2db220",
       "art/dialogue/species-original.json": "f1e733b0fa6f164a2733135ad28c6e334ac8de05",
-      "art/dialogue/speech-tiers.json": "a017583c3b054c9d214867f23c74afbe5d0678fc",
+      "art/dialogue/speech-tiers.json": "3da3198d24d06ef56e80bf4a2a155a7cf842f56d",
       "art/dialogue/training-interface.json": "1306fb61811de3e8a356e5d5a54f5470af89ca2d"
     }
   },
   "listed": {},
   "producers": {},
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "69e9d9db601d2d001a03cae87cbdd6896b949eb33814c152aea6448488dc08de",
-    "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "850b7397b5cee25e753b21591f9d9aceae247da578ba338a94e899e7f62a9e97",
-    "src/main/resources/assets/mcyukkuri/lang/en_us.json": "c00a2acc8420e8035e739e2ee365a123a2671e9e9f0f14f2fb23d7cdad316167",
+    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "e4c43fe2ea513a7d7a424ffa00687690ea95c4033d10a468a6b92ce376182cfe",
+    "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "9c3a014bcc52f84463c363f53ad1c77c9a3f8253b9d8b4666f4b1bbd8ac29b15",
+    "src/main/resources/assets/mcyukkuri/lang/en_us.json": "0c639acb2239ae9f8ab05780a264aea3073db50cf08a6d841c818860ee51d744",
     "src/main/resources/assets/mcyukkuri/sounds.json": "7d71d332db00b50a356f348dcdde7c87919e6a086f9b756980157912a040a6de"
   }
 }
