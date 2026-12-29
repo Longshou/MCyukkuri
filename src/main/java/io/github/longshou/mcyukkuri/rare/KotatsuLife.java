@@ -191,7 +191,7 @@ public final class KotatsuLife {
         // Asleep or with its mind gone, she does not answer.
         Boolean gladly = KotatsuRules.reaction(entity.life().isSleeping(), entity.mind().nonYukkuri(),
                 entity.life().personality().temperament().caring());
-        if (Boolean.TRUE.equals(gladly)) Performances.play(entity, "joy.ration_give", Facts.of("share").to(player));
+        if (Boolean.TRUE.equals(gladly)) Performances.play(entity, "joy.ration_give", Facts.of("share_stew").to(player));
         else if (Boolean.FALSE.equals(gladly)) Performances.play(entity, "sad.accessory_lost", Facts.of("kotatsu_stew_robbed").to(player));
         GameplayLog.event(entity, "kotatsu", "stew taken batch={} player={} bowl={} heeds={} gladly={}",
                 batch, player.getUUID(), withBowl, gladly != null, Boolean.TRUE.equals(gladly));

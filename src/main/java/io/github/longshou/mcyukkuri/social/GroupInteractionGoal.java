@@ -634,7 +634,7 @@ public final class GroupInteractionGoal {
             if(!goal.reserve(attacker,Kind.PROTECT))continue;
             goal.defending=true;goal.bout.protectedPeer=victim;
             witness.life().personality().decided("protect_peer");
-            Performances.play(witness, "fear.protect_peer", Facts.of("mine"));relations.relate(witness.getUUID(),attacker.getUUID(),-5);break;
+            Performances.play(witness, "fear.protect_peer", Facts.of("protect_peer"));relations.relate(witness.getUUID(),attacker.getUUID(),-5);break;
         }
     }
     private void faceContestant(Contest contest, YukkuriEntity peer) {

@@ -615,7 +615,7 @@ final class HumanStreet {
     private void kick(YukkuriEntity y, Vec3 away) {
         float health = y.getHealth();
         y.nudge(away.x * .12, away.z * .12);
-        Performances.play(y, "fear.street_kicked", Facts.of("street_kicked"));
+        Performances.play(y, "fear.street_kicked", Facts.of("street_kicked").to(npc).tone(SocialDisposition.tone(y, npc)));
         var personality = y.life().personality();
         int closeness = personality.relation(npc.getUUID()).closeness();
         personality.relationshipChanged(npc.getUUID(), Math.min(-8, -1 - closeness), 18);

@@ -1776,7 +1776,7 @@ public final class FamilyLife {
         FamilyData.inheritFromParent(entity, m, f);
         absence().sighted(parent);
         entity.getLookControl().setLookAt(parent, 30, 30);
-        Performances.play(entity, "joy.wild_kin", Facts.of("caregiver"));
+        Performances.play(entity, "joy.wild_kin", Facts.of(""));
         entity.speakCueTo(firstWords(), null, 2, parent);
         GameplayLog.event(entity, "family", "stem birth choice outcome=parent child={} parent={} identity={}",
                 entity.getUUID(), parent.getUUID(), entity.status().identity().id());
@@ -1887,7 +1887,7 @@ public final class FamilyLife {
             YukkuriStatus.identityChanged(entity, before, "stem_imprint");
             YukkuriWorldData.get(level()).relate(entity.getUUID(), player.getUUID(), 25);
             entity.getLookControl().setLookAt(player, 30, 30);
-            Performances.play(entity, "joy.wild_kin", Facts.of("caregiver"));
+            Performances.play(entity, "joy.wild_kin", Facts.of(""));
             entity.speakCueTo("stem_owner_imprint", null, 2, player);
             GameplayLog.event(entity, "family", "stem birth choice outcome=player_owner child={} owner={} identity={}",
                     entity.getUUID(), player.getUUID(), entity.status().identity().id());

@@ -1956,7 +1956,6 @@
       "japanese": "うー、わかったのだ！",
       "chinese": "呜——懂了咚！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
@@ -2444,7 +2443,6 @@
       "japanese": "うー、わかっちゃのだ！",
       "chinese": "呜——明白惹咚！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
@@ -2932,7 +2930,6 @@
       "japanese": "うー、わかったよ！",
       "chinese": "呜——懂啦哦！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
@@ -3420,7 +3417,6 @@
       "japanese": "うー、わかっちゃよぅ！",
       "chinese": "呜——明白惹哟！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",

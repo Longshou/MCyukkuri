@@ -22,8 +22,6 @@
       "source_sha256": "ae50011ac2dffff8efe772d3fca49b6723f08d753111209ec477f27ad33d28c4",
       "events": [
         "hello",
-        "newborn",
-        "hatched",
         "peer",
         "known_peer"
       ],
@@ -69,26 +67,6 @@
       "english": "Yu! Yu!"
     },
     {
-      "id": "marisa.adult.l0102",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ゆんやぁぁぁ！いたいのぜぇぇぇ！",
-      "chinese": "油嗯呀啊啊！好痛贼——！",
-      "source": {
-        "file": "yukkuri/marisa/sei_serifu.csv",
-        "line": 102,
-        "index": 101,
-        "group": "痛い",
-        "raw": "ゆんやぁぁぁ！いたいのぜぇぇぇ！"
-      },
-      "source_sha256": "4afdfe19b796caba690fa127d704c6d863260a419cc4e6d279ebdd046ccef331",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It hurts so much!"
-    },
-    {
       "id": "marisa.adult.l0376",
       "species": "marisa",
       "age": "adult",
@@ -131,25 +109,6 @@
       "english": "Zzz... zzz..."
     },
     {
-      "id": "marisa.adult.l0596",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ゆっくり……ゆっくりぃ！",
-      "chinese": "油库里……油库里——！",
-      "source": {
-        "file": "yukkuri/marisa/sei_serifu.csv",
-        "line": 596,
-        "index": 595,
-        "group": "汎用嘆き",
-        "raw": "ゆっくり……ゆっくりぃ！"
-      },
-      "source_sha256": "b63f9240cab81b5159e7285459191ca8673a0bcafe9523cd027e141c6653ec83",
-      "events": [
-        "family_died"
-      ],
-      "english": "Take it easy... take it eaaasy!"
-    },
-    {
       "id": "marisa.adult.l1916",
       "species": "marisa",
       "age": "adult",
@@ -167,44 +126,6 @@
         "wait_learned"
       ],
       "english": "I get it now!"
-    },
-    {
-      "id": "marisa.adult.l1940",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "がんばったのぜ！ほめてね！",
-      "chinese": "很努力了贼！要夸奖捏！",
-      "source": {
-        "file": "yukkuri/marisa/sei_serifu.csv",
-        "line": 1940,
-        "index": 1939,
-        "group": "教育：成功",
-        "raw": "がんばったのぜ！ほめてね！"
-      },
-      "source_sha256": "b94e6922e5ae4ac5c75244f88da916522814141d7cb5af377202c6570655d88e",
-      "events": [
-        "lesson_learned"
-      ],
-      "english": "I can wait here now."
-    },
-    {
-      "id": "marisa.adult.l1982",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ゆっくり がんばるのぜ！",
-      "chinese": "要油库里地努力贼！",
-      "source": {
-        "file": "yukkuri/marisa/sei_serifu.csv",
-        "line": 1982,
-        "index": 1981,
-        "group": "教育受諾：成功",
-        "raw": "\"ゆっくり がんばるのぜ！\""
-      },
-      "source_sha256": "73152c4d4ef6cdf22fe16f95764d69669006dc9b77347b9bbc7b9139c3c180cf",
-      "events": [
-        "lesson_start"
-      ],
-      "english": "I'll do my best and take it easy!"
     },
     {
       "id": "marisa.adult.l2444",
@@ -245,45 +166,6 @@
       "english": "Welcome back, Marisa's hat!"
     },
     {
-      "id": "marisa.adult.l3005",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ゆきゃっ♪",
-      "chinese": "油呀♪",
-      "source": {
-        "file": "yukkuri/marisa/sei_serifu.csv",
-        "line": 3005,
-        "index": 3004,
-        "group": "歓喜",
-        "raw": "ゆきゃっ♪"
-      },
-      "source_sha256": "8bbd80895b8cd8a1c22312522ccd420408c4ea18895026df3db7cc4f2f9a3e79",
-      "events": [
-        "caregiver",
-        "share"
-      ],
-      "english": "Yip! ♪"
-    },
-    {
-      "id": "marisa.adult.l3896",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "うまれる！",
-      "chinese": "要生了！",
-      "source": {
-        "file": "yukkuri/marisa/sei_serifu.csv",
-        "line": 3896,
-        "index": 3895,
-        "group": "誕生",
-        "raw": "うまれる！"
-      },
-      "source_sha256": "a79e20aa265b839cf37e8046384e27ce204f5df91f696c8a0f7eb69f937ecc72",
-      "events": [
-        "birth"
-      ],
-      "english": "The baby's coming!"
-    },
-    {
       "id": "marisa.adult.l5502",
       "species": "marisa",
       "age": "adult",
@@ -298,9 +180,7 @@
       },
       "source_sha256": "1c6ee0c25019456c32cf9171e2d1080bd09095fd321541f434bafdc3c5ede438",
       "events": [
-        "grown",
-        "laid_eggs",
-        "expecting"
+        "laid_eggs"
       ],
       "english": "Yuwaaaa! ♪"
     },
@@ -319,8 +199,6 @@
       },
       "source_sha256": "c6afc62d9f7c6d3f2aead1ca9d8b2b00b76c59c6e40f521e4eb4aedee4b85704",
       "events": [
-        "mine",
-        "lesson_refused",
         "puff"
       ],
       "english": "Puff! Puff!"
@@ -360,8 +238,6 @@
       "source_sha256": "fe7b3478f004e66237aa555fede4646435f346c18da0b539c48eb9e7036f0502",
       "events": [
         "hello",
-        "newborn",
-        "hatched",
         "peer",
         "known_peer"
       ],
@@ -407,45 +283,6 @@
       "english": "Yu! Yu!"
     },
     {
-      "id": "marisa.young.l0102",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ゆんやぁぁぁ！いちゃいのじぇぇぇぇ！",
-      "chinese": "油嗯呀啊啊！好痛痛杰——！",
-      "source": {
-        "file": "yukkuri/marisa/serifu.csv",
-        "line": 102,
-        "index": 101,
-        "group": "痛い",
-        "raw": "ゆんやぁぁぁ！いちゃいのじぇぇぇぇ！"
-      },
-      "source_sha256": "089406c4b0b1e87f0bb3ce2ca3548b1ab6d9fdd1aac262e6d5f40443790643e1",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It huwts!"
-    },
-    {
-      "id": "marisa.young.l0596",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ゆっくち……ゆっくちぃ！",
-      "chinese": "油库气……油库气——！",
-      "source": {
-        "file": "yukkuri/marisa/serifu.csv",
-        "line": 596,
-        "index": 595,
-        "group": "汎用嘆き",
-        "raw": "ゆっくち……ゆっくちぃ！"
-      },
-      "source_sha256": "f89e1240915194e5cbf6dc93cc0f8175e0b72d118464fcf7e2b9ee32f89871e3",
-      "events": [
-        "family_died"
-      ],
-      "english": "Chake it eashy... chake it eaaashy!"
-    },
-    {
       "id": "marisa.young.l1916",
       "species": "marisa",
       "age": "young",
@@ -463,44 +300,6 @@
         "wait_learned"
       ],
       "english": "I get it now!"
-    },
-    {
-      "id": "marisa.young.l1940",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "がんばったのじぇ！ほめちぇにぇ！",
-      "chinese": "很努腻惹杰！要夸奖捏！",
-      "source": {
-        "file": "yukkuri/marisa/serifu.csv",
-        "line": 1940,
-        "index": 1939,
-        "group": "教育：成功",
-        "raw": "がんばったのじぇ！ほめちぇにぇ！"
-      },
-      "source_sha256": "1b20b898a6af1a76d89c101441181870dddc4b000fbadcf47bbd3d61c2b7d0d9",
-      "events": [
-        "lesson_learned"
-      ],
-      "english": "I can wait here!"
-    },
-    {
-      "id": "marisa.young.l1982",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ゆっくち がんばりゅのじぇ！",
-      "chinese": "要油库气地努腻杰！",
-      "source": {
-        "file": "yukkuri/marisa/serifu.csv",
-        "line": 1982,
-        "index": 1981,
-        "group": "教育受諾：成功",
-        "raw": "\"ゆっくち がんばりゅのじぇ！\""
-      },
-      "source_sha256": "8bb8eee84e49ba4df9ef032527c22df6706651fad5d2e6ece4882e2ea8698c3b",
-      "events": [
-        "lesson_start"
-      ],
-      "english": "I'll twy my best!"
     },
     {
       "id": "marisa.young.l2444",
@@ -541,45 +340,6 @@
       "english": "Welcome back, Mawisa's hat!"
     },
     {
-      "id": "marisa.young.l3005",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ゆきゃっ♪",
-      "chinese": "油呀♪",
-      "source": {
-        "file": "yukkuri/marisa/serifu.csv",
-        "line": 3005,
-        "index": 3004,
-        "group": "歓喜",
-        "raw": "ゆきゃっ♪"
-      },
-      "source_sha256": "8bbd80895b8cd8a1c22312522ccd420408c4ea18895026df3db7cc4f2f9a3e79",
-      "events": [
-        "caregiver",
-        "share"
-      ],
-      "english": "Yip! ♪"
-    },
-    {
-      "id": "marisa.young.l3896",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "うみゃれりゅ！",
-      "chinese": "要生惹！",
-      "source": {
-        "file": "yukkuri/marisa/serifu.csv",
-        "line": 3896,
-        "index": 3895,
-        "group": "誕生",
-        "raw": "うみゃれりゅ！"
-      },
-      "source_sha256": "c0d8ec7a70b7758fbcabc00029ffcf8f6bc26e5e7475bd3d94e4068d0db0be54",
-      "events": [
-        "birth"
-      ],
-      "english": "The baby's coming!"
-    },
-    {
       "id": "marisa.young.l5502",
       "species": "marisa",
       "age": "young",
@@ -594,31 +354,9 @@
       },
       "source_sha256": "1c6ee0c25019456c32cf9171e2d1080bd09095fd321541f434bafdc3c5ede438",
       "events": [
-        "grown",
-        "laid_eggs",
-        "expecting"
+        "laid_eggs"
       ],
       "english": "Yuwaaaa! ♪"
-    },
-    {
-      "id": "marisa.young.l5832",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ぷきゅっ ぷきゅーっ",
-      "chinese": "噗咕！噗咕——！",
-      "source": {
-        "file": "yukkuri/marisa/serifu.csv",
-        "line": 5832,
-        "index": 5831,
-        "group": "ぷくー",
-        "raw": "\"ぷきゅっ ぷきゅーっ\""
-      },
-      "source_sha256": "c030683b0742c1b9fa51a24096958c1b286d926f2ba318c22845c9e1057cceb5",
-      "events": [
-        "mine",
-        "lesson_refused"
-      ],
-      "english": "Puff! Puuuff!"
     },
     {
       "id": "marisa.young.l6041",
@@ -655,8 +393,6 @@
       "source_sha256": "ae50011ac2dffff8efe772d3fca49b6723f08d753111209ec477f27ad33d28c4",
       "events": [
         "hello",
-        "newborn",
-        "hatched",
         "peer",
         "known_peer"
       ],
@@ -702,26 +438,6 @@
       "english": "Yu! Yu!"
     },
     {
-      "id": "reimu.adult.l0101",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ゆんやぁぁぁ！いたいよぉぉぉ！",
-      "chinese": "油嗯呀啊啊！好痛哟——！",
-      "source": {
-        "file": "yukkuri/reimu/sei_serifu.csv",
-        "line": 101,
-        "index": 100,
-        "group": "痛い",
-        "raw": "ゆんやぁぁぁ！いたいよぉぉぉ！"
-      },
-      "source_sha256": "f26668142dc9a7bf78c1730fbc5bf1fa94ad66244e9a0aff99db2bac7bbea5bd",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It hurts!"
-    },
-    {
       "id": "reimu.adult.l0376",
       "species": "reimu",
       "age": "adult",
@@ -764,25 +480,6 @@
       "english": "Zzz... zzz..."
     },
     {
-      "id": "reimu.adult.l0596",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ゆっくり……ゆっくりぃ！",
-      "chinese": "油库里……油库里——！",
-      "source": {
-        "file": "yukkuri/reimu/sei_serifu.csv",
-        "line": 596,
-        "index": 595,
-        "group": "汎用嘆き",
-        "raw": "ゆっくり……ゆっくりぃ！"
-      },
-      "source_sha256": "b63f9240cab81b5159e7285459191ca8673a0bcafe9523cd027e141c6653ec83",
-      "events": [
-        "family_died"
-      ],
-      "english": "Take it easy... take it eaaasy!"
-    },
-    {
       "id": "reimu.adult.l1916",
       "species": "reimu",
       "age": "adult",
@@ -800,44 +497,6 @@
         "wait_learned"
       ],
       "english": "I get it now!"
-    },
-    {
-      "id": "reimu.adult.l1940",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "がんばったんだよ！ほめてね！",
-      "chinese": "很努力了哟！要夸奖捏！",
-      "source": {
-        "file": "yukkuri/reimu/sei_serifu.csv",
-        "line": 1940,
-        "index": 1939,
-        "group": "教育：成功",
-        "raw": "がんばったんだよ！ほめてね！"
-      },
-      "source_sha256": "dae6ef0d8be37674747566afab19d542aff4570237b456bd87dd147e7123932a",
-      "events": [
-        "lesson_learned"
-      ],
-      "english": "I can wait here now."
-    },
-    {
-      "id": "reimu.adult.l1982",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ゆっくり がんばるんだよ！",
-      "chinese": "要油库里地努力哟！",
-      "source": {
-        "file": "yukkuri/reimu/sei_serifu.csv",
-        "line": 1982,
-        "index": 1981,
-        "group": "教育受諾：成功",
-        "raw": "\"ゆっくり がんばるんだよ！\""
-      },
-      "source_sha256": "65fc2f73a0cc2a8a74c9b4b22ecc68d7120e032af6bad3402aac5698d85006ee",
-      "events": [
-        "lesson_start"
-      ],
-      "english": "I'll do my best and take it easy!"
     },
     {
       "id": "reimu.adult.l2444",
@@ -878,45 +537,6 @@
       "english": "Welcome back, Reimu's ribbon!"
     },
     {
-      "id": "reimu.adult.l3005",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ゆきゃっ♪",
-      "chinese": "油呀♪",
-      "source": {
-        "file": "yukkuri/reimu/sei_serifu.csv",
-        "line": 3005,
-        "index": 3004,
-        "group": "歓喜",
-        "raw": "ゆきゃっ♪"
-      },
-      "source_sha256": "8bbd80895b8cd8a1c22312522ccd420408c4ea18895026df3db7cc4f2f9a3e79",
-      "events": [
-        "caregiver",
-        "share"
-      ],
-      "english": "Yip! ♪"
-    },
-    {
-      "id": "reimu.adult.l3896",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "うまれる！",
-      "chinese": "要生了！",
-      "source": {
-        "file": "yukkuri/reimu/sei_serifu.csv",
-        "line": 3896,
-        "index": 3895,
-        "group": "誕生",
-        "raw": "うまれる！"
-      },
-      "source_sha256": "a79e20aa265b839cf37e8046384e27ce204f5df91f696c8a0f7eb69f937ecc72",
-      "events": [
-        "birth"
-      ],
-      "english": "The baby's coming!"
-    },
-    {
       "id": "reimu.adult.l5502",
       "species": "reimu",
       "age": "adult",
@@ -931,9 +551,7 @@
       },
       "source_sha256": "1c6ee0c25019456c32cf9171e2d1080bd09095fd321541f434bafdc3c5ede438",
       "events": [
-        "grown",
-        "laid_eggs",
-        "expecting"
+        "laid_eggs"
       ],
       "english": "Yuwaaaa! ♪"
     },
@@ -952,8 +570,6 @@
       },
       "source_sha256": "c6afc62d9f7c6d3f2aead1ca9d8b2b00b76c59c6e40f521e4eb4aedee4b85704",
       "events": [
-        "mine",
-        "lesson_refused",
         "puff"
       ],
       "english": "Puff! Puff!"
@@ -993,8 +609,6 @@
       "source_sha256": "f06bab4d8bf57f57d9d7a0b5e83603539d6692c060c23134ea2524bea029f6e9",
       "events": [
         "hello",
-        "newborn",
-        "hatched",
         "peer",
         "known_peer"
       ],
@@ -1040,45 +654,6 @@
       "english": "Yu! Yu!"
     },
     {
-      "id": "reimu.young.l0101",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ゆんやぁぁぁ！いちゃいよぉぉぉ！",
-      "chinese": "油嗯呀啊啊！好痛痛哟——！",
-      "source": {
-        "file": "yukkuri/reimu/serifu.csv",
-        "line": 101,
-        "index": 100,
-        "group": "痛い",
-        "raw": "ゆんやぁぁぁ！いちゃいよぉぉぉ！"
-      },
-      "source_sha256": "d81357c9517acdf8418fca27b6f8edfe75a89acbb8aa87619c4c9324a398e3a5",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It huwts!"
-    },
-    {
-      "id": "reimu.young.l0596",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ゆっくち……ゆっくちぃ！",
-      "chinese": "油库气……油库气——！",
-      "source": {
-        "file": "yukkuri/reimu/serifu.csv",
-        "line": 596,
-        "index": 595,
-        "group": "汎用嘆き",
-        "raw": "ゆっくち……ゆっくちぃ！"
-      },
-      "source_sha256": "f89e1240915194e5cbf6dc93cc0f8175e0b72d118464fcf7e2b9ee32f89871e3",
-      "events": [
-        "family_died"
-      ],
-      "english": "Chake it eashy... chake it eaaashy!"
-    },
-    {
       "id": "reimu.young.l1916",
       "species": "reimu",
       "age": "young",
@@ -1096,44 +671,6 @@
         "wait_learned"
       ],
       "english": "I get it now!"
-    },
-    {
-      "id": "reimu.young.l1940",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "がんばったんぢゃよ！ほめちぇにぇ！",
-      "chinese": "很努腻惹哟！要夸奖捏！",
-      "source": {
-        "file": "yukkuri/reimu/serifu.csv",
-        "line": 1940,
-        "index": 1939,
-        "group": "教育：成功",
-        "raw": "がんばったんぢゃよ！ほめちぇにぇ！"
-      },
-      "source_sha256": "13f76a4c7c5cb2b2baaecb6c1358c374c8660e7e510d52c0afe2b3b5859ff499",
-      "events": [
-        "lesson_learned"
-      ],
-      "english": "I can wait here!"
-    },
-    {
-      "id": "reimu.young.l1982",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ゆっくち がんばりゅんぢゃよ！",
-      "chinese": "要油库气地努腻哟！",
-      "source": {
-        "file": "yukkuri/reimu/serifu.csv",
-        "line": 1982,
-        "index": 1981,
-        "group": "教育受諾：成功",
-        "raw": "ゆっくち がんばりゅんぢゃよ！"
-      },
-      "source_sha256": "e39bc6cc65e9858edec2fbf42cdcf4cf00231d7c42716e23283fe48224f51f8b",
-      "events": [
-        "lesson_start"
-      ],
-      "english": "I'll twy my best!"
     },
     {
       "id": "reimu.young.l2444",
@@ -1174,45 +711,6 @@
       "english": "Welcome back, Weimu's ribbon!"
     },
     {
-      "id": "reimu.young.l3005",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ゆきゃっ♪",
-      "chinese": "油呀♪",
-      "source": {
-        "file": "yukkuri/reimu/serifu.csv",
-        "line": 3005,
-        "index": 3004,
-        "group": "歓喜",
-        "raw": "ゆきゃっ♪"
-      },
-      "source_sha256": "8bbd80895b8cd8a1c22312522ccd420408c4ea18895026df3db7cc4f2f9a3e79",
-      "events": [
-        "caregiver",
-        "share"
-      ],
-      "english": "Yip! ♪"
-    },
-    {
-      "id": "reimu.young.l3896",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "うみゃれりゅ！",
-      "chinese": "要生惹！",
-      "source": {
-        "file": "yukkuri/reimu/serifu.csv",
-        "line": 3896,
-        "index": 3895,
-        "group": "誕生",
-        "raw": "うみゃれりゅ！"
-      },
-      "source_sha256": "c0d8ec7a70b7758fbcabc00029ffcf8f6bc26e5e7475bd3d94e4068d0db0be54",
-      "events": [
-        "birth"
-      ],
-      "english": "The baby's coming!"
-    },
-    {
       "id": "reimu.young.l5502",
       "species": "reimu",
       "age": "young",
@@ -1227,31 +725,9 @@
       },
       "source_sha256": "1c6ee0c25019456c32cf9171e2d1080bd09095fd321541f434bafdc3c5ede438",
       "events": [
-        "grown",
-        "laid_eggs",
-        "expecting"
+        "laid_eggs"
       ],
       "english": "Yuwaaaa! ♪"
-    },
-    {
-      "id": "reimu.young.l5832",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ぷきゅっ ぷきゅーっ",
-      "chinese": "噗咕！噗咕——！",
-      "source": {
-        "file": "yukkuri/reimu/serifu.csv",
-        "line": 5832,
-        "index": 5831,
-        "group": "ぷくー",
-        "raw": "ぷきゅっ ぷきゅーっ"
-      },
-      "source_sha256": "5187d9f0b44d728e7eda557cb609610022784a8e76b035cac80f80a66be48163",
-      "events": [
-        "mine",
-        "lesson_refused"
-      ],
-      "english": "Puff! Puuuff!"
     },
     {
       "id": "reimu.young.l6041",
@@ -1308,10 +784,8 @@
       },
       "source_sha256": "ae50011ac2dffff8efe772d3fca49b6723f08d753111209ec477f27ad33d28c4",
       "events": [
-        "hatched",
         "hello",
         "known_peer",
-        "newborn",
         "peer"
       ],
       "english": "Take it easy!"
@@ -1358,27 +832,6 @@
       "english": "Yu! Yu!"
     },
     {
-      "id": "alice.adult.l0101",
-      "origin": "native",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ゆんやぁぁぁ！いたいよぉぉぉ！",
-      "chinese": "油嗯呀啊啊！好痛哟——！",
-      "source": {
-        "file": "yukkuri/arisu/sei_serifu.csv",
-        "line": 101,
-        "index": 100,
-        "group": "痛い",
-        "raw": "ゆんやぁぁぁ！いたいよぉぉぉ！"
-      },
-      "source_sha256": "f26668142dc9a7bf78c1730fbc5bf1fa94ad66244e9a0aff99db2bac7bbea5bd",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It hurts!"
-    },
-    {
       "id": "alice.adult.l0376",
       "origin": "native",
       "species": "alice",
@@ -1423,26 +876,6 @@
       "english": "Zzz... zzz..."
     },
     {
-      "id": "alice.adult.l0596",
-      "origin": "native",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ゆっくり……ゆっくりぃ！",
-      "chinese": "油库里……油库里——！",
-      "source": {
-        "file": "yukkuri/arisu/sei_serifu.csv",
-        "line": 596,
-        "index": 595,
-        "group": "汎用嘆き",
-        "raw": "ゆっくり……ゆっくりぃ！"
-      },
-      "source_sha256": "b63f9240cab81b5159e7285459191ca8673a0bcafe9523cd027e141c6653ec83",
-      "events": [
-        "family_died"
-      ],
-      "english": "Take it easy... take it eaaasy!"
-    },
-    {
       "id": "alice.adult.l1916",
       "origin": "native",
       "species": "alice",
@@ -1461,46 +894,6 @@
         "wait_learned"
       ],
       "english": "I get it now!"
-    },
-    {
-      "id": "alice.adult.l1940",
-      "origin": "native",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "がんばったわ！ほめてね！",
-      "chinese": "很努力了哇！要夸奖捏！",
-      "source": {
-        "file": "yukkuri/arisu/sei_serifu.csv",
-        "line": 1940,
-        "index": 1939,
-        "group": "教育：成功",
-        "raw": "がんばったわ！ほめてね！"
-      },
-      "source_sha256": "29e14a25c5c9d3e53dd9fecf9cf5da392af36a622b6db24c4b705a0131a6c478",
-      "events": [
-        "lesson_learned"
-      ],
-      "english": "I did my best! Praise me!"
-    },
-    {
-      "id": "alice.adult.l1982",
-      "origin": "native",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ゆっくり がんばるわ！",
-      "chinese": "要油库里地努力哇！",
-      "source": {
-        "file": "yukkuri/arisu/sei_serifu.csv",
-        "line": 1982,
-        "index": 1981,
-        "group": "教育受諾：成功",
-        "raw": "\"ゆっくり がんばるわ！\""
-      },
-      "source_sha256": "a27741f52429eac3b07188383318a20354247dc1f624f1609403ac92a0b93600",
-      "events": [
-        "lesson_start"
-      ],
-      "english": "I'll do my best and take it easy!"
     },
     {
       "id": "alice.adult.l2444",
@@ -1543,47 +936,6 @@
       "english": "Welcome back, Alice's headband!"
     },
     {
-      "id": "alice.adult.l3005",
-      "origin": "native",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ときゃっ♪",
-      "chinese": "都呀♪",
-      "source": {
-        "file": "yukkuri/arisu/sei_serifu.csv",
-        "line": 3005,
-        "index": 3004,
-        "group": "歓喜",
-        "raw": "ときゃっ♪"
-      },
-      "source_sha256": "6f16f06f310e5e4cf252e3ebc7bf3f1a0e4c13c944f922b0d1fd3e6682ce96e6",
-      "events": [
-        "caregiver",
-        "share"
-      ],
-      "english": "Toh! ♪"
-    },
-    {
-      "id": "alice.adult.l3896",
-      "origin": "native",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "うまれる！",
-      "chinese": "要生了！",
-      "source": {
-        "file": "yukkuri/arisu/sei_serifu.csv",
-        "line": 3896,
-        "index": 3895,
-        "group": "誕生",
-        "raw": "うまれる！"
-      },
-      "source_sha256": "a79e20aa265b839cf37e8046384e27ce204f5df91f696c8a0f7eb69f937ecc72",
-      "events": [
-        "birth"
-      ],
-      "english": "The baby's coming!"
-    },
-    {
       "id": "alice.adult.l5502",
       "origin": "native",
       "species": "alice",
@@ -1599,32 +951,9 @@
       },
       "source_sha256": "1c6ee0c25019456c32cf9171e2d1080bd09095fd321541f434bafdc3c5ede438",
       "events": [
-        "expecting",
-        "grown",
         "laid_eggs"
       ],
       "english": "Yuwaaaa! ♪"
-    },
-    {
-      "id": "alice.adult.l5832",
-      "origin": "native",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ぷくっ ぷくーっ",
-      "chinese": "噗咕！噗咕——！",
-      "source": {
-        "file": "yukkuri/arisu/sei_serifu.csv",
-        "line": 5832,
-        "index": 5831,
-        "group": "ぷくー",
-        "raw": "\"ぷくっ ぷくーっ\""
-      },
-      "source_sha256": "c6afc62d9f7c6d3f2aead1ca9d8b2b00b76c59c6e40f521e4eb4aedee4b85704",
-      "events": [
-        "lesson_refused",
-        "mine"
-      ],
-      "english": "Puff! Puff!"
     },
     {
       "id": "alice.adult.l6041",
@@ -1662,10 +991,8 @@
       },
       "source_sha256": "fe7b3478f004e66237aa555fede4646435f346c18da0b539c48eb9e7036f0502",
       "events": [
-        "hatched",
         "hello",
         "known_peer",
-        "newborn",
         "peer"
       ],
       "english": "Chake it eashy!"
@@ -1712,47 +1039,6 @@
       "english": "Yu! Yu!"
     },
     {
-      "id": "alice.young.l0101",
-      "origin": "native",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ゆんやぁぁぁ！いちゃいよぉぉぉ！",
-      "chinese": "油嗯呀啊啊！好痛痛哟——！",
-      "source": {
-        "file": "yukkuri/arisu/serifu.csv",
-        "line": 101,
-        "index": 100,
-        "group": "痛い",
-        "raw": "ゆんやぁぁぁ！いちゃいよぉぉぉ！"
-      },
-      "source_sha256": "d81357c9517acdf8418fca27b6f8edfe75a89acbb8aa87619c4c9324a398e3a5",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It huwts!"
-    },
-    {
-      "id": "alice.young.l0596",
-      "origin": "native",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ゆっくち……ゆっくちぃ！",
-      "chinese": "油库气……油库气——！",
-      "source": {
-        "file": "yukkuri/arisu/serifu.csv",
-        "line": 596,
-        "index": 595,
-        "group": "汎用嘆き",
-        "raw": "ゆっくち……ゆっくちぃ！"
-      },
-      "source_sha256": "f89e1240915194e5cbf6dc93cc0f8175e0b72d118464fcf7e2b9ee32f89871e3",
-      "events": [
-        "family_died"
-      ],
-      "english": "Chake it eashy... chake it eaaashy!"
-    },
-    {
       "id": "alice.young.l1916",
       "origin": "native",
       "species": "alice",
@@ -1771,46 +1057,6 @@
         "wait_learned"
       ],
       "english": "I get it now!"
-    },
-    {
-      "id": "alice.young.l1940",
-      "origin": "native",
-      "species": "alice",
-      "age": "young",
-      "japanese": "がんばったわ！ほめちぇにぇ！",
-      "chinese": "很努腻惹哇！要夸奖捏！",
-      "source": {
-        "file": "yukkuri/arisu/serifu.csv",
-        "line": 1940,
-        "index": 1939,
-        "group": "教育：成功",
-        "raw": "がんばったわ！ほめちぇにぇ！"
-      },
-      "source_sha256": "82a6715e0563184f1bdd7600a0ef066759233715925b6052a4a7205da0b842c3",
-      "events": [
-        "lesson_learned"
-      ],
-      "english": "I twied hard! Say I did good!"
-    },
-    {
-      "id": "alice.young.l1982",
-      "origin": "native",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ゆっくち がんばりゅわ！",
-      "chinese": "要油库气地努腻哇！",
-      "source": {
-        "file": "yukkuri/arisu/serifu.csv",
-        "line": 1982,
-        "index": 1981,
-        "group": "教育受諾：成功",
-        "raw": "\"ゆっくち がんばりゅわ！\""
-      },
-      "source_sha256": "bc5787a7024795fa7f6de8a183b92de0427b9e2e641ad57f75e71f6becfa460b",
-      "events": [
-        "lesson_start"
-      ],
-      "english": "I'll twy my best!"
     },
     {
       "id": "alice.young.l2444",
@@ -1853,47 +1099,6 @@
       "english": "Welcome back, Awice's headband!"
     },
     {
-      "id": "alice.young.l3005",
-      "origin": "native",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ときゃっ♪",
-      "chinese": "都呀♪",
-      "source": {
-        "file": "yukkuri/arisu/serifu.csv",
-        "line": 3005,
-        "index": 3004,
-        "group": "歓喜",
-        "raw": "ときゃっ♪"
-      },
-      "source_sha256": "6f16f06f310e5e4cf252e3ebc7bf3f1a0e4c13c944f922b0d1fd3e6682ce96e6",
-      "events": [
-        "caregiver",
-        "share"
-      ],
-      "english": "Toh! ♪"
-    },
-    {
-      "id": "alice.young.l3896",
-      "origin": "native",
-      "species": "alice",
-      "age": "young",
-      "japanese": "うみゃれりゅ！",
-      "chinese": "要生惹！",
-      "source": {
-        "file": "yukkuri/arisu/serifu.csv",
-        "line": 3896,
-        "index": 3895,
-        "group": "誕生",
-        "raw": "うみゃれりゅ！"
-      },
-      "source_sha256": "c0d8ec7a70b7758fbcabc00029ffcf8f6bc26e5e7475bd3d94e4068d0db0be54",
-      "events": [
-        "birth"
-      ],
-      "english": "The baby's coming!"
-    },
-    {
       "id": "alice.young.l5502",
       "origin": "native",
       "species": "alice",
@@ -1909,32 +1114,9 @@
       },
       "source_sha256": "1c6ee0c25019456c32cf9171e2d1080bd09095fd321541f434bafdc3c5ede438",
       "events": [
-        "expecting",
-        "grown",
         "laid_eggs"
       ],
       "english": "Yuwaaaa! ♪"
-    },
-    {
-      "id": "alice.young.l5832",
-      "origin": "native",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ぷきゅっ ぷきゅーっ",
-      "chinese": "噗咕！噗咕——！",
-      "source": {
-        "file": "yukkuri/arisu/serifu.csv",
-        "line": 5832,
-        "index": 5831,
-        "group": "ぷくー",
-        "raw": "\"ぷきゅっ ぷきゅーっ\""
-      },
-      "source_sha256": "c030683b0742c1b9fa51a24096958c1b286d926f2ba318c22845c9e1057cceb5",
-      "events": [
-        "lesson_refused",
-        "mine"
-      ],
-      "english": "Puff! Puuuff!"
     },
     {
       "id": "alice.young.l6041",
@@ -1972,10 +1154,8 @@
       },
       "source_sha256": "ae65255305c31eb6b6e177eb7fec36cd95bad736598e4d87d179495cc3f875b5",
       "events": [
-        "hatched",
         "hello",
         "known_peer",
-        "newborn",
         "peer"
       ],
       "english": "Take it easy!"
@@ -2017,54 +1197,10 @@
       },
       "source_sha256": "a6173928d1eb7a472fe694086f5c5d754afc491108611b5c89c6043a021597f1",
       "events": [
-        "caregiver",
-        "expecting",
-        "grown",
         "house_pickup",
-        "laid_eggs",
-        "share"
+        "laid_eggs"
       ],
       "english": "Yu! Yu!"
-    },
-    {
-      "id": "chen.adult.l0101",
-      "origin": "native",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "いたいよぉぉぉ！わかってねぇぇぇ！",
-      "chinese": "好痛哟——！听明白了吗——！",
-      "source": {
-        "file": "yukkuri/tilen/sei_serifu.csv",
-        "line": 101,
-        "index": 100,
-        "group": "痛い",
-        "raw": "いたいよぉぉぉ！わかってねぇぇぇ！"
-      },
-      "source_sha256": "61439448d6d2726b1a95a45096dac90b7b8cb597ee4267dff0a50a0100368803",
-      "events": [
-        "hurt_flee"
-      ],
-      "english": "It hurts! Do you get it?!"
-    },
-    {
-      "id": "chen.adult.l0080",
-      "origin": "native",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ゆっくり……",
-      "chinese": "油库里……",
-      "source": {
-        "file": "yukkuri/tilen/sei_serifu.csv",
-        "line": 80,
-        "index": 79,
-        "group": "死亡",
-        "raw": "ゆっくり……"
-      },
-      "source_sha256": "84f7b1b0e60af1b1eebfddec33c42a88fe471c74906a505ebe08fda7604bd33b",
-      "events": [
-        "family_died"
-      ],
-      "english": "Take it easy..."
     },
     {
       "id": "chen.young.l0013",
@@ -2082,10 +1218,8 @@
       },
       "source_sha256": "f06bab4d8bf57f57d9d7a0b5e83603539d6692c060c23134ea2524bea029f6e9",
       "events": [
-        "hatched",
         "hello",
         "known_peer",
-        "newborn",
         "peer"
       ],
       "english": "Chake it eashy!"
@@ -2127,54 +1261,10 @@
       },
       "source_sha256": "a6173928d1eb7a472fe694086f5c5d754afc491108611b5c89c6043a021597f1",
       "events": [
-        "caregiver",
-        "expecting",
-        "grown",
         "house_pickup",
-        "laid_eggs",
-        "share"
+        "laid_eggs"
       ],
       "english": "Yu! Yu!"
-    },
-    {
-      "id": "chen.young.l0101",
-      "origin": "native",
-      "species": "chen",
-      "age": "young",
-      "japanese": "いちゃいよぉぉぉ！わかっちぇにぇぇぇ！",
-      "chinese": "好痛痛哟——！听懂惹捏——！",
-      "source": {
-        "file": "yukkuri/tilen/serifu.csv",
-        "line": 101,
-        "index": 100,
-        "group": "痛い",
-        "raw": "いちゃいよぉぉぉ！わかっちぇにぇぇぇ！"
-      },
-      "source_sha256": "0f455341bf7c6568555996d52c0287a069be193bd5107b08b647e4ed1f30969c",
-      "events": [
-        "hurt_flee"
-      ],
-      "english": "It huwts! Do you get it?!"
-    },
-    {
-      "id": "chen.young.l0080",
-      "origin": "native",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ゆっくち……",
-      "chinese": "油库气……",
-      "source": {
-        "file": "yukkuri/tilen/serifu.csv",
-        "line": 80,
-        "index": 79,
-        "group": "死亡",
-        "raw": "ゆっくち……"
-      },
-      "source_sha256": "a12b6ce377d4ebdd6ea6382aa8ae9731c4bb21f684af74d7ccc668c936fcaab7",
-      "events": [
-        "family_died"
-      ],
-      "english": "Chake it eashy..."
     },
     {
       "id": "patchouli.adult.l0013",
@@ -2192,10 +1282,8 @@
       },
       "source_sha256": "ae65255305c31eb6b6e177eb7fec36cd95bad736598e4d87d179495cc3f875b5",
       "events": [
-        "hatched",
         "hello",
         "known_peer",
-        "newborn",
         "peer"
       ],
       "english": "Take it easy!"
@@ -2237,55 +1325,10 @@
       },
       "source_sha256": "7503883e166986126af72d804a7bd87b642a121b2c25a800ef146f3e8f9d4362",
       "events": [
-        "caregiver",
-        "expecting",
-        "grown",
         "house_pickup",
-        "laid_eggs",
-        "share"
+        "laid_eggs"
       ],
       "english": "Mukyu! ♪"
-    },
-    {
-      "id": "patchouli.adult.l0101",
-      "origin": "native",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅぅぅぅ！いたいわぁぁぁ！",
-      "chinese": "姆啾——！好痛哇——！",
-      "source": {
-        "file": "yukkuri/patyu/sei_serifu.csv",
-        "line": 101,
-        "index": 100,
-        "group": "痛い",
-        "raw": "むきゅぅぅぅ！いたいわぁぁぁ！"
-      },
-      "source_sha256": "2842db29175630b50d4d37f30e96d31306f034de569361010cf695c0924533da",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Mukyu! It hurts!"
-    },
-    {
-      "id": "patchouli.adult.l0080",
-      "origin": "native",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "ゆっくり……",
-      "chinese": "油库里……",
-      "source": {
-        "file": "yukkuri/patyu/sei_serifu.csv",
-        "line": 80,
-        "index": 79,
-        "group": "死亡",
-        "raw": "ゆっくり……"
-      },
-      "source_sha256": "84f7b1b0e60af1b1eebfddec33c42a88fe471c74906a505ebe08fda7604bd33b",
-      "events": [
-        "family_died"
-      ],
-      "english": "Take it easy..."
     },
     {
       "id": "patchouli.young.l0013",
@@ -2303,10 +1346,8 @@
       },
       "source_sha256": "f06bab4d8bf57f57d9d7a0b5e83603539d6692c060c23134ea2524bea029f6e9",
       "events": [
-        "hatched",
         "hello",
         "known_peer",
-        "newborn",
         "peer"
       ],
       "english": "Chake it eashy!"
@@ -2348,55 +1389,10 @@
       },
       "source_sha256": "f528efba87342ca9ef3b4e3dc85659cefba37972c711d7a4cd5ad4e28871a67e",
       "events": [
-        "caregiver",
-        "expecting",
-        "grown",
         "house_pickup",
-        "laid_eggs",
-        "share"
+        "laid_eggs"
       ],
       "english": "Mukyu, mukyu."
-    },
-    {
-      "id": "patchouli.young.l0101",
-      "origin": "native",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅぅぅぅ！いちゃいわぁぁぁ！",
-      "chinese": "姆啾——！好痛痛哇——！",
-      "source": {
-        "file": "yukkuri/patyu/serifu.csv",
-        "line": 101,
-        "index": 100,
-        "group": "痛い",
-        "raw": "むきゅぅぅぅ！いちゃいわぁぁぁ！"
-      },
-      "source_sha256": "669595c2606c03b6fa267ea3975df55a5d75b076fd15e9356c25cbbf308fd025",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Mukyu! It huwts!"
-    },
-    {
-      "id": "patchouli.young.l0080",
-      "origin": "native",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "ゆっくち……",
-      "chinese": "油库气……",
-      "source": {
-        "file": "yukkuri/patyu/serifu.csv",
-        "line": 80,
-        "index": 79,
-        "group": "死亡",
-        "raw": "ゆっくち……"
-      },
-      "source_sha256": "a12b6ce377d4ebdd6ea6382aa8ae9731c4bb21f684af74d7ccc668c936fcaab7",
-      "events": [
-        "family_died"
-      ],
-      "english": "Chake it eashy..."
     },
     {
       "id": "chen.adult.o_sleep",
@@ -2433,40 +1429,6 @@
       "english": "I get it!"
     },
     {
-      "id": "chen.adult.o_praise",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "できたよー。ほめてねー。",
-      "chinese": "做到啦，要夸奖呢——！",
-      "events": [
-        "lesson_learned"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_praise"
-      },
-      "source_sha256": "c0cb91b08648dfcc6bb78c41ba0bf571a85b8c7f82040cfaeeaf2564118b7717",
-      "english": "I can wait here now."
-    },
-    {
-      "id": "chen.adult.o_try",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ゆっくり がんばるよー。",
-      "chinese": "要油库里地努力哟——。",
-      "events": [
-        "lesson_start"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_try"
-      },
-      "source_sha256": "d0d7f73f17819214370b2e8a1cdd98bd622665229e62b54ca8fe1d3e9add7177",
-      "english": "So it's practice for waiting here."
-    },
-    {
       "id": "chen.adult.o_lost",
       "species": "chen",
       "age": "adult",
@@ -2501,24 +1463,6 @@
       "english": "My headwear came back!"
     },
     {
-      "id": "chen.adult.o_puff",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ぷくーっ！ おこらせるな よー！",
-      "chinese": "噗咕——！别惹橙哟——！",
-      "events": [
-        "mine",
-        "lesson_refused"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_puff"
-      },
-      "source_sha256": "c3046a2601f0b3fe5e26ef58c3fea7ecf1d22c4cc2640a3d80fea8be394ca82a",
-      "english": "Pukuu—! Don't anger Chen!"
-    },
-    {
       "id": "chen.adult.o_confused",
       "species": "chen",
       "age": "adult",
@@ -2536,23 +1480,6 @@
       "english": "I don't get it!"
     },
     {
-      "id": "chen.adult.o_birth",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "うまれるよー。",
-      "chinese": "要生了哟——！",
-      "events": [
-        "birth"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_birth"
-      },
-      "source_sha256": "214112f7611d5bd3445651e645852b1fc999eb841659b11be13aa78d91024d49",
-      "english": "The baby's coming!"
-    },
-    {
       "id": "chen.young.o_understood",
       "species": "chen",
       "age": "young",
@@ -2568,40 +1495,6 @@
       },
       "source_sha256": "2690f9de69bdc067e12c5db77848384c0af4d3d51c9a8e12eb29819e5a8d027d",
       "english": "I got it!"
-    },
-    {
-      "id": "chen.young.o_praise",
-      "species": "chen",
-      "age": "young",
-      "japanese": "できちゃよー。ほめちぇねー。",
-      "chinese": "做到啦，要夸奖捏——！",
-      "events": [
-        "lesson_learned"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_praise"
-      },
-      "source_sha256": "47eb33cf62e0de9cddf58986a2bf83370e26801c1e7d50d0a539f618c78b2e9a",
-      "english": "I can wait here!"
-    },
-    {
-      "id": "chen.young.o_try",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ゆっくち がんばりゅよー。",
-      "chinese": "要油库气地努腻哟——。",
-      "events": [
-        "lesson_start"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_try"
-      },
-      "source_sha256": "c653403bf77db3928e28d3eada5458938030bb79f290968bd46c67f0bf5b5551",
-      "english": "We wait here?"
     },
     {
       "id": "chen.young.o_lost",
@@ -2638,24 +1531,6 @@
       "english": "My headwear came back!"
     },
     {
-      "id": "chen.young.o_puff",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ぷくーっ！ おこった よぅ！",
-      "chinese": "噗咕——！气死橙了哟——！",
-      "events": [
-        "mine",
-        "lesson_refused"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_puff"
-      },
-      "source_sha256": "12e0702771eac38442cf299a62597368f91f4fb4d5e7595fc9108b481b395c81",
-      "english": "Pukuu—! So mad!"
-    },
-    {
       "id": "chen.young.o_confused",
       "species": "chen",
       "age": "young",
@@ -2671,23 +1546,6 @@
       },
       "source_sha256": "edc469e5390ef75c3ffc4ccde88443669ab16cdee1378c0d77c5ae707204e1e1",
       "english": "I don't get it!"
-    },
-    {
-      "id": "chen.young.o_birth",
-      "species": "chen",
-      "age": "young",
-      "japanese": "うみゃれりゅよー。",
-      "chinese": "要生惹哟——！",
-      "events": [
-        "birth"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_birth"
-      },
-      "source_sha256": "c26f01cacb36b4128f16c2c38bdc9b4e8691cd608d6d7bdf41be51e2ab3c60bd",
-      "english": "The baby's coming!"
     },
     {
       "id": "patchouli.adult.o_sleep",
@@ -2724,40 +1582,6 @@
       "english": "Mukyu. I understand."
     },
     {
-      "id": "patchouli.adult.o_praise",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。できたわ。",
-      "chinese": "姆啾，做到了哇。",
-      "events": [
-        "lesson_learned"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_praise"
-      },
-      "source_sha256": "e84ecbf1ee3345a6241adec33a773d41b3da8c92f28a1c621340864a94af38f5",
-      "english": "Mukyu... I can wait here now."
-    },
-    {
-      "id": "patchouli.adult.o_try",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。ゆっくり がんばるわ。",
-      "chinese": "姆啾，要油库里地努力哇。",
-      "events": [
-        "lesson_start"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_try"
-      },
-      "source_sha256": "21d73c982d4146db9343e2c63cd35096135594503c184f810698f97df52eec6e",
-      "english": "Mukyu... So it's practice for waiting here."
-    },
-    {
       "id": "patchouli.adult.o_lost",
       "species": "patchouli",
       "age": "adult",
@@ -2792,24 +1616,6 @@
       "english": "Mukyu. My hat is back."
     },
     {
-      "id": "patchouli.adult.o_puff",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ…… ぷくーっ。 むり を いわれる と、 いき が くるしく なる わ。",
-      "chinese": "姆啾……噗咕——。非要硬来的话，喘气会很难受哇。",
-      "events": [
-        "mine",
-        "lesson_refused"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_puff"
-      },
-      "source_sha256": "7b52846b723c8e369f95adb793f1a8fd59406c6fd702fa7e81757ec92a86271d",
-      "english": "Mukyu... puff. Pushing me like that makes it hard to breathe."
-    },
-    {
       "id": "patchouli.adult.o_confused",
       "species": "patchouli",
       "age": "adult",
@@ -2827,23 +1633,6 @@
       "english": "Mukyu. I don't quite understand."
     },
     {
-      "id": "patchouli.adult.o_birth",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。うまれるわ。",
-      "chinese": "姆啾，要生了哇！",
-      "events": [
-        "birth"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_birth"
-      },
-      "source_sha256": "27ce130333f52b463d025ec00fca60bf95847785747e2d6d440457c9811a5ec9",
-      "english": "Mukyu. The baby's coming."
-    },
-    {
       "id": "patchouli.young.o_understood",
       "species": "patchouli",
       "age": "young",
@@ -2859,40 +1648,6 @@
       },
       "source_sha256": "91aaf91d1dd3db45ac4e580cccdd8578911a0415827ac0c382469f50b114142f",
       "english": "Mukyu. I got it."
-    },
-    {
-      "id": "patchouli.young.o_praise",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。できちゃわ。",
-      "chinese": "姆啾，做到惹哇。",
-      "events": [
-        "lesson_learned"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_praise"
-      },
-      "source_sha256": "41d97b4e9e16a0da24592165dd2ef0dc21a13878f2b79ad2aaef9f513f208190",
-      "english": "Mukyu... I can wait here!"
-    },
-    {
-      "id": "patchouli.young.o_try",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。ゆっくち がんばりゅわ。",
-      "chinese": "姆啾，要油库气地努腻哇。",
-      "events": [
-        "lesson_start"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_try"
-      },
-      "source_sha256": "29410c35a042473c90d288e8bea84d5b6ef5716d5a9c690030c18f5896687cf4",
-      "english": "Mukyu... We wait here?"
     },
     {
       "id": "patchouli.young.o_lost",
@@ -2929,24 +1684,6 @@
       "english": "Mukyu. My hat came back."
     },
     {
-      "id": "patchouli.young.o_puff",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。 ぷくー…… まだ つかれてる のに、 いや だわ。",
-      "chinese": "姆啾。噗咕——……窝还累着呢，不要惹哇。",
-      "events": [
-        "mine",
-        "lesson_refused"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_puff"
-      },
-      "source_sha256": "a951cdbc892b1d21a20a02c7ba77f1d6c8316b7c46a34dcda7ac62d44879c3a8",
-      "english": "Mukyu. Puff... I'm still tired, I don't wanna."
-    },
-    {
       "id": "patchouli.young.o_confused",
       "species": "patchouli",
       "age": "young",
@@ -2962,924 +1699,6 @@
       },
       "source_sha256": "e1444f7655ee726ceedf8906e273cb029ce61f4864be2fd3974c255d6fa9bb81",
       "english": "Mukyu. I don't get it."
-    },
-    {
-      "id": "patchouli.young.o_birth",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。うみゃれりゅわ。",
-      "chinese": "姆啾，要生惹哇！",
-      "events": [
-        "birth"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_birth"
-      },
-      "source_sha256": "61076ce7897640595cabad75a484426d359124942cdca674a40412fbd4948173",
-      "english": "Mukyu. The baby's coming."
-    },
-    {
-      "id": "reimu.adult.o_settlement_shun",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "だれなの？ちかくにこないでね！",
-      "chinese": "你是谁？别靠过来哦！",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_settlement_shun"
-      },
-      "source_sha256": "475787cca65eb3fdadc050c017549bcf82b1e0b87da23fca81806ef43c7d0834",
-      "english": "Who are you? Don't come any closer!"
-    },
-    {
-      "id": "reimu.adult.o_settlement_drive",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ここからでていってね！",
-      "chinese": "从这里出去吧！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_settlement_drive"
-      },
-      "source_sha256": "37f581a217b0ce2900bb27046bb740c1fea0e4a0feb0ea5be60c1190e7dea3a2",
-      "english": "Get out of here!"
-    },
-    {
-      "id": "reimu.adult.o_settlement_assign",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "うんうんどれい！ トイレさん、きれいに して！",
-      "chinese": "嗯嗯奴隶！去把厕所先生弄干净哟！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_settlement_assign"
-      },
-      "source_sha256": "73aa63252dec8f0c78798f59fd8470e5b4349c620dec1c47488804a0f0a81fb5",
-      "english": "Poop slave! Clean up Mr. Toilet!"
-    },
-    {
-      "id": "reimu.adult.o_settlement_submit",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "おトイレさん、そうじするよ……ここに いさせて……",
-      "chinese": "灵梦会打扫厕所先生哟……让灵梦留下吧……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_settlement_submit"
-      },
-      "source_sha256": "d5483d6b8f0b1caf9e3f46e9cb6fd2af046ece2d71243c6c311fc0bea8b53f1f",
-      "english": "I'll clean Mr. Toilet... please let me stay..."
-    },
-    {
-      "id": "reimu.adult.o_settlement_hurt",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ゆぅ……わたしも みんなと いっしょに いたいよ……",
-      "chinese": "油呜……灵梦也想跟大家待在一起哟……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_settlement_hurt"
-      },
-      "source_sha256": "8bbace82558edc63ab941bbae4486557597134366051cd9c34745f1942982f8c",
-      "english": "Yuu... I want to stay with everyone too..."
-    },
-    {
-      "id": "reimu.young.o_settlement_shun",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "だれなの？こないでねっ！",
-      "chinese": "系谁呀？别过来惹哟！",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_settlement_shun"
-      },
-      "source_sha256": "297e475fffb9ffff78bea89cb08290ccb9e22cfd06d2ae64c6659f0055310f1b",
-      "english": "Who're you? Stay back!"
-    },
-    {
-      "id": "reimu.young.o_settlement_drive",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ここ、だめなの！あっちいってねっ！",
-      "chinese": "介里不行！去那边惹哟！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_settlement_drive"
-      },
-      "source_sha256": "15e9b8aee85d97db13367ba869641b42bb3a99c28e501b0961fbd3b2284d6390",
-      "english": "You can't stay here! Go away!"
-    },
-    {
-      "id": "reimu.young.o_settlement_assign",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "うんうんどれい！ といれしゃん、きれいに しちぇよぉ！",
-      "chinese": "嗯嗯奴隶！弄干净厕所鲜笋哟！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_settlement_assign"
-      },
-      "source_sha256": "c48a90f46041dccd9edae3e0bd8f70d1bb8e5f35125a1558233d8165f4a78325",
-      "english": "Poop slave! Clean Mishter Toilet!"
-    },
-    {
-      "id": "reimu.young.o_settlement_submit",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "おといれしゃん、そうじ しゅるよぉ……ここに いしゃせちぇ……",
-      "chinese": "窝会打扫厕所鲜笋哟……让窝留下嘛……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_settlement_submit"
-      },
-      "source_sha256": "bd9d83be3670756ced85c0ebdbe2e13eeaaab0c57321bc58ea5e570ec9b884e9",
-      "english": "I'll clean Mishter Toilet... pwease let me stay..."
-    },
-    {
-      "id": "reimu.young.o_settlement_hurt",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ゆぅ……わたちも みんなと いっちょに いちゃいよぉ……",
-      "chinese": "油呜……窝也想跟大家待在一起哟……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_settlement_hurt"
-      },
-      "source_sha256": "24c470fd9f5e1d109dda59b8277468d4f73df23a67e8ae5f9d7e4eb14d91187e",
-      "english": "Yuu... I wanna stay with everyone too..."
-    },
-    {
-      "id": "marisa.adult.o_settlement_shun",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "しらないゆっくりは、ちかづくななのぜ！",
-      "chinese": "不认识的油库里，别靠近贼！",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_settlement_shun"
-      },
-      "source_sha256": "3fb78850b429a5ce9e172add8a3f23aef298d4a6a2759a3b0b1fa27a55ec6f25",
-      "english": "I don't know you! Stay back!"
-    },
-    {
-      "id": "marisa.adult.o_settlement_drive",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ここから でていけなのぜ！",
-      "chinese": "从这里出去贼！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_settlement_drive"
-      },
-      "source_sha256": "2b6c629b0b8bb95e4fe400cf7cde63c1f1ac069c44153a2b604de2236f761dbe",
-      "english": "Get out of here!"
-    },
-    {
-      "id": "marisa.adult.o_settlement_assign",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "うんうんどれい！ トイレさん、きれいに して！",
-      "chinese": "嗯嗯奴隶！去把厕所先生弄干净贼！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_settlement_assign"
-      },
-      "source_sha256": "73aa63252dec8f0c78798f59fd8470e5b4349c620dec1c47488804a0f0a81fb5",
-      "english": "Poop slave! Clean up Mr. Toilet!"
-    },
-    {
-      "id": "marisa.adult.o_settlement_submit",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "おトイレさん、そうじするのぜ……ここに いさせて……",
-      "chinese": "魔理沙会打扫厕所先生贼……让魔理沙留下吧……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_settlement_submit"
-      },
-      "source_sha256": "fd4ba294db545fb15db6420f5d5fdf4268aec2d873efebe0d12bb999b357e44f",
-      "english": "I'll clean Mr. Toilet... let me stay here..."
-    },
-    {
-      "id": "marisa.adult.o_settlement_hurt",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ゆぅ……わたしも みんなと いっしょに いたいのぜ……",
-      "chinese": "油呜……魔理沙也想跟大家待在一起贼……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_settlement_hurt"
-      },
-      "source_sha256": "3f0e94ea2cf68fb381ccfe905fbceca6656fcba8a0dc6cb98b65e2614e27156f",
-      "english": "Yuu... I want to stay with everyone too..."
-    },
-    {
-      "id": "marisa.young.o_settlement_shun",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "だれなのじぇ？こないでなのじぇ！",
-      "chinese": "系谁惹杰？不要过来惹杰！",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_settlement_shun"
-      },
-      "source_sha256": "bb67dc1e5826ab9f73f1c7007567edf66e09723c6d87487938d94f21806dc721",
-      "english": "Who're you? Stay back!"
-    },
-    {
-      "id": "marisa.young.o_settlement_drive",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ここはだめなのじぇ！",
-      "chinese": "介里不行惹杰！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_settlement_drive"
-      },
-      "source_sha256": "48a517d9fc4efffc8d5292cf63976ea9fba51d62c51b42feee0fe9e3e63015fe",
-      "english": "You can't stay here!"
-    },
-    {
-      "id": "marisa.young.o_settlement_assign",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "うんうんどれい！ といれしゃん、きれいに しちぇのじぇ！",
-      "chinese": "嗯嗯奴隶！弄干净厕所鲜笋惹杰！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_settlement_assign"
-      },
-      "source_sha256": "21e8cbca95dac8df5acfcde4c4bf696611fd1c8d27f3d41f19eea3fd5182ac3a",
-      "english": "Poop slave! Clean Mishter Toilet!"
-    },
-    {
-      "id": "marisa.young.o_settlement_submit",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "おといれしゃん、そうじ しゅるのじぇ……ここに いしゃせちぇ……",
-      "chinese": "窝会打扫厕所鲜笋诺贼……让窝留下嘛……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_settlement_submit"
-      },
-      "source_sha256": "2512b377e0c3d68d7a7b7d72e7caa642a42b6f00c21d4f4cf61f33a4dd7f4330",
-      "english": "I'll clean Mishter Toilet... pwease let me stay..."
-    },
-    {
-      "id": "marisa.young.o_settlement_hurt",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ゆぅ……わたちも みんなと いっちょに いちゃいのじぇ……",
-      "chinese": "油呜……窝也想跟大家待在一起诺贼……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_settlement_hurt"
-      },
-      "source_sha256": "f5e2b5e117b49eb2dabae66ff9434b2c816ffdf77ce3b64588d48300e43b7e08",
-      "english": "Yuu... I wanna stay with everyone too..."
-    },
-    {
-      "id": "alice.adult.o_settlement_shun",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "あなた、だれなの？すこしはなれてちょうだい。",
-      "chinese": "你是谁呀？离远一点哇。",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_settlement_shun"
-      },
-      "source_sha256": "6699d7ea9ae0666306c83e421bab60d3a29528b8a9081327281946600af22502",
-      "english": "Who are you? Back up a little, please."
-    },
-    {
-      "id": "alice.adult.o_settlement_drive",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ここにはいてほしくないわ。でていって！",
-      "chinese": "不想让你待在这里。出去！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_settlement_drive"
-      },
-      "source_sha256": "549edb86560c6215064f974e2edef1e6c03426ecebc8b1ba3c0b11e74d0b53ae",
-      "english": "We don't want you here. Get out!"
-    },
-    {
-      "id": "alice.adult.o_settlement_assign",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "うんうんどれい！ トイレさん、きれいに して！",
-      "chinese": "嗯嗯奴隶！去把厕所先生弄干净哇！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_settlement_assign"
-      },
-      "source_sha256": "73aa63252dec8f0c78798f59fd8470e5b4349c620dec1c47488804a0f0a81fb5",
-      "english": "Poop slave! Clean up Mr. Toilet!"
-    },
-    {
-      "id": "alice.adult.o_settlement_submit",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "おトイレさん、そうじするわ……ここに いさせて……",
-      "chinese": "爱丽丝会打扫厕所先生哇……让爱丽丝留下吧……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_settlement_submit"
-      },
-      "source_sha256": "425bf66d2cfcca7ce34026cd636c27b7a84e6708defbefd05b68f3327a269eb9",
-      "english": "I'll clean Mr. Toilet... please let me stay..."
-    },
-    {
-      "id": "alice.adult.o_settlement_hurt",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ゆぅ……わたしも みんなと いっしょに いたいわ……",
-      "chinese": "油呜……爱丽丝也想跟大家待在一起哇……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_settlement_hurt"
-      },
-      "source_sha256": "2eac15492dbe912adb82e97ea3780262acce0664d8e6859f0b2b173984bb1061",
-      "english": "Yuu... I want to stay with everyone too..."
-    },
-    {
-      "id": "alice.young.o_settlement_shun",
-      "species": "alice",
-      "age": "young",
-      "japanese": "だれ？ちかぢゅかないでねっ！",
-      "chinese": "系谁呀？别靠近窝哇！",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_settlement_shun"
-      },
-      "source_sha256": "8523a6378a6bbb44565995512e11f4865574d8cdd0c620ce96d22d6844caac1e",
-      "english": "Who're you? Don't come closer!"
-    },
-    {
-      "id": "alice.young.o_settlement_drive",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ここ、だめー！あっちいってねっ！",
-      "chinese": "介里不行哇！去那边呀！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_settlement_drive"
-      },
-      "source_sha256": "68dea4b42d63e22b4fb8dfd4f125436d99136f56287b0add0e0a1799f3a65a1a",
-      "english": "You can't stay here! Go away!"
-    },
-    {
-      "id": "alice.young.o_settlement_assign",
-      "species": "alice",
-      "age": "young",
-      "japanese": "うんうんどれい！ といれしゃん、きれいに しちぇわ！",
-      "chinese": "嗯嗯奴隶！弄干净厕所鲜笋哇！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_settlement_assign"
-      },
-      "source_sha256": "b7794af5a54e1a1f1dadd3d53cdbf4dbdc6a454020b439f54d71d3f5de415549",
-      "english": "Poop slave! Clean Mishter Toilet!"
-    },
-    {
-      "id": "alice.young.o_settlement_submit",
-      "species": "alice",
-      "age": "young",
-      "japanese": "おといれしゃん、そうじ しゅるわよぉ……ここに いしゃせちぇ……",
-      "chinese": "窝会打扫厕所鲜笋哇……让窝留下嘛……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_settlement_submit"
-      },
-      "source_sha256": "eb30845262e53dfb1d8292b15ae16f986c5be8dc7af2a27edffb642f171fa094",
-      "english": "I'll clean Mishter Toilet... pwease let me stay..."
-    },
-    {
-      "id": "alice.young.o_settlement_hurt",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ゆぅ……わたちも みんなと いっちょに いちゃいわよぉ……",
-      "chinese": "油呜……窝也想跟大家待在一起哇……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_settlement_hurt"
-      },
-      "source_sha256": "ace8bd27adfaa195d34a68918ff4a7d40bf1984b3d3900a57830cef597667bbb",
-      "english": "Yuu... I wanna stay with everyone too..."
-    },
-    {
-      "id": "chen.adult.o_settlement_shun",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "だれかわからないよー。はなれてねー。",
-      "chinese": "不知道你是谁哟——。离远一点吧——。",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_settlement_shun"
-      },
-      "source_sha256": "3473a4f75bf246b95374fc2e3bbc278a823981a81a15ced009639e9e909fee51",
-      "english": "I don't know who you are. Stay back."
-    },
-    {
-      "id": "chen.adult.o_settlement_drive",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ここからでていってねー！",
-      "chinese": "从这里出去吧——！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_settlement_drive"
-      },
-      "source_sha256": "304cbb50663ffe3a5408d845ab463d42a0a182a2c56cbc339368f31c7b5fa625",
-      "english": "Get out of here!"
-    },
-    {
-      "id": "chen.adult.o_settlement_assign",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "うんうんどれい！ トイレさん、きれいに して！",
-      "chinese": "嗯嗯奴隶！去把厕所先生弄干净哟——！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_settlement_assign"
-      },
-      "source_sha256": "73aa63252dec8f0c78798f59fd8470e5b4349c620dec1c47488804a0f0a81fb5",
-      "english": "Poop slave! Clean up Mr. Toilet!"
-    },
-    {
-      "id": "chen.adult.o_settlement_submit",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "おトイレさん、そうじするよー……ここに いさせて……",
-      "chinese": "橙会打扫厕所先生哟——……让橙留下吧……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_settlement_submit"
-      },
-      "source_sha256": "5fd2f21c337b71603f2fe4baf22536a7939fa96b0590513dc9deb70a96d738b9",
-      "english": "I'll clean Mr. Toilet... please let me stay..."
-    },
-    {
-      "id": "chen.adult.o_settlement_hurt",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ゆぅ……わたしも みんなと いっしょに いたいよー……",
-      "chinese": "油呜……橙也想跟大家待在一起哟——……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_settlement_hurt"
-      },
-      "source_sha256": "c573c9c2cf3879e506f914a9c9757e34e8e7efb43e1d3aaa14c5b0cd8183fd71",
-      "english": "Yuu... I want to stay with everyone too..."
-    },
-    {
-      "id": "chen.young.o_settlement_shun",
-      "species": "chen",
-      "age": "young",
-      "japanese": "だれ？わかにゃいよー！こないでー！",
-      "chinese": "系谁？不懂喵！别过来呀！",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_settlement_shun"
-      },
-      "source_sha256": "ade1a557b30e164a37ba461b62c5a5f14648a86b99fd36390fc9e6942c216d52",
-      "english": "Who're you? I don't know you! Stay away!"
-    },
-    {
-      "id": "chen.young.o_settlement_drive",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ここはだめー！わかうよー！",
-      "chinese": "介里不行！懂了喵！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_settlement_drive"
-      },
-      "source_sha256": "4da1ba24d16279126a41c93906bf872fa240cc64b7adb44c7d2fd85c6b268de1",
-      "english": "You can't stay here! Got dat?"
-    },
-    {
-      "id": "chen.young.o_settlement_assign",
-      "species": "chen",
-      "age": "young",
-      "japanese": "うんうんどれい！ といれしゃん、きれいに しちぇよぅ！",
-      "chinese": "嗯嗯奴隶！弄干净厕所鲜笋哟——！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_settlement_assign"
-      },
-      "source_sha256": "be52dcc5cdbb2b83742527e1a9283b9dc7da8962bd1a6afab077f9e35b441636",
-      "english": "Poop slave! Clean Mishter Toilet!"
-    },
-    {
-      "id": "chen.young.o_settlement_submit",
-      "species": "chen",
-      "age": "young",
-      "japanese": "おといれしゃん、そうじ しゅるよぅ……ここに いしゃせちぇ……",
-      "chinese": "窝会打扫厕所鲜笋哟——……让窝留下嘛……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_settlement_submit"
-      },
-      "source_sha256": "be555b2595f9d134e10b1bcf5a1b088e7963301e2afe2a6ab67f3b672a97ba07",
-      "english": "I'll clean Mishter Toilet... pwease let me stay..."
-    },
-    {
-      "id": "chen.young.o_settlement_hurt",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ゆぅ……わたちも みんなと いっちょに いちゃいよぅ……",
-      "chinese": "油呜……窝也想跟大家待在一起哟——……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_settlement_hurt"
-      },
-      "source_sha256": "a291f4836b072eff5144e77b0836ca7884a654f637c6237c5e55463b59b743c9",
-      "english": "Yuu... I wanna stay with everyone too..."
-    },
-    {
-      "id": "patchouli.adult.o_settlement_shun",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ、あなたをしらないわ。はなれてね。",
-      "chinese": "姆啾，不认识你呀。离远一点吧。",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_settlement_shun"
-      },
-      "source_sha256": "5678bed7a9235614c9c8ea3bc3f82bda9127a6339d2fabf2da66d7599c5b9368",
-      "english": "Mukyu. I don't know you. Please stay back."
-    },
-    {
-      "id": "patchouli.adult.o_settlement_drive",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ、ここからでていってちょうだい！",
-      "chinese": "姆啾，从这里出去！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_settlement_drive"
-      },
-      "source_sha256": "65ff199a7f20781e315165d1bc1c06e247079ee185425daf26882984413d4198",
-      "english": "Mukyu. Please get out of here!"
-    },
-    {
-      "id": "patchouli.adult.o_settlement_assign",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。うんうんどれい！ トイレさん、きれいに して！",
-      "chinese": "姆啾。嗯嗯奴隶！去把厕所先生弄干净哇！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_settlement_assign"
-      },
-      "source_sha256": "81e933310a70ea2324769a35de73a2ec88806d088bed82a409e61b2fc695d4ad",
-      "english": "Mukyu. Poop slave! Clean up Mr. Toilet!"
-    },
-    {
-      "id": "patchouli.adult.o_settlement_submit",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。おトイレさん、そうじするわ……ここに いさせて……",
-      "chinese": "姆啾。帕秋莉会打扫厕所先生哇……让帕秋莉留下吧……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_settlement_submit"
-      },
-      "source_sha256": "7782ad1310273bb74246345099e44895fa7b68aa4e2204769d61b8d5bc8e444e",
-      "english": "Mukyu. I'll clean Mr. Toilet... please let me stay..."
-    },
-    {
-      "id": "patchouli.adult.o_settlement_hurt",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。ゆぅ……わたしも みんなと いっしょに いたいわ……",
-      "chinese": "姆啾。油呜……帕秋莉也想跟大家待在一起哇……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_settlement_hurt"
-      },
-      "source_sha256": "9721b7c7f54fa767b2b6d499beeab576a744fd6c3506a61d8977b25dd0d08ed6",
-      "english": "Mukyu. Yuu... I want to stay with everyone too..."
-    },
-    {
-      "id": "patchouli.young.o_settlement_shun",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ……だれ？こないでっ！",
-      "chinese": "姆啾……系谁？别过来呀！",
-      "events": [
-        "settlement_shun"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_settlement_shun"
-      },
-      "source_sha256": "fe1e36d52ef30ab9517f3ae17d485ccc8878048b7671b7d6ceb5b33620a6d04f",
-      "english": "Mukyu... who're you? Stay back!"
-    },
-    {
-      "id": "patchouli.young.o_settlement_drive",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅっ！ここ、だめー！",
-      "chinese": "姆啾！介里不行呀！",
-      "events": [
-        "settlement_drive"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_settlement_drive"
-      },
-      "source_sha256": "754407bb70bafe52ff4c2085ffe82dd5b8cc171749a67625caff98e61691bc6c",
-      "english": "Mukyu! You can't stay here!"
-    },
-    {
-      "id": "patchouli.young.o_settlement_assign",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。うんうんどれい！ といれしゃん、きれいに しちぇわ！",
-      "chinese": "姆啾。嗯嗯奴隶！弄干净厕所鲜笋哇！",
-      "events": [
-        "settlement_assign"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_settlement_assign"
-      },
-      "source_sha256": "3fbba38c4d71af02450b641db05697dc09b5cee0053bbd07a2ed9deb6c1c2c51",
-      "english": "Mukyu. Poop slave! Clean Mishter Toilet!"
-    },
-    {
-      "id": "patchouli.young.o_settlement_submit",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。おといれしゃん、そうじ しゅるわ……ここに いしゃせちぇ……",
-      "chinese": "姆啾。窝会打扫厕所鲜笋哇……让窝留下嘛……",
-      "events": [
-        "settlement_submit"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_settlement_submit"
-      },
-      "source_sha256": "1b2ecb9432d8dae2ee5b67d059dc39015dc1e25984bd2ec5d0946a6221bd9c64",
-      "english": "Mukyu. I'll clean Mishter Toilet... pwease let me stay..."
-    },
-    {
-      "id": "patchouli.young.o_settlement_hurt",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。ゆぅ……わたちも みんなと いっちょに いちゃいわ……",
-      "chinese": "姆啾。油呜……窝也想跟大家待在一起哇……",
-      "events": [
-        "settlement_hurt"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_settlement_hurt"
-      },
-      "source_sha256": "f7d26979061767b932d91e2f4deb8c5e7495ee2d7a22970372f6f137331d9a94",
-      "english": "Mukyu. Yuu... I wanna stay with everyone too..."
-    },
-    {
-      "id": "remilia.adult.o_share",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、はい！ わけて たべようのだ！",
-      "chinese": "呜——给！分着嚼嚼咚！",
-      "events": [
-        "share"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_share"
-      },
-      "source_sha256": "3c6ae988eea2a4d31367c9e3117647375782a6da8eff03df75e6d6ae46476a72",
-      "english": "Uu... here! Let's share!"
-    },
-    {
-      "id": "remilia.adult.o_mine",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、れみりあの ぶん なのだ！",
-      "chinese": "呜——这份是蕾米莉亚的咚！",
-      "events": [
-        "mine"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_mine"
-      },
-      "source_sha256": "4dd5295546359ced51b795aa804691faa622de3c58d9cee8bf16ef63ed482bb2",
-      "english": "Uu... this is Remilia's share!"
-    },
-    {
-      "id": "remilia.adult.o_hurt",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、いたい……いたいのだ！",
-      "chinese": "呜——痛……好痛咚！",
-      "events": [
-        "wounded"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_hurt"
-      },
-      "source_sha256": "ab3a42f8f0b7d7c9c599d6560be5a166fa18ae72c2ebd52eb90d772ec3a3f3a3",
-      "english": "Uu... it hurts... it hurts!"
     },
     {
       "id": "remilia.adult.o_lost",
@@ -3933,47 +1752,12 @@
       "english": "Uu... yu? Who's there?"
     },
     {
-      "id": "remilia.adult.o_refuse",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、ゆっ、いまは いやのだ！",
-      "chinese": "呜——油，现在不要咚！",
-      "events": [
-        "lesson_refused"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_refuse"
-      },
-      "source_sha256": "1b73ef6f12c18b31beb158ba3e853b8faeb3d4024fc9511ce96be2f094230dd2",
-      "english": "Uu... Yu, not now!"
-    },
-    {
-      "id": "remilia.adult.o_start",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、れんしゅう！ やってみるのだ！",
-      "chinese": "呜——练习咚！蕾米莉亚试试咚！",
-      "events": [
-        "lesson_start"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_start"
-      },
-      "source_sha256": "087a6cc0622fd7be997ad470271a5aecc64cfc5d4be74c20e0693b585744e3b5",
-      "english": "Uu... Practice! Remilia will try!"
-    },
-    {
       "id": "remilia.adult.o_learned",
       "species": "remilia",
       "age": "adult",
       "japanese": "うー、わかったのだ！",
       "chinese": "呜——懂了咚！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "origin": "project-original",
@@ -3983,143 +1767,6 @@
       },
       "source_sha256": "587775bdb6eadddd77e5e7cc8ac96d4b25f83c8a604d97e99f3f000514fd72f1",
       "english": "Uu... I got it!"
-    },
-    {
-      "id": "remilia.adult.o_newborn",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、おちびちゃん。れみりあは ここに いるのだ！",
-      "chinese": "呜——小贝比酱，蕾米莉亚在这儿咚！",
-      "events": [
-        "newborn"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_newborn"
-      },
-      "source_sha256": "b01b64533457c5f4a6aa61613a336a9bb6cc3bf852629fa46c245a83a8d85d62",
-      "english": "Uu... little one, Remilia's right here!"
-    },
-    {
-      "id": "remilia.adult.o_grown",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、少し大きくなったのだ！",
-      "chinese": "呜——又长大一点了咚！",
-      "events": [
-        "grown"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_grown"
-      },
-      "source_sha256": "bef5d233f346abc5607741bc58239d77cb1e8cb32f434d8f2d3bad49ca7c653c",
-      "english": "Uu... I've grown a little!"
-    },
-    {
-      "id": "remilia.adult.o_brood",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、おちびちゃん……もうすぐのだ……",
-      "chinese": "呜——小贝比酱……就快了咚……",
-      "events": [
-        "expecting",
-        "birth"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_brood"
-      },
-      "source_sha256": "cee2579d4411a16637b945643684559d1cea206522a109970544123bac1ca789",
-      "english": "Uu... little one... it won't be long..."
-    },
-    {
-      "id": "remilia.adult.o_grief",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、ねぇ……おきて……もういちど、すーりすーり……",
-      "chinese": "呜——油……醒醒咚……还想擦擦脸……",
-      "events": [
-        "family_died"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_grief"
-      },
-      "source_sha256": "3a3a23e957e5badfc46dd4e9c3673c7f25037748282148f7a99910befa389deb",
-      "english": "Uu... hey... wake up... let's rub cheeks one more time..."
-    },
-    {
-      "id": "remilia.young.o_share",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、はい！ いっちょに むーちゃむーちゃ！",
-      "chinese": "呜——给！一挤嚼嚼！",
-      "events": [
-        "share"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_share"
-      },
-      "source_sha256": "3df05be38d50fdcb5c617810dd9acac905e9abad771b63e79697445071ca2af6",
-      "english": "Uu... here! Let's munch together!"
-    },
-    {
-      "id": "remilia.young.o_mine",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "これ、れみりゃのぶん！",
-      "chinese": "介个，蕾米呀的份！",
-      "events": [
-        "mine"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_mine"
-      },
-      "source_sha256": "cbf52ca63fdf7cc22160718c1021336cb722f380c33a9a9637e86b47ddfe6d73",
-      "english": "Dis is Wemi's share!"
-    },
-    {
-      "id": "remilia.young.o_gentle",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、 いま だけ そば に いて いい のだ…… ぎゅっ、 って ね。",
-      "chinese": "呜——就这一次准你挨着窝咚……贴紧一点呢咚。",
-      "events": [
-        "caregiver"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_gentle"
-      },
-      "source_sha256": "4707a2d31390c45ce688cd2a8c4907b2b1abc07c5b9dcde7c9b7bdb68b717a66",
-      "english": "Uu, just this once you can stay close... snug and tight."
-    },
-    {
-      "id": "remilia.young.o_hurt",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、いちゃい、いちゃいのだ！",
-      "chinese": "呜——痛痛、痛痛咚！",
-      "events": [
-        "wounded"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_hurt"
-      },
-      "source_sha256": "7dc1577fd5a4a8634b65dc5802dbea295c948bd35645ad5963414f30e0c194ed",
-      "english": "Uu... it huwts, it huwts!"
     },
     {
       "id": "remilia.young.o_lost",
@@ -4173,47 +1820,12 @@
       "english": "Uu... yu? Who's dat?"
     },
     {
-      "id": "remilia.young.o_refuse",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、ゆっ、いまは いやのだ！",
-      "chinese": "呜——油，现债不要咚！",
-      "events": [
-        "lesson_refused"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_refuse"
-      },
-      "source_sha256": "1b73ef6f12c18b31beb158ba3e853b8faeb3d4024fc9511ce96be2f094230dd2",
-      "english": "Uu... Yu, not now!"
-    },
-    {
-      "id": "remilia.young.o_start",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、れんしゅう！ やっちぇみるのだ！",
-      "chinese": "呜——练习咚！窝试试咚！",
-      "events": [
-        "lesson_start"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_start"
-      },
-      "source_sha256": "abd67c42cb21003ab02dda0b3a32e904c7cdaa7c84c2760771914ef6d3af4fee",
-      "english": "Uu... Practice! I'll try!"
-    },
-    {
       "id": "remilia.young.o_learned",
       "species": "remilia",
       "age": "young",
       "japanese": "うー、わかっちゃのだ！",
       "chinese": "呜——明白惹咚！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "origin": "project-original",
@@ -4223,126 +1835,6 @@
       },
       "source_sha256": "76cfbc6c681278963e5d69d5940229a3fa34c24d91f36d630b070b2239c10490",
       "english": "Uu... I got it!"
-    },
-    {
-      "id": "remilia.young.o_newborn",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、れみりゃ、うまれたよ。",
-      "chinese": "呜——蕾米呀出生啦。",
-      "events": [
-        "newborn"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_newborn"
-      },
-      "source_sha256": "47447f4826420dbb5c9f9d4d05806a598f737120bc9557c19fb38d5ded9d40b4",
-      "english": "Uu... Wemi was born!"
-    },
-    {
-      "id": "remilia.young.o_grown",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、おっきくなった！",
-      "chinese": "呜——长大大啦！",
-      "events": [
-        "grown"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_grown"
-      },
-      "source_sha256": "188f715ab05622aa663ed1de60ab0ab87a024920e2d87b34118848544183f1d8",
-      "english": "Uu... I got bigger!"
-    },
-    {
-      "id": "remilia.young.o_brood",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、おちびちゃん……もうしゅぐのだ……",
-      "chinese": "呜——小贝比酱……就怪惹咚……",
-      "events": [
-        "expecting",
-        "birth"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_brood"
-      },
-      "source_sha256": "8edcfbf5e89d7e98b5f4c9532337d8b279e7f5f3e5f5283c9acb04ebc28f0be7",
-      "english": "Uu... little one... soon..."
-    },
-    {
-      "id": "remilia.young.o_grief",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、おきちぇ……おきちぇのだ……",
-      "chinese": "呜——醒醒……醒醒咚……",
-      "events": [
-        "family_died"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_grief"
-      },
-      "source_sha256": "8875dc670cd1c2f3285cecb1539a11ca1497dce57aed4b21827cc0a753902df8",
-      "english": "Uu... wake up... pwease wake up..."
-    },
-    {
-      "id": "flandre.adult.o_share",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、はい！ わけて たべようよ！",
-      "chinese": "呜——给！分着嚼嚼哦！",
-      "events": [
-        "share"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_share"
-      },
-      "source_sha256": "cb54c720d35ff86284e0731dc3d919c228819523cc6aac76677150eec218e230",
-      "english": "Uu... here! Let's share!"
-    },
-    {
-      "id": "flandre.adult.o_mine",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、ふらんの！ ふらんのだよ！",
-      "chinese": "呜——芙兰的！芙兰的！",
-      "events": [
-        "mine"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_mine"
-      },
-      "source_sha256": "b9b83f66f87cfaa5ebacb6ff7b698858caa79184f6df293f445cf900a7f45da1",
-      "english": "Uu... Flandre's! It's Flandre's!"
-    },
-    {
-      "id": "flandre.adult.o_hurt",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、いたい……いたいよ！",
-      "chinese": "呜——痛……好痛哦！",
-      "events": [
-        "wounded"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_hurt"
-      },
-      "source_sha256": "ceba43474347b0d44d2568f681309bc187aadc79bcb19e476ff96e1dadb4bb02",
-      "english": "Uu... it hurts... it hurts!"
     },
     {
       "id": "flandre.adult.o_lost",
@@ -4396,47 +1888,12 @@
       "english": "Uu... yu? Who's there?"
     },
     {
-      "id": "flandre.adult.o_refuse",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、ゆっ、いまは いやよ！",
-      "chinese": "呜——油，现在不要哦！",
-      "events": [
-        "lesson_refused"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_refuse"
-      },
-      "source_sha256": "555c6a2f73dcc278574e098c120ea424d0580a20ee50c14a6099416c588272fd",
-      "english": "Uu... Yu, not now!"
-    },
-    {
-      "id": "flandre.adult.o_start",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、れんしゅう！ やってみるよ！",
-      "chinese": "呜——练习哦！芙兰试试哦！",
-      "events": [
-        "lesson_start"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_start"
-      },
-      "source_sha256": "f5208ff183d832c9285930139424958765be7b7b122639b7dab6297572111fae",
-      "english": "Uu... Practice! Flandre will try!"
-    },
-    {
       "id": "flandre.adult.o_learned",
       "species": "flandre",
       "age": "adult",
       "japanese": "うー、わかったよ！",
       "chinese": "呜——懂啦哦！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "origin": "project-original",
@@ -4446,143 +1903,6 @@
       },
       "source_sha256": "697ecb8c824611538d5e4eedb50e9cd5b3b818631efc4e36acd295aee36f5f64",
       "english": "Uu... I got it!"
-    },
-    {
-      "id": "flandre.adult.o_newborn",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、おちびちゃん、めを あけたね！",
-      "chinese": "呜——小贝比酱，睁开眼啦！",
-      "events": [
-        "newborn"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_newborn"
-      },
-      "source_sha256": "9370ed78db62de04e7bee80002a1fbbd32e5145fb1ef53a08779ea695a038962",
-      "english": "Uu... little one, you opened your eyes!"
-    },
-    {
-      "id": "flandre.adult.o_grown",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、大きくなったよ。届くところが増えたかな？",
-      "chinese": "呜——长大了哟。能碰到更多地方了吗？",
-      "events": [
-        "grown"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_grown"
-      },
-      "source_sha256": "4eed8e935c1b2138b5c3a126d72c909836a47aebc1965000e9fbc90e29790d3b",
-      "english": "Uu... I've grown! Maybe I can reach more things now?"
-    },
-    {
-      "id": "flandre.adult.o_brood",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、おちびちゃん……もうすぐよ……",
-      "chinese": "呜——小贝比酱……就快了哦……",
-      "events": [
-        "expecting",
-        "birth"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_brood"
-      },
-      "source_sha256": "49af098d17fbf954fbac048b4a1145a1c8118d726cbac9abb12eaf3c75a09c79",
-      "english": "Uu... little one... it won't be long..."
-    },
-    {
-      "id": "flandre.adult.o_grief",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、ねぇ……おきて……もういちど、すーりすーり……",
-      "chinese": "呜——油……醒醒哦……还想擦擦脸……",
-      "events": [
-        "family_died"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_grief"
-      },
-      "source_sha256": "3a3a23e957e5badfc46dd4e9c3673c7f25037748282148f7a99910befa389deb",
-      "english": "Uu... hey... wake up... let's rub cheeks one more time..."
-    },
-    {
-      "id": "flandre.young.o_share",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、はい！ いっちょに むーちゃむーちゃ！",
-      "chinese": "呜——给！一挤嚼嚼！",
-      "events": [
-        "share"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_share"
-      },
-      "source_sha256": "3df05be38d50fdcb5c617810dd9acac905e9abad771b63e79697445071ca2af6",
-      "english": "Uu... here! Let's munch together!"
-    },
-    {
-      "id": "flandre.young.o_mine",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "これ、ふりゃんがとったの！",
-      "chinese": "介个，是芙呀拿的！",
-      "events": [
-        "mine"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_mine"
-      },
-      "source_sha256": "ff55969eea1b335de818fcb70bbfe25fbca7fc11cea90b27bd2a2146a18d91b8",
-      "english": "Fwan got this!"
-    },
-    {
-      "id": "flandre.young.o_gentle",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、 おはなし しながら ぎゅー って しよぅ ね。",
-      "chinese": "呜——边聊边靠紧紧嘛哦。",
-      "events": [
-        "caregiver"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_gentle"
-      },
-      "source_sha256": "b98a3d664e22de74a1b6dc9e8e37668d918593ece50f6a4fa62779019939a401",
-      "english": "Uu, let's chat and snuggle real close!"
-    },
-    {
-      "id": "flandre.young.o_hurt",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、いちゃい、いちゃいよぅ！",
-      "chinese": "呜——痛痛、痛痛哟！",
-      "events": [
-        "wounded"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_hurt"
-      },
-      "source_sha256": "1d11ff03c5eb634eb443ffbe02ed2c89f3172085cb0f967ee52881514ef65988",
-      "english": "Uu... it huwts, it huwts!"
     },
     {
       "id": "flandre.young.o_lost",
@@ -4636,47 +1956,12 @@
       "english": "Uu... yu? Who's dat?"
     },
     {
-      "id": "flandre.young.o_refuse",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、ゆっ、いまは いやよぅ！",
-      "chinese": "呜——油，现债不要哟！",
-      "events": [
-        "lesson_refused"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_refuse"
-      },
-      "source_sha256": "40fbf0f0d9c2950bd386b5349ca1109ee43bfd0cc0345e45b8b5a937c13a4ac3",
-      "english": "Uu... Yu, not now!"
-    },
-    {
-      "id": "flandre.young.o_start",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、れんしゅう！ やっちぇみるよぅ！",
-      "chinese": "呜——练习哟！窝试试哟！",
-      "events": [
-        "lesson_start"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_start"
-      },
-      "source_sha256": "31e914aa05e0f9aa56f93f1d219881d49afc3970410d4f0332d9a6767980bf4a",
-      "english": "Uu... Practice! I'll try!"
-    },
-    {
       "id": "flandre.young.o_learned",
       "species": "flandre",
       "age": "young",
       "japanese": "うー、わかっちゃよぅ！",
       "chinese": "呜——明白惹哟！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "origin": "project-original",
@@ -4686,58 +1971,6 @@
       },
       "source_sha256": "6ec20257fc792e32d0ed198a1d0bdb0d8a0b613041c10eb726f5e67055868997",
       "english": "Uu... I got it!"
-    },
-    {
-      "id": "flandre.young.o_newborn",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、ここどこ？",
-      "chinese": "呜——介里是哪？",
-      "events": [
-        "newborn"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_newborn"
-      },
-      "source_sha256": "98c6afa5f32584431b639726c4c4597c912f47a023f769dd3b57c7d4edac78b1",
-      "english": "Uu... where am I?"
-    },
-    {
-      "id": "flandre.young.o_grown",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、おっきい！ ここ、とどく？",
-      "chinese": "呜——大大啦！介里，碰得到吗？",
-      "events": [
-        "grown"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_grown"
-      },
-      "source_sha256": "a369cc2fa25bc059a9b7995841b9b844a1f3dd6bc04ddc3ae58d123d9bac8bc3",
-      "english": "Uu... I'm big now! Can I reach here?"
-    },
-    {
-      "id": "flandre.young.o_brood",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、おちびちゃん……もうしゅぐよぅ……",
-      "chinese": "呜——小贝比酱……就怪惹哟……",
-      "events": [
-        "expecting",
-        "birth"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_brood"
-      },
-      "source_sha256": "2b7a411076b11a4ecba33ae9d6be12192f21bbb8b51a92d491c6ee73a1244484",
-      "english": "Uu... little one... soon..."
     },
     {
       "id": "flandre.young.o_grief",
@@ -5233,40 +2466,6 @@
       "english": "Reimu is going somewhere even easier!"
     },
     {
-      "id": "reimu.adult.o_lesson_praised",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "えへへっ！ れいむ、できたよ！",
-      "chinese": "嘿嘿！灵梦做到啦哟！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_lesson_praised"
-      },
-      "source_sha256": "1dba2a2ff10c07382d245250494a0cae546ca2350907049c835f8db09ed0dbc6",
-      "english": "Hehe! Reimu did it!"
-    },
-    {
-      "id": "reimu.adult.o_lesson_praised2",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ありがとよ！ もっと やるよ！",
-      "chinese": "谢谢哟！还要再来哟！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_lesson_praised2"
-      },
-      "source_sha256": "d9e9984a9c9d2efdbcd388a9f126883e9cfc908ea2aed90ec7178538556a2f44",
-      "english": "Thank you! I'll do it again!"
-    },
-    {
       "id": "reimu.adult.o_badge_envy",
       "species": "reimu",
       "age": "adult",
@@ -5571,40 +2770,6 @@
       },
       "source_sha256": "0273c2f5152262b800662650ac8ac200047d323195df4aeec57c18f79db499a4",
       "english": "I'm going somewhere even easier!"
-    },
-    {
-      "id": "reimu.young.o_lesson_praised",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "えへへっ！ できちゃよぉ！",
-      "chinese": "嘿嘿！窝会惹哟！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_lesson_praised"
-      },
-      "source_sha256": "20b6fe22305cb84ba56d231771fac291424859010864704d5f816ad4538c8fcd",
-      "english": "Hehe! I did it!"
-    },
-    {
-      "id": "reimu.young.o_lesson_praised2",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ありがちょよぉ！ もういっかい！",
-      "chinese": "蟹蟹哟！再来一次！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_lesson_praised2"
-      },
-      "source_sha256": "6bf6fc1aa53f59fba77e9da4d3bbfe3310ebc51e3886714ae0b01cf6ab092fd9",
-      "english": "Fank you! One more time!"
     },
     {
       "id": "reimu.young.o_badge_envy",
@@ -5913,40 +3078,6 @@
       "english": "Mr. Body is rounder than Mr. Moon!"
     },
     {
-      "id": "marisa.adult.o_lesson_praised",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "えへへっ！ まりさ、できたのぜ！",
-      "chinese": "嘿嘿！魔理沙做到啦贼！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_lesson_praised"
-      },
-      "source_sha256": "e399f670df5248fb3d385087816e5b9c095e0b9836025675a7b14389608af3f7",
-      "english": "Hehe! Marisa did it!"
-    },
-    {
-      "id": "marisa.adult.o_lesson_praised2",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ありがとのぜ！ もっと やるのぜ！",
-      "chinese": "谢谢贼！还要再来贼！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_lesson_praised2"
-      },
-      "source_sha256": "1d934dff09bb9aa05dfc2c17eb81590d9fc3bd82a0afb5a093fcd21e5109f46f",
-      "english": "Thank you! I'll do it again!"
-    },
-    {
       "id": "marisa.adult.o_badge_envy",
       "species": "marisa",
       "age": "adult",
@@ -6251,40 +3382,6 @@
       },
       "source_sha256": "5a9fc515f7cc04735b6f18f4899e564ca81a44b071c8a4b41412052d6d486e72",
       "english": "Mr. Body is rounder than Mr. Moon!"
-    },
-    {
-      "id": "marisa.young.o_lesson_praised",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "えへへっ！ できちゃのじぇ！",
-      "chinese": "嘿嘿！窝会惹杰！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_lesson_praised"
-      },
-      "source_sha256": "ff298986f64ac53a74777d4f576c5d2baa5dbba072abdf4bacc18c6d975fdbe6",
-      "english": "Hehe! I did it!"
-    },
-    {
-      "id": "marisa.young.o_lesson_praised2",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ありがちょのじぇ！ もういっかい！",
-      "chinese": "蟹蟹惹杰！再来一次！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_lesson_praised2"
-      },
-      "source_sha256": "c7293321aa806ba732e14b7f542d222cfec8b5fc280ec02d62a28fe5194f0faf",
-      "english": "Fank you! One more time!"
     },
     {
       "id": "marisa.young.o_badge_envy",
@@ -6593,40 +3690,6 @@
       "english": "Alice is going somewhere even easier!"
     },
     {
-      "id": "alice.adult.o_lesson_praised",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "えへへっ！ ありす、できたわ！",
-      "chinese": "嘿嘿！爱丽丝做到啦哇！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_lesson_praised"
-      },
-      "source_sha256": "1c42812a38ab3050b56a94e399bd3c14ca464b7008f72e7220e70165045a713c",
-      "english": "Hehe! Alice did it!"
-    },
-    {
-      "id": "alice.adult.o_lesson_praised2",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ありがとわ！ もっと やるわ！",
-      "chinese": "谢谢哇！还要再来哇！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_lesson_praised2"
-      },
-      "source_sha256": "2052faabc7fc51579fd782f0b5eebbd81a21eb3acf8d187f074635fd7e4f0455",
-      "english": "Thank you! I'll do it again!"
-    },
-    {
       "id": "alice.adult.o_badge_envy",
       "species": "alice",
       "age": "adult",
@@ -6931,40 +3994,6 @@
       },
       "source_sha256": "987c221e1de20b2f92ff0da12294de1d177c94559dd2e646bc0d4474a63d7c91",
       "english": "I'm going somewhere even easier!"
-    },
-    {
-      "id": "alice.young.o_lesson_praised",
-      "species": "alice",
-      "age": "young",
-      "japanese": "えへへっ！ できちゃわ！",
-      "chinese": "嘿嘿！窝会惹哇！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_lesson_praised"
-      },
-      "source_sha256": "13dce085379c864913942f6f3d17da0f0e89ec089df156a48f1461e85dbbad56",
-      "english": "Hehe! I did it!"
-    },
-    {
-      "id": "alice.young.o_lesson_praised2",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ありがちょわ！ もういっかい！",
-      "chinese": "蟹蟹哇！再来一次！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_lesson_praised2"
-      },
-      "source_sha256": "ad6b2dd15cb396f711ff6281ab9bdb0989f03fda1dadf7457a454a81fdbf7404",
-      "english": "Fank you! One more time!"
     },
     {
       "id": "alice.young.o_badge_envy",
@@ -7273,40 +4302,6 @@
       "english": "Chen is going somewhere even easier!"
     },
     {
-      "id": "chen.adult.o_lesson_praised",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "えへへっ！ ちぇん、できたよー！",
-      "chinese": "嘿嘿！橙做到啦哟——！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_lesson_praised"
-      },
-      "source_sha256": "94eb08fda2d3d2a660259adac507100fb3e2338e89ad8af927cbc258efdc30f9",
-      "english": "Hehe! Chen did it!"
-    },
-    {
-      "id": "chen.adult.o_lesson_praised2",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ありがとよー！ もっと やるよー！",
-      "chinese": "谢谢哟——！还要再来哟——！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_lesson_praised2"
-      },
-      "source_sha256": "564b51b8de75894aa429ea6103c57ae4882249260e93db396b8b898c675343bc",
-      "english": "Thank you! I'll do it again!"
-    },
-    {
       "id": "chen.adult.o_badge_envy",
       "species": "chen",
       "age": "adult",
@@ -7611,40 +4606,6 @@
       },
       "source_sha256": "ebe27efe7c4809a16223ab23601af71d67c40fed3078d61505af21e918127edd",
       "english": "I'm going somewhere even easier!"
-    },
-    {
-      "id": "chen.young.o_lesson_praised",
-      "species": "chen",
-      "age": "young",
-      "japanese": "えへへっ！ できちゃよぅ！",
-      "chinese": "嘿嘿！窝会惹哟——！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_lesson_praised"
-      },
-      "source_sha256": "77959a0afdd810e76530be28c119e48fa5702c4e5a06565a6d505b3bcaa36c5e",
-      "english": "Hehe! I did it!"
-    },
-    {
-      "id": "chen.young.o_lesson_praised2",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ありがちょよぅ！ もういっかい！",
-      "chinese": "蟹蟹哟——！再来一次！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_lesson_praised2"
-      },
-      "source_sha256": "7780a768f425023643a2c95b845a091e8a1fe93476e1f7f08cdccb05e25ae264",
-      "english": "Fank you! One more time!"
     },
     {
       "id": "chen.young.o_badge_envy",
@@ -7953,40 +4914,6 @@
       "english": "Mukyu. Patchouli is going somewhere even easier!"
     },
     {
-      "id": "patchouli.adult.o_lesson_praised",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。えへへっ！ ぱちゅりー、できたわ！",
-      "chinese": "姆啾。嘿嘿！帕秋莉做到啦哇！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_lesson_praised"
-      },
-      "source_sha256": "5e2278ec0718f53aa67050a58f33379da2756664f1a0e1931196c18b80d08865",
-      "english": "Mukyu. Hehe! Patchouli did it!"
-    },
-    {
-      "id": "patchouli.adult.o_lesson_praised2",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。ありがとわ！ もっと やるわ！",
-      "chinese": "姆啾。谢谢哇！还要再来哇！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_lesson_praised2"
-      },
-      "source_sha256": "1ff7fb3c7699568b892f35215b1a4c08b583351fde2c872c2e0a67bde175f3f7",
-      "english": "Mukyu. Thank you! I'll do it again!"
-    },
-    {
       "id": "patchouli.adult.o_badge_envy",
       "species": "patchouli",
       "age": "adult",
@@ -8291,40 +5218,6 @@
       },
       "source_sha256": "b948f23ae8a4159a25aeeb4254987ef01c6dd48f4f4244d6c28aaa42f64ce0de",
       "english": "Mukyu. I'm going somewhere even easier!"
-    },
-    {
-      "id": "patchouli.young.o_lesson_praised",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。えへへっ！ できちゃわ！",
-      "chinese": "姆啾。嘿嘿！窝会惹哇！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_lesson_praised"
-      },
-      "source_sha256": "ae868445cd1b624eb6bd1a52af9fd729bea8bd7159433b095a503e51433a29f6",
-      "english": "Mukyu. Hehe! I did it!"
-    },
-    {
-      "id": "patchouli.young.o_lesson_praised2",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。ありがちょわ！ もういっかい！",
-      "chinese": "姆啾。蟹蟹哇！再来一次！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_lesson_praised2"
-      },
-      "source_sha256": "5cc8cfd2b631131dc2fe188fb1f9dbb8f45920c8076c1e542ddd12f131a309d3",
-      "english": "Mukyu. Fank you! One more time!"
     },
     {
       "id": "patchouli.young.o_badge_envy",
@@ -8633,40 +5526,6 @@
       "english": "Uu... Remilia is going somewhere even easier!"
     },
     {
-      "id": "remilia.adult.o_lesson_praised",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、えへへっ！ れみりあ、できたのだ！",
-      "chinese": "呜——嘿嘿！蕾米莉亚做到了咚！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_lesson_praised"
-      },
-      "source_sha256": "f4a3722ea73d3dd3bce70aa22e42ee0bb5e907ad208cc47c4b1329c06e504907",
-      "english": "Uu... Hehe! Remilia did it!"
-    },
-    {
-      "id": "remilia.adult.o_lesson_praised2",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、ありがとのだ！ もっと やるのだ！",
-      "chinese": "呜——谢谢咚！还要再来咚！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_lesson_praised2"
-      },
-      "source_sha256": "f59b5b7236025cee155c6d6f46201991dd4afc1640b2a7516986e7c2066b8988",
-      "english": "Uu... Thank you! I'll do it again!"
-    },
-    {
       "id": "remilia.adult.o_badge_envy",
       "species": "remilia",
       "age": "adult",
@@ -8971,40 +5830,6 @@
       },
       "source_sha256": "694309e54b4a7b5ef0e9bf8564ae360433c5f56b8845814f5c5f2e789326490e",
       "english": "Uu... I'm going somewhere even easier!"
-    },
-    {
-      "id": "remilia.young.o_lesson_praised",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、えへへっ！ できちゃのだ！",
-      "chinese": "呜——嘿嘿！窝会惹咚！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_lesson_praised"
-      },
-      "source_sha256": "ed84aa28e985837e75b0e71ce4887a15f447194869a5640f102b5481c023235d",
-      "english": "Uu... Hehe! I did it!"
-    },
-    {
-      "id": "remilia.young.o_lesson_praised2",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、ありがちょのだ！ もういっかい！",
-      "chinese": "呜——蟹蟹咚！再来一次！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_lesson_praised2"
-      },
-      "source_sha256": "e37cc79370dcc1c73db076d8dd1a0442f30fc1baff23573295aed1c08c620301",
-      "english": "Uu... Fank you! One more time!"
     },
     {
       "id": "remilia.young.o_badge_envy",
@@ -9313,40 +6138,6 @@
       "english": "Uu... Flandre is going somewhere even easier!"
     },
     {
-      "id": "flandre.adult.o_lesson_praised",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、えへへっ！ ふらん、できたよ！",
-      "chinese": "呜——嘿嘿！芙兰做到啦哦！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_lesson_praised"
-      },
-      "source_sha256": "9811a0f7112d301167261961df052420c3ba198c862253325a45daf0fe18d4b3",
-      "english": "Uu... Hehe! Flandre did it!"
-    },
-    {
-      "id": "flandre.adult.o_lesson_praised2",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、ありがとよ！ もっと やるよ！",
-      "chinese": "呜——谢谢哦！还要再来哦！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_lesson_praised2"
-      },
-      "source_sha256": "0f7f6cb335993fb277abf3f0c7479ea14825e2440c2294a7462ae650f8ec5bb4",
-      "english": "Uu... Thank you! I'll do it again!"
-    },
-    {
       "id": "flandre.adult.o_badge_envy",
       "species": "flandre",
       "age": "adult",
@@ -9653,40 +6444,6 @@
       "english": "Uu... I'm going somewhere even easier!"
     },
     {
-      "id": "flandre.young.o_lesson_praised",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、えへへっ！ できちゃよぅ！",
-      "chinese": "呜——嘿嘿！窝会惹哟！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_lesson_praised"
-      },
-      "source_sha256": "1643a2ff6648d288dc67b8d3cf6b0225a0243119bf9911e30435a78a85c2bb1a",
-      "english": "Uu... Hehe! I did it!"
-    },
-    {
-      "id": "flandre.young.o_lesson_praised2",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、ありがちょよぅ！ もういっかい！",
-      "chinese": "呜——蟹蟹哟！再来一次！",
-      "events": [
-        "lesson_praised"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_lesson_praised2"
-      },
-      "source_sha256": "53bce4c9a48576ae74d6b0e3e6f8585a784879d13c721f684de234908ec89b22",
-      "english": "Uu... Fank you! One more time!"
-    },
-    {
       "id": "flandre.young.o_badge_envy",
       "species": "flandre",
       "age": "young",
@@ -9804,40 +6561,6 @@
         "id": "reimu.adult.o_badge_taken"
       },
       "source_sha256": "534783238a061558e9773299db854f0a1df6ad909a7170b655ade47eb4136b17"
-    },
-    {
-      "id": "reimu.adult.o_spray_drowsy",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "あまい におい……ねむねむよ……",
-      "chinese": "甜甜的味道……困了哟……",
-      "english": "It smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_spray_drowsy"
-      },
-      "source_sha256": "addc60a26d39a3823f402407ecdebd72752900a8a1dc66fad3745d4a6ca2374d"
-    },
-    {
-      "id": "reimu.adult.o_spray_drowsy2",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ふわぁ……ちから、はいらないよ……",
-      "chinese": "呼啊……没力气了哟……",
-      "english": "Yawn... I've no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_spray_drowsy2"
-      },
-      "source_sha256": "7256dd01806ad6048c81618e325b6c1e62198b4974af662c97670e91efec6778"
     },
     {
       "id": "reimu.adult.o_basket_refuse",
@@ -10029,40 +6752,6 @@
       "source_sha256": "641b6c5702d00d925e380dfe7f884b574203e50b49234f8bb0bf947343268bea"
     },
     {
-      "id": "reimu.young.o_spray_drowsy",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "あみゃい におい……ねむねむよぉ……",
-      "chinese": "搞甜的味道……困困哟……",
-      "english": "Smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_spray_drowsy"
-      },
-      "source_sha256": "0d7fdf99e9058040846ed6dab8655dbd3cde687ebf9a48f5c065436ce97396e8"
-    },
-    {
-      "id": "reimu.young.o_spray_drowsy2",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ふわぁ……ちから、はいらにゃいよぉ……",
-      "chinese": "呼啊……窝没力气惹哟……",
-      "english": "Yawn... no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_spray_drowsy2"
-      },
-      "source_sha256": "877a0c8365b62e43ce411c17bad27608601f270a167564319eb2872c7b7b2f9f"
-    },
-    {
       "id": "reimu.young.o_basket_refuse",
       "species": "reimu",
       "age": "young",
@@ -10250,40 +6939,6 @@
         "id": "marisa.adult.o_badge_taken"
       },
       "source_sha256": "5f6b04ce415941665a2f4cf6cb0f441458a8f50fdb1f03f1184c1a3b900be8fd"
-    },
-    {
-      "id": "marisa.adult.o_spray_drowsy",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "あまい におい……ねむねむのぜ……",
-      "chinese": "甜甜的味道……困了贼……",
-      "english": "It smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_spray_drowsy"
-      },
-      "source_sha256": "6038c031c1f298c7027dea2a96431fb8eb41034de3e588d3ec72434d155e9ba2"
-    },
-    {
-      "id": "marisa.adult.o_spray_drowsy2",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ふわぁ……ちから、はいらないのぜ……",
-      "chinese": "呼啊……没力气了贼……",
-      "english": "Yawn... I've no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_spray_drowsy2"
-      },
-      "source_sha256": "6ad0bd575940b6f4a2abff00482ab3e8084b6ac20b60e1c3f8a2aee3d0579348"
     },
     {
       "id": "marisa.adult.o_basket_refuse",
@@ -10475,40 +7130,6 @@
       "source_sha256": "5b31cca2bd4f387a6bb82459c5de8433568e3047aa93b9465c34c61b4e48808d"
     },
     {
-      "id": "marisa.young.o_spray_drowsy",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "あみゃい におい……ねむねむのじぇ……",
-      "chinese": "搞甜的味道……困困惹杰……",
-      "english": "Smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_spray_drowsy"
-      },
-      "source_sha256": "dba87c5289c4d05b1e502016c578d2a3145610203679917a95803ef46ce9e0c7"
-    },
-    {
-      "id": "marisa.young.o_spray_drowsy2",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ふわぁ……ちから、はいらにゃいのじぇ……",
-      "chinese": "呼啊……窝没力气惹杰……",
-      "english": "Yawn... no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_spray_drowsy2"
-      },
-      "source_sha256": "fa1881b6c70f7ae32533a7087bfcb611e8f5fbddbd212b01782675a51d10ba31"
-    },
-    {
       "id": "marisa.young.o_basket_refuse",
       "species": "marisa",
       "age": "young",
@@ -10696,40 +7317,6 @@
         "id": "alice.adult.o_badge_taken"
       },
       "source_sha256": "43f5092f72a446d5e974e480c817254381f8cfc6549a68cffeaff54c096e851b"
-    },
-    {
-      "id": "alice.adult.o_spray_drowsy",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "あまい におい……ねむねむわ……",
-      "chinese": "甜甜的味道……困了哇……",
-      "english": "It smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_spray_drowsy"
-      },
-      "source_sha256": "ea4effcd0974d354399caa012c725b3b934607711c1ae60164ee2c9c5a2ee729"
-    },
-    {
-      "id": "alice.adult.o_spray_drowsy2",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ふわぁ……ちから、はいらないわ……",
-      "chinese": "呼啊……没力气了哇……",
-      "english": "Yawn... I've no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_spray_drowsy2"
-      },
-      "source_sha256": "1d5bb50921b7a99aa09aefaba946dc79ca361ec226c749837eb1c17af24d1a7d"
     },
     {
       "id": "alice.adult.o_basket_refuse",
@@ -10921,40 +7508,6 @@
       "source_sha256": "b2e4613a122b145e7025cedd0a99d1ca07870c5109bd87a5fdba2c0015069e5e"
     },
     {
-      "id": "alice.young.o_spray_drowsy",
-      "species": "alice",
-      "age": "young",
-      "japanese": "あみゃい におい……ねむねむわ……",
-      "chinese": "搞甜的味道……困困哇……",
-      "english": "Smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_spray_drowsy"
-      },
-      "source_sha256": "e4b401fc531a2549e1ec9c5fa60630fbc20933e818e61d7820f91266294f26a7"
-    },
-    {
-      "id": "alice.young.o_spray_drowsy2",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ふわぁ……ちから、はいらにゃいわ……",
-      "chinese": "呼啊……窝没力气惹哇……",
-      "english": "Yawn... no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_spray_drowsy2"
-      },
-      "source_sha256": "3e468171b4ba8bc11a65aa74ea1b8d71dfcb1e48fddfd4104fa7ab6769fd2ce8"
-    },
-    {
       "id": "alice.young.o_basket_refuse",
       "species": "alice",
       "age": "young",
@@ -11142,40 +7695,6 @@
         "id": "chen.adult.o_badge_taken"
       },
       "source_sha256": "9c2d2998cb5eda4b5846d8e73c9eecb60b743adf9cb8fab18ac5daef33872c9e"
-    },
-    {
-      "id": "chen.adult.o_spray_drowsy",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "あまい におい……ねむねむよー……",
-      "chinese": "甜甜的味道……困了哟——……",
-      "english": "It smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_spray_drowsy"
-      },
-      "source_sha256": "a923a2f8fdf30ec6b38235fcd2ca82ba5c8d2f711aac812b7ab1e061bcf130f1"
-    },
-    {
-      "id": "chen.adult.o_spray_drowsy2",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ふわぁ……ちから、はいらないよー……",
-      "chinese": "呼啊……没力气了哟——……",
-      "english": "Yawn... I've no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_spray_drowsy2"
-      },
-      "source_sha256": "db370578656056eb80fe0ab688e60ab5dc330826de2cf3ae3f9220e3ed606a8b"
     },
     {
       "id": "chen.adult.o_basket_refuse",
@@ -11367,40 +7886,6 @@
       "source_sha256": "4aa4d2f2509f61a1ec10f9a4c358eaad0628bd28e9d6a9113259079194441d76"
     },
     {
-      "id": "chen.young.o_spray_drowsy",
-      "species": "chen",
-      "age": "young",
-      "japanese": "あみゃい におい……ねむねむよぅ……",
-      "chinese": "搞甜的味道……困困哟——……",
-      "english": "Smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_spray_drowsy"
-      },
-      "source_sha256": "d2184b394f0fa4528b2699b93de298dc763938e89bc423c97f3841c14fc219d3"
-    },
-    {
-      "id": "chen.young.o_spray_drowsy2",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ふわぁ……ちから、はいらにゃいよぅ……",
-      "chinese": "呼啊……窝没力气惹哟——……",
-      "english": "Yawn... no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_spray_drowsy2"
-      },
-      "source_sha256": "f887c9be003abc178cd3133591ac11f11d73196200ce53053bfa8983ca8517e5"
-    },
-    {
       "id": "chen.young.o_basket_refuse",
       "species": "chen",
       "age": "young",
@@ -11588,40 +8073,6 @@
         "id": "patchouli.adult.o_badge_taken"
       },
       "source_sha256": "c2d434348ed5ea086c2a710c3b5bf020ac4b73c23d377e7c627f6c2012401d1c"
-    },
-    {
-      "id": "patchouli.adult.o_spray_drowsy",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。あまい におい……ねむねむわ……",
-      "chinese": "姆啾。甜甜的味道……困了哇……",
-      "english": "Mukyu. It smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_spray_drowsy"
-      },
-      "source_sha256": "8386ffe4f2e3cb95d13294fd277e265a3db18935b361dbfbd6e879ec994e2902"
-    },
-    {
-      "id": "patchouli.adult.o_spray_drowsy2",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。ふわぁ……ちから、はいらないわ……",
-      "chinese": "姆啾。呼啊……没力气了哇……",
-      "english": "Mukyu. Yawn... I've no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_spray_drowsy2"
-      },
-      "source_sha256": "d4afb6b83a9a86975c7c679fb0c4d8a69a6f10513b36cb834e802036088ff68e"
     },
     {
       "id": "patchouli.adult.o_basket_refuse",
@@ -11813,40 +8264,6 @@
       "source_sha256": "09a0cdba37b22bb7481588aff3db6935f81bba9ad42e21f23dd9d81ca8200c1a"
     },
     {
-      "id": "patchouli.young.o_spray_drowsy",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。あみゃい におい……ねむねむわ……",
-      "chinese": "姆啾。搞甜的味道……困困哇……",
-      "english": "Mukyu. Smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_spray_drowsy"
-      },
-      "source_sha256": "2b05e8d2751e49df85e7bfdbd7b7b53228a84db28db8b1e0fd58aa55b5dc7be9"
-    },
-    {
-      "id": "patchouli.young.o_spray_drowsy2",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。ふわぁ……ちから、はいらにゃいわ……",
-      "chinese": "姆啾。呼啊……窝没力气惹哇……",
-      "english": "Mukyu. Yawn... no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_spray_drowsy2"
-      },
-      "source_sha256": "fd43b9a1b2d7ac9c06bc2a2b6c8bf5d848ef448554a9a0c887d40c2e501f6598"
-    },
-    {
       "id": "patchouli.young.o_basket_refuse",
       "species": "patchouli",
       "age": "young",
@@ -12034,40 +8451,6 @@
         "id": "remilia.adult.o_badge_taken"
       },
       "source_sha256": "0efa13a8b8d532e35957a739599b90647fe9e3702cb6ac81374e5dc8d6e39a97"
-    },
-    {
-      "id": "remilia.adult.o_spray_drowsy",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、あまい におい……ねむねむのだ……",
-      "chinese": "呜——甜甜的味道……困了咚……",
-      "english": "Uu... It smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_spray_drowsy"
-      },
-      "source_sha256": "6eb215a7cef3a20bf76c368a75471141e71308aa8657cd371a54a070c79708d1"
-    },
-    {
-      "id": "remilia.adult.o_spray_drowsy2",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、ふわぁ……ちから、はいらないのだ……",
-      "chinese": "呜——呼啊……没力气了咚……",
-      "english": "Uu... Yawn... I've no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_spray_drowsy2"
-      },
-      "source_sha256": "ec8a69282ec7ee899c1f0bb587f28ffd29f7d892f3b973543d79e411e3f84daf"
     },
     {
       "id": "remilia.adult.o_basket_refuse",
@@ -12310,40 +8693,6 @@
       "source_sha256": "307c395eb1f46af644af724e0f00a9a16a3a22f333b6cc9ad5903896586b83b6"
     },
     {
-      "id": "remilia.young.o_spray_drowsy",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、あみゃい におい……ねむねむのだ……",
-      "chinese": "呜——搞甜的味道……困困咚……",
-      "english": "Uu... Smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_spray_drowsy"
-      },
-      "source_sha256": "83a31365f53a0ec5b0dbd474536ed325e71d0a98b6c89d5a6745c143938b08b0"
-    },
-    {
-      "id": "remilia.young.o_spray_drowsy2",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、ふわぁ……ちから、はいらにゃいのだ……",
-      "chinese": "呜——呼啊……窝没力气惹咚……",
-      "english": "Uu... Yawn... no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_spray_drowsy2"
-      },
-      "source_sha256": "392674927f8b5a707ce20aea0281d2e35c8a8f4a1bb36c8dd3fb00e13fbaa300"
-    },
-    {
       "id": "remilia.young.o_basket_refuse",
       "species": "remilia",
       "age": "young",
@@ -12584,40 +8933,6 @@
       "source_sha256": "23de2a132f43381ec72ad008a7169479ef607feee8148622b23c94014bd0f10a"
     },
     {
-      "id": "flandre.adult.o_spray_drowsy",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、あまい におい……ねむねむよ……",
-      "chinese": "呜——甜甜的味道……困了哦……",
-      "english": "Uu... It smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_spray_drowsy"
-      },
-      "source_sha256": "39c1b85df66033271597108eaf7d314aa8f64a9cffeab8b40c5eb22519398e6a"
-    },
-    {
-      "id": "flandre.adult.o_spray_drowsy2",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、ふわぁ……ちから、はいらないよ……",
-      "chinese": "呜——呼啊……没力气了哦……",
-      "english": "Uu... Yawn... I've no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_spray_drowsy2"
-      },
-      "source_sha256": "fccebd112a79794210443b86a4d961655abe884535d44c44e2c812b43d66326f"
-    },
-    {
       "id": "flandre.adult.o_basket_refuse",
       "species": "flandre",
       "age": "adult",
@@ -12856,40 +9171,6 @@
         "id": "flandre.young.o_badge_taken"
       },
       "source_sha256": "df10f5ef41101f53914a576181045894b415eb6a3c41c4db6f2494ac870d5508"
-    },
-    {
-      "id": "flandre.young.o_spray_drowsy",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、あみゃい におい……ねむねむよぅ……",
-      "chinese": "呜——搞甜的味道……困困哟……",
-      "english": "Uu... Smells sweet... sleepy...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_spray_drowsy"
-      },
-      "source_sha256": "6f05bf00816de0afc47e497df920cf0db4aa117eeb4025c59538982c3616a225"
-    },
-    {
-      "id": "flandre.young.o_spray_drowsy2",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、ふわぁ……ちから、はいらにゃいよぅ……",
-      "chinese": "呜——呼啊……窝没力气惹哟……",
-      "english": "Uu... Yawn... no strength left...",
-      "events": [
-        "spray_drowsy"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_spray_drowsy2"
-      },
-      "source_sha256": "51d80e5603c66932b866f9f5f7af5864ed3aa7ad2afb4100cb33b1f0a2fa4ded"
     },
     {
       "id": "flandre.young.o_basket_refuse",
@@ -15425,244 +11706,6 @@
       },
       "source_sha256": "fa4000113341145f92ce24c3e9a44b32e3a8b491c668acf9d36c2ea6b835d66b",
       "english": "Uu... Mr. Human... the stray picked on me..."
-    },
-    {
-      "id": "reimu.adult.o_plea_sad",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ゆぅ……かって もらえないよ……",
-      "chinese": "油呜……还是没有人类先生养哟……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_plea_sad"
-      },
-      "source_sha256": "85a64458d380a57977355921c73ec36334384e22a3d0b03707b4d1b5ffb12da5",
-      "english": "Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "reimu.young.o_plea_sad",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ゆぅ……かって くれにゃいよぉ……",
-      "chinese": "油呜……还是没有人类先生养窝哟……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_plea_sad"
-      },
-      "source_sha256": "4fd79c65f76558dc1f91f0dc4a4208cd07ee315419e3fbf5e525ad32fa9476b0",
-      "english": "Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "marisa.adult.o_plea_sad",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ゆぅ……かって もらえないのぜ……",
-      "chinese": "油呜……还是没有人类先生养贼……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_plea_sad"
-      },
-      "source_sha256": "2f43185a67fb7324f9aab816074ad24a5bc03a6ee391d34ba0613eadda65103b",
-      "english": "Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "marisa.young.o_plea_sad",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ゆぅ……かって くれにゃいのじぇ……",
-      "chinese": "油呜……还是没有人类先生养窝惹杰……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_plea_sad"
-      },
-      "source_sha256": "91e4494712cfe0c4fa507ddad8a5afd4515dace1729b3a561336257686ba5df1",
-      "english": "Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "alice.adult.o_plea_sad",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ゆぅ……かって もらえないわ……",
-      "chinese": "油呜……还是没有人类先生养哇……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_plea_sad"
-      },
-      "source_sha256": "aa9eafe576d4c80d38ad34c2129abdd80977b99ed53355e62c34e5c9aac7c079",
-      "english": "Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "alice.young.o_plea_sad",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ゆぅ……かって くれにゃいわ……",
-      "chinese": "油呜……还是没有人类先生养窝哇……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_plea_sad"
-      },
-      "source_sha256": "5533a4be4823ac9867eaa3d2b2c3b5a4658d1e27465b8eaf3ddd1e1a5e8a8fbc",
-      "english": "Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "chen.adult.o_plea_sad",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ゆぅ……かって もらえないよー……",
-      "chinese": "油呜……还是没有人类先生养哟——……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_plea_sad"
-      },
-      "source_sha256": "d76d198d9c6c2ba8101af1a3c318012a341f48eb7ab109597f32bebc8f525789",
-      "english": "Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "chen.young.o_plea_sad",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ゆぅ……かって くれにゃいよぅ……",
-      "chinese": "油呜……还是没有人类先生养窝哟——……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_plea_sad"
-      },
-      "source_sha256": "8e329f96f351145e8a010508e82c05fe367385a94010d598d8543d9b1c5de940",
-      "english": "Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "patchouli.adult.o_plea_sad",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ。ゆぅ……かって もらえないわ……",
-      "chinese": "姆啾。油呜……还是没有人类先生养哇……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_plea_sad"
-      },
-      "source_sha256": "8e2c2499130b02d3b8e43d76fda3df58d7c30bad76197f0c322f7e26a2b9dacc",
-      "english": "Mukyu. Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "patchouli.young.o_plea_sad",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ。ゆぅ……かって くれにゃいわ……",
-      "chinese": "姆啾。油呜……还是没有人类先生养窝哇……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_plea_sad"
-      },
-      "source_sha256": "19f80cd3b2a34f190553de73c4fe6b2553cf56e21d75b73266ddabcbdf7ba7df",
-      "english": "Mukyu. Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "remilia.adult.o_plea_sad",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、ゆぅ……かって もらえないのだ……",
-      "chinese": "呜——油呜……还是没有人类先生养咚……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_plea_sad"
-      },
-      "source_sha256": "8b41a8b2bfa78b84b5c1f57b07bdca80dbee15f6357905f8c19629b36484b61f",
-      "english": "Uu... Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "remilia.young.o_plea_sad",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、ゆぅ……かって くれにゃいのだ……",
-      "chinese": "呜——油呜……还是没有人类先生养窝咚……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_plea_sad"
-      },
-      "source_sha256": "17832709e804121806d4150a9049dbd61b2c5f68011c0a76421c95da996fc03c",
-      "english": "Uu... Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "flandre.adult.o_plea_sad",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、ゆぅ……かって もらえないよ……",
-      "chinese": "呜——油呜……还是没有人类先生养哦……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_plea_sad"
-      },
-      "source_sha256": "73bf040e4a5d45149033ca196e6d9e9ffad023276384321c672557b3a3321fc4",
-      "english": "Uu... Yuu... nobody wants to keep me..."
-    },
-    {
-      "id": "flandre.young.o_plea_sad",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、ゆぅ……かって くれにゃいよぅ……",
-      "chinese": "呜——油呜……还是没有人类先生养窝哟……",
-      "events": [
-        "plea_sad"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_plea_sad"
-      },
-      "source_sha256": "ea1834e36053393a91f67b581d0354ea97eed2182f62038b2a79272dfe09d52f",
-      "english": "Uu... Yuu... nobody wants to keep me..."
     },
     {
       "id": "reimu.adult.o_badge_pity",
@@ -19411,80 +15454,9 @@
       },
       "source_sha256": "fe7b3478f004e66237aa555fede4646435f346c18da0b539c48eb9e7036f0502",
       "events": [
-        "hello",
-        "hatched"
+        "hello"
       ],
       "english": "Chake it eashy!"
-    },
-    {
-      "id": "reimu.baby.h112_1128",
-      "origin": "hakkei112",
-      "species": "reimu",
-      "age": "baby",
-      "japanese": "ゆんやぁぁぁ！いちゃいよぉぉぉ！",
-      "chinese": "油嗯呀啊啊啊！搞痛搞痛哦哦哦！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/reimu/aka/akama_serifu.txt",
-        "line": 1128,
-        "key": "ma_aka_itami_1_1",
-        "raw": "\"ゆんやぁぁぁ！いちゃいよぉぉぉ！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/reimu/aka/akama_serifu.txt",
-        "line": 1128
-      },
-      "source_sha256": "8a4d8669edd875ebff14e8a3f103babbb5f18e42b81c54c06f5f360a669291ec",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It huwts!"
-    },
-    {
-      "id": "reimu.baby.h112_4181",
-      "origin": "hakkei112",
-      "species": "reimu",
-      "age": "baby",
-      "japanese": "ゆピィィィィ！こわいんぢゃよぉぉぉ！！",
-      "chinese": "油噼噫噫噫噫！搞口怕哟！！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/reimu/aka/akama_serifu.txt",
-        "line": 4181,
-        "key": "ma_aka_kabe_don_3",
-        "raw": "\"ゆピィィィィ！こわいんぢゃよぉぉぉ！！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/reimu/aka/akama_serifu.txt",
-        "line": 4178
-      },
-      "source_sha256": "e28c334f24e9bd905a97e9a8eb45c29c9c407a84de962304bb21f49fb8f0d705",
-      "events": [
-        "hurt_flee"
-      ],
-      "english": "Yupeee! It's scawy!"
-    },
-    {
-      "id": "reimu.baby.h112_0984",
-      "origin": "hakkei112",
-      "species": "reimu",
-      "age": "baby",
-      "japanese": "ゆ゛っ……ゆ゛っ……",
-      "chinese": "油……油……",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/reimu/aka/akama_serifu.txt",
-        "line": 984,
-        "key": "ma_aka_hanyou_hinsi_2",
-        "raw": "\"ゆ゛っ……ゆ゛っ……\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/reimu/aka/akama_serifu.txt",
-        "line": 984
-      },
-      "source_sha256": "d33c45a128a8742ef6bab9fb7e17527532542ae40f7dbe90484119e60ef9b906",
-      "events": [
-        "dying"
-      ],
-      "english": "Yu... yu..."
     },
     {
       "id": "marisa.baby.h112_0017",
@@ -19505,80 +15477,9 @@
       },
       "source_sha256": "fe7b3478f004e66237aa555fede4646435f346c18da0b539c48eb9e7036f0502",
       "events": [
-        "hello",
-        "hatched"
+        "hello"
       ],
       "english": "Chake it eashy!"
-    },
-    {
-      "id": "marisa.baby.h112_1133",
-      "origin": "hakkei112",
-      "species": "marisa",
-      "age": "baby",
-      "japanese": "ゆんやぁぁぁ！いちゃいよぉぉぉ！",
-      "chinese": "油嗯呀啊啊啊！搞痛搞痛哦哦哦哦！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/marisa/aka/akama_serifu.txt",
-        "line": 1133,
-        "key": "ma_aka_itami_1_1",
-        "raw": "\"ゆんやぁぁぁ！いちゃいよぉぉぉ！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/marisa/aka/akama_serifu.txt",
-        "line": 1133
-      },
-      "source_sha256": "8a4d8669edd875ebff14e8a3f103babbb5f18e42b81c54c06f5f360a669291ec",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It huwts!"
-    },
-    {
-      "id": "marisa.baby.h112_4183",
-      "origin": "hakkei112",
-      "species": "marisa",
-      "age": "baby",
-      "japanese": "ゆピィィィィ！こわいんだじぇぇぇぇ！！",
-      "chinese": "油噼噫噫噫噫！搞口怕杰！！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/marisa/aka/akama_serifu.txt",
-        "line": 4183,
-        "key": "ma_aka_kabe_don_3",
-        "raw": "\"ゆピィィィィ！こわいんだじぇぇぇぇ！！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/marisa/aka/akama_serifu.txt",
-        "line": 4182
-      },
-      "source_sha256": "0b0fb2833f77f09ea02a7c399b72368877fa3f4c03f7f72deef281435f8cf98a",
-      "events": [
-        "hurt_flee"
-      ],
-      "english": "Yupeee! It's scawy!"
-    },
-    {
-      "id": "marisa.baby.h112_0988",
-      "origin": "hakkei112",
-      "species": "marisa",
-      "age": "baby",
-      "japanese": "ゆ゛っ……ゆ゛っ……",
-      "chinese": "油……油……",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/marisa/aka/akama_serifu.txt",
-        "line": 988,
-        "key": "ma_aka_hanyou_hinsi_2",
-        "raw": "\"ゆ゛っ……ゆ゛っ……\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/marisa/aka/akama_serifu.txt",
-        "line": 988
-      },
-      "source_sha256": "d33c45a128a8742ef6bab9fb7e17527532542ae40f7dbe90484119e60ef9b906",
-      "events": [
-        "dying"
-      ],
-      "english": "Yu... yu..."
     },
     {
       "id": "alice.baby.h112_0017",
@@ -19602,52 +15503,6 @@
         "hello"
       ],
       "english": "Chake it eashy!"
-    },
-    {
-      "id": "reimu.adult.h112_4264",
-      "origin": "hakkei112",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ゆピィィィィ！こわいんだよぉぉぉぉ！！",
-      "chinese": "油噼噫噫噫噫！好可怕哟！！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/reimu/sei/seima_serifu.txt",
-        "line": 4264,
-        "key": "ma_sei_kabe_don_3",
-        "raw": "\"ゆピィィィィ！こわいんだよぉぉぉぉ！！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/reimu/sei/seima_serifu.txt",
-        "line": 4264
-      },
-      "source_sha256": "ce7485686287b831ef206516f537325c4ec04fde834abe1a6907c1d40a0aa370",
-      "events": [
-        "hurt_flee"
-      ],
-      "english": "Yupeee! I'm scared!"
-    },
-    {
-      "id": "reimu.adult.h112_0892",
-      "origin": "hakkei112",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ゆ゛っ……ゆ゛っ……",
-      "chinese": "油……油……",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/reimu/sei/seima_serifu.txt",
-        "line": 892,
-        "key": "ma_sei_hanyou_hinsi_2",
-        "raw": "\"ゆ゛っ……ゆ゛っ……\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/reimu/sei/seima_serifu.txt",
-        "line": 892
-      },
-      "source_sha256": "d33c45a128a8742ef6bab9fb7e17527532542ae40f7dbe90484119e60ef9b906",
-      "events": [
-        "dying"
-      ],
-      "english": "Yu... yu..."
     },
     {
       "id": "reimu.adult.h112_2655",
@@ -19691,56 +15546,9 @@
       },
       "source_sha256": "82b217853ba0947a78cfff1290c4e5d60cfd3d5226da359a46c206f709d0298f",
       "events": [
-        "expecting",
         "house_hatched"
       ],
       "english": "Little one! Take it easy as you grow!"
-    },
-    {
-      "id": "marisa.adult.h112_4265",
-      "origin": "hakkei112",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ゆピィィィィ！こわいんだぜぇぇぇぇ！！",
-      "chinese": "油噼噫噫噫噫！好可怕贼！！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/marisa/sei/seima_serifu.txt",
-        "line": 4265,
-        "key": "ma_sei_kabe_don_3",
-        "raw": "\"ゆピィィィィ！こわいんだぜぇぇぇぇ！！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/marisa/sei/seima_serifu.txt",
-        "line": 4264
-      },
-      "source_sha256": "f9247684de399501f6201e8dea11b4894046b0cf89089ede1d0674a997c7694c",
-      "events": [
-        "hurt_flee"
-      ],
-      "english": "Yupeee! I'm scared!"
-    },
-    {
-      "id": "marisa.adult.h112_0893",
-      "origin": "hakkei112",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ゆ゛っ……ゆ゛っ……",
-      "chinese": "油……油……",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/marisa/sei/seima_serifu.txt",
-        "line": 893,
-        "key": "ma_sei_hanyou_hinsi_2",
-        "raw": "\"ゆ゛っ……ゆ゛っ……\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/marisa/sei/seima_serifu.txt",
-        "line": 892
-      },
-      "source_sha256": "d33c45a128a8742ef6bab9fb7e17527532542ae40f7dbe90484119e60ef9b906",
-      "events": [
-        "dying"
-      ],
-      "english": "Yu... yu..."
     },
     {
       "id": "marisa.adult.h112_2656",
@@ -19784,101 +15592,7 @@
       },
       "source_sha256": "c6dc00e521b7ba50b3d15d7128845b5057c006ff20222eaf1f59b0e121bbc63f",
       "events": [
-        "expecting",
         "house_hatched"
-      ],
-      "english": "Little one! Take it easy as you grow!"
-    },
-    {
-      "id": "alice.adult.h112_1037",
-      "origin": "hakkei112",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ゆんやぁぁぁ！いたいわぁぁぁ！",
-      "chinese": "油嗯呀啊啊啊！好痛好痛哇啊啊啊！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/arisu/sei/seima_serifu.txt",
-        "line": 1037,
-        "key": "ma_sei_itami_1_1",
-        "raw": "\"ゆんやぁぁぁ！いたいわぁぁぁ！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/arisu/sei/seima_serifu.txt",
-        "line": 1037
-      },
-      "source_sha256": "79fa999715021680e11f249021a50a2928992c406176cd50ead066ca7551e282",
-      "events": [
-        "wounded",
-        "hurt_flee"
-      ],
-      "english": "Yunyaaa! It hurts!"
-    },
-    {
-      "id": "alice.adult.h112_4264",
-      "origin": "hakkei112",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ゆピィィィィ！こわいわぁぁぁぁ！！",
-      "chinese": "油噼噫噫噫噫！好可怕哇啊啊啊啊！！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/arisu/sei/seima_serifu.txt",
-        "line": 4264,
-        "key": "ma_sei_kabe_don_3",
-        "raw": "\"ゆピィィィィ！こわいわぁぁぁぁ！！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/arisu/sei/seima_serifu.txt",
-        "line": 4264
-      },
-      "source_sha256": "69f043e91f52c9f1da5e9532345ad120f4fc5c1362aabc5b528a071c87c31df2",
-      "events": [
-        "hurt_flee"
-      ],
-      "english": "Yupeee! I'm scared!"
-    },
-    {
-      "id": "alice.adult.h112_0892",
-      "origin": "hakkei112",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ゆ゛っ……ゆ゛っ……",
-      "chinese": "油……油……",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/arisu/sei/seima_serifu.txt",
-        "line": 892,
-        "key": "ma_sei_hanyou_hinsi_2",
-        "raw": "\"ゆ゛っ……ゆ゛っ……\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/arisu/sei/seima_serifu.txt",
-        "line": 892
-      },
-      "source_sha256": "d33c45a128a8742ef6bab9fb7e17527532542ae40f7dbe90484119e60ef9b906",
-      "events": [
-        "dying"
-      ],
-      "english": "Yu... yu..."
-    },
-    {
-      "id": "alice.adult.h112_1869",
-      "origin": "hakkei112",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "おちびちゃん！ ゆっくり おおきくなるわ！",
-      "chinese": "小贝比酱！油库里地长大哇！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/arisu/sei/seima_serifu.txt",
-        "line": 1869,
-        "key": "ma_sei_ninsin_1_3",
-        "raw": "\"おちびちゃん！ ゆっくり おおきくなるわ！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/arisu/sei/seima_serifu.txt",
-        "line": 1869
-      },
-      "source_sha256": "58474cb91b5aa0861fd63f38cf96a986e4cf0d7ed9d25c87b2e9db98dddbf883",
-      "events": [
-        "expecting"
       ],
       "english": "Little one! Take it easy as you grow!"
     },
@@ -20578,248 +16292,6 @@
         "id": "patchouli.young.o_junk_afraid"
       },
       "source_sha256": "752995ace9b589f1faa7aeb34e27b2914b8edbf1fcc3bcab1d0d23f7c8f351eb"
-    },
-    {
-      "id": "reimu.adult.o_home_declare",
-      "origin": "project-original",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ここが れいむの おうちだよ！",
-      "chinese": "这里是灵梦的家哟！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_home_declare"
-      },
-      "source_sha256": "45b0894ce60476efd21e827ebe4591c9635a27ee5cfb75cb534ec7b7915312a1",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Reimu's home!"
-    },
-    {
-      "id": "reimu.young.o_home_declare",
-      "origin": "project-original",
-      "species": "reimu",
-      "age": "young",
-      "japanese": "ここが れいむの おうちだよ！",
-      "chinese": "这里是灵梦的家哟！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.young.o_home_declare"
-      },
-      "source_sha256": "45b0894ce60476efd21e827ebe4591c9635a27ee5cfb75cb534ec7b7915312a1",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Reimu's home!"
-    },
-    {
-      "id": "marisa.adult.o_home_declare",
-      "origin": "project-original",
-      "species": "marisa",
-      "age": "adult",
-      "japanese": "ここが まりさの おうちだぜ！",
-      "chinese": "这里是魔理沙的家贼！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.adult.o_home_declare"
-      },
-      "source_sha256": "a6da002f5ecf9c0b3723a0d2a2cc0d71df101eb128bdf07b71ec5847021daabd",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Marisa's home!"
-    },
-    {
-      "id": "marisa.young.o_home_declare",
-      "origin": "project-original",
-      "species": "marisa",
-      "age": "young",
-      "japanese": "ここが まりさの おうちだぜ！",
-      "chinese": "这里是魔理沙的家贼！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "marisa.young.o_home_declare"
-      },
-      "source_sha256": "a6da002f5ecf9c0b3723a0d2a2cc0d71df101eb128bdf07b71ec5847021daabd",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Marisa's home!"
-    },
-    {
-      "id": "alice.adult.o_home_declare",
-      "origin": "project-original",
-      "species": "alice",
-      "age": "adult",
-      "japanese": "ここは ありすの とかいはな おうちよ！",
-      "chinese": "这是爱丽丝的都会派之家！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.adult.o_home_declare"
-      },
-      "source_sha256": "96bad22884be679059d2853fda2c239cae86718ff210954e1719d1f38906e8dc",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Alice's fashionable home!"
-    },
-    {
-      "id": "alice.young.o_home_declare",
-      "origin": "project-original",
-      "species": "alice",
-      "age": "young",
-      "japanese": "ここは ありすの とかいはな おうちよ！",
-      "chinese": "这是爱丽丝的都会派之家！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "alice.young.o_home_declare"
-      },
-      "source_sha256": "96bad22884be679059d2853fda2c239cae86718ff210954e1719d1f38906e8dc",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Alice's fashionable home!"
-    },
-    {
-      "id": "chen.adult.o_home_declare",
-      "origin": "project-original",
-      "species": "chen",
-      "age": "adult",
-      "japanese": "ここが ちぇんの おうちなんだよー！",
-      "chinese": "这里就是橙的家哟——！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.adult.o_home_declare"
-      },
-      "source_sha256": "b472d9f3f45dd331882f333af31af8ff97e3ca092739f600af4dde35c9e46059",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Chen's home!"
-    },
-    {
-      "id": "chen.young.o_home_declare",
-      "origin": "project-original",
-      "species": "chen",
-      "age": "young",
-      "japanese": "ここが ちぇんの おうちなんだよー！",
-      "chinese": "这里就是橙的家哟——！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "chen.young.o_home_declare"
-      },
-      "source_sha256": "b472d9f3f45dd331882f333af31af8ff97e3ca092739f600af4dde35c9e46059",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Chen's home!"
-    },
-    {
-      "id": "patchouli.adult.o_home_declare",
-      "origin": "project-original",
-      "species": "patchouli",
-      "age": "adult",
-      "japanese": "むきゅ、ここが ぱちゅりーの おうちよ。",
-      "chinese": "姆啾，这里是帕秋莉的家。",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.adult.o_home_declare"
-      },
-      "source_sha256": "3191f2027b8c8ebc4fae53715f08eda8066f9622c93f4a364c3e3a7666cf0ca0",
-      "events": [
-        "home_declare"
-      ],
-      "english": "Mukyu, this is Patchouli's home."
-    },
-    {
-      "id": "patchouli.young.o_home_declare",
-      "origin": "project-original",
-      "species": "patchouli",
-      "age": "young",
-      "japanese": "むきゅ、ここが ぱちゅりーの おうちよ。",
-      "chinese": "姆啾，这里是帕秋莉的家。",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "patchouli.young.o_home_declare"
-      },
-      "source_sha256": "3191f2027b8c8ebc4fae53715f08eda8066f9622c93f4a364c3e3a7666cf0ca0",
-      "events": [
-        "home_declare"
-      ],
-      "english": "Mukyu, this is Patchouli's home."
-    },
-    {
-      "id": "myon.miyo.adult.o_home_declare",
-      "origin": "project-original",
-      "species": "myon",
-      "age": "adult",
-      "quirk": "miyo",
-      "japanese": "ここが みょんの おうちだみょん！",
-      "chinese": "这里是咪呦的家，咪呦！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "myon.miyo.adult.o_home_declare"
-      },
-      "source_sha256": "bdc196728fb2d52d070467abaa2c101751321ae517ca05213d1c3e1d0dc9f8e9",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Myon's home, myon!"
-    },
-    {
-      "id": "myon.miyo.young.o_home_declare",
-      "origin": "project-original",
-      "species": "myon",
-      "age": "young",
-      "quirk": "miyo",
-      "japanese": "ここが みょんの おうちだみょん！",
-      "chinese": "这里是咪呦的家，咪呦！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "myon.miyo.young.o_home_declare"
-      },
-      "source_sha256": "bdc196728fb2d52d070467abaa2c101751321ae517ca05213d1c3e1d0dc9f8e9",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Myon's home, myon!"
-    },
-    {
-      "id": "myon.kinbao.adult.o_home_declare",
-      "origin": "project-original",
-      "species": "myon",
-      "age": "adult",
-      "quirk": "kinbao",
-      "japanese": "ここが きんぽーの おうちだよ！",
-      "chinese": "这里是金寶的家哟！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "myon.kinbao.adult.o_home_declare"
-      },
-      "source_sha256": "7a344973e71c23b91f5f785375612fad8cf2b264f206d0d6f3d0cb7d2adda10a",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Kinbao's home!"
-    },
-    {
-      "id": "myon.kinbao.young.o_home_declare",
-      "origin": "project-original",
-      "species": "myon",
-      "age": "young",
-      "quirk": "kinbao",
-      "japanese": "ここが きんぽーの おうちだよ！",
-      "chinese": "这里是金寶的家哟！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "myon.kinbao.young.o_home_declare"
-      },
-      "source_sha256": "7a344973e71c23b91f5f785375612fad8cf2b264f206d0d6f3d0cb7d2adda10a",
-      "events": [
-        "home_declare"
-      ],
-      "english": "This is Kinbao's home!"
     },
     {
       "id": "reimu.adult.o_hatless_scorn_2",
