@@ -168,11 +168,16 @@ final class SqueezeMarksTest {
         assertTrue(Math.abs(clampStretch.maxDir().y) > Math.abs(clampStretch.maxDir().x) * 3f,
                 "CLAMP crack must run vertically from Jacobian: " + clampStretch.maxDir());
 
-        // GRIP top/bottom press stretches horizontally -> crack slit runs predominantly horizontally (|x| > |y|).
-        var gripStretch = io.github.longshou.mcyukkuri.pose.SqueezeDeform.principalStretch(gripState, frame, cheek, frontNormal);
-        assertTrue(gripStretch.maxStretch() > 1.2f && gripStretch.minStretch() < 0.7f);
+        // GRIP top/bottom press stretches horizontally (compresses vertically at the pinched center; bulges laterally at cheeks).
+        var frontCenter = new Vector3f(0f, 4.4f, -5.8f);
+        var gripStretch = io.github.longshou.mcyukkuri.pose.SqueezeDeform.principalStretch(gripState, frame, frontCenter, frontNormal);
+        assertTrue(gripStretch.maxStretch() > 1.2f && gripStretch.minStretch() < 0.7f,
+                "GRIP center stretch unexpected: max=" + gripStretch.maxStretch() + " min=" + gripStretch.minStretch());
         assertTrue(Math.abs(gripStretch.maxDir().x) > Math.abs(gripStretch.maxDir().y) * 3f,
                 "GRIP crack must follow horizontal elongation from Jacobian: " + gripStretch.maxDir());
+        var gripCheek = io.github.longshou.mcyukkuri.pose.SqueezeDeform.principalStretch(gripState, frame, cheek, frontNormal);
+        assertTrue(gripCheek.maxStretch() > 1.2f && Math.abs(gripCheek.maxDir().x) > Math.abs(gripCheek.maxDir().y) * 3f,
+                "GRIP cheek stretch must still run horizontally: " + gripCheek);
 
         // Tear sites stay on visible skin outside the face center and progress strictly by force and softness.
         var clampSites = SqueezeMarks.pickTearSites(mesh, clampState, frame, false, SqueezeMarks.MAX_SQUEEZE_TEARS);
