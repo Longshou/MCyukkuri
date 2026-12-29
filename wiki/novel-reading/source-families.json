@@ -1,10 +1,14 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-10-17",
+  "reviewed_on": "2026-12-29",
   "rule": "不同网站、译本、阅读卡或图集入口不能自动增加独立作者／作品数量。下面只登记已见关系；未列项保持未知，不表示已证明独立。",
   "families": [
     {"id":"marara-travel-series","members":["N76","N82"],"relation":"同作者同一姐妹旅行系列的相邻篇目","basis":"マーラーあき作者目录同时列出两篇，N76 开头回指 11／16 的城镇；N82 只核读城市劳动片段，不增加独立作者数。","source_url":"https://w.atwiki.jp/futabayukkuriss/pages/2008.html"},
-    {"id":"maricha-hat-blog-author","members":["N79","N80","N81"],"relation":"同一博客同一发布署名，不同短篇","basis":"三篇页尾均署まりちゃのおぼーち（本体）；不按三位独立作者计，也不将同名魔理沙合为同一个体。","source_url":"https://yugyakuss.seesaa.net/article/431082295.html"},
+    {"id":"maricha-hat-blog-author","members":["N79","N80","N81","N121","N122","N123","N124","N125","N126","N127","N128","N129","N130","N131","N132","N133","N134","N135","N136","N137","N138","N139","N140","N141","N142","N143","N144","N145","N146","N147","N148","N149","N150","N151","N152","N153"],"relation":"同一博客同一发布署名（まりちゃのおぼーち（本体）），不同短篇与子系列","basis":"36 篇页尾均署まりちゃのおぼーち（本体）；不按 36 位独立作者计，也不将各篇同名魔理沙／灵梦合为同一个体。","source_url":"https://yugyakuss.seesaa.net/article/434535809.html"},
+    {"id":"seesaa-komarisa-mede","members":["N130","N131","N132","N133","N134","N147","N148","N150","N151","N152"],"relation":"同站「子まりさ愛で」系列","basis":"站内《関連作まとめ》列出全部 10 篇，属于 maricha-hat-blog-author 的子系列。","source_url":"https://yugyakuss.seesaa.net/article/434535809.html"},
+    {"id":"seesaa-suijo-mede","members":["N135","N149"],"relation":"同站「水上まりさ愛で」系列","basis":"站内《関連作まとめ》列出两篇，属于 maricha-hat-blog-author 的子系列。","source_url":"https://yugyakuss.seesaa.net/article/434535809.html"},
+    {"id":"seesaa-boukansha","members":["N123","N136","N137","N138","N141","N144"],"relation":"同站「傍観者」系列","basis":"站内《関連作まとめ》列出全部 6 篇，属于 maricha-hat-blog-author 的子系列。","source_url":"https://yugyakuss.seesaa.net/article/434535809.html"},
+    {"id":"seesaa-tanbo-suijo","members":["N127","N128","N129"],"relation":"同站「田んぼの水上まりさ」系列","basis":"站内《関連作まとめ》列出全部 3 篇，属于 maricha-hat-blog-author 的子系列。","source_url":"https://yugyakuss.seesaa.net/article/434535809.html"},
     {"id":"shell-inspired-story","members":["M09","L24","N75"],"relation":"N75 受漫画及原 SS 启发，采用不同发展","basis":"N75 开篇明确受キリライターあき漫画启发，后记链接原 SS 与漫画；作者身份未确认，不将 N75 署名为漫画作者，也不计作同一情节的独立重复见证。","source_url":"https://w.atwiki.jp/futabayukkuriss/pages/846.html"},
     {"id":"hatboat-ss-author","members":["N09","N13","L25"],"relation":"同作者；N09 与 L25 是同一书目","basis":"N13 正文后记写其他作品为波乗りまりさ；两篇只是同作者不同情节。","source_url":"https://w.atwiki.jp/yukkuri_gyakutai/pages/1468.html"},
     {"id":"shell-adaptation","members":["M09","L24"],"relation":"漫画改编同名 SS","basis":"M09 首页注明原作 SS；可分别引用文字与画面，但不重复计故事见证。"},
