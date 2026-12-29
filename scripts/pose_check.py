@@ -38,7 +38,7 @@ def java_sources():
         'motor/geom/BodyShape.java', 'motor/geom/BraidChain.java', 'motor/geom/ContactStand.java', 'motor/geom/GeometryJson.java',
         'motor/geom/SideProfile.java', 'motor/geom/Vec.java',
         'body/BodyConstants.java', 'body/BodyWound.java', 'body/HairParts.java', 'body/ModelFingerprint.java',
-        'body/SkinDecal.java', 'body/SurfaceMark.java', 'body/WoundInk.java', 'body/WoundKind.java',
+        'body/SkinDecal.java', 'body/SqueezeMarks.java', 'body/SurfaceMark.java', 'body/WoundInk.java', 'body/WoundKind.java',
         'body/WoundMotion.java', 'body/WoundProfiles.java', 'body/WoundShape.java', 'body/WoundSurface.java',
         'dialogue/VoicePitch.java', 'entity/YukkuriVariant.java', 'family/PregnancyAttachments.java',
         'headwear/HatDamageGeometry.java', 'headwear/ShellHitGeometry.java', 'headwear/WornHatGeometry.java',

@@ -93,9 +93,11 @@ public final class InjuryModel {
         if (shape == WoundShape.NONE) return null;
         boolean plant=source.is(DamageTypes.CACTUS);
         boolean ground=shape==WoundShape.ABRASION&&entity.operations().settlingDamage();
-        var hit = underfoot(source) ? soleSite(entity) : plant ? plantSite(entity,source)
+        var pinnedSite=entity.operations().settlingDamage()?entity.operations().settlingSite():null;
+        var hit = pinnedSite != null ? pinnedSite.hit()
+                : underfoot(source) ? soleSite(entity) : plant ? plantSite(entity,source)
                 : ground ? WoundPlacement.groundContact(entity) : WoundPlacement.hit(entity, source, false);
-        boolean aimed = hit != null && !underfoot(source) && !plant && !ground && source.getDirectEntity() != null;
+        boolean aimed = hit != null && pinnedSite == null && !underfoot(source) && !plant && !ground && source.getDirectEntity() != null;
         if((plant||ground)&&hit==null)return null;
         if (hit == null) hit = WoundPlacement.hit(entity, source);
         if (hit == null) return null;

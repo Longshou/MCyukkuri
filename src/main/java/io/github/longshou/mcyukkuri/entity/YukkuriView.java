@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
 import io.github.longshou.mcyukkuri.body.BodyWound;
+import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatView;
@@ -189,6 +190,7 @@ public interface YukkuriView {
     boolean visibleSyndromePrevention();
     List<BodyWound> visibleWounds();
     List<BodyWound> visibleMarks();
+    default List<SqueezeMarks.Mark> visibleSqueezeMarks() { return List.of(); }
     String contactPose();
     float contactTurn();
     /** The hand taking the hat off or putting it back ("HAT_REMOVE", "HAT_RETURN" or "") and its progress 0-1, whatever holds the body. */

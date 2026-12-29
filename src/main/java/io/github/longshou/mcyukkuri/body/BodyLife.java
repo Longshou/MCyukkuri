@@ -61,6 +61,7 @@ public final class BodyLife {
     private int mold,moldExposure,moldContact,noticedMoldTier;
     private int burns,hairLoss;
     private final ArrayList<BodyWound> wounds=new ArrayList<>();
+    private List<SqueezeMarks.Mark> squeezeMarks=List.of(),sentSqueezeMarks=List.of();
     private int releaseCursor;
     private boolean settled;
     private float deathFood = -1;
@@ -188,6 +189,31 @@ public final class BodyLife {
         return severity;
     }
     public List<BodyWound> wounds(){return List.copyOf(wounds);}
+    public List<SqueezeMarks.Mark> squeezeMarks(){return squeezeMarks;}
+    public void syncSqueezeMarksNow(){
+        if(entity.level().isClientSide||!SqueezeMarks.visualChanged(squeezeMarks,sentSqueezeMarks))return;
+        entity.syncSqueezeMarks(SqueezeMarksTags.write(squeezeMarks));
+        sentSqueezeMarks=List.copyOf(squeezeMarks);
+    }
+    /** Applies one tick of hand pressure at {@code site}; returns whether cumulative strain triggered a {@code DENT/BLUNT} bruise. */
+    public SqueezeMarks.StepResult pressSqueezeSite(BodyWound.Site site,float force,float softness){
+        if(entity.level().isClientSide||!entity.isAlive()||settled)return new SqueezeMarks.StepResult(squeezeMarks,false,site,force);
+        var mesh=WoundSurface.get(entity.subspecies().assetId());
+        boolean covered=false;
+        if(mesh.valid(site))for(var w:wounds){
+            if(w.kind()!=WoundKind.DENT||w.shape()!=WoundShape.BLUNT||!mesh.valid(w))continue;
+            float r=Math.max(SqueezeMarks.WOUND_COVER_RADIUS_SQ,(1.6f*w.size())*(1.6f*w.size()));
+            if(mesh.anchor(w).distanceSquared(mesh.anchor(site.triangle(),site.u(),site.v()))<=r){covered=true;break;}
+        }
+        var result=SqueezeMarks.press(mesh,squeezeMarks,site,force,softness,ModRandom.identity(entity.getRandom()),covered);
+        squeezeMarks=result.marks();
+        return result;
+    }
+    private void clearCoveredSqueezeMarks(WoundSurface mesh){
+        if(squeezeMarks.isEmpty())return;
+        var filtered=SqueezeMarks.visibleWithoutWounds(mesh,squeezeMarks,wounds);
+        if(filtered!=squeezeMarks){squeezeMarks=filtered;syncSqueezeMarksNow();}
+    }
     public boolean hasWound(UUID id){return wounds.stream().anyMatch(wound->wound.id().equals(id));}
     public boolean canAnchorTool(){return !dying()&&wounds.size()<MAX_WOUNDS;}
     private void refreshWounds(){wound=Math.min(8,wounds.stream().filter(w->injury(w)&&w.kind()!=WoundKind.SCORCH).mapToInt(BodyWound::severity).sum());burns=
@@ -232,6 +258,7 @@ public final class BodyLife {
         for(var healed:List.copyOf(wounds))if(juiceTreats(healed))entity.status().marks().healed(healed);
         wounds.removeIf(BodyLife::juiceTreats);
         cleared-=wounds.size();
+        squeezeMarks=List.of();syncSqueezeMarksNow();
         entity.setHealth(entity.getMaxHealth());mendFoot();refreshWounds();
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",
@@ -398,6 +425,7 @@ public final class BodyLife {
                 if(old.kind()!=strike.kind()||old.shape()!=strike.shape()||!mesh.valid(old))continue;
                 if(!strike.shape().thermal()&&BodyPart.of(mesh,old)!=strike.part())continue;
                 float d=mesh.anchor(old).distanceSquared(point);
+                if(strike.kind()==WoundKind.DENT&&strike.shape()==WoundShape.BLUNT&&d>SqueezeMarks.WOUND_COVER_RADIUS_SQ*2f)continue;
                 if(d<distance){distance=d;closest=i;}
             }
             BodyWound placed;
@@ -412,6 +440,7 @@ public final class BodyLife {
                 for(var wound:wounds)if(wound.id().equals(placed.id())){placed=wound;break;}
             }
             if(wounds.contains(placed))committed=placed;
+            if(strike.kind()==WoundKind.DENT&&strike.shape()==WoundShape.BLUNT)clearCoveredSqueezeMarks(mesh);
             BodyWound actual=placed;String change="retained";float pointsBefore=0;
             for(var current:wounds){
                 var previous=beforeWounds.stream().filter(w->w.id().equals(current.id())).findFirst().orElse(null);
@@ -562,7 +591,19 @@ public final class BodyLife {
             if(ticks%400==0){if(mold>=MOLD_TERMINAL){damageCore("mold");return;}if(mold>=3)damage(.25f+mold*.1f,"mold");}
         }
         if(toxin>0&&ticks%400==0)toxin--;
-        if(ticks%20==0)updateMobility();
+        if(ticks%20==0){
+            updateMobility();
+            if(!squeezeMarks.isEmpty()){
+                var mesh=WoundSurface.get(entity.subspecies().assetId());
+                var decayed=new ArrayList<SqueezeMarks.Mark>(squeezeMarks.size());
+                for(var m:squeezeMarks){
+                    var next=m.decay(20);
+                    if(!next.expired()&&!SqueezeMarks.coveredByDent(mesh,next,wounds))decayed.add(next);
+                }
+                squeezeMarks=List.copyOf(decayed);
+                syncSqueezeMarksNow();
+            }
+        }
         boolean open=wounds.stream().anyMatch(BodySigns::open);
         if(burns>0&&ticks%400==0){if(life.hygiene()>=40&&life.nutrition()>=30){if(entity.getRandom().nextFloat()<entity.conditions().effects().heal()&&healBurn())life.spendNutrition(1);}else if(burns>=4)damage(.5f,"burn");}
         if(wound>0&&ticks%200==0){
@@ -803,7 +844,9 @@ public final class BodyLife {
         tag.putInt("MoldContact",moldContact);
         tag.putInt("NoticedMoldTier",noticedMoldTier);
                 tag.putBoolean("FootBurned",footBurned);tag.putInt("FootScorch",footScorch);tag.putInt("Toxin",toxin);tag.putInt("MoldSpread",moldSpread);tag.putInt("HairLoss",hairLoss);
-        tag.putInt("Dying",dying);tag.putString("DyingCause",dyingCause);return tag;}
+        tag.putInt("Dying",dying);tag.putString("DyingCause",dyingCause);
+        if(!squeezeMarks.isEmpty())tag.put("SqueezeMarks",SqueezeMarksTags.write(squeezeMarks).getList("SqueezeMarks",10));
+        return tag;}
     public void remapSurface(String previous){
         if(wounds.isEmpty()||previous.equals(entity.subspecies().assetId()))return;
         var old=WoundSurface.get(previous);var current=WoundSurface.get(entity.subspecies().assetId());
@@ -829,6 +872,7 @@ public final class BodyLife {
         if(!savedWounds.isEmpty()){var mesh=WoundSurface.get(entity.subspecies().assetId());for(var wound:savedWounds){var restored=
                 WoundMigration.restore(entity.subspecies().assetId(),mesh,tag,wound);if(restored!=null&&mesh.valid(restored))wounds.add(restored);}}
         refreshWounds();
+        squeezeMarks=SqueezeMarksTags.read(tag);sentSqueezeMarks=List.of();syncSqueezeMarksNow();
         entryFood=tag.contains("EntryFood")&&Float.isFinite(tag.getFloat("EntryFood"))?Math.max(0,tag.getFloat("EntryFood")):-1;
         deathFood=tag.contains("PendingFood")&&Float.isFinite(tag.getFloat("PendingFood"))?Math.max(0,tag.getFloat("PendingFood")):-1;
         if(dying>0&&deathFood<0)freezeFood();

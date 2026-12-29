@@ -3,10 +3,10 @@ package io.github.longshou.mcyukkuri.pose;
 import org.joml.Vector3f;
 
 /**
- * Shared squeeze deformation and elastic rebound spring ported directly from {@code hand-sketch-1227/engine.js}
- * (the sketch the user approved on 12-28). Used by {@code YukkuriModel}, {@code WoundRenderer}, {@code PropModels}
- * and {@code HandArmMath} so body, face, hair, ornaments, headwear, wounds, wraps and player arm contacts share one
- * continuous curve across every species and body size. No Minecraft imports.
+ * Shared squeeze deformation (positive diagonal affine squash-and-stretch) and elastic rebound spring (from
+ * {@code hand-sketch-1227/engine.js}). Used by {@code YukkuriModel}, {@code WoundRenderer}, {@code PropModels}
+ * and {@code HandArmMath} so body, face, hair, ornaments, headwear, wounds, wraps, raincoats and player arm contacts
+ * share one continuous curve across every species and body size without hair/forehead clipping. No Minecraft imports.
  */
 public final class SqueezeDeform {
     /** {@link Mode#GRIP}: one hand pressing top and bottom, bulging sides. {@link Mode#CLAMP}: two hands pressing sides, bulging top and bottom. */
@@ -47,38 +47,33 @@ public final class SqueezeDeform {
     }
 
     /**
-     * Single deformation function for all body parts, faces, hair, ornaments, headwear, wraps and wounds in model units.
-     * At {@link Frame#STANDARD} every constant and falloff matches {@code hand-sketch-1227/engine.js}'s {@code warp()}.
+     * Single deformation function for all body parts, faces, hair, ornaments, headwear, wraps, wounds and raincoats in model units.
+     *
+     * <p>Uses a positive diagonal affine squash-and-stretch about {@code (0, cy, 0)} for both modes so every convex chord of the
+     * coarse body mesh stays in exact lockstep with the finely tessellated bangs, hair cap, bow, hat, face cards and raincoat.
+     * (The former Gaussian center dip dropped fine forehead bangs 1.5-2.5 model units below the coarse body-surface chord,
+     * pushing forehead skin through the fringe on babies and opening horizontal seams in stacked voxel bangs.)
+     * Because all three axis factors remain strictly positive across {@code [MIN_P, MAX_P]}, every layer strictly preserves its
+     * rest-space depth ordering and clearance to the skin for every species, size and spring rebound step.
      */
     public static Vector3f warp(Mode mode, float p, Frame frame, Vector3f point) {
         if (p == 0f) return point;
-        float w = frame.halfWidth;
         float cy = frame.halfHeight;
-        float sx = w / REF_W;
-        float sy = cy / REF_CY;
-        float x = point.x;
-        float y = point.y;
-        float z = point.z;
-        float dy = y - cy;
-        float inX = Math.clamp(x, -w, w);
+        float ax, ay, az;
         if (mode == Mode.GRIP) {
-            float nx = x / sx;
-            float near = (float) Math.exp(-(nx * nx) / 11.0);
-            float c = Math.clamp(dy, -cy, cy);
-            float xFrac = Math.clamp(x / w, -1f, 1f);
-            float cFrac = c / cy;
-            point.x = inX * (1f + 0.30f * p) + (x - inX) + p * 1.5f * sx * xFrac * (1f - cFrac * cFrac);
-            point.y = cy + c * (1f - p * (0.54f * near + 0.02f) + p * 0.12f * (1f - near)) + (dy - c);
-            point.z = z * (1f + 0.08f * p);
+            // One hand pressing top and bottom, bulging out smoothly sideways and slightly front/back (near volume-preserving: ~0.98 at p=1).
+            ax = 1f + 0.45f * p;
+            ay = 1f - 0.42f * p;
+            az = 1f + 0.16f * p;
         } else {
-            float ny = dy / sy;
-            float near = (float) Math.exp(-(ny * ny) / 17.0);
-            float yFrac = Math.clamp(dy / cy, -1f, 1f);
-            float xFrac = inX / w;
-            point.x = inX * (1f - p * (0.44f * near + 0.02f)) + (x - inX) * (1f - 0.35f * p);
-            point.y = cy + dy * (1f + 0.22f * p) + p * 1.9f * sy * yFrac * (1f - xFrac * xFrac);
-            point.z = z * (1f + 0.13f * p);
+            // Two hands clamping left and right, bulging up/down and slightly front/back (near volume-preserving: ~0.95 at p=1).
+            ax = 1f - 0.38f * p;
+            ay = 1f + 0.30f * p;
+            az = 1f + 0.18f * p;
         }
+        point.x *= ax;
+        point.y = cy + (point.y - cy) * ay;
+        point.z *= az;
         return point;
     }
 

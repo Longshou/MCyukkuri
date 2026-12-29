@@ -4900,10 +4900,10 @@ def _sr_bay(cx):
     ]
 
 
-def _sr_squeeze_phase(t0, cx, role, look_dist):
-    """First-person friendly sequence: reset actor in bay -> cut in -> wait for cut/aim (13deg/t) -> lift -> fixed-pitch gaze -> 30t squeeze (no 40t dmg) -> rebound -> gentle put-down."""
+def _sr_squeeze_phase(t0, cx, role, look_dist, hold_ticks=32, gentle_first=False):
+    """First-person friendly sequence: reset actor in bay -> cut in -> wait for cut/aim (13deg/t) -> lift -> fixed-pitch gaze -> squeeze -> rebound -> gentle put-down."""
     target = sel(role)
-    return [
+    cmds = [
         (t0 - 2, f'execute positioned ~{cx} ~0 ~0 run tp {target} ~ ~ ~ 90 0'),
         (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
         (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
@@ -4911,10 +4911,23 @@ def _sr_squeeze_phase(t0, cx, role, look_dist):
         (t0 + 20, f'yukkuri scenario care_click {target} lift'),
         # Wheel takes ~35-45t; wait until body is held, then aim relative to player feet for exact pitch regardless of stance.
         (t0 + 76, f'execute at @p rotated ~ 0 positioned ^ ^0 ^{look_dist} run yukkuri scenario tool_operator look_pos'),
-        (t0 + 90, f'yukkuri scenario care_click {target} hand_squeeze'),
-        (t0 + 124, f'yukkuri scenario care_click {target} hand_ease'),
-        (t0 + 160, f'yukkuri scenario care_click {target} hand_end'),
     ]
+    if gentle_first:
+        # Baby: short gentle squeeze (shallow reddened dents, no bruise), ease to rebound, then full squeeze long enough to bruise and leave marks after release.
+        cmds += [
+            (t0 + 90, f'yukkuri scenario care_click {target} hand_squeeze'),
+            (t0 + 100, f'yukkuri scenario care_click {target} hand_ease'),
+            (t0 + 116, f'yukkuri scenario care_click {target} hand_squeeze'),
+            (t0 + 116 + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
+            (t0 + 116 + hold_ticks + 22, f'yukkuri scenario care_click {target} hand_end'),
+        ]
+    else:
+        cmds += [
+            (t0 + 90, f'yukkuri scenario care_click {target} hand_squeeze'),
+            (t0 + 90 + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
+            (t0 + 90 + hold_ticks + 34, f'yukkuri scenario care_click {target} hand_end'),
+        ]
+    return cmds
 
 
 _sr_roll_spawn = yk('marisa', 17.2, -0.5, 'sr_roll', dy=1.0625, uuid=uid('squeeze_roll', 'roll'), stage='adult', label='成体·推滚', yaw=90,
@@ -4923,25 +4936,26 @@ _sr_roll_spawn = yk('marisa', 17.2, -0.5, 'sr_roll', dy=1.0625, uuid=uid('squeez
 _sr_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign('sr_baby', 'sr_teen', 'sr_grown'),
-    # Bays 1-3: baby (<0.42 top/bottom grip, ~58deg down), half-grown (>=0.42 side clamp, ~52deg down), grown Marisa with hat (>=0.42 side clamp, ~27deg down).
-    # Spaced 190t apart so the previous bay's owner_grip_release line clears and FirstPersonDirector never crowds lift->grip.
-    *_sr_squeeze_phase(20, -18, 'sr_baby', 1.01),
-    *_sr_squeeze_phase(210, -6, 'sr_teen', 1.27),
-    *_sr_squeeze_phase(400, 6, 'sr_grown', 3.20),
+    # Bays 1-3: baby (<0.42 top/bottom grip: gentle 10t then full 42t to bruise & show lingering marks after release),
+    # half-grown (>=0.42 side clamp, ~30t reddened dents), grown Marisa with hat (>=0.42 side clamp, ~30t reddened dents).
+    # Bay 1 ends at t=200 and Bay 2 cuts at t=238 so marks remain visible after letting go.
+    *_sr_squeeze_phase(20, -18, 'sr_baby', 1.01, hold_ticks=42, gentle_first=True),
+    *_sr_squeeze_phase(240, -6, 'sr_teen', 1.27, hold_ticks=30),
+    *_sr_squeeze_phase(430, 6, 'sr_grown', 3.20, hold_ticks=30),
     # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).
     # FREE wheel carries lay_down directly, so no owner_at teleport is needed.
-    (590, _sr_roll_spawn),
-    (593, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
-    (595, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (598, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (620, _sr_roll_spawn),
+    (623, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
+    (625, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (628, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
     # Once supine (locked on anchor facing west), step just south-west so push rolls straight east (+X) while seeing the course side-on.
-    (643, 'execute positioned ~16.8 ~1.0 ~2.05 run yukkuri scenario tool_operator move'),
-    (645, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (663, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (673, 'execute positioned ~16.8 ~1.0 ~2.05 run yukkuri scenario tool_operator move'),
+    (675, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (693, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
     # After wheel closes and roll begins, step to the close south-side viewpoint (z=2.05, clear of carpet z=1) watching drop, wall stop and upright settle.
-    (705, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
-    (707, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
-    (815, 'yukkuri scenario tool_operator leave'),
+    (735, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
+    (737, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
+    (845, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -4953,6 +4967,8 @@ def _squeeze_roll_check(window):
             return f'{label} must ease out of GRIP squeeze for spring rebound'
         if not re.search(rf'\[interaction\][^\n]*uuid={uid_text} [^\n]*let go;', window):
             return f'{label} must be released cleanly'
+    if not re.search(rf'\[interaction\][^\n]*uuid={_sr_baby} [^\n]*squeeze bruise;', window):
+        return 'baby full squeeze must leave a DENT/BLUNT bruise at a hand contact site'
     if not re.search(rf'\[interaction\][^\n]*uuid={_sr_roll} [^\n]*roll started; [^\n]*from_supine=true [^\n]*start_angle=90\b', window):
         return 'roll Marisa must hand over from SUPINE into ROLL at start_angle=90 with zero snap'
     m = re.search(rf'\[motor\][^\n]*uuid={_sr_roll} [^\n]*operation roll settled reason=upright ticks=(\d+) angle=(-?\d+) turns=([-\d.]+)', window)
@@ -4964,10 +4980,10 @@ def _squeeze_roll_check(window):
     return None
 
 
-add('squeeze_roll', 'meadow', '按体型捏形变与按倒推滚：幼体上下握、亚成成体左右夹、滚过地毯台阶抵墙翻正', '捏的形变与推滚',
-    '四间互相隔开的测试间：第一视角依次独自面对赤油（单手握紧：上下压、左右鼓）、亚成（双手夹紧：左右压、上下鼓）与戴帽成体魔理沙（双手夹紧，帽子随头部同步形变），'
-    '每段都看清手与受压位置、捏紧、保持、松手弹回与余痕。最后转到铺满白地毯的独立滚道，从近处侧面把另一只魔理沙放倒并推着滚过台阶直抵石砖墙（全程不擦伤），停下后自己翻正。',
-    '约 42 秒', [
+add('squeeze_roll', 'meadow', '按体型捏形变、捏痕与捏伤、按倒推滚：幼体轻捏再重捏留痕与淤伤', '捏的形变与推滚',
+    '四间互相隔开的测试间：第一视角依次独自面对赤油（单手先轻捏留浅红凹痕不破皮，松手回弹后再捏紧到捏出淤伤，放下后仍看得见痕迹）、亚成与戴帽成体魔理沙（双手左右夹紧，帽子与发帘随身体同步形变无额头穿模，松手留浅红凹痕）。'
+    '最后转到铺满白地毯的独立滚道，从近处侧面把另一只魔理沙放倒并推着滚过台阶直抵石砖墙（全程不擦伤），停下后自己翻正。',
+    '约 43 秒', [
         *_sr_bay(-18), *_sr_bay(-6), *_sr_bay(6),
         # Bay 4: carpeted upper platform (x=15..18, y=1.0625) dropping onto lower carpet course (x=19..20, y=0.0625) into brick wall (x=21).
         box(13, -1, -3, 23, -1, 5, 'minecraft:smooth_stone'),
@@ -4977,7 +4993,7 @@ add('squeeze_roll', 'meadow', '按体型捏形变与按倒推滚：幼体上下�
         box(15, 1, -2, 18, 1, 1, 'minecraft:white_carpet'),
         box(19, 0, -2, 20, 0, 1, 'minecraft:white_carpet'),
         box(21, 0, -2, 21, 1, 1, 'minecraft:stone_bricks'),
-        yk('reimu', -18.0, 0.0, 'sr_baby', uuid=uid('squeeze_roll', 'baby'), stage='baby', label='幼体·上下握', lead=True, yaw=90,
+        yk('reimu', -18.0, 0.0, 'sr_baby', uuid=uid('squeeze_roll', 'baby'), stage='baby', label='幼体·轻重捏', lead=True, yaw=90,
            boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM),
         yk('reimu', -6.0, 0.0, 'sr_teen', uuid=uid('squeeze_roll', 'teen'), stage='teen', label='半大·左右夹', yaw=90,
            boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM),
@@ -4985,9 +5001,10 @@ add('squeeze_roll', 'meadow', '按体型捏形变与按倒推滚：幼体上下�
            boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM),
         *own('sr_baby'), *own('sr_teen'), *own('sr_grown')],
     env=DAY, vantage=(18.9, 2.8, 180, 10, 1.45),
-    smoke=dict(ticks=835, commands=_sr_cmds, verify=_squeeze_roll_check,
+    smoke=dict(ticks=865, commands=_sr_cmds, verify=_squeeze_roll_check,
                expect=[r'\[interaction\][^\n]*squeeze started;',
                        r'\[interaction\][^\n]*squeeze eased;',
+                       rf'\[interaction\][^\n]*uuid={_sr_baby} [^\n]*squeeze bruise;',
                        rf'\[interaction\][^\n]*uuid={_sr_roll} [^\n]*roll started; [^\n]*from_supine=true [^\n]*start_angle=90\b',
                        rf'\[motor\][^\n]*uuid={_sr_roll} [^\n]*operation roll settled reason=upright '],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b',

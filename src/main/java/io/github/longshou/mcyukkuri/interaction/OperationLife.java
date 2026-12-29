@@ -15,8 +15,11 @@ import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
+import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
+import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
+import java.util.List;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.DetachedStemBlockEntity;
@@ -123,6 +126,8 @@ public final class OperationLife {
     /** Runtime only, of the present hold: ticks since the hand closed hard, whether it ever did, and where it is being lowered to. */
     private int squeezeTicks,lowering;
     private boolean squeezed;
+    private List<BodyWound.Site> gripSites = List.of();
+    private boolean[] gripPending = new boolean[0];
     private Vec3 setDown;
     private float turn,abrasion;
     private boolean ownDamage,settlingFlick;
@@ -131,6 +136,7 @@ public final class OperationLife {
     private static final int DAZE_WAIT=200;
     private UUID attachedWound;
     private WoundShape settlingShape=WoundShape.NONE;
+    private BodyWound.Site settlingSite;
     /** The hat in the hand: which way it goes and the ticks left (not saved: a reload finds it where the custody put it). */
     private String hatMotion="";
     private int hatTicks;
@@ -182,6 +188,7 @@ public final class OperationLife {
     /** True during care-act strikes aimed directly at the body (forehead flick, cut or puncture). */
     public boolean settlingBodyStrike(){return ownDamage&&(settlingFlick||settlingShape==WoundShape.CUT||settlingShape==WoundShape.PUNCTURE);}
     public WoundShape settlingShape(){return settlingShape;}
+    public BodyWound.Site settlingSite(){return settlingSite;}
     public boolean controlling(){return table!=null||pose!=Pose.NONE&&pose!=Pose.SLIDE;}
     public Pose pose(){return table!=null?Pose.FIXED:pose;}
     public boolean pinned(){return pose==Pose.PIN;}
@@ -266,17 +273,26 @@ public final class OperationLife {
     void ease(){
         if(pose!=Pose.GRIP)return;
         GameplayLog.event(entity,"interaction","squeeze eased; actor={} ticks={}",operator,squeezeTicks);
-        pose=Pose.LIFT;squeezeTicks=0;
+        pose=Pose.LIFT;squeezeTicks=0;gripSites=List.of();gripPending=new boolean[0];
+        entity.body().syncSqueezeMarksNow();
         entity.syncOperation(pose.name(),0);
+    }
+    private void resolveGripSites(LivingEntity actor){
+        boolean leftMain=actor instanceof Player p&&p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
+        float pitchRad=actor.getXRot()*(float)(Math.PI/180.0);
+        gripSites=WoundPlacement.handContactSites(entity,leftMain,pitchRad);
+        gripPending=new boolean[gripSites.size()];
     }
     private void squeeze(){
         // What it still showed about being lifted ends under the pressing hand.
         entity.cancelReaction(); // a squeeze shows at once, whatever face was held before
         skyLeft=0;
         pose=Pose.GRIP;squeezeTicks=0;squeezed=true;
+        if(loadedOperator() instanceof LivingEntity actor)resolveGripSites(actor);
+        else{gripSites=List.of();gripPending=new boolean[0];}
         entity.syncOperation(pose.name(),0);
         if (operator != null) io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, operator, io.github.longshou.mcyukkuri.perception.Cue.HELD_CRY);
-        GameplayLog.event(entity,"interaction","squeeze started; actor={} held={}",operator,elapsed);
+        GameplayLog.event(entity,"interaction","squeeze started; actor={} held={} sites={}",operator,elapsed,gripSites.size());
     }
     /** The player lets go: a held body is lowered to where the player points when it fits there, otherwise it drops from the hand. */
     void letGo(Player player){
@@ -769,8 +785,14 @@ public final class OperationLife {
         return strike(actor,amount,shape,false);
     }
     private boolean strike(LivingEntity actor,float amount,WoundShape shape,boolean flick){
-        ownDamage=true;settlingShape=shape;settlingFlick=flick;
-        try{return entity.hurt(attack(actor),amount);}finally{ownDamage=false;settlingShape=WoundShape.NONE;settlingFlick=false;}
+        return strikeAt(actor,amount,shape,flick,null);
+    }
+    private boolean strikeAt(LivingEntity actor,float amount,WoundShape shape,BodyWound.Site site){
+        return strikeAt(actor,amount,shape,false,site);
+    }
+    private boolean strikeAt(LivingEntity actor,float amount,WoundShape shape,boolean flick,BodyWound.Site site){
+        ownDamage=true;settlingShape=shape;settlingFlick=flick;settlingSite=site;
+        try{return entity.hurt(attack(actor),amount);}finally{ownDamage=false;settlingShape=WoundShape.NONE;settlingFlick=false;settlingSite=null;}
     }
     private boolean punctureAndBind(LivingEntity actor,Pose next,int duration,Tool tool,BlockPos support){
         if(next==Pose.HOOK&&support==null&&table==null)return false;
@@ -981,7 +1003,33 @@ public final class OperationLife {
             if (skyLeft == 0 && !entity.life().groggy() && !entity.life().isSleeping()) weighHold(actor);
             if (pose == Pose.GRIP) {
                 squeezeTicks++;
-                if (squeezeTicks % 40 == 0) strike(actor, 1, WoundShape.BLUNT);
+                if (gripSites.isEmpty()) resolveGripSites(actor);
+                if (gripSites.isEmpty()) {
+                    if (squeezeTicks % 40 == 0) strike(actor, 1, WoundShape.BLUNT);
+                } else {
+                    float force = SqueezeMarks.pressForce(squeezeTicks);
+                    boolean deibu = (entity.subspeciesFlags() & SubspeciesLife.DEIBU_FLAG) != 0;
+                    float softness = SqueezeMarks.softness(entity.growthScale() * entity.getScale(), deibu);
+                    for (int i = 0; i < gripSites.size(); i++) {
+                        if (gripPending[i]) continue;
+                        var step = entity.body().pressSqueezeSite(gripSites.get(i), force, softness);
+                        if (step.triggeredBruise()) gripPending[i] = true;
+                    }
+                    if (squeezeTicks == 1 || squeezeTicks % 8 == 0) entity.body().syncSqueezeMarksNow();
+                    for (int i = 0; i < gripSites.size(); i++) {
+                        if (!gripPending[i]) continue;
+                        if (!entity.repeatHitIgnored(attack(actor), 0.5f)) {
+                            boolean hit = strikeAt(actor, 0.5f, WoundShape.BLUNT, gripSites.get(i));
+                            if (hit) {
+                                gripPending[i] = false;
+                                entity.body().syncSqueezeMarksNow();
+                                GameplayLog.event(entity, "interaction", "squeeze bruise; actor={} site={} tri={} force={} softness={}",
+                                        operator, i, gripSites.get(i).triangle(), round2(force), round2(softness));
+                            }
+                            break;
+                        }
+                    }
+                }
             }
         }else if(pose==Pose.SUPINE||pose==Pose.BOX||pose==Pose.VIBRATE||pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN){
             if(table==null)moveTo(anchor);
@@ -1341,7 +1389,8 @@ public final class OperationLife {
         boolean wasRolling = pose == Pose.ROLL;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
-        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;squeezed=false;setDown=null;
+        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;squeezed=false;gripSites=List.of();gripPending=new boolean[0];setDown=null;
+        entity.body().syncSqueezeMarksNow();
         rollAction=null;rollStarted=false;
         if (wasRolling) {
             entity.motor().cancel(rollOwner, reason);

@@ -3,7 +3,11 @@ package io.github.longshou.mcyukkuri.body;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.ShellLife;
+import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.pose.Clips;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -92,6 +96,30 @@ public final class WoundPlacement {
         var inverse=transform(e).invert();var origin=inverse.transformPosition(center.add(outward.scale(3)).subtract(e.position()).toVector3f());
         var direction=inverse.transformDirection(outward.scale(-1).toVector3f()).normalize();
         return WoundSurface.get(e.subspecies().assetId()).ray(origin,direction,pose(e),e.body().wounds(),e.livePregnancyProgress());
+    }
+    /**
+     * Resolves the rest-skin sites where the player's actual hand pose presses this body, using the same rays as
+     * {@link HandArmMath#squeezeContactRays}. Returns up to two valid skin sites (thumb + finger for GRIP, right + left palm for CLAMP).
+     */
+    public static List<BodyWound.Site> handContactSites(YukkuriEntity e, boolean leftMain, float pitchRad) {
+        var mesh = WoundSurface.get(e.subspecies().assetId());
+        var b = mesh.bounds();
+        float halfW = (b[3] - b[0]) * 0.5f;
+        float halfH = (b[4] - b[1]) * 0.5f;
+        float halfD = Math.max(Math.abs(b[2]), Math.abs(b[5]));
+        var mode = SqueezeDeform.modeFor(e.growthScale() * e.getScale());
+        var rays = HandArmMath.squeezeContactRays(mode, halfW, halfH, halfD, leftMain, pitchRad);
+        var out = new ArrayList<BodyWound.Site>(rays.size());
+        for (var r : rays) {
+            var origin = new Vector3f(r.origin().x(), r.origin().y(), r.origin().z());
+            var dir = new Vector3f(r.target().x(), r.target().y(), r.target().z()).sub(origin);
+            if (dir.lengthSquared() < 1e-6f) continue;
+            dir.normalize();
+            var hit = mesh.ray(origin, dir, null, List.of());
+            if (hit != null && mesh.valid(new BodyWound.Site(hit.triangle(), hit.u(), hit.v())))
+                out.add(new BodyWound.Site(hit.triangle(), hit.u(), hit.v()));
+        }
+        return out;
     }
     /** The actual source ray in posed model space, without centre-aim correction. */
     public record SourceRay(Vector3f origin,Vector3f direction,Matrix4f[] pose){}

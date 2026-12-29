@@ -6,6 +6,7 @@ import static io.github.longshou.mcyukkuri.body.WoundInk.C;
 
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.BodyWound;
+import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.SurfaceMark;
 import io.github.longshou.mcyukkuri.body.SurfaceMark.NormalKey;
 import io.github.longshou.mcyukkuri.body.WoundInk;
@@ -17,6 +18,7 @@ import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
 import io.github.longshou.mcyukkuri.pose.Skin;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -174,6 +176,88 @@ final class ReviewMarks {
                 for (int j = 0; j < 3; j++) at = RenderPose.emitVert(result, at, posed[j].mul(scale), uv[j * 2], uv[j * 2 + 1], normal);
             }
             return Arrays.copyOf(result, at);
+        }
+    }
+
+    /** Projects temporary reddened squeeze marks onto posed body skin triangles, matching {@code WoundRenderer}. */
+    static final class Squeeze {
+        static final String TEXTURE = "textures/props/body_wounds/dent.png";
+        private static float side(float[] a, float[] b, float[] p) { return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); }
+        static float[] draw(WoundSurface mesh, SqueezeMarks.Mark m, Matrix4f[] world,
+                            SqueezeDeform.Mode mode, float amount, SqueezeDeform.Frame frame, float scale, Matrix4f turn) {
+            float r = 1.65f * m.radius(), range = r * 1.2f;
+            var n = mesh.normal(m.triangle());
+            var u = WoundSurface.tangent(n);
+            var v = new Vector3f(n).cross(u);
+            var anchor = mesh.anchor(m.triangle(), m.u(), m.v());
+            var out = new ArrayList<Float>();
+            var pa = new Vector3f(); var pb = new Vector3f(); var pc = new Vector3f(); var tmp = new Vector3f(); var fn = new Vector3f();
+            float[][] quad = {{-r,-r},{r,-r},{r,r},{-r,r}};
+            float[][][] tris = {{quad[0],quad[1],quad[2]},{quad[0],quad[2],quad[3]}};
+            for (int i = 0; i < mesh.skinCount; i += 3) {
+                if (mesh.normal(i).dot(n) < 0.5f) continue;
+                float[][] p = new float[3][2]; boolean near = false;
+                for (int j = 0; j < 3; j++) {
+                    var d = mesh.rest(i + j).sub(anchor);
+                    near |= Math.abs(d.dot(n)) < 1.6f;
+                    p[j][0] = d.dot(u); p[j][1] = d.dot(v);
+                }
+                if (!near) continue;
+                float minX = Math.min(p[0][0], Math.min(p[1][0], p[2][0])), maxX = Math.max(p[0][0], Math.max(p[1][0], p[2][0]));
+                float minY = Math.min(p[0][1], Math.min(p[1][1], p[2][1])), maxY = Math.max(p[0][1], Math.max(p[1][1], p[2][1]));
+                if (minX > range || maxX < -range || minY > range || maxY < -range) continue;
+                float det = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]);
+                if (Math.abs(det) <= 1e-9f) continue;
+                float sign = Math.signum(det);
+                poseCorner(mesh, i, world, mode, amount, frame, pa, tmp);
+                poseCorner(mesh, i + 1, world, mode, amount, frame, pb, tmp);
+                poseCorner(mesh, i + 2, world, mode, amount, frame, pc, tmp);
+                fn.set(pb).sub(pa).cross(tmp.set(pc).sub(pa));
+                if (fn.lengthSquared() < 1e-12f) continue;
+                fn.normalize();
+                for (var tri : tris) {
+                    List<float[]> poly = new ArrayList<>(List.of(tri[0], tri[1], tri[2]));
+                    for (int k = 0; k < 3 && !poly.isEmpty(); k++) {
+                        var from = p[k]; var to = p[(k + 1) % 3]; var clipped = new ArrayList<float[]>();
+                        var prevPt = poly.getLast(); float prev = side(from, to, prevPt) * sign;
+                        for (var cur : poly) {
+                            float next = side(from, to, cur) * sign;
+                            if ((prev >= 0) != (next >= 0)) {
+                                float t = Math.clamp(prev / (prev - next), 0f, 1f);
+                                clipped.add(new float[]{prevPt[0] + (cur[0] - prevPt[0]) * t, prevPt[1] + (cur[1] - prevPt[1]) * t});
+                            }
+                            if (next >= 0) clipped.add(cur);
+                            prevPt = cur; prev = next;
+                        }
+                        poly = clipped;
+                    }
+                    for (int j = 1; j + 1 < poly.size(); j++) {
+                        float[][] c = {poly.getFirst(), poly.get(j), poly.get(j + 1)};
+                        for (var q : c) {
+                            float x = q[0] - p[0][0], y = q[1] - p[0][1];
+                            float bu = Math.clamp((x * (p[2][1] - p[0][1]) - y * (p[2][0] - p[0][0])) / det, 0f, 1f);
+                            float bv = Math.clamp(((p[1][0] - p[0][0]) * y - (p[1][1] - p[0][1]) * x) / det, 0f, 1f);
+                            float sum = Math.max(1f, bu + bv); bu /= sum; bv /= sum;
+                            tmp.set(pa).mul(1f - bu - bv).fma(bu, pb).fma(bv, pc).fma(0.036f, fn).mul(scale);
+                            var nrm = new Vector3f(fn);
+                            if (turn != null) { turn.transformPosition(tmp); turn.transformDirection(nrm); }
+                            out.add(tmp.x); out.add(tmp.y); out.add(tmp.z);
+                            out.add(0.5f + q[0] / (2f * r)); out.add(0.5f - q[1] / (2f * r));
+                            out.add(nrm.x); out.add(nrm.y); out.add(nrm.z);
+                        }
+                    }
+                }
+            }
+            float[] arr = new float[out.size()];
+            for (int i = 0; i < arr.length; i++) arr[i] = out.get(i);
+            return arr;
+        }
+        private static void poseCorner(WoundSurface mesh, int idx, Matrix4f[] world,
+                                       SqueezeDeform.Mode mode, float amount, SqueezeDeform.Frame frame, Vector3f out, Vector3f tmp) {
+            // Keep temporary squeeze marks flush on the coarse skin surface (offset = 0.036); depressing dense decal vertices
+            // beneath coarse chords causes the flat body triangle to poke through the center as a ring.
+            Skin.weighted(mesh.weights[idx], mesh.rest(idx), world, out, tmp);
+            if (amount != 0f && frame != null) SqueezeDeform.warp(mode, amount, frame, out);
         }
     }
 

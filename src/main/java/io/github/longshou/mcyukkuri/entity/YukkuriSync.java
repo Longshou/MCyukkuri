@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.entity;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 import io.github.longshou.mcyukkuri.body.BodyWound;
+import io.github.longshou.mcyukkuri.body.SqueezeMarks;
+import io.github.longshou.mcyukkuri.body.SqueezeMarksTags;
 import io.github.longshou.mcyukkuri.body.WoundTags;
 import io.github.longshou.mcyukkuri.entity.YukkuriSyncState.Field;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
@@ -99,6 +101,8 @@ final class YukkuriSync {
     private static final EntityDataAccessor<Long> SHELL_SHAKE = YukkuriEntity.defineSyncedValue( EntityDataSerializers.LONG);
     private static final EntityDataAccessor<CompoundTag> MARKS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private List<BodyWound> marksCache=List.of();
+    private static final EntityDataAccessor<CompoundTag> SQUEEZE_MARKS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
+    private List<SqueezeMarks.Mark> squeezeMarksCache=List.of();
     private static final EntityDataAccessor<Integer> WOUND=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> WOUNDS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> BODY_SIGNS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
@@ -270,6 +274,8 @@ final class YukkuriSync {
     ItemStack getCarriedItem(){return owner.getEntityData().get(CARRYING);}
     List<BodyWound> visibleMarks(){return marksCache;}
     void syncMarks(CompoundTag marks){if(owner.level().isClientSide)return;owner.getEntityData().set(MARKS,marks);marksCache=Marks.read(marks);}
+    List<SqueezeMarks.Mark> visibleSqueezeMarks(){return squeezeMarksCache;}
+    void syncSqueezeMarks(CompoundTag marks){if(owner.level().isClientSide)return;owner.getEntityData().set(SQUEEZE_MARKS,marks);squeezeMarksCache=SqueezeMarksTags.read(marks);}
     String contactPose(){return owner.getEntityData().get(CONTACT_POSE);}
     float contactTurn(){return owner.getEntityData().get(CONTACT_TURN);}
     int contactOperator(){return owner.getEntityData().get(CONTACT_OPERATOR);}
@@ -642,7 +648,7 @@ final class YukkuriSync {
         builder.define(WATER_DISTRESS,new CompoundTag());
         builder.define(AGITATION,new CompoundTag());
         builder.define(COURTSHIP,new CompoundTag());
-        builder.define(WEAR,0);builder.define(MARKS,new CompoundTag());builder.define(HEADWEAR,100<<4);builder.define(SHELL_SHAKE,0L);builder.define(KANROKEN,false);
+        builder.define(WEAR,0);builder.define(MARKS,new CompoundTag());builder.define(SQUEEZE_MARKS,new CompoundTag());builder.define(HEADWEAR,100<<4);builder.define(SHELL_SHAKE,0L);builder.define(KANROKEN,false);
         builder.define(HELD_ITEM,ItemStack.EMPTY);builder.define(HELD_PLACE,new CompoundTag());builder.define(BODY_YAW,0f);
         builder.define(LEAK_TRACE_AT,-1L);
         builder.define(SPEECH_VOICE_TIER, "");
@@ -671,6 +677,7 @@ final class YukkuriSync {
         else if (STALKS.equals(key)) decodeStalks();
         else if (WOUNDS.equals(key)) woundsSnapshot = WoundTags.read(owner.getEntityData().get(WOUNDS));
         else if (MARKS.equals(key)) marksCache=Marks.read(owner.getEntityData().get(MARKS));
+        else if (SQUEEZE_MARKS.equals(key)) squeezeMarksCache=SqueezeMarksTags.read(owner.getEntityData().get(SQUEEZE_MARKS));
         else if (HELD_PLACE.equals(key)) heldSnapshot = Held.read(owner.getEntityData().get(HELD_PLACE));
         if(GROWTH_SCALE.equals(key)||LIVE_PROGRESS.equals(key)||SUBSPECIES.equals(key))owner.refreshDimensions();
     }

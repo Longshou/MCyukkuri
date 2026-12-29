@@ -65,6 +65,35 @@ public final class HandArmMath {
     /** Camera-space (+X right, +Y up, -Z forward) arm placement whose +Y axis points along {@code dir} from {@code pivot}. */
     public record FirstPersonArm(boolean right, float pivotX, float pivotY, float pivotZ, float dirX, float dirY, float dirZ) {}
 
+    /** Model-space ray (facing -Z, feet at y=0) where a gripping thumb, finger, or clamping palm presses the skin. */
+    public record ContactRay(String slot, Vec origin, Vec target) {}
+
+    /**
+     * Derives the two opposing skin-press rays directly from the active hand pose ({@code mode}, handedness, body bounds and
+     * operator pitch) so squeeze dents and bruises land where the thumb/fingers or clamping palms really meet the cheeks/skin.
+     */
+    public static List<ContactRay> squeezeContactRays(SqueezeDeform.Mode mode, float halfWidth, float halfHeight,
+            float halfDepth, boolean leftMain, float pitchRad) {
+        float w = Math.max(0.5f, halfWidth);
+        float cy = Math.max(0.5f, halfHeight);
+        float d = Math.max(0.5f, halfDepth);
+        float pitchShift = clamp(pitchRad * 0.08f, -0.08f, 0.08f);
+        if (mode == SqueezeDeform.Mode.GRIP) {
+            float s = leftMain ? -1f : 1f;
+            var thumb = new ContactRay("thumb",
+                    new Vec(s * 0.62f * w, cy + (0.25f + pitchShift) * cy, -1.9f * d),
+                    new Vec(s * 0.35f * w, cy + (0.16f + pitchShift * 0.5f) * cy, 0f));
+            var finger = new ContactRay("finger",
+                    new Vec(-s * 0.56f * w, cy - (0.72f - pitchShift) * cy, -1.9f * d),
+                    new Vec(-s * 0.10f * w, cy - (0.35f - pitchShift * 0.5f) * cy, 0f));
+            return List.of(thumb, finger);
+        }
+        float y = cy - (0.12f - pitchShift) * cy;
+        return List.of(
+                new ContactRay("right_palm", new Vec(1.25f * w, y, -1.9f * d), new Vec(0.55f * w, y, -0.3f * d)),
+                new ContactRay("left_palm", new Vec(-1.25f * w, y, -1.9f * d), new Vec(-0.55f * w, y, -0.3f * d)));
+    }
+
     private static float clamp(float v, float lo, float hi) { return Math.max(lo, Math.min(hi, v)); }
 
     private static float pitchFollow(float pitchRad) { return clamp(pitchRad * 0.55f, -0.45f, 0.45f); }

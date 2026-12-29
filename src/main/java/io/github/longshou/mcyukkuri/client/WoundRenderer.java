@@ -24,6 +24,9 @@ final class WoundRenderer {
     private static final int MAX_FACE_VARIANTS=8;
     private static final int MAX_TOPOLOGIES=64;
     private static final int CHAR_MATERIAL=44;
+    private static final int SQUEEZE_MATERIAL_INDEX=1;
+    private static final int SQUEEZE_R=255,SQUEEZE_G=92,SQUEEZE_B=96;
+    private record SqueezeDraw(SurfaceMark mark,int alpha) {}
     private static final ResourceLocation WOUNDS=MCYukkuri.id("textures/props/body_wounds.png");
     private static final ResourceLocation MARKS=MCYukkuri.id("textures/props/body_marks.png");
     private static final ResourceLocation CAVITY=MCYukkuri.id("textures/props/body_cavity_white.png");
@@ -90,6 +93,7 @@ final class WoundRenderer {
     private static final class Geometry {
         final List<BodyWound> wounds;
         final List<SkinDecal> signs;
+        final List<SqueezeMarks.Mark> squeezeMarks;
         final WoundSurface mesh;
         final Object restSet;
         final boolean drawBody;
@@ -109,10 +113,11 @@ final class WoundRenderer {
         final Vector3f[] posed;
         final Vector3f[] smoothNormals;
         final List<SurfaceMark> marks=new ArrayList<>();
+        final List<SqueezeDraw> squeezeDraws=new ArrayList<>();
         List<Face> patchFaces=List.of();
         private final boolean wet, supineWet;
-        Geometry(WoundSurface mesh,List<BodyWound> wounds,List<SkinDecal> signs,String expression,boolean wet,boolean supineWet,BodyWound.Site contact){
-            this.mesh=mesh;this.wounds=List.copyOf(wounds);this.signs=List.copyOf(signs);restSet=mesh.restSet(expression);
+        Geometry(WoundSurface mesh,List<BodyWound> wounds,List<SkinDecal> signs,List<SqueezeMarks.Mark> squeezeMarks,String expression,boolean wet,boolean supineWet,BodyWound.Site contact){
+            this.mesh=mesh;this.wounds=List.copyOf(wounds);this.signs=List.copyOf(signs);this.squeezeMarks=List.copyOf(squeezeMarks);restSet=mesh.restSet(expression);
             this.contact=contact;
             this.wet=wet;this.supineWet=supineWet;
             drawBody=false;topology=topology(mesh,expression);int count=mesh.weights.length;
@@ -124,6 +129,7 @@ final class WoundRenderer {
             rest=new Vector3f[count];posed=new Vector3f[count];
             for(var w:wounds)if(mesh.valid(w)&&(w.kind()==WoundKind.DIRT||w.kind()==WoundKind.MOLD))author(SkinDecal.of(w,mesh.displaySite(w)));
             for(var sign:signs)if(mesh.valid(sign))author(sign);
+            for(var squeeze:SqueezeMarks.visibleWithoutWounds(mesh,squeezeMarks,wounds))authorSqueeze(squeeze);
             if(supineWet)SurfaceMark.supineWetness(mesh,marks);
             else if(wet)SurfaceMark.soleTexture(mesh,SurfaceMark.LEAK_WET_MATERIAL,marks);
             if(cavity!=null)clipMarks();
@@ -133,7 +139,10 @@ final class WoundRenderer {
             if(contact!=null)used.set(contact.triangle(),contact.triangle()+3);
             for(var wound:wounds)if(wound.kind()==WoundKind.TEAR&&BodySigns.open(wound)&&mesh.valid(wound))used.set(wound.triangle(),wound.triangle()+3);
             if(drawBody)used.set(0,count);
-            else for(var mark:marks)for(var hit:List.of(mark.a(),mark.b(),mark.c()))used.set(hit.triangle(),hit.triangle()+3);
+            else{
+                for(var mark:marks)for(var hit:List.of(mark.a(),mark.b(),mark.c()))used.set(hit.triangle(),hit.triangle()+3);
+                for(var draw:squeezeDraws)for(var hit:List.of(draw.mark().a(),draw.mark().b(),draw.mark().c()))used.set(hit.triangle(),hit.triangle()+3);
+            }
             wantedGroups=new BitSet(topology.normalGroupCount);
             for(int i=used.nextSetBit(0);i>=0;i=used.nextSetBit(i+1))wantedGroups.set(topology.normalGroups[i]);
             var triangles=new BitSet(count/3);
@@ -147,6 +156,8 @@ final class WoundRenderer {
             for(int i:activeVertices)normalSlots[i]=groupSlots[topology.normalGroups[i]];
             var source=new int[topology.transformGroupCount];Arrays.fill(source,-1);int[] unique=new int[activeVertices.length],copies=new int[activeVertices.length*2];int uniqueCount=0,copyCount=0;
             var deformer=mesh.deformer(wounds);
+            // Temporary squeeze marks stay flush on the skin at offset 0.036 (under face cards at 0.04+) rather than
+            // dipping dense decal vertices behind the coarse body chords; real DENT/BLUNT bruises own mesh depression via HairWoundRenderer.
             for(int i:activeVertices){int group=topology.transformGroups[i],first=source[group];posed[i]=new Vector3f();if(first<0){source[group]=i;unique[uniqueCount++]=i;
                     rest[i]=deformer.apply(new Vector3f(topology.original[i]));}else{copies[copyCount++]=i;copies[copyCount++]=first;}}
             uniqueVertices=Arrays.copyOf(unique,uniqueCount);copiedVertices=Arrays.copyOf(copies,copyCount);
@@ -163,14 +174,24 @@ final class WoundRenderer {
             for(int i=mesh.skinCount;i<other.normalGroups.length;i++)if(wantedGroups.get(other.normalGroups[i]))return false;
             accepted.put(nextRest,true);return true;
         }
-        boolean same(List<BodyWound> other,List<SkinDecal> otherSigns){
-            if(other.size()!=wounds.size()||otherSigns.size()!=signs.size())return false;
+        boolean same(List<BodyWound> other,List<SkinDecal> otherSigns,List<SqueezeMarks.Mark> otherSqueeze){
+            if(other.size()!=wounds.size()||otherSigns.size()!=signs.size()||SqueezeMarks.visualChanged(squeezeMarks,otherSqueeze))return false;
             for(int i=0;i<other.size();i++){var a=wounds.get(i);var b=other.get(i);if(!a.id().equals(b.id())||a.kind()!=b.kind()||a.shape()!=b.shape()||
                     a.severity()!=b.severity()||a.size()!=b.size()||a.triangle()!=b.triangle()||a.u()!=b.u()||a.v()!=b.v())return false;}
             // Use the same field comparisons as the former combined list (including float signed zeros).
             for(int i=0;i<otherSigns.size();i++){var a=signs.get(i);var b=otherSigns.get(i);if(!a.id().equals(b.id())||a.kind()!=b.kind()||
                     a.severity()!=b.severity()||a.size()!=b.size()||a.triangle()!=b.triangle()||a.u()!=b.u()||a.v()!=b.v())return false;}
             return true;
+        }
+        void authorSqueeze(SqueezeMarks.Mark m){
+            int alpha=Math.round(255f*m.visibleAlpha());
+            if(alpha<=0||!mesh.valid(m.site()))return;
+            // Body dent texture keeps its soft oval smudge inside the central ~55%, so 1.65x covers the shallow dough dent cleanly.
+            float r=1.65f*m.radius();
+            patchFaces=faces(m.triangle(),m.u(),m.v(),r*1.2f);
+            float[] a={-r,-r},b={r,-r},c={r,r},d={-r,r};
+            projectTriangle(a,b,c,32+SQUEEZE_MATERIAL_INDEX,r,0.036f,mark->squeezeDraws.add(new SqueezeDraw(mark,alpha)));
+            projectTriangle(a,c,d,32+SQUEEZE_MATERIAL_INDEX,r,0.036f,mark->squeezeDraws.add(new SqueezeDraw(mark,alpha)));
         }
         void author(SkinDecal w){float s=w.size()*(.6f+w.severity()*.16f);patchFaces=faces(w,s*2*(w.kind()==WoundKind.DIRT||w.kind()==WoundKind.SCAR||
                 w.kind()==WoundKind.MOLD||w.kind()==WoundKind.CHAR?3.4f:1));
@@ -190,19 +211,28 @@ final class WoundRenderer {
         }
         void clipMarks(){
             var clipped=new ArrayList<SurfaceMark>();
-            for(var mark:marks){var pieces=cavity.outside(restPoint(mesh,mark.a()),restPoint(mesh,mark.b()),restPoint(mesh,mark.c()));
-                if(pieces==null){clipped.add(mark);continue;}
-                for(var weights:pieces){float[] uv=mark.uv()==null?null:new float[6];
-                    if(uv!=null)for(int j=0;j<3;j++)for(int k=0;k<2;k++)uv[j*2+k]=mark.uv()[k]*weights[j*3]+mark.uv()[2+k]*weights[j*3+1]+mark.uv()[4+k]*weights[j*3+2];
-                    clipped.add(new SurfaceMark(interpolate(mark,weights,0),interpolate(mark,weights,3),interpolate(mark,weights,6),mark.material(),mark.offset(),uv));}
-            }marks.clear();marks.addAll(clipped);
+            for(var mark:marks)clipOne(mark,clipped::add);
+            marks.clear();marks.addAll(clipped);
+            if(!squeezeDraws.isEmpty()){
+                var kept=new ArrayList<SqueezeDraw>();
+                for(var draw:squeezeDraws)clipOne(draw.mark(),m->kept.add(new SqueezeDraw(m,draw.alpha())));
+                squeezeDraws.clear();squeezeDraws.addAll(kept);
+            }
+        }
+        private void clipOne(SurfaceMark mark,java.util.function.Consumer<SurfaceMark> out){
+            var pieces=cavity.outside(restPoint(mesh,mark.a()),restPoint(mesh,mark.b()),restPoint(mesh,mark.c()));
+            if(pieces==null){out.accept(mark);return;}
+            for(var weights:pieces){float[] uv=mark.uv()==null?null:new float[6];
+                if(uv!=null)for(int j=0;j<3;j++)for(int k=0;k<2;k++)uv[j*2+k]=mark.uv()[k]*weights[j*3]+mark.uv()[2+k]*weights[j*3+1]+mark.uv()[4+k]*weights[j*3+2];
+                out.accept(new SurfaceMark(interpolate(mark,weights,0),interpolate(mark,weights,3),interpolate(mark,weights,6),mark.material(),mark.offset(),uv));}
         }
         private static WoundSurface.Hit interpolate(SurfaceMark mark,float[] weights,int start){
             return new WoundSurface.Hit(mark.a().triangle(),mark.a().u()*weights[start]+mark.b().u()*weights[start+1]+mark.c().u()*weights[start+2],
                     mark.a().v()*weights[start]+mark.b().v()*weights[start+1]+mark.c().v()*weights[start+2],0);
         }
-        List<Face> faces(SkinDecal w,float range){var result=new ArrayList<Face>();var n=mesh.normal(w.triangle());var u=WoundSurface.tangent(n);
-                var v=new Vector3f(n).cross(u);var anchor=mesh.anchor(w);
+        List<Face> faces(SkinDecal w,float range){return faces(w.triangle(),w.u(),w.v(),range);}
+        List<Face> faces(int triangle,float bu,float bv,float range){var result=new ArrayList<Face>();var n=mesh.normal(triangle);var u=WoundSurface.tangent(n);
+                var v=new Vector3f(n).cross(u);var anchor=mesh.anchor(triangle,bu,bv);
             for(int i=0;i<mesh.skinCount;i+=3){if(mesh.normal(i).dot(n)<.5)continue;float[][] p=new float[3][2];boolean near=false;for(int j=0;j<3;
                     j++){var d=mesh.rest(i+j).sub(anchor);near|=Math.abs(d.dot(n))<1.6;p[j][0]=d.dot(u);p[j][1]=d.dot(v);}if(!near)continue;
                 float minX=Math.min(p[0][0],Math.min(p[1][0],p[2][0])),minY=Math.min(p[0][1],Math.min(p[1][1],p[2][1])),maxX=Math.max(p[0][0],
@@ -221,6 +251,10 @@ final class WoundRenderer {
         }
         void mark(SkinDecal w,float[] a,float[] b,float[] c,int material){mark(w,a,b,c,material,0);}
         void mark(SkinDecal w,float[] a,float[] b,float[] c,int material,float textureRadius){
+            float lift=textureRadius>0?(material==34?.04f:.035f):material==3||material==14?.035f:material==16?.03f:material==17?.024f:material==18?.018f:material==19?.022f:material==20?.026f:offset(material);
+            projectTriangle(a,b,c,material,textureRadius,lift,marks::add);
+        }
+        private void projectTriangle(float[] a,float[] b,float[] c,int material,float textureRadius,float lift,java.util.function.Consumer<SurfaceMark> out){
             float minX=Math.min(a[0],Math.min(b[0],c[0])),minY=Math.min(a[1],Math.min(b[1],c[1])),maxX=Math.max(a[0],Math.max(b[0],c[0])),maxY=Math.max(a[1],Math.max(b[1],c[1]));
             for(var face:patchFaces){if(minX>face.maxX||maxX<face.minX||minY>face.maxY||maxY<face.minY)continue;
                 List<float[]> polygon=new ArrayList<>(List.of(a,b,c));float[][] edge={face.a,face.b,face.c};float sign=Math.signum(face.det);
@@ -234,8 +268,7 @@ final class WoundRenderer {
                     var p=polygon.getFirst();var q=polygon.get(j);var r=polygon.get(j+1);
                     float[] uv=textureRadius>0?new float[]{.5f+p[0]/(2*textureRadius),.5f-p[1]/(2*textureRadius),
                             .5f+q[0]/(2*textureRadius),.5f-q[1]/(2*textureRadius),.5f+r[0]/(2*textureRadius),.5f-r[1]/(2*textureRadius)}:null;
-                    marks.add(new SurfaceMark(face.hit(p),face.hit(q),face.hit(r),material,
-                            textureRadius>0?(material==34?.04f:.035f):material==3||material==14?.035f:material==16?.03f:material==17?.024f:material==18?.018f:material==19?.022f:material==20?.026f:offset(material),uv));
+                    out.accept(new SurfaceMark(face.hit(p),face.hit(q),face.hit(r),material,lift,uv));
                 }
             }
         }
@@ -277,7 +310,8 @@ final class WoundRenderer {
         return result;
     }
     static boolean active(YukkuriView e){
-        return (!e.profile().houseBody()&&!e.visibleWounds().isEmpty())||!visibleMarks(e).isEmpty()
+        return (!e.profile().houseBody()&&(!e.visibleWounds().isEmpty()||!e.visibleSqueezeMarks().isEmpty()))
+                ||!visibleMarks(e).isEmpty()
                 ||(e.visibleSigns()&(BodySigns.MOLD_MASK|BodySigns.FOOT_BURNED))!=0;
     }
     static int leakOpacity(YukkuriView e) {
@@ -332,13 +366,14 @@ final class WoundRenderer {
             }
         }
         boolean supine=e.contactPose().equals("FIXED")||e.contactPose().equals("SUPINE");
-        return render(e,e.assetId(),expression,all,signs,LiveBirthGeometry.drawnBelly(e,0),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact,squeezeMode,squeezeAmount,squeezeFrame);
+        var squeezeMarks=house?List.<SqueezeMarks.Mark>of():e.visibleSqueezeMarks();
+        return render(e,e.assetId(),expression,all,signs,squeezeMarks,LiveBirthGeometry.drawnBelly(e,0),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact,squeezeMode,squeezeAmount,squeezeFrame);
     }
     static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
-        render(key,asset,expression,wounds,signs,pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,SqueezeDeform.Mode.GRIP,0f,null);
+        render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,SqueezeDeform.Mode.GRIP,0f,null);
     }
-    private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float contraction,float healthFraction,boolean house,
+    private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,List<SqueezeMarks.Mark> squeezeMarks,float pregnancy,float contraction,float healthFraction,boolean house,
                        int leakOpacity,boolean supine,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact,
                        SqueezeDeform.Mode squeezeMode,float squeezeAmount,SqueezeDeform.Frame squeezeFrame){
         var propBuffers=evidence==null?buffers:evidence.buffers("prop",buffers);
@@ -348,12 +383,12 @@ final class WoundRenderer {
         wounds=without(wounds,WoundKind.SCAR);
         signs=drawnSigns(signs);
         boolean wet=leakOpacity>0,supineWet=wet&&supine;
-        if(!wet&&signs.isEmpty()&&contact==null&&!projectsSurface(wounds)){CACHE.remove(key);return null;}
+        if(!wet&&signs.isEmpty()&&squeezeMarks.isEmpty()&&contact==null&&!projectsSurface(wounds)){CACHE.remove(key);return null;}
         long frame=PoseNeighbors.frame;
         var mesh=WoundSurface.get(asset);var geometry=CACHE.get(key,frame);
         String faceExpression=deforms(wounds)?YukkuriModel.get(asset).geometryExpression(expression):"";
-        if(geometry==null||geometry.mesh!=mesh||geometry.wet!=wet||geometry.supineWet!=supineWet||!Objects.equals(geometry.contact,contact)||!geometry.same(wounds,signs)||!geometry.accepts(faceExpression)){
-            geometry=new Geometry(mesh,wounds,signs,faceExpression,wet,supineWet,contact);CACHE.put(key,geometry,frame);}
+        if(geometry==null||geometry.mesh!=mesh||geometry.wet!=wet||geometry.supineWet!=supineWet||!Objects.equals(geometry.contact,contact)||!geometry.same(wounds,signs,squeezeMarks)||!geometry.accepts(faceExpression)){
+            geometry=new Geometry(mesh,wounds,signs,squeezeMarks,faceExpression,wet,supineWet,contact);CACHE.put(key,geometry,frame);}
         // The puff morph is off while wound geometry is drawn, so the wounded skin keeps its rest shape.
         var temp=geometry.temp;for(int i:geometry.uniqueVertices){var dest=geometry.posed[i].zero();var w=mesh.weights[i];for(int k=0;
                 k<w.length;k+=2){world[(int)w[k]].transformPosition(geometry.rest[i],temp);dest.fma(w[k+1],temp);}}
@@ -391,6 +426,11 @@ final class WoundRenderer {
                 drawMark(geometry,mark,stack,texture,light,overlay,0,mark.material()==SurfaceMark.LEAK_WET_MATERIAL?leakOpacity:255);
             }
         }
+        // Temporary squeeze marks reuse the soft body dent texture tinted slightly reddish, fading over minutes.
+        if(!geometry.squeezeDraws.isEmpty()){
+            var texture=buffers.getBuffer(RenderType.entityTranslucent(MATERIALS[SQUEEZE_MATERIAL_INDEX]));
+            for(var draw:geometry.squeezeDraws)drawMark(geometry,draw.mark(),stack,texture,light,overlay,0,SQUEEZE_R,SQUEEZE_G,SQUEEZE_B,draw.alpha());
+        }
         // Wet filling remains at an open outlet; it represents no extra inventory.
         if(healthFraction>0)for(int i=0;i<wounds.size();i++){var w=wounds.get(i);if(w.kind()==WoundKind.TEAR&&BodySigns.open(w)&&mesh.valid(w)
                 &&(geometry.cavity==null||!geometry.cavity.opening.contains(mesh.anchor(w)))){
@@ -415,11 +455,14 @@ final class WoundRenderer {
     }
     private static Vector3f restPoint(WoundSurface mesh,WoundSurface.Hit h){return mesh.anchor(h,WoundSurface.AnchorMath.FMA);}
     private static void drawMark(Geometry g,SurfaceMark mark,PoseStack stack,VertexConsumer buffer,int light,int overlay,int material,int alpha){
+        drawMark(g,mark,stack,buffer,light,overlay,material,255,255,255,alpha);
+    }
+    private static void drawMark(Geometry g,SurfaceMark mark,PoseStack stack,VertexConsumer buffer,int light,int overlay,int material,int r,int gr,int b,int alpha){
         pointNormal(g,mark.a(),g.na);pointNormal(g,mark.b(),g.nb);pointNormal(g,mark.c(),g.nc);
         point(g,mark.a(),mark.offset(),g.na,g.a);point(g,mark.b(),mark.offset(),g.nb,g.b);point(g,mark.c(),mark.offset(),g.nc,g.c);
         float u=(material+.5f)/16;
-        if(mark.uv()!=null)emit(stack,buffer,light,overlay,g.a,g.b,g.c,mark.uv()[0],mark.uv()[1],mark.uv()[2],mark.uv()[3],mark.uv()[4],mark.uv()[5],g.na,g.nb,g.nc,alpha,g.temp);
-        else emit(stack,buffer,light,overlay,g.a,g.b,g.c,u,.5f,u,.5f,u,.5f,g.na,g.nb,g.nc,alpha,g.temp);
+        if(mark.uv()!=null)emit(stack,buffer,light,overlay,g.a,g.b,g.c,mark.uv()[0],mark.uv()[1],mark.uv()[2],mark.uv()[3],mark.uv()[4],mark.uv()[5],g.na,g.nb,g.nc,r,gr,b,alpha,g.temp);
+        else emit(stack,buffer,light,overlay,g.a,g.b,g.c,u,.5f,u,.5f,u,.5f,g.na,g.nb,g.nc,r,gr,b,alpha,g.temp);
     }
     private static void point(Geometry g,WoundSurface.Hit h,float offset,Vector3f normal,Vector3f out){
         SurfaceMark.point(g.posed,h,offset,normal,out);
@@ -429,12 +472,16 @@ final class WoundRenderer {
     }
     static void emit(PoseStack stack,VertexConsumer buffer,int light,int overlay,Vector3f a,Vector3f b,Vector3f c,
             float ua,float va,float ub,float vb,float uc,float vc,Vector3f na,Vector3f nb,Vector3f nc,int alpha,Vector3f scratch){
+        emit(stack,buffer,light,overlay,a,b,c,ua,va,ub,vb,uc,vc,na,nb,nc,255,255,255,alpha,scratch);
+    }
+    static void emit(PoseStack stack,VertexConsumer buffer,int light,int overlay,Vector3f a,Vector3f b,Vector3f c,
+            float ua,float va,float ub,float vb,float uc,float vc,Vector3f na,Vector3f nb,Vector3f nc,int r,int g,int bCol,int alpha,Vector3f scratch){
         float abx=b.x-a.x,aby=b.y-a.y,abz=b.z-a.z,acx=c.x-a.x,acy=c.y-a.y,acz=c.z-a.z;
         float nx=aby*acz-abz*acy,ny=abz*acx-abx*acz,nz=abx*acy-aby*acx;
         if(nx*nx+ny*ny+nz*nz<1e-12)return;var transform=stack.last();
         for(int j=0;j<4;j++){int i=Math.min(j,2);var p=i==0?a:i==1?b:c;var n=i==0?na:i==1?nb:nc;
             transform.pose().transformPosition(p.x/16,p.y/16,p.z/16,scratch);
-            var vertex=buffer.addVertex(scratch.x,scratch.y,scratch.z).setColor(255,255,255,alpha).setUv(i==0?ua:i==1?ub:uc,i==0?va:i==1?vb:vc)
+            var vertex=buffer.addVertex(scratch.x,scratch.y,scratch.z).setColor(r,g,bCol,alpha).setUv(i==0?ua:i==1?ub:uc,i==0?va:i==1?vb:vc)
                     .setOverlay(overlay).setLight(light);
             transform.transformNormal(n.x,n.y,n.z,scratch);
             vertex.setNormal(scratch.x,scratch.y,scratch.z);}

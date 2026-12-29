@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.pose.cli;
 
 import com.google.gson.*;
+import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.SurfaceMark;
+import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.family.PregnancyAttachments;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
@@ -62,6 +64,10 @@ final class RenderPose implements Overlays.Contact {
     final Skin.RetentionFrame body;
     private final BitSet overSkin=new BitSet();
     private final Skin.Deform retain;
+    private final SqueezeDeform.Frame squeezeFrame;
+    private SqueezeDeform.Mode squeezeMode=SqueezeDeform.Mode.GRIP;
+    private float squeezeAmount;
+    private List<SqueezeMarks.Mark> squeezeMarks=List.of();
     /** Limbs that give way to the request's "wall" (faces around the body axis in blocks, after its yaw), built on first use. */
     private WallYield wallYield;
     private boolean wallYieldBuilt;
@@ -119,6 +125,11 @@ final class RenderPose implements Overlays.Contact {
             if(group.equals("hair")||group.equals("braid")||name.contains("back_lock"))overSkin.set(start(p),start(p)+count(p));
         }
         body=Skin.retentionFrame(rest,ranges.stream().mapToInt(Integer::intValue).toArray());
+        float sMinX=Float.POSITIVE_INFINITY,sMaxX=Float.NEGATIVE_INFINITY,sMaxY=Float.NEGATIVE_INFINITY;
+        for(int r=0;r<ranges.size();r+=2)for(int v=ranges.get(r);v<ranges.get(r)+ranges.get(r+1);v++){
+            sMinX=Math.min(sMinX,rest[v*8]);sMaxX=Math.max(sMaxX,rest[v*8]);sMaxY=Math.max(sMaxY,rest[v*8+1]);
+        }
+        squeezeFrame=Float.isFinite(sMaxY)?new SqueezeDeform.Frame(Math.max(Math.abs(sMinX),Math.abs(sMaxX)),sMaxY*0.5f):SqueezeDeform.Frame.STANDARD;
         var partList=data.getAsJsonArray("parts");int partCount=partList.size();
         var partNames=new String[partCount];var partStarts=new int[partCount];var partCounts=new int[partCount];
         for(int i=0;i<partCount;i++){var p=partList.get(i).getAsJsonObject();partNames[i]=p.get("name").getAsString();partStarts[i]=start(p);partCounts[i]=count(p);}
@@ -305,6 +316,7 @@ final class RenderPose implements Overlays.Contact {
     }
     private Vector3f skin(int i){return skin(i,world);}
     private Vector3f skin(int i,Matrix4f[] bones){var p=new Vector3f();Skin.base(i,p,scratch,source,bindings,bones,retention>0?retain:null,puff,offsets,features,featureTransforms);return p;}
+    private Vector3f deformed(int i){var p=belly>0?grown(i):skin(i);if(squeezeAmount!=0f)SqueezeDeform.warp(squeezeMode,squeezeAmount,squeezeFrame,p);return p;}
     public float minimumY(){float min=Float.POSITIVE_INFINITY;for(var raw:data.getAsJsonArray("parts")){
         var p=raw.getAsJsonObject();if(OfflineModel.group(p.get("name").getAsString()).equals("body"))for(int i=start(p);i<start(p)+count(p);i++)min=Math.min(min,skin(i).y);
     }return min;}
@@ -376,6 +388,24 @@ final class RenderPose implements Overlays.Contact {
         puff=clip.has("puff_envelope")?Clips.puffEnvelope(Rig.floats(clip.getAsJsonArray("puff_envelope")),clips.get(action).time(t)):0;
         if(request.has("scratch"))puff=0;
         retention=request.has("retention")?request.get("retention").getAsFloat():0;
+        squeezeMode=SqueezeDeform.Mode.GRIP;squeezeAmount=0f;squeezeMarks=List.of();
+        if(request.has("squeeze")&&!request.get("squeeze").isJsonNull()){
+            var sq=request.getAsJsonObject("squeeze");
+            if(sq.has("mode"))squeezeMode=SqueezeDeform.Mode.valueOf(sq.get("mode").getAsString());
+            if(sq.has("pressure"))squeezeAmount=sq.get("pressure").getAsFloat();
+        }
+        if(request.has("squeezeMarks")&&request.get("squeezeMarks").isJsonArray()){
+            var parsed=new ArrayList<SqueezeMarks.Mark>();
+            for(var raw:request.getAsJsonArray("squeezeMarks")){
+                var m=raw.getAsJsonObject();
+                float prog=m.has("progress")?m.get("progress").getAsFloat():1f;
+                parsed.add(new SqueezeMarks.Mark(null,m.get("triangle").getAsInt(),m.get("u").getAsFloat(),m.get("v").getAsFloat(),
+                        m.get("intensity").getAsFloat(),Math.round(prog*1000f),1000,0f));
+            }
+            if(!parsed.isEmpty()){
+                squeezeMarks=parsed;
+            }
+        }
         source=rest.clone();String expression=request.get("expression").getAsString();
         var patches=data.getAsJsonObject("expression_patches");
         if(patches!=null&&!patches.has(expression)&&data.has("patch_source")&&data.getAsJsonObject("patch_source").has(expression))expression=data.getAsJsonObject("patch_source").get(expression).getAsString();
@@ -469,7 +499,7 @@ final class RenderPose implements Overlays.Contact {
             if (worn != null && replaced.stream().anyMatch(origName::startsWith)) continue;
             // The wall itself hides what the game cuts off a rigid hat (client/WallCut).
             boolean pressed=loose&&!OfflineModel.group(origName).equals("hat");
-            for(int i=start;i<end;i++){var p=belly>0?grown(i):skin(i);if(coated)raincoat.clear(i,p);if(yield&&wallYield!=null)wallYield.apply(i,p);
+            for(int i=start;i<end;i++){var p=deformed(i);if(coated)raincoat.clear(i,p);if(yield&&wallYield!=null)wallYield.apply(i,p);
                 if(layered&&rear!=null)rear.transformPosition(p);
                 p.mul(scale);
                 if(wantPaper&&!skipTent){
@@ -585,6 +615,19 @@ final class RenderPose implements Overlays.Contact {
             if (buildIceShell(output, scale, growth, crack))
                 out.add("ice_shell", vertexData(Arrays.copyOf(iceShell.vertices(), iceShell.length()), packed));
         }
+        if(!squeezeMarks.isEmpty()){
+            var mesh=WoundSurface.get(data.get("id").getAsString());
+            var arr=new JsonArray();
+            for(var m:squeezeMarks){
+                var mark=new JsonObject();
+                mark.add("vertices",vertexData(ReviewMarks.Squeeze.draw(mesh,m,world,squeezeMode,squeezeAmount,squeezeFrame,scale,turn),packed));
+                mark.addProperty("texture",ReviewMarks.Squeeze.TEXTURE);
+                mark.addProperty("opacity",Math.round(255f*m.visibleAlpha()));
+                var tint=new JsonArray();tint.add(255);tint.add(92);tint.add(96);mark.add("tint",tint);
+                arr.add(mark);
+            }
+            out.add("squeezeMarks",arr);
+        }
         if (packed) return new Drawn(out,output,true);
         var matrices=new JsonArray();for(var m:world){var flat=new JsonArray();for(var row:Authoring.rows(m))for(var x:row.getAsJsonArray())flat.add(x);matrices.add(flat);}out.add("world",matrices);
         out.add("root_pose",OfflineModel.array(pose[root]));return new Drawn(out,output,false);
@@ -619,7 +662,7 @@ final class RenderPose implements Overlays.Contact {
             raincoat.swing(hem, new Matrix4f(frame).invert().mul(hemFrame), clock - hemClock, spec.has("hangs") && spec.get("hangs").getAsBoolean(), drawScale);
             hemClock = clock; hemFrame.set(frame);
         }
-        return raincoat.build((vertex, out) -> out.set(belly > 0 ? grown(vertex) : skin(vertex)), world[root], raincoatShown(spec), false);
+        return raincoat.build((vertex, out) -> out.set(deformed(vertex)), world[root], raincoatShown(spec), false);
     }
     private java.util.function.IntPredicate raincoatShown(JsonObject spec) {
         boolean bare = spec.has("bare") && spec.get("bare").getAsBoolean();
@@ -633,13 +676,13 @@ final class RenderPose implements Overlays.Contact {
     private JsonObject raincoatFit(JsonObject spec) {
         float[] worst = {-Float.MAX_VALUE, 0}, place = new float[3]; String[] where = {"", ""};
         raincoat.covered(raincoatShown(spec), (part, vertex) -> {
-            float out = raincoat.outside(belly > 0 ? grown(vertex) : skin(vertex));
-            if (out > worst[0]) { var at = belly > 0 ? grown(vertex) : skin(vertex); place[0] = at.x; place[1] = at.y; place[2] = at.z; worst[0] = out; where[0] = data.getAsJsonArray("parts").get(part).getAsJsonObject().get("name").getAsString(); }
+            float out = raincoat.outside(deformed(vertex));
+            if (out > worst[0]) { var at = deformed(vertex); place[0] = at.x; place[1] = at.y; place[2] = at.z; worst[0] = out; where[0] = data.getAsJsonArray("parts").get(part).getAsJsonObject().get("name").getAsString(); }
         });
         for (var raw : data.getAsJsonArray("parts")) {
             var part = raw.getAsJsonObject();
             for (int i = start(part); i < start(part) + count(part) && i < rest.length / 8; i += 5) if (raincoat.hanging(i)) {
-                var point = skin(i); boolean above = raincoat.offSkin(point); raincoat.clear(i, point);
+                var point = deformed(i); boolean above = raincoat.offSkin(point); raincoat.clear(i, point);
                 float out = above ? raincoat.outside(point) : Float.NaN;
                 if (out < worst[1]) { worst[1] = out; where[1] = part.get("name").getAsString(); }
             }
@@ -652,7 +695,7 @@ final class RenderPose implements Overlays.Contact {
         }
         var fit = new JsonObject();
         fit.addProperty("openings", raincoat.openings()); fit.addProperty("pockets", raincoat.pockets());
-        fit.addProperty("strays", raincoat.strays((vertex, out) -> out.set(belly > 0 ? grown(vertex) : skin(vertex)), raincoatShown(spec)));
+        fit.addProperty("strays", raincoat.strays((vertex, out) -> out.set(deformed(vertex)), raincoatShown(spec)));
         fit.addProperty("out", worst[0]); fit.add("out_at", OfflineModel.array(place)); fit.addProperty("out_part", where[0]); fit.addProperty("sunk", worst[1]); fit.addProperty("sunk_part", where[1]);
         return fit;
     }

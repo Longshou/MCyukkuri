@@ -38,6 +38,7 @@ import io.github.longshou.mcyukkuri.pose.LipGrip;
 import io.github.longshou.mcyukkuri.pose.ReproductionPose;
 import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.pose.Rig.Bone;
+import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.pose.SkinGap;
@@ -1826,7 +1827,7 @@ public final class YukkuriModel {
         }
         int flags=(showNativeAcc?1:0)|(prop?2:0)|(wearClear?4:0);
         int farKey=flags|(puffAmount>0?8:0)|(retention>0?16:0)|(hairLoss<<5)|(Math.round(pregnancyBelly*16)<<16);
-        boolean dynamicDeform=wallTurns!=null&&wallTurns.turned()||pressingDish||woundDisplay!=null||softSkin!=null;
+        boolean dynamicDeform=wallTurns!=null&&wallTurns.turned()||pressingDish||woundDisplay!=null||softSkin!=null||squeezeAmount!=0f;
         long frame=PoseNeighbors.frame;
         double now=(entity.level().getGameTime()+(double)partial)/20.0;
         var entry=raincoatFits.get(entity);
@@ -1846,7 +1847,7 @@ public final class YukkuriModel {
         float scale=Math.max(.05f,entity.getScale()*entity.growthScale());
         float farDist=RaincoatShell.FAR_DISTANCE*scale;
         boolean far=cameraDistanceSquared(stack)>farDist*farDist;
-        if(far&&entry!=null&&entry.model==this&&entry.farKey==farKey&&softSkin==null&&woundDisplay==null
+        if(far&&entry!=null&&entry.model==this&&entry.farKey==farKey&&softSkin==null&&woundDisplay==null&&squeezeAmount==0f
                 &&!Double.isNaN(entry.buildTime)&&now>=entry.buildTime&&now<entry.nextRefresh){
             entry.lastFrame=frame;
             entry.snapshot.bindCarry(world[rootBone()],coatCarry);
@@ -2022,7 +2023,7 @@ public final class YukkuriModel {
                 normal.normalize();
                 // An affine, flat pair has the same source diagonal as a native quad.
                 // Keep nonlinear pregnancy/puff/delivery and damaged hats on their original triangles.
-                int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&!wrap&&woundDisplay==null&&!pressingDish?quadFourth[first]:-1;
+                int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&!wrap&&woundDisplay==null&&!pressingDish&&squeezeAmount==0f?quadFourth[first]:-1;
                 if(fourth>=0){skin(fourth,fourthCorner);if(curled!=null)curled.transformPosition(fourthCorner);
                     if(rearAnatomy)rearTransform.transformPosition(fourthCorner);}
                 int rotation=fourth>=0?quadRotation[first]:0;
@@ -2245,13 +2246,14 @@ public final class YukkuriModel {
             boolean floorBurn=(entity.visibleSigns()&BodySigns.FOOT_BURNED)!=0;
             var injuries=entity.visibleWounds();
             var marks=entity.visibleMarks();
+            var squeezeMarks=entity.profile().houseBody()?List.<SqueezeMarks.Mark>of():entity.visibleSqueezeMarks();
             var contactWound=entity.contactWound();
             List<BodyWound> wounds=injuries;
             for(var mark:marks)if(mark.kind()==WoundKind.SCAR){
                 if(wounds==injuries)wounds=new ArrayList<>(injuries);
                 wounds.add(mark);
             }
-            boolean compatible=(drawingSurfaceMarks||leakOpacity>0||contactWound!=null||floorBurn||!wounds.isEmpty())
+            boolean compatible=(drawingSurfaceMarks||leakOpacity>0||contactWound!=null||floorBurn||!wounds.isEmpty()||!squeezeMarks.isEmpty())
                     &&woundGeometryCompatible();
             if((drawingSurfaceMarks||leakOpacity>0)&&!compatible){
                 leakOpacity=0;

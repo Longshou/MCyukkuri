@@ -1,0 +1,55 @@
+package io.github.longshou.mcyukkuri.body;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+
+/** NBT encoding for {@link SqueezeMarks.Mark}, mirroring {@link WoundTags}. */
+public final class SqueezeMarksTags {
+    private static final String LIST = "SqueezeMarks";
+
+    private SqueezeMarksTags() {}
+
+    public static CompoundTag save(SqueezeMarks.Mark m) {
+        var t = new CompoundTag();
+        t.putUUID("Id", m.id());
+        t.putInt("Triangle", m.triangle());
+        t.putFloat("U", m.u());
+        t.putFloat("V", m.v());
+        t.putFloat("Intensity", m.intensity());
+        t.putInt("Remaining", m.remainingTicks());
+        t.putInt("Total", m.totalTicks());
+        t.putFloat("Strain", m.strain());
+        return t;
+    }
+
+    public static CompoundTag write(List<SqueezeMarks.Mark> marks) {
+        var t = new CompoundTag();
+        var list = new ListTag();
+        for (var m : marks) if (!m.expired()) list.add(save(m));
+        t.put(LIST, list);
+        return t;
+    }
+
+    public static List<SqueezeMarks.Mark> read(CompoundTag tag) {
+        if (tag == null || !tag.contains(LIST, Tag.TAG_LIST)) return List.of();
+        var result = new ArrayList<SqueezeMarks.Mark>();
+        for (var raw : tag.getList(LIST, Tag.TAG_COMPOUND)) {
+            var m = (CompoundTag) raw;
+            if (!m.hasUUID("Id") || result.size() >= SqueezeMarks.MAX_MARKS) continue;
+            var mark = new SqueezeMarks.Mark(
+                    m.getUUID("Id"),
+                    m.getInt("Triangle"),
+                    m.getFloat("U"),
+                    m.getFloat("V"),
+                    m.getFloat("Intensity"),
+                    m.getInt("Remaining"),
+                    m.getInt("Total"),
+                    m.getFloat("Strain"));
+            if (!mark.expired()) result.add(mark);
+        }
+        return List.copyOf(result);
+    }
+}

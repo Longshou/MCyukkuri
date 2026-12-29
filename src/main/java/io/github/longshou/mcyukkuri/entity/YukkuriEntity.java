@@ -1003,6 +1003,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Dirt patches and scars drawn on the skin (synced; kinds dirt and scar). */
     public List<BodyWound> visibleMarks(){ return sync().visibleMarks(); }
     public void syncMarks(CompoundTag marks){ sync().syncMarks(marks); }
+    public List<io.github.longshou.mcyukkuri.body.SqueezeMarks.Mark> visibleSqueezeMarks(){ return sync().visibleSqueezeMarks(); }
+    public void syncSqueezeMarks(CompoundTag marks){ sync().syncSqueezeMarks(marks); }
     public OperationLife operations(){return operations;}
     // ==== passengers and dimensions ====
     @Override protected boolean canAddPassenger(Entity passenger){
