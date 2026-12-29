@@ -2964,14 +2964,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean accepted = super.hurt(source, amount);
         if (YukkuriLife.isWaterDamage(source)) Motor.velocity(this, previousMotion, "water_hurt");
         else if (operations != null && operations.pinned()) Motor.velocity(this, Vec3.ZERO, "pin_hold");
-        if (source.is(DamageTypes.STARVE) || YukkuriLife.isWaterDamage(source)) { hurtTime = previousHurt; hurtDuration = previousDuration; }
+        if (source.is(DamageTypes.STARVE) || YukkuriLife.isWaterDamage(source) || BodyLife.isSilentLoss(source)) { hurtTime = previousHurt; hurtDuration = previousDuration; }
         return accepted;
     }
     @Override public void handleDamageEvent(DamageSource source) {
-        if (!source.is(DamageTypes.STARVE) && !YukkuriLife.isWaterDamage(source)) super.handleDamageEvent(source);
+        if (!source.is(DamageTypes.STARVE) && !YukkuriLife.isWaterDamage(source) && !BodyLife.isSilentLoss(source)) super.handleDamageEvent(source);
     }
     @Override protected void playHurtSound(DamageSource source) {
-        if (!source.is(DamageTypes.STARVE)) super.playHurtSound(source);
+        if (!source.is(DamageTypes.STARVE) && !BodyLife.isSilentLoss(source)) super.playHurtSound(source);
     }
     void dieBase(DamageSource source) { super.die(source); }
     void removeBase(Entity.RemovalReason reason) { super.remove(reason); }

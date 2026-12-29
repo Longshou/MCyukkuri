@@ -395,8 +395,8 @@ public final class HandArmMath {
         if (!twoHands(mode, worldScale)) {
             float s = leftMain ? -1f : 1f;
             var grip = singleGripPoint(bodyCenter, bodyUp, bodyBack, halfHeight, halfDepth, p);
-            // Approach nearly level beneath the rear underside so the thick vanilla wrist never rises across mouth or chin.
-            var shoulder = new Vec(s * 0.34f, grip.y() - 0.18f, grip.z() + 0.42f);
+            // Rise steeply from below so the flat wrist supports the rear underside and leaves the entire chin and mouth clear at FOV 70.
+            var shoulder = new Vec(s * 0.30f, grip.y() - 0.54f, grip.z() - 0.02f);
             Vec target = grip;
             ArmBasis basis = null;
             for (int i = 0; i < 4; i++) {

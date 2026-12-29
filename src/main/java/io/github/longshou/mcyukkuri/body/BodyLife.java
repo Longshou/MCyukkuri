@@ -83,6 +83,12 @@ public final class BodyLife {
     private String dyingCause="";
     /** Internal cause of the death in progress (old age, mould damage ...): read once by the remains snapshot, never saved. */
     private static final String LEAK="leak";
+    private static final int FLASH_COOLDOWN_TICKS=30;
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> INTERNAL_LOSS=
+            net.minecraft.resources.ResourceKey.create(Registries.DAMAGE_TYPE,MCYukkuri.id("internal_loss"));
+    /** Continuous internal losses (leak, squeeze vomit, mold, burn, throttled squeeze) take health without hurt flash or sound. */
+    public static boolean isSilentLoss(DamageSource source){return source.typeHolder().is(INTERNAL_LOSS);}
+    private long lastHurtFlashTick=Long.MIN_VALUE/4;
     private String terminalCause="",internalDamageCause="";
     private DamageSource dyingSource;
     private String lastCoreImpact = "none";
@@ -928,20 +934,32 @@ public final class BodyLife {
     public boolean stemDepleting(){return internalDamageCause.equals(STEM_DEPLETION);}
     /** Internal attrition; the cause is kept only for a death this very hit causes. */
     private void damage(float amount,String cause){damage(entity.damageSources().generic(),amount,cause);}
+    private DamageSource silentSource(DamageSource base){
+        var holder=entity.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(INTERNAL_LOSS);
+        return base==null?new DamageSource(holder):new DamageSource(holder,base.getDirectEntity(),base.getEntity());
+    }
     private void damage(DamageSource source,float amount,String cause){
+        boolean continuousLoss=LEAK.equals(cause)||"squeeze_vomit".equals(cause)||"mold".equals(cause)||"burn".equals(cause);
+        boolean throttledSqueeze="squeeze".equals(cause);
+        long now=entity.level().getGameTime();
+        boolean mute=continuousLoss||(throttledSqueeze&&now-lastHurtFlashTick<FLASH_COOLDOWN_TICKS);
         if(dying==0&&!settled&&entity.operations().squeezing()
                 &&("squeeze".equals(cause)||"squeeze_vomit".equals(cause)||LEAK.equals(cause))
                 &&amount>=entity.getHealth()-0.05f){
             float safe=Math.max(0f,entity.getHealth()-0.05f);
             if(safe>0f){
+                boolean flashDeath=now-lastHurtFlashTick>=FLASH_COOLDOWN_TICKS;
+                if(flashDeath)lastHurtFlashTick=now;
                 String previous=internalDamageCause;internalDamageCause=cause;
-                try{entity.hurtInternal(source,safe);}finally{internalDamageCause=previous;}
+                try{entity.hurtInternal(flashDeath?source:silentSource(source),safe);}finally{internalDamageCause=previous;}
             }
             startSqueezeDeath(source,SqueezeDeform.modeFor(entity.growthScale()*entity.getScale()),1f);
             return;
         }
+        if(!mute&&(throttledSqueeze||"squeeze_death_vomit".equals(cause)))lastHurtFlashTick=now;
+        DamageSource actual=mute?silentSource(source):source;
         String previous=internalDamageCause;internalDamageCause=cause;
-        try{entity.hurtInternal(source,amount);}finally{internalDamageCause=previous;}
+        try{entity.hurtInternal(actual,amount);}finally{internalDamageCause=previous;}
     }
     /** The internal cause behind the death being settled: an explicit terminal cause, internal attrition, then the dying cause. */
     private String internalDeathCause(){

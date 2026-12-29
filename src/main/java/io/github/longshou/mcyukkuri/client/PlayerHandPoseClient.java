@@ -351,11 +351,64 @@ public final class PlayerHandPoseClient {
             arm.away = true;
             boolean main = right != leftMain;
             drawArm(player, renderer, poseStack, buffers, light, right, slim, arm, main ? player.getMainHandItem() : player.getOffhandItem());
+            if (goals.size() == 1 && body.squeezeMouthSmear() > 0.02f) {
+                drawHandSmear(poseStack, buffers, light, arm, body.assetId(), body.squeezeMouthSmear(), armHalfX, armHalfZ, goal);
+            }
         }
         poseStack.popPose();
         var skin = player.getSkin().texture();
         buffers.endBatch(RenderType.entitySolid(skin));
         buffers.endBatch(RenderType.entityTranslucent(skin));
+    }
+
+    /** Small species-filling smear and drips on the upper front side of a single supporting hand after a baby gush. */
+    private static void drawHandSmear(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers,
+                                      int light, Swinging arm, String assetId, float smear, float halfX, float halfZ, HandArmMath.FirstPersonArm goal) {
+        var core = HairWoundAssets.coreColourFor(assetId);
+        var deep = HairWoundAssets.deepFillingFor(assetId);
+        int cr = Math.clamp(Math.round(core.x), 0, 255), cg = Math.clamp(Math.round(core.y), 0, 255), cb = Math.clamp(Math.round(core.z), 0, 255);
+        int dr = Math.clamp(Math.round(deep.x), 0, 255), dg = Math.clamp(Math.round(deep.y), 0, 255), db = Math.clamp(Math.round(deep.z), 0, 255);
+        var layer = RenderType.entityCutoutNoCull(io.github.longshou.mcyukkuri.MCYukkuri.id("textures/props/body_cavity_white.png"));
+        var out = buffers.getBuffer(layer);
+        float s = Math.clamp(0.55f + 0.45f * smear, 0.55f, 1f);
+        float tipY = HandArmMath.ARM_TIP_BLOCKS;
+        poseStack.pushPose();
+        poseStack.translate(arm.pivot.x, arm.pivot.y, arm.pivot.z);
+        poseStack.mulPose(arm.turn);
+        var m = poseStack.last().pose();
+        // Top cap patch beneath the baby's chin.
+        float w = Math.min(halfX * 0.85f, 0.095f * s), d = Math.min(halfZ * 0.85f, 0.095f * s), yTop = tipY + 0.002f;
+        out.addVertex(m, -w, yTop, -d * 0.3f).setColor(cr, cg, cb, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
+        out.addVertex(m, w, yTop, -d * 0.3f).setColor(cr, cg, cb, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
+        out.addVertex(m, w, yTop, halfZ + 0.002f).setColor(dr, dg, db, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
+        out.addVertex(m, -w, yTop, halfZ + 0.002f).setColor(dr, dg, db, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
+        // Two thin drips running down whichever wrist face points closest to the viewer (+Z in camera space).
+        var b = goal.basis();
+        float dotX = b != null ? b.x().z() : 0f;
+        float dotZ = b != null ? b.z().z() : 1f;
+        if (Math.abs(dotX) > Math.abs(dotZ)) {
+            float sx = dotX >= 0f ? halfX + 0.003f : -halfX - 0.003f;
+            float nx = dotX >= 0f ? 1f : -1f;
+            for (float dz : new float[]{-0.036f, 0.032f}) {
+                float dw = 0.022f * s, dl = (dz < 0f ? 0.14f : 0.10f) * s;
+                out.addVertex(m, sx, tipY + 0.001f, dz - dw).setColor(cr, cg, cb, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, 0, 0);
+                out.addVertex(m, sx, tipY + 0.001f, dz + dw).setColor(cr, cg, cb, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, 0, 0);
+                out.addVertex(m, sx, tipY - dl, dz + dw * 0.65f).setColor(dr, dg, db, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, 0, 0);
+                out.addVertex(m, sx, tipY - dl, dz - dw * 0.65f).setColor(dr, dg, db, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, 0, 0);
+            }
+        } else {
+            float zF = dotZ >= 0f ? halfZ + 0.003f : -halfZ - 0.003f;
+            float nz = dotZ >= 0f ? 1f : -1f;
+            for (float dx : new float[]{-0.036f, 0.032f}) {
+                float dw = 0.022f * s, dl = (dx < 0f ? 0.14f : 0.10f) * s;
+                out.addVertex(m, dx - dw, tipY + 0.001f, zF).setColor(cr, cg, cb, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, nz);
+                out.addVertex(m, dx + dw, tipY + 0.001f, zF).setColor(cr, cg, cb, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, nz);
+                out.addVertex(m, dx + dw * 0.65f, tipY - dl, zF).setColor(dr, dg, db, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, nz);
+                out.addVertex(m, dx - dw * 0.65f, tipY - dl, zF).setColor(dr, dg, db, 255).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, nz);
+            }
+        }
+        poseStack.popPose();
+        buffers.endBatch(layer);
     }
 
     private static void drawArm(Player player, PlayerRenderer renderer, PoseStack poseStack,

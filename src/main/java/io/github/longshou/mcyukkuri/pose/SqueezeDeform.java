@@ -156,6 +156,29 @@ public final class SqueezeDeform {
     }
 
     /**
+     * Localized cheek pouch bulge beside the shut mouth while filling wells up right before a squeeze gush,
+     * visible across both {@code GRIP} and {@code CLAMP} silhouettes for every body size.
+     */
+    public static Vector3f applyCheekPuff(Frame frame, float amount, Vector3f point) {
+        if (amount <= 0.02f) return point;
+        float a = Math.clamp(amount, 0f, 1f);
+        float w = Math.max(0.5f, frame.halfWidth);
+        float cy = Math.max(0.5f, frame.halfHeight);
+        float dy = (point.y - 0.62f * cy) / (0.56f * cy);
+        float dxL = (point.x + 0.56f * w) / (0.44f * w);
+        float dxR = (point.x - 0.56f * w) / (0.44f * w);
+        float left = (float) Math.exp(-(dxL * dxL + dy * dy));
+        float right = (float) Math.exp(-(dxR * dxR + dy * dy));
+        float pouch = Math.max(left, right);
+        if (pouch < 1e-3f) return point;
+        float sign = point.x < 0f ? -1f : 1f;
+        float front = point.z < 0.1f * w ? 1f : 0.32f;
+        point.x += sign * a * 0.30f * w * pouch * front;
+        point.z -= a * 0.18f * w * pouch * front;
+        return point;
+    }
+
+    /**
      * Single deformation function for all body parts, faces, hair, ornaments, headwear, wraps, wounds and raincoats in model units.
      * At {@link Frame#STANDARD} every constant and falloff matches {@code hand-sketch-1227/engine.js}'s {@code warp()} verbatim.
      */

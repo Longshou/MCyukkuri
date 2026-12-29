@@ -298,6 +298,27 @@ final class HandArmMathTest {
                         float gripY = HandArmMath.singleGripPoint(center, up, back, hh, hw * 0.8f, 1f).y();
                         assertTrue(tipY + topExt <= gripY + 0.01f,
                                 "single-hand wrist rises above underside grip at ws=" + ws + " pitch=" + pitchDeg);
+                        if (pitchDeg == 0f) {
+                            // At level FOV 70 gaze, no front-side corner of the single-hand wrist may rise above the baby's chin line.
+                            float chinZ = center.z() + hw * 0.8f * 1.08f;
+                            double chinAng = gripY / (-chinZ);
+                            var b = arm.basis();
+                            for (float sx : new float[]{-HandArmMath.ARM_HALF, 0f, HandArmMath.ARM_HALF}) {
+                                for (float sz : new float[]{-HandArmMath.ARM_HALF, 0f, HandArmMath.ARM_HALF}) {
+                                    for (int k = 0; k <= 10; k++) {
+                                        float sy = HandArmMath.ARM_TIP_BLOCKS * k / 10f;
+                                        float vx = arm.pivotX() + sx * b.x().x() + sy * b.y().x() + sz * b.z().x();
+                                        float vy = arm.pivotY() + sx * b.x().y() + sy * b.y().y() + sz * b.z().y();
+                                        float vz = arm.pivotZ() + sx * b.x().z() + sy * b.y().z() + sz * b.z().z();
+                                        if (vz < -0.05f && Math.abs(vx - center.x()) <= 0.10f && vz >= center.z() - hw * 0.16f) {
+                                            double occ = vy / (-vz);
+                                            assertTrue(occ <= chinAng + 0.005,
+                                                    "wrist blocks baby chin at p=1 occ=" + occ + " chin=" + chinAng);
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

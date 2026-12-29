@@ -730,13 +730,15 @@ public final class YukkuriModel {
     private SqueezeDeform.State squeezeState = SqueezeDeform.State.NONE;
     private SqueezeDeform.Frame squeezeFrame;
     private boolean squeezeCollapsed;
+    private float squeezeCheekFill;
     private record StruggleBone(int index, int kind, int side, int depth) {}
     private StruggleBone[] struggleBones;
     private int struggleBodyBone = -2;
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
     void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
     void setSqueezeCollapsed(boolean collapsed) { squeezeCollapsed = collapsed; }
-    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; squeezeCollapsed = false; }
+    void setSqueezeCheekFill(float fill) { squeezeCheekFill = Float.isFinite(fill) ? Math.clamp(fill, 0f, 1f) : 0f; }
+    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; squeezeCollapsed = false; squeezeCheekFill = 0f; }
     SqueezeDeform.State squeezeState() { return squeezeState; }
     SqueezeDeform.Frame squeezeFrame() {
         if (squeezeFrame == null) {
@@ -748,6 +750,7 @@ public final class YukkuriModel {
     }
     private void applySqueeze(Vector3f target) {
         if (squeezeState.active()) squeezeState.warp(squeezeFrame(), target);
+        if (squeezeCheekFill > 0.02f) SqueezeDeform.applyCheekPuff(squeezeFrame(), squeezeCheekFill, target);
         if (squeezeCollapsed) SqueezeDeform.applyCollapse(squeezeFrame(), target);
     }
     /** The posed skin of a worn wrap is prepared: overWear vertices are lifted over it as they are skinned. */
@@ -1843,7 +1846,7 @@ public final class YukkuriModel {
         }
         int flags=(showNativeAcc?1:0)|(prop?2:0)|(wearClear?4:0);
         int farKey=flags|(puffAmount>0?8:0)|(retention>0?16:0)|(hairLoss<<5)|(Math.round(pregnancyBelly*16)<<16);
-        boolean dynamicDeform=wallTurns!=null&&wallTurns.turned()||pressingDish||woundDisplay!=null||softSkin!=null||squeezeState.active();
+        boolean dynamicDeform=wallTurns!=null&&wallTurns.turned()||pressingDish||woundDisplay!=null||softSkin!=null||squeezeState.active()||squeezeCheekFill>0.02f;
         long frame=PoseNeighbors.frame;
         double now=(entity.level().getGameTime()+(double)partial)/20.0;
         var entry=raincoatFits.get(entity);
@@ -2263,6 +2266,8 @@ public final class YukkuriModel {
                 int side = n.startsWith("hand_left") ? -1 : 1;
                 int depth = n.contains("tip") ? 6 : trailingNumber(n, 0);
                 list.add(new StruggleBone(i, 0, side, depth));
+            } else if (n.equals("bow_left") || n.equals("bow_right")) {
+                list.add(new StruggleBone(i, 0, n.equals("bow_left") ? -1 : 1, 0));
             } else if (n.startsWith("predator_wing_left") || n.startsWith("predator_wing_right")) {
                 list.add(new StruggleBone(i, 1, n.contains("left") ? -1 : 1, 0));
             } else if (n.startsWith("chen_ear_left") || n.startsWith("chen_ear_right")) {
@@ -2493,7 +2498,7 @@ public final class YukkuriModel {
                 float tSec=(entity.level().getGameTime()+partial)/20f;
                 int rb=rootBone();
                 boolean dyingGrip=(entity.visibleSigns()&BodySigns.DYING)!=0&&entity.contactPose().equals("GRIP");
-                SqueezeCleftRenderer.render(id,wounds,entity.squeezeMouthSmear(),dyingGrip,tSec,rb>=0?world[rb]:null,
+                SqueezeCleftRenderer.render(id,wounds,entity.squeezeMouthSmear(),dyingGrip,squeezeCheekFill,tSec,rb>=0?world[rb]:null,
                         squeezeState,squeezeFrame(),stack,buffers,light,overlay);
             }
             if(leakOpacity>0&&!ExcitedLeak.FLOW_FACE.equals(expression))
@@ -2614,7 +2619,7 @@ public final class YukkuriModel {
             if(woundDisplay!=null)woundDisplay.render(world,0,stack,buffers,light,overlay);
             if(!house&&(!wounds.isEmpty()||hasRealCracks)){
                 int rb=rootBone();
-                SqueezeCleftRenderer.render(id,wounds,hasRealCracks?1f:0f,hasRealCracks,0f,rb>=0?world[rb]:null,
+                SqueezeCleftRenderer.render(id,wounds,hasRealCracks?1f:0f,hasRealCracks,0f,0f,rb>=0?world[rb]:null,
                         squeezeState,squeezeFrame(),stack,buffers,light,overlay);
             }
             // Taken last: the body and wound passes above still write into their own buffers.

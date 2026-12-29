@@ -41,7 +41,7 @@ public final class SqueezeStruggle {
 
         boolean bold = in.boldness() >= 58 || (in.boldness() - in.selfControl()) >= 15;
         boolean timid = !bold && in.boldness() <= 38;
-        float temperAmp = bold ? 1.0f + 0.25f * ((in.boldness() - 50f) / 50f) : timid ? 0.60f : 0.80f;
+        float temperAmp = bold ? 1.0f + 0.25f * ((in.boldness() - 50f) / 50f) : timid ? 0.85f : 0.92f;
         float intensity = Math.clamp(base * temperAmp * strengthFade, 0f, 1f);
         float freq = 2.0f + 1.5f * intensity + (timid ? 2.2f : 0f);
         return new Motion(intensity, freq, timid, bold);
@@ -66,7 +66,7 @@ public final class SqueezeStruggle {
     /** Additive body yaw wriggle (degrees), bounded so hands stay seated on flanks. */
     public static float bodyYawDeg(float seconds, Motion m) {
         if (!m.active()) return 0f;
-        float amp = (m.stiffen() ? 2.2f : m.gritTeeth() ? 7.5f : 5.0f) * m.intensity();
+        float amp = (m.stiffen() ? 5.8f : m.gritTeeth() ? 7.5f : 6.4f) * m.intensity();
         double w = seconds * m.frequency() * Math.PI * 2.0;
         return amp * (float) (0.7 * Math.sin(w) + 0.3 * Math.sin(w * 2.13 + 0.7));
     }
@@ -74,7 +74,7 @@ public final class SqueezeStruggle {
     /** Additive body roll tilt (degrees) while wriggling inside the grip. */
     public static float bodyRollDeg(float seconds, Motion m) {
         if (!m.active()) return 0f;
-        float amp = (m.stiffen() ? 2.6f : m.gritTeeth() ? 6.5f : 4.5f) * m.intensity();
+        float amp = (m.stiffen() ? 5.4f : m.gritTeeth() ? 6.5f : 5.8f) * m.intensity();
         double w = seconds * m.frequency() * Math.PI * 2.0;
         return amp * (float) Math.sin(w * 0.87 + 1.1);
     }
@@ -95,7 +95,7 @@ public final class SqueezeStruggle {
     public static float appendageWaveDeg(float seconds, Motion m, int side, int depth, float baseAmp) {
         if (!m.active()) return 0f;
         float s = side < 0 ? -1f : 1f;
-        float styleScale = m.stiffen() ? 0.38f : m.gritTeeth() ? 1.25f : 0.90f;
+        float styleScale = m.stiffen() ? 0.90f : m.gritTeeth() ? 1.25f : 1.02f;
         float lag = 0.42f * Math.max(0, depth);
         double w = seconds * m.frequency() * Math.PI * 2.0 - lag + (side < 0 ? 0.0 : 0.85);
         float wave = (float) (0.72 * Math.sin(w) + 0.28 * Math.sin(w * 1.9 + 0.4));
