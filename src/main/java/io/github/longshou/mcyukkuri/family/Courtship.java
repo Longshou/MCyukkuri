@@ -35,8 +35,10 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import java.util.Locale;
 
 /** Mutual courtship reads one initiator clock; the owner keeps all durable family and goal state. */
 final class Courtship {
@@ -60,6 +62,10 @@ final class Courtship {
     private static final long SUIT_MEMORY_TICKS = 600L;
     private UUID arranged, initiatingRuleOwner, receivingRuleOwner, affordedPeer, seenSuitId;
     private long seenSuitAt = Long.MIN_VALUE;
+    /** Loaded ticks spent as a ready single adult without dependent young (grows tolerance of minor dirt over days). */
+    private long singleTicks;
+    /** Game time until which this body prioritizes washing/grooming after a dirt refusal or noticing a picky peer. */
+    private long washWantedUntil = Long.MIN_VALUE;
     /** This round is the refusal he came to hear; this round is his walk back to a partner another goal took from him. */
     private boolean declinedRound, returning;
     /** One failed attempt's real geometry and, only for a MOVE interruption, its actual blocking Goal instance. Not saved. */
@@ -144,12 +150,38 @@ final class Courtship {
                 && other.distanceToSqr(o.entity()) <= PairingWish.COURT_SIGHT * PairingWish.COURT_SIGHT
                 && Senses.sees(o.entity(), other) && o.entity().life().reachable(other.blockPosition(), false);
     }
+    void tickSingle() {
+        if (singleAdult() && !o.hasDependentYoung()) singleTicks = Math.min(10L * 24_000L, singleTicks + 1);
+        else singleTicks = 0;
+    }
+    long singleTicks() { return singleTicks; }
+    boolean recentlyRefusedDirty() { return o.level().getGameTime() < washWantedUntil; }
+    void markWashWanted() { washWantedUntil = o.level().getGameTime() + 1200L; }
+    double dirtDistaste(YukkuriEntity self, YukkuriEntity peer) {
+        var relations = YukkuriWorldData.get(o.level());
+        return PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                self.life().hygiene(), self.status().marks().dirt(),
+                peer.life().hygiene(), peer.status().marks().dirt(),
+                self.profile().houseBody(), self.pet().isPet(),
+                self.family().courtship().singleTicks, self.family().inBreedingPeriod(), self.family().pentUp(),
+                self.life().personality().temperament(), relations.affinity(self.getUUID(), peer.getUUID())));
+    }
+    double washUrgency(boolean waterNear) {
+        float hygiene = o.entity().life().hygiene();
+        boolean recently = recentlyRefusedDirty();
+        boolean wantsToPair = !recently && hygiene < PairingWish.WASH_FIRST_HYGIENE && singleWishFocus() > 0.0;
+        return PairingWish.washFirstBoost(wantsToPair, hygiene, recently, waterNear);
+    }
     double suitScore(YukkuriEntity other) {
         var me = o.entity();
         boolean boost = singlePermitted(other) && !standingPartner(other) && !refusedRecently(other.getUUID());
         int affinity = YukkuriWorldData.get(o.level()).affinity(me.getUUID(), other.getUUID());
-        return PairingWish.courtDesire(boost, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(),
+        double base = PairingWish.courtDesire(boost, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(),
                 me.life().personality().temperament(), affinity);
+        boolean arr = other.getUUID().equals(arranged) || me.getUUID().equals(other.family().arrangedMate());
+        if (arr) return base;
+        double distaste = dirtDistaste(me, other);
+        return distaste <= 0.0 ? base : Math.max(20.0, base - PairingWish.cleanPenalty(distaste));
     }
     double singleGreetBonus(YukkuriEntity other) {
         if (!singleInterestedBase(other) || other.distanceToSqr(o.entity()) > PairingWish.GREET_SIGHT * PairingWish.GREET_SIGHT) return 0.0;
@@ -202,6 +234,7 @@ final class Courtship {
         return 0.0;
     }
     void save(CompoundTag tag) {
+        if (singleTicks > 0) tag.putLong("SingleTicks", singleTicks);
         if (refusedUntil.isEmpty()) return;
         pruneRefusals(o.level().getGameTime());
         if (refusedUntil.isEmpty()) return;
@@ -215,6 +248,7 @@ final class Courtship {
         tag.put("CourtRefusals", list);
     }
     void load(CompoundTag tag) {
+        singleTicks = Math.max(0L, tag.getLong("SingleTicks"));
         refusedUntil.clear();
         if (!tag.contains("CourtRefusals", Tag.TAG_LIST)) return;
         long now = o.entity().level().isClientSide ? 0L : o.level().getGameTime();
@@ -433,7 +467,7 @@ final class Courtship {
                 &&(allowStalkRecovery&&o.canAddStalkWhileCarrying()
                         ?StalkRules.carrierCanProceed(affordedWith(peer),o.entity().life().nutrition(),o.owedStemNutrition(),actBurn(peer))
                         :o.entity().life().nutrition()>=65)
-                &&o.entity().life().energy()>=50&&o.entity().life().hygiene()>=40
+                &&o.entity().life().energy()>=50
                 &&o.entity().getHealth()>=o.entity().getMaxHealth()*.8&&o.entity().body().condition().readyForReproduction()
                 &&!o.entity().conditions().blocksConception()&&o.entity().life().mealTicks()==0&&(!needHome
                         ||o.nestStand()!=null);
@@ -467,12 +501,29 @@ final class Courtship {
         return true;
     }
 
+    private boolean dirtRefuses(YukkuriEntity refuser, YukkuriEntity suitor) {
+        double distaste = dirtDistaste(refuser, suitor);
+        if (!PairingWish.refusesDirty(distaste)) return false;
+        refuser.showReaction("distaste", "", FaceRules.Tier.MEDIUM, suitor);
+        refuser.getLookControl().setLookAt(suitor, 20, 20);
+        if (suitor.life().hygiene() < PairingWish.WASH_FIRST_HYGIENE) suitor.family().courtship().markWashWanted();
+        if (refuser.life().hygiene() < PairingWish.WASH_FIRST_HYGIENE) refuser.family().courtship().markWashWanted();
+        GameplayLog.event(refuser, "family",
+                "court refused reason=dirty peer={} distaste={} ownHygiene={} peerHygiene={} peerDirt={} singleDays={}",
+                suitor.getUUID(), String.format(Locale.ROOT, "%.2f", distaste),
+                Math.round(refuser.life().hygiene()), Math.round(suitor.life().hygiene()),
+                suitor.status().marks().dirt(), String.format(Locale.ROOT, "%.2f", refuser.family().courtship().singleTicks / 24_000.0));
+        return true;
+    }
+
     boolean allowCourt(YukkuriEntity other) {
         var body = o.entity();
+        boolean arr = other.getUUID().equals(arranged) || body.getUUID().equals(other.family().arrangedMate());
         var mine = courtChoice(body, other);
         if (resists(body, other, mine)) { o.waitTicks(600); return false; }
         var theirs = courtChoice(other, body);
         if (resists(other, body, theirs)) { o.waitTicks(600); return false; }
+        if (!arr && (dirtRefuses(body, other) || dirtRefuses(other, body))) { o.waitTicks(600); return false; }
         initiatingRuleOwner = mine == Choice.BREAK ? body.pet().owner() : null;
         receivingRuleOwner = theirs == Choice.BREAK ? other.pet().owner() : null;
         return true;

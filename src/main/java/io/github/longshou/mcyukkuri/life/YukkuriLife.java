@@ -1283,6 +1283,14 @@ public final class YukkuriLife {
     private void emotionTick(){ doses.emotionTick(); }
     public boolean spray(){ return doses.spray(); }
     public void poolRinse(){hygiene=Math.min(100,hygiene+15);wetness=Math.min(100,wetness+5);}
+    /** Nearest visible, safely reachable open-water block within {@code reach} blocks for rinsing off dirt (null if none). */
+    public BlockPos nearestRinseWater(int reach) {
+        return entity.isPassenger() ? null : home.nearestDrink(false, reach, io.github.longshou.mcyukkuri.perception.Knowledge.KNOWN_STOCKED);
+    }
+    /** Safe dry bank stand beside {@code water}, or null if unreachable or unsafe. */
+    public BlockPos waterBankStand(BlockPos water) {
+        return water == null ? null : home.drinkStand(water);
+    }
     /** A step of a juice soak: cleaner, and the marks fade a grade now and then. Orange juice is not water, so it does not wet the body. */
     public void juiceSoakStep(boolean washMarks){hygiene=Math.min(100,hygiene+JuiceTub.HYGIENE_STEP);if(washMarks)entity.status().marks().washed();}
     /** A finished shake throws water off the body; dirty, matted skin retains more dampness (MoldContagion#shakeKeep). */

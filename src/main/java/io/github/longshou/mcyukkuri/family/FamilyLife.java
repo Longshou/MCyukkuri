@@ -1210,6 +1210,7 @@ public final class FamilyLife {
             becameAdult = advanceStage();
         }
         separation.tick();
+        courtship.tickSingle();
         if (!watchingHome()) watch.finishIfDue();
         if (!stock) tickGrowth(becameAdult);
         if(entity.tickCount==1||entity.tickCount%20==0)updateMovement();
@@ -2257,6 +2258,8 @@ public final class FamilyLife {
     public double singleGreetBonus(YukkuriEntity other) { return courtship.singleGreetBonus(other); }
     public double singleStayScore(YukkuriEntity other) { return courtship.singleStayScore(other); }
     public double singleWishFocus() { return courtship.singleWishFocus(); }
+    public double washUrgency(boolean waterNear) { return courtship.washUrgency(waterNear); }
+    public boolean recentlyRefusedDirty() { return courtship.recentlyRefusedDirty(); }
     public void heldCourtship(YukkuriEntity other, Choice choice) {
         addPentUp(PentUpMath.HELD, choice.name());
         PetScenes.courtshipHeld(entity, other);
