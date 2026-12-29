@@ -132,7 +132,7 @@ public final class HandArmMath {
                 var d = unit(new Vec(dxS, my - armHalfWorld, mz));
                 float ext = armSupportAlong(d, new Vec(0f, 1f, 0f), armHalfWorld, armHalfWorld);
                 float dist = (float) Math.sqrt(dxS * dxS + (my - ext) * (my - ext) + mz * mz);
-                if (dist < ARM_REACH) lo = mid; else hi = mid;
+                if (dist < ARM_REACH * 0.96f) lo = mid; else hi = mid;
             }
             float f = Math.max(lo, minF);
             float ry = eyeRelY * cosP - f * sinP;
