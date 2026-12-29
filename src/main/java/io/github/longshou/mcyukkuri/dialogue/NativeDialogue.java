@@ -236,7 +236,11 @@ public final class NativeDialogue {
                  "sukkiri_boast", "sukkiri_boast_ask", "sukkiri_boast_praised",
                  "sukkiri_boast_shock", "sukkiri_boast_wait",
                  "sukkiri_hide", "sukkiri_lie", "sukkiri_naive",
-                 "exam_hide_fail" -> true;
+                 "exam_hide_fail",
+                 "rapem_hunt", "rapem_act", "rapem_moan",
+                 "rapem_review_good", "rapem_review_bad", "rapem_buffet",
+                 "rapem_alarm", "rapem_flee", "rapem_victim",
+                 "rapem_victim_climax", "rapem_victim_safe" -> true;
             default -> false;
         };
     }

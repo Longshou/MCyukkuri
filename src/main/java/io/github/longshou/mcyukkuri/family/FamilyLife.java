@@ -1895,7 +1895,7 @@ public final class FamilyLife {
         }
         entity.pet().markTownRoots();
         YukkuriStatus.identityChanged(entity, before, "stem_alone");
-        Performances.play(entity, "fear.lost_parent", Facts.of(""));
+        Performances.play(entity, "fear.cower", Facts.of(""));
         entity.speakCue("stem_alone", null, 2);
         GameplayLog.event(entity, "family", "stem birth choice outcome=stray_alone child={} identity={}",
                 entity.getUUID(), entity.status().identity().id());
