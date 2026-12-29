@@ -32,7 +32,7 @@ public final class SqueezeMarks {
     /** Baseline kept-deformation recovery per tick (6 minutes; resting/well-fed/clean speeds it up). */
     public static final float KEPT_RECOVER_PER_TICK = 1f / 7200f;
     /** Cumulative tear strain per tick at {@code force = 1, softness = 1} once bruised (opens thin crack, then gaping). */
-    public static final float TEAR_STRAIN_PER_TICK = 1f / 48f;
+    public static final float TEAR_STRAIN_PER_TICK = 1f / 28f;
     /** Maximum distinct squeeze-derived skin cracks opened during sustained pressure before death burst. */
     public static final int MAX_SQUEEZE_TEARS = 3;
 

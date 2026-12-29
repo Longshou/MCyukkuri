@@ -101,11 +101,12 @@ public final class HandArmMath {
 
     private static float clamp(float v, float lo, float hi) { return Math.max(lo, Math.min(hi, v)); }
 
-    private static float pitchFollow(float pitchRad) { return clamp(pitchRad * 0.55f, -0.45f, 0.45f); }
+    private static float pitchFollow(float pitchRad) { return clamp(pitchRad, -0.75f, 0.75f); }
 
     /**
-     * Shared body placement for {@code OperationLife} and {@link #thirdPerson}: clears the player's chest by at least 0.05 blocks and
-     * stays within {@link #ARM_REACH} of the gripping shoulder(s) for every size from baby ({@code 0.10}) to deibu ({@code 1.50}).
+     * Shared body placement for {@code OperationLife} and {@link #thirdPerson}: clears the player's chest by at least 0.05 blocks,
+     * frames the whole face (brow to chin, even stretched by squeeze) across FOV 60–110 and pitch -30°..40°, and stays within
+     * {@link #ARM_REACH} of the gripping shoulder(s) for third-person contact.
      */
     public static HeldOffset heldBodyOffset(float halfWidth, float halfHeight, float pitchRad,
             double worldScale, boolean leftMain, boolean crouching) {
@@ -114,41 +115,43 @@ public final class HandArmMath {
         float pFollow = pitchFollow(pitchRad);
         float cosP = (float) Math.cos(pFollow);
         float sinP = (float) Math.sin(pFollow);
+        float eyeRelY = 0.02f;
         if (!two) {
             float cx = leftMain ? -0.06f : 0.06f;
             float dxS = cx - (leftMain ? -SHOULDER_X : SHOULDER_X);
-            float dyC = -0.05f;
+            float dyC = eyeRelY - shY;
             float minF = CHEST_FRONT + halfWidth + 0.04f;
-            float tuckBack = Math.min(halfWidth * 0.8f * 0.25f, 0.045f);
+            float tuckBack = Math.min(halfWidth * 0.8f * 0.85f, 0.10f);
             float armHalfWorld = ARM_HALF * PLAYER_SCALE;
-            // Solve body forward distance directly from the single rest grip point so the third-person arm meets it at ARM_REACH.
-            float lo = minF, hi = 0.55f;
+            // Solve body forward distance from the single rest grip point while staying clear of the chest and eye-level framed.
+            float lo = minF, hi = 0.60f;
             for (int i = 0; i < 16; i++) {
                 float mid = (lo + hi) * 0.5f;
-                float my = dyC * cosP - mid * sinP - halfHeight;
-                float mz = dyC * sinP + mid * cosP + tuckBack;
+                float my = eyeRelY * cosP - mid * sinP - shY - halfHeight;
+                float mz = eyeRelY * sinP + mid * cosP + tuckBack;
                 var d = unit(new Vec(dxS, my - armHalfWorld, mz));
                 float ext = armSupportAlong(d, new Vec(0f, 1f, 0f), armHalfWorld, armHalfWorld);
                 float dist = (float) Math.sqrt(dxS * dxS + (my - ext) * (my - ext) + mz * mz);
                 if (dist < ARM_REACH) lo = mid; else hi = mid;
             }
-            float f = lo;
-            float ry = dyC * cosP - f * sinP;
-            float rz = dyC * sinP + f * cosP;
-            return new HeldOffset(cx, shY + ry, rz, f, dyC, 0f, false);
+            float f = Math.max(lo, minF);
+            float ry = eyeRelY * cosP - f * sinP;
+            float rz = eyeRelY * sinP + f * cosP;
+            return new HeldOffset(cx, ry, rz, f, dyC, 0f, false);
         }
         float gx = Math.min(halfWidth * 0.95f, 0.52f);
         float lat = SHOULDER_X - gx;
-        float dyC = -0.10f;
+        float dyC = eyeRelY - shY;
         float reach = ARM_REACH * 0.96f;
         float maxReachF = (float) Math.sqrt(Math.max(0.04f, reach * reach - lat * lat - dyC * dyC));
         float minFClear = CHEST_FRONT + halfWidth + 0.05f;
-        // Farther out than the hands need: tipped toward the eyes it still clears the chest, and its whole face fits into the view.
-        float f = Math.max(minFClear, Math.min(maxReachF, 0.55f + halfWidth * 0.25f)) + halfWidth * 0.35f;
-        float gripBack = clamp(f - maxReachF, 0f, halfWidth * 0.65f);
-        float ry = dyC * cosP - f * sinP;
-        float rz = dyC * sinP + f * cosP;
-        return new HeldOffset(0f, shY + ry, rz, f, dyC, gripBack, true);
+        // Pull back enough so brow-to-chin (stretched 1.65x vertically by CLAMP) stays cleanly above the bottom hint bar at FOV 60+.
+        float minFovDist = Math.max(1.05f, 4.65f * halfHeight);
+        float f = Math.max(minFClear, Math.max(minFovDist, maxReachF));
+        float gripBack = clamp(f - maxReachF, 0f, Math.max(0f, f - minFClear));
+        float ry = eyeRelY * cosP - f * sinP;
+        float rz = eyeRelY * sinP + f * cosP;
+        return new HeldOffset(0f, ry, rz, f, dyC, gripBack, true);
     }
 
     private static float smooth(float x, float a, float b) {
@@ -173,10 +176,11 @@ public final class HandArmMath {
         float pFollow = pitchFollow(pitchRad);
         float cosP = (float) Math.cos(pFollow);
         float sinP = (float) Math.sin(pFollow);
+        float eyeRelY = shY + off.shoulderRelY();
         float p = squeezePressure;
         float armHalfWorld = ARM_HALF * PLAYER_SCALE;
         if (!off.twoHands()) {
-            var body = new Vec(off.x(), shY + off.shoulderRelY() * cosP - off.forward() * sinP, off.shoulderRelY() * sinP + off.forward() * cosP);
+            var body = new Vec(off.x(), eyeRelY * cosP - off.forward() * sinP, eyeRelY * sinP + off.forward() * cosP);
             // Head frame has +Z forward (away from eyes), so the back of the held body facing the eyes is +Z.
             var grip = singleGripPoint(body, new Vec(0f, 1f, 0f), new Vec(0f, 0f, 1f), halfHeight, halfWidth * 0.8f, p);
             float sx = rightArm ? SHOULDER_X : -SHOULDER_X;
@@ -189,8 +193,7 @@ public final class HandArmMath {
         float flank = SqueezeDeform.clampContactHalfWidth(p, halfWidth, halfHeight, armHalfWorld);
         float tx = side * Math.max(0.02f, Math.min(flank + armHalfWorld, 0.52f));
         float gripF = off.forward() - off.gripBack();
-        float ry = off.shoulderRelY();
-        return new Vec(tx, shY + ry * cosP - gripF * sinP, ry * sinP + gripF * cosP);
+        return new Vec(tx, eyeRelY * cosP - gripF * sinP, eyeRelY * sinP + gripF * cosP);
     }
 
     private static Vec addScale(Vec a, Vec b, float s) { return new Vec(a.x + b.x * s, a.y + b.y * s, a.z + b.z * s); }
@@ -260,10 +263,10 @@ public final class HandArmMath {
         return armHalfX * Math.abs(dot(lx, normal)) + armHalfZ * Math.abs(dot(lz, normal));
     }
 
-    /** Single canonical grip point on the underside of the pinched waist for one-handed hold/squeeze. */
+    /** Single canonical grip point tucked under the rear underside so the wrist stays flush beneath without blocking mouth/chin. */
     public static Vec singleGripPoint(Vec bodyCenter, Vec bodyUp, Vec bodyBack, float halfHeight, float halfDepth, float pressure) {
         float bottomOffset = SqueezeDeform.gripBottomOffsetY(pressure, halfHeight);
-        float tuckBack = Math.min(halfDepth * 0.25f, 0.045f);
+        float tuckBack = Math.min(halfDepth * 0.85f, 0.10f);
         return addScale(addScale(bodyCenter, bodyUp, bottomOffset), bodyBack, tuckBack);
     }
 
@@ -391,8 +394,9 @@ public final class HandArmMath {
         float p = squeezePressure;
         if (!twoHands(mode, worldScale)) {
             float s = leftMain ? -1f : 1f;
-            var shoulder = new Vec(s * 0.36f, -0.44f, -0.06f);
             var grip = singleGripPoint(bodyCenter, bodyUp, bodyBack, halfHeight, halfDepth, p);
+            // Approach nearly level beneath the rear underside so the thick vanilla wrist never rises across mouth or chin.
+            var shoulder = new Vec(s * 0.34f, grip.y() - 0.18f, grip.z() + 0.42f);
             Vec target = grip;
             ArmBasis basis = null;
             for (int i = 0; i < 4; i++) {

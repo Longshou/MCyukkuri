@@ -255,4 +255,52 @@ final class HandArmMathTest {
         assertEquals("left_palm", clamp.get(1).slot());
         assertTrue(clamp.get(0).origin().x() > 0f && clamp.get(1).origin().x() < 0f, "CLAMP presses opposing flanks");
     }
+
+    @Test void browMouthChinFitInsideFov60To110AcrossPitchesAndBabyMouthStaysClear() {
+        double[][] cases = {
+                {0.25, 0.10, 0.075},  // baby Reimu (1-hand)
+                {0.62, 0.25, 0.19},   // half-grown Reimu (2-hand)
+                {1.00, 0.40, 0.30},   // grown Marisa (2-hand)
+        };
+        float[] fovs = {60f, 70f, 90f, 110f};
+        float[] pitchesDeg = {-30f, -15f, 0f, 20f, 40f};
+        float[] pressures = {0f, 0.5f, 1.0f};
+        for (var c : cases) {
+            double ws = c[0];
+            float hw = (float) c[1], hh = (float) c[2];
+            for (float fov : fovs) {
+                double tanHalf = Math.tan(Math.toRadians(fov * 0.5));
+                for (float pitchDeg : pitchesDeg) {
+                    float pitchRad = (float) Math.toRadians(pitchDeg);
+                    double cp = Math.cos(pitchRad), sp = Math.sin(pitchRad);
+                    var off = HandArmMath.heldBodyOffset(hw, hh, pitchRad, ws, false, false);
+                    double dotF = off.y() * (-sp) + off.z() * cp;
+                    double dotU = off.y() * cp + off.z() * sp;
+                    for (float p : pressures) {
+                        double stretchY = off.twoHands() ? (1.0 + 0.62 * p) : Math.max(0.45, 1.0 - 0.52 * p);
+                        double brow = (dotU + 0.80 * hh * stretchY * cp) / (Math.max(0.05, dotF - 0.80 * hh * stretchY * sp) * tanHalf);
+                        double mouth = (dotU - 0.48 * hh * stretchY * cp) / (Math.max(0.05, dotF + 0.48 * hh * stretchY * sp) * tanHalf);
+                        double chin = (dotU - 1.00 * hh * stretchY * cp) / (Math.max(0.05, dotF + 1.00 * hh * stretchY * sp) * tanHalf);
+                        assertTrue(brow <= 0.90 && chin >= -0.82 && mouth > chin && brow > mouth,
+                                "face clipped at ws=" + ws + " fov=" + fov + " pitch=" + pitchDeg + " p=" + p
+                                        + " brow=" + brow + " mouth=" + mouth + " chin=" + chin);
+                    }
+                    if (!off.twoHands()) {
+                        // Single-hand arm sits strictly beneath the pinched underside so front mouth stays unobstructed.
+                        var center = new HandArmMath.Vec(off.x(), off.y(), -off.forward());
+                        var up = new HandArmMath.Vec(0f, 1f, 0f);
+                        var back = new HandArmMath.Vec(0f, 0f, -1f);
+                        var arm = HandArmMath.firstPersonInFrame(HandArmMath.Mode.SQUEEZE, ws, false, center,
+                                new HandArmMath.Vec(1f, 0f, 0f), up, back, hw, hh, hw * 0.8f, 1f,
+                                HandArmMath.ARM_HALF, HandArmMath.ARM_HALF).get(0);
+                        float tipY = arm.pivotY() + arm.dirY() * HandArmMath.ARM_TIP_BLOCKS;
+                        float topExt = HandArmMath.flatArmSupportAlong(arm.basis(), up, HandArmMath.ARM_HALF, HandArmMath.ARM_HALF);
+                        float gripY = HandArmMath.singleGripPoint(center, up, back, hh, hw * 0.8f, 1f).y();
+                        assertTrue(tipY + topExt <= gripY + 0.01f,
+                                "single-hand wrist rises above underside grip at ws=" + ws + " pitch=" + pitchDeg);
+                    }
+                }
+            }
+        }
+    }
 }
