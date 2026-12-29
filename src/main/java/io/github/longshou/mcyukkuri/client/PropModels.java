@@ -350,6 +350,8 @@ public final class PropModels {
         var poseMat=transform.pose();
         var a=new Vector3f();var b=new Vector3f();var c=new Vector3f();var d=new Vector3f();
         var e1=new Vector3f();var e2=new Vector3f();var n=new Vector3f();
+        float maxEdge=SqueezeDeform.otherSubdivEdge(frame),maxEdgeSq=maxEdge*maxEdge;
+        var sa=new Vector3f();var sb=new Vector3f();var sc=new Vector3f();
         if(level>0&&broken==null){
             var baked=bakedHat(model,level);
             for(int partIndex=0;partIndex<model.parts.length;partIndex++){
@@ -358,16 +360,11 @@ public final class PropModels {
                 var part=model.parts[partIndex];
                 var consumer=buffers.getBuffer(part.renderType);
                 for(int i=0;i<cloth.length;i+=32){
-                    state.warp(frame,crownToModel.transformPosition(a.set(cloth[i]*16f,cloth[i+1]*16f,cloth[i+2]*16f)));
-                    state.warp(frame,crownToModel.transformPosition(b.set(cloth[i+8]*16f,cloth[i+9]*16f,cloth[i+10]*16f)));
-                    state.warp(frame,crownToModel.transformPosition(c.set(cloth[i+16]*16f,cloth[i+17]*16f,cloth[i+18]*16f)));
-                    e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
-                    if(n.lengthSquared()<1e-16f)continue;
-                    n.normalize();
-                    consumer.addVertex(poseMat,a.x/16f,a.y/16f,a.z/16f).setColor(part.red,part.green,part.blue,255).setUv(cloth[i+3],cloth[i+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
-                    consumer.addVertex(poseMat,b.x/16f,b.y/16f,b.z/16f).setColor(part.red,part.green,part.blue,255).setUv(cloth[i+11],cloth[i+12]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
-                    consumer.addVertex(poseMat,c.x/16f,c.y/16f,c.z/16f).setColor(part.red,part.green,part.blue,255).setUv(cloth[i+19],cloth[i+20]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
-                    consumer.addVertex(poseMat,c.x/16f,c.y/16f,c.z/16f).setColor(part.red,part.green,part.blue,255).setUv(cloth[i+27],cloth[i+28]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                    crownToModel.transformPosition(a.set(cloth[i]*16f,cloth[i+1]*16f,cloth[i+2]*16f));
+                    crownToModel.transformPosition(b.set(cloth[i+8]*16f,cloth[i+9]*16f,cloth[i+10]*16f));
+                    crownToModel.transformPosition(c.set(cloth[i+16]*16f,cloth[i+17]*16f,cloth[i+18]*16f));
+                    emitWarpedTri(consumer,poseMat,transform,part.red,part.green,part.blue,overlay,light,state,frame,maxEdge,maxEdgeSq,
+                            a,b,c,cloth[i+3],cloth[i+4],cloth[i+11],cloth[i+12],cloth[i+19],cloth[i+20],sa,sb,sc,e1,e2,n);
                 }
             }
             if(baked.capCount==0)return;
@@ -375,17 +372,17 @@ public final class PropModels {
             float[] cf=baked.capFloats;int[] cc=baked.capColors;
             for(int cap=0;cap<baked.capCount;cap++){
                 int f=cap*FLOATS_PER_CAP,color=cc[cap];
-                state.warp(frame,crownToModel.transformPosition(a.set(cf[f]*16f,cf[f+1]*16f,cf[f+2]*16f)));
-                state.warp(frame,crownToModel.transformPosition(b.set(cf[f+3]*16f,cf[f+4]*16f,cf[f+5]*16f)));
-                state.warp(frame,crownToModel.transformPosition(c.set(cf[f+6]*16f,cf[f+7]*16f,cf[f+8]*16f)));
-                state.warp(frame,crownToModel.transformPosition(d.set(cf[f+9]*16f,cf[f+10]*16f,cf[f+11]*16f)));
-                e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
-                if(n.lengthSquared()<1e-16f)continue;
-                n.normalize();
+                crownToModel.transformPosition(a.set(cf[f]*16f,cf[f+1]*16f,cf[f+2]*16f));
+                crownToModel.transformPosition(b.set(cf[f+3]*16f,cf[f+4]*16f,cf[f+5]*16f));
+                crownToModel.transformPosition(c.set(cf[f+6]*16f,cf[f+7]*16f,cf[f+8]*16f));
+                crownToModel.transformPosition(d.set(cf[f+9]*16f,cf[f+10]*16f,cf[f+11]*16f));
                 int r=color>>16&255,g=color>>8&255,bl=color&255;
-                for(int[] tri:CAP_TRIANGLES)for(int corner=0;corner<4;corner++){
-                    var pt=switch(tri[Math.min(corner,2)]){case 0->a;case 1->b;case 2->c;default->d;};
-                    caps.addVertex(poseMat,pt.x/16f,pt.y/16f,pt.z/16f).setColor(r,g,bl,255).setUv(.5f,.5f).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                for(int[] tri:CAP_TRIANGLES){
+                    var p0=switch(tri[0]){case 0->a;case 1->b;case 2->c;default->d;};
+                    var p1=switch(tri[1]){case 0->a;case 1->b;case 2->c;default->d;};
+                    var p2=switch(tri[2]){case 0->a;case 1->b;case 2->c;default->d;};
+                    emitWarpedTri(caps,poseMat,transform,r,g,bl,overlay,light,state,frame,maxEdge,maxEdgeSq,
+                            p0,p1,p2,.5f,.5f,.5f,.5f,.5f,.5f,sa,sb,sc,e1,e2,n);
                 }
             }
             return;
@@ -396,18 +393,43 @@ public final class PropModels {
             var consumer=buffers.getBuffer(part.renderType);
             for(int first=part.start;first<part.start+part.count;first+=3){
                 int i0=first*8,i1=(first+1)*8,i2=(first+2)*8;
-                state.warp(frame,crownToModel.transformPosition(a.set(v[i0],v[i0+1],v[i0+2])));
-                state.warp(frame,crownToModel.transformPosition(b.set(v[i1],v[i1+1],v[i1+2])));
-                state.warp(frame,crownToModel.transformPosition(c.set(v[i2],v[i2+1],v[i2+2])));
-                e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
-                if(n.lengthSquared()<1e-16f)continue;
-                n.normalize();
-                consumer.addVertex(poseMat,a.x/16f,a.y/16f,a.z/16f).setColor(part.red,part.green,part.blue,255).setUv(v[i0+3],v[i0+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
-                consumer.addVertex(poseMat,b.x/16f,b.y/16f,b.z/16f).setColor(part.red,part.green,part.blue,255).setUv(v[i1+3],v[i1+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
-                consumer.addVertex(poseMat,c.x/16f,c.y/16f,c.z/16f).setColor(part.red,part.green,part.blue,255).setUv(v[i2+3],v[i2+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
-                consumer.addVertex(poseMat,c.x/16f,c.y/16f,c.z/16f).setColor(part.red,part.green,part.blue,255).setUv(v[i2+3],v[i2+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                crownToModel.transformPosition(a.set(v[i0],v[i0+1],v[i0+2]));
+                crownToModel.transformPosition(b.set(v[i1],v[i1+1],v[i1+2]));
+                crownToModel.transformPosition(c.set(v[i2],v[i2+1],v[i2+2]));
+                emitWarpedTri(consumer,poseMat,transform,part.red,part.green,part.blue,overlay,light,state,frame,maxEdge,maxEdgeSq,
+                        a,b,c,v[i0+3],v[i0+4],v[i1+3],v[i1+4],v[i2+3],v[i2+4],sa,sb,sc,e1,e2,n);
             }
         }
+    }
+    private static void emitWarpedTri(VertexConsumer consumer,Matrix4f poseMat,PoseStack.Pose transform,int r,int g,int bCol,int overlay,int light,
+                                      SqueezeDeform.State state,SqueezeDeform.Frame frame,float maxEdge,float maxEdgeSq,
+                                      Vector3f p0,Vector3f p1,Vector3f p2,float u0,float v0,float u1,float v1,float u2,float v2,
+                                      Vector3f sa,Vector3f sb,Vector3f sc,Vector3f e1,Vector3f e2,Vector3f n){
+        if(p0.distanceSquared(p1)>maxEdgeSq||p1.distanceSquared(p2)>maxEdgeSq||p2.distanceSquared(p0)>maxEdgeSq){
+            SqueezeDeform.subdivideByEdge(p0,p1,p2,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
+                    (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
+                        sa.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
+                        sb.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
+                        sc.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
+                        state.warp(frame,sa);state.warp(frame,sb);state.warp(frame,sc);
+                        e1.set(sb).sub(sa);e2.set(sc).sub(sa);n.set(e1).cross(e2);
+                        if(n.lengthSquared()<1e-16f)return;
+                        n.normalize();
+                        consumer.addVertex(poseMat,sa.x/16f,sa.y/16f,sa.z/16f).setColor(r,g,bCol,255).setUv(u0*a0+u1*a1+u2*a2,v0*a0+v1*a1+v2*a2).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                        consumer.addVertex(poseMat,sb.x/16f,sb.y/16f,sb.z/16f).setColor(r,g,bCol,255).setUv(u0*b0+u1*b1+u2*b2,v0*b0+v1*b1+v2*b2).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                        consumer.addVertex(poseMat,sc.x/16f,sc.y/16f,sc.z/16f).setColor(r,g,bCol,255).setUv(u0*c0+u1*c1+u2*c2,v0*c0+v1*c1+v2*c2).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                        consumer.addVertex(poseMat,sc.x/16f,sc.y/16f,sc.z/16f).setColor(r,g,bCol,255).setUv(u0*c0+u1*c1+u2*c2,v0*c0+v1*c1+v2*c2).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                    });
+            return;
+        }
+        state.warp(frame,sa.set(p0));state.warp(frame,sb.set(p1));state.warp(frame,sc.set(p2));
+        e1.set(sb).sub(sa);e2.set(sc).sub(sa);n.set(e1).cross(e2);
+        if(n.lengthSquared()<1e-16f)return;
+        n.normalize();
+        consumer.addVertex(poseMat,sa.x/16f,sa.y/16f,sa.z/16f).setColor(r,g,bCol,255).setUv(u0,v0).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+        consumer.addVertex(poseMat,sb.x/16f,sb.y/16f,sb.z/16f).setColor(r,g,bCol,255).setUv(u1,v1).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+        consumer.addVertex(poseMat,sc.x/16f,sc.y/16f,sc.z/16f).setColor(r,g,bCol,255).setUv(u2,v2).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+        consumer.addVertex(poseMat,sc.x/16f,sc.y/16f,sc.z/16f).setColor(r,g,bCol,255).setUv(u2,v2).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,
                                     ResourceLocation look,String shiftedPart,float dy){

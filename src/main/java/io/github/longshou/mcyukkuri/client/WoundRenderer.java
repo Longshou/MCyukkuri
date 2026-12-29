@@ -404,32 +404,42 @@ final class WoundRenderer {
         var unroot=mesh.unroot(world,pregnancy);
         var bow=YukkuriModel.get(asset).bowing();
         if(unroot!=null)for(int i:geometry.activeVertices)mesh.swell(geometry.posed[i],geometry.rest[i],world,unroot,pregnancy,contraction,bow);
-        if(squeezeState!=null&&squeezeState.active()&&squeezeFrame!=null)for(int i:geometry.activeVertices)squeezeState.warp(squeezeFrame,geometry.posed[i]);
+        boolean sqActive=squeezeState!=null&&squeezeState.active()&&squeezeFrame!=null;
+        // Keep unwarped positions while subdividing projected marks so decals hug the curved squeezed skin without chords clipping through.
         SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
-        if(geometry.drawBody)for(int i=0;i<geometry.posed.length;i+=3){
+        if(geometry.drawBody){
+            if(sqActive)for(int i:geometry.activeVertices)squeezeState.warp(squeezeFrame,geometry.posed[i]);
+            if(sqActive)SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
+            for(int i=0;i<geometry.posed.length;i+=3){
             if(geometry.cavity!=null&&geometry.cavity.skin(i,mesh,geometry.posed,geometry.smoothNormals,geometry.normalSlots,stack,body,light,overlay))continue;
             emit(stack,body,light,overlay,geometry.posed[i],geometry.posed[i+1],geometry.posed[i+2],
                 mesh.points[i*5+3],mesh.points[i*5+4],mesh.points[(i+1)*5+3],mesh.points[(i+1)*5+4],mesh.points[(i+2)*5+3],mesh.points[(i+2)*5+4],
                 geometry.smoothNormals[geometry.normalSlots[i]],geometry.smoothNormals[geometry.normalSlots[i+1]],geometry.smoothNormals[geometry.normalSlots[i+2]],255,geometry.temp);}
+        }
         if(geometry.cavity!=null)geometry.cavity.render(world,geometry.posed,pregnancy,bow,stack,buffers,light,overlay);
+        var sqMarkState=sqActive&&!geometry.drawBody?squeezeState:null;var sqMarkFrame=sqActive&&!geometry.drawBody?squeezeFrame:null;
         if(geometry.woundMarks){var ink=buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(WOUNDS));
-            for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()<16)drawMark(geometry,mark,stack,ink,light,overlay,mark.material(),255);}}
+            for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()<16)drawMark(geometry,mark,stack,ink,light,overlay,mark.material(),255,255,255,255,sqMarkState,sqMarkFrame);}}
         if(geometry.toneMarks){
             var tone=buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(MARKS));
-            for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()>=16&&mark.material()<32)drawMark(geometry,mark,stack,tone,light,overlay,mark.material()-16,255);}
+            for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()>=16&&mark.material()<32)drawMark(geometry,mark,stack,tone,light,overlay,mark.material()-16,255,255,255,255,sqMarkState,sqMarkFrame);}
         }
         // Authored transparency preserves the subtle bruise and skin lip; geometry and UVs are cached with the injury.
         if(geometry.texturedMarks)for(int material=0;material<MATERIALS.length;material++){
             VertexConsumer texture=null;
             for(var mark:geometry.marks)if(mark.material()==32+material){
                 if(texture==null)texture=buffers.getBuffer(RenderType.entityTranslucent(MATERIALS[material]));
-                drawMark(geometry,mark,stack,texture,light,overlay,0,mark.material()==SurfaceMark.LEAK_WET_MATERIAL?leakOpacity:255);
+                drawMark(geometry,mark,stack,texture,light,overlay,0,255,255,255,mark.material()==SurfaceMark.LEAK_WET_MATERIAL?leakOpacity:255,sqMarkState,sqMarkFrame);
             }
         }
         // Temporary squeeze marks reuse the soft body dent texture tinted slightly reddish, fading over minutes.
         if(!geometry.squeezeDraws.isEmpty()){
             var texture=buffers.getBuffer(RenderType.entityTranslucent(MATERIALS[SQUEEZE_MATERIAL_INDEX]));
-            for(var draw:geometry.squeezeDraws)drawMark(geometry,draw.mark(),stack,texture,light,overlay,0,SQUEEZE_R,SQUEEZE_G,SQUEEZE_B,draw.alpha());
+            for(var draw:geometry.squeezeDraws)drawMark(geometry,draw.mark(),stack,texture,light,overlay,0,SQUEEZE_R,SQUEEZE_G,SQUEEZE_B,draw.alpha(),sqMarkState,sqMarkFrame);
+        }
+        if(sqActive&&!geometry.drawBody){
+            for(int i:geometry.activeVertices)squeezeState.warp(squeezeFrame,geometry.posed[i]);
+            SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
         }
         // Wet filling remains at an open outlet; it represents no extra inventory.
         if(healthFraction>0)for(int i=0;i<wounds.size();i++){var w=wounds.get(i);if(w.kind()==WoundKind.TEAR&&BodySigns.open(w)&&mesh.valid(w)
@@ -454,15 +464,38 @@ final class WoundRenderer {
         return false;
     }
     private static Vector3f restPoint(WoundSurface mesh,WoundSurface.Hit h){return mesh.anchor(h,WoundSurface.AnchorMath.FMA);}
-    private static void drawMark(Geometry g,SurfaceMark mark,PoseStack stack,VertexConsumer buffer,int light,int overlay,int material,int alpha){
-        drawMark(g,mark,stack,buffer,light,overlay,material,255,255,255,alpha);
-    }
-    private static void drawMark(Geometry g,SurfaceMark mark,PoseStack stack,VertexConsumer buffer,int light,int overlay,int material,int r,int gr,int b,int alpha){
+    private static void drawMark(Geometry g,SurfaceMark mark,PoseStack stack,VertexConsumer buffer,int light,int overlay,int material,int r,int gr,int b,int alpha,
+                                 SqueezeDeform.State sqState,SqueezeDeform.Frame sqFrame){
         pointNormal(g,mark.a(),g.na);pointNormal(g,mark.b(),g.nb);pointNormal(g,mark.c(),g.nc);
         point(g,mark.a(),mark.offset(),g.na,g.a);point(g,mark.b(),mark.offset(),g.nb,g.b);point(g,mark.c(),mark.offset(),g.nc,g.c);
         float u=(material+.5f)/16;
-        if(mark.uv()!=null)emit(stack,buffer,light,overlay,g.a,g.b,g.c,mark.uv()[0],mark.uv()[1],mark.uv()[2],mark.uv()[3],mark.uv()[4],mark.uv()[5],g.na,g.nb,g.nc,r,gr,b,alpha,g.temp);
-        else emit(stack,buffer,light,overlay,g.a,g.b,g.c,u,.5f,u,.5f,u,.5f,g.na,g.nb,g.nc,r,gr,b,alpha,g.temp);
+        float[] uv=mark.uv();
+        float ua=uv!=null?uv[0]:u,va=uv!=null?uv[1]:.5f,ub=uv!=null?uv[2]:u,vb=uv!=null?uv[3]:.5f,uc=uv!=null?uv[4]:u,vc=uv!=null?uv[5]:.5f;
+        if(sqState!=null&&sqFrame!=null){
+            var uaPt=new Vector3f(g.a);var ubPt=new Vector3f(g.b);var ucPt=new Vector3f(g.c);
+            var na0=new Vector3f(g.na);var nb0=new Vector3f(g.nb);var nc0=new Vector3f(g.nc);
+            float maxEdge=SqueezeDeform.skinSubdivEdge(sqFrame);
+            if(uaPt.distanceSquared(ubPt)>maxEdge*maxEdge||ubPt.distanceSquared(ucPt)>maxEdge*maxEdge||ucPt.distanceSquared(uaPt)>maxEdge*maxEdge){
+                SqueezeDeform.subdivideByEdge(uaPt,ubPt,ucPt,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
+                        (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
+                            g.a.set(uaPt.x*a0+ubPt.x*a1+ucPt.x*a2,uaPt.y*a0+ubPt.y*a1+ucPt.y*a2,uaPt.z*a0+ubPt.z*a1+ucPt.z*a2);
+                            g.b.set(uaPt.x*b0+ubPt.x*b1+ucPt.x*b2,uaPt.y*b0+ubPt.y*b1+ucPt.y*b2,uaPt.z*b0+ubPt.z*b1+ucPt.z*b2);
+                            g.c.set(uaPt.x*c0+ubPt.x*c1+ucPt.x*c2,uaPt.y*c0+ubPt.y*c1+ucPt.y*c2,uaPt.z*c0+ubPt.z*c1+ucPt.z*c2);
+                            sqState.warp(sqFrame,g.a);sqState.warp(sqFrame,g.b);sqState.warp(sqFrame,g.c);
+                            g.na.set(na0).mul(a0).fma(a1,nb0).fma(a2,nc0);if(g.na.lengthSquared()>1e-12f)g.na.normalize();
+                            g.nb.set(na0).mul(b0).fma(b1,nb0).fma(b2,nc0);if(g.nb.lengthSquared()>1e-12f)g.nb.normalize();
+                            g.nc.set(na0).mul(c0).fma(c1,nb0).fma(c2,nc0);if(g.nc.lengthSquared()>1e-12f)g.nc.normalize();
+                            emit(stack,buffer,light,overlay,g.a,g.b,g.c,
+                                    ua*a0+ub*a1+uc*a2,va*a0+vb*a1+vc*a2,
+                                    ua*b0+ub*b1+uc*b2,va*b0+vb*b1+vc*b2,
+                                    ua*c0+ub*c1+uc*c2,va*c0+vb*c1+vc*c2,
+                                    g.na,g.nb,g.nc,r,gr,b,alpha,g.temp);
+                        });
+                return;
+            }
+            sqState.warp(sqFrame,g.a);sqState.warp(sqFrame,g.b);sqState.warp(sqFrame,g.c);
+        }
+        emit(stack,buffer,light,overlay,g.a,g.b,g.c,ua,va,ub,vb,uc,vc,g.na,g.nb,g.nc,r,gr,b,alpha,g.temp);
     }
     private static void point(Geometry g,WoundSurface.Hit h,float offset,Vector3f normal,Vector3f out){
         SurfaceMark.point(g.posed,h,offset,normal,out);

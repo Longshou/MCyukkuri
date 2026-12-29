@@ -537,8 +537,7 @@ final class RenderPose implements Overlays.Contact {
             }
             if(smooth)smooth(output,start,end,puff);
             if(squeezeParts!=null&&!loose&&(!coated)){
-                float maxEdge=LeashRing.bodySurface(origName)?SqueezeDeform.skinSubdivEdge(squeezeFrame)
-                        :origName.startsWith("face_")?SqueezeDeform.faceSubdivEdge(squeezeFrame)
+                float maxEdge=LeashRing.bodySurface(origName)||origName.startsWith("face_")?SqueezeDeform.skinSubdivEdge(squeezeFrame)
                         :SqueezeDeform.otherSubdivEdge(squeezeFrame);
                 float maxEdgeSq=maxEdge*maxEdge;
                 boolean anySplit=false;
@@ -547,7 +546,7 @@ final class RenderPose implements Overlays.Contact {
                 var cardDir=new Vector3f();
                 if(layerLift>0){
                     for(int i=start;i<end;i+=3)if(source[i*8+7]<-.15f){
-                        var p0=belly>0?grown(i):skin(i);var p1=belly>0?grown(i+1):skin(i+1);var p2=belly>0?grown(i+2):skin(i+2);
+                        var p0=deformed(i);var p1=deformed(i+1);var p2=deformed(i+2);
                         cardDir.add(new Vector3f(p1).sub(p0).cross(new Vector3f(p2).sub(p0)));
                     }
                     if(cardDir.lengthSquared()>1e-16f)cardDir.normalize(layerLift);
@@ -555,20 +554,22 @@ final class RenderPose implements Overlays.Contact {
                 for(int i=start;i<end;i+=3){
                     if(data.has("house")&&data.get("house").getAsBoolean()&&origName.startsWith("face_")&&source[i*8+7]>=-.15)continue;
                     var p0=belly>0?grown(i):skin(i);var p1=belly>0?grown(i+1):skin(i+1);var p2=belly>0?grown(i+2):skin(i+2);
-                    if(layerLift>0){p0.add(cardDir);p1.add(cardDir);p2.add(cardDir);}
                     if(p0.distanceSquared(p1)>maxEdgeSq||p1.distanceSquared(p2)>maxEdgeSq||p2.distanceSquared(p0)>maxEdgeSq)anySplit=true;
                     int k0=i*8,k1=(i+1)*8,k2=(i+2)*8;
                     float u0=source[k0+3],v0=source[k0+4],u1=source[k1+3],v1=source[k1+4],u2=source[k2+3],v2=source[k2+4];
                     final var sqTurn=turn;
+                    final boolean applyLayer=layerLift>0;
                     var sa=new Vector3f();var sb=new Vector3f();var sc=new Vector3f();var nrm=new Vector3f();var eTmp=new Vector3f();
                     SqueezeDeform.subdivideByEdge(p0,p1,p2,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
                             (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
                                 sa.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
                                 sb.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
                                 sc.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
-                                squeezeState.warp(squeezeFrame,sa).mul(scale);
-                                squeezeState.warp(squeezeFrame,sb).mul(scale);
-                                squeezeState.warp(squeezeFrame,sc).mul(scale);
+                                squeezeState.warp(squeezeFrame,sa);
+                                squeezeState.warp(squeezeFrame,sb);
+                                squeezeState.warp(squeezeFrame,sc);
+                                if(applyLayer){sa.add(cardDir);sb.add(cardDir);sc.add(cardDir);}
+                                sa.mul(scale);sb.mul(scale);sc.mul(scale);
                                 if(sqTurn!=null){sqTurn.transformPosition(sa);sqTurn.transformPosition(sb);sqTurn.transformPosition(sc);}
                                 nrm.set(sb).sub(sa).cross(eTmp.set(sc).sub(sa));
                                 if(nrm.lengthSquared()<1e-12f)return;

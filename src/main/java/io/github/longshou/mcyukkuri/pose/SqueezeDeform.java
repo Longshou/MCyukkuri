@@ -20,7 +20,7 @@ public final class SqueezeDeform {
     public static final double TWO_HAND_SCALE = 0.42;
     /** Frame-relative max unwarped edge fraction when adaptively subdividing active-squeeze skin, face and wide shell parts. */
     public static final float SUBDIV_SKIN_EDGE_FRAC = 0.13f;
-    public static final float SUBDIV_FACE_EDGE_FRAC = 0.25f;
+    public static final float SUBDIV_FACE_EDGE_FRAC = 0.13f;
     public static final float SUBDIV_OTHER_EDGE_FRAC = 0.35f;
     public static final int SUBDIV_MAX_DEPTH = 5;
 

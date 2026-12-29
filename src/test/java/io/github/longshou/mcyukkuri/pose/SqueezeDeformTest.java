@@ -173,6 +173,132 @@ final class SqueezeDeformTest {
         return models;
     }
 
+    @Test void all24ModelsSubdividedSkinIsWatertightAndFaceCardsStayInFront() throws IOException {
+        assertEquals(SqueezeDeform.SUBDIV_SKIN_EDGE_FRAC, SqueezeDeform.SUBDIV_FACE_EDGE_FRAC, 1e-6f);
+        Path dir = Path.of("src/main/resources/assets/mcyukkuri/yukkuri");
+        List<Path> files;
+        try (Stream<Path> s = Files.list(dir)) {
+            files = s.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().equals("badge_mounts.json"))
+                    .sorted().toList();
+        }
+        assertEquals(24, files.size());
+        var states = List.of(
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, -0.3f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0.5f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.0f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 0.5f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.55f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.08f, 0f, 0.55f)
+        );
+        for (Path file : files) {
+            var root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            boolean house = root.has("house") && root.get("house").getAsBoolean();
+            var vertsArr = root.getAsJsonArray("vertices");
+            float[] verts = new float[vertsArr.size()];
+            for (int i = 0; i < verts.length; i++) verts[i] = vertsArr.get(i).getAsFloat();
+            float minX = Float.POSITIVE_INFINITY, maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
+            List<float[]> bodyAll = new ArrayList<>();
+            List<float[]> bodyFront = new ArrayList<>();
+            record FacePart(String name, List<float[]> tris) {}
+            List<FacePart> faceParts = new ArrayList<>();
+            for (var el : root.getAsJsonArray("parts")) {
+                var p = el.getAsJsonObject();
+                String name = p.get("name").getAsString();
+                int start = p.get("start").getAsInt();
+                int count = p.get("count").getAsInt();
+                if (name.contains("body_surface")) {
+                    for (int i = start; i < start + count; i += 3) {
+                        int k0 = i * 8, k1 = (i + 1) * 8, k2 = (i + 2) * 8;
+                        float[] tri = {
+                                verts[k0], verts[k0 + 1], verts[k0 + 2],
+                                verts[k1], verts[k1 + 1], verts[k1 + 2],
+                                verts[k2], verts[k2 + 1], verts[k2 + 2]
+                        };
+                        bodyAll.add(tri);
+                        for (int j = 0; j < 9; j += 3) {
+                            minX = Math.min(minX, tri[j]);
+                            maxX = Math.max(maxX, tri[j]);
+                            maxY = Math.max(maxY, tri[j + 1]);
+                        }
+                        if (Math.min(tri[2], Math.min(tri[5], tri[8])) < -0.5f) bodyFront.add(tri);
+                    }
+                } else if (name.startsWith("face_")) {
+                    List<float[]> tris = new ArrayList<>();
+                    for (int i = start; i < start + count; i += 3) {
+                        if (verts[i * 8 + 7] >= -0.15f) continue;
+                        int k0 = i * 8, k1 = (i + 1) * 8, k2 = (i + 2) * 8;
+                        tris.add(new float[]{
+                                verts[k0], verts[k0 + 1], verts[k0 + 2],
+                                verts[k1], verts[k1 + 1], verts[k1 + 2],
+                                verts[k2], verts[k2 + 1], verts[k2 + 2]
+                        });
+                    }
+                    if (!tris.isEmpty()) faceParts.add(new FacePart(name, tris));
+                }
+            }
+            var frame = new SqueezeDeform.Frame(Math.max(Math.abs(minX), Math.abs(maxX)), maxY * 0.5f);
+            float maxEdge = SqueezeDeform.skinSubdivEdge(frame);
+            var subBody = subdivide(bodyAll, maxEdge);
+            // Watertightness: every directed edge in the subdivided closed body mesh matches its reverse exactly.
+            var edges = new java.util.HashMap<String, Integer>();
+            for (var t : subBody) {
+                String[] pts = {
+                        edgeKey(t[0], t[1], t[2]),
+                        edgeKey(t[3], t[4], t[5]),
+                        edgeKey(t[6], t[7], t[8])
+                };
+                for (int e = 0; e < 3; e++) edges.merge(pts[e] + "->" + pts[(e + 1) % 3], 1, Integer::sum);
+            }
+            for (var entry : edges.entrySet()) {
+                int arrow = entry.getKey().indexOf("->");
+                String rev = entry.getKey().substring(arrow + 2) + "->" + entry.getKey().substring(0, arrow);
+                assertEquals(entry.getValue(), edges.getOrDefault(rev, 0),
+                        file.getFileName() + " body mesh T-junction/gap at " + entry.getKey());
+            }
+            var subFront = subdivide(bodyFront, maxEdge);
+            record SubFace(String name, List<float[]> tris) {}
+            List<SubFace> subFaces = new ArrayList<>(faceParts.size());
+            for (var fp : faceParts) subFaces.add(new SubFace(fp.name, subdivide(fp.tris, maxEdge)));
+            for (var state : states) {
+                var warpedSkin = warpTris(subFront, state, frame);
+                for (var fp : subFaces) {
+                    var warpedFace = warpTris(fp.tris, state, frame);
+                    float lift = house ? Skin.faceLayerLift(fp.name) : Skin.faceCardLift(fp.name);
+                    var cn = new Vector3f();
+                    var e1 = new Vector3f();
+                    var e2 = new Vector3f();
+                    for (var ft : warpedFace) {
+                        e1.set(ft[3] - ft[0], ft[4] - ft[1], ft[5] - ft[2]);
+                        e2.set(ft[6] - ft[0], ft[7] - ft[1], ft[8] - ft[2]);
+                        cn.add(e1.cross(e2));
+                    }
+                    if (cn.lengthSquared() > 1e-16f) cn.normalize(lift);
+                    else cn.set(0f, 0f, -lift);
+                    List<float[]> facePts = new ArrayList<>(warpedFace.size() * 4);
+                    for (var ft : warpedFace) {
+                        facePts.add(new float[]{ft[0] + cn.x, ft[1] + cn.y, ft[2] + cn.z});
+                        facePts.add(new float[]{ft[3] + cn.x, ft[4] + cn.y, ft[5] + cn.z});
+                        facePts.add(new float[]{ft[6] + cn.x, ft[7] + cn.y, ft[8] + cn.z});
+                        facePts.add(new float[]{
+                                (ft[0] + ft[3] + ft[6]) / 3f + cn.x,
+                                (ft[1] + ft[4] + ft[7]) / 3f + cn.y,
+                                (ft[2] + ft[5] + ft[8]) / 3f + cn.z
+                        });
+                    }
+                    float worst = worstPenetration(facePts, warpedSkin);
+                    assertTrue(worst > 0.0f,
+                            file.getFileName() + " " + fp.name + " behind skin under " + state + " worst=" + worst);
+                }
+            }
+        }
+    }
+
+    private static String edgeKey(float x, float y, float z) {
+        return Math.round(x * 10000f) + "," + Math.round(y * 10000f) + "," + Math.round(z * 10000f);
+    }
+
     private static List<float[]> subdivide(List<float[]> tris, float maxEdge) {
         List<float[]> out = new ArrayList<>(tris.size() * 4);
         var p0 = new Vector3f();

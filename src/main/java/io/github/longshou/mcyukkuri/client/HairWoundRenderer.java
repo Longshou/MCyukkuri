@@ -24,6 +24,7 @@ import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.pose.BellySkin;
 import io.github.longshou.mcyukkuri.pose.BellySurface;
 import io.github.longshou.mcyukkuri.pose.Skin;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -356,9 +357,17 @@ final class HairWoundRenderer {
                     boolean conform=false;
                     for(var cut:cuts)if(cut.dent()&&cut.bounds(pa,pb,pc,1.2f,part.name())&&cut.dentTouches(pa,pb,pc)){
                         conform=true;
-                        // Only a triangle whose area reaches the dent ellipse is refined, and only when it really splits.
-                        int steps=simple?1:Math.min(MAX_DENT_STEPS,Math.max(1,(int)Math.ceil(Math.max(pa.distance(pb),Math.max(pb.distance(pc),pc.distance(pa)))/(.16f*cut.scale))));
-                        if(steps>1){triangles=subdivide(pa,pb,pc,steps);changed=true;}
+                        if(!simple){
+                            // Match YukkuriModel's adaptive power-of-two subdivision so squeezed neighbours never crack at dent seams.
+                            float maxEdge=bodySurfacePart(part.name())||part.name().startsWith("face_")
+                                    ?SqueezeDeform.skinSubdivEdge(model.squeezeFrame()):SqueezeDeform.otherSubdivEdge(model.squeezeFrame());
+                            if(pa.distanceSquared(pb)>maxEdge*maxEdge||pb.distanceSquared(pc)>maxEdge*maxEdge||pc.distanceSquared(pa)>maxEdge*maxEdge){
+                                var split=new ArrayList<Bary[]>();
+                                SqueezeDeform.subdivideByEdge(pa,pb,pc,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
+                                        (a0,a1,a2,b0,b1,b2,c0,c1,c2)->split.add(new Bary[]{new Bary(a0,a1,a2),new Bary(b0,b1,b2),new Bary(c0,c1,c2)}));
+                                triangles=split;changed=true;
+                            }
+                        }
                         break;
                     }
                     boolean holed=false;
@@ -792,11 +801,16 @@ final class HairWoundRenderer {
             }
         }
         private void pose(Corner corner,Vector3f out){
+            pose(corner,out,true);
+        }
+        private void pose(Corner corner,Vector3f out,boolean applySqueeze){
             if(corner.quad!=null){model.woundHatQuad(corner.quad,corner.quadU,corner.quadV,out);return;}
             var point=corner.rest;
-            model.woundSkin(corner.triangle,corner.bary.a(),corner.bary.b(),corner.bary.c(),point,out);
+            if(applySqueeze)model.woundSkin(corner.triangle,corner.bary.a(),corner.bary.b(),corner.bary.c(),point,out);
+            else model.woundSkinUnwarped(corner.triangle,corner.bary.a(),corner.bary.b(),corner.bary.c(),point,out);
             if(corner.skinBinding!=null){var binding=corner.skinBinding;
-                model.woundSkin(binding.triangle,binding.bary.a(),binding.bary.b(),binding.bary.c(),point,skinPoint);
+                if(applySqueeze)model.woundSkin(binding.triangle,binding.bary.a(),binding.bary.b(),binding.bary.c(),point,skinPoint);
+                else model.woundSkinUnwarped(binding.triangle,binding.bary.a(),binding.bary.b(),binding.bary.c(),point,skinPoint);
                 out.lerp(skinPoint,corner.skinWeight);}
             else if(bodySurfacePart(triangleParts.get(corner.triangle))){
                 // The drawn skin of a pregnant body is flat between its corners: the edge of a hole goes with it.
@@ -853,7 +867,62 @@ final class HairWoundRenderer {
                 }
                 return;
             }
-            pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);
+            var sqState=model.squeezeState();
+            var sqFrame=sqState.active()?model.squeezeFrame():null;
+            if(sqFrame!=null&&tri.a.quad==null&&tri.b.quad==null&&tri.c.quad==null){
+                pose(tri.a,a,false);pose(tri.b,b,false);pose(tri.c,c,false);
+                float maxEdge=bodySurfacePart(part)||part.startsWith("face_")?SqueezeDeform.skinSubdivEdge(sqFrame):SqueezeDeform.otherSubdivEdge(sqFrame);
+                float maxEdgeSq=maxEdge*maxEdge;
+                if(a.distanceSquared(b)>maxEdgeSq||b.distanceSquared(c)>maxEdgeSq||c.distanceSquared(a)>maxEdgeSq){
+                    var ua=new Vector3f(a);var ub=new Vector3f(b);var uc=new Vector3f(c);
+                    var card=model.woundCardNormal(part);
+                    boolean perVertex=card==null&&bodySurfacePart(part)&&smoothNormals(tri);
+                    var baseN0=new Vector3f(smooth[0]);var baseN1=new Vector3f(smooth[1]);var baseN2=new Vector3f(smooth[2]);
+                    float u0=tri.a.u,v0=tri.a.v,u1=tri.b.u,v1=tri.b.v,u2=tri.c.u,v2=tri.c.v;
+                    float al0=tri.a.alpha,al1=tri.b.alpha,al2=tri.c.alpha;
+                    float slotLift=card==null?Skin.faceLayerLift(part):0;
+                    var parentDir=new Vector3f();
+                    boolean hasSlotDir=false;
+                    if(card==null&&slotLift>0){
+                        var wp0=sqState.warp(sqFrame,new Vector3f(ua));
+                        var wp1=sqState.warp(sqFrame,new Vector3f(ub));
+                        var wp2=sqState.warp(sqFrame,new Vector3f(uc));
+                        parentDir.set(wp1).sub(wp0).cross(edge.set(wp2).sub(wp0));
+                        if(parentDir.lengthSquared()>1e-12f){parentDir.normalize(slotLift);hasSlotDir=true;}
+                    }
+                    final boolean applySlot=hasSlotDir;
+                    final var outBuf=buffer;
+                    int triId=tri.a.triangle;
+                    SqueezeDeform.subdivideByEdge(ua,ub,uc,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
+                            (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
+                                a.set(ua.x*a0+ub.x*a1+uc.x*a2,ua.y*a0+ub.y*a1+uc.y*a2,ua.z*a0+ub.z*a1+uc.z*a2);
+                                b.set(ua.x*b0+ub.x*b1+uc.x*b2,ua.y*b0+ub.y*b1+uc.y*b2,ua.z*b0+ub.z*b1+uc.z*b2);
+                                c.set(ua.x*c0+ub.x*c1+uc.x*c2,ua.y*c0+ub.y*c1+uc.y*c2,ua.z*c0+ub.z*c1+uc.z*c2);
+                                sqState.warp(sqFrame,a);sqState.warp(sqFrame,b);sqState.warp(sqFrame,c);
+                                model.woundFinishSkin(triId,a);model.woundFinishSkin(triId,b);model.woundFinishSkin(triId,c);
+                                normal.set(b).sub(a).cross(edge.set(c).sub(a));if(normal.lengthSquared()<1e-12)return;normal.normalize();
+                                WoundInk.lift(a,b,c,normal,offset,tri.a.u,tri.inset);
+                                if(card!=null){float lift=Skin.faceCardLift(part);normal.set(card);a.fma(lift,card);b.fma(lift,card);c.fma(lift,card);}
+                                else if(applySlot){a.add(parentDir);b.add(parentDir);c.add(parentDir);}
+                                if(perVertex){
+                                    smooth[0].set(baseN0).mul(a0).fma(a1,baseN1).fma(a2,baseN2);if(smooth[0].lengthSquared()>1e-12)smooth[0].normalize();else smooth[0].set(normal);
+                                    smooth[1].set(baseN0).mul(b0).fma(b1,baseN1).fma(b2,baseN2);if(smooth[1].lengthSquared()>1e-12)smooth[1].normalize();else smooth[1].set(normal);
+                                    smooth[2].set(baseN0).mul(c0).fma(c1,baseN1).fma(c2,baseN2);if(smooth[2].lengthSquared()>1e-12)smooth[2].normalize();else smooth[2].set(normal);
+                                    normal.set(smooth[0]).add(smooth[1]).add(smooth[2]).normalize();
+                                }
+                                triangleUv[0]=u0*a0+u1*a1+u2*a2;triangleUv[1]=v0*a0+v1*a1+v2*a2;
+                                triangleUv[2]=u0*b0+u1*b1+u2*b2;triangleUv[3]=v0*b0+v1*b1+v2*b2;
+                                triangleUv[4]=u0*c0+u1*c1+u2*c2;triangleUv[5]=v0*c0+v1*c1+v2*c2;
+                                alpha[0]=al0*a0+al1*a1+al2*a2;alpha[1]=al0*b0+al1*b1+al2*b2;alpha[2]=al0*c0+al1*c1+al2*c2;
+                                draw(tri,part,perVertex,stack,outBuf,light,overlay);
+                            });
+                    return;
+                }
+                sqState.warp(sqFrame,a);sqState.warp(sqFrame,b);sqState.warp(sqFrame,c);
+                model.woundFinishSkin(tri.a.triangle,a);model.woundFinishSkin(tri.b.triangle,b);model.woundFinishSkin(tri.c.triangle,c);
+            }else{
+                pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);
+            }
             normal.set(b).sub(a).cross(edge.set(c).sub(a));if(normal.lengthSquared()<1e-12)return;normal.normalize();
             // Only actual projected overlays use a microscopic normal lift; solid
             // wound edges and wall vertices retain their authored recess/depth.

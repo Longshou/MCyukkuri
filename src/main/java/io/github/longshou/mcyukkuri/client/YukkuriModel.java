@@ -547,6 +547,11 @@ public final class YukkuriModel {
     private final float[][] pose;
     private final Vector3f[] triangle = {new Vector3f(), new Vector3f(), new Vector3f()};
     private final Vector3f second = new Vector3f(), normal = new Vector3f(), edge = new Vector3f();
+    private final Vector3f sqA = new Vector3f(), sqB = new Vector3f(), sqC = new Vector3f();
+    private final Vector3f sqWP0 = new Vector3f(), sqWP1 = new Vector3f(), sqWP2 = new Vector3f();
+    private final Vector3f sqLayerDir = new Vector3f(), sqVNorm = new Vector3f();
+    private final Vector3f[] sqCorners = {new Vector3f(), new Vector3f(), new Vector3f()};
+    private final Vector3f[] sqCornerNormals = {new Vector3f(), new Vector3f(), new Vector3f()};
     private final Matrix4f featureParentInverse = new Matrix4f();
     private final float[] triangleUv = new float[6];
 
@@ -724,7 +729,8 @@ public final class YukkuriModel {
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
     void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
     void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; }
-    private SqueezeDeform.Frame squeezeFrame() {
+    SqueezeDeform.State squeezeState() { return squeezeState; }
+    SqueezeDeform.Frame squeezeFrame() {
         if (squeezeFrame == null) {
             bodyCenterX();
             squeezeFrame = remainsSkinFrame == null ? SqueezeDeform.Frame.STANDARD
@@ -2009,14 +2015,8 @@ public final class YukkuriModel {
                 boolean wrap=kotatsuWrap&&isAcc;
                 boolean sqSubdiv=sqFrame!=null&&!wrap&&!rearAnatomy&&curled==null&&(!hatPart||hatDamageDraw.fit()>=.999f);
                 if(sqSubdiv){
-                    float maxEdge=bodySurface(part.name)?SqueezeDeform.skinSubdivEdge(sqFrame)
-                            :part.face?SqueezeDeform.faceSubdivEdge(sqFrame):SqueezeDeform.otherSubdivEdge(sqFrame);
+                    float maxEdge=bodySurface(part.name)||part.face?SqueezeDeform.skinSubdivEdge(sqFrame):SqueezeDeform.otherSubdivEdge(sqFrame);
                     for(int corner=0;corner<3;corner++)skinUnwarped(first+corner,triangle[corner]);
-                    if(lifted!=null)for(int corner=0;corner<3;corner++)triangle[corner].fma(cardLift,lifted);
-                    else if(layerLift>0){
-                        normal.set(triangle[1]).sub(triangle[0]);edge.set(triangle[2]).sub(triangle[0]);normal.cross(edge);
-                        if(normal.lengthSquared()>1e-16f){normal.normalize();for(int corner=0;corner<3;corner++)triangle[corner].fma(layerLift,normal);}
-                    }
                     var p0=triangle[0];var p1=triangle[1];var p2=triangle[2];
                     float maxEdgeSq=maxEdge*maxEdge;
                     if(p0.distanceSquared(p1)>maxEdgeSq||p1.distanceSquared(p2)>maxEdgeSq||p2.distanceSquared(p0)>maxEdgeSq){
@@ -2025,28 +2025,61 @@ public final class YukkuriModel {
                         int rCol=tint>>16&255,gCol=tint>>8&255,bCol=tint&255;
                         int uv0=triStart*8+3,uv1=(triStart+1)*8+3,uv2=(triStart+2)*8+3;
                         float u0=vertices[uv0],v0=vertices[uv0+1],u1=vertices[uv1],v1=vertices[uv1+1],u2=vertices[uv2],v2=vertices[uv2+1];
-                        var sa=new Vector3f();var sb=new Vector3f();var sc=new Vector3f();
+                        boolean hasLayerDir=false;
+                        if(lifted==null&&layerLift>0){
+                            squeezeState.warp(sqFrame,sqWP0.set(p0));
+                            squeezeState.warp(sqFrame,sqWP1.set(p1));
+                            squeezeState.warp(sqFrame,sqWP2.set(p2));
+                            sqLayerDir.set(sqWP1).sub(sqWP0).cross(edge.set(sqWP2).sub(sqWP0));
+                            if(sqLayerDir.lengthSquared()>1.0e-16f){sqLayerDir.normalize(layerLift);hasLayerDir=true;}
+                        }
+                        final boolean applyLayer=hasLayerDir;
+                        boolean smoothSub=lifted==null;
+                        if(smoothSub){
+                            for(int corner=0;corner<3;corner++){
+                                int vertex=triStart+corner;
+                                var angled=puffAmount>0&&puffSkinNormals!=null&&puffSkinNormals.has(vertex)?puffSkinNormals
+                                        :skinNormals!=null&&skinNormals.has(vertex)?skinNormals:null;
+                                if(angled!=null)sqCornerNormals[corner].set(angled.normal(vertex));
+                                else if(houseNormals!=null&&houseNormals.groups[vertex]>=0)sqCornerNormals[corner].set(houseNormals.normals[houseNormals.groups[vertex]]);
+                                else{smoothSub=false;break;}
+                                if(puffNormals!=null&&puffAmount>0&&puffNormals.groups[vertex]>=0)
+                                    sqCornerNormals[corner].lerp(puffNormals.normals[puffNormals.groups[vertex]],puffAmount).normalize();
+                            }
+                        }
+                        final boolean useSmooth=smoothSub;
                         SqueezeDeform.subdivideByEdge(p0,p1,p2,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
                                 (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
-                                    sa.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
-                                    sb.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
-                                    sc.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
-                                    squeezeState.warp(sqFrame,sa);clearOver(triStart,sa);
-                                    squeezeState.warp(sqFrame,sb);clearOver(triStart,sb);
-                                    squeezeState.warp(sqFrame,sc);clearOver(triStart,sc);
-                                    normal.set(sb).sub(sa);edge.set(sc).sub(sa);normal.cross(edge);
+                                    sqA.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
+                                    sqB.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
+                                    sqC.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
+                                    squeezeState.warp(sqFrame,sqA);
+                                    squeezeState.warp(sqFrame,sqB);
+                                    squeezeState.warp(sqFrame,sqC);
+                                    if(lifted!=null){sqA.fma(cardLift,lifted);sqB.fma(cardLift,lifted);sqC.fma(cardLift,lifted);}
+                                    else if(applyLayer){sqA.add(sqLayerDir);sqB.add(sqLayerDir);sqC.add(sqLayerDir);}
+                                    clearOver(triStart,sqA);clearOver(triStart,sqB);clearOver(triStart,sqC);
+                                    normal.set(sqB).sub(sqA);edge.set(sqC).sub(sqA);normal.cross(edge);
                                     if(normal.lengthSquared()<1.0e-16f)return;
                                     normal.normalize();
-                                    var vNorm=lifted!=null?lifted:normal;
-                                    transform.transformNormal(vNorm,transformedNormal);
                                     float ua=u0*a0+u1*a1+u2*a2,va=v0*a0+v1*a1+v2*a2;
                                     float ub=u0*b0+u1*b1+u2*b2,vb=v0*b0+v1*b1+v2*b2;
                                     float uc=u0*c0+u1*c1+u2*c2,vc=v0*c0+v1*c1+v2*c2;
-                                    if(bound>=0){observe.add(bound,sa);observe.add(bound,sb);observe.add(bound,sc);}
-                                    outBuf.addVertex(transform.pose(),sa.x/16,sa.y/16,sa.z/16).setColor(rCol,gCol,bCol,255).setUv(ua,va).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
-                                    outBuf.addVertex(transform.pose(),sb.x/16,sb.y/16,sb.z/16).setColor(rCol,gCol,bCol,255).setUv(ub,vb).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
-                                    outBuf.addVertex(transform.pose(),sc.x/16,sc.y/16,sc.z/16).setColor(rCol,gCol,bCol,255).setUv(uc,vc).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
-                                    outBuf.addVertex(transform.pose(),sc.x/16,sc.y/16,sc.z/16).setColor(rCol,gCol,bCol,255).setUv(uc,vc).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                                    if(bound>=0){observe.add(bound,sqA);observe.add(bound,sqB);observe.add(bound,sqC);}
+                                    sqCorners[0].set(sqA);sqCorners[1].set(sqB);sqCorners[2].set(sqC);
+                                    for(int corner=0;corner<4;corner++){
+                                        int idx=Math.min(corner,2);
+                                        var pt=sqCorners[idx];
+                                        float u=idx==0?ua:idx==1?ub:uc,v=idx==0?va:idx==1?vb:vc;
+                                        if(lifted!=null)sqVNorm.set(lifted);
+                                        else if(useSmooth){
+                                            float w0=idx==0?a0:idx==1?b0:c0,w1=idx==0?a1:idx==1?b1:c1,w2=idx==0?a2:idx==1?b2:c2;
+                                            sqVNorm.set(sqCornerNormals[0]).mul(w0).fma(w1,sqCornerNormals[1]).fma(w2,sqCornerNormals[2]);
+                                            if(sqVNorm.lengthSquared()>1.0e-16f)sqVNorm.normalize();else sqVNorm.set(normal);
+                                        }else sqVNorm.set(normal);
+                                        transform.transformNormal(sqVNorm,transformedNormal);
+                                        outBuf.addVertex(transform.pose(),pt.x/16,pt.y/16,pt.z/16).setColor(rCol,gCol,bCol,255).setUv(u,v).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                                    }
                                 });
                         continue;
                     }
@@ -2865,17 +2898,25 @@ public final class YukkuriModel {
     List<Part> woundParts(){return parts;}
     HairWoundRenderer.Topology woundTopology(){return woundTopology;}
     boolean woundVisible(Part part,int hairLoss,boolean accessory){return !hairHidden(part,hairLoss)&&((accessory&&hatProp==null)||!accessoryPart(part));}
-    /** Reprojected fragment retains the original triangle's exact blended bone binding. */
-    void woundSkin(int triangle,float a,float b,float c,Vector3f rest,Vector3f target){
+    /** Reprojected fragment retains the original triangle's exact blended bone binding, without squeeze warp. */
+    void woundSkinUnwarped(int triangle,float a,float b,float c,Vector3f rest,Vector3f target){
         if(retention>0){retain(triangle,retainedRest.set(rest));rest=retainedRest;}
         Skin.fragment(triangle,a,b,c,rest,target,second,bindings,world,featureBones,featureTransforms);
         swell(triangle,rest,target);
-        applySqueeze(target);
+    }
+    /** Applies post-squeeze clearances to a wound fragment matching {@link #woundSkin}. */
+    void woundFinishSkin(int triangle,Vector3f target){
         if(hatDamageDraw.fit()<.999f&&woundAccessoryVertex(triangle))target.sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
         if(wearClear&&overWearVertex(triangle)&&(retention<=0||rigidGroups()[triangle]!=1))CareWearRenderer.clearHair(target);
         if(coated)raincoat.clear(activeCoat,triangle,target);
         if(wallTurns!=null)wallTurns.apply(triangle,target);
         if(pressingDish)dishFit.press(target, hairVertex(triangle));
+    }
+    /** Reprojected fragment retains the original triangle's exact blended bone binding. */
+    void woundSkin(int triangle,float a,float b,float c,Vector3f rest,Vector3f target){
+        woundSkinUnwarped(triangle,a,b,c,rest,target);
+        applySqueeze(target);
+        woundFinishSkin(triangle,target);
     }
     private boolean woundAccessoryVertex(int vertex){
         if(woundAccessoryVertices==null){woundAccessoryVertices=new boolean[bindings.length];
