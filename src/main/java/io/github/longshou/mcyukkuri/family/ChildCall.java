@@ -746,7 +746,7 @@ final class ChildCall {
         GameplayLog.event(e, "family", "child heard parent call parent={} distance={} heardFrom={} beckon={}",
                 id, Math.round(e.position().distanceTo(at) * 10) / 10.0, GameplayLog.at(at), beckon);
         answerLineResolved = answerLineSpoken = false;
-        e.speakResolved(answerLine(parent, call.kind()), TURN, spoken -> {
+        e.speakResolvedTo(answerLine(parent, call.kind()), TURN, parent, spoken -> {
             if (spoken) deliverReply(call, Cue.FAMILY_CALL);
             if (call.kind() == Kind.GLASS && call.equals(answered.get(id))) {
                 answerLineResolved = true;

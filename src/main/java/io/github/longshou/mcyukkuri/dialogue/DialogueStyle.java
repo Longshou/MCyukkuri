@@ -16,7 +16,7 @@ public final class DialogueStyle {
      */
     public static final Set<String> STATE_VARIANTS = Set.of(
             "hurt_bad", "with_young", "again", "deibu",
-            "to_human", "to_peer", "to_predator", "to_kin", "to_mate",
+            "to_human", "to_peer", "to_predator", "to_kin", "to_mother", "to_father", "to_mate",
             "clever", "simple");
 
     public static List<String> preferences(Temperament t, Identity identity, boolean subdued, boolean joy, boolean angry,
@@ -109,7 +109,10 @@ public final class DialogueStyle {
         if (badlyHurt) out.add("hurt_bad");
         if (withYoung) out.add("with_young");
         if (again) out.add("again");
-        if (other != null && STATE_VARIANTS.contains(other)) out.add(other);
+        if (other != null && STATE_VARIANTS.contains(other)) {
+            out.add(other);
+            if ("to_mother".equals(other) || "to_father".equals(other)) out.add("to_kin");
+        }
         String cog = t == null ? null : t.is(Gate.CLEVER) ? "clever" : t.intelligence() <= 35 ? "simple" : null;
         boolean inserted = false;
         for (String s : base) {

@@ -177,6 +177,21 @@ public final class SpeechAddress {
         };
     }
 
+    /** Listener variant when a child addresses a known parent directly, or {@code null} when unknown or not a parent. */
+    public static String listenerKinVariant(UUID listenerId, UUID motherId, UUID fatherId, boolean knowsMother, boolean knowsFather) {
+        if (listenerId == null) return null;
+        if (knowsMother && listenerId.equals(motherId)) return "to_mother";
+        if (knowsFather && listenerId.equals(fatherId)) return "to_father";
+        return null;
+    }
+
+    /** Listener variant when a child calls out for a parent without a direct listener entity; only set when unambiguous. */
+    public static String parentVariant(boolean knowsMother, boolean knowsFather) {
+        if (knowsMother && !knowsFather) return "to_mother";
+        if (knowsFather && !knowsMother) return "to_father";
+        return null;
+    }
+
     /**
      * Severance lines that speak of the child being driven out. Each exists per relation of that child to the speaker, as
      * {@code <base>_elder} (older than the speaker, called big sister) and {@code <base>_younger}; see {@link #sibling}.

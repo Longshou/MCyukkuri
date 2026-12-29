@@ -297,7 +297,7 @@ public final class UrinePuddles {
                 Performances.play(witness, "joy.pee_parent_comfort", Facts.of("pee_parent_comfort").to(leaker));
                 witness.life().queueLeakCare(leaker.getUUID(), p.cell, false);
             }
-            case ADMONISH -> Performances.play(witness, "anger.admonish_leak", Facts.of("scolded").to(leaker));
+            case ADMONISH -> Performances.play(witness, "anger.admonish_leak", Facts.of("pee_admonish").to(leaker));
             case LAUGH -> Performances.play(witness, "joy.pee_sibling_laugh", Facts.of("pee_sibling_laugh").to(leaker));
             case SHRINK -> Performances.play(witness, "fear.pee_sibling_shrink", Facts.of("pee_sibling_shrink").to(leaker));
             case DISGUST -> Performances.play(witness, "disgust.puddle_step", Facts.of("pee_puddle_disgust").to(leaker));

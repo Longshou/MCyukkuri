@@ -285,8 +285,6 @@
       },
       "source_sha256": "b63f9240cab81b5159e7285459191ca8673a0bcafe9523cd027e141c6653ec83",
       "events": [
-        "wait_family",
-        "lost_parent",
         "family_died",
         "afraid"
       ],
@@ -843,8 +841,6 @@
       },
       "source_sha256": "f89e1240915194e5cbf6dc93cc0f8175e0b72d118464fcf7e2b9ee32f89871e3",
       "events": [
-        "wait_family",
-        "lost_parent",
         "family_died",
         "afraid"
       ],
@@ -1405,8 +1401,6 @@
       },
       "source_sha256": "b63f9240cab81b5159e7285459191ca8673a0bcafe9523cd027e141c6653ec83",
       "events": [
-        "wait_family",
-        "lost_parent",
         "family_died",
         "afraid"
       ],
@@ -1963,8 +1957,6 @@
       },
       "source_sha256": "f89e1240915194e5cbf6dc93cc0f8175e0b72d118464fcf7e2b9ee32f89871e3",
       "events": [
-        "wait_family",
-        "lost_parent",
         "family_died",
         "afraid"
       ],
@@ -2708,9 +2700,7 @@
       "source_sha256": "b63f9240cab81b5159e7285459191ca8673a0bcafe9523cd027e141c6653ec83",
       "events": [
         "afraid",
-        "family_died",
-        "lost_parent",
-        "wait_family"
+        "family_died"
       ],
       "english": "Take it easy... take it eaaasy!"
     },
@@ -3334,9 +3324,7 @@
       "source_sha256": "f89e1240915194e5cbf6dc93cc0f8175e0b72d118464fcf7e2b9ee32f89871e3",
       "events": [
         "afraid",
-        "family_died",
-        "lost_parent",
-        "wait_family"
+        "family_died"
       ],
       "english": "Chake it eashy... chake it eaaashy!"
     },
@@ -3803,9 +3791,7 @@
       "source_sha256": "84f7b1b0e60af1b1eebfddec33c42a88fe471c74906a505ebe08fda7604bd33b",
       "events": [
         "afraid",
-        "family_died",
-        "lost_parent",
-        "wait_family"
+        "family_died"
       ],
       "english": "Take it easy..."
     },
@@ -3942,9 +3928,7 @@
       "source_sha256": "a12b6ce377d4ebdd6ea6382aa8ae9731c4bb21f684af74d7ccc668c936fcaab7",
       "events": [
         "afraid",
-        "family_died",
-        "lost_parent",
-        "wait_family"
+        "family_died"
       ],
       "english": "Chake it eashy..."
     },
@@ -4082,9 +4066,7 @@
       "source_sha256": "84f7b1b0e60af1b1eebfddec33c42a88fe471c74906a505ebe08fda7604bd33b",
       "events": [
         "afraid",
-        "family_died",
-        "lost_parent",
-        "wait_family"
+        "family_died"
       ],
       "english": "Take it easy..."
     },
@@ -4222,9 +4204,7 @@
       "source_sha256": "a12b6ce377d4ebdd6ea6382aa8ae9731c4bb21f684af74d7ccc668c936fcaab7",
       "events": [
         "afraid",
-        "family_died",
-        "lost_parent",
-        "wait_family"
+        "family_died"
       ],
       "english": "Chake it eashy..."
     },
@@ -7074,40 +7054,6 @@
       "english": "Uu... little one... it won't be long..."
     },
     {
-      "id": "remilia.adult.o_wait_family",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、うちの みんな、まだ かえらないのだ……もうすこし まってる……",
-      "chinese": "呜——家里的油怎么还没回来咚……蕾米莉亚再等等……",
-      "events": [
-        "wait_family"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_wait_family"
-      },
-      "source_sha256": "87e3e0df16f3983a1dfc8f87cdc57af1e8ec03f706fd5976c3395967d6a9cb59",
-      "english": "Uu... my family's still not back... I'll wait a little longer..."
-    },
-    {
-      "id": "remilia.adult.o_parent",
-      "species": "remilia",
-      "age": "adult",
-      "japanese": "うー、親はどこにいるのだろう……。",
-      "chinese": "呜——亲油在哪里咚……",
-      "events": [
-        "lost_parent"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.adult.o_parent"
-      },
-      "source_sha256": "79d4f15b02b1eacfb6b83b8047516ba506f66a2189ac51e5675a8eaaf151878f",
-      "english": "Uu... I wonder where my parent is..."
-    },
-    {
       "id": "remilia.adult.o_grief",
       "species": "remilia",
       "age": "adult",
@@ -7712,40 +7658,6 @@
       },
       "source_sha256": "8edcfbf5e89d7e98b5f4c9532337d8b279e7f5f3e5f5283c9acb04ebc28f0be7",
       "english": "Uu... little one... soon..."
-    },
-    {
-      "id": "remilia.young.o_wait_family",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、おうちの みんな、まだ かえらないのだ……もうちょっと まっちぇる……",
-      "chinese": "呜——家里的油怎么还没肥来咚……窝再等一会儿……",
-      "events": [
-        "wait_family"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_wait_family"
-      },
-      "source_sha256": "7d33ccba88329dc78370ba53cd7f002e82b0d9b6fb3bb2a62ca3960950a285fc",
-      "english": "Uu... my family's still not back... I'll wait a bit more..."
-    },
-    {
-      "id": "remilia.young.o_parent",
-      "species": "remilia",
-      "age": "young",
-      "japanese": "うー、おやしゃん、どこ……？",
-      "chinese": "呜——亲亲油，在哪咚……？",
-      "events": [
-        "lost_parent"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "remilia.young.o_parent"
-      },
-      "source_sha256": "734cca5844dc9bf6ec14d3005cc6e301ff5f5908c2d8e6ab11048c7ed8ad1686",
-      "english": "Uu... where's my parent...?"
     },
     {
       "id": "remilia.young.o_grief",
@@ -8354,40 +8266,6 @@
       "english": "Uu... little one... it won't be long..."
     },
     {
-      "id": "flandre.adult.o_wait_family",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、うちの みんな、まだ かえらないよ……もうすこし まってる……",
-      "chinese": "呜——家里的油怎么还没回来哦……芙兰再等等……",
-      "events": [
-        "wait_family"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_wait_family"
-      },
-      "source_sha256": "8233fbc3e62e08fa618c31911fe3422d60b8113f37c7a5d390913322386d276a",
-      "english": "Uu... my family's still not back... I'll wait a little longer..."
-    },
-    {
-      "id": "flandre.adult.o_parent",
-      "species": "flandre",
-      "age": "adult",
-      "japanese": "うー、親はどこかな。声が聞きたいよ……。",
-      "chinese": "呜——亲油在哪里呢……想听听声音……",
-      "events": [
-        "lost_parent"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.adult.o_parent"
-      },
-      "source_sha256": "10172bc22a4939271e7e93238326b9b1e20c5ce21c05ed2c000da22efff6fd0a",
-      "english": "Uu... where's my parent? I wish I could hear them..."
-    },
-    {
       "id": "flandre.adult.o_grief",
       "species": "flandre",
       "age": "adult",
@@ -8993,40 +8871,6 @@
       },
       "source_sha256": "2b7a411076b11a4ecba33ae9d6be12192f21bbb8b51a92d491c6ee73a1244484",
       "english": "Uu... little one... soon..."
-    },
-    {
-      "id": "flandre.young.o_wait_family",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、おうちの みんな、まだ かえらないよぅ……もうちょっと まっちぇる……",
-      "chinese": "呜——家里的油怎么还没肥来哟……窝再等一会儿……",
-      "events": [
-        "wait_family"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_wait_family"
-      },
-      "source_sha256": "f9473abbe6404ad5f05c660fa5c65edf8c7e7726aee49f34d1c76930be19930d",
-      "english": "Uu... my family's still not back... I'll wait a bit more..."
-    },
-    {
-      "id": "flandre.young.o_parent",
-      "species": "flandre",
-      "age": "young",
-      "japanese": "うー、おやしゃん、どこ？ おこえききたい。",
-      "chinese": "呜——亲亲油，在哪？想听声音音。",
-      "events": [
-        "lost_parent"
-      ],
-      "origin": "project-original",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "flandre.young.o_parent"
-      },
-      "source_sha256": "9b59553e4412460447bd94d8323ed876acee647099f49fbebd511bdaa4194a30",
-      "english": "Uu... where's my parent? I wanna hear you."
     },
     {
       "id": "flandre.young.o_grief",
@@ -28042,29 +27886,6 @@
       "english": "Yububububu...!"
     },
     {
-      "id": "reimu.baby.h112_0892",
-      "origin": "hakkei112",
-      "species": "reimu",
-      "age": "baby",
-      "japanese": "おかーしゃ！おとーしゃ！どこなんぢゃよぉぉぉ！？",
-      "chinese": "麻麻——！粑粑——！去哪里惹哟哦哦哦！？",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/reimu/aka/akama_serifu.txt",
-        "line": 892,
-        "key": "ma_aka_no_parent_1_2",
-        "raw": "\"おかーしゃ！おとーしゃ！どこなんぢゃよぉぉぉ！？\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/reimu/aka/akama_serifu.txt",
-        "line": 892
-      },
-      "source_sha256": "051c8a1db85145ad80d3935473e277214aa06cc96692fafac972b8bd4b5332eb",
-      "events": [
-        "lost_parent"
-      ],
-      "english": "Mama! Papa! Where are you?!"
-    },
-    {
       "id": "reimu.baby.h112_0984",
       "origin": "hakkei112",
       "species": "reimu",
@@ -28365,29 +28186,6 @@
         "water_help"
       ],
       "english": "Yububububu...!"
-    },
-    {
-      "id": "marisa.baby.h112_0896",
-      "origin": "hakkei112",
-      "species": "marisa",
-      "age": "baby",
-      "japanese": "おかーしゃ！おとーしゃ！どこなのじぇぇぇぇ！？",
-      "chinese": "麻麻——！粑粑——！去哪里惹杰诶诶诶！？",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/marisa/aka/akama_serifu.txt",
-        "line": 896,
-        "key": "ma_aka_no_parent_1_2",
-        "raw": "\"おかーしゃ！おとーしゃ！どこなのじぇぇぇぇ！？\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/marisa/aka/akama_serifu.txt",
-        "line": 896
-      },
-      "source_sha256": "a6126526020a9330bdc82fe4cdae06577f24595f562f5f3667328eb870f772cd",
-      "events": [
-        "lost_parent"
-      ],
-      "english": "Mama! Papa! Where are you?!"
     },
     {
       "id": "marisa.baby.h112_0988",
@@ -29084,57 +28882,6 @@
         "expecting"
       ],
       "english": "Little one! Take it easy as you grow!"
-    },
-    {
-      "id": "reimu.adult.o_glass_wait",
-      "origin": "project-original",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "ガラスさん、じゃましないでよ！ おちびちゃんを とおしてね！",
-      "chinese": "玻璃先生，别挡着哟！让小贝比酱过来吧！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_glass_wait"
-      },
-      "source_sha256": "530d15c99f517fcbc60e4c37d01ffb3cdb8d37f030b5057c6186aadc1bc24394",
-      "events": [
-        "glass_wait"
-      ],
-      "english": "Mr. Glass, don't block the way! Please let my little one through!"
-    },
-    {
-      "id": "reimu.juvenile.o_glass_child_answer",
-      "origin": "project-original",
-      "species": "reimu",
-      "age": "juvenile",
-      "japanese": "ゆーっ！ おやしゃん、きょきょにいるにぇ！",
-      "chinese": "油——！亲亲油，窝在介里捏！",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.juvenile.o_glass_child_answer"
-      },
-      "source_sha256": "62d4eb63d43004463d7c188fb477156a260aad977e427be06aa690f7b0145ffd",
-      "events": [
-        "glass_child_answer"
-      ],
-      "english": "Yuu! Mama, Papa, I'm right here!"
-    },
-    {
-      "id": "reimu.adult.o_give_up_search",
-      "origin": "project-original",
-      "species": "reimu",
-      "age": "adult",
-      "japanese": "おちびちゃん……もっと すーりすーり したいよ……でも いまは そっちに いけないよ……",
-      "chinese": "小贝比酱……灵梦还想跟你擦擦脸哟……可现在过不去……",
-      "source": {
-        "file": "art/dialogue/species-original.json",
-        "id": "reimu.adult.o_give_up_search"
-      },
-      "source_sha256": "3b85f40ea09e5919f3085cf84fb3c04a6d9e648cd54a021097219e980867a1a1",
-      "events": [
-        "give_up_search"
-      ],
-      "english": "Little one... I still want to rub cheeks... but I can't get over there right now..."
     },
     {
       "id": "marisa.adult.o_glass_ram",

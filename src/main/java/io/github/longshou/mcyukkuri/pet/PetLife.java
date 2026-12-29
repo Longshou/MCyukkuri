@@ -524,7 +524,7 @@ public final class PetLife {
         }
         if (neglect > 0 && --searchClock <= 0) {
             searchClock = 2400 + animal.getRandom().nextInt(2400);
-            if (calm()) { var clip = animal.getRandom().nextBoolean() ? YukkuriAction.LOOK_AROUND : YukkuriAction.DROOP; animal.mind().perform(clip.id(), clip.durationTicks()); animal.mind().felt(EmotionEvent.SEPARATED); Performances.play(animal, "sad.search_lost_parent", Facts.of("lost_parent")); }
+            if (calm()) { var clip = animal.getRandom().nextBoolean() ? YukkuriAction.LOOK_AROUND : YukkuriAction.DROOP; animal.mind().perform(clip.id(), clip.durationTicks()); animal.mind().felt(EmotionEvent.SEPARATED); Performances.play(animal, "sad.search_lost_parent", Facts.of("owner_lost")); }
         }
     }
     /** Called by WildEvents.abandon before the owner is cleared. A worn badge stays on but its registry entry is void. */
@@ -575,7 +575,7 @@ public final class PetLife {
         if (grade != BadgeGrade.NONE) voidBadge = true;
         neglect = 0; neglectClock = 0; searchClock = 0; ownerAbsence = 0; noticeSent = false;
         animal.mind().felt(EmotionEvent.SEPARATED);
-        Performances.play(animal, "sad.owner_abandoned", Facts.of("lost_parent"));
+        Performances.play(animal, "sad.owner_abandoned", Facts.of("owner_lost"));
     }
     private void tickAbandoned() {
         if (joyDelay > 0 && --joyDelay == 0) {
@@ -648,7 +648,7 @@ public final class PetLife {
                 return false;
             }
             animal.mind().felt(EmotionEvent.SEPARATED);
-            Performances.play(animal, "sad.child_lost_plea", Facts.of("lost_parent"));
+            Performances.play(animal, "sad.child_lost_plea", Facts.of("owner_lost"));
             pleaded = true;
             return true;
         }

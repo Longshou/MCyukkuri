@@ -218,6 +218,11 @@ public final class NativeDialogue {
             default -> false;
         };
     }
+    /** Whether an incoming line may break off a running equal-priority cry (for example, spotting the missing child mid-sob). */
+    public static boolean breaksRunning(String runningEvent, String incomingEvent) {
+        return "child_call_tears".equals(runningEvent) && "child_spotted".equals(incomingEvent);
+    }
+
     public static int priority(String event) {
         return switch (event) {
             // A child missing, seen again and pressed close: the shout and the cries break in, the calls and the words after take their turn.
@@ -235,7 +240,7 @@ public final class NativeDialogue {
             // A call a body in danger must hear: an alarm, and the rescuer's call to the young she goes for (it finds her by it).
             case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer" -> 4;
             case "wounded", "wounded_owner", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
-                    "hurt_plea", "plea_spare", "plea_spare_owner", "afraid", "afraid_owner", "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "birth", "non_yukkuri", "renamed_upset",
+                    "hurt_plea", "plea_spare", "plea_spare_owner", "afraid", "afraid_owner", "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "owner_lost", "birth", "non_yukkuri", "renamed_upset",
                     "dying_kin", "kin_dying", "sacrifice", "protect_taunt", "protect_shield", "protect_threat",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
                     "offer_hesitate", "offer_refuse_corpse", "offer_witness_plea",
@@ -262,7 +267,7 @@ public final class NativeDialogue {
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
             case "shaken_after", "shaken_check", "gentle", "nuzzle", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
-                    "glass_wait", "glass_child_answer", "glass_ram", "search_family", "call_aboard" -> 2;
+                    "glass_wait", "glass_child_answer", "glass_ram", "glass_farewell", "search_family", "call_aboard" -> 2;
             case "give_up_search" -> 3;
             // A parent's plea or charge for its young in a person's hand, the young's wail and sob, and the parent's first words on reaching it:
             // cries of the moment, never swallowed by chatter.
@@ -355,7 +360,7 @@ public final class NativeDialogue {
                  "territory_yield_fear", "treatment_panic", "bout_fear", "learned_nest_safe",
                  "disowned_alone", "alone_call", "courtship_refused", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
                  "pee_leak_joy", "pee_leak_ashamed", "pee_leak_shrug", "pee_puddle_disgust",
-                 "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt",
+                 "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt", "pee_admonish",
                  "stem_call_mother", "stem_foster_accept", "stem_foster_refuse",
                  "stem_owner_imprint", "stem_refused_stray", "stem_alone",
                  "shelter_contest_puff", "gulp_sick",
@@ -370,7 +375,7 @@ public final class NativeDialogue {
                  "kin_held_follow", "kin_held_plead", "kin_held_scold", "kin_held_ram", "kin_held_weep",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
                   "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
-                  "parent_feed_care", "parent_accept_care", "parent_meet_kin",
+                  "parent_feed_care", "parent_accept_care", "parent_meet_kin", "parent_feed_angry",
                   "greet_shy", "greet_exhausted", "greet_puzzled", "greet_bothered",
                   "greet_after_startle", "greet_after_sob", "greet_after_resent" -> 2;
             // The dead and the smell of them: the stench, brief/cold kin-death beats, the taboo meal and the hunt of a hatless monster answer something happening right now.

@@ -2168,6 +2168,41 @@
       "note": "防止把旧社区夸张梗写成固定硬上限。",
       "user_note": "",
       "decided_at": "2026-12-29T14:29:49.793+00:00"
+    },
+    {
+      "id": "bad_parent_insult",
+      "category": "address",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "粪亲油",
+        "下种父母"
+      ],
+      "canonical_zh": "粪亲油 / 下种父母",
+      "allowed_zh": [
+        "粪亲油",
+        "下种父母"
+      ],
+      "allowed_ja": [
+        {
+          "id": "bp_kuso_oya",
+          "text": "くそおや",
+          "koe": "くそおや。",
+          "profile": "reimu.young",
+          "voice": "f1"
+        },
+        {
+          "id": "bp_tane_oya",
+          "text": "うんだだけのおや",
+          "koe": "うんだだけのおや。",
+          "profile": "reimu.young",
+          "voice": "f1"
+        }
+      ],
+      "intro": "孩子骂失职、虐待或抛弃自己的亲油时使用「粪亲油 / 下种父母」。",
+      "note": "用户 2026-12-30 定稿，区别于日常称呼麻麻 / 拔拔。",
+      "user_note": "",
+      "decided_at": "2026-12-30T00:00:00.000+00:00"
     }
   ]
 }

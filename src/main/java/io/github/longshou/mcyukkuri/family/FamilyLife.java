@@ -749,6 +749,7 @@ public final class FamilyLife {
     /** The tick it last came home after a real absence, or -1; kin at home who see it come in may welcome it. */
     public long cameHomeAt() { return separation.cameHome(); }
     /** Whether the last reunion this body felt was strong enough for tears. */
+    public boolean knowsParent(UUID id) { return id != null && !separation.absence().unknown(id); }
     public boolean lastReunionTeary() { return separation.lastReunionTeary(); }
     public boolean reunionTeary(YukkuriEntity peer) { return peer != null && separation.reunionTeary(peer.getUUID()); }
     /** Normalized developmental maturity in [0, 1] shared by tether, urgency and follow curves. */
@@ -1893,7 +1894,7 @@ public final class FamilyLife {
         }
         entity.pet().markTownRoots();
         YukkuriStatus.identityChanged(entity, before, "stem_alone");
-        Performances.play(entity, "fear.lost_parent", Facts.of("lost_parent"));
+        Performances.play(entity, "fear.lost_parent", Facts.of(""));
         entity.speakCue("stem_alone", null, 2);
         GameplayLog.event(entity, "family", "stem birth choice outcome=stray_alone child={} identity={}",
                 entity.getUUID(), entity.status().identity().id());
