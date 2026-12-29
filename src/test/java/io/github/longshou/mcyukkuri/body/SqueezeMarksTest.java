@@ -89,7 +89,7 @@ final class SqueezeMarksTest {
         var rightMark = new SqueezeMarks.Mark(new UUID(0, 3), rightCheek.triangle(), rightCheek.u(), rightCheek.v(), 0.9f, 2000, 2000, 0.3f);
         var leftMark = new SqueezeMarks.Mark(new UUID(0, 4), leftCheek.triangle(), leftCheek.u(), leftCheek.v(), 0.9f, 2000, 2000, 0.3f);
         var bruise = new BodyWound(new UUID(0, 5), WoundKind.DENT, rightCheek.triangle(), rightCheek.u(), rightCheek.v(),
-                1, 1f, 0f, 0f, 2, WoundShape.BLUNT);
+                1, 1f, 0, 0L, 2, WoundShape.BLUNT);
 
         assertTrue(SqueezeMarks.coveredByDent(mesh, rightMark, List.of(bruise)));
         assertFalse(SqueezeMarks.coveredByDent(mesh, leftMark, List.of(bruise)));

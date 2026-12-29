@@ -166,8 +166,8 @@ final class HandArmMathTest {
         var gripR = HandArmMath.squeezeContactRays(io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.GRIP, 6.4f, 4.8f, 4.8f, false, 0f);
         var gripL = HandArmMath.squeezeContactRays(io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.GRIP, 6.4f, 4.8f, 4.8f, true, 0f);
         assertEquals(2, gripR.size());
-        assertEquals("thumb", gripR.get(0).label());
-        assertEquals("finger", gripR.get(1).label());
+        assertEquals("thumb", gripR.get(0).slot());
+        assertEquals("finger", gripR.get(1).slot());
         assertEquals(-gripR.get(0).origin().x(), gripL.get(0).origin().x(), 1e-5f, "GRIP thumb mirrors with leftMain");
         assertTrue(gripR.get(0).origin().y() > gripR.get(1).origin().y(), "thumb presses above opposing finger");
 
@@ -176,8 +176,8 @@ final class HandArmMathTest {
 
         var clamp = HandArmMath.squeezeContactRays(io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.CLAMP, 6.4f, 4.8f, 4.8f, false, 0f);
         assertEquals(2, clamp.size());
-        assertEquals("right_palm", clamp.get(0).label());
-        assertEquals("left_palm", clamp.get(1).label());
+        assertEquals("right_palm", clamp.get(0).slot());
+        assertEquals("left_palm", clamp.get(1).slot());
         assertTrue(clamp.get(0).origin().x() > 0f && clamp.get(1).origin().x() < 0f, "CLAMP presses opposing flanks");
     }
 }
