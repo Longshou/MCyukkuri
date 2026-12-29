@@ -91,4 +91,15 @@ class FamilyDutyMathTest {
         assertEquals(0.0, FamilyDutyMath.helpCallDesire(60f, 60.0, false, true, false, 10.0));
         assertEquals(0.0, FamilyDutyMath.helpCallDesire(60f, 60.0, false, true, true, 2.5));
     }
+
+    @Test
+    void searchRadiusWidensWithWorryAndScalesWithExploreMultiplier() {
+        assertEquals(20.0, FamilyDutyMath.searchRadius(20.0, 0, 6000, 1.0), EPSILON);
+        assertEquals(40.0, FamilyDutyMath.searchRadius(20.0, 3000, 6000, 1.0), EPSILON);
+        assertEquals(60.0, FamilyDutyMath.searchRadius(20.0, 6000, 6000, 1.0), EPSILON);
+        assertEquals(60.0, FamilyDutyMath.searchRadius(20.0, 9000, 6000, 1.0), EPSILON);
+        assertTrue(FamilyDutyMath.searchRadius(20.0, 4000, 6000, 1.2) > FamilyDutyMath.searchRadius(20.0, 4000, 6000, 1.0));
+        assertEquals(30.0, FamilyDutyMath.searchRadius(20.0, 6000, 6000, 0.1), EPSILON);
+        assertEquals(60.0, FamilyDutyMath.searchRadius(20.0, 0, 0, 1.0), EPSILON);
+    }
 }

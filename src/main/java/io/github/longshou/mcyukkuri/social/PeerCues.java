@@ -12,7 +12,7 @@ import java.util.function.Consumer;
  */
 public final class PeerCues {
     private static final int KEPT = 4;
-    private record Entry(YukkuriEntity source, Consumer<YukkuriEntity> reaction) {}
+    private record Entry(YukkuriEntity source, Cue cue, Consumer<YukkuriEntity> reaction) {}
     private final YukkuriEntity body;
     private final ArrayDeque<Entry> cues = new ArrayDeque<>();
 
@@ -20,7 +20,12 @@ public final class PeerCues {
 
     /** Offer {@code reaction}: it runs on the receiving body, in its deciding pass, if it perceives {@code source} by then. */
     public void offer(YukkuriEntity source, Consumer<YukkuriEntity> reaction) {
-        if (cues.size() < KEPT) cues.add(new Entry(source, reaction));
+        offer(source, Cue.PUFF, reaction);
+    }
+
+    /** As {@link #offer(YukkuriEntity, Consumer)}, hearing {@code source} with {@code cue}'s carry range. */
+    public void offer(YukkuriEntity source, Cue cue, Consumer<YukkuriEntity> reaction) {
+        if (cues.size() < KEPT) cues.add(new Entry(source, cue, reaction));
     }
 
     /** The receiver's deciding pass. */
@@ -28,7 +33,7 @@ public final class PeerCues {
         for (Entry entry; (entry = cues.poll()) != null; ) {
             var source = entry.source();
             if (source.isAlive() && source.level() == body.level()
-                    && (Senses.sees(body, source) || Senses.hears(body, source.getEyePosition(), null, Cue.PUFF))) entry.reaction().accept(body);
+                    && (Senses.sees(body, source) || Senses.hears(body, Senses.soundPoint(source), null, entry.cue()))) entry.reaction().accept(body);
         }
     }
 }

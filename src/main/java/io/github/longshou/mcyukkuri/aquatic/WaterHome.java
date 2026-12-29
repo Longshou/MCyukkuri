@@ -48,6 +48,41 @@ public final class WaterHome {
 
     private WaterHome() {}
 
+    /** One chosen way out of rain while afloat: hold under cover, head ashore, or rest first when spent. */
+    public enum RainRefuge { NONE, SHELTER_AFLOAT, COME_ASHORE }
+
+    /**
+     * One weighing for "where do I get dry soonest and safest from here?" — energy to get there counts beforehand,
+     * with no ordering constant flipping shelter against shore:
+     * - thunder always sends her ashore when she can leave the water;
+     * - already dry under overhead cover on calm water holds there without spending energy;
+     * - if both cover and bank are reachable within current energy, take a free shore hop if docked, else the cheaper/closer one;
+     * - if only one is affordable right now, take that one;
+     * - if neither is affordable in one leg yet she still has energy (> 0), head for the cheaper one to make progress;
+     * - if spent (energy <= 0) or neither way exists, return {@link RainRefuge#NONE} so spent rest runs first.
+     */
+    public static RainRefuge chooseRainRefuge(boolean thunder, boolean dryUnderCover,
+                                              boolean hasCover, double coverDist,
+                                              boolean canShore, boolean shoreHopNow, double bankDist,
+                                              double energy, double speedPerTick, double costPerTick) {
+        if (thunder) return canShore ? RainRefuge.COME_ASHORE : RainRefuge.NONE;
+        if (dryUnderCover && hasCover) return RainRefuge.SHELTER_AFLOAT;
+        if (!hasCover && !canShore) return RainRefuge.NONE;
+        double coverCost = hasCover ? paddleCost(coverDist, speedPerTick, costPerTick) : Double.POSITIVE_INFINITY;
+        double bankCost = !canShore ? Double.POSITIVE_INFINITY
+                : shoreHopNow ? 0.0 : paddleCost(bankDist, speedPerTick, costPerTick);
+        boolean coverOk = hasCover && energy >= coverCost;
+        boolean bankOk = canShore && energy >= bankCost;
+        if (coverOk && bankOk) {
+            if (shoreHopNow) return RainRefuge.COME_ASHORE;
+            return coverCost < bankCost ? RainRefuge.SHELTER_AFLOAT : RainRefuge.COME_ASHORE;
+        }
+        if (coverOk) return RainRefuge.SHELTER_AFLOAT;
+        if (bankOk) return RainRefuge.COME_ASHORE;
+        if (energy <= 0) return RainRefuge.NONE;
+        return coverCost < bankCost ? RainRefuge.SHELTER_AFLOAT : RainRefuge.COME_ASHORE;
+    }
+
     /** Energy needed to paddle {@code distance} blocks at {@code speedPerTick} paying {@code costPerTick}. */
     static double paddleCost(double distance, double speedPerTick, double costPerTick) {
         if (distance <= 0 || costPerTick <= 0) return 0;

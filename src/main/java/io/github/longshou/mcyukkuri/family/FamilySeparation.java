@@ -27,6 +27,7 @@ final class FamilySeparation {
     private final Headcount count;
     Headcount headcount() { return count; }
     private boolean lost, desperate, lostCryPending;
+    private int lostCryClock;
     /** Child separation clock, farthest gap seen, danger flag, and whether the last reunion was strong enough for tears. */
     private int lostTicks;
     private double lostMaxDist;
@@ -70,6 +71,7 @@ final class FamilySeparation {
     String describe(){return "lost="+lost+" children="+count.describe()+" limit="+searchLimit()+" absence="+absence.describe()+" emergencyFood="+emergencyForaging();}
     /** This dependant's own previous-tick lost state, read only by its own KinAbsence for the one reunion beat. */
     boolean selfLostLastTick(){return lost;}
+    boolean isLost(){return lost;}
     /** The tick this dependant, lost, saw a caregiver again (long ago: never); for a while after it runs to her. */
     private long regainedAt=Long.MIN_VALUE/2;
     private static final int REGAINED=200;
@@ -117,12 +119,13 @@ final class FamilySeparation {
         var seen = count.memory().entry(id);
         var episode = count.episode(id);
         int fan = FamilyDutyMath.searchWaypoints(p.attachment(), p.selfControl());
+        double radius = FamilyDutyMath.searchRadius(KinAbsence.SEARCH_RADIUS, episode.worry, searchLimit(), p.exploreMultiplier());
+        double reach = Math.max(FamilyLife.FAMILY_SEARCH_RANGE, radius);
         for (int tried = 0; tried <= fan; tried++) {
             int idx = episode.places + tried;
-            var offset = FamilyDutyMath.searchPlace(seen.heading(), idx, fan, FamilyDutyMath.searchSpread(p.intelligence()),
-                    KinAbsence.SEARCH_RADIUS * p.exploreMultiplier());
+            var offset = FamilyDutyMath.searchPlace(seen.heading(), idx, fan, FamilyDutyMath.searchSpread(p.intelligence()), radius);
             var at = offset == null ? FamilyProvision.entranceStand(e) : SurfaceApproach.floor(e, seen.lastPos().add(offset[0], 0, offset[1]));
-            if (at != null && FamilyLife.withinSearch(e, at) && SurfaceApproach.canApproach(e, at)) {
+            if (at != null && FamilyLife.withinSearch(e, at, reach) && SurfaceApproach.canApproach(e, at)) {
                 // Keep pointing at this waypoint until the parent actually checks or fails it, so mid-walk interruption resumes here.
                 episode.places = idx;
                 return at;
@@ -285,9 +288,12 @@ final class FamilySeparation {
             boolean hiding = e.status().reactions().threat().hiding() || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE;
             long sinceSpoken = o.level().getGameTime() - lastReunionSpokenAt;
             if (!lost && wasLost && sinceSpoken >= KinReunion.REUNION_COOLDOWN) e.clearSpeechMatter("spotted:child_sees_parent");
-            if (!lost) lostCryPending = false;
-            else if (lostCryPending && !hiding && !e.grieving() && !o.disowned()) {
+            if (!lost) {
                 lostCryPending = false;
+                lostCryClock = 0;
+            } else if (lostCryPending && !hiding && !e.grieving() && !o.disowned()) {
+                lostCryPending = false;
+                lostCryClock = io.github.longshou.mcyukkuri.mind.Loneliness.callInterval(p.temperament(), e.mind().aloneness());
                 var facts = Facts.of("lost_parent").whenSpoken(spoken -> {
                     if (!spoken) return;
                     Headcount.cry(e);
@@ -296,9 +302,25 @@ final class FamilySeparation {
                 if (e.expedition().separated()) Performances.play(e, "fear.explore_lost", facts.stage("young"));
                 else Performances.play(e, "sad.child_lost", facts);
                 BirthStaging.tears(e);
+            } else if (lost == wasLost && !hiding && !e.grieving() && !o.disowned()
+                    && !e.mind().nonYukkuri() && !e.isPassenger() && !e.life().hasUrgentNeed()) {
+                // Repeat lost cries calmly at a trait- and loneliness-driven pace so a parent within earshot can hear and come back.
+                if (lostCryClock > 0) lostCryClock -= 20;
+                else if (e.quiet()) {
+                    lostCryClock = io.github.longshou.mcyukkuri.mind.Loneliness.callInterval(p.temperament(), e.mind().aloneness());
+                    var facts = Facts.of("lost_parent").whenSpoken(spoken -> {
+                        if (!spoken) return;
+                        Headcount.cry(e);
+                        o.call().cried();
+                    });
+                    if (e.expedition().separated()) Performances.play(e, "fear.explore_lost", facts.stage("young"));
+                    else Performances.play(e, "sad.child_lost", facts);
+                    BirthStaging.tears(e);
+                }
             }
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
+                    lostCryClock = io.github.longshou.mcyukkuri.mind.Loneliness.callInterval(p.temperament(), e.mind().aloneness());
                     Vec3 braveGoal=null;
                     if(lostStage==KinReunion.ChildLostStage.BRAVE_HOME&&!e.expedition().separated()){
                         braveGoal=FamilyProvision.entranceStand(e);
@@ -340,7 +362,7 @@ final class FamilySeparation {
                     }
                 }
             }
-        }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;}
+        }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lostCryClock=0;lastLostStage=KinReunion.ChildLostStage.PLAY;}
         }
         if (o.adult() && Senses.awake(e) && !e.inert()) checkYoung(e);
         FamilyNest.tick(e);

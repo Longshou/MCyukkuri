@@ -72,6 +72,13 @@ public final class WrapStrain {
         return stuck ? 100 + (int) Math.round(240 * rest) : 160 + (int) Math.round(440 * rest);
     }
 
+    /** Stretches the repeat delay smoothly when calls go completely unheard, preventing infinite rapid shouting while alone. */
+    public static int askEvery(Temperament traits, boolean stuck, int unanswered) {
+        int base = askEvery(traits, stuck);
+        int factor = 1 + Math.clamp(unanswered, 0, 6);
+        return Math.min(stuck ? 2400 : 3600, base * factor);
+    }
+
     /** Ticks from the start of a pet's TOILET request (lifetime 1200) before it may ask again: more pressing once stuck, never every second. */
     public static int petToiletRepeatDelay(Temperament traits, boolean stuck) {
         double rest = 1 - Math.clamp(NeedWarnings.insistence(traits), 0, 1);

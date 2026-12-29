@@ -177,4 +177,29 @@ class LonelinessTest {
         assertTrue(Loneliness.callInterval(needy, 0f) < Loneliness.callInterval(calm, 0f));
         assertTrue(Loneliness.callInterval(calm, 1f) < Loneliness.callInterval(calm, 0f));
     }
+
+    @Test
+    void reunionFallbackOrderAndTraitsForMemoryHomeAndStrangerPerson() {
+        var bold = temperament(60, 85, 50);
+        var timid = temperament(60, 15, 50);
+        // Remembered kin always sits below a live sighting or call at equal distance.
+        assertTrue(Loneliness.seekMemoryScore(bold, .5f, 10) < Loneliness.followScore(true, bold, .5f, 10, false, 0, false));
+        assertTrue(Loneliness.seekMemoryScore(bold, .5f, 10) < Loneliness.seekHeardScore(true, bold, .5f, 10, false, 0, false));
+        // Live/heard kin always outranks walking to an empty home.
+        assertTrue(Loneliness.homeSeekScore(bold, 1f, .5f, 10, true) < Loneliness.seekHeardScore(true, bold, .5f, 10, false, 0, false));
+        // Home beats stranger person when lost; courage, age and need raise both.
+        assertTrue(Loneliness.homeSeekScore(timid, 1f, .2f, 12, true) > Loneliness.strangerPersonScore(timid, 1f, .2f, 6, false, 12, true));
+        assertTrue(Loneliness.homeSeekScore(bold, 1f, .5f, 12, true) > Loneliness.homeSeekScore(bold, 1f, .5f, 12, false));
+        assertTrue(Loneliness.homeSeekScore(bold, 1f, .5f, 12, false) > Loneliness.homeSeekScore(timid, 1f, .5f, 12, false));
+        assertTrue(Loneliness.strangerPersonScore(bold, 1f, .8f, 6, false, 0, false)
+                > Loneliness.strangerPersonScore(timid, 1f, .1f, 6, false, 0, false));
+        assertTrue(Loneliness.strangerPersonScore(bold, 1f, .8f, 6, false, 0, false)
+                > Loneliness.strangerPersonScore(bold, .2f, .8f, 6, false, 0, false));
+        assertTrue(Loneliness.strangerPersonScore(bold, 1f, .5f, 6, true, 14, true)
+                < Loneliness.strangerPersonScore(bold, 1f, .5f, 6, false, 0, false));
+        // All fallback scores stay well below parental follow (58).
+        assertTrue(Loneliness.seekMemoryScore(bold, 1f, 0) < 58.0);
+        assertTrue(Loneliness.homeSeekScore(bold, 1f, 1f, 0, true) < 58.0);
+        assertTrue(Loneliness.strangerPersonScore(bold, 1f, 1f, 0, false, 0, false) < 58.0);
+    }
 }

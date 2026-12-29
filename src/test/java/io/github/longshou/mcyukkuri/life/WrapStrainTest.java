@@ -102,5 +102,12 @@ class WrapStrainTest {
         assertTrue(WrapStrain.callVolume(loud, false) > WrapStrain.callVolume(shy, false));
         assertTrue(WrapStrain.callVolume(shy, true) > WrapStrain.callVolume(shy, false));
         assertTrue(WrapStrain.askAt(loud) >= 40 && WrapStrain.askAt(shy) <= 85);
+
+        // Unanswered pleas stretch smoothly up to the cap, resetting identically at 0.
+        assertEquals(WrapStrain.askEvery(loud, true), WrapStrain.askEvery(loud, true, 0));
+        assertTrue(WrapStrain.askEvery(loud, true, 2) > WrapStrain.askEvery(loud, true, 0));
+        assertTrue(WrapStrain.askEvery(shy, true, 6) > WrapStrain.askEvery(shy, true, 2));
+        assertTrue(WrapStrain.askEvery(shy, true, 20) <= 2400);
+        assertTrue(WrapStrain.askEvery(shy, false, 20) <= 3600);
     }
 }

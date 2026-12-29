@@ -52,8 +52,10 @@ public final class PersonAwareness {
     private static final double RUSH_NEAR = 7;
     /** What is left of its wariness of a person it is angry with. */
     private static final double ANGRY = .5;
-    /** Its young count as near the person within this distance (blocks). */
-    private static final double YOUNG_NEAR = 8;
+    /** Its young count as near the person within this distance (blocks), tapering out by {@link #YOUNG_FADE}. */
+    private static final double YOUNG_NEAR = 8, YOUNG_FADE = 12;
+    /** Repeat window (ticks) before warning kin again about the same unharmed passer-by in home ground. */
+    private static final int HOME_WARN_COOLDOWN = 2400;
     /** A person was perceived a moment ago: the scan's own period and a little slack. */
     private static final int LIVE = LOOK + ThreatEvidence.LIVE_TICKS;
     /** Sent away by somebody it steps back this far (blocks), if it gets to it this soon (ticks). */
@@ -601,9 +603,9 @@ public final class PersonAwareness {
     /** Warns nearby kin in earshot once per person when an unhabituated stranger stands inside the household or settlement ground. */
     private void warnHomeIntruder(LivingEntity person) {
         long now = now();
-        homeWarned.values().removeIf(at -> now - at >= 600);
+        homeWarned.values().removeIf(at -> now - at >= HOME_WARN_COOLDOWN);
         Long last = homeWarned.get(person.getUUID());
-        if (last != null && now - last < 600) return;
+        if (last != null && now - last < HOME_WARN_COOLDOWN) return;
         if (homeWarned.size() >= 8) homeWarned.clear();
         homeWarned.put(person.getUUID(), now);
         if (!(body.level() instanceof ServerLevel level)) return;
@@ -620,11 +622,14 @@ public final class PersonAwareness {
     public void noteHomeAlert(LivingEntity person) {
         if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds()) return;
         if (body.life().isSleeping()) body.life().wakeForAlarm(person, "home_intruder");
-        homeWarned.put(person.getUUID(), now());
+        long now = now();
+        homeWarned.values().removeIf(at -> now - at >= HOME_WARN_COOLDOWN);
+        boolean alreadyWarned = homeWarned.containsKey(person.getUUID());
+        homeWarned.put(person.getUUID(), now);
         if (!knows(person.getUUID())) {
             perceive(person, true);
             judge();
-        } else {
+        } else if (!alreadyWarned || body.danger().isHostile(person.getUUID())) {
             stir("home_alert", person);
             judge();
         }
@@ -741,14 +746,25 @@ public final class PersonAwareness {
                 if (rushFloor > wary) wary = rushFloor;
             }
         }
-        ward = body.family().adult() ? body.family().headcount().perceivedNow().stream()
-                .filter(y -> body.family().caresFor(y) && fix.at().distanceTo(y.position()) < YOUNG_NEAR)
-                .min(Comparator.comparingDouble(y -> fix.at().distanceToSqr(y.position()))).orElse(null) : null;
+        double nearestYoung = Double.POSITIVE_INFINITY;
+        ward = null;
+        if (body.family().adult()) {
+            for (var young : body.family().headcount().perceivedNow()) {
+                if (!body.family().caresFor(young)) continue;
+                double d = fix.at().distanceTo(young.position());
+                if (d < nearestYoung) {
+                    nearestYoung = d;
+                    if (d < YOUNG_NEAR) ward = young;
+                }
+            }
+        }
+        double wardKeep = PersonMath.wardKeep(nearestYoung, YOUNG_NEAR, YOUNG_FADE);
         var home = body.life().homeStand();
-        boolean inNest = person != null && HomeGround.inNest(body, fix.at()) && !HomeGround.isTrustedVisitor(body, person);
-        boolean inHomeGround = person != null && HomeGround.inside(body, fix.at()) && !HomeGround.isTrustedVisitor(body, person);
+        boolean untrusted = !HomeGround.isTrustedVisitor(body, fix.id());
+        boolean inNest = untrusted && HomeGround.inNest(body, fix.at());
+        boolean inHomeGround = untrusted && HomeGround.inside(body, fix.at());
         homePeacefulSeen.entrySet().removeIf(e -> now - e.getValue().lastAt() >= e.getValue().ticks() && !e.getKey().equals(fix.id()));
-        if (inHomeGround && !inNest && !knowsHarm() && !rushing) {
+        if (person != null && inHomeGround && !inNest && !knowsHarm() && !rushing) {
             if (homePeacefulSeen.size() >= 8 && !homePeacefulSeen.containsKey(fix.id())) homePeacefulSeen.clear();
             var prev = homePeacefulSeen.get(fix.id());
             long updated = PersonMath.advanceNeighborQuiet(prev == null ? 0L : prev.ticks(), prev == null ? -1L : prev.lastAt(),
@@ -762,8 +778,8 @@ public final class PersonAwareness {
                 : PersonMath.advanceQuiet(seenNeighbor.ticks(), Math.max(0L, now - seenNeighbor.lastAt()), false, settling());
         double neighborQuiet = Math.max(quiet(), Math.clamp((double) cooledNeighbor / Math.max(1, settling()), 0.0, 1.0));
         boolean strangerInHome = inNest || (inHomeGround && PersonMath.homeIntruderAlarm(neighborQuiet, knowsHarm()));
-        if (strangerInHome && !knowsHarm()) warnHomeIntruder(person);
-        double keeps = ward != null ? 1 : (inHomeGround || inNest) ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0;
+        if (person != null && strangerInHome && !knowsHarm()) warnHomeIntruder(person);
+        double keeps = Math.max(wardKeep, (inHomeGround || inNest) ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0);
         boolean offers = person != null && body.life().seeksOfferedFood(person);
         boolean activeRush = "came_running".equals(reason) && (rushing || rushAt > Long.MIN_VALUE / 4 && now - rushAt < 80);
         if (!knowsHarm() && !rushing && !activeRush) {

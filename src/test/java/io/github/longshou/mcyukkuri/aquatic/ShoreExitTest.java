@@ -26,9 +26,13 @@ class ShoreExitTest {
     }
 
     private static Waters.ExitPose pose(Vec origin, float yaw, Vec rider, double reach) {
+        return pose(origin, yaw, rider, reach, 0.0, false);
+    }
+
+    private static Waters.ExitPose pose(Vec origin, float yaw, Vec rider, double reach, double load, boolean rain) {
         var child = new Waters.Occupant(EARLY2, rider, 0, .16947, List.of());
         return new Waters.ExitPose(HAT, origin, HullBounds.RADIUS, yaw, Vec.ZERO, true, false,
-                true, reach, .23, List.of(child), List.of());
+                true, reach, .23, List.of(child), List.of(), load, rain);
     }
 
     @Test void rockingOnlyRechecksTheBankLegOfAReachableBrim() {
@@ -94,7 +98,7 @@ class ShoreExitTest {
     @Test void nonJumperSkipsExitSearchAndReopensImmediatelyOnRecovery() {
         var child = new Waters.Occupant(EARLY2, RIDER, 0, .16947, List.of());
         var drowsy = new Waters.ExitPose(HAT, BERTH, HullBounds.RADIUS, YAW, Vec.ZERO, true, false,
-                false, 0, 0, List.of(child), List.of());
+                false, 0, 0, List.of(child), List.of(), 0.0, false);
         var tilt = new Waters.Tilt(0, 0);
         var first = Waters.ExitSearch.observe(null, drowsy, tilt, 100,
                 p -> { fail("bank scanned for non-jumper"); return 0; },
@@ -110,5 +114,35 @@ class ShoreExitTest {
         var woke = pose(BERTH, YAW, RIDER, .29);
         Waters.ExitSearch.observe(second, woke, tilt, 141, p -> 0, () -> stops(FAR_BRIM), s -> { probed[0] = true; return null; });
         assertTrue(probed[0], "regaining jump ability must reopen exit search immediately");
+    }
+
+    @Test void refusedBankStaysRefusedUntilBoatLoadWeatherAbilityOrBankChanges() {
+        var bank = new Waters.BankCell(108, 63, 61);
+        var otherBank = new Waters.BankCell(109, 63, 61);
+        var near = RIDER.scale(1 / HullBounds.UNIT);
+        var base = pose(BERTH, YAW, RIDER, 1.0, 0.25, false);
+        var entry = new Waters.RefusedBank(HAT, bank, near, BERTH, 1.07, 7, 0.25, false,
+                true, 1.0, base.hopHeight(), base.riders(), base.blockers(), true);
+        var list = List.of(entry);
+        // Same conditions or drifting farther stays refused (no time expiry).
+        assertTrue(Waters.RefusedBank.anyMatch(list, bank, near, base, 7, 1.07));
+        assertTrue(Waters.RefusedBank.anyMatch(list, bank, near, base, 7, 1.35));
+        assertTrue(Waters.RefusedBank.anyMatch(list, bank, near, base, 7, 1.00));
+        // Another bank is never blocked.
+        assertFalse(Waters.RefusedBank.anyMatch(list, otherBank, near, base, 7, 1.07));
+        // Boat moving meaningfully closer, load, weather, ability, riders/blockers or bank blocks reopen it.
+        assertFalse(Waters.RefusedBank.anyMatch(list, bank, near, base, 7, 0.90));
+        assertFalse(Waters.RefusedBank.anyMatch(list, bank, near, pose(BERTH, YAW, RIDER, 1.0, 0.50, false), 7, 1.07));
+        assertFalse(Waters.RefusedBank.anyMatch(list, bank, near, pose(BERTH, YAW, RIDER, 1.0, 0.25, true), 7, 1.07));
+        assertFalse(Waters.RefusedBank.anyMatch(list, bank, near, pose(BERTH, YAW, RIDER, 1.1, 0.25, false), 7, 1.07));
+        assertFalse(Waters.RefusedBank.anyMatch(list, bank, near, base, 8, 1.07));
+        var moved = new Waters.ExitPose(HAT, BERTH, HullBounds.RADIUS, YAW, Vec.ZERO, true, false,
+                true, 1.0, .23, List.of(), List.of(), 0.25, false);
+        assertFalse(Waters.RefusedBank.anyMatch(list, bank, near, moved, 7, 1.07));
+        // Set-aside bank (brimLocal == null) applies across brim stops until boat/blockers change.
+        var setAside = new Waters.RefusedBank(HAT, bank, null, BERTH, 0.4, 7, 0.25, false,
+                true, 1.0, base.hopHeight(), base.riders(), base.blockers(), false);
+        assertTrue(Waters.RefusedBank.anyMatch(List.of(setAside), bank, FAR_BRIM, base, 7, 0.8));
+        assertFalse(Waters.RefusedBank.anyMatch(List.of(setAside), bank, FAR_BRIM, pose(BERTH.add(new Vec(.4, 0, 0)), YAW, RIDER, 1.0, 0.25, false), 7, 0.8));
     }
 }
