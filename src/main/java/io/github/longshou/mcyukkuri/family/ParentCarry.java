@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
@@ -80,6 +81,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -1684,7 +1686,12 @@ public final class ParentCarry {
         return rescueColdAllowed(child) && capable(child) && !blocked(child);
     }
     private boolean rescueColdAllowed(YukkuriEntity child) {
-        if (!child.coldStiff() || !carrier.family().adult() || !carrier.family().caresFor(child)) return false;
+        if (!child.coldStiff() || !carrier.family().adult()) return false;
+        boolean sameMarchMate = carrier.settlement().migrating()
+                && carrier.settlement().groupId() != null
+                && carrier.settlement().groupId().equals(child.settlement().groupId())
+                && WeatherReaction.welcomesColdHuddle(carrier, child, true, true);
+        if (!carrier.family().caresFor(child) && !sameMarchMate) return false;
         if (!carrier.life().canRecognize(child) || !Senses.sees(carrier, child)) return false;
         if (!WinterPolicy.kinRescuesStiff(true, true, carrier.distanceTo(child), TravelRange.NURSE_RADIUS, true,
                 carrier.life().temperature().exposureShare())) return false;
@@ -2577,6 +2584,22 @@ public final class ParentCarry {
         return threat != null && carrier.position().distanceToSqr(threat.at()) < IMMEDIATE_DANGER * IMMEDIATE_DANGER && !seenAsleep(threat);
     }
 
+    /** True when a perceived active threat (not seen asleep) or visible awake hunter stands near {@code at}. */
+    public static boolean nearThreat(YukkuriEntity carrier, Vec3 at) {
+        double rangeSqr = IMMEDIATE_DANGER * IMMEDIATE_DANGER;
+        var threat = carrier.status().reactions().threat().evidence();
+        if (threat != null && threat.at().distanceToSqr(at) <= rangeSqr && !carrier.family().carry().seenAsleep(threat))
+            return true;
+        var person = carrier.person().knowsHarm() ? carrier.person().fix() : null;
+        if (person != null && person.perceived() && person.at().distanceToSqr(at) <= rangeSqr) return true;
+        for (var other : carrier.level().getEntitiesOfClass(YukkuriEntity.class,
+                new AABB(at, at).inflate(IMMEDIATE_DANGER + 1),
+                e -> e != carrier && e.isAlive() && e.profile().dangerToYukkuri() && !e.life().isSleeping())) {
+            if (other.position().distanceToSqr(at) <= rangeSqr && Senses.sees(carrier, other)) return true;
+        }
+        return false;
+    }
+
     /** She sees the danger lying asleep: what she perceives of a dozing hunter lowers the threat she feels from it. */
     private boolean seenAsleep(Fix threat) {
         return threat.live() instanceof YukkuriEntity hunter && hunter.life().isSleeping() && Senses.sees(carrier, hunter);
@@ -2757,7 +2780,9 @@ public final class ParentCarry {
             if (childHard != null) child.motor().interrupt(childHard);
         }
         if (CarryPause.shouldBeginCarry(!ours.isEmpty(), purpose == Purpose.MIGRATE || purpose == Purpose.ERRAND,
-                carrier.isPanicking(), carrier.profile().dangerToYukkuri(), giveUp != null)) carrier.family().beginCarry();
+                carrier.isPanicking(), carrier.profile().dangerToYukkuri(), giveUp != null,
+                carrier.family().carryUrgentNeed(), carrier.life().isSleeping(), carrier.isCommandPlaying(),
+                carrier.life().mealTicks() > 0, setDownDue() || setDownStillRefused())) carrier.family().beginCarry();
     }
 
     /** The riders this carry looks after: lifted by its own pick-up (and kept so over a reload), or found with no record at all. */
@@ -2811,7 +2836,10 @@ public final class ParentCarry {
         failedHome = null;
         giveUp = carrier.profile().dangerToYukkuri() ? "predator_set_down" : null;
         GameplayLog.event(carrier, "family", "carry resumed hold={} purpose={} child={}", hold(carrier, child).key(), purpose, child.getUUID());
-        if (purpose == Purpose.RETRIEVE && !carrier.profile().dangerToYukkuri()) carrier.family().beginCarry();
+        if (purpose == Purpose.RETRIEVE && !carrier.profile().dangerToYukkuri()
+                && CarryPause.shouldBeginCarry(true, false, carrier.isPanicking(), false, giveUp != null,
+                carrier.family().carryUrgentNeed(), carrier.life().isSleeping(), carrier.isCommandPlaying(),
+                carrier.life().mealTicks() > 0, setDownDue() || setDownStillRefused())) carrier.family().beginCarry();
     }
 
     /** Ordinary reasons that end the whole carry: the carrier's own state, or the shared destination rule. */
@@ -2829,10 +2857,11 @@ public final class ParentCarry {
         if (life.isSleeping() || life.goingToSleep() && !carrier.isPassenger()) return "carrier_sleeping";
         if (carrier.mind().nonYukkuri()) return "carrier_broken";
         if (purpose != Purpose.MIGRATE && life.mealTicks() > 0 && mouthBusy()) return "carrier_eating";
-        boolean need = purpose == Purpose.RESCUE_COLD
-                ? (carrier.life().temperature().exposureShare() >= 0.90 || life.nutrition() < 10 || life.energy() < 10)
-                : (liftedHungry ? life.hasUrgentNeedBesidesFood() : life.hasUrgentNeedBesidesWet());
-        if (need && !carrier.settlement().marchTiredOnly()) return "carrier_need";
+        boolean need = CarryPause.carrierNeedDue(
+                purpose == Purpose.RESCUE_COLD, liftedHungry, life.nutrition(), life.energy(),
+                carrier.life().temperature().exposureShare(), life.hasUrgentNeedBesidesFood(),
+                carrier.settlement().marchTiredOnly(), HungerDrive.URGENT, HungerDrive.STARVING);
+        if (need) return "carrier_need";
         if (now - since > MAX_CARRY_TICKS) return "timeout";
         if (giveUp != null) return giveUp;
         return null;
@@ -2981,9 +3010,12 @@ public final class ParentCarry {
         var home = setDownHome(child);
         var host = setDownHost();
         if (settingDown != null && settingDown.child() == child && !settingDown.changed(carrier, host, home)) return;
-        settingDown = host != null ? new Release(child, host) : Release.atNest(child, home);
+        settingDown = host != null ? new Release(child, host)
+                : carrier.profile().dangerToYukkuri() ? Release.atNest(child, home)
+                : Release.atNest(child, home).withBesideFallback();
         settingWhy = reason;
-        settingNeedCause = "carrier_need".equals(reason) ? carrier.life().urgentCarryNeedCause(liftedHungry) : null;
+        boolean excludeFood = liftedHungry && carrier.life().nutrition() >= HungerDrive.STARVING;
+        settingNeedCause = "carrier_need".equals(reason) ? carrier.life().urgentCarryNeedCause(excludeFood) : null;
         motor.run(owner, settingDown);
     }
 

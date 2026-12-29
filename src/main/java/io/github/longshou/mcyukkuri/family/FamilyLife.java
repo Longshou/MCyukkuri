@@ -322,7 +322,8 @@ public final class FamilyLife {
     /** The carrier walks the carried baby home (retrieval); marching carriers keep to the settlement walk instead. Aboard a hull
      *  the land family goal is not bound, so a carry task begun there would be stopped again at once, every tick: the shore landing
      *  owns a carrier on the water. */
-    void beginCarry(){if(task==Task.NONE&&!entity.isPassenger()){task=Task.CARRY;target=carry.carried();taskTicks=0;}}
+    void beginCarry(){if(task==Task.NONE&&!entity.isPassenger()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!urgentNeed()&&!entity.life().isSleeping()&&entity.life().mealTicks()==0){task=Task.CARRY;target=carry.carried();taskTicks=0;}}
+    boolean carryUrgentNeed(){return urgentNeed();}
     void endCarry(){if(task==Task.CARRY)stop();}
     public String describe() {
         return "task=" + task + " ticks=" + taskTicks

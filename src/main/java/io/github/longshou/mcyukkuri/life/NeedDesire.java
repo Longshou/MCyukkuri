@@ -158,6 +158,11 @@ public final class NeedDesire {
         return ThermalComfort.warmthDesire(unsafeSleep, cold, freezing, exposureShare, mustReturn);
     }
 
+    public static double warmth(boolean unsafeSleep, boolean cold, boolean freezing, double exposureShare,
+                                boolean mustReturn, boolean foodFirst) {
+        return ThermalComfort.warmthDesire(unsafeSleep, cold, freezing, exposureShare, mustReturn, foodFirst);
+    }
+
     /** Raises nest-lining desire for cold or winter nests below insulation; nests with young go first. */
     public static double coldNestLineWant(double base, boolean coldOrWinter, boolean hasYoung, int lining) {
         return WinterPolicy.coldLineWant(base, coldOrWinter, hasYoung, lining);

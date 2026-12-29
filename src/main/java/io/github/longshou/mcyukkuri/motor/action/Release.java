@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.motor.action;
 
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.CarryPause;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.Fetch;
@@ -81,16 +82,19 @@ public final class Release implements Action, MotorOwner {
     private Walk approach;
     private final SurfaceHost destination;
     private SeatTarget seat;
-    private boolean released, cabinOnly, counted, nestOnly;
+    /** Retry checks run on game time (not entity tick parity): recheck world changes every 20 ticks, retry unchanged when allowed after 100. */
+    private static final long RECHECK_TICKS = 20L, UNCHANGED_RETRY_TICKS = 100L;
+    private boolean released, cabinOnly, counted, nestOnly, allowBesideFallback, besideCandidate;
     private BlockPos nest;
     private Vec3 endpoint, stand, preferNear;
     private String placement;
     private Outcome outcome;
     /** This set-down's own search: footprints it failed at and stands it failed to reach or route to. They end with the action. */
-    private final List<Vec3> failedEndpoints = new ArrayList<>(), failedStands = new ArrayList<>();
+    private final List<Vec3> failedEndpoints = new ArrayList<>(), failedStands = new ArrayList<>(), contactFailed = new ArrayList<>();
     /** Why the last search left candidates out, by refusal, for its exhaustion line. */
     private final Map<String, Integer> refused = new TreeMap<>();
     private int tries, failedWorld, settling;
+    private long failedAt = Long.MIN_VALUE / 2, lastCheckAt = Long.MIN_VALUE / 2;
     private double approachBest;
     private long approachSince;
     private Vec3 previousLocal;
@@ -137,6 +141,12 @@ public final class Release implements Action, MotorOwner {
         var release = new Release(child);
         release.nest = nest;
         return release;
+    }
+
+    /** Enables the safe "ground beside me" fallback and unchanged-world backoff retry for ordinary family put-downs. */
+    public Release withBesideFallback() {
+        this.allowBesideFallback = true;
+        return this;
     }
 
     /** A set-down inside {@code nest} only (e.g. a canopy aerie): never falls back to ground outside the nest. */
@@ -294,6 +304,7 @@ public final class Release implements Action, MotorOwner {
      */
     private Feasibility plan(YukkuriEntity carrier) {
         refused.clear();
+        besideCandidate = false;
         var bed = BedContainer.of(child, nest);
         if (nestOnly && bed == null) return exhausted(carrier, "nest_missing");
         var exit = bed == null ? null : cushionExit(carrier);
@@ -301,8 +312,8 @@ public final class Release implements Action, MotorOwner {
         // Her hold's own let-go distance; an endpoint up to the contact slack beyond it is still in reach.
         double natural = ParentCarry.groundPoint(carrier, child, 0).subtract(here).horizontalDistance(), reach = natural + .03;
         boolean turnHere = SurfaceApproach.supportedGround(carrier, here);
-        int routes = 0;
         int passes = nestOnly && bed != null ? 1 : 2;
+        boolean routesExhausted = false;
         for (int pass = bed == null ? 1 : 0; pass < passes; pass++) {
             String where = pass == 0 ? "nest" : bed == null ? "ground" : "outside";
             var pad = pass == 0 ? pad(carrier, bed, exit) : null;
@@ -316,7 +327,9 @@ public final class Release implements Action, MotorOwner {
                 turnable.sort(Comparator.comparingDouble(at -> at.distanceToSqr(preferNear)));
             if (turnHere) for (var at : turnable) if (admits(carrier, here, at)) return choose(carrier, here, at, where);
             // Endpoints she walks for lie at least half her width apart: a closer one is reached from the same stands.
+            int routes = 0;
             var walked = new ArrayList<Vec3>();
+            outer:
             for (var at : pass == 0 ? pad : ground(carrier, bed, exit)) {
                 if (near(walked, at, carrier.getBbWidth() * .5)) continue;
                 walked.add(at);
@@ -327,7 +340,10 @@ public final class Release implements Action, MotorOwner {
                         continue;
                     }
                     if (!admits(carrier, stand, at)) continue;
-                    if (routes++ == ROUTES) return exhausted(carrier, "release_routes_exhausted");
+                    if (routes++ == ROUTES) {
+                        routesExhausted = true;
+                        break outer;
+                    }
                     if (Double.isFinite(SurfaceApproach.routeLength(carrier, stand, null))) return choose(carrier, stand, at, where);
                     refused.merge("no_route", 1, Integer::sum);
                     failedStands.add(stand);
@@ -337,7 +353,75 @@ public final class Release implements Action, MotorOwner {
                     "carry release nest refused child={} nest={} from={} free={} refused={} next={}",
                     child.getUUID(), nest, here, pad.size(), refused, nestOnly ? "none" : "outside");
         }
-        return exhausted(carrier, "no_supported_release_spot");
+        var beside = besideFallback(carrier, bed, natural);
+        if (beside.ok()) return beside;
+        return exhausted(carrier, routesExhausted ? "release_routes_exhausted" : "no_supported_release_spot");
+    }
+
+    /** Last-resort ground spot right in front of or beside the carrier for mouth/braid holds; brim, head and tail holds stay unchanged. */
+    private Feasibility besideFallback(YukkuriEntity carrier, BedContainer bed, double natural) {
+        if (!allowBesideFallback || nestOnly || destination != null) return Feasibility.of(Reason.NO_ROOM, 0, "beside_disabled");
+        var hold = ParentCarry.hold(carrier, child);
+        if (hold != Hold.MOUTH && hold != Hold.BRAID) return Feasibility.of(Reason.NO_ROOM, 0, "beside_hold");
+        var here = carrier.position();
+        if (!SurfaceApproach.supportedGround(carrier, here) && !carrier.onGround()) return Feasibility.of(Reason.NO_SUPPORT, 0, "carrier_airborne");
+        double clearDist = carrier.getBbWidth() * .5 + child.getBbWidth() * .5 + .06;
+        double[] radii = {natural, clearDist, Math.min(natural + .45, clearDist + .3)};
+        for (double radius : radii) {
+            for (int i = 0; i < BEARINGS; i++) {
+                float yaw = carrier.bodyYaw() + (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * 360f / BEARINGS;
+                double rad = Math.toRadians(yaw);
+                var probe = new Vec3(here.x - Math.sin(rad) * radius, here.y, here.z + Math.cos(rad) * radius);
+                var at = floorUnder(probe);
+                if (at == null || near(contactFailed, at, child.getBbWidth() * .5)) continue;
+                var check = besideSafe(carrier, bed, at);
+                if (!check.ok()) {
+                    refused.merge("beside_" + check.detail().split(" ")[0], 1, Integer::sum);
+                    continue;
+                }
+                besideCandidate = true;
+                return choose(carrier, here, at, "beside");
+            }
+        }
+        return Feasibility.of(Reason.NO_ROOM, 0, "no_beside_spot");
+    }
+
+    private Feasibility besideSafe(YukkuriEntity carrier, BedContainer bed, Vec3 at) {
+        var space = space(carrier, at);
+        boolean occupied = !space.ok() && space.detail().startsWith("occupied");
+        boolean onHomePad = onPad(bed, at);
+        boolean atHome = nest != null;
+        boolean walkingChild = !ParentCarry.needsCarry(child);
+        boolean pit = carrier.getY() - at.y > DROP;
+        boolean threat = ParentCarry.nearThreat(carrier, at);
+        boolean hazard = (!space.ok() && !occupied) || pit || threat;
+        var pos = BlockPos.containing(at);
+        boolean snowCold = child.life().temperature().freezingAt(pos) && (!atHome || !onHomePad);
+        boolean warmForBaby = !child.life().temperature().coldAt(pos);
+        boolean overlapsCarrier = child.getDimensions(child.getPose()).makeBoundingBox(at).intersects(carrier.getBoundingBox());
+        boolean blockedWall = wallBetween(carrier, at);
+        if (CarryPause.allowsBesideFallback(atHome, walkingChild, hazard, snowCold, warmForBaby, occupied, overlapsCarrier, blockedWall)) {
+            return Feasibility.pass();
+        }
+        if (occupied) return space;
+        if (overlapsCarrier) return Feasibility.of(Reason.NO_ROOM, 0, "carrier_body");
+        if (blockedWall) return Feasibility.of(Reason.NO_ROOM, 0, "wall_between");
+        if (threat) return Feasibility.of(Reason.NO_ROOM, 0, "threat_near");
+        if (pit) return Feasibility.of(Reason.NO_SUPPORT, 0, "pit");
+        if (!space.ok()) return space;
+        return Feasibility.of(Reason.NO_SUPPORT, 0, snowCold ? "snow_cold" : "cold_for_baby");
+    }
+
+    private boolean wallBetween(YukkuriEntity carrier, Vec3 at) {
+        var here = carrier.position();
+        var box = child.getDimensions(child.getPose()).makeBoundingBox(here);
+        for (int i = 1; i <= 3; i++) {
+            double t = i / 4.0;
+            var mid = new Vec3(Mth.lerp(t, here.x, at.x), Math.max(here.y, at.y) + .02, Mth.lerp(t, here.z, at.z));
+            if (carrier.level().getBlockCollisions(child, box.move(mid.subtract(here)).deflate(.02)).iterator().hasNext())
+                return true;
+        }
+        return false;
     }
 
     /** In-place turn candidates on {@code bed} from {@code stand}, smallest turn from {@code startYaw} first. */
@@ -381,13 +465,19 @@ public final class Release implements Action, MotorOwner {
         return out;
     }
 
-    /** Supported ground within two of her widths round her (off the requested nest's pad), nearest her first. */
+    /** Supported ground within two of her widths round her (off the requested nest's pad) plus a nearby shelter entrance, nearest her first. */
     private List<Vec3> ground(YukkuriEntity carrier, BedContainer bed, AABB exit) {
         double half = carrier.getBbWidth() * 2, step = carrier.getBbWidth() / 2;
         var out = new ArrayList<Vec3>();
         for (double x = -half; x <= half; x += step) for (double z = -half; z <= half; z += step) {
             var at = floorUnder(carrier.position().add(x, 0, z));
             if (at != null && !out.contains(at) && !onPad(bed, at) && open(carrier, at, exit)) out.add(at);
+        }
+        var shelter = bed == null ? null : carrier.habitat().shelter();
+        if (shelter != null && shelter.entrance() != null) {
+            var door = floorUnder(Vec3.atBottomCenterOf(shelter.entrance()));
+            if (door != null && door.distanceToSqr(carrier.position()) <= 2.5 * 2.5 && !out.contains(door)
+                    && !onPad(bed, door) && open(carrier, door, exit)) out.add(door);
         }
         out.sort(Comparator.comparingDouble(preferNear != null && bed == null ? at -> at.distanceToSqr(preferNear) : carrier::distanceToSqr));
         return out;
@@ -660,7 +750,9 @@ public final class Release implements Action, MotorOwner {
             if (turned instanceof Running running) return progress(running, 1);
             if (destination == null) {
                 if (turned instanceof Outcome failed && failed.reason() != null) return retarget(carrier, failed, true);
-                var room = room(carrier, carrier.position(), carrier.bodyYaw(), ParentCarry.letGoPoint(carrier, child));
+                var room = besideCandidate
+                        ? besideSafe(carrier, BedContainer.of(child, nest), ParentCarry.letGoPoint(carrier, child))
+                        : room(carrier, carrier.position(), carrier.bodyYaw(), ParentCarry.letGoPoint(carrier, child));
                 if (!room.ok()) return retarget(carrier, Outcome.of(room.reason(), room.shortfall(), room.detail()), false);
             } else {
                 if (turned instanceof Outcome failed && failed.reason() != null) return failed;
@@ -692,7 +784,10 @@ public final class Release implements Action, MotorOwner {
         } else {
             // Contact is authoritative: a body that came onto the footprint during the lowering sends the child to the next candidate.
             var contact = space(carrier, child.position());
-            if (!contact.ok()) return retarget(carrier, Outcome.of(contact.reason(), contact.shortfall(), "contact " + contact.detail()), false);
+            if (!contact.ok()) {
+                contactFailed.add(child.position());
+                return retarget(carrier, Outcome.of(contact.reason(), contact.shortfall(), "contact " + contact.detail()), false);
+            }
             let(carrier, child, "release");
         }
         released = true;
@@ -799,16 +894,25 @@ public final class Release implements Action, MotorOwner {
         if (result.reason() == null) return;
         outcome = result;
         failedWorld = world(carrier);
+        failedAt = carrier.level().getGameTime();
+        lastCheckAt = failedAt;
         if (brimHop == null || child.getVehicle() == carrier) carrier.family().carry().releaseFailed(this);
         GameplayLog.limited(carrier, "family", "release." + child.getUUID() + "." + result.reason(), 200,
                 "carry put down refused child={} outcome={} tries={}", child.getUUID(), result, tries);
     }
 
-    /** Whether a set-down of this child onto {@code host} (null: the ground) at {@code target} may be tried anew. Failed attempts
-     *  belong to this child and this request; elapsed time and unrelated motor outcomes cannot reopen them, only a changed world. */
+    /** Whether a set-down of this child onto {@code host} (null: the ground) at {@code target} may be tried anew. Uses game-time
+     *  intervals instead of entity tick parity so odd-ticked bodies never lock out retries, and allows backoff retry when enabled. */
     public boolean changed(YukkuriEntity carrier, SurfaceHost host, BlockPos target) {
-        return outcome == null || destination != host || !Objects.equals(nest, target)
-                || carrier.tickCount % 20 == 0 && failedWorld != world(carrier);
+        boolean sameTarget = destination == host && Objects.equals(nest, target);
+        if (outcome == null || !sameTarget) return true;
+        long now = carrier.level().getGameTime();
+        long sinceCheck = now - lastCheckAt;
+        if (sinceCheck < RECHECK_TICKS) return false;
+        lastCheckAt = now;
+        boolean worldChanged = failedWorld != world(carrier);
+        return CarryPause.shouldRetryRelease(true, true, sinceCheck, now - failedAt, worldChanged,
+                RECHECK_TICKS, allowBesideFallback, UNCHANGED_RETRY_TICKS);
     }
 
     private int world(YukkuriEntity carrier) {
@@ -823,7 +927,8 @@ public final class Release implements Action, MotorOwner {
             return state;
         }
         var area = carrier.getBoundingBox().inflate(carrier.getBbWidth() * 3, DROP, carrier.getBbWidth() * 3);
-        int state = Objects.hash(carrier.blockPosition(), Math.round(carrier.getX() * 10), Math.round(carrier.getZ() * 10),
+        int state = Objects.hash(carrier.blockPosition(), Math.round(carrier.getX() * 10), Math.round(carrier.getY() * 10), Math.round(carrier.getZ() * 10),
+                carrier.onGround(), carrier.isPassenger(),
                 Math.round(carrier.bodyYaw() / 5), child.getBbWidth(), carrier.level().isRaining());
         for (var block : carrier.level().getBlockStates(area).toList()) state = 31 * state + block.hashCode();
         for (var other : carrier.level().getEntities(carrier, area,
