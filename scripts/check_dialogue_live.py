@@ -60,6 +60,9 @@ NON_OWNER_EVENTS = frozenset({
     'pile_scold_away', 'pile_whimper', 'pile_call_others', 'pile_mourn', 'pile_thief_seen', 'pile_look_after',
     # PersonAwareness never takes a pet's own owner as the person near
     'person_stranger_near', 'person_curious_watch', 'person_known_near',
+    'person_food_in_hand', 'person_keeps_following', 'person_struck_me', 'person_struck_kin', 'person_struck_known',
+    # HumanStreet NPC kick and non-owner lift/hold events (OperationLife routes owner lifts to owner_picked_up / owner_put_down)
+    'street_kicked', 'lifted_stranger_start', 'lifted_stranger_hold', 'lifted_known_start',
     # A non-owner lifting its young (KinWitness answers the owner's lift with kin_lift_calm / kin_lift_tense and returns)
     'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead', 'kin_lift_dare_not',
     # Food held out by a stranger (FoodAnswer: an owner is met with neither pride nor suspicion)

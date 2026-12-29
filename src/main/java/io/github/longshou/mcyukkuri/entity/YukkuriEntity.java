@@ -1390,7 +1390,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     // ==== reaction holds ====
     /** The shown reaction is grief over a death (lost newborn, died kin, dying kin): the face is not replaced by another errand. */
     public boolean grieving() {
-        return bereaving() || reactionTicks > 0 && (reactionEvent.equals("family_died") || reactionEvent.equals("kin_dying"));
+        return bereaving() || reactionTicks > 0 && (reactionEvent.equals("family_died") || reactionEvent.equals("kin_dying")
+                || reactionEvent.equals("stem_detached") || reactionEvent.equals("owner_died"));
     }
 
     public boolean bereaving() { return reactionTicks > 0 && reactionEvent.equals("birth_lost"); }

@@ -2412,7 +2412,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         animal.setPredatorFlying(false);
         if (!sweepLooked) {
             sweepLooked = true;
-            Performances.play(animal, "sad.child_lost", Facts.of("caregiver"));
+            Performances.play(animal, "sad.child_lost", Facts.of("child_lost_call"));
             return;
         }
         if (animal.hasReaction()) return;
@@ -2444,7 +2444,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 GameplayLog.event(animal,"predator","landed beside grounded young child={} feet={}",child.getUUID(),feet);
             }
             SurfaceApproach.halt(animal);
-            if (!animal.hasReaction()) Performances.play(animal, "sad.land_beside_child", Facts.of("caregiver"));
+            if (!animal.hasReaction()) Performances.play(animal, "sad.land_beside_child", Facts.of("land_beside_child"));
             calmTicks = calmed(child) && !animal.woundComfort().kinToComfort() ? calmTicks + 1 : 0;
             if (calmTicks >= CALM_HOLD) {
                 GameplayLog.event(animal,"predator","tending done child={} calm_for={} elapsed={}",child.getUUID(),calmTicks,ticks);

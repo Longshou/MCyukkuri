@@ -235,7 +235,7 @@ public final class DenTakeover {
                     || p.boldness() >= 65)
                 Performances.play(loser, "anger.curse_stamp", Facts.of("contest_yield_complain"));
             else
-                Performances.play(loser, "anger.ousted_shrug", Facts.of("contest_yield_polite"));
+                Performances.play(loser, "anger.ousted_shrug", Facts.of("den_evicted_shrug"));
         }
         var threatFix = ThreatEvidence.Fix.of(winner, now, false, false);
         for (var member : loserHousehold) {

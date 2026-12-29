@@ -139,7 +139,7 @@ final class WelcomeAttendance implements TableauAttendee {
             beat = "joy.family_together";
         } else {
             beat = "joy.kin_return";
-            line = "caregiver";
+            line = "kin_welcome_back";
         }
         var via = Senses.perceives(e, c.getEyePosition(), null, Cue.COMPANION_CALL);
         GameplayLog.event(e, "explore", "welcome captain={} member={} via={} beat={} band={}", c.getUUID(), e.getUUID(),

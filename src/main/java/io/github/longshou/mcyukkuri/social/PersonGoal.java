@@ -472,8 +472,9 @@ public final class PersonGoal extends DriveGoal {
                 GameplayLog.event(body, "social", "human insult target={} line={} distance={}", from.getUUID(), line, round(body.distanceTo(from)));
             }
             case GREET -> {
-                react("joy.human_greeting", known ? "person_known_near" : "person_stranger_near",
-                        "stranger_near", "approached", tone, "");
+                react(wary >= .32 ? "fear.human_greeting_wary" : "joy.human_greeting",
+                        known ? "person_known_near" : "person_stranger_near",
+                        known ? "known_near" : "stranger_near", "approached", tone, "");
                 body.fillIdleReactionClip(owned ? YukkuriAction.BOW : YukkuriAction.GREET);
             }
             case BEG -> {

@@ -201,12 +201,12 @@ public final class KotatsuStewGoal extends DriveGoal implements MotorOwner {
                 keeper.life().nutrition(), owner.life().looksHungry())) {
             refused.put(keeper.getUUID(), keeper.kotatsu().batch());
             keeper.kotatsu().letGo(owner);
-            if (awake) keeper.speakCueTo("beg_refuse", "", owner);
+            if (awake) keeper.speakCueTo("kotatsu_stew_refuse", "", owner);
             GameplayLog.event(owner, "kotatsu", "stew refused table={} family={}", keeper.getUUID(), family);
             done = true;
             return Step.DONE;
         }
-        Performances.play(keeper, "joy.ration_give", Facts.of("share").to(owner));
+        Performances.play(keeper, "joy.ration_give", Facts.of("share_stew").to(owner));
         boolean up = reaches(keeper);
         GameplayLog.event(owner, "kotatsu", "stew shared table={} family={} by={}", keeper.getUUID(), family, up ? "hop" : "tipped");
         if (up) {

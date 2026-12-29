@@ -574,8 +574,8 @@ public final class BodyLife {
                 if(loss>0){
                     for(var cut:leaking)emitWound("leak",loss*cut.leakLoss()/total,cut);
                     GameplayLog.event(entity,"body","wound leak outlets={} health={} -> {} loss={}",leaking.size(),before,entity.getHealth(),loss);
-                    if(entity.isAlive()&&!life.isSleeping()&&life.mealTicks()==0&&!entity.isPanicking()&&!entity.hasReaction()
-                            &&Performances.play(entity, "sad.wound_leak", Facts.of("")))entity.speakCue("wounded");
+                    if(entity.isAlive()&&!life.isSleeping()&&life.mealTicks()==0&&!entity.isPanicking()&&!entity.hasReaction())
+                        Performances.play(entity, "sad.wound_leak", Facts.of("wounded"));
                 }
                 if(!entity.isAlive())return;
             }

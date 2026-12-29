@@ -308,7 +308,7 @@ final class FamilyFeeding {
             if (portion.isEmpty()) { o.target(null); return false; }
             store(portion);careChewTicks=0;
         }
-        o.task(Task.FEED_CHILD);o.taskTicks(0);if (calmForJoy()) Performances.play(o.entity(), "joy.kin_feed", Facts.of("parent_feed_care"));
+        o.task(Task.FEED_CHILD);o.taskTicks(0);if (calmForJoy() && !o.entity().reactingTo("parent_accept_care")) Performances.play(o.entity(), "joy.kin_feed", Facts.of("parent_feed_care"));
         GameplayLog.limited(o.entity(),"family","care.start",200,"feed started child={} carrying={} source={} store={}",
                 o.target().getUUID(),carrying(),foodSource==null?null:foodSource.getUUID(),foodStore);
         BirthStaging.caption(o.entity(),"亲油接受求食，开始寻找真实食物；取得后嚼糜喂食");
@@ -658,7 +658,7 @@ final class FamilyFeeding {
         GameplayLog.event(o.entity(),"family","feed handed to meal child={} item={} mealTicks={} nutrition={}",
                 child.getUUID(),carrying(),child.life().mealTicks(),child.life().nutrition());
         o.careDecisions().complete(child,CareDecisionLedger.Need.FEED);
-        store(ItemStack.EMPTY);careChewTicks=0;if (calmForJoy()) Performances.play(o.entity(), "joy.family_share", Facts.of("share"));
+        store(ItemStack.EMPTY);careChewTicks=0;if (calmForJoy()) Performances.play(o.entity(), "joy.family_share", Facts.of("share_child"));
         return true;
     }
     private void endCare(String reason) {

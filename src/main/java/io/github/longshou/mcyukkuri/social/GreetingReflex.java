@@ -74,7 +74,7 @@ public final class GreetingReflex {
     public enum After {
         STARTLE("greet_after_startle", "blurted_clamp", YukkuriAction.MOOD_FLICK),
         SOB("greet_after_sob", "squeezed_sob", YukkuriAction.COWER),
-        WAIL("greet_after_sob", "broken_swim", YukkuriAction.COWER),
+        WAIL("greet_after_wail", "broken_swim", YukkuriAction.COWER),
         RESENT("greet_after_resent", "hmph", YukkuriAction.SULK);
 
         final String event;

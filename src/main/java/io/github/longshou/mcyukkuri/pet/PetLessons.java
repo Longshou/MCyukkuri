@@ -237,7 +237,7 @@ public final class PetLessons {
             if (ticks == 1) {
                 waitTicks = animal.life().personality().waitingTicks();
                 success = animal.skills().attempt(skill) == Attempt.DONE;
-                Performances.play(animal, "body.lesson_drool", Facts.of("lesson_start"));
+                Performances.play(animal, "body.lesson_drool", Facts.of("lesson_wait_start"));
                 card = Staging.card(level(), player.position().add(0, player.getBbHeight() + 1.1, 0),
                         Component.translatable("pet.mcyukkuri.card.promise"), waitTicks + FEEDBACK_WINDOW, 1.0f);
             }

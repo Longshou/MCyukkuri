@@ -633,7 +633,7 @@ public final class KeepsakeLife implements MotorOwner {
         kept.forget(doll.getUUID());
         boolean owner = entity.pet().owned(player);
         String face = owner ? "teary" : EmotionCourse.onsetFace(entity.mind().feeling().wrongedKind());
-        String line = owner ? "" : "treasure_stolen";
+        String line = owner ? "" : "doll_stolen";
         if (!owner) {
             entity.life().personality().treasureTaken(player.getUUID());
             entity.mind().add(15, "treasure_taken");
@@ -661,8 +661,8 @@ public final class KeepsakeLife implements MotorOwner {
                 carryTicks = 0;
                 carryLogged = false;
                 entity.showReaction("happy", "", FaceRules.Tier.ofTicks(PICK_FACE_TICKS));
-                entity.speakCue("mine");
-                beat("pick_up", "mine", "mouth", "doll=" + target.getUUID());
+                entity.speakCue("keepsake_pickup");
+                beat("pick_up", "keepsake_pickup", "mouth", "doll=" + target.getUUID());
                 target = null;
                 entity.mind().feeling().resolve(EmotionEvent.TREASURE_STOLEN); // the doll it was robbed of is back in its mouth
                 return;

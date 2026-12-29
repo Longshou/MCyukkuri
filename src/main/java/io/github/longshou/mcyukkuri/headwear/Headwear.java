@@ -606,7 +606,7 @@ public final class Headwear implements MotorOwner {
         if (complete && giver != null) entity.life().personality().accessoryReturned(giver.getUUID());
         entity.mind().add(complete ? -8 : -3, "shard_gathered");
         if (complete) Performances.play(entity, "joy.shard_gathered", Facts.of("shard_gathered"));
-        else Performances.play(entity, "sad.shard_partial", Facts.of("shard_gathered"));
+        else Performances.play(entity, "sad.shard_partial", Facts.of("shard_partial"));
         GameplayLog.event(entity, "headwear", "piece gathered held={} -> {} total={} token={} giver={}", before, shardsHeld, shardsTotal, shardToken, giver == null ? null : giver.getUUID());
         return true;
     }
