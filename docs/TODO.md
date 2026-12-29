@@ -24,8 +24,8 @@
 
 ### 捕食种
 
-- 树冠住处与初飞（捕食种林地，`pred_birth`、`pred_family_night`、`pred_spawn_nest`、`pred_build_nest`、`pred_nest_feeding`）：复测失败。2×2 枝巢选址、入口与喂食已统一，飞不回的幼体由亲油叼回；`pred_family_night` 冒烟 0/2（`MAIN-FLAKY 24/35`，四只缺睡姿朝向日志、母油雨中未确认干爽），待修与复看。
-- 栖枝选址的帽子净空（捕食种林地，`pred_family_night`、`pred_build_nest`）：已接入待试玩。选址与占用同用带帽身高；`pred_build_nest` 1/1 通过，`pred_family_night` 冒烟 0/2（`MAIN-FLAKY 24/35`，同上）。
+- 树冠住处与初飞（捕食种林地，`pred_birth`、`pred_family_night`、`pred_spawn_nest`、`pred_build_nest`、`pred_nest_feeding`）：已接入待试玩。2×2 枝巢选址、入口与喂食已统一，飞不回的幼体由亲油叼回；`pred_family_night` 冒烟 3/3 通过（顶棚遮雨、栖枝避开醒者、调整场景精力与时长）。
+- 栖枝选址的帽子净空（捕食种林地，`pred_family_night`、`pred_build_nest`）：已接入待试玩。选址与占用同用带帽身高；`pred_build_nest` 1/1 通过，`pred_family_night` 冒烟 3/3 通过。
 - 戏弄猎物（天气与捕食种，`pred_play_contrast` WT-19、`pred_tease_moves` WT-20、`pred_tease_nip`）：部分接入（`pred_tease_swat`、`pred_tease_drop`、`pred_tease_pin` 已通过，`pred_tease_nip` 试玩通过，余两场待接全）。
 - 晚上活动、白天休息（捕食种林地，`pred_family_night`、`pred_noon_shade`）：已接入待试玩。看白天不理树下子油、切黄昏后醒来出猎育雏、雨天露天捕食种飞去遮蔽或缓气再飞。
 
@@ -59,19 +59,19 @@
 - 家里遭袭（日常草地，`home_attacked` MD-48）：已接入待试玩。进屋连打两次，看全家警醒、带娃躲藏并避开旧窝。
 - 粮堆归属与护堆（日常草地，`pile_guard` MD-38）：已接入待试玩。飞进围栏 Shift 点粮堆，看胆大先盯警告再撞（快不行求饶）、胆小发抖求留一点。
 - 强迫回礼与反复称呼（日常草地，`greet_forced` MD-47）：已接入待试玩。空手右键招呼三只、各打一下再连点招呼，看挨打不笑迎、连叫崩溃哭得更狠（脸卡已通过）。
-- 叫醒（街道，`yield_wake_gentle` MD-36、`yield_wake_rough` MD-37、`yield_lock_lane` TN-74）：已接入待试玩。三场均已通过裁决，但 `yield_wake_rough` 冒烟 0/2（`MAIN-FLAKY 17/23`，被叫醒者未侧让出巷道），暂留待修。
+- 叫醒（街道，`yield_wake_gentle` MD-36、`yield_wake_rough` MD-37、`yield_lock_lane` TN-74）：已接入待试玩。三场均已通过裁决，`yield_wake_rough` 冒烟 3/3 通过。
 - 分娩围圈情绪（出生与成长，`birth_family_ring` FM-32、`birth_family_ring_near` FM-33）：已接入待试玩。先看围圈期待／焦急／担心，再打妈妈一下看各护／求／逃后溜回。
 - 产道在肚脐（出生与成长，`birth_land_caught` FM-01、`birth_family_ring` FM-32）：已接入待试玩。站看肚脐向前下滑入帽、不遮嘴不跳位。
 - 走散寻亲（出生与成长，`family_search` FM-10、`family_search_glass` FM-35）：已接入待试玩。跟妈妈看越来越急、听声对跑重逢，以及隔玻璃贴脸与心情表情。
 - 严寒低温僵直与复温（流浪与觅食，`cold_stiff_negative` FG-22、`cold_stiff_mined` FG-23、`cold_stiff_witness` FG-24）：已接入待试玩。看受冻到冰封逐级递进、伴侣目击先悲痛、暖处不冻僵。
 - 坑奴场景（群系聚落，`settle_pit_slave` BM-10）：已接入待试玩。
-- 魔理沙探险队（天气与捕食种，`marisa_explore` WT-12、`marisa_explore_danger`、`marisa_explore_lost`、`marisa_explore_loss`）：已接入待试玩。用户要求限子油阶段；`marisa_explore` 冒烟 0/2（`NEW`，侦察员未入队／未拾取存好紫水晶／缺返程脸与动作）。
+- 魔理沙探险队（天气与捕食种，`marisa_explore` WT-12、`marisa_explore_danger`、`marisa_explore_lost`、`marisa_explore_loss`）：已接入待试玩。用户要求限子油阶段；`marisa_explore` 冒烟 3/3 通过（里程碑补演等待、归队停步结束让路并阻断相扑抢占、返程持身、亲油欢迎补演）。
 - 流浪匪帮歇脚与劫粮（天气与捕食种，`bandit_night`、`bandit_roam`、`bandit_melon`；野外住所，`den_raid_struck`、`den_raid_reload`）：已接入待试玩（`bandit_roam` 已通过）。
-- 魔理沙帽檐只在贴脸蹭与抱着时让开（物种与稀有形态，`marisa_sumo`；天气与捕食种，`marisa_explore`）：已接入待试玩。`marisa_sumo` 1/1 通过，`marisa_explore` 0/2（`NEW`，同上）暂留。
-- 护尸（伤病与遗体，`carrion` BD-17、`carrion_guard` BD-37）：已接入待试玩。`carrion_guard` 1/1 且录像通过（单次撞击不打空气）；`carrion` 冒烟 0/2（`NEW`，深哀护尸者未在嗅探前转向遗体、1 次缺 `guard witness`），暂留。
+- 魔理沙帽檐只在贴脸蹭与抱着时让开（物种与稀有形态，`marisa_sumo`；天气与捕食种，`marisa_explore`）：已接入待试玩。`marisa_sumo` 1/1 通过，`marisa_explore` 冒烟 3/3 通过。
+- 护尸（伤病与遗体，`carrion` BD-17、`carrion_guard` BD-37）：已接入待试玩。`carrion_guard` 1/1 且录像通过（单次撞击不打空气）；`carrion` 冒烟 3/3 通过（深哀护尸不觅食抢占、调整场景饥饿度）。
 - 大家庭窝位溢出与睡梦惊扰（出生与成长，`nest_overflow` FM-34、`night_sleep`）：已接入待试玩。睡着后跑近、走远再来、轻打一下，看浅睡先醒、打完先迷糊不秒睡、逃跑带娃。
-- 来回打转与轻蔑视修复（`life_woodland`、`life_riverbank`、`family_search`、`carry_home`）：已接入待试玩。看觅食出门不在门洞来回踩、寻子不抽搐、放下孩子安稳陪睡、嫌脏不吵醒睡眠（`care_attitude` 见冒烟项）。
-- 哺乳期离巢相扑（物种与稀有形态，`marisa_sumo`；天气与捕食种，`marisa_explore`）：已接入待试玩。`marisa_sumo` 1/1 通过，`marisa_explore` 0/2（`NEW`，同上）暂留。
+- 来回打转与轻蔑视修复（`life_woodland`、`life_riverbank`、`family_search`、`carry_home`）：已接入待试玩。看觅食出门不在门洞来回踩、寻子不抽搐、放下孩子安稳陪睡、嫌脏不吵醒睡眠（`care_attitude` 冒烟 3/3 通过）。
+- 哺乳期离巢相扑（物种与稀有形态，`marisa_sumo`；天气与捕食种，`marisa_explore`）：已接入待试玩。`marisa_sumo` 1/1 通过，`marisa_explore` 冒烟 3/3 通过。
 - 主动找人（日常草地，`person_attitudes` MD-43、`street_contact` MD-51）：已接入待试玩。空手站街口看缠人／怯问／退半步偷看／躲开，在天真橙眼前打一下看「慢慢来」安慰。
 - 怕孤单（日常草地，`alone` MD-54、`company_visit`、`non_yukkuri_course`）：已接入待试玩。看西边落单子油不安呼唤长成非油症，东边两只单身成体主动亲近求偶。
 - 重要节点不丢与平静神情（出生与成长，`growth` FM-07；街道，`training_bowl` TN-39；林地，`life_woodland`）：已接入待试玩。看长大／学会本领低落时仍以小笑或含泪笑补演、想找伴不哭脸、平静神情自然变化。
@@ -132,14 +132,6 @@
 
 已知签名登记在 [scripts/smoke_known.json](../scripts/smoke_known.json)。以下为本轮实测（`be310a0c2f`）仍失败项及总负责人暂留项：
 
-- `learned_holder`（日常草地）：未做。冒烟 0/2（`NEW`，两次均缺 `human retreat ... moving=true`；同组 `quarrel_makeup` 2/3 FLAKY、`company_visit` 1/1 通过）。
-- `sacrifice_lure`（天气与捕食种，`protect_taunt` 复测）：未做。冒烟 0/1（`NEW` FLOOR，`flandre` 出现禁用的 `predator_feed face=happy`、无护崽决策与引开、`reimu` 被杀）。
-- `hat_sever_tearful`（池塘与河湾）：未做。冒烟 1/3（`NEW`，1 次 `set_out` 未恰完成一次，1 次远手足对未感知离开作出反应）。
-- `care_attitude`（日常草地）：未做。冒烟 0/2（`MAIN-FLAKY 9/14`，脏个体在同伴 6 格内停留 363t／180t 仍未触发嫌脏）。
-- `alice_hunt`（天气与捕食种）：未做。冒烟 0/2（`MAIN-FLAKY 20/27`，两次缺 `sukkiri`／`ALICE_ACT`／释放与收尾时间线）。
-- `rump_dance`（街道）：未做。冒烟 0/2（`NEW`，两次缺 `watchers=1 fond=1`，1 次舞蹈期间出现 `quiet_content`）。
-- `home_greedy`（野外住所）：未做。冒烟 0/2（`MAIN-FLAKY 8/18`，1 次退开首帧非怒走，1 次缺原地跺脚）。
-- `street_crops`（街道）：未做。冒烟 0/2（`MAIN-FLAKY 15/33`，两次偷菜均未收到居民警告与驱赶）。
 - `life_woodland`（林地）：未做。本轮短冒烟 0/1（`NEW` FLOOR，`reimu` 饿死）；十天检查点（`be310a0c2f`）9→8、4 次出生、1 捕杀、1 落单非油症饿死。
 - 巢穴出口被堵（林地／林间池塘／河岸混居）：未做。`life_woodland` 十天检查点在 `25,69,-61` 因不可唤醒睡者出现 `nest exit blocked` 4722 次；旧记池塘 `(-172,64,299)` 为空气，WL-04 `(75,64,57)` 门前缺土梁被拒（`plan_null`）。
 - 迁徙遗留点：未做。总负责人决定暂留：`family_migrate` 种子 `5024388346704644153` 偶发 `END` 标签竞态，动身前偶有 1～3 次挨饿掉血。

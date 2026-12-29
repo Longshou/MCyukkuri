@@ -304,7 +304,9 @@ public final class RoamingGoal extends Goal {
     private SuitSpot singleSuitSpot() {
         return animal.level().getEntitiesOfClass(YukkuriEntity.class,
                         animal.getBoundingBox().inflate(io.github.longshou.mcyukkuri.family.PairingWish.STAY_NEAR_RANGE),
-                        peer -> peer != animal && peer.isAlive() && !peer.isInWaterOrBubble() && !peer.isPassenger())
+                        peer -> peer != animal && peer.isAlive() && !peer.isInWaterOrBubble() && !peer.isPassenger()
+                                && peer.status().marks().dirt() < 2
+                                && io.github.longshou.mcyukkuri.perception.Senses.sees(animal, peer))
                 .stream()
                 .map(peer -> new SuitSpot(peer.blockPosition(), animal.family().singleStayScore(peer)))
                 .filter(s -> s.score() > 0)
@@ -316,6 +318,8 @@ public final class RoamingGoal extends Goal {
         return animal.level().getEntitiesOfClass(YukkuriEntity.class,
                         animal.getBoundingBox().inflate(io.github.longshou.mcyukkuri.family.PairingWish.STAY_NEAR_RANGE),
                         peer -> peer != animal && peer.isAlive() && peer.blockPosition().distSqr(aim) <= 4
+                                && peer.status().marks().dirt() < 2
+                                && io.github.longshou.mcyukkuri.perception.Senses.sees(animal, peer)
                                 && animal.family().singleStayScore(peer) > 0)
                 .stream().findAny().isPresent();
     }

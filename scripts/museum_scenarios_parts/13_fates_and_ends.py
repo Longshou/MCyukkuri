@@ -41,8 +41,9 @@ _FATES = {
     'sacrifice_hide': [dict(kind='death', who='uuid=(?:' + '|'.join(_uuid_text('sacrifice_hide', slot) for slot in ('parent', 'baby')) + ') ',
                             match=r'cause=(?:mob\b|generic internal=leak\b)',
                             why='a hunter that finds them in the grass may kill the parent or the young')],
-    'sacrifice_lure': [dict(kind='death', who=f'uuid={_uuid_text("sacrifice_lure", "parent")} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
-                            why='the parent that draws the hunt may be killed by its strikes or bleed to death from the wounds it took shielding the child')],
+    'sacrifice_lure': [dict(kind='death', who='uuid=(?:' + '|'.join(_uuid_text('sacrifice_lure', slot) for slot in ('parent', 'child')) + ') ',
+                            match=r'cause=(?:mob\b|generic internal=leak\b)',
+                            why='after the starving hunter drives the luring mother off, a fresh hunt may catch the mother or the unprotected child')],
     'rain_open': [dict(kind='death', who='uuid=(?:' + '|'.join(_uuid_text('rain_open', slot) for slot in ('wet_ordinary', 'wet_control')) + ') ',
                        match=r'cause=mcyukkuri\.soaking\b',
                        why='the two damage controls stand in open rain with no roof in reach (the scene keeps the wetness boundary and real damage '

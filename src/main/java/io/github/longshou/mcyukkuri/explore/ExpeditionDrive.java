@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
@@ -81,7 +82,8 @@ public final class ExpeditionDrive extends DriveGoal {
     private UUID sentOffCaller;
     private long sentOffAt = -1;
     /** The tick this captain's rally was spoken (-1: none) and who saw or heard it then: a call once heard stays heard while it is open. */
-    private long rallyAt = -1;
+    private long rallyAt = -1, openingWaitUntil;
+    private static final int OPENING_DEFER_LIMIT = 170;
     private Set<UUID> rallyWitnesses = Set.of();
     /** The tick this captain reached home; members who still follow her see it and come home themselves. */
     private long homeAt = -1;
@@ -129,6 +131,10 @@ public final class ExpeditionDrive extends DriveGoal {
     /** The captain this body remembers setting out behind (itself when it leads), or null. */
     private UUID captain() { return companions().captain(); }
     private boolean leading() { return body.getUUID().equals(captain()); }
+    public boolean with(YukkuriEntity other) {
+        UUID c = captain();
+        return active() && other.expedition().active() && c != null && c.equals(other.expedition().captain());
+    }
     public String describe() {
         return "expedition=" + active() + " pressure=" + pressure + " captain=" + captain() + " waypoint=" + waypoint
                 + " anchor=" + anchor + " homeward=" + homeward;
@@ -292,10 +298,13 @@ public final class ExpeditionDrive extends DriveGoal {
                 peer -> peer != body && peer.isAlive() && peer.getVariant().dialogueSpecies().equals("marisa")
                         && body.distanceToSqr(peer) <= 100 && Senses.sees(body, peer) && body.life().canRecognize(peer))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).map(YukkuriEntity::getUUID).orElse(null);
-        if (!Performances.play(body, "joy.explore_spark", Facts.of("")) && !Performances.canDefer(body, "joy.explore_spark"))
-            finish("distracted");
+        if (!Performances.play(body, "joy.explore_spark", Facts.of(""), () -> active() && opening == Opening.LOOK)) {
+            if (Performances.canDefer(body, "joy.explore_spark")) openingWaitUntil = now() + OPENING_DEFER_LIMIT;
+            else finish("distracted");
+        }
     }
 
+    @Override public Commitment commitment() { return arrived ? Commitment.HARD : opening != null ? Commitment.SOFT : Commitment.NONE; }
     @Override public boolean stillValid() { return active() && free(); }
     @Override public void end(String reason) {
         SurfaceApproach.stopWalking(body);
@@ -314,6 +323,7 @@ public final class ExpeditionDrive extends DriveGoal {
         arrived = false;
         companions().leaveParty();
         opening = null;
+        openingWaitUntil = 0;
         search = null;
         origin = waypoint = null;
         route.stop();
@@ -351,6 +361,7 @@ public final class ExpeditionDrive extends DriveGoal {
         homeward = reason;
         turnedAt = now();
         opening = null;
+        openingWaitUntil = 0;
         route.stop();
         GameplayLog.event(body, "explore", "turn reason={} origin={} nutrition={} energy={}", reason, origin,
                 body.life().nutrition(), body.life().energy());
@@ -413,7 +424,7 @@ public final class ExpeditionDrive extends DriveGoal {
     private boolean settingOut() { return rallyAt >= 0 && now() - rallyAt <= SEE_OFF_TICKS && leading() && active(); }
 
     /** The caller whose fresh rally this body perceives and would answer, or null: a pure read the join admission and start share. */
-    private YukkuriEntity heardCall() {
+    public YukkuriEntity heardCall() {
         if (!explorer()) return null;
         for (var caller : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(JOIN_REACH),
                 c -> c != body && c.isAlive() && c.expedition().calling())) {
@@ -439,7 +450,7 @@ public final class ExpeditionDrive extends DriveGoal {
         begin(caller);
         lastSeen = now();
         anchor = caller.position();
-        SurfaceApproach.stopWalking(body);
+        SurfaceApproach.halt(body);
         // The call answers her cry for company. The cry's longer face hold must not reject her shorter reply.
         if (body.reactionEntry().equals("sad.child_lost")) body.cancelReaction();
         answerAt = now() + Performances.notice(body);
@@ -568,9 +579,11 @@ public final class ExpeditionDrive extends DriveGoal {
 
     private void rally() {
         opening = Opening.CALL;
-        if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").priority(CALL_PRIORITY).whenSpoken(this::recruit))
-                && !Performances.canDefer(body, "joy.explore_rally"))
-            finish("interrupted_call");
+        if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").priority(CALL_PRIORITY).whenSpoken(this::recruit),
+                () -> active() && opening == Opening.CALL)) {
+            if (Performances.canDefer(body, "joy.explore_rally")) openingWaitUntil = now() + OPENING_DEFER_LIMIT;
+            else finish("interrupted_call");
+        }
     }
 
     private List<Senses.Witness> witnesses(boolean spoken) {
@@ -759,13 +772,24 @@ public final class ExpeditionDrive extends DriveGoal {
             // Do not fight a passing step-aside turn while standing for the opening beats.
             if (!(body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.yielding()))
                 Motor.face(body, SurfaceApproach.yaw(body.position(), anchor != null ? anchor : Vec3.atBottomCenterOf(waypoint)));
-            if (body.hasReaction() || opening == Opening.CALL && body.hasDelayedLine()) return; // the call has to be out before anyone answers it
+            if (body.hasReaction() || opening == Opening.CALL && body.hasDelayedLine()) {
+                openingWaitUntil = 0;
+                return; // the call has to be out before anyone answers it
+            }
+            if (openingWaitUntil > 0) {
+                if (now() < openingWaitUntil) return;
+                openingWaitUntil = 0;
+            }
             if (opening == Opening.LOOK && traits().curious() >= Temperament.TOP16) {
                 opening = Opening.HOP;
-                Performances.play(body, "joy.explore_spark", Facts.of("").band("high"));
+                if (!Performances.play(body, "joy.explore_spark", Facts.of("").band("high"), () -> active() && opening == Opening.HOP)
+                        && Performances.canDefer(body, "joy.explore_spark"))
+                    openingWaitUntil = now() + OPENING_DEFER_LIMIT;
             } else if ((opening == Opening.LOOK || opening == Opening.HOP) && traits().is(Gate.BOLDISH)) {
                 opening = Opening.PROUD;
-                Performances.play(body, "joy.explore_rally", Facts.of("").band(proudBand()));
+                if (!Performances.play(body, "joy.explore_rally", Facts.of("").band(proudBand()), () -> active() && opening == Opening.PROUD)
+                        && Performances.canDefer(body, "joy.explore_rally"))
+                    openingWaitUntil = now() + OPENING_DEFER_LIMIT;
             } else if (opening != Opening.CALL) {
                 if (!startApproach()) rally();
             } else {
@@ -782,6 +806,7 @@ public final class ExpeditionDrive extends DriveGoal {
                     return;
                 }
                 opening = null;
+                openingWaitUntil = 0;
                 goesOn(ExpeditionRecruit.heed(traits()));
                 // The call clip has finished. Its longer face hold must not reject the shorter departure.
                 if (body.reactionEntry().startsWith("joy.explore_rally")) body.cancelReaction();
@@ -791,12 +816,14 @@ public final class ExpeditionDrive extends DriveGoal {
             return;
         }
         if (departing()) {
-            SurfaceApproach.stopWalking(body);
+            SurfaceApproach.halt(body);
             if (!leading()) Motor.face(body, SurfaceApproach.yaw(body.position(), anchor));
             return;
         }
         if (arrived) {
             SurfaceApproach.stopWalking(body);
+            if (openingWaitUntil > 0 && !body.hasReaction() && now() < openingWaitUntil) return;
+            openingWaitUntil = 0;
             if (!body.hasReaction() || !body.reactionEntry().startsWith("joy.explore_return")) {
                 arrived = false;
                 finish("home");
@@ -839,17 +866,24 @@ public final class ExpeditionDrive extends DriveGoal {
         SurfaceApproach.stopWalking(body);
         if (leading()) homeAt = now();
         boolean playing = false;
+        boolean deferred = false;
         if (("waypoint".equals(homeward) || "treasure".equals(homeward) || "dispersed".equals(homeward)) && !body.grieving()) {
             // The treasure's return was published when it was stored; any other return is published here, kin welcome her themselves.
             boolean treasure = "treasure".equals(homeward);
             if (!treasure) returned(false);
-            if (leading()) playing = Performances.play(body, "joy.explore_return",
-                    Facts.of(treasure ? "" : "explore_return").band(proudBand()).whenSpoken(spoken -> { if (!treasure) returnedSpoken = spoken; }));
+            if (leading()) {
+                arrived = true;
+                playing = Performances.play(body, "joy.explore_return",
+                        Facts.of(treasure ? "" : "explore_return").band(proudBand()).whenSpoken(spoken -> { if (!treasure) returnedSpoken = spoken; }),
+                        () -> arrived && active());
+                deferred = !playing && Performances.canDefer(body, "joy.explore_return");
+            }
         }
         body.dailyLife().entertained(20);
-        if (playing && body.hasReaction() && body.reactionEntry().startsWith("joy.explore_return")) {
+        if (playing && body.hasReaction() && body.reactionEntry().startsWith("joy.explore_return") || deferred) {
             // Hold the body still until the return pose finishes so stay_home/waddle do not overwrite it.
             arrived = true;
+            openingWaitUntil = deferred ? now() + OPENING_DEFER_LIMIT : 0;
             return;
         }
         finish("home");

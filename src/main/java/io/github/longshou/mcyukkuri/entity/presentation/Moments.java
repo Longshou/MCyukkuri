@@ -142,7 +142,8 @@ public final class Moments {
             "joy.meal_joy", "joy.meal_tasty",
             "joy.birth_done", "joy.egg_laid", "joy.egg_hatched", "joy.home_egg_hatched",
             "joy.home_match", "joy.match_intro", "joy.expecting_mother", "joy.expecting_father",
-            "joy.greet_newborn", "joy.late_birth_overjoyed", "joy.declare_home", "joy.explore_spark", "joy.explore_rally");
+            "joy.greet_newborn", "joy.late_birth_overjoyed", "joy.declare_home", "joy.explore_spark", "joy.explore_rally",
+            "joy.explore_depart", "joy.explore_return", "joy.good_thing_found", "joy.kin_return");
 
     /** Whether the semantic id is a life milestone that retries briefly if the body is momentarily busy instead of dropping. */
     public static boolean milestone(String semantic) { return MILESTONES.contains(semantic); }

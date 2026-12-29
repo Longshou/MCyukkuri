@@ -140,7 +140,7 @@ public final class Contempt {
     }
 
     private static int snubDirt(YukkuriEntity observer, YukkuriEntity target) {
-        if (!Performances.play(observer, "task.dirt_snub", Facts.of(""))) return IDLE_WAIT;
+        if (!Performances.play(observer, "task.dirt_snub", Facts.of(""))) return 10;
         observer.getLookControl().setLookAt(target, 30, 30);
         var personality = observer.life().personality();
         int closeness = personality.trust(target.getUUID());

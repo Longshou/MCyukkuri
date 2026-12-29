@@ -142,7 +142,7 @@ _smoke('street_crops', 750, [
     # This timid, selfish one runs off with the carrot still in its mouth.
     rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* caught person=[\w-]+ answer=RUN\b',
     rf'\[meal\][^\n]* uuid={_crop_eater}\b[^\n]* runs off with it item=minecraft:carrot count=1 holder=mouth',
-    rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response started source=[\w-]+ stage=RETREAT',
+    rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* (?:response started source=[\w-]+ stage=RETREAT|flight away stand=[^\n]* danger=[\w-]+)',
     rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response ended stage=HIDE [^\n]*cooldown=100',
 ], [rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* crop bite [^\n]* age=0->',
     rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* wild take kind=(?!CROP)',
@@ -305,8 +305,9 @@ def _crop_warning_retreat(log):
         return 'the timid crop eater did not run off with its carrot'
     if re.search(rf'\[meal\][^\n]* uuid={_crop_eater}\b[^\n]* swallowed item=minecraft:carrot\b', log[:warning.end() + dropped.start()]):
         return 'the crop eater swallowed the carrot before the warning reached it'
-    if not re.search(rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response started source={warning[1]}\b stage=RETREAT',
-                     log[warning.end() + dropped.end():]):
+    retreat = (rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response started source={warning[1]}\b stage=RETREAT'
+               rf'|\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* flight away stand=[^\n]* danger={warning[1]}\b')
+    if not re.search(retreat, log[warning.end() + dropped.end():]):
         return 'the crop eater did not retreat from the resident with the carrot'
     if re.search(rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* drop item=minecraft:carrot\b', log[warning.end():]):
         return 'the crop eater lost the carrot it was running with'

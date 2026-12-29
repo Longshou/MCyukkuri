@@ -573,7 +573,7 @@ add('street_crops', 'town', '田边：居民赶走偷吃作物的灵梦', '田�
         block(2, 0, 0, 'minecraft:carrots[age=0]'),
         street_trial('street_crops', 'reimu', 0, 0, 'crop_eater', nutrition=25, yaw=-90, lead=True,
                      boldness=25, friendliness=35, self_control=35, attachment=35),
-        human('caretaker_brother', -9, -1, 'crop_witness', 0, attitude=2, yaw=-80, label='田边的居民'),
+        human('caretaker_brother', -8, -2, 'crop_witness', 0, attitude=2, yaw=-76, label='田边的居民'),
     ], env=DAY, vantage=(0, 8), reads=[('读血量', f'data get entity {sel("crop_eater")} Health')])
 
 _stall_x, _stall_z = BY_ID['town'].anchor
