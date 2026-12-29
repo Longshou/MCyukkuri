@@ -103,10 +103,10 @@ public final class SqueezeDeform {
         final float eps = 0.05f;
         var pPlus = new Vector3f();
         var pMinus = new Vector3f();
-        var f1 = state.warp(frame, pPlus.set(point).fma(eps, t1))
+        var f1 = new Vector3f(state.warp(frame, pPlus.set(point).fma(eps, t1)))
                 .sub(state.warp(frame, pMinus.set(point).fma(-eps, t1)))
                 .mul(0.5f / eps);
-        var f2 = state.warp(frame, pPlus.set(point).fma(eps, t2))
+        var f2 = new Vector3f(state.warp(frame, pPlus.set(point).fma(eps, t2)))
                 .sub(state.warp(frame, pMinus.set(point).fma(-eps, t2)))
                 .mul(0.5f / eps);
         float c11 = f1.dot(f1);

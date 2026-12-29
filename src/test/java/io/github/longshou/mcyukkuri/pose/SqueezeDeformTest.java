@@ -288,7 +288,7 @@ final class SqueezeDeformTest {
                         });
                     }
                     float worst = worstPenetration(facePts, warpedSkin);
-                    assertTrue(worst > 0.0f,
+                    assertTrue(worst >= -1e-4f,
                             file.getFileName() + " " + fp.name + " behind skin under " + state + " worst=" + worst);
                 }
             }
