@@ -118,11 +118,13 @@
 |`life_record.py`|Record everything that happened and…|
 |`night_watch.py`|One command that watches over all museum…|
 |`package_ci_runtime.py`|Split a built CI jar into small compiled…|
+|`pet_interaction_map.py`|Live pet-interaction map extractor…|
 |`pkg.py`|Package lifecycle for the lead…|
 |`playtest_marks.py`|List, inspect, and archive playtest…|
 |`safe_edit.py`|Replace one exact occurrence in a file…|
 |`scene_script.py`|Print what a scene shows as a script to…|
 |`update_museum_runtime.py`|Install a local or CI runtime for this…|
+|`voice_bank.py`|Compact agent-native Yukkuri voice bank…|
 |`wild_review.py`|Judge acts, floats, sinks and twitches…|
 
 ### 统一导出与资源生成
