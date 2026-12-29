@@ -119,7 +119,7 @@ public final class HandArmMath {
         if (!two) {
             float cx = leftMain ? -0.06f : 0.06f;
             float dxS = cx - (leftMain ? -SHOULDER_X : SHOULDER_X);
-            float dyC = eyeRelY - shY;
+            float dyC = Math.min(eyeRelY - shY, 0.24f);
             float minF = CHEST_FRONT + halfWidth + 0.04f;
             float tuckBack = Math.min(halfWidth * 0.8f * 0.85f, 0.10f);
             float armHalfWorld = ARM_HALF * PLAYER_SCALE;
@@ -127,17 +127,17 @@ public final class HandArmMath {
             float lo = minF, hi = 0.60f;
             for (int i = 0; i < 16; i++) {
                 float mid = (lo + hi) * 0.5f;
-                float my = eyeRelY * cosP - mid * sinP - shY - halfHeight;
-                float mz = eyeRelY * sinP + mid * cosP + tuckBack;
+                float my = dyC * cosP - mid * sinP - halfHeight;
+                float mz = dyC * sinP + mid * cosP + tuckBack;
                 var d = unit(new Vec(dxS, my - armHalfWorld, mz));
                 float ext = armSupportAlong(d, new Vec(0f, 1f, 0f), armHalfWorld, armHalfWorld);
                 float dist = (float) Math.sqrt(dxS * dxS + (my - ext) * (my - ext) + mz * mz);
                 if (dist < ARM_REACH * 0.96f) lo = mid; else hi = mid;
             }
             float f = Math.max(lo, minF);
-            float ry = eyeRelY * cosP - f * sinP;
-            float rz = eyeRelY * sinP + f * cosP;
-            return new HeldOffset(cx, ry, rz, f, dyC, 0f, false);
+            float ry = dyC * cosP - f * sinP;
+            float rz = dyC * sinP + f * cosP;
+            return new HeldOffset(cx, shY + ry, rz, f, dyC, 0f, false);
         }
         float gx = Math.min(halfWidth * 0.95f, 0.52f);
         float lat = SHOULDER_X - gx;
@@ -148,10 +148,10 @@ public final class HandArmMath {
         // Pull back enough so brow-to-chin (stretched 1.65x vertically by CLAMP) stays cleanly above the bottom hint bar at FOV 60+.
         float minFovDist = Math.max(1.05f, 4.65f * halfHeight);
         float f = Math.max(minFClear, Math.max(minFovDist, maxReachF));
-        float gripBack = clamp(f - maxReachF, 0f, Math.max(0f, f - minFClear));
-        float ry = eyeRelY * cosP - f * sinP;
-        float rz = eyeRelY * sinP + f * cosP;
-        return new HeldOffset(0f, ry, rz, f, dyC, gripBack, true);
+        float gripBack = Math.max(0f, f - maxReachF);
+        float ry = dyC * cosP - f * sinP;
+        float rz = dyC * sinP + f * cosP;
+        return new HeldOffset(0f, shY + ry, rz, f, dyC, gripBack, true);
     }
 
     private static float smooth(float x, float a, float b) {
@@ -176,11 +176,11 @@ public final class HandArmMath {
         float pFollow = pitchFollow(pitchRad);
         float cosP = (float) Math.cos(pFollow);
         float sinP = (float) Math.sin(pFollow);
-        float eyeRelY = shY + off.shoulderRelY();
         float p = squeezePressure;
         float armHalfWorld = ARM_HALF * PLAYER_SCALE;
+        float ry = off.shoulderRelY();
         if (!off.twoHands()) {
-            var body = new Vec(off.x(), eyeRelY * cosP - off.forward() * sinP, eyeRelY * sinP + off.forward() * cosP);
+            var body = new Vec(off.x(), shY + ry * cosP - off.forward() * sinP, ry * sinP + off.forward() * cosP);
             // Head frame has +Z forward (away from eyes), so the back of the held body facing the eyes is +Z.
             var grip = singleGripPoint(body, new Vec(0f, 1f, 0f), new Vec(0f, 0f, 1f), halfHeight, halfWidth * 0.8f, p);
             float sx = rightArm ? SHOULDER_X : -SHOULDER_X;
@@ -193,7 +193,7 @@ public final class HandArmMath {
         float flank = SqueezeDeform.clampContactHalfWidth(p, halfWidth, halfHeight, armHalfWorld);
         float tx = side * Math.max(0.02f, Math.min(flank + armHalfWorld, 0.52f));
         float gripF = off.forward() - off.gripBack();
-        return new Vec(tx, eyeRelY * cosP - gripF * sinP, eyeRelY * sinP + gripF * cosP);
+        return new Vec(tx, shY + ry * cosP - gripF * sinP, ry * sinP + gripF * cosP);
     }
 
     private static Vec addScale(Vec a, Vec b, float s) { return new Vec(a.x + b.x * s, a.y + b.y * s, a.z + b.z * s); }
