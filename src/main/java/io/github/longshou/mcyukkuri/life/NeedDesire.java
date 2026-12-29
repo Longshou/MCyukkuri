@@ -151,7 +151,17 @@ public final class NeedDesire {
     }
 
     /** Warmth or shade: a body that cannot sleep as it is outweighs one that is only uncomfortable. */
-    public static double warmth(boolean unsafeSleep) { return unsafeSleep ? 78 : 42; }
+    public static double warmth(boolean unsafeSleep) { return ThermalComfort.warmthDesire(unsafeSleep, false, false, 0, false); }
+
+    /** Continuous thermal desire scaling cold urgency from 68 up to 95 so freezing beats foraging and corpse smell. */
+    public static double warmth(boolean unsafeSleep, boolean cold, boolean freezing, double exposureShare, boolean mustReturn) {
+        return ThermalComfort.warmthDesire(unsafeSleep, cold, freezing, exposureShare, mustReturn);
+    }
+
+    /** Raises nest-lining desire for cold or winter nests below insulation; nests with young go first. */
+    public static double coldNestLineWant(double base, boolean coldOrWinter, boolean hasYoung, int lining) {
+        return WinterPolicy.coldLineWant(base, coldOrWinter, hasYoung, lining);
+    }
 
     private static double span(double value, double width) { return Math.clamp(value / width, 0, 1); }
 }

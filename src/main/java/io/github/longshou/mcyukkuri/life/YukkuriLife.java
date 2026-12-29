@@ -2178,6 +2178,7 @@ public final class YukkuriLife {
     }
 
     private Tier foodTier(Want want) {
+        if (want == Want.WARMTH && temperature.urgentWarmthTier()) return Tier.URGENT;
         return hungryUrgent() && isFoodWant(want) ? Tier.URGENT : Tier.ORDINARY;
     }
 
@@ -2202,6 +2203,10 @@ public final class YukkuriLife {
         if (doing != Want.RESUME && !protectsStep() && planWait == 0 && !entity.family().hearsColdCry() && !inFoundShelter()) {
             drinkWant(out, doing);
             if (!homeProvider().routineDue(this)) foodWants(out, doing);
+            if (doing != Want.WARMTH && temperature.wantsRefuge() && temperature.shouldHeadHomeForWarmth()) {
+                want(out, Want.WARMTH, "return_warmth", temperature.feltBand(), temperature.unsafeSleep(),
+                        temperature.urgentColdNow(), temperature.heatSourceCount());
+            }
         }
         out.add(Desire.offer(DOMAIN, doing.id(), doing == Want.RESUME ? null : entity.drive().held().key().target(),
                 offerStrength(doing), 0, foodTier(doing),
@@ -2232,7 +2237,8 @@ public final class YukkuriLife {
             }
             case RELIEF -> NeedDesire.relief(toiletPressure());
             case LEAK_CARE -> 35;
-            case WARMTH -> NeedDesire.warmth(temperature.unsafeSleep());
+            case WARMTH -> NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
+                    temperature.exposureShare(), temperature.shouldHeadHomeForWarmth());
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();
             case CROP -> NeedDesire.cropErrand(nutrition, 1 - t.timid());

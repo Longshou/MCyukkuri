@@ -173,6 +173,16 @@ final class EmptyNestBalanceTest {
     }
 
     @Test
+    void coldBoostsSealingEspeciallyWithYoung() {
+        var in = new SealInputs(0.8, 60, 70, 0.0, 0.0, false, 80f, 0.0, true);
+        double mild = EmptyNestBalance.sealBeforeLeaveChance(in);
+        double cold = EmptyNestBalance.sealBeforeLeaveChance(in, true, false);
+        double coldYoung = EmptyNestBalance.sealBeforeLeaveChance(in, true, true);
+        assertTrue(cold > mild);
+        assertTrue(coldYoung > cold);
+    }
+
+    @Test
     void repairBUngroupedCoupleWaitsForAbsentKinAtOldDen() {
         assertTrue(EmptyNestBalance.isUnawareKinAtOldDen(false, true, true, true, true));
         assertFalse(EmptyNestBalance.isUnawareKinAtOldDen(true, true, true, true, true));

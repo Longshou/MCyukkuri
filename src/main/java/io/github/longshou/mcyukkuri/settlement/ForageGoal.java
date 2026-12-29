@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
@@ -140,10 +141,17 @@ public final class ForageGoal extends DriveGoal {
     private boolean grazes() { return diet().picks(); }
     /** A parent not yet hungry herself leaves the plants to the meal she owes her hungry child (below 40 her own hunger wins). */
     private boolean feedsChildFirst() { return entity.life().nutrition() >= 40 && entity.family().hasChildAwaitingFeed(); }
-    /** A plant out in the cold is not worth leaving a warm place for unless the body is truly hungry (below 30 it goes out anyway). */
+    /** A plant out in the cold is not worth leaving a warm place for unless hungry during warm hours (or starving). */
     private boolean tooColdToGraze(BlockPos plant) { return tooColdToGraze(entity, plant); }
     static boolean tooColdToGraze(YukkuriEntity entity, BlockPos plant) {
-        return entity.life().nutrition() >= 30 && entity.life().temperature().sample(plant).felt() < YukkuriConfig.COLD_THRESHOLD.get();
+        var temp = entity.life().temperature();
+        boolean cold = temp.coldAt(plant);
+        if (!cold) return false;
+        boolean wet = entity.level() instanceof ServerLevel level && Sky.open(level, plant).wet();
+        long dayTime = entity.level().getDayTime() % 24000L;
+        double dist = Math.sqrt(entity.blockPosition().distSqr(plant));
+        return !WinterPolicy.mayGrazeAt(true, temp.freezingAt(plant), entity.life().nutrition(),
+                WinterPolicy.warmHours(dayTime, wet), temp.exposureShare(), dist);
     }
     /** Rain risk cost for heading to {@code at}: 0 when dry, finite when hungry/bold enough for the hop, Infinity otherwise. */
     static double rainCost(YukkuriEntity entity, BlockPos at) {

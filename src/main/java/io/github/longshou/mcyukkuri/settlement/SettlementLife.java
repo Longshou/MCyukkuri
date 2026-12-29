@@ -856,6 +856,7 @@ public final class SettlementLife {
         // Transporting a member never causes cross-world or long-distance forced navigation.
         if (distance > 48 * 48 || SettlementSeasons.confined(entity)) return null;
         if (SettlementSeasons.assembling(level(), group)) {
+            if (entity.life().temperature().urgentWarmthTier()) return null;
             if (distance <= 6 * 6) return greeted != group.gatherUntil ? plan("hello", null, now) : null;
             return plan("assemble", group.center, now);
         }
