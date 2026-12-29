@@ -362,7 +362,7 @@ public final class PlayerHandPoseClient {
     }
 
     /** Small species-filling smear and drips on the upper front side of a single supporting hand after a baby gush. */
-    private static void drawHandSmear(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers,
+    private static void drawHandSmear(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,
                                       int light, Swinging arm, String assetId, float smear, float halfX, float halfZ, HandArmMath.FirstPersonArm goal) {
         var core = HairWoundAssets.coreColourFor(assetId);
         var deep = HairWoundAssets.deepFillingFor(assetId);
