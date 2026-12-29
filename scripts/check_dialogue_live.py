@@ -38,13 +38,13 @@ FORBIDDEN_OWNER_TERMS = ('家伙', '人类', '你这')
 NON_OWNER_EVENTS = frozenset({
     # Stranger / hostile human address and unowned-only human interactions
     'addr_human_kind', 'addr_human_hostile_wary', 'addr_human_hostile_rude',
-    'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_struggle',
+    'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_stranger_off', 'lead_stranger_look', 'lead_struggle',
     'plea_sad', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
-    'exam_answer_owner_becoming',
+    'exam_answer_owner_becoming', 'wild_plea_keep',
     # Wild / non-owner parent defense (KinWitness owned branch uses kin_plea_nuzzle / kin_plea_kowtow)
     'kin_charge', 'kin_charge_more', 'kin_plea_cry', 'kin_plea_cry_more', 'kin_stand', 'kin_beg',
     # Peer, predator, kin-to-kin, or ambient self-talk (no human owner listener)
-    'badge_proud', 'beg_curse',
+    'badge_proud', 'badge_mock', 'beg_curse',
     'carrion_drawn', 'carrion_look', 'carrion_stench_retreat',
     'corpse_eater_defiant', 'corpse_eater_seen', 'corpse_eater_unwilling',
     'corpse_eater_tempt', 'corpse_eater_tempt_ashamed', 'corpse_eater_tempt_greedy',
@@ -60,6 +60,9 @@ NON_OWNER_EVENTS = frozenset({
     'pile_scold_away', 'pile_whimper', 'pile_call_others', 'pile_mourn', 'pile_thief_seen', 'pile_look_after',
     # PersonAwareness never takes a pet's own owner as the person near
     'person_stranger_near', 'person_curious_watch', 'person_known_near',
+    'person_food_in_hand', 'person_keeps_following', 'person_struck_me', 'person_struck_kin', 'person_struck_known',
+    # HumanStreet NPC kick and non-owner lift/hold events (OperationLife routes owner lifts to owner_picked_up / owner_put_down)
+    'street_kicked', 'lifted_stranger_start', 'lifted_stranger_hold', 'lifted_known_start',
     # A non-owner lifting its young (KinWitness answers the owner's lift with kin_lift_calm / kin_lift_tense and returns)
     'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead', 'kin_lift_dare_not',
     # Food held out by a stranger (FoodAnswer: an owner is met with neither pride nor suspicion)

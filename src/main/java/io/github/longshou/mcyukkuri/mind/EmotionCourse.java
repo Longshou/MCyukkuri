@@ -1675,8 +1675,7 @@ public final class EmotionCourse {
 
     /** Whether the vow is said now. One that waits for its turn counts when it is said, so it is not asked for a second time. */
     private boolean vow(String event, Lost lost, String style) {
-        if (style.equals("proud")) Performances.play(entity, "joy.heart_content", Facts.of(""));
-        else Performances.play(entity, "bittersweet.grief_vow", Facts.of(""));
+        Performances.play(entity, "bittersweet.grief_vow", Facts.of(""));
         entity.speakCueThen(event, style, () -> {
             lineClock.scheduleNext(Kind.GRIEF, Stage.EASING, interval(Stage.EASING));
             GameplayLog.event(entity, "emotion", "grief vow event={} style={} lost={} spoken=true", event, style, lost);

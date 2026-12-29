@@ -734,9 +734,8 @@ final class LifeMeal {
         int hold = Math.max(10, Math.round(full * (0.45f + 0.55f * (o.personality().selfControl() / 100f))));
         dollOfferTicks = hold;
         dollOfferTarget = doll;
-        Performances.play(donor, "joy.offer_bite", Facts.of(""));
-        donor.speakCue("share");
-        donor.keepsake().beat("offer", "share", "mouth", "hold=" + hold + " food=" + mouth().getCount());
+        Performances.play(donor, "joy.offer_bite", Facts.of("share_doll"));
+        donor.keepsake().beat("offer", "share_doll", "mouth", "hold=" + hold + " food=" + mouth().getCount());
     }
 
     void tryShare() { tryShare(true); }

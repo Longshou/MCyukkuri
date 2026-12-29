@@ -560,22 +560,25 @@ public final class GroupInteractionGoal {
         var lp = loser.life().personality();
         String endFace = ContestOdds.sumoLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
         stop();
+        // A bout that really hurt the loser ends in a quarrel; young play-sumo never deals damage or triggers a quarrel.
+        boolean quarrelled = false;
+        if(YukkuriConfig.SUMO_DAMAGE.get() && winner.family().adult() && loser.family().adult()) {
+            var bout=loser.hurtInBoutResult(level().damageSources().mobAttack(winner),1);
+            if(ShellLife.sumoTriggersQuarrel(bout.accepted(),bout.shell(),bout.loss())){YukkuriSocial.quarrelled(winner,loser);quarrelled=true;}
+        }
         winner.beat("sumo_win", "sumo_win");
         winner.showWithDeferredLine(YukkuriAction.SUMO_WIN, YukkuriAction.SUMO_WIN.durationTicks(), winner.gladFace("smug"), "sumo_win", FaceRules.Tier.MEDIUM, 2,
                 res -> GameplayLog.event(winner, "social", "sumo speech role=winner event=sumo_win spoken={}", res.spoken()));
-        // Its line comes after the winner's: the longer hold leaves room for both.
-        loser.beat("sumo_push_out", "sumo_lose");
-        String loserStyle = FaceRules.Mood.lineStyle(endFace);
-        loser.showWithDeferredLine(null, 0, endFace, "sumo_lose", FaceRules.Tier.LONG, 2, loserStyle,
-                res -> GameplayLog.event(loser, "social", "sumo speech role=loser event=sumo_lose spoken={}", res.spoken()));
+        // Its line comes after the winner's: the longer hold leaves room for both. A hurt loser that quarrelled skips the friendly line.
+        if (!quarrelled) {
+            loser.beat("sumo_push_out", "sumo_lose");
+            String loserStyle = FaceRules.Mood.lineStyle(endFace);
+            loser.showWithDeferredLine(null, 0, endFace, "sumo_lose", FaceRules.Tier.LONG, 2, loserStyle,
+                    res -> GameplayLog.event(loser, "social", "sumo speech role=loser event=sumo_lose spoken={}", res.spoken()));
+        }
         var relations=YukkuriWorldData.get(level());relations.relate(entity.getUUID(),peer.getUUID(),1);relations.relate(peer.getUUID(),entity.getUUID(),1);
         entity.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");
         peer.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");
-        // A bout that really hurt the loser ends in a quarrel; young play-sumo never deals damage or triggers a quarrel.
-        if(YukkuriConfig.SUMO_DAMAGE.get() && winner.family().adult() && loser.family().adult()) {
-            var bout=loser.hurtInBoutResult(level().damageSources().mobAttack(winner),1);
-            if(ShellLife.sumoTriggersQuarrel(bout.accepted(),bout.shell(),bout.loss()))YukkuriSocial.quarrelled(winner,loser);
-        }
         GameplayLog.event(entity, "social", "sumo completed winner={} loser={} winnerHealth={} loserHealth={} contact={} loserFace={}",
                 winner.getUUID(), loser.getUUID(), winner.getHealth(), loser.getHealth(), current.contactTicks, endFace);
     }
@@ -634,7 +637,7 @@ public final class GroupInteractionGoal {
             if(!goal.reserve(attacker,Kind.PROTECT))continue;
             goal.defending=true;goal.bout.protectedPeer=victim;
             witness.life().personality().decided("protect_peer");
-            Performances.play(witness, "fear.protect_peer", Facts.of("mine"));relations.relate(witness.getUUID(),attacker.getUUID(),-5);break;
+            Performances.play(witness, "fear.protect_peer", Facts.of("protect_peer"));relations.relate(witness.getUUID(),attacker.getUUID(),-5);break;
         }
     }
     private void faceContestant(Contest contest, YukkuriEntity peer) {

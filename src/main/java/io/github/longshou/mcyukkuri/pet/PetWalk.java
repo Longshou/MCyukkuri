@@ -107,7 +107,7 @@ public final class PetWalk {
         if (tugWait > 0) tugWait--;
         if (led && animal.life().hasUrgentNeed() && tugWait == 0) { // it will not follow while something is urgent: the owner feels the pull of the lead
             tugWait = TUG_INTERVAL;
-            Performances.play(animal, "sad.harness_tug", Facts.of("harness_tug"));
+            Performances.play(animal, "sad.harness_tug", Facts.of("harness_tug").to(owner));
         }
     }
 
@@ -120,7 +120,7 @@ public final class PetWalk {
         animal.life().spendEnergy(2); animal.life().spendNutrition(1);
         pet.contact(owner.getUUID(), true);
         if (units == 3) {
-            Performances.play(animal, "joy.walk_joy", Facts.of("walk_enjoy"));
+            Performances.play(animal, "joy.walk_joy", Facts.of("walk_enjoy").to(owner));
             if (animal.level() instanceof ServerLevel level) Staging.sparkle(level, animal.position().add(0, animal.getBbHeight() + .3, 0));
         }
     }

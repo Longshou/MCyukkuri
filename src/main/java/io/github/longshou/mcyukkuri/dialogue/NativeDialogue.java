@@ -231,7 +231,12 @@ public final class NativeDialogue {
                  "heat_relief_1", "heat_relief_2", "heat_relief_3",
                  "courtship", "courtship_held", "courtship_refused",
                  "aftermath_realize", "aftermath_shock",
-                 "elope_invite", "elope_leave" -> true;
+                 "elope_invite", "elope_leave",
+                 "confess", "confess_mate",
+                 "sukkiri_boast", "sukkiri_boast_ask", "sukkiri_boast_praised",
+                 "sukkiri_boast_shock", "sukkiri_boast_wait",
+                 "sukkiri_hide", "sukkiri_lie", "sukkiri_naive",
+                 "exam_hide_fail" -> true;
             default -> false;
         };
     }
@@ -260,7 +265,7 @@ public final class NativeDialogue {
             case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer" -> 4;
             case "wounded", "wounded_owner", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
                     "hurt_plea", "plea_spare", "plea_spare_owner", "afraid", "afraid_owner", "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "owner_lost", "birth", "non_yukkuri", "renamed_upset",
-                    "dying_kin", "kin_dying", "sacrifice", "protect_taunt", "protect_shield", "protect_threat",
+                    "dying", "dying_kin", "kin_dying", "stem_detached", "owner_died", "sacrifice", "protect_taunt", "protect_shield", "protect_threat", "protect_peer",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
                     "offer_hesitate", "offer_refuse_corpse", "offer_witness_plea",
                     "boat_rock_startle", "water_help", "hull_feels_heavy_warm", "hull_feels_heavy_cold",
@@ -273,7 +278,7 @@ public final class NativeDialogue {
                     "learned_cue_fear", "learned_cue_owner", "fire_fear", "predator_swat", "predator_cornered",
                     "shelter_removed_fear", "street_kicked",
                     "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
-                    "person_insolent_struck",
+                    "person_insolent_struck", "doll_snatch_flee",
                     "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne",
                     "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                     "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
@@ -288,7 +293,10 @@ public final class NativeDialogue {
                     "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
                     "first_sail_hello", "owner_reunion", "succession_hello", "migrant_hello", "settlement_hello",
                     "pair_formed", "own_name_ack", "exam_intro", "audience_cheer", "settlement_welcome", "junk_greeting",
-                    "thing_snatch", "hat_stores_refuse",
+                    "thing_snatch", "hat_stores_refuse", "kotatsu_stew_refuse", "greet_after_wail", "lesson_wait_start",
+                    "keepsake_pickup", "shard_partial", "den_evicted_shrug", "dish_guard_claim",
+                    "share_child", "share_doll", "share_stew", "share_nest", "share_surplus",
+                    "child_lost_call", "land_beside_child", "await_adoption", "wild_adopted", "care_answer", "kin_welcome_back",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
                     "glass_wait", "glass_child_answer", "glass_ram", "glass_farewell", "search_family", "call_aboard" -> 2;
             case "give_up_search" -> 3;
@@ -375,7 +383,7 @@ public final class NativeDialogue {
                  "contest_yield_polite", "contest_thanks", "contest_yield_complain", "contest_puff", "contest_puff_raid", "contest_puff_fold", "contest_threat",
                  "contest_won_doll",
                  "sumo_start", "sumo_win", "sumo_lose",
-                 "doll_snatch_claim", "doll_stolen", "doll_snatch_defy", "doll_snatch_flee",
+                 "doll_snatch_claim", "doll_stolen", "doll_snatch_defy",
                  "addr_human_hostile_wary", "addr_human_hostile_rude",
                  "addr_predator_remilia", "addr_predator_flandre" -> 2;
             // A junk headwear being put on, refused, mocked or taken off answers the person handling the wearer right now.

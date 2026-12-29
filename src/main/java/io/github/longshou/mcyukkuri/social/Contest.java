@@ -318,7 +318,8 @@ public final class Contest {
             var lp = loser.life().personality();
             boolean timid = lp.boldness() < 50;
             deferredBeat(loser, timid ? YukkuriAction.SHY : YukkuriAction.BOW, "contest_lost",
-                    timid ? "shy_peek" : "closed_smile", "contest_yield_polite", FaceRules.Tier.MEDIUM);
+                    timid ? "shy_peek" : "closed_smile", "contest_yield_polite", FaceRules.Tier.MEDIUM,
+                    timid ? "timid" : "plain");
         }
         if (t == POLITE_THANKS) {
             deferredBeat(winner, YukkuriAction.JOY_HOP, "contest_thanks", "happy", "contest_thanks", FaceRules.Tier.LONG);

@@ -351,7 +351,7 @@ public final class LeadFollow extends DriveGoal {
         animal.pet().care().walk().mannersAre(waits);
         turnUntil = now + ClipMarkers.of("look_around").length();
         turnAside = waits ? null : aside(owner);
-        Performances.play(animal, "sad.lead_turn", Facts.of(waits ? "wait_turn" : "harness_tug").band(waits ? "waiting" : "tugged"));
+        Performances.play(animal, "sad.lead_turn", Facts.of(waits ? "wait_turn" : "harness_tug").band(waits ? "waiting" : "tugged").to(owner));
         GameplayLog.event(animal, "lesson", "lead turn owner={} waits={} aside={} will={}", owner.getUUID(), waits, turnAside != null, will);
         return true;
     }
@@ -382,7 +382,7 @@ public final class LeadFollow extends DriveGoal {
         boolean friendly = personality.friendliness() >= 60;
         boolean bold = !friendly && traits.is(Gate.BOLDISH);
         String line = "lead_stranger_on";
-        var facts = Facts.of(line).band(scared ? "scared" : bold ? "bold" : "plain");
+        var facts = Facts.of(line).band(scared ? "scared" : bold ? "bold" : "plain").to(holder);
         animal.ownerAction();
         // A refused answer (a held reaction) is asked again a few ticks on.
         if (!Performances.play(animal, "anger.stranger_lead_on", facts.whenSpoken(ends("stranger_leashed")))) { retryAt = now + RETRY; return false; }
@@ -502,9 +502,9 @@ public final class LeadFollow extends DriveGoal {
     private boolean leaveAnswer() {
         String line = "lead_stranger_off";
         var facts = Facts.of(line).band(leave == 1 ? "fled" : leave == 2 ? "flick" : "linger");
-        clearOwnLine();
         animal.ownerAction();
         if (!Performances.play(animal, "anger.stranger_lead_off", facts.whenSpoken(ends("stranger_released")))) return false;
+        clearOwnLine();
         String face = Performances.face("anger.stranger_lead_off", facts);
         animal.beat("stranger_released", line);
         GameplayLog.event(animal, "lead", "beat=stranger_released face={} line={} leave={}", face, line, leave);

@@ -70,7 +70,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "4e021320eeb0e28eebdd58809563c984d57cbe1b",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "5442f11efd2a94998ff31bcb37d82f7aa98fa7b6",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "5c98d47b79430048f04007fd924c2e69776fa8bd",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "5669c4c26493a663c2da42deb32dd9419a39ff6a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PresentationModels.java": "e1bda5bf8827639e21090ce9f215f08efe79effe",
     "src/main/java/io/github/longshou/mcyukkuri/pose/RaincoatShell.java": "083e01aa6173861adb2913fa9e01a11a64ce4db4",
@@ -136,7 +136,7 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "12a41050cafd3244e4422b3a57748982eb73fae5",
       "standards/yukkuri-library/presentation/emotions.json": "4ecd7388916d447314e1a198d636f089e24e4ac7",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
-      "standards/yukkuri-library/presentation/moments.json": "70fbbb061896c51d72e9d8fa0c28f38c24ab7d22",
+      "standards/yukkuri-library/presentation/moments.json": "f22feaaea924ee721aa8a064b41b1c5d3f6dc6c8",
       "standards/yukkuri-library/presentation/state_overrides.json": "e6c31dde6e730786043bac1e1160e18a459b99fd",
       "standards/yukkuri-library/presentation/transitions.json": "48d637418e6c6becbda5aa0bc71dccd48ef2e560"
     }
@@ -144,8 +144,8 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "8d933b23bd05184ebea3167e7014398180d8c0ea",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "e0cc0b57c6d1826c45e8be990ebad0cdb06fd965",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "d433700f1af4d7cf762a20ed4531aa96bb9ec5d6",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "bef202062a1df6a3a3cedd21e94f7e5b6dbf08d1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "c9163285d1cbb0af833deddd0896e91c919188e2"
     }
   },
@@ -234,7 +234,7 @@
       "standards/yukkuri-library/expressions/presets/": "a5411b358c506af08a07e7884a91cf6e14ec091ed108e4adc78706ab309b729f",
       "standards/yukkuri-library/motions/": "f0e42a63207136b3c38b20205a28e2d79355fcc464d18fd90fcabbee664ae9c6",
       "standards/yukkuri-library/motions/variants/lore/": "54ce65f15c6f6f5743775151bb0e99a960cc4cc93c8bbea979ceaac880a5b1e1",
-      "standards/yukkuri-library/presentation/": "529f07404a4259516859716cf39395748650257172b85b5148afe5baba69c34d"
+      "standards/yukkuri-library/presentation/": "5762fea560f5fe077342716719359744830f9370868cbf1cf89a1b8acd7418e6"
     }
   },
   "listed": {

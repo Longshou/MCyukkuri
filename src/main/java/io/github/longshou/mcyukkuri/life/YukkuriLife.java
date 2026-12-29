@@ -3575,7 +3575,7 @@ public final class YukkuriLife {
                     SurfaceApproach.face(other, SurfaceApproach.yaw(other.position(), entity.position()));
                     other.getLookControl().setLookAt(entity, 30, 30);
                     // A guard already puffing its claim beat is already warning the approacher; keep that puff intact.
-                    boolean warned = occupant.guardingDish() || Performances.play(other, "anger.dish_guard", Facts.of("mine"));
+                    boolean warned = occupant.guardingDish() || Performances.play(other, "anger.dish_guard", Facts.of("dish_guard_claim"));
                     // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
                     if (warned) { occupant.dishPuffing = true; occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
                 }

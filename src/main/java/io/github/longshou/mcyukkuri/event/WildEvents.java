@@ -251,7 +251,7 @@ public final class WildEvents {
         Player player=level.getPlayerByUUID(s.player);
         if(!playerNear(loaded.getFirst(),player)) {finish(level,s,Phase.REFUSED,"player_left");return;}
         if(s.phase==Phase.APPROACH) {
-            if(s.phaseTicks==1)for(var e:loaded)Performances.playNoticed(e, "sad.await_caregiver", Facts.of("caregiver"));
+            if(s.phaseTicks==1)for(var e:loaded)Performances.playNoticed(e, "sad.await_caregiver", Facts.of("await_adoption"));
             if(loaded.getFirst().distanceToSqr(player)<=16)data.phase(s,Phase.WAITING);
         } else if(s.phase==Phase.WAITING && s.phaseTicks%120==1) {
             for(var e:loaded)e.showReaction(e.mind().feeling().sorrowFace(),"wait_family",FaceRules.Tier.SHORT);
@@ -323,7 +323,7 @@ public final class WildEvents {
         Scene s=WildEventData.get(level).forMember(e.getUUID(),scene -> scene.kind==Kind.ADOPTION || pleading(scene,e));
         if(s!=null && s.kind==Kind.ADOPTION){s.player=player.getUUID();WildEventData.get(level).phase(s,Phase.RESPONDING);}
         else if(s!=null && s.kind==Kind.BADGE_ARC && s.active())BadgeArcs.adopted(level,s,e,player);
-        Performances.play(e, "joy.wild_kin", Facts.of("caregiver"));HomeClaim.adopted(e,player);return true;
+        Performances.play(e, "joy.wild_kin", Facts.of("wild_adopted"));HomeClaim.adopted(e,player);return true;
     }
     public static boolean canAbandon(YukkuriEntity e, Player player) {
         return safe(e) && e.hasLineOfSight(player)

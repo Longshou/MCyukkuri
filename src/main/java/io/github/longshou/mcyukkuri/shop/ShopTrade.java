@@ -256,7 +256,7 @@ public final class ShopTrade {
         y.life().wakeForService();
         if (!y.life().isSleeping()) {
             y.playAction(joyful ? "joy_jump" : "bow");
-            Performances.play(y, "joy.shop_chosen", Facts.of(guarded ? "hello" : line).band(guarded ? "guarded" : ""));
+            Performances.play(y, "joy.shop_chosen", Facts.of(guarded && !"shop_bought".equals(line) ? "hello" : line).band(guarded ? "guarded" : "").to(p));
         }
         y.getLookControl().setLookAt(p, 30, 30);
         if (action.equals("buy_live")) ShopWindow.announceSale((ServerLevel) y.level(), y);
