@@ -116,10 +116,13 @@ final class HandArmMathTest {
         float holdTipX = twoHold.get(0).pivotX() + twoHold.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS;
         float squeezeTipX = twoSqueeze.get(0).pivotX() + twoSqueeze.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS;
         assertTrue(squeezeTipX < holdTipX, "squeeze pulls the right-hand tip closer inward");
-        float half = 2f / 16f;
-        assertTrue(holdTipX - half >= 0.3f * 0.85f, "the hand lies outside the face it carries");
+        var holdDir = new HandArmMath.Vec(twoHold.get(0).dirX(), twoHold.get(0).dirY(), twoHold.get(0).dirZ());
+        float holdExtX = HandArmMath.armSupportAlong(holdDir, new HandArmMath.Vec(1f, 0f, 0f), HandArmMath.ARM_HALF, HandArmMath.ARM_HALF);
+        assertEquals(0.3f, holdTipX - holdExtX, 0.01f, "the hand inner face kisses the carried flank");
         float underY = one.get(0).pivotY() + one.get(0).dirY() * HandArmMath.ARM_TIP_BLOCKS;
-        assertTrue(underY + half <= held.y() - 0.12f * 0.9f, "a small one sits on the hand, not behind it");
+        var oneDir = new HandArmMath.Vec(one.get(0).dirX(), one.get(0).dirY(), one.get(0).dirZ());
+        float oneExtY = HandArmMath.armSupportAlong(oneDir, new HandArmMath.Vec(0f, 1f, 0f), HandArmMath.ARM_HALF, HandArmMath.ARM_HALF);
+        assertEquals(held.y() - 0.12f, underY + oneExtY, 0.01f, "a small one sits right on the hand");
 
         var place = new HandArmMath.Vec(0f, 0f, -6f);
         var point = HandArmMath.firstPerson(HandArmMath.Mode.POINT, 1.0, true, place, 0.3f, 0.3f, 0f);
@@ -145,20 +148,61 @@ final class HandArmMathTest {
     }
 
     @Test void firstPersonArmsClearDeformedSkinAcrossAllPressures() {
-        var held = new HandArmMath.Vec(0f, -0.45f, -0.65f);
-        float half = 2f / 16f;
-        for (float p : new float[]{-0.3f, 0f, 0.35f, 0.7f, 1f, 1.08f}) {
-            // Baby (grip): arm top stays under deformed belly bottom.
-            var one = HandArmMath.firstPerson(HandArmMath.Mode.SQUEEZE, 0.26, false, held, 0.10f, 0.085f, 0f, p).get(0);
-            float armTop = one.pivotY() + one.dirY() * HandArmMath.ARM_TIP_BLOCKS + half;
-            float skinBottom = held.y() + io.github.longshou.mcyukkuri.pose.SqueezeDeform.gripBottomOffsetY(p, 0.085f);
-            assertTrue(armTop <= skinBottom, "baby belly pierced arm at p=" + p);
-
-            // Grown (clamp): arm inner face stays outside deformed flank across the arm thickness.
-            var two = HandArmMath.firstPerson(HandArmMath.Mode.SQUEEZE, 1.0, false, held, 0.375f, 0.325f, 0f, p);
-            float rightInner = two.get(0).pivotX() + two.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS - half;
-            float skinOuter = io.github.longshou.mcyukkuri.pose.SqueezeDeform.clampContactHalfWidth(p, 0.375f, 0.325f, half);
-            assertTrue(rightInner >= skinOuter, "grown cheek pierced arm at p=" + p);
+        double[][] sizes = {
+                {0.10, 0.08, 0.07}, {0.15, 0.12, 0.10}, {0.22, 0.17, 0.15}, {0.26, 0.20, 0.17},
+                {0.35, 0.27, 0.23}, {0.41, 0.31, 0.27}, {0.42, 0.32, 0.28}, {0.58, 0.44, 0.38},
+                {0.80, 0.60, 0.52}, {1.00, 0.75, 0.65}, {1.20, 0.90, 0.78}, {1.50, 1.12, 0.95},
+        };
+        float[] pitchesDeg = {-60f, -30f, 0f, 30f, 60f};
+        float[] pressures = {-0.3f, 0f, 0.25f, 0.5f, 0.75f, 1f, 1.08f};
+        float[] armHalfXs = {HandArmMath.ARM_HALF, HandArmMath.ARM_HALF_SLIM};
+        var rightVec = new HandArmMath.Vec(1f, 0f, 0f);
+        var upVec = new HandArmMath.Vec(0f, 1f, 0f);
+        var backVec = new HandArmMath.Vec(0f, 0f, 1f);
+        for (var s : sizes) {
+            double ws = s[0];
+            float hw = (float) s[1] * 0.5f, hh = (float) s[2] * 0.5f, hd = hw * 0.8f;
+            for (float pitchDeg : pitchesDeg) {
+                float pitchRad = (float) Math.toRadians(pitchDeg);
+                for (boolean leftMain : new boolean[]{false, true}) {
+                    var off = HandArmMath.heldBodyOffset(hw, hh, pitchRad, ws, leftMain, false);
+                    // Convert head-frame offset into camera space (+X right, +Y up, -Z forward).
+                    var center = new HandArmMath.Vec(off.x(), off.y(), -off.forward());
+                    for (float armHalfX : armHalfXs) {
+                        for (float p : pressures) {
+                            for (var mode : new HandArmMath.Mode[]{HandArmMath.Mode.HOLD, HandArmMath.Mode.SQUEEZE}) {
+                                var arms = HandArmMath.firstPersonInFrame(mode, ws, leftMain, center,
+                                        rightVec, upVec, backVec, hw, hh, hd, p, armHalfX, HandArmMath.ARM_HALF);
+                                if (!off.twoHands()) {
+                                    assertEquals(1, arms.size());
+                                    var arm = arms.get(0);
+                                    float tipY = arm.pivotY() + arm.dirY() * HandArmMath.ARM_TIP_BLOCKS;
+                                    var dir = new HandArmMath.Vec(arm.dirX(), arm.dirY(), arm.dirZ());
+                                    float armTop = tipY + HandArmMath.armSupportAlong(dir, upVec, armHalfX, HandArmMath.ARM_HALF);
+                                    float skinBottom = center.y() + io.github.longshou.mcyukkuri.pose.SqueezeDeform.gripBottomOffsetY(p, hh);
+                                    assertEquals(skinBottom, armTop, 0.009f,
+                                            "single-hand gap >= 0.01 at ws=" + ws + " pitch=" + pitchDeg + " p=" + p);
+                                    assertTrue(armTop <= skinBottom + 0.002f,
+                                            "arm pierced belly at ws=" + ws + " pitch=" + pitchDeg + " p=" + p);
+                                } else {
+                                    assertEquals(2, arms.size());
+                                    for (var arm : arms) {
+                                        float side = arm.right() ? 1f : -1f;
+                                        float tipX = arm.pivotX() + arm.dirX() * HandArmMath.ARM_TIP_BLOCKS;
+                                        var dir = new HandArmMath.Vec(arm.dirX(), arm.dirY(), arm.dirZ());
+                                        float innerX = tipX - side * HandArmMath.armSupportAlong(dir, rightVec, armHalfX, HandArmMath.ARM_HALF);
+                                        float skinOuter = center.x() + side * io.github.longshou.mcyukkuri.pose.SqueezeDeform.clampContactHalfWidth(p, hw, hh, HandArmMath.ARM_HALF);
+                                        assertEquals(skinOuter, innerX, 0.009f,
+                                                "two-hand gap >= 0.01 at ws=" + ws + " pitch=" + pitchDeg + " p=" + p);
+                                        assertTrue(side * (innerX - skinOuter) >= -0.002f,
+                                                "arm pierced cheek at ws=" + ws + " pitch=" + pitchDeg + " p=" + p);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 

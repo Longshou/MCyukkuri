@@ -120,6 +120,15 @@ final class SqueezeMarksTest {
         float c3 = SqueezeMarks.maxKeptForWounds(List.of(sev3));
         assertTrue(c1 > 0f && c1 < c2 && c2 < c3 && c3 <= SqueezeMarks.MAX_KEPT,
                 "kept cap must increase continuously with wound weight: " + c1 + " < " + c2 + " < " + c3);
+        // After a ~3.5 s full squeeze on a baby (2 bruise sites -> >=2.0 pts, or merged >=1.5 pts), kept waist must exceed 1/3 of full pinch.
+        var baby2 = new BodyWound(new UUID(0, 21), WoundKind.DENT, 0, 0.2f, 0.2f, 1, 1f, 0, 0, 1, WoundShape.BLUNT, 1f);
+        assertTrue(SqueezeMarks.maxKeptForWounds(List.of(sev1, baby2)) >= 0.40f,
+                "2-site baby bruise must allow clearly visible waist (>= 0.40)");
+        float babyHeld = 0f;
+        float babySoft = SqueezeMarks.softness(0.26, false);
+        for (int t = 1; t <= 70; t++) babyHeld = Math.min(SqueezeMarks.MAX_KEPT, babyHeld + SqueezeMarks.keptGainPerTick(SqueezeMarks.pressForce(t), babySoft));
+        float babyAfter35s = Math.min(babyHeld, SqueezeMarks.maxKeptForWounds(List.of(sev1, baby2)));
+        assertTrue(babyAfter35s >= 1f / 3f, "baby kept deformation after 3.5 s full hold must be >= 1/3 pinch: " + babyAfter35s);
 
         // Babies give way faster than adults.
         assertTrue(SqueezeMarks.keptGainPerTick(1f, SqueezeMarks.softness(0.22, false))

@@ -19,8 +19,9 @@ public final class HandArmMath {
     public static final float ARM_TIP_BLOCKS = 10f / 16f;
     /** World-space distance from a player's shoulder pivot to the end of the vanilla arm (10 / 16 * 0.9375). */
     public static final float ARM_REACH = ARM_TIP_BLOCKS * PLAYER_SCALE;
-    /** Half the thickness of the arm: what it holds lies on its skin, not on its middle. */
-    private static final float ARM_HALF = 2f / 16f;
+    /** Half the thickness of the vanilla player arm (wide 4 px -> 2/16, slim 3 px -> 1.5/16 along local X, 2/16 along local Z). */
+    public static final float ARM_HALF = 2f / 16f;
+    public static final float ARM_HALF_SLIM = 1.5f / 16f;
     /** World-space lateral offset of either shoulder pivot from the player's midline (5 / 16 * 0.9375). */
     public static final float SHOULDER_X = 5f / 16f * PLAYER_SCALE;
     /** World-space eye-to-shoulder vertical offsets (standing and crouching). */
@@ -161,16 +162,70 @@ public final class HandArmMath {
         float p = squeezePressure;
         float armHalfWorld = ARM_HALF * PLAYER_SCALE;
         if (!off.twoHands()) {
-            float ry = off.shoulderRelY() + (p == 0f ? -halfHeight * 0.65f : SqueezeDeform.gripBottomOffsetY(p, halfHeight) - armHalfWorld * 0.5f);
-            return new Vec(off.x(), shY + ry * cosP - off.forward() * sinP, ry * sinP + off.forward() * cosP);
+            var body = new Vec(off.x(), shY + off.shoulderRelY() * cosP - off.forward() * sinP, off.shoulderRelY() * sinP + off.forward() * cosP);
+            var grip = singleGripPoint(body, new Vec(0f, 1f, 0f), new Vec(0f, 0f, -1f), halfHeight, halfWidth * 0.8f, p);
+            float sx = rightArm ? SHOULDER_X : -SHOULDER_X;
+            var sh = new Vec(sx, shY, 0f);
+            var d = unit(sub(grip, sh));
+            float ext = armSupportAlong(d, new Vec(0f, 1f, 0f), armHalfWorld, armHalfWorld);
+            return new Vec(grip.x(), grip.y() - ext, grip.z());
         }
         float side = rightArm ? 1f : -1f;
-        float flank = p == 0f ? Math.min(halfWidth * 0.95f, 0.52f)
-                : Math.min(SqueezeDeform.clampContactHalfWidth(p, halfWidth, halfHeight, armHalfWorld) + armHalfWorld, 0.52f);
-        float tx = side * Math.max(0.02f, flank);
+        float flank = SqueezeDeform.clampContactHalfWidth(p, halfWidth, halfHeight, armHalfWorld);
+        float tx = side * Math.max(0.02f, flank + armHalfWorld);
         float gripF = off.forward() - off.gripBack();
         float ry = off.shoulderRelY();
         return new Vec(tx, shY + ry * cosP - gripF * sinP, ry * sinP + gripF * cosP);
+    }
+
+    private static Vec addScale(Vec a, Vec b, float s) { return new Vec(a.x + b.x * s, a.y + b.y * s, a.z + b.z * s); }
+    private static Vec sub(Vec a, Vec b) { return new Vec(a.x - b.x, a.y - b.y, a.z - b.z); }
+    private static float dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+    private static Vec unit(Vec v) {
+        float len = (float) Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        return len < 1e-5f ? new Vec(0f, 0f, -1f) : new Vec(v.x / len, v.y / len, v.z / len);
+    }
+
+    /**
+     * Computes the exact support distance along unit {@code normal} of the oriented vanilla arm cross-section
+     * ({@code [-armHalfX, +armHalfX]} x {@code [-armHalfZ, +armHalfZ]}) rotated from local {@code +Y} to unit {@code dir}
+     * via the same minimal-arc quaternion as {@code Quaternionf.rotationTo((0, 1, 0), dir)}.
+     */
+    public static float armSupportAlong(Vec dir, Vec normal, float armHalfX, float armHalfZ) {
+        float qx, qz, qw;
+        if (dir.y > 0.999999f) {
+            return armHalfX * Math.abs(normal.x) + armHalfZ * Math.abs(normal.z);
+        }
+        if (dir.y < -0.999999f) {
+            return armHalfX * Math.abs(normal.x) + armHalfZ * Math.abs(normal.z);
+        }
+        qx = dir.z;
+        qz = -dir.x;
+        qw = 1f + dir.y;
+        float invLen = 1f / (float) Math.sqrt(qx * qx + qz * qz + qw * qw);
+        qx *= invLen; qz *= invLen; qw *= invLen;
+        // Rotate (1, 0, 0) and (0, 0, 1) by q = (qx, 0, qz, qw).
+        Vec lx = new Vec(1f - 2f * qz * qz, 2f * qz * qw, 2f * qx * qz);
+        Vec lz = new Vec(2f * qx * qz, -2f * qx * qw, 1f - 2f * qx * qx);
+        return armHalfX * Math.abs(dot(lx, normal)) + armHalfZ * Math.abs(dot(lz, normal));
+    }
+
+    /** Single canonical grip point on the underside of the pinched waist for one-handed hold/squeeze. */
+    public static Vec singleGripPoint(Vec bodyCenter, Vec bodyUp, Vec bodyBack, float halfHeight, float halfDepth, float pressure) {
+        float bottomOffset = SqueezeDeform.gripBottomOffsetY(pressure, halfHeight);
+        float tuckBack = Math.min(halfDepth * 0.25f, 0.045f);
+        return addScale(addScale(bodyCenter, bodyUp, bottomOffset), bodyBack, tuckBack);
+    }
+
+    /** Single canonical grip point on a flank (rising from lower cheek while held to pinched waist while squeezed). */
+    public static Vec clampGripPoint(Vec bodyCenter, Vec bodyRight, Vec bodyUp, Vec bodyBack,
+                                     float halfWidth, float halfHeight, float halfDepth, boolean right, float pressure, float armHalfZ) {
+        float side = right ? 1f : -1f;
+        float flank = SqueezeDeform.clampContactHalfWidth(pressure, halfWidth, halfHeight, armHalfZ);
+        float rise = smooth(pressure, 0.02f, 0.30f);
+        float offY = -halfHeight * lerp(0.50f, 0.0f, rise);
+        float tuckBack = Math.min(halfDepth * 0.12f, 0.04f);
+        return addScale(addScale(addScale(bodyCenter, bodyRight, side * flank), bodyUp, offY), bodyBack, tuckBack);
     }
 
     /** Reconstructs the world-space wrist tip relative to the operator's eye position from vanilla model angles (for testing). */
@@ -270,24 +325,47 @@ public final class HandArmMath {
             return List.of(aim(!leftMain, new Vec(side * 0.44f, -0.66f, 0.05f),
                     new Vec(side * 0.40f, -0.12f + (float) Math.sin(wave) * 0.09f, -0.72f + (float) Math.cos(wave) * 0.05f)));
         }
+        return firstPersonInFrame(mode, worldScale, leftMain, heldCamCenter,
+                new Vec(1f, 0f, 0f), new Vec(0f, 1f, 0f), new Vec(0f, 0f, 1f),
+                halfWidth, halfHeight, halfWidth * 0.8f, squeezePressure, ARM_HALF, ARM_HALF);
+    }
+
+    /**
+     * Exact world/camera-space first-person arm placement computed from the body's real oriented frame and the single canonical
+     * grip point on the deformed skin ({@link #singleGripPoint} / {@link #clampGripPoint}), with no hand-FOV distortion.
+     */
+    public static List<FirstPersonArm> firstPersonInFrame(Mode mode, double worldScale, boolean leftMain,
+            Vec bodyCenter, Vec bodyRight, Vec bodyUp, Vec bodyBack,
+            float halfWidth, float halfHeight, float halfDepth, float squeezePressure, float armHalfX, float armHalfZ) {
+        if (mode == Mode.NONE || mode == Mode.POINT || mode == Mode.BECKON) return List.of();
         float p = squeezePressure;
-        float cz = Math.min(heldCamCenter.z, -0.45f);
         if (!twoHands(mode, worldScale)) {
             float s = leftMain ? -1f : 1f;
-            // It sits on the closed hand; its face is square to the eyes and the arm tracks the warped belly bottom.
-            float bottomOffset = SqueezeDeform.gripBottomOffsetY(p, halfHeight);
-            var target = new Vec(heldCamCenter.x, heldCamCenter.y + bottomOffset - ARM_HALF - 0.005f, cz);
-            return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.45f, -0.18f), target));
+            var shoulder = new Vec(s * 0.36f, -0.44f, -0.06f);
+            var grip = singleGripPoint(bodyCenter, bodyUp, bodyBack, halfHeight, halfDepth, p);
+            Vec target = grip;
+            for (int i = 0; i < 3; i++) {
+                var d = unit(sub(target, shoulder));
+                float ext = armSupportAlong(d, bodyUp, armHalfX, armHalfZ);
+                target = addScale(grip, bodyUp, -ext);
+            }
+            return List.of(aim(!leftMain, shoulder, target));
         }
-        // Held it is carried from below at its two sides; as pressure builds it rises to clamp the cheeks at body centre,
-        // staying flush outside the deformed flank across the arm's thickness (matching hand-sketch-1227/engine.js).
-        float near = Math.min(cz + halfWidth * 0.9f, -0.45f);
-        float sideOffset = SqueezeDeform.clampContactHalfWidth(p, halfWidth, halfHeight, ARM_HALF) + ARM_HALF + 0.005f;
-        float rise = smooth(p, 0.02f, 0.30f);
-        float ty = heldCamCenter.y - halfHeight * lerp(0.60f, 0.0f, rise);
-        return List.of(
-                aim(true, new Vec(0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x + sideOffset, ty, near)),
-                aim(false, new Vec(-0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x - sideOffset, ty, near)));
+        var arms = new FirstPersonArm[2];
+        for (int idx = 0; idx < 2; idx++) {
+            boolean right = idx == 0;
+            float side = right ? 1f : -1f;
+            var shoulder = new Vec(side * 0.48f, -0.42f, -0.08f);
+            var grip = clampGripPoint(bodyCenter, bodyRight, bodyUp, bodyBack, halfWidth, halfHeight, halfDepth, right, p, armHalfZ);
+            Vec target = grip;
+            for (int i = 0; i < 3; i++) {
+                var d = unit(sub(target, shoulder));
+                float ext = armSupportAlong(d, bodyRight, armHalfX, armHalfZ);
+                target = addScale(grip, bodyRight, side * ext);
+            }
+            arms[idx] = aim(right, shoulder, target);
+        }
+        return List.of(arms[0], arms[1]);
     }
 
     private static FirstPersonArm aim(boolean right, Vec shoulderHint, Vec target) {

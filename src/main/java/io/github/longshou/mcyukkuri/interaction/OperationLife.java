@@ -982,9 +982,14 @@ public final class OperationLife {
             forward=forward.lengthSqr()<1e-6?Vec3.directionFromRotation(0,actor.getYRot()):forward.normalize();
             var right=new Vec3(-forward.z,0,forward.x);
             boolean leftMain=actor instanceof Player p&&p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
-            var off=HandArmMath.heldBodyOffset(entity.getBbWidth()*0.5f,entity.getBbHeight()*0.5f,
+            float kg=entity.keptGrip(),kc=entity.keptClamp();
+            float kx=Math.max(SqueezeDeform.axisScaleX(kg,kc),SqueezeDeform.axisScaleZ(kg,kc));
+            float ky=SqueezeDeform.axisScaleY(kg,kc);
+            float restHalfW=entity.getBbWidth()*0.5f/Math.max(0.25f,kx);
+            float restHalfH=entity.getBbHeight()*0.5f/Math.max(0.25f,ky);
+            var off=HandArmMath.heldBodyOffset(restHalfW,restHalfH,
                     actor.getXRot()*(float)(Math.PI/180.0),entity.growthScale()*entity.getScale(),leftMain,actor.isCrouching());
-            var hand=actor.getEyePosition().add(right.scale(off.x())).add(0,off.y()-entity.getBbHeight()*0.5,0).add(forward.scale(off.z()));
+            var hand=actor.getEyePosition().add(right.scale(off.x())).add(0,off.y()-restHalfH,0).add(forward.scale(off.z()));
             moveTo(entity.position().lerp(hand,OperationRules.glide(elapsed,HAND_TICKS)),CARRY_SPEED);
             // In the hand its face is to the one who holds it, wherever that one turns.
             Motor.face(entity,actor.getYRot()+180);

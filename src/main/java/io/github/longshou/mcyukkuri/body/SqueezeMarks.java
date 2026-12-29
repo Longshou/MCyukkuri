@@ -186,8 +186,8 @@ public final class SqueezeMarks {
 
     /**
      * Upper bound on total kept deformation derived strictly from active {@code DENT/BLUNT} wounds so shape and wound
-     * remain one truth: zero with no bruise wound, rising smoothly from ~0.05 (first bruise) through ~0.23 (grade 2) to
-     * {@link #MAX_KEPT} (grade 3).
+     * remain one truth: zero with no bruise wound, rising smoothly from ~0.29 (single light bruise) through ~0.43
+     * (2-site baby bruise after ~3.5 s full squeeze) to {@link #MAX_KEPT} (grade 2/3 crush).
      */
     public static float maxKeptForWounds(List<BodyWound> wounds) {
         float total = 0f;
@@ -197,7 +197,7 @@ public final class SqueezeMarks {
             }
         }
         if (total <= 0f) return 0f;
-        return Math.clamp(total * 0.09f - 0.04f, 0f, MAX_KEPT);
+        return Math.clamp(MAX_KEPT * (1f - (float) Math.exp(-0.75 * total)), 0f, MAX_KEPT);
     }
 
     /** Highest severity among active {@code DENT/BLUNT} wounds (0 if none). */
