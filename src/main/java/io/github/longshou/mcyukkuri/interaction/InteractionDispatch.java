@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.CarrierItem;
 import io.github.longshou.mcyukkuri.item.NotebookItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
+import io.github.longshou.mcyukkuri.item.RaincoatItem;
 import io.github.longshou.mcyukkuri.item.SwaddleItem;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.DailyLife;
@@ -90,7 +91,9 @@ public final class InteractionDispatch {
             refuse(player,target,CareAction.UNWRAP.key(),"owner");
             return false;
         }
-        return target.pet().care().putOnSwaddle(player,stack);
+        return stack.getItem() instanceof RaincoatItem
+                ? target.pet().care().putOnRaincoat(player,stack)
+                : target.pet().care().putOnSwaddle(player,stack);
     }
     public static boolean hangAccessory(Player player,YukkuriEntity target,InteractionHand hand){
         if(!requireReach(player,target,5))return false;
@@ -330,7 +333,7 @@ public final class InteractionDispatch {
         reason=action.shears()?(operation.toolReady(false)?null:"busy"):held||handover?operation.heldRefusal(action):operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
-        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.PRAISE||action==CareAction.ALLOW_EAT||action==CareAction.CMD_POINT||action.command()){
+        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.REMOVE_RAINCOAT||action==CareAction.PRAISE||action==CareAction.ALLOW_EAT||action==CareAction.CMD_POINT||action.command()){
             if(!ownsPet(player,target))return "owner";
         }
         if(voiced&&!ownsPet(player,target))return "owner";
@@ -371,6 +374,7 @@ public final class InteractionDispatch {
                     : target.pet().visibleGrade() == BadgeGrade.NONE ? "badge"
                     : !(ownsPet(player, target) || target.pet().collectible()) ? "owner" : null;
             case UNWRAP -> target.leafSwaddle().worn()||target.pet().care().swaddled()?null:"swaddle";
+            case REMOVE_RAINCOAT -> target.pet().care().raincoated()?null:"raincoat";
             case TRIM_HAIR, CUT_LEFT, CUT_RIGHT -> (~target.body().hairLoss()&action.hairParts())!=0?null:"hair";
             case STERILIZE_STALK -> site!=SterilizationSite.Site.STALK||!target.family().canCutStalk()||target.family().stimulation()==0?"condition":null;
             case STERILIZE_BELLY -> site!=SterilizationSite.Site.BELLY||!target.family().canCutBelly()||target.family().stimulation()==0?"condition":null;

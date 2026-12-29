@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.body.BodyPart;
 import io.github.longshou.mcyukkuri.body.MalnutritionRule;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
@@ -9,6 +10,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
+import io.github.longshou.mcyukkuri.pet.RaincoatRules;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -268,7 +270,7 @@ public final class FamilyLife {
     private Rendezvous.Site catchSite;
     private boolean catchWaiting;
     /** A hurt newborn's fall (bump), a parent's comfort of it, and the hat errand of an orphaned catch hat; all transient. */
-    private boolean bumped;
+    private boolean bumped, coatHurt;
     private int bumpTicks, comfortTicks, comfortNear;
     private UUID comfortBaby;
     private static final int COMFORT=200;
@@ -1655,10 +1657,11 @@ public final class FamilyLife {
             BirthStaging.caption(parent,"漏接落水：新生儿掉进水里，无法自救，须亲油及时救起，否则溺亡");return;
         }else if(outcome.equals("GROUND")){
             // The uncushioned fall (project original): a thud, a small bounce, a real wound through the ordinary injury record, a cry; never lethal.
+            boolean alreadyHurt=coatHurt;
             bumped=true;bumpTicks=140;BirthStaging.thud(entity);BirthStaging.whimper(entity);
-            float lost=Math.min(2f,entity.getHealth()-1f),healthBefore=entity.getHealth();
+            float healthBefore=entity.getHealth(),lost=alreadyHurt?0f:Math.min(2f,healthBefore-1f);
             if(lost>0)entity.hurt(level().damageSources().fall(),lost);
-            GameplayLog.event(entity,"family","birth impact injury lost={} health={}->{}",String.format(Locale.ROOT,"%.1f",Math.max(0f,lost)),healthBefore,entity.getHealth());
+            GameplayLog.event(entity,"family","birth impact injury lost={} health={}->{} coatHurt={}",String.format(Locale.ROOT,"%.1f",Math.max(0f,lost)),healthBefore,entity.getHealth(),alreadyHurt);
             // The bounce is this body's own small-hop impulse (Gesture HOP_SMALL), thrown from its own decision tick.
             double lift=Gesture.smallHopImpulse(entity);var motion=entity.getDeltaMovement();
             if(lift>0)entity.motor().run(BIRTH_BODY,new Launch(new Vec3(motion.x,lift,motion.z),"birth_impact"));
@@ -1671,6 +1674,24 @@ public final class FamilyLife {
         int sleeps=sleepsOn();wakesAt=level().getGameTime()+sleeps;
         greetFaced=false;Performances.play(entity, "joy.newborn_land", Facts.of("newborn").band(sleeps>0?"sleeps_on":"wakes"));
     }
+    /** Born under an unremoved raincoat: crushed with survivable damage and a real dent wound. */
+    void coatCrushed(YukkuriEntity mother){
+        if(coatHurt||entity.level().isClientSide||!entity.isAlive())return;
+        coatHurt=true;bumped=true;bumpTicks=140;
+        float before=entity.getHealth(),lost=RaincoatRules.crushDamage(before,entity.getMaxHealth());
+        if(lost>0)entity.hurt(level().damageSources().cramming(),lost);
+        boolean wounded=entity.body().woundAt(BodyPart.SIDE,"dent",2);
+        BirthStaging.thud(entity);BirthStaging.whimper(entity);
+        entity.mind().felt(EmotionEvent.WOUND_DISTRESS);
+        Performances.play(entity,"sad.newborn_dropped",Facts.of("wounded"));
+        if(mother!=null&&mother.isAlive()&&!mother.life().isSleeping()){
+            mother.mind().felt(EmotionEvent.FRIGHTENED);
+            BirthStaging.sweat(mother);
+        }
+        GameplayLog.event(entity,"family","birth raincoat injury mother={} lost={} health={}->{} wound={}",
+                mother==null?null:mother.getUUID(),String.format(Locale.ROOT,"%.1f",lost),before,entity.getHealth(),wounded?"dent":"none");
+    }
+    public boolean coatHurt() { return coatHurt; }
     /** Cut-stalk newborn looks round after waking: living parent first, else nearby grown yukkuri decide by their own numbers, else nearest player becomes owner (PET at once), else stray alone. */
     private void tickStemBirthChoice() {
         if (!stemChoicePending) return;
@@ -2116,6 +2137,7 @@ public final class FamilyLife {
         return !entity.level().isClientSide && canConceive(FamilyData.BirthKind.STEM) && entity.isAlive() && !entity.inert() && adult() && !elder()
                 && !entity.body().dying() && entity.body().coreIntact()
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri()
+                && FamilyData.mateWearRefusal(entity, null) == null
                 && (gestations.isEmpty() ? recovery==0 : canAddStalkWhileCarrying()) && !awaitingLanding && !birthDuty();
     }
     /** The victim's own side of an aftermath (its deciding pass): it carries the recorded STEM brood(s), and is hurt and frightened by each. The source gains no partner or care role. */
@@ -2177,6 +2199,7 @@ public final class FamilyLife {
                 &&entity.life().nutrition()>=65&&entity.life().energy()>=50&&entity.life().hygiene()>=40
                 &&entity.getHealth()>=entity.getMaxHealth()*.8&&entity.body().condition().readyForReproduction()
                 &&!entity.conditions().blocksConception()
+                &&FamilyData.mateWearRefusal(entity,null)==null
                 &&nestStand()!=null;
     }
     public void partnerConceived(UUID other) {

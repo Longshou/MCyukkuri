@@ -36,7 +36,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * driven by game ticks only. All numbers are project-original.
  */
 public final class PetRequests {
-    public enum Kind { FOOD, WARM, NUZZLE, PLAY, SNACK, WALK, WATER, HOME_WATER, TOILET }
+    public enum Kind { FOOD, WARM, NUZZLE, PLAY, SNACK, WALK, WATER, HOME_WATER, TOILET, UNCOAT }
     private static final int REQUEST_MASK = (1 << Kind.values().length) - 1;
     /** Ticks between looks for a need, between two requests of one pet, a request's lifetime; requests per pet and per owner and game day. */
     public static final int INTERVAL = 100, COOLDOWN = 2400, LIFETIME = 1200, PER_DAY = 6, PER_OWNER = 12;
@@ -91,6 +91,8 @@ public final class PetRequests {
     }
     private Kind pick(Player owner) {
         var life = animal.life(); var daily = animal.dailyLife(); var pet = animal.pet();
+        // A pregnant pet wearing a raincoat asks for help taking it off before birth.
+        if (ready(Kind.UNCOAT) && pet.care().raincoatBirthAsking()) return Kind.UNCOAT;
         // A body wrapped up with a load it cannot get rid of asks to be let out before anything else.
         if (ready(Kind.TOILET) && pet.care().swaddled() && life.wrapAsking()) return Kind.TOILET;
         if (ready(Kind.FOOD) && life.nutrition() < 45
@@ -126,6 +128,7 @@ public final class PetRequests {
         else if (!ready(Kind.TOILET) && animal.pet().care().swaddled()
                 && animal.level().getGameTime() - lastAt >= WrapStrain.petToiletRepeatDelay(life.personality().temperament(), life.wrapStuck()))
             relieved(Kind.TOILET);
+        if (!animal.pet().care().raincoatBirthAsking()) relieved(Kind.UNCOAT);
         if (!ready(Kind.WATER) && waterAnswered(life)) relieved(Kind.WATER);
         if (!life.temperature().cold() || animal.pet().care().swaddled()) relieved(Kind.WARM);
         if (daily.affectionNeed() <= 50) relieved(Kind.NUZZLE);
@@ -170,11 +173,14 @@ public final class PetRequests {
         if (kind != null) start(kind, owner);
     }
 
+    private static boolean isCasual(Kind kind) {
+        return kind == Kind.NUZZLE || kind == Kind.PLAY || kind == Kind.SNACK || kind == Kind.WALK;
+    }
     // the request itself
-    private void start(Kind kind, Player owner) {
+    private boolean start(Kind kind, Player owner) {
         // One outcome per ask: the request exists only with its voice. A voice the body's own face refused leaves nothing behind (no
         // budget spent, no cooldown), and the next look tries again.
-        if (!voice(kind)) return;
+        if (!voice(kind)) return false;
         pending = kind; left = LIFETIME; lastAt = animal.level().getGameTime(); today++; walked = 0;
         baseAffection = animal.dailyLife().affectionNeed(); baseBoredom = animal.dailyLife().boredom();
         if (kind == Kind.WARM) animal.mind().felt(EmotionEvent.CHILLED);
@@ -184,6 +190,7 @@ public final class PetRequests {
         }
         GameplayLog.event(animal,"request","started kind={} owner={} today={} nutrition={} affectionNeed={} boredom={} dryness={}",
                 kind,owner.getUUID(),today,animal.life().nutrition(),baseAffection,baseBoredom,animal.life().dryness());
+        return true;
     }
     /** Action, face, speech and the icon card of the request (also repeated by "ask"); false when the face was refused and nothing was shown. */
     private boolean voice(Kind kind) {
@@ -197,6 +204,7 @@ public final class PetRequests {
             case WALK -> "ask_walk";
             case HOME_WATER -> "want_water_home";
             case TOILET -> animal.life().wrapStuck() ? "wrap_stuck" : "wrap_ask";
+            case UNCOAT -> "raincoat_birth_ask";
         };
         var personality = animal.life().personality();
         var bond = personality.relation(animal.pet().owner());
@@ -214,10 +222,12 @@ public final class PetRequests {
                 : switch (kind) { case FOOD -> predator ? "water" : "food"; case WALK -> "walk"; case HOME_WATER -> "water"; default -> "plain"; };
         var facts = Facts.of(event).band(demand ? "demand" : band).to(animal.pet().presentOwner());
         // the insulting demand line is for strays facing strangers; a pet asks its keeper
-        String moment = kind == Kind.TOILET ? (animal.life().wrapStuck() ? "sad.wrap_stuck" : "sad.need_care") : "anger.request_voice";
+        String moment = kind == Kind.TOILET ? (animal.life().wrapStuck() ? "sad.wrap_stuck" : "sad.need_care")
+                : kind == Kind.UNCOAT ? "sad.need_care" : "anger.request_voice";
         boolean shown = kind == Kind.TOILET
                 ? (animal.life().wrapStuck() ? Performances.play(animal, "sad.wrap_stuck", facts)
                         : Performances.play(animal, "sad.need_care", facts))
+                : kind == Kind.UNCOAT ? Performances.play(animal, "sad.need_care", facts)
                 : Performances.play(animal, "anger.request_voice", facts);
         if (!shown) return false;
         GameplayLog.event(animal,"request","beat=ask face={} line={} kind={}",
@@ -234,6 +244,7 @@ public final class PetRequests {
             case WALK -> Staging.itemCard(level(), at, new ItemStack(Items.LEAD), 100, .55f);
             case HOME_WATER -> Staging.itemCard(level(), at, new ItemStack(Items.WATER_BUCKET), 100, .55f);
             case TOILET -> Staging.itemCard(level(), at, new ItemStack(ModItems.TOILET.get()), 100, .55f);
+            case UNCOAT -> Staging.itemCard(level(), at, new ItemStack(ModItems.RAINCOAT.get()), 100, .55f);
         };
         return true;
     }
@@ -256,6 +267,7 @@ public final class PetRequests {
             case SNACK -> null; // answered by the sweet itself (PetCare.snackEaten)
             case HOME_WATER -> DomainHooks.longAway(animal) ? null : Closure.GIVEN;
             case TOILET -> !animal.pet().care().swaddled() ? Closure.GIVEN : !life.wrapAsking() ? Closure.MET : null;
+            case UNCOAT -> !animal.pet().care().raincoated() || !animal.pet().care().raincoatBirthAsking() ? Closure.MET : null;
         };
     }
 
@@ -353,6 +365,7 @@ public final class PetRequests {
         clear();
         expiredNeeds |= 1 << kind.ordinal();
         var pet = animal.pet();
+        if (kind == Kind.UNCOAT) pet.care().delayUncoat();
         pet.addStress(1);
         var nearbyOwner=ownerNear();
         if (nearbyOwner == null) {
@@ -366,6 +379,38 @@ public final class PetRequests {
         }
         GameplayLog.event(animal,"request","expired kind={} owner={} ownerNearby=true ignoredToday={} sulking={} stress={} -> {}",
                 kind,nearbyOwner.getUUID(),ignoredNear,sulked,stressBefore,pet.stress());
+    }
+
+    /**
+     * Urgent pre-birth plea while wearing a raincoat: follows pauses (busy/rules/lessons/sleep/panic),
+     * preempts an open casual request without counting it ignored, leaves other urgent requests intact,
+     * and repeats its voice without resetting lifetime so an ignored plea expires like other requests.
+     * Counts toward daily totals via {@link #start(Kind, Player)}; opening skips the casual {@link #COOLDOWN}
+     * and {@link #PER_DAY}/{@link #PER_OWNER} caps.
+     */
+    public void askUncoat() {
+        var pet = animal.pet();
+        if (!pet.isPet() || !pet.care().raincoatBirthAsking() || pet.busy() || pet.lessons().awaitingFeedback()
+                || pet.care().habitWindow() || pet.conscience().answeringRule() || animal.duty().holds(Duty.Kind.RULES)
+                || animal.life().isSleeping() || animal.isPanicking()) return;
+        var owner = ownerNear();
+        if (owner == null) return;
+        switch (RaincoatRules.uncoatAction(pending != null, pending == Kind.UNCOAT, pending != null && isCasual(pending))) {
+            case SKIP -> {}
+            case REPEAT_VOICE -> voice(Kind.UNCOAT);
+            case OPEN -> {
+                if (start(Kind.UNCOAT, owner)) relieved(Kind.UNCOAT);
+            }
+            case PREEMPT -> {
+                var replaced = pending;
+                int remaining = left;
+                if (start(Kind.UNCOAT, owner)) {
+                    relieved(Kind.UNCOAT);
+                    GameplayLog.event(animal, "request", "preempted kind={} by=UNCOAT owner={} remainingTicks={}",
+                            replaced, owner.getUUID(), remaining);
+                }
+            }
+        }
     }
 
     /** "Ask how it is" with a request open: the pet says it again. Returns whether there was one. */

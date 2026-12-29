@@ -348,7 +348,7 @@ public final class FoundShelter implements MotorOwner {
                 && y.subspecies().kind() != SubspeciesLife.Kind.SHELL_MARISA
                 && !RareForms.kotatsu(y)
                 && !y.isVehicle() && !y.isPassenger()
-                && !y.pet().care().swaddled() && !y.leafSwaddle().worn();
+                && !y.pet().care().swaddled() && !y.pet().care().raincoated() && !y.leafSwaddle().worn();
     }
 
     public static boolean canWearPaperCoverNow(YukkuriEntity y) {

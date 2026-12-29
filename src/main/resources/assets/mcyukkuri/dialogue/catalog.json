@@ -613325,6 +613325,363 @@
     "variant": "proud"
   },
   {
+    "id": "reimu.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.reimu.adult.s_raincoat_birth_ask_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.reimu.adult.s_raincoat_birth_ask_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.reimu.adult.s_raincoat_birth_ask_polite",
+    "variant": "polite"
+  },
+  {
+    "id": "marisa.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.marisa.adult.s_raincoat_birth_ask_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.marisa.adult.s_raincoat_birth_ask_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.marisa.adult.s_raincoat_birth_ask_polite",
+    "variant": "polite"
+  },
+  {
+    "id": "alice.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.alice.adult.s_raincoat_birth_ask_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.alice.adult.s_raincoat_birth_ask_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.alice.adult.s_raincoat_birth_ask_polite",
+    "variant": "polite"
+  },
+  {
+    "id": "chen.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.chen.adult.s_raincoat_birth_ask_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.chen.adult.s_raincoat_birth_ask_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.chen.adult.s_raincoat_birth_ask_polite",
+    "variant": "polite"
+  },
+  {
+    "id": "patchouli.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 134,
+    "sound": "voice.original.patchouli.adult.s_raincoat_birth_ask_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.patchouli.adult.s_raincoat_birth_ask_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.patchouli.adult.s_raincoat_birth_ask_polite",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 127,
+    "sound": "voice.original.myon.miyo.adult.s_raincoat_birth_ask_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.myon.miyo.adult.s_raincoat_birth_ask_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.myon.miyo.adult.s_raincoat_birth_ask_polite",
+    "quirk": "miyo",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.kinbao.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 131,
+    "sound": "voice.original.myon.kinbao.adult.s_raincoat_birth_ask_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.myon.kinbao.adult.s_raincoat_birth_ask_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.myon.kinbao.adult.s_raincoat_birth_ask_polite",
+    "quirk": "kinbao",
+    "variant": "polite"
+  },
+  {
+    "id": "remilia.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 159,
+    "sound": "voice.original.remilia.adult.s_raincoat_birth_ask_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.remilia.adult.s_raincoat_birth_ask_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.remilia.adult.s_raincoat_birth_ask_polite",
+    "variant": "polite"
+  },
+  {
+    "id": "flandre.adult.s_raincoat_birth_ask_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_raincoat_birth_ask_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.flandre.adult.s_raincoat_birth_ask_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.adult.s_raincoat_birth_ask_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_raincoat_birth_ask_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.flandre.adult.s_raincoat_birth_ask_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.adult.s_raincoat_birth_ask_polite",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_raincoat_birth_ask_polite",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "raincoat_birth_ask"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.flandre.adult.s_raincoat_birth_ask_polite",
+    "variant": "polite"
+  },
+  {
     "id": "cold.seek_warmth",
     "key": "dialogue.mcyukkuri.original.cold.seek_warmth",
     "origin": "project-original",

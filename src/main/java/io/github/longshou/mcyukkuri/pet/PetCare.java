@@ -14,12 +14,14 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.interaction.AnswerBeat;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.item.SwaddleStyle;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
+import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.HashSet;
 import java.util.Locale;
@@ -60,7 +62,10 @@ public final class PetCare {
     private boolean swaddleUnnoticed;
     private final Set<UUID> swaddleShownPeers = new HashSet<>();
     private int day = Integer.MIN_VALUE, snacks, habits, habitLeft;
-    private boolean swaddle;
+    /** Wear bit for a fitted raincoat (above paper cover bit 13; never collides with swaddle or leaf bits). */
+    public static final int RAINCOAT_WEAR_BIT = 1 << 14;
+    private boolean swaddle, raincoat;
+    private long nextUncoatAt;
     private SwaddleStyle swaddleStyle = SwaddleStyle.KNIT;
     /** The habit was just done and the pet has not yet looked up for a word about it. */
     private boolean habitAsks;
@@ -83,18 +88,27 @@ public final class PetCare {
     public PetCommands commands() { return commands; }
     public PetWalk walk() { return walk; }
 
-    // worn gear: the swaddle (a warming cloth for any age)
+    // worn gear: the swaddle (a warming cloth for any age) and the raincoat (grown only, rain protection)
     public boolean swaddled() { return swaddle; }
+    public boolean raincoated() { return raincoat; }
+    /** True while wearing a raincoat with an active live brood close enough to term to ask the owner to remove it. */
+    public boolean raincoatBirthAsking() {
+        if (!raincoat || animal.level().isClientSide || !animal.pet().isPet()) return false;
+        var brood = animal.family().brood();
+        if (brood == null || brood.cancelled || brood.complete() || brood.kind != FamilyData.BirthKind.LIVE) return false;
+        return RaincoatRules.shouldAskBirthHelp(true, true, brood.duration - brood.elapsed, animal.life().personality().temperament());
+    }
     /**
-     * Bit 1 swaddle, bits 6-8 the swaddle's style: what the client draws (the leaf swaddle adds its own bits, YukkuriEntity.wornBits).
+     * Bit 1 swaddle, bits 6-8 the swaddle's style, bit 14 raincoat: what the client draws (the leaf swaddle adds its own bits, YukkuriEntity.wornBits).
      */
-    public int wearBits() { return swaddle ? 2 | swaddleStyle.ordinal() << 6 : 0; }
+    public int wearBits() { return (swaddle ? 2 | swaddleStyle.ordinal() << 6 : 0) | (raincoat ? RAINCOAT_WEAR_BIT : 0); }
     private void syncWear() { animal.syncWear(); }
     private void say(Player player, String key) { player.displayClientMessage(Component.translatable("pet.mcyukkuri." + key, animal.getDisplayName()), true); }
     /** Right-click with the swaddle cloth: wrap the owner's own pet at any growth stage. */
     public boolean putOnSwaddle(Player player, ItemStack stack) {
         var pet = animal.pet();
         String why = swaddle ? "already"
+                : raincoat ? "raincoat"
                 : animal.isInWaterOrBubble() || animal.isOnFire() || animal.isPanicking() ? "not_calm" : null;
         if (why != null) { say(player, "swaddle.refuse." + why); return false; }
         swaddle = true; swaddleStyle = SwaddleStyle.of(stack); wearOwner = player.getUUID(); swaddleClock = 0;
@@ -218,6 +232,28 @@ public final class PetCare {
             }
         }
     }
+    /** Right-click with the raincoat: fit the owner's own grown pet (subadult or adult). */
+    public boolean putOnRaincoat(Player player, ItemStack stack) {
+        boolean notCalm = animal.isOnFire() || animal.isPanicking();
+        String why = RaincoatRules.canWear(swaddleGrown(), swaddle, raincoat, notCalm);
+        if (why != null) { say(player, "raincoat.refuse." + why); return false; }
+        raincoat = true; wearOwner = player.getUUID(); nextUncoatAt = 0; syncWear();
+        if (!player.getAbilities().instabuild) stack.shrink(1);
+        GameplayLog.event(animal, "interaction", "raincoat on player={} wetness={}", player.getUUID(), Math.round(animal.life().wetness()));
+        animal.pet().contact(player.getUUID(), true);
+        if (!animal.life().isSleeping() && !animal.operations().active() && !animal.body().dying() && animal.hurtTime == 0 && !animal.family().birthDuty())
+            animal.showReaction(YukkuriAction.NOD, "open_smile", "", YukkuriAction.NOD.durationTicks(), FaceRules.Tier.MEDIUM, player);
+        return true;
+    }
+    /** CareAction.REMOVE_RAINCOAT. */
+    public boolean takeOffRaincoat(Player player) {
+        if (!raincoat) return false;
+        raincoat = false; nextUncoatAt = 0; syncWear();
+        giveRaincoatBack(player);
+        requests.answer(PetRequests.Kind.UNCOAT);
+        GameplayLog.event(animal, "interaction", "raincoat off reason=owner player={}", player.getUUID());
+        return true;
+    }
     /** CareAction.UNWRAP. */
     public boolean takeOffSwaddle(Player player) {
         swaddle = false; clearSwaddleRun(); syncWear();
@@ -236,6 +272,15 @@ public final class PetCare {
         if (to != null && to.isAlive() && to.level() == animal.level()) { if (!to.getInventory().add(stack)) to.drop(stack, false); }
         else animal.spawnAtLocation(stack);
     }
+    private void giveRaincoatBack(Player preferred) {
+        var stack = new ItemStack(ModItems.RAINCOAT.get());
+        Player to = preferred != null ? preferred : wearOwner == null ? null : animal.level().getPlayerByUUID(wearOwner);
+        if (to != null && to.isAlive() && to.level() == animal.level()) {
+            // Vanilla Creative Inventory.add() returns true while dropping overflow on a full bag; check space first.
+            boolean fits = !to.hasInfiniteMaterials() || to.getInventory().getSlotWithRemainingSpace(stack) >= 0 || to.getInventory().getFreeSlot() >= 0;
+            if (!fits || !to.getInventory().add(stack)) to.drop(stack, false);
+        } else animal.spawnAtLocation(stack);
+    }
     /** Ownership ends or changes (sale, adoption, abandonment): the lead is released and the worn gear goes back to whoever fitted it.
      *  The same owner taking the pet again (a carrier trip) keeps the gear on. */
     public void ownerChanged(UUID newOwner) {
@@ -244,12 +289,13 @@ public final class PetCare {
         if (newOwner != null && newOwner.equals(wearOwner)) return;
         stripWear(null);
     }
-    /** Death: the swaddle stays behind where the pet fell. */
+    /** Death: worn cloth or raincoat stays behind where the pet fell. */
     public void died() {
         if (animal.level().isClientSide) return;
         if (animal.isLeashed()) animal.dropLeash(true, true);
         if (swaddle) { animal.spawnAtLocation(swaddleStyle.stack()); GameplayLog.event(animal, "interaction", "swaddle off reason=death dropped=1 style={}", swaddleStyle.id); }
-        swaddle = false; clearSwaddleRun(); syncWear();
+        if (raincoat) { animal.spawnAtLocation(new ItemStack(ModItems.RAINCOAT.get())); GameplayLog.event(animal, "interaction", "raincoat off reason=death dropped=1"); }
+        swaddle = false; raincoat = false; nextUncoatAt = 0; clearSwaddleRun(); syncWear();
     }
     /** Ordinary session locks and carrier capture return the lead to its holder. */
     public void released() {
@@ -259,7 +305,8 @@ public final class PetCare {
     }
     private void stripWear(Player preferred) {
         if (swaddle) { giveBack(swaddleStyle.stack(), preferred); GameplayLog.event(animal, "interaction", "swaddle off reason=owner_changed style={}", swaddleStyle.id); }
-        swaddle = false; clearSwaddleRun(); syncWear();
+        if (raincoat) { giveRaincoatBack(preferred); GameplayLog.event(animal, "interaction", "raincoat off reason=owner_changed"); }
+        swaddle = false; raincoat = false; nextUncoatAt = 0; clearSwaddleRun(); syncWear();
     }
     private void tickWear() {
         if (animal.isLeashed()) {
@@ -284,7 +331,27 @@ public final class PetCare {
                 if (animal.tickCount % 40 == 17) tickSwaddlePeer();
             }
         }
+        if (raincoat) {
+            // Water does not strip the raincoat (immersion still wets the wearer); losing ownership or fire removes and returns it.
+            if (animal.tickCount % 20 == 5 && (!animal.pet().isPet() || animal.isOnFire())) {
+                raincoat = false; nextUncoatAt = 0; syncWear(); giveRaincoatBack(null);
+                GameplayLog.event(animal, "interaction", "raincoat off reason={}", !animal.pet().isPet() ? "not_pet" : "fire");
+            } else if (animal.tickCount % 20 == 11) {
+                tickRaincoatBirth();
+            }
+        }
         if (animal.level().getGameTime() % 40 == 0 && animal.visibleWear() != animal.wornBits()) syncWear();
+    }
+    private void tickRaincoatBirth() {
+        if (!raincoatBirthAsking()) { nextUncoatAt = 0; return; }
+        long now = animal.level().getGameTime();
+        if (now < nextUncoatAt) return;
+        nextUncoatAt = RaincoatRules.nextUncoatAt(now, animal.life().personality().temperament());
+        requests.askUncoat();
+    }
+    /** Called when an ignored UNCOAT plea expires so it waits one repeat interval before reopening. */
+    void delayUncoat() {
+        nextUncoatAt = Math.max(nextUncoatAt, RaincoatRules.nextUncoatAt(animal.level().getGameTime(), animal.life().personality().temperament()));
     }
 
     private int today() { return (int)(animal.level().getGameTime() / DAY); }
@@ -521,7 +588,7 @@ public final class PetCare {
         animal.outing().save(tag);
         tag.putDouble("FreeWalkCarry", walk.freeCarry());
         tag.putInt("Day", day); tag.putInt("Snacks", snacks); tag.putInt("Habits", habits);
-        tag.putBoolean("Swaddle", swaddle); tag.putString("SwaddleStyle", swaddleStyle.id); tag.put("Requests", requests.save());
+        tag.putBoolean("Swaddle", swaddle); tag.putBoolean("Raincoat", raincoat); tag.putString("SwaddleStyle", swaddleStyle.id); tag.put("Requests", requests.save());
         tag.putInt("WalkUnits", walk.saveUnits()); tag.putDouble("WalkCarry", walk.carry()); if (wearOwner != null) tag.putUUID("WearOwner", wearOwner);
         return tag;
     }
@@ -530,7 +597,7 @@ public final class PetCare {
         day = tag.contains("Day") ? tag.getInt("Day") : Integer.MIN_VALUE;
         snacks = Math.clamp(tag.getInt("Snacks"), 0, 99); habits = Math.clamp(tag.getInt("Habits"), 0, 99);
         closeHabit();
-        swaddle = tag.getBoolean("Swaddle"); swaddleStyle = SwaddleStyle.byId(tag.getString("SwaddleStyle")); requests.load(tag.getCompound("Requests"));
+        swaddle = tag.getBoolean("Swaddle"); raincoat = tag.getBoolean("Raincoat"); nextUncoatAt = 0; swaddleStyle = SwaddleStyle.byId(tag.getString("SwaddleStyle")); requests.load(tag.getCompound("Requests"));
         walk.load(tag.getInt("WalkUnits"), tag.getDouble("WalkCarry"), tag.getDouble("FreeWalkCarry")); wearOwner = tag.hasUUID("WearOwner") ? tag.getUUID("WearOwner") : null;
     }
 }

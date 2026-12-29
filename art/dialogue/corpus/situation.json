@@ -204,6 +204,7 @@
     {"id":"need_toilet_urine","event":"need_toilet_urine","zh":"尿意","ja":"尿意","en":"Need to pee","basis":["P"],"status":"ready"},
     {"id":"wrap_ask","event":"wrap_ask","zh":"裹着想排泄，求解开","ja":"包まれたまま排泄したくて頼む","en":"Wrapped and needing to go, asks to be let out","basis":["P"],"status":"rule","axis_refs":["common.unun"]},
     {"id":"wrap_stuck","event":"wrap_stuck","zh":"裹久了便秘难受","ja":"包まれっぱなしで便秘がつらい","en":"Stuck from being wrapped too long","basis":["P"],"status":"rule","axis_refs":["common.unun"]},
+    {"id":"raincoat_birth_ask","event":"raincoat_birth_ask","zh":"临产穿雨衣求主人脱下","ja":"出産前にレインコートを脱がせてと頼む","en":"Asks the owner to take off the raincoat before birth","basis":["P"],"status":"rule","axis_refs":["common.sukkiri"]},
     {"id":"rain_run","event":"rain_run","zh":"下雨了，跑去躲雨","ja":"雨で雨宿りに走る","en":"Run for shelter from the rain","basis":["P"],"status":"ready"},
     {"id":"caught_guilty","event":"caught_guilty","zh":"破坏家规被发现的愧疚","ja":"家のルールを破って見つかった後ろめたさ","en":"Guilt at being caught breaking a house rule","basis":["P"],"status":"ready"},
     {"id":"scolded","event":"scolded","zh":"被主人冷言训斥","ja":"飼い主に冷たく叱られた","en":"Scolded coldly by the owner","basis":["P"],"status":"ready"},

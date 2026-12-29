@@ -48,10 +48,13 @@ public final class RainShelter {
     }
 
     /**
-     * Rain cost for a hungry body weighing one wet sweep step outdoors: lower is better (prefers shortest hop), or
-     * {@link Double#POSITIVE_INFINITY} when staying dry beats the risk. Hungrier and bolder bodies outweigh more rain.
+     * Rain cost for a body weighing one sweep step outdoors based on how wet it would really get ({@code wetPerSecond}):
+     * 0 when nothing wets it (sheltered or raincoated), otherwise migrate's weighing of hunger, boldness, storm and distance
+     * (or {@link Double#POSITIVE_INFINITY} when staying dry beats the risk).
      */
-    public static double forageRainCost(float nutrition, float wetness, float healthRatio, int boldness, boolean storm, double distance) {
+    public static double forageRainCost(float nutrition, float wetness, float healthRatio, int boldness,
+                                        boolean storm, double distance, float wetPerSecond) {
+        if (wetPerSecond <= 0f) return 0.0;
         float limit = dashWetLimit(nutrition, healthRatio, storm);
         if (limit <= 0f || wetness >= limit || storm && healthRatio < 0.5f) return Double.POSITIVE_INFINITY;
         double hunger = Math.clamp((DRY_NUTRITION - nutrition) / DRY_NUTRITION, 0.0, 1.0);

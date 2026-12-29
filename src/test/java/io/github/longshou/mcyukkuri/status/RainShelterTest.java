@@ -68,16 +68,25 @@ class RainShelterTest {
         assertFalse(RainShelter.preparesForStorm(true, 75, true, 80f));
     }
 
+    @Test void forageRainCostFollowsActualWettingAndIsZeroWhenDryOrCoated() {
+        assertEquals(0.0, RainShelter.forageRainCost(90f, 0f, 1.0f, 20, false, 10.0, 0f), 1e-9);
+        assertEquals(0.0, RainShelter.forageRainCost(90f, 80f, 0.3f, 10, true, 12.0, 0f), 1e-9);
+        assertEquals(Double.POSITIVE_INFINITY, RainShelter.forageRainCost(90f, 0f, 1.0f, 50, false, 4.0, 3f));
+        assertEquals(Double.POSITIVE_INFINITY, RainShelter.forageRainCost(15f, 40f, 1.0f, 80, false, 2.0, 3f));
+        double hungryStep = RainShelter.forageRainCost(5f, 0f, 1.0f, 80, false, 2.0, 3f);
+        assertTrue(Double.isFinite(hungryStep) && hungryStep > 0.0);
+    }
+
     @Test void starvingAndBoldOutweighRainForShortSteps() {
-        double starvingNear = RainShelter.forageRainCost(0f, 0f, 1.0f, 50, false, 4.0);
-        double starvingFar = RainShelter.forageRainCost(0f, 0f, 1.0f, 50, false, 10.0);
+        double starvingNear = RainShelter.forageRainCost(0f, 0f, 1.0f, 50, false, 4.0, 3f);
+        double starvingFar = RainShelter.forageRainCost(0f, 0f, 1.0f, 50, false, 10.0, 3f);
         assertTrue(Double.isFinite(starvingNear) && Double.isFinite(starvingFar));
         assertTrue(starvingNear < starvingFar, "shorter wet step costs less");
 
-        assertTrue(Double.isInfinite(RainShelter.forageRainCost(25f, 0f, 1.0f, 50, false, 4.0)), "mild hunger stays dry");
-        assertTrue(Double.isInfinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 20, false, 8.0)), "timid refuses longer wet walk");
-        assertTrue(Double.isFinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 80, false, 8.0)), "bold risks the same wet walk");
-        assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 16f, 1.0f, 90, false, 2.0)), "already soaked refuses");
-        assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 0f, 0.4f, 90, true, 2.0)), "hurt in storm stays inside");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(25f, 0f, 1.0f, 50, false, 4.0, 3f)), "mild hunger stays dry");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 20, false, 8.0, 3f)), "timid refuses longer wet walk");
+        assertTrue(Double.isFinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 80, false, 8.0, 3f)), "bold risks the same wet walk");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 16f, 1.0f, 90, false, 2.0, 3f)), "already soaked refuses");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 0f, 0.4f, 90, true, 2.0, 3f)), "hurt in storm stays inside");
     }
 }

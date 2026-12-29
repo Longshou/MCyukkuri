@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.pet.RaincoatRules;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
@@ -700,6 +701,11 @@ public final class FamilyData extends SavedData {
                 && !mother.profile().dangerToYukkuri() && !father.profile().dangerToYukkuri()
                 && mother.status().identity().free() && father.status().identity().free();
     }
+    /** The one shared wear check for every mating and conception path; returns "raincoat" or null. */
+    public static String mateWearRefusal(YukkuriEntity a, YukkuriEntity b) {
+        return RaincoatRules.canMate(a != null && a.pet().care().raincoated(),
+                b != null && b.pet().care().raincoated()) ? null : "raincoat";
+    }
     /** The checked facts of a prospective conception; refusal is null when every gate passes. */
     private record Plan(String refusal,long seed,int count,int motherTotal,ShelterBlockEntity shelter,boolean joinMother,float cost){}
     private static Plan refused(String reason){return new Plan(reason,0,0,0,null,false,0);}
@@ -707,6 +713,7 @@ public final class FamilyData extends SavedData {
         return plan(level,mother,father,kind,anchor,List.of());
     }
     private Plan plan(ServerLevel level,YukkuriEntity mother,YukkuriEntity father,BirthKind kind,GlobalPos anchor,List<Float> sizes){
+        if(mateWearRefusal(mother,father)!=null)return refused("raincoat");
         if(kind==BirthKind.EGG != mother.profile().houseBody())return refused("kind");
         if(mother.profile().pool()==BreedingPool.PREDATOR&&kind!=BirthKind.LIVE)return refused("kind");
         if(!mother.family().canConceive(kind))return refused("cannot_conceive");
@@ -794,6 +801,7 @@ public final class FamilyData extends SavedData {
         if(!(victim.level() instanceof ServerLevel level)||victim.level()!=source.level())return "双方必须在同一服务端维度";
         if(source.getVariant()!=YukkuriVariant.ALICE||!source.status().identity().canConceive()||!source.isAlive()||!source.family().adult()
                 ||source.body().dying()||!source.body().coreIntact())return "来源必须是未濒死、核心完好的存活成年爱丽丝";
+        if(mateWearRefusal(victim,source)!=null)return "穿雨衣时无法繁殖";
         register(victim);register(source);
         if(!victim.family().canReceiveAftermath())return "受影响者必须是存活成体，不能处于濒死、核心损伤、已有非茎胎次或满三根茎、恢复期、未落定或不育／已断茎生状态";
         if(!victim.family().compatibleWith(source))return "双方种类或生理状态不兼容，或存在亲缘关系";
@@ -843,7 +851,7 @@ public final class FamilyData extends SavedData {
     }
     /** A manufactured dose has no known individual father. Never substitute a nearby animal. */
     public boolean canAssist(YukkuriEntity mother){
-        if(!(mother.level() instanceof ServerLevel level)||!mother.family().readyForAssistance()||busyParent(mother.getUUID()))return false;
+        if(!(mother.level() instanceof ServerLevel level)||mateWearRefusal(mother,null)!=null||!mother.family().readyForAssistance()||busyParent(mother.getUUID()))return false;
         var custody=Custody.view(mother);
         // Known NPC identity survives unloading; legacy UNKNOWN keeps the old positive-entity check.
         if(custody.hasPendingStaffRole()
@@ -955,6 +963,7 @@ public final class FamilyData extends SavedData {
         try { added=level.addFreshEntity(entity); }
         finally { spawning.remove(child.id); }
         if(!added)return refuse(brood,level,"entity_rejected");
+        if(mother!=null&&brood.kind==BirthKind.LIVE&&mother.pet().care().raincoated())entity.family().coatCrushed(mother);
         // One drawn impulse, then physics. A steady, lined-up catch narrows the departure from the qualified arc.
         double spread=aimedCatch?BirthLaunch.CATCH_SPREAD:1;
         if(mother!=null&&brood.kind==BirthKind.LIVE)entity.family().launch(hat!=null

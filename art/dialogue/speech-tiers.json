@@ -636318,6 +636318,390 @@
       "english": "My tummy hurts! Undo it fast!",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_raincoat_birth_ask_timid",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "あの……あかちゃんが もう くる の……れいんこーと ぬがせて ほしい よ……",
+      "chinese": "那个……小宝宝快要来了……请帮灵梦把雨衣脱下来哟……",
+      "english": "Um... the baby is coming soon... please take the raincoat off Reimu...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_raincoat_birth_ask_plain",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "あかちゃん が うまれそう だよ！ れいんこーと ぬがせて ね！",
+      "chinese": "小宝宝快要出生了哟！快帮灵梦把雨衣脱下来呐！",
+      "english": "The baby is about to be born! Please take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_raincoat_birth_ask_polite",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、もうすぐ うまれます の……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，马上就要生了哟……请帮灵梦把雨衣脱下来……",
+      "english": "Owner, the baby is coming very soon... please take off this raincoat...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_raincoat_birth_ask_timid",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "あ、あのな……ちびちゃん が きそう だぜ……これ、ぬがせて くれ……",
+      "chinese": "那、那个……小宝宝要来了啦……帮魔理沙把这个脱掉……",
+      "english": "U-um... the little one is coming... please take this off me...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_raincoat_birth_ask_plain",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もうすぐ うまれそう だぜ！ れいんこーと はやく ぬがせて くれよな！",
+      "chinese": "马上就要生了啦！快点帮魔理沙把雨衣脱下来呀！",
+      "english": "I am about to give birth, da ze! Hurry and take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_raincoat_birth_ask_polite",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、おねがい だぜ……あかちゃん つぶれちゃう、ぬがせて くれ……",
+      "chinese": "饲主先生，拜托了啦……会压到小宝宝的，快帮魔理沙脱下来……",
+      "english": "Owner, please... it will crush the baby, take it off for me...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_raincoat_birth_ask_timid",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "あの……あかちゃん が くる の……この かっぱ、ぬがせて ほしい わ……",
+      "chinese": "那个……小宝宝要来了……请帮爱丽丝把这件雨衣脱下来吧……",
+      "english": "Um... the baby is coming... please take this raincoat off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_raincoat_birth_ask_plain",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もう うまれそう なの！ あかちゃん が あぶない から、ぬがせて ちょうだい！",
+      "chinese": "快要出生了！会伤到小宝宝的，快帮爱丽丝脱下来！",
+      "english": "I am about to give birth! It is dangerous for the baby, take it off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_raincoat_birth_ask_polite",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、もうすぐ うまれます わ……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，马上就要生了……请帮爱丽丝把雨衣脱下来……",
+      "english": "Owner, the birth is near... please remove the raincoat for Alice...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_raincoat_birth_ask_timid",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "みゃ、みゃあ……あかちゃん きそう……これ、ぬがせて ほしい の……",
+      "chinese": "喵、喵啊……小宝宝好像要来了……请帮橙脱下来……",
+      "english": "Mya... the baby is coming... please take this off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_raincoat_birth_ask_plain",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もうすぐ うまれそう だよー！ れいんこーと ぬがせて！",
+      "chinese": "马上就要出生了哟——！快帮橙把雨衣脱下来！",
+      "english": "It is almost time to give birth, yo! Take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_raincoat_birth_ask_polite",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、おねがい です……あかちゃん の ために ぬがせて ください……",
+      "chinese": "饲主先生，拜托了……为了小宝宝，请帮橙脱下来……",
+      "english": "Owner, please... take it off for the baby...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_raincoat_birth_ask_timid",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "むきゅ……もう うまれそう なの……れいんこーと、ぬがせて ほしい わ……",
+      "chinese": "姆Q……好像快要生了……能帮帕秋莉把雨衣脱下来吗……",
+      "english": "Mukyu... birth is near... please take the raincoat off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_raincoat_birth_ask_plain",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅっ、このまま じゃ おされちゃう……はやく れいんこーと を ぬがせて……",
+      "chinese": "姆Q，这样穿着会压到孩子的……快点把雨衣脱下来……",
+      "english": "Mukyu, the baby will be crushed like this... take the raincoat off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_raincoat_birth_ask_polite",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、もうすぐ です の……どうか れいんこーと を おねがい します……",
+      "chinese": "饲主先生，马上就要生了……请务必帮帕秋莉把雨衣脱下来……",
+      "english": "Owner, it is almost time... please take off the raincoat...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_raincoat_birth_ask_timid",
+      "species": "myon",
+      "quirk": "miyo",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "みょ……あかちゃん が くる の……これ、ぬがせて ください……",
+      "chinese": "咪呦……小宝宝快要来了……请帮妖梦脱下来……",
+      "english": "Myo... the baby is coming... please take this off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_raincoat_birth_ask_plain",
+      "species": "myon",
+      "quirk": "miyo",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もう うまれそう です！ れいんこーと ぬがせて ください！",
+      "chinese": "马上就要出生了！请帮妖梦把雨衣脱下来！",
+      "english": "The baby is coming now! Please take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_raincoat_birth_ask_polite",
+      "species": "myon",
+      "quirk": "miyo",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、おねがい です……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，拜托了……请帮妖梦把雨衣脱下来……",
+      "english": "Owner, please... remove the raincoat for Myon...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_raincoat_birth_ask_timid",
+      "species": "myon",
+      "quirk": "kinbao",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "き、きんぽう……あかちゃん きそう……これ、ぬがせて……",
+      "chinese": "金、金宝……小宝宝要来了……帮我脱下来……",
+      "english": "K-kinpou... baby is coming... please take this off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_raincoat_birth_ask_plain",
+      "species": "myon",
+      "quirk": "kinbao",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もう うまれそう だよ！ はやく ぬがせて よ！",
+      "chinese": "快要出生了哟！快点脱下来哟！",
+      "english": "About to give birth! Take it off quick!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_raincoat_birth_ask_polite",
+      "species": "myon",
+      "quirk": "kinbao",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、あかちゃん が あぶない よ……ぬがせて……",
+      "chinese": "饲主先生，会伤到小宝宝的……快帮我脱下来……",
+      "english": "Owner, the baby is in danger... please take it off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_raincoat_birth_ask_timid",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "うー……もう うまれそう なの……れいんこーと、ぬがせて ほしい……",
+      "chinese": "呜——……好像要生了……帮蕾米莉亚脱下来……",
+      "english": "Uu... birth is close... please take the raincoat off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_raincoat_birth_ask_plain",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ あかちゃん が つぶれちゃう の！ はやく ぬがせて！",
+      "chinese": "呜——！会压到小宝宝的！快点脱下来！",
+      "english": "Uu! The baby will be crushed! Take it off quickly!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_raincoat_birth_ask_polite",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、もうすぐ なの……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，马上就要生了……请帮蕾米莉亚把雨衣脱下来……",
+      "english": "Owner, it is almost time... please take off the raincoat...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_raincoat_birth_ask_timid",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "うー……ちいさいこ が くる の……これ、ぬがせて……",
+      "chinese": "呜——……小宝宝要来了……帮芙兰脱下来……",
+      "english": "Uu... the little one is coming... take this off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_raincoat_birth_ask_plain",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ もう うまれそう だよ！ れいんこーと ぬがせて！",
+      "chinese": "呜——！马上就要出生了哟！快把雨衣脱下来！",
+      "english": "Uu! About to give birth! Take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_raincoat_birth_ask_polite",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、あかちゃん の ため に……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，为了小宝宝……请帮芙兰把雨衣脱下来……",
+      "english": "Owner, for the baby... please take off the raincoat...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
     }
   ]
 }

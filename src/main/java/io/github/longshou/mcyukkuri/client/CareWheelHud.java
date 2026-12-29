@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.interaction.WheelGeometry;
 import io.github.longshou.mcyukkuri.interaction.WheelService;
 import io.github.longshou.mcyukkuri.interaction.WheelSnapshot;
 import io.github.longshou.mcyukkuri.network.WheelPayload;
+import io.github.longshou.mcyukkuri.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -73,7 +74,8 @@ final class CareWheelHud {
             Map.entry("sing", new ItemStack(Items.NOTE_BLOCK)), Map.entry("exercise", new ItemStack(Items.LEATHER_BOOTS)),
             Map.entry("lie_command", new ItemStack(Items.WHITE_CARPET)), Map.entry("show_rump", new ItemStack(Items.MELON_SLICE)),
             Map.entry("remove_badge", new ItemStack(Items.NAME_TAG)), Map.entry("take_accessory", new ItemStack(Items.SHEARS)),
-            Map.entry("unwrap", new ItemStack(Items.WHITE_WOOL)), Map.entry("release", new ItemStack(Items.LEVER)),
+            Map.entry("unwrap", new ItemStack(Items.WHITE_WOOL)), Map.entry("remove_raincoat", new ItemStack(ModItems.RAINCOAT.get())),
+            Map.entry("release", new ItemStack(Items.LEVER)),
             Map.entry("allow_eat", new ItemStack(Items.APPLE)), Map.entry(WheelService.HAIL, new ItemStack(Items.SUNFLOWER)),
             Map.entry("adopt", new ItemStack(Items.CAKE)),
             Map.entry("cmd_come", new ItemStack(Items.BELL)), Map.entry("cmd_follow", new ItemStack(Items.LEAD)),

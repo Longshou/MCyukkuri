@@ -34,7 +34,7 @@ NEGLECT_PANELS = (  # label, azimuth, actor state
 )
 
 
-def textures():
+def textures(models=MODELS):
     """Raw RGBA of every texture the port samples, keyed by the names it uses."""
     WORK.mkdir(parents=True, exist_ok=True)
     out = {}
@@ -44,10 +44,11 @@ def textures():
         file = WORK / (name.replace(':', '_') + '.rgba')
         file.write_bytes(image.tobytes())
         out[name] = {'file': str(file), 'w': image.width, 'h': image.height}
-    for model in MODELS:
+    for model in models:
         for face in FACES:
             raw(f'entity:{model}:{face}', ASSETS / f'textures/entity/{model}/{face}.png')
     raw('leaf', ASSETS / 'textures/misc/swaddle_leaf_wear.png')
+    raw('raincoat', ASSETS / 'textures/misc/raincoat_wear.png')
     raw('trim', ASSETS / 'textures/misc/swaddle_trim.png')
     for fabric in FABRICS:
         raw(fabric, ASSETS / f'textures/misc/swaddle/{fabric}.png')
@@ -185,6 +186,38 @@ def grown_matrix_panels():
     return panels, rows
 
 
+COAT_VIEWS = (('正面', 0.0, .12), ('3/4 前', .75, .3), ('侧面', 1.5708, .12), ('3/4 后', 2.4, .3), ('背面', 3.14159, .12))
+
+
+def raincoat_panels(models, moves=(('idle', 0, 'neutral'),), views=COAT_VIEWS, extra=None):
+    """One row per model and move; "hatless" and "belly" go through `extra` into the actor."""
+    panels, rows = [], []
+    for model in models:
+        for action, phase, face in moves:
+            row = []
+            for vname, az, up in views:
+                pid = f'coat-{model}-{action}-{phase}-{len(row)}-{len(rows)}'
+                high = 'bean' in model
+                panels.append({'id': pid, 'azimuth': az, 'elevation': up, 'span': 15 if high else 12.5, 'centerY': 9 if high else 7.5,
+                               'actors': [{'model': model, 'action': action, 'phase': phase, 'face': face, 'wear': 'raincoat', **(extra or {})}]})
+                row.append((pid, f'{model} {action} {phase} {vname}' if not row else vname))
+            rows.append(row)
+    return panels, rows
+
+
+def raincoat_sheet(models, target, title, **options):
+    panels, rows = raincoat_panels(models, **options)
+    draw(panels, models)
+    sheet(rows, title, target)
+
+
+def draw(panels, models=MODELS):
+    task_file = WORK / 'tasks.json'
+    WORK.mkdir(parents=True, exist_ok=True)
+    task_file.write_text(json.dumps({'width': W, 'height': H, 'work': str(WORK), 'textures': textures(models), 'panels': panels}), encoding='utf-8')
+    subprocess.run(['node', str(Path(__file__).with_name('preview_wear.cjs')), '--tasks', str(task_file)], check=True)
+
+
 def sheet(rows, title, file):
     font = ImageFont.truetype('C:/Windows/Fonts/msyh.ttc', 13)
     cols = max(len(r) for r in rows)
@@ -240,6 +273,14 @@ def icons():
 
 
 def main():
+    if '--raincoat' in sys.argv:
+        # the raincoat on every form from five sides, and on the move
+        target = OUT.parent / 'raincoat'
+        target.mkdir(parents=True, exist_ok=True)
+        raincoat_sheet(MODELS, target / 'forms.png', '雨衣五视图（八种成体）')
+        raincoat_sheet(('reimu', 'marisa', 'chen'), target / 'moves.png', '雨衣动作（走、跳、转、睡、吃）', moves=(
+            ('waddle', .25, 'neutral'), ('hop', .4, 'neutral'), ('turn', .5, 'neutral'), ('sleep', .5, 'sleep'), ('eat', .4, 'neutral')))
+        return
     if '--grown' in sys.argv:
         # Render 8x8 matrix overview + per-pair full 5-view sheets for all 8 styles on all 8 grown species.
         mat_panels, mat_rows = grown_matrix_panels()

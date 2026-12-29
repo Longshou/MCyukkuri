@@ -689,8 +689,14 @@ public final class PetLife {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
+        private boolean coatAsking() {
+            return animal.pet().isPet() && animal.pet().care().raincoatBirthAsking() && !animal.isPanicking()
+                    && !animal.operations().active() && !animal.family().laboring() && !animal.life().isSleeping()
+                    && !animal.isLeashed() && !animal.duty().claimed();
+        }
+
         private boolean calls() {
-            return animal.pet().isPet() && animal.pet().care().swaddled() && animal.life().wrapAsking() && animal.pet().calm()
+            return coatAsking() || animal.pet().isPet() && animal.pet().care().swaddled() && animal.life().wrapAsking() && animal.pet().calm()
                     && !animal.life().isSleeping() && !animal.isLeashed() && !animal.duty().claimed();
         }
 
@@ -707,7 +713,7 @@ public final class PetLife {
             var held = animal.drive().held();
             if (held != null && held.executor() == this) return List.of(held.desire());
             var cell = BlockPos.containing(at);
-            return List.of(Desire.offer("pet", "seek_owner", cell, 62, Math.sqrt(animal.position().distanceToSqr(at)), Tier.ORDINARY,
+            return List.of(Desire.offer("pet", "seek_owner", cell, coatAsking() ? 72 : 62, Math.sqrt(animal.position().distanceToSqr(at)), Tier.ORDINARY,
                     () -> List.of(cell), () -> "owner_at=" + cell));
         }
 
