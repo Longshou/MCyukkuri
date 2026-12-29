@@ -449,7 +449,7 @@ public final class Encounter {
             String face = gentle ? "closed_smile" : rough ? "angry" : style.equals("timid") ? "confused_small" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
             String line = gentle || rough ? "" : asleep ? "lane_blocked_sleep" : "lane_blocked";
             if (comfortable(yielder))
-                beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceRules.Tier.MEDIUM, style);
+                beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceRules.Tier.MEDIUM, gentle ? "plain" : null);
         } else {
             // The line and its face take the speaker's own style: a meek body apologises (a mild uneasy look), a prideful one goes
             // smug and a plain one stays plain. Stepping aside is a small thing: no startle and no work face (G3, E3). A body in
@@ -459,7 +459,7 @@ public final class Encounter {
             // A parent and its young let each other by without a word: these lines are manners among others.
             if (yielder.family().caresFor(keeper) || keeper.family().caresFor(yielder)) return;
             if (comfortable(yielder) && Senses.sees(yielder, keeper))
-                beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceRules.Tier.MEDIUM, style);
+                beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceRules.Tier.MEDIUM, null);
             if (keeper.life().personality().boldness() >= 60 && comfortable(keeper) && Senses.sees(keeper, yielder)) {
                 String keeperFace = "closed_smile";
                 if (keeper.speechStyleOrder().contains("proud")) keeperFace = "smug";

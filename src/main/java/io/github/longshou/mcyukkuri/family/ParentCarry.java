@@ -2714,7 +2714,7 @@ public final class ParentCarry {
         boolean fleeing = purpose == Purpose.PROTECT;
         // A flight pickup is as real a beat of this performance as the look-back (FaceRules.Tier.MEDIUM): it must show over
         // the same-tier alarm "surprise" still running underneath it, and is only noted when it actually shows.
-        var pickup = !strained && !fleeing ? Facts.of("gentle")
+        var pickup = !strained && !fleeing ? Facts.of("")
                 : Facts.of("").band(strained ? (fleeing ? "strained_flee" : "strained") : (fleeing ? "flee" : "calm"));
         boolean shown = !strained && !fleeing ? Performances.play(carrier, "joy.parent_lift", pickup)
                 : Performances.play(carrier, "sad.pickup_under_load", pickup);

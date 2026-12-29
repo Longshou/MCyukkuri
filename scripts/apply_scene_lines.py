@@ -40,7 +40,7 @@ VALID_VERDICTS = frozenset({'keep', 'change', 'replace', 'drop'})
 IDENTITY_TAGS = frozenset({'pet', 'stray', 'wild'})
 OWNER_TERMS = frozenset({'owner_bro', 'owner_sis', 'owner_master'})
 BASE_VARIANTS = frozenset({
-    'plain', 'timid', 'cocky', 'polite', 'warm', 'proud',
+    'plain', 'timid', 'cocky', 'polite', 'warm', 'proud', 'aloof',
     'welcoming', 'insolent', 'careful',
     'hostile', 'wary', 'fond', 'wild', 'pet', 'stray',
     'owner_bro', 'owner_sis', 'owner_master',

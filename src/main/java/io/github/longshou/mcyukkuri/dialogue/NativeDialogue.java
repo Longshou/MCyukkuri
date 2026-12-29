@@ -235,7 +235,7 @@ public final class NativeDialogue {
             case "pile_shout_yukkuri", "pile_shout_human", "pile_press_yukkuri", "pile_press_human", "pile_scold_away", "pile_look_after",
                  "pile_plead_yukkuri", "pile_plead_human", "pile_whimper", "pile_mourn", "pile_friend_took" -> 2;
             // What a body answers to food held out to it, or put into its hat.
-            case "food_full", "food_later", "food_suspicious", "food_greedy_full", "food_for_child", "food_spoilt", "food_proud", "food_smells_bad",
+            case "food_full", "food_later", "food_suspicious", "food_greedy_full", "food_for_child", "food_take_for_child", "food_found_bowl", "food_spoilt", "food_proud", "food_smells_bad",
                  "hat_food_full", "hat_food_stored", "dose_refuse" -> 2;
             // A call a body in danger must hear: an alarm, and the rescuer's call to the young she goes for (it finds her by it).
             case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer" -> 4;
@@ -248,7 +248,7 @@ public final class NativeDialogue {
                     "braid_rescue_grip", "braid_rescue_mouth_grip",
                     "self_rescue_hat", "self_rescue_hat_seek", "self_rescue_grip",
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
-                    "sole_burned", "leak", "pee_leak_cry",
+                    "sole_burned", "leak", "swaddle_soiled", "eat_waste", "pee_leak_cry", "pee_sprayed",
                     "hair_cut_fear", "den_sealed_fear", "den_raided_fear", "burrow_collapse", "arm_grabbed",
                     "newborn_hurt_fear", "red_eye_omen", "witnessed_attack", "learned_witness_fear",
                     "learned_cue_fear", "learned_cue_owner", "fire_fear", "predator_swat", "predator_cornered",
@@ -360,7 +360,7 @@ public final class NativeDialogue {
                  "territory_yield_fear", "treatment_panic", "bout_fear", "learned_nest_safe",
                  "disowned_alone", "alone_call", "courtship_refused", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
                  "pee_leak_joy", "pee_leak_ashamed", "pee_leak_shrug", "pee_puddle_disgust",
-                 "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt", "pee_admonish",
+                 "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt", "pee_admonish", "need_swaddle_care",
                  "stem_call_mother", "stem_foster_accept", "stem_foster_refuse",
                  "stem_owner_imprint", "stem_refused_stray", "stem_alone",
                  "shelter_contest_puff", "gulp_sick",
@@ -375,7 +375,7 @@ public final class NativeDialogue {
                  "kin_held_follow", "kin_held_plead", "kin_held_scold", "kin_held_ram", "kin_held_weep",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
                   "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
-                  "parent_feed_care", "parent_accept_care", "parent_meet_kin", "parent_feed_angry",
+                  "parent_feed_care", "parent_accept_care", "parent_meet_kin", "parent_feed_angry", "parent_feed_wary", "mold_partial_relief",
                   "greet_shy", "greet_exhausted", "greet_puzzled", "greet_bothered",
                   "greet_after_startle", "greet_after_sob", "greet_after_resent" -> 2;
             // The dead and the smell of them: the stench, brief/cold kin-death beats, the taboo meal and the hunt of a hatless monster answer something happening right now.
@@ -413,7 +413,7 @@ public final class NativeDialogue {
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).
             case "mouth_muffle" -> 2;
-            case "idle", "chew", "sleep", "house_peek", "peer", "known_peer" -> 0;
+            case "idle", "sleep", "house_peek", "peer", "known_peer" -> 0;
             // Ambient restlessness during a still-running period yields to everything else.
             case "heat_want" -> 0;
             default -> event.startsWith("count_children_") || event.startsWith("count_stock_") ? 2 : 1;

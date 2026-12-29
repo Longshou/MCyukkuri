@@ -347,7 +347,7 @@ public final class PetRequests {
         boolean drool = food && pressing;
         boolean calm = animal.pet().calm() && !animal.strongMoment() && !animal.mind().feeling().subdued();
         if (!drool && !calm) return;
-        String line = food ? "food_found" : pressing || !calm ? "" : "mood_good";
+        String line = food ? "food_found_bowl" : pressing || !calm ? "" : "mood_good";
         var facts = Facts.of(line).band(pressing ? "pressing" : "");
         String face = Performances.face(drool ? "body.supply_found_drool" : "joy.supply_found", facts);
         if (drool) Performances.play(animal, "body.supply_found_drool", facts);

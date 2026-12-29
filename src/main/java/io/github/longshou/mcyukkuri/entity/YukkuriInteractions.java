@@ -119,7 +119,7 @@ final class YukkuriInteractions {
                 && FeedingResponse.givesToChild(owner.life().nutrition(), youngForGift.life().nutrition(), owner.life().personality().temperament())
                 && owner.family().takeGiftForYoung(youngForGift, one)) {
             if (!player.getAbilities().instabuild) stack.shrink(1);
-            Performances.play(owner, "joy.food_for_child", Facts.of("food_for_child").to(player));
+            Performances.play(owner, "joy.food_for_child", Facts.of("food_take_for_child").to(player));
             GameplayLog.event(owner, "meal", "feed_response answer=TAKE_HOME item={} feeder={} young={}",
                     one.getItem(), player.getUUID(), youngForGift.getUUID());
             return InteractionResult.CONSUME;
@@ -190,7 +190,7 @@ final class YukkuriInteractions {
                     parent.life().personality().relationshipChanged(feeder.getUUID(), 3, 0);
                     Performances.play(parent, "joy.food_full", Facts.of("request_thanks").to(feeder));
                 }
-                case WARY -> Performances.play(parent, "fear.food_suspicious", Facts.of("food_suspicious").to(feeder));
+                case WARY -> Performances.play(parent, "fear.food_suspicious", Facts.of("parent_feed_wary").to(feeder));
                 case ANGRY -> {
                     parent.life().personality().relationshipChanged(feeder.getUUID(), -6, 4);
                     Performances.play(parent, "anger.food_proud", Facts.of("parent_feed_angry").to(feeder));
