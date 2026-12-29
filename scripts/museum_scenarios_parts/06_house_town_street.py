@@ -4931,21 +4931,21 @@ _sr_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign('sr_baby', 'sr_teen', 'sr_grown'),
     # Bay 1: baby Reimu (one hand) + mother watching -> clefts 1-3, spitting, burst death collapse, dead hint, put down remains.
-    *_sr_squeeze_phase(20, -18, 'sr_baby', 2.0, hold_ticks=280, put_down_directly=True),
+    *_sr_squeeze_phase(20, -18, 'sr_baby', 2.0, hold_ticks=300, put_down_directly=True),
     # Bay 2: half-grown Reimu (two hands) -> struggle, vertical clefts 1-3, spitting stream/smear/puddle, saved alive.
-    *_sr_squeeze_phase(480, -6, 'sr_teen', 2.0, hold_ticks=240),
+    *_sr_squeeze_phase(500, -6, 'sr_teen', 2.0, hold_ticks=260),
     # Bay 3: grown Marisa with hat (two hands) -> braid thrash, vertical clefts 1-3, spitting stream/smear/puddle, saved alive.
-    *_sr_squeeze_phase(880, 6, 'sr_grown', 2.0, hold_ticks=270),
+    *_sr_squeeze_phase(900, 6, 'sr_grown', 2.0, hold_ticks=320),
     # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).
-    (1310, _sr_roll_spawn),
-    (1313, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
-    (1315, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (1318, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
-    (1363, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (1383, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
-    (1425, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
-    (1427, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
-    (1535, 'yukkuri scenario tool_operator leave'),
+    (1390, _sr_roll_spawn),
+    (1393, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
+    (1395, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (1398, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (1443, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (1463, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (1505, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
+    (1507, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
+    (1615, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -5001,7 +5001,7 @@ add('squeeze_roll', 'meadow', '挤压竖向裂口、吐馅、致死塌陷与推�
            boldness=80, attachment=90, intelligence=60, self_control=35, extra=_CALM),
         *own('sr_baby'), *own('sr_teen'), *own('sr_grown')],
     env=DAY, vantage=(18.9, 2.8, 180, 10, 1.45),
-    smoke=dict(ticks=1555, commands=_sr_cmds, verify=_squeeze_roll_check,
+    smoke=dict(ticks=1635, commands=_sr_cmds, verify=_squeeze_roll_check,
                allow_fate=[dict(kind='death', who=f'uuid={_sr_baby} ',
                                 why='bay 1 squeezes baby reimu until state-driven squeeze death burst and puts down the single crushed remains')],
                expect=[r'\[interaction\][^\n]*squeeze started;',

@@ -1113,7 +1113,7 @@ public final class OperationLife {
                             var liveState = new SqueezeDeform.State(mode, force, entity.body().keptGrip(), entity.body().keptClamp());
                             var target = SqueezeMarks.nextTearTarget(mesh, liveState, frame, entity.body().wounds());
                             if (target != null) {
-                                var opened = entity.body().openOrDeepenSqueezeTear(target.site(), target.crackAngle(), 0.5f, attack(actor));
+                                var opened = entity.body().openOrDeepenSqueezeTear(target.site(), target.crackAngle(), 0.25f, attack(actor));
                                 if (opened != null) {
                                     GameplayLog.event(entity, "interaction", "squeeze tear; actor={} sev={} tri={} angleDeg={} force={} softness={} health={}",
                                             operator, opened.severity(), opened.triangle(), Math.round(Math.toDegrees(opened.crackAngle())),

@@ -841,8 +841,8 @@ public final class BodyLife {
                 if(!entity.isAlive())return;
             }
         }
-        // Severe wounds do not heal naturally; orange juice treats all grades.
-        if(wound>0&&ticks%400==0&&life.nutrition()>=30&&life.hygiene()>=30&&entity.getRandom().nextFloat()<entity.conditions().effects().heal())healMild();
+        // Severe wounds do not heal naturally; orange juice treats all grades. Never close wounds while actively crushed in GRIP.
+        if(wound>0&&ticks%400==0&&!"GRIP".equals(entity.contactPose())&&life.nutrition()>=30&&life.hygiene()>=30&&entity.getRandom().nextFloat()<entity.conditions().effects().heal())healMild();
         if(!open&&mold<3&&!sick()&&ticks%600==0&&life.nutrition()>50&&entity.getHealth()<entity.getMaxHealth()
                 &&entity.getRandom().nextFloat()<entity.conditions().effects().regen()){
             if(life.spendNutrition(4))entity.heal(1);
