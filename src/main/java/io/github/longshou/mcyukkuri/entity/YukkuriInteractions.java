@@ -193,7 +193,7 @@ final class YukkuriInteractions {
                 case WARY -> Performances.play(parent, "fear.food_suspicious", Facts.of("food_suspicious").to(feeder));
                 case ANGRY -> {
                     parent.life().personality().relationshipChanged(feeder.getUUID(), -6, 4);
-                    Performances.play(parent, "anger.food_proud", Facts.of("scorn_hurt").to(feeder));
+                    Performances.play(parent, "anger.food_proud", Facts.of("parent_feed_angry").to(feeder));
                 }
             }
             GameplayLog.event(parent, "interaction", "parent_saw_feed young={} player={} item={} mood={}",

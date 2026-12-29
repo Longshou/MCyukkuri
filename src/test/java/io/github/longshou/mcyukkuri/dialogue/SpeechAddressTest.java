@@ -92,6 +92,23 @@ class SpeechAddressTest {
         assertEquals(List.of("timid", "plain"), DialogueStyle.forRelation(base, null));
     }
 
+    @Test void parentVariantsRequireKnownUnambiguousParent() {
+        UUID mother = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        UUID father = UUID.fromString("00000000-0000-0000-0000-000000000002");
+        UUID other = UUID.fromString("00000000-0000-0000-0000-000000000003");
+        assertEquals("to_mother", SpeechAddress.listenerKinVariant(mother, mother, father, true, true));
+        assertEquals("to_father", SpeechAddress.listenerKinVariant(father, mother, father, true, true));
+        assertNull(SpeechAddress.listenerKinVariant(mother, mother, father, false, true));
+        assertNull(SpeechAddress.listenerKinVariant(father, mother, father, true, false));
+        assertNull(SpeechAddress.listenerKinVariant(other, mother, father, true, true));
+        assertNull(SpeechAddress.listenerKinVariant(null, mother, father, true, true));
+
+        assertEquals("to_mother", SpeechAddress.parentVariant(true, false));
+        assertEquals("to_father", SpeechAddress.parentVariant(false, true));
+        assertNull(SpeechAddress.parentVariant(true, true));
+        assertNull(SpeechAddress.parentVariant(false, false));
+    }
+
     @Test void ownerTermIsStableDistinctAndStrictlyGatedToOwnOwner() {
         UUID owner = UUID.fromString("00000000-0000-0000-0000-0000000000aa");
         assertEquals(SpeechAddress.OwnerTerm.OWNER, SpeechAddress.ownerTerm(null, owner));

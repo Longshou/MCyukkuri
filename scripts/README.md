@@ -102,6 +102,7 @@
 |脚本|说明|
 |---|---|
 |`agent_guard.py`|Tool-call guard for repository agents…|
+|`apply_scene_lines.py`|Apply reviewed scene chapter JSON files…|
 |`behaviour_diff.py`|Compare scene behaviour fingerprints…|
 |`behaviour_rules.py`|General behaviour-rule checker over…|
 |`build_script_index.py`|Generate or verify the script index…|
@@ -125,6 +126,7 @@
 |`scene_script.py`|Print what a scene shows as a script to…|
 |`update_museum_runtime.py`|Install a local or CI runtime for this…|
 |`voice_bank.py`|Compact agent-native Yukkuri voice bank…|
+|`voice_chapters.py`|Lean voicing and orphan-clip pruning for…|
 |`wild_review.py`|Judge acts, floats, sinks and twitches…|
 
 ### 统一导出与资源生成
@@ -138,6 +140,7 @@
 |`build_art_catalog.py`|Build art/CATALOG.md from tracked files…|
 |`build_ecology_audio.py`|Build two original, wordless yukkuri…|
 |`build_lore_wiki.py`|Build the local text wiki…|
+|`build_speech_scenes.py`|Generate docs/SPEECH_SCENES.md from…|
 |`build_speech_tiers.py`|Generate art/dialogue/speech-tiers.json…|
 |`catalogue_hakkei_dialogue.py`|Read original Hakkei U CSVs, preserve…|
 |`daily_diverse_lines.py`|High-frequency daily dialogue lines with…|
@@ -310,6 +313,7 @@
 |脚本|说明|
 |---|---|
 |`test_agent_guard.py`|Fixture tables for scripts/agent_guard.py…|
+|`test_apply_scene_lines.py`|Unit tests for…|
 |`test_asset_index.py`|Offline tests of the asset index…|
 |`test_behaviour_diff.py`|Unit tests for scripts/behaviour_diff.py.|
 |`test_behaviour_rules.py`|Unit tests for…|

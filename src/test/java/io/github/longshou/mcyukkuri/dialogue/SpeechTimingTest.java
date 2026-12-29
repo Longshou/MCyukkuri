@@ -280,4 +280,27 @@ class SpeechTimingTest {
         assertTrue(timing.admit(1320, 40, 2, false, "kin_held_scold"), "later step after a squeeze plea is voiced");
         assertTrue(timing.admit(1420, 60, 4, true, "kin_charge_more"), "stage 3 escalation after stage 2 is voiced");
     }
+
+    @Test void spottingTheChildBreaksOffTearfulCallingAndOwnerLostIsDistinct() {
+        assertTrue(NativeDialogue.breaksRunning("child_call_tears", "child_spotted"));
+        assertFalse(NativeDialogue.breaksRunning("child_call_tears", "child_call_tears"));
+        assertFalse(NativeDialogue.breaksRunning("wounded", "child_spotted"));
+
+        var timing = new SpeechTiming();
+        assertTrue(timing.admit(0, 120, 3, true, "child_call_tears", true));
+        assertEquals("child_call_tears", timing.event());
+        assertFalse(timing.admit(20, 45, 3, true, "child_spotted", true, false));
+        assertTrue(NativeDialogue.breaksRunning(timing.event(), "child_spotted"));
+        assertEquals(20, timing.nextStart(20, 3, true, "child_spotted", true, true));
+        assertTrue(timing.admit(20, 45, 3, true, "child_spotted", true, true));
+        assertEquals("child_spotted", timing.event());
+
+        var ownerLost = SpeechTiming.matterFor("", "owner_lost", null, "", "", 1, 1);
+        var lostParent = SpeechTiming.matterFor("", "lost_parent", null, "", "", 1, 1);
+        assertEquals("owner_lost", ownerLost.key());
+        assertEquals("lost_parent", lostParent.key());
+        assertTrue(timing.admitMatter(lostParent.key(), lostParent.severity()));
+        assertTrue(timing.allowsMatter(ownerLost.key(), ownerLost.severity()));
+        assertEquals(NativeDialogue.priority("lost_parent"), NativeDialogue.priority("owner_lost"));
+    }
 }
