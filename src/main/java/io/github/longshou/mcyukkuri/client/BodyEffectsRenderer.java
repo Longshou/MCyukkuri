@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.body.BodySigns;
+import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
@@ -14,6 +16,7 @@ import io.github.longshou.mcyukkuri.network.BodyEffectPayload;
 import io.github.longshou.mcyukkuri.network.PuddlePayload;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook.Kind;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.ArrayDeque;
 import java.util.EnumMap;
 import java.util.Iterator;
@@ -28,6 +31,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -37,6 +41,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** Short-lived client shards and merged sticky traces for an already-completed body event. */
@@ -345,10 +350,11 @@ public final class BodyEffectsRenderer {
         if (mc.level == null || TRACES.isEmpty() && PUDDLES.isEmpty() && FRAGMENTS.isEmpty() && STREAMS.isEmpty()) return;
         PoseStack pose = event.getPoseStack();
         Vec3 camera = event.getCamera().getPosition();
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         for (Kind kind : Kind.values()) renderTraces(kind, mc.level, pose, camera, buffers);
         if (!PUDDLES.isEmpty()) renderPuddles(mc.level, pose, camera, buffers);
-        if (!STREAMS.isEmpty()) renderStreams(mc.level, pose, camera, buffers);
+        if (!STREAMS.isEmpty()) renderStreams(mc.level, pose, camera, partialTick, buffers);
         for (var fragment : FRAGMENTS) {
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(fragment.position));
             pose.pushPose();
@@ -410,14 +416,14 @@ public final class BodyEffectsRenderer {
 
     public static void unload(LevelEvent.Unload event) { if (event.getLevel() == clientLevel) clear(); }
     private static void resetFor(ClientLevel level) { if (clientLevel != level) { clear(); clientLevel = level; } }
-    private static void renderStreams(ClientLevel level, PoseStack pose, Vec3 camera, MultiBufferSource buffers) {
+    private static void renderStreams(ClientLevel level, PoseStack pose, Vec3 camera, float partialTick, MultiBufferSource buffers) {
         var out = buffers.getBuffer(STREAM_LAYER);
         var mat = pose.last().pose();
         long now = level.getGameTime();
         for (var s : STREAMS) {
             int sAge = (int) Math.max(0L, now - s.born);
             if (s.small) {
-                renderBabyStream(level, s, sAge, mat, camera, out);
+                renderBabyStream(level, s, sAge, partialTick, mat, camera, out);
                 continue;
             }
             float life = 1f - (float) sAge / s.maxAge;
@@ -451,17 +457,76 @@ public final class BodyEffectsRenderer {
         }
     }
 
+    /** Exact rendered mouth world position matching YukkuriRenderer's warp, puff, collapse, sag, lean, scale, and yaw order. */
+    private static Vec3 liveMouthWorld(YukkuriEntity y, float partialTick) {
+        var model = YukkuriModel.get(y.assetId());
+        var frame = model.squeezeFrame();
+        var pt = new Vector3f(MouthPlacement.anchor(y));
+        var st = SqueezeClient.state(y, partialTick);
+        if (st.active()) st.warp(frame, pt);
+        float cheek = y.squeezeCheekFill();
+        if (cheek > 0.02f) SqueezeDeform.applyCheekPuff(frame, cheek, pt);
+        boolean dyingGrip = (y.visibleSigns() & BodySigns.DYING) != 0 && y.contactPose().equals("GRIP");
+        if (dyingGrip) SqueezeDeform.applyCollapse(frame, pt);
+        // Step slightly outside the mouth opening along model -Z so lip triangles never clip the start of the stream.
+        pt.z -= 0.35f;
+        pt.mul(1f / 16f);
+        boolean open = false;
+        if (!y.profile().houseBody()) {
+            for (var w : y.visibleWounds()) if (BodySigns.open(w)) { open = true; break; }
+        }
+        float health = y.getMaxHealth() <= 0 ? 1f : y.getHealth() / y.getMaxHealth();
+        pt.mul(BodySigns.sagWidth(health, open), BodySigns.sagHeight(health, open), BodySigns.sagWidth(health, open));
+        boolean held = y.contactPose().equals("LIFT") || y.contactPose().equals("GRIP");
+        float lean = LookUp.lean(y, held, partialTick);
+        if (lean != 0f) {
+            float mid = model.bodyCenterY();
+            pt.y -= mid;
+            new Quaternionf().rotationX((float) Math.toRadians(lean)).transform(pt);
+            pt.y += mid;
+        }
+        pt.mul(y.growthScale() * y.getScale());
+        float bodyYaw = Mth.lerp(partialTick, y.yBodyRotO, y.yBodyRot);
+        new Quaternionf().rotationY((float) Math.toRadians(180f - bodyYaw)).transform(pt);
+        return y.getPosition(partialTick).add(pt.x, pt.y, pt.z);
+    }
+
+    /** Sample a world point on the arm-draped baby gush curve (mouth -> over hand top -> over front edge -> straight drop). */
+    private static Vec3 samplePath(Vec3[] pts, float u) {
+        int n = pts.length - 1;
+        float f = Math.clamp(u, 0f, 1f) * n;
+        int i = Math.min(n - 1, (int) f);
+        float frac = f - i;
+        return pts[i].lerp(pts[i + 1], frac);
+    }
+
+    /** Keep a falling point strictly clear of the gripping forearm cross-section along the chosen outward edge axis. */
+    private static Vec3 pushClearOfArm(Vec3 worldPt, PlayerHandPoseClient.GripArm arm, Quaternionf invTurn,
+                                       int edgeAxis, float edgeSign, float clearance) {
+        var rel = worldPt.subtract(arm.origin);
+        var loc = invTurn.transform(new Vector3f((float) rel.x, (float) rel.y, (float) rel.z));
+        if (loc.y <= arm.tipY + clearance) {
+            boolean inX = Math.abs(loc.x) < arm.halfX + clearance;
+            boolean inZ = Math.abs(loc.z) < arm.halfZ + clearance;
+            if (inX && inZ) {
+                if (edgeAxis == 0) loc.x = edgeSign * (arm.halfX + clearance);
+                else loc.z = edgeSign * (arm.halfZ + clearance);
+                arm.turn.transform(loc);
+                return arm.origin.add(loc.x, loc.y, loc.z);
+            }
+        }
+        return worldPt;
+    }
+
     /**
-     * Baby mouth stream in true block scale: anchored live at the mouth, never moves nearer to the eye than the hand,
-     * swells -> flows -> thins to a string -> drips over the front edge of the hand across ~1.2s with deep/base/gloss shading.
+     * Baby mouth stream in true block scale: anchored live at the exact warped mouth, drapes across the supporting hand's
+     * upper cap and over its viewer-facing edge before falling down clear of the forearm across ~1.2s with deep/base/gloss shading.
      */
-    private static void renderBabyStream(ClientLevel level, GushStream s, int sAge, Matrix4f mat, Vec3 camera, VertexConsumer out) {
+    private static void renderBabyStream(ClientLevel level, GushStream s, int sAge, float partialTick,
+                                         Matrix4f mat, Vec3 camera, VertexConsumer out) {
         Vec3 mouth = s.origin;
         if (level.getEntity(s.sourceId) instanceof YukkuriEntity y && y.isAlive()) {
-            // Sit right on the outer warped lip (GRIP lifts mouth ~0.13*scale and bulges front slightly).
-            mouth = io.github.longshou.mcyukkuri.body.MouthPlacement.position(y)
-                    .add(0, 0.13 * s.scale, 0)
-                    .add(s.forward.scale(0.09 * s.scale));
+            mouth = liveMouthWorld(y, partialTick);
         }
         float t = Math.clamp((float) sAge / s.maxAge, 0f, 1f);
         float widthCurve = t < 0.20f ? (0.65f + 0.60f * (t / 0.20f))
@@ -469,35 +534,90 @@ public final class BodyEffectsRenderer {
                 : t < 0.85f ? (0.95f - 0.67f * ((t - 0.58f) / 0.27f))
                 : Math.max(0f, 0.28f * (1f - (t - 0.85f) / 0.15f));
         float pour = Math.min(1f, (sAge + 1f) / 6f);
-        float drop = (0.44f + 0.26f * t) * pour;
-        var toEye = camera.subtract(mouth);
-        double eyeHoriz = Math.hypot(toEye.x, toEye.z);
-        double fwdDotEye = eyeHoriz < 1e-4 ? 0.0 : (s.forward.x * toEye.x + s.forward.z * toEye.z) / eyeHoriz;
-        // Clear the front corner of the supporting wrist slightly while staying well beyond the eye near-clip.
-        float maxFwd = fwdDotEye > 0.25 ? 0.015f : 0.055f;
-        var right = new Vec3(-s.forward.z, 0, s.forward.x);
+        var gripArm = PlayerHandPoseClient.activeGripArm(s.sourceId);
+        Vec3[] path;
+        if (gripArm != null) {
+            var invTurn = new Quaternionf(gripArm.turn).conjugate();
+            var toEye = camera.subtract(mouth);
+            var toEyeHoriz = new Vec3(toEye.x, 0, toEye.z);
+            if (toEyeHoriz.lengthSqr() > 1e-6) toEyeHoriz = toEyeHoriz.normalize();
+            // Pick the wrist cap side facing the viewer/downward so the stream runs across the visible top edge and drops clear.
+            int[][] cands = {{0, 1}, {0, -1}, {2, 1}, {2, -1}};
+            int edgeAxis = 2; float edgeSign = 1f; double best = Double.NEGATIVE_INFINITY;
+            for (var c : cands) {
+                var lv = c[0] == 0 ? new Vector3f(c[1], 0f, 0f) : new Vector3f(0f, 0f, c[1]);
+                gripArm.turn.transform(lv);
+                double score = (lv.x * toEyeHoriz.x + lv.z * toEyeHoriz.z) * 0.72 + (-lv.y) * 0.28;
+                if (score > best) { best = score; edgeAxis = c[0]; edgeSign = c[1]; }
+            }
+            var mRel = mouth.subtract(gripArm.origin);
+            var mLoc = invTurn.transform(new Vector3f((float) mRel.x, (float) mRel.y, (float) mRel.z));
+            float lift = 0.009f;
+            float edgeOut = 0.011f;
+            float capX = Math.clamp(mLoc.x, -gripArm.halfX + 0.015f, gripArm.halfX - 0.015f);
+            float capZ = Math.clamp(mLoc.z, -gripArm.halfZ + 0.015f, gripArm.halfZ - 0.015f);
+            float eX = edgeAxis == 0 ? edgeSign * (gripArm.halfX + edgeOut) : capX;
+            float eZ = edgeAxis == 2 ? edgeSign * (gripArm.halfZ + edgeOut) : capZ;
+            // Land on the upper hand surface near mouth, slide along it to the outer edge, curl over, and fall clear.
+            float midX = (capX + eX) * 0.5f;
+            float midZ = (capZ + eZ) * 0.5f;
+            var pLandLoc = new Vector3f(capX, gripArm.tipY + lift, capZ);
+            var pMidLoc = new Vector3f(midX, gripArm.tipY + lift, midZ);
+            var pEdgeLoc = new Vector3f(eX, gripArm.tipY + lift * 0.6f, eZ);
+            var pBendLoc = new Vector3f(eX, gripArm.tipY - 0.022f, eZ);
+            var pLand = gripArm.origin.add(gripArm.turn.transform(pLandLoc).x, pLandLoc.y, pLandLoc.z);
+            var pMid = gripArm.origin.add(gripArm.turn.transform(pMidLoc).x, pMidLoc.y, pMidLoc.z);
+            var pEdge = gripArm.origin.add(gripArm.turn.transform(pEdgeLoc).x, pEdgeLoc.y, pEdgeLoc.z);
+            var pBend = gripArm.origin.add(gripArm.turn.transform(pBendLoc).x, pBendLoc.y, pBendLoc.z);
+            float dropTail = 0.24f + 0.14f * t;
+            var pDrop1 = pushClearOfArm(pBend.add(0, -dropTail * 0.35, 0), gripArm, invTurn, edgeAxis, edgeSign, edgeOut);
+            var pDrop2 = pushClearOfArm(pBend.add(0, -dropTail * 0.70, 0), gripArm, invTurn, edgeAxis, edgeSign, edgeOut);
+            var pDrop3 = pushClearOfArm(pBend.add(0, -dropTail, 0), gripArm, invTurn, edgeAxis, edgeSign, edgeOut);
+            var pArch = mouth.lerp(pLand, 0.5).add(0, 0.004, 0);
+            path = new Vec3[]{mouth, pArch, pLand, pMid, pEdge, pBend, pDrop1, pDrop2, pDrop3};
+        } else {
+            float drop = (0.44f + 0.26f * t) * pour;
+            var toEye = camera.subtract(mouth);
+            double eyeHoriz = Math.hypot(toEye.x, toEye.z);
+            double fwdDotEye = eyeHoriz < 1e-4 ? 0.0 : (s.forward.x * toEye.x + s.forward.z * toEye.z) / eyeHoriz;
+            float maxFwd = fwdDotEye > 0.25 ? 0.015f : 0.055f;
+            path = new Vec3[9];
+            for (int i = 0; i < 9; i++) {
+                float u = i / 8f;
+                path[i] = mouth.add(s.forward.scale(maxFwd * Math.min(1f, u * 2.5f))).add(0, -drop * Math.pow(u, 1.15), 0);
+            }
+        }
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(mouth));
+        int segs = 12;
         if (widthCurve > 0.02f) {
-            int segs = 8;
             for (int i = 0; i < segs; i++) {
-                float u0 = (float) i / segs, u1 = (float) (i + 1) / segs;
-                float taper0 = i == 0 ? 0.85f : (0.92f + 0.20f * (float) Math.sin(u0 * Math.PI) - 0.25f * u0);
-                float taper1 = 0.92f + 0.20f * (float) Math.sin(u1 * Math.PI) - 0.25f * u1;
+                float u0 = (float) i / segs * pour, u1 = (float) (i + 1) / segs * pour;
+                if (u1 - u0 < 1e-4f) continue;
+                float f0 = (float) i / segs, f1 = (float) (i + 1) / segs;
+                float taper0 = i == 0 ? 0.85f : (0.94f + 0.16f * (float) Math.sin(f0 * Math.PI) - 0.26f * f0);
+                float taper1 = 0.94f + 0.16f * (float) Math.sin(f1 * Math.PI) - 0.26f * f1;
                 float w0 = s.width * widthCurve * Math.max(0.25f, taper0);
                 float w1 = s.width * widthCurve * Math.max(0.25f, taper1);
-                var p0 = mouth.add(s.forward.scale(maxFwd * Math.min(1f, u0 * 2.5f))).add(0, -drop * Math.pow(u0, 1.15), 0).subtract(camera);
-                var p1 = mouth.add(s.forward.scale(maxFwd * Math.min(1f, u1 * 2.5f))).add(0, -drop * Math.pow(u1, 1.15), 0).subtract(camera);
+                var p0 = samplePath(path, u0).subtract(camera);
+                var p1 = samplePath(path, u1).subtract(camera);
+                var tan = p1.subtract(p0);
+                var toCam = p0.add(p1).scale(-0.5);
+                var side = tan.cross(toCam);
+                if (side.lengthSqr() < 1e-8) side = new Vec3(-s.forward.z, 0, s.forward.x);
+                else side = side.normalize();
+                var toward = toCam.lengthSqr() < 1e-8 ? s.forward : toCam.normalize();
                 int rgb = (i & 1) == 0 ? s.baseRgb : s.deepRgb;
-                var a0 = p0.add(right.scale(-w0)); var b0 = p0.add(right.scale(w0));
-                var a1 = p1.add(right.scale(-w1)); var b1 = p1.add(right.scale(w1));
+                var a0 = p0.add(side.scale(-w0)); var b0 = p0.add(side.scale(w0));
+                var a1 = p1.add(side.scale(-w1)); var b1 = p1.add(side.scale(w1));
                 vertex(mat, out, (float) a0.x, (float) a0.y, (float) a0.z, .5f, .5f, s.deepRgb, 255, light);
                 vertex(mat, out, (float) b0.x, (float) b0.y, (float) b0.z, .5f, .5f, rgb, 255, light);
                 vertex(mat, out, (float) b1.x, (float) b1.y, (float) b1.z, .5f, .5f, rgb, 255, light);
                 vertex(mat, out, (float) a1.x, (float) a1.y, (float) a1.z, .5f, .5f, s.deepRgb, 255, light);
                 float gw0 = w0 * 0.45f, gw1 = w1 * 0.45f;
-                int rgb2 = i < 3 ? s.glossRgb : s.baseRgb;
-                var c0 = p0.add(s.forward.scale(0.002)).add(right.scale(-gw0)); var d0 = p0.add(s.forward.scale(0.002)).add(right.scale(gw0));
-                var c1 = p1.add(s.forward.scale(0.002)).add(right.scale(-gw1)); var d1 = p1.add(s.forward.scale(0.002)).add(right.scale(gw1));
+                int rgb2 = i < 4 ? s.glossRgb : s.baseRgb;
+                var lift = toward.scale(0.002);
+                var c0 = p0.add(lift).add(side.scale(-gw0)); var d0 = p0.add(lift).add(side.scale(gw0));
+                var c1 = p1.add(lift).add(side.scale(-gw1)); var d1 = p1.add(lift).add(side.scale(gw1));
                 vertex(mat, out, (float) c0.x, (float) c0.y, (float) c0.z, .5f, .5f, rgb2, 255, light);
                 vertex(mat, out, (float) d0.x, (float) d0.y, (float) d0.z, .5f, .5f, rgb2, 255, light);
                 vertex(mat, out, (float) d1.x, (float) d1.y, (float) d1.z, .5f, .5f, rgb2, 255, light);
@@ -507,14 +627,20 @@ public final class BodyEffectsRenderer {
         if (t >= 0.58f) {
             float dt = (t - 0.58f) / 0.42f;
             for (int k = 0; k < 2; k++) {
-                float u = Math.min(1f, 0.25f + dt * (0.75f + 0.15f * k) - k * 0.18f);
+                float u = Math.min(1f, 0.30f + dt * (0.70f + 0.14f * k) - k * 0.18f);
                 float r = s.width * (0.55f - 0.20f * k) * (1f - dt * 0.4f);
-                var pc = mouth.add(s.forward.scale(maxFwd * Math.min(1f, u * 2.5f))).add(0, -drop * Math.pow(u, 1.15), 0).subtract(camera);
-                var l = pc.add(right.scale(-r)); var ri = pc.add(right.scale(r));
-                vertex(mat, out, (float) l.x, (float) (pc.y + r * 1.2f), (float) l.z, .5f, .5f, s.glossRgb, 255, light);
-                vertex(mat, out, (float) ri.x, (float) (pc.y + r * 1.2f), (float) ri.z, .5f, .5f, s.baseRgb, 255, light);
-                vertex(mat, out, (float) ri.x, (float) (pc.y - r * 1.2f), (float) ri.z, .5f, .5f, s.deepRgb, 255, light);
-                vertex(mat, out, (float) l.x, (float) (pc.y - r * 1.2f), (float) l.z, .5f, .5f, s.deepRgb, 255, light);
+                var pc = samplePath(path, u).subtract(camera);
+                var pNext = samplePath(path, Math.min(1f, u + 0.04f)).subtract(camera);
+                var tan = pNext.subtract(pc);
+                if (tan.lengthSqr() < 1e-8) tan = new Vec3(0, -1, 0); else tan = tan.normalize();
+                var side = tan.cross(pc.scale(-1));
+                if (side.lengthSqr() < 1e-8) side = new Vec3(-s.forward.z, 0, s.forward.x); else side = side.normalize();
+                var l = pc.add(side.scale(-r)); var ri = pc.add(side.scale(r));
+                var upD = tan.scale(-r * 1.2); var dnD = tan.scale(r * 1.2);
+                vertex(mat, out, (float) (l.x + upD.x), (float) (l.y + upD.y), (float) (l.z + upD.z), .5f, .5f, s.glossRgb, 255, light);
+                vertex(mat, out, (float) (ri.x + upD.x), (float) (ri.y + upD.y), (float) (ri.z + upD.z), .5f, .5f, s.baseRgb, 255, light);
+                vertex(mat, out, (float) (ri.x + dnD.x), (float) (ri.y + dnD.y), (float) (ri.z + dnD.z), .5f, .5f, s.deepRgb, 255, light);
+                vertex(mat, out, (float) (l.x + dnD.x), (float) (l.y + dnD.y), (float) (l.z + dnD.z), .5f, .5f, s.deepRgb, 255, light);
             }
         }
     }

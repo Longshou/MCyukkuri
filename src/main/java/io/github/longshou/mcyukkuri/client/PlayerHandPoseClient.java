@@ -48,6 +48,22 @@ public final class PlayerHandPoseClient {
         public static final Pose NONE = new Pose(HandArmMath.Mode.NONE, -1, 1f, 0f, 0f);
     }
 
+    /** World-space placement of the single active first-person gripping arm, cached in AFTER_ENTITIES for AFTER_PARTICLES. */
+    static final class GripArm {
+        final int bodyId;
+        final net.minecraft.world.phys.Vec3 origin;
+        final Quaternionf turn;
+        final float halfX, halfZ, tipY;
+        GripArm(int bodyId, net.minecraft.world.phys.Vec3 origin, Quaternionf turn, float halfX, float halfZ, float tipY) {
+            this.bodyId = bodyId; this.origin = origin; this.turn = turn;
+            this.halfX = halfX; this.halfZ = halfZ; this.tipY = tipY;
+        }
+    }
+    private static GripArm lastGripArm;
+    static GripArm activeGripArm(int bodyId) {
+        return lastGripArm != null && lastGripArm.bodyId == bodyId ? lastGripArm : null;
+    }
+
     /** True while drawing first-person hands through {@link PlayerRenderer} so the third-person model mixin leaves arm angles zeroed. */
     public static boolean renderingFirstPerson;
 
@@ -283,6 +299,7 @@ public final class PlayerHandPoseClient {
     /** Draws held/squeezed first-person arms in world space with real depth buffer and world FOV so hand and deformed body meet exactly. */
     private static void renderHeldArmsInWorld(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        lastGripArm = null;
         var mc = Minecraft.getInstance();
         var player = mc.player;
         if (player == null || mc.level == null || player.isSpectator() || !mc.options.getCameraType().isFirstPerson()) return;
@@ -351,6 +368,13 @@ public final class PlayerHandPoseClient {
             arm.away = true;
             boolean main = right != leftMain;
             drawArm(player, renderer, poseStack, buffers, light, right, slim, arm, main ? player.getMainHandItem() : player.getOffhandItem());
+            if (goals.size() == 1) {
+                var pivotWorld = new Vector3f(arm.pivot);
+                camRot.transform(pivotWorld);
+                var turnWorld = new Quaternionf(camRot).mul(arm.turn);
+                lastGripArm = new GripArm(body.getId(), camPos.add(pivotWorld.x, pivotWorld.y, pivotWorld.z),
+                        turnWorld, armHalfX, armHalfZ, HandArmMath.ARM_TIP_BLOCKS);
+            }
             if (goals.size() == 1 && body.squeezeMouthSmear() > 0.02f) {
                 drawHandSmear(poseStack, buffers, light, arm, body.assetId(), body.squeezeMouthSmear(), armHalfX, armHalfZ, goal);
             }

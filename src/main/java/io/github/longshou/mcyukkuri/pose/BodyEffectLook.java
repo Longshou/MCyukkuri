@@ -80,6 +80,20 @@ public final class BodyEffectLook {
                 shards.add(new Shard(velocity, sz));
                 continue;
             }
+            if ("leak".equals(reason) && scale < 0.45f) {
+                // Baby cleft-leak beads stay <= 1/5th of her body and ooze gently down instead of shooting into the eye.
+                var horiz = normal(new Vec(forward.x(), 0, forward.z()));
+                if (lengthSquared(horiz) < 1e-4) horiz = new Vec(0, 0, 1);
+                var right = new Vec(-horiz.z(), 0, horiz.x());
+                double spread = (random.nextDouble() - .5) * 0.018;
+                double spd = 0.008 + random.nextDouble() * 0.012;
+                double vy = -0.012 - random.nextDouble() * 0.020;
+                var velocity = horiz.scale(spd).add(right.scale(spread)).add(new Vec(0, vy, 0));
+                float maxSz = scale * 0.14f;
+                float sz = Math.min(maxSz, Math.max(0.018f, scale * 0.11f * (0.78f + 0.35f * random.nextFloat())));
+                shards.add(new Shard(velocity, sz));
+                continue;
+            }
             var lateral = normal(new Vec(random.nextDouble() - .5, 0, random.nextDouble() - .5))
                     .scale(.025 + .025 * random.nextDouble());
             var velocity = forward.scale(.045 + .025 * tier + .025 * random.nextDouble())
