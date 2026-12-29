@@ -37845,45 +37845,6 @@
       "basis": "Project design: staged parental predator diversion, 2026-10-22 user request; unvoiced."
     },
     {
-      "id": "myon.baby.retest_protect_child_flee",
-      "species": "myon",
-      "age": "baby",
-      "events": [
-        "hurt_flee"
-      ],
-      "japanese": "にげろっ！",
-      "chinese": "快跑！",
-      "english": "Run!",
-      "origin": "project-original",
-      "basis": "Project design: staged parental predator diversion, 2026-10-22 user request; unvoiced."
-    },
-    {
-      "id": "myon.juvenile.retest_protect_child_flee",
-      "species": "myon",
-      "age": "juvenile",
-      "events": [
-        "hurt_flee"
-      ],
-      "japanese": "にげろっ！",
-      "chinese": "快跑！",
-      "english": "Run!",
-      "origin": "project-original",
-      "basis": "Project design: staged parental predator diversion, 2026-10-22 user request; unvoiced."
-    },
-    {
-      "id": "myon.adult.retest_protect_child_flee",
-      "species": "myon",
-      "age": "adult",
-      "events": [
-        "hurt_flee"
-      ],
-      "japanese": "にげろっ！",
-      "chinese": "快跑！",
-      "english": "Run!",
-      "origin": "project-original",
-      "basis": "Project design: staged parental predator diversion, 2026-10-22 user request; unvoiced."
-    },
-    {
       "id": "reimu.baby.g1_hurt_plea",
       "species": "reimu",
       "age": "baby",
@@ -535517,7 +535478,7 @@
         "family_alarm_answer"
       ],
       "japanese": "わるいの、 さわらないで！",
-      "chinese": "坏家伙，别碰灵缪！",
+      "chinese": "坏油，别碰灵缪！",
       "english": "Bad guy, don't touch Reimyu!",
       "origin": "project-original",
       "basis": "eh08_p006_b03",
@@ -538814,7 +538775,7 @@
         "hungry"
       ],
       "japanese": "にんげんさん……れいむ に ひとくち わけて よ。",
-      "chinese": "麻烦人类先生……分灵梦一口哟。",
+      "chinese": "拜托……分灵梦一口哟。",
       "english": "Please, Mr. Human... share a bite with Reimu.",
       "origin": "project-original",
       "basis": "nov_ch282_L0005_1",
@@ -542258,7 +542219,7 @@
         "known_peer"
       ],
       "japanese": "おっそい ぞ！ まりささま まちくたびれたぜ！",
-      "chinese": "哟，慢吞吞的家伙，差点错过本大人！",
+      "chinese": "哟，慢吞吞的，差点错过魔理沙大人！",
       "english": "Slowpoke! Almost missed Marisa-sama, ze!",
       "origin": "project-original",
       "basis": "eh06_p006_b05",
@@ -542669,7 +542630,7 @@
         "peer_stranger_greet"
       ],
       "japanese": "ゆ！ みない やつだな、 どこから きたんだぜ？",
-      "chinese": "油！没见过的家伙，哪儿来的贼？",
+      "chinese": "油！没见过的油，哪儿来的贼？",
       "english": "Yu! Never seen you, where're you from, ze?",
       "origin": "project-original",
       "basis": "nov_ch062_L0205_1"
@@ -548992,7 +548953,7 @@
         "heat_unmet"
       ],
       "japanese": "いじわる、 がまん なんて つまらない！",
-      "chinese": "坏家伙，憋着一点都不好玩！",
+      "chinese": "哼，憋着一点都不好玩！",
       "english": "Meanie, waiting isn't fun!",
       "origin": "project-original",
       "basis": "eh02_p004_b04",
@@ -550598,7 +550559,7 @@
         "shaken_after"
       ],
       "japanese": "うー…… ぶれいもの どー！",
-      "chinese": "呜——无礼的家伙咚！",
+      "chinese": "呜——太无礼了咚！",
       "english": "Uuu... insolent one, don!",
       "origin": "project-original",
       "basis": "hk_remi_L29"
@@ -550680,7 +550641,7 @@
         "shaken_check"
       ],
       "japanese": "ゆ…… にんげん、 まだ いる？",
-      "chinese": "油……那人类还在吗？",
+      "chinese": "油……那个，还在吗？",
       "english": "Yu... is that human still there?",
       "origin": "project-original",
       "basis": "hk_reimu_adult_L5438"
@@ -550788,7 +550749,7 @@
         "shaken_check"
       ],
       "japanese": "おい、 あいつ いったか ぜ？",
-      "chinese": "喂，那家伙走了吗贼？",
+      "chinese": "喂，走了没有贼？",
       "english": "Hey, is that one gone, ze?",
       "origin": "project-original",
       "basis": "nov_ch202_L0021_1"
@@ -550883,7 +550844,7 @@
         "shaken_check"
       ],
       "japanese": "ゆ…… こわい ひと どこ……",
-      "chinese": "油……坏人类呢……",
+      "chinese": "油……坏坏呢……",
       "english": "Yu... where's mean human...",
       "origin": "project-original",
       "basis": "nov_ch036_L0044_1"
@@ -553694,7 +553655,7 @@
         "boat_rock_startle"
       ],
       "japanese": "みょん、 こわくない、 ようむが まもる。",
-      "chinese": "咪呦，小家伙别怕，妖梦护着。",
+      "chinese": "咪呦，小贝比别怕，妖梦护着。",
       "english": "Myon, fear not, Youmu guards you.",
       "origin": "project-original",
       "basis": "nov_ch025_L0777_1",

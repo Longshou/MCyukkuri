@@ -51110,42 +51110,6 @@
     "sound": "voice.original.patchouli.adult.retest_protect_child_flee"
   },
   {
-    "id": "myon.baby.retest_protect_child_flee",
-    "key": "dialogue.mcyukkuri.original.myon.baby.retest_protect_child_flee",
-    "origin": "project-original",
-    "species": "myon",
-    "age": "baby",
-    "events": [
-      "hurt_flee"
-    ],
-    "ticks": 45,
-    "sound": "voice.original.myon.baby.retest_protect_child_flee"
-  },
-  {
-    "id": "myon.juvenile.retest_protect_child_flee",
-    "key": "dialogue.mcyukkuri.original.myon.juvenile.retest_protect_child_flee",
-    "origin": "project-original",
-    "species": "myon",
-    "age": "juvenile",
-    "events": [
-      "hurt_flee"
-    ],
-    "ticks": 45,
-    "sound": "voice.original.myon.juvenile.retest_protect_child_flee"
-  },
-  {
-    "id": "myon.adult.retest_protect_child_flee",
-    "key": "dialogue.mcyukkuri.original.myon.adult.retest_protect_child_flee",
-    "origin": "project-original",
-    "species": "myon",
-    "age": "adult",
-    "events": [
-      "hurt_flee"
-    ],
-    "ticks": 45,
-    "sound": "voice.original.myon.adult.retest_protect_child_flee"
-  },
-  {
     "id": "reimu.baby.g1_hurt_plea",
     "key": "dialogue.mcyukkuri.original.reimu.baby.g1_hurt_plea",
     "origin": "project-original",

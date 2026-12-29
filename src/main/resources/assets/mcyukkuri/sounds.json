@@ -37443,33 +37443,6 @@
       }
     ]
   },
-  "voice.original.myon.baby.retest_protect_child_flee": {
-    "subtitle": "dialogue.mcyukkuri.original.myon.baby.retest_protect_child_flee",
-    "sounds": [
-      {
-        "name": "mcyukkuri:voice/original/myon.baby.retest_protect_child_flee",
-        "attenuation_distance": 16
-      }
-    ]
-  },
-  "voice.original.myon.juvenile.retest_protect_child_flee": {
-    "subtitle": "dialogue.mcyukkuri.original.myon.juvenile.retest_protect_child_flee",
-    "sounds": [
-      {
-        "name": "mcyukkuri:voice/original/myon.juvenile.retest_protect_child_flee",
-        "attenuation_distance": 16
-      }
-    ]
-  },
-  "voice.original.myon.adult.retest_protect_child_flee": {
-    "subtitle": "dialogue.mcyukkuri.original.myon.adult.retest_protect_child_flee",
-    "sounds": [
-      {
-        "name": "mcyukkuri:voice/original/myon.adult.retest_protect_child_flee",
-        "attenuation_distance": 16
-      }
-    ]
-  },
   "voice.original.reimu.baby.g1_hurt_plea": {
     "subtitle": "dialogue.mcyukkuri.original.reimu.baby.g1_hurt_plea",
     "sounds": [
