@@ -445,7 +445,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
             if((wear&CareWearRenderer.RAINCOAT)!=0)RaincoatRenderer.render(model.takeRaincoat(),pose,buffers,packedLight,overlay);
-            KotatsuTable.render(entity,model,RenderType.eyes(textureAt(entity,expression)),partialTick,pose,buffers,packedLight,overlay);
+            KotatsuTable.render(entity,model,RenderType.eyes(textureAt(entity,expression)),partialTick,preview?null:start,pose,buffers,packedLight,overlay);
             // The house body is too small for a rope; its lead still ends at the entity's leash offset.
             if(source.isLeashed()&&!entity.profile().houseBody())LeashLoopRenderer.render(model.leashRing(wear),pose,buffers,packedLight,overlay);
             var presentation=LivingPresentation.variants.get(entity.assetId());

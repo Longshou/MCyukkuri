@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.network;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.headwear.ShellItems;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
+import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.social.GreetingReflex;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -10,6 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -28,9 +30,24 @@ public final class HandPayload {
         registrar.playToServer(StrikeShell.TYPE, StrikeShell.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) ShellItems.strike(player, payload.entityId());
         }));
+        registrar.playToServer(TakeStew.TYPE, TakeStew.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.level().getEntity(payload.entityId()) instanceof io.github.longshou.mcyukkuri.entity.YukkuriEntity target)
+                InteractionDispatch.takeStew(player, target, payload.hand(), true);
+        }));
         registrar.playToClient(Lasting.TYPE, Lasting.CODEC, (payload, context) -> context.enqueueWork(() -> Lasting.receiver.accept(payload)));
         registrar.playToClient(Read.TYPE, Read.CODEC, (payload, context) -> context.enqueueWork(() -> Read.receiver.accept(payload)));
         registrar.playToClient(Pointing.TYPE, Pointing.CODEC, (payload, context) -> context.enqueueWork(() -> Pointing.receiver.accept(payload)));
+    }
+
+    /** A right-click aimed at a kotatsu Marisa's stew pot (empty main hand or bowl). */
+    public record TakeStew(int entityId, InteractionHand hand) implements CustomPacketPayload {
+        private static final Type<TakeStew> TYPE = new Type<>(MCYukkuri.id("take_stew"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, TakeStew> CODEC = StreamCodec.of(
+                (buf, payload) -> { buf.writeVarInt(payload.entityId()); buf.writeEnum(payload.hand()); },
+                buf -> new TakeStew(buf.readVarInt(), buf.readEnum(InteractionHand.class)));
+
+        @Override public Type<TakeStew> type() { return TYPE; }
     }
 
     /** A left-click blow aimed at a dropped {@code marisa_shell} item, routed off vanilla's invalid-entity attack path. */
