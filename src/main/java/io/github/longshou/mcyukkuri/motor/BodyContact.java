@@ -135,14 +135,18 @@ public final class BodyContact {
         }
         if (closest == null) {
             pressed = -1;
+            separation.clearTick();
             return motion;
         }
         double x = body.getX() - closest.getX(), z = body.getZ() - closest.getZ();
         double width = (body.getBbWidth() + closest.getBbWidth()) * .5;
         var wanted = distance == NestLayout.SETTLED && turn == Turn.PASS
                 ? new Vec(0, motion.y, 0) : new Vec(motion.x, motion.y, motion.z);
-        var step = separation.step(turn, x, z, width, pressed == closest.getId(),
+        var step = separation.step(turn, closest.getId(), x, z, width, pressed == closest.getId(),
                 Integer.compare(body.getId(), closest.getId()), share(closest), wanted, groundFooting);
+        if (turn != Turn.PASS && turn != Turn.AROUND && (step.x() != motion.x || step.z() != motion.z)) {
+            step = resolveSandwich(bed, distance, here, motion, closest, step, share(closest));
+        }
         pressed = closest.getId();
         scan.guard();
         var result = new Vec3(step.x(), motion.y, step.z());
@@ -150,10 +154,55 @@ public final class BodyContact {
         return result;
     }
 
+    private Vec resolveSandwich(net.minecraft.core.BlockPos bed, float distance, AABB here,
+                                Vec3 motion, Entity closest, Vec step, double closestShare) {
+        int n = scan.neighbours.size();
+        boolean deepensOther = false;
+        double[] rx = new double[n], rz = new double[n], dep = new double[n];
+        int count = 0;
+        for (int i = 0; i < n; i++) {
+            var peer = scan.neighbours.get(i);
+            var other = peer instanceof YukkuriEntity y ? y : null;
+            if (other == null && !(peer instanceof RemainsEntity)) continue;
+            var box = peer.getBoundingBox();
+            if (box.minY >= here.maxY || box.maxY <= here.minY) continue;
+            double ox = body.getX() - peer.getX(), oz = body.getZ() - peer.getZ();
+            double width = (body.getBbWidth() + peer.getBbWidth()) * .5;
+            if (other != null && sharesStand(other)) continue;
+            var order = other == null ? Turn.ORDINARY : body.bedTurn(bed, distance, other);
+            if (order == Turn.PASS || order == Turn.AROUND) continue;
+            double clearance = order.clearance(width, pressed == peer.getId());
+            double preDepth = clearance - Math.max(Math.abs(ox), Math.abs(oz));
+            double postOx = ox + step.x(), postOz = oz + step.z();
+            double postDepth = clearance - Math.max(Math.abs(postOx), Math.abs(postOz));
+            boolean approaches = peer != closest && Math.hypot(postOx, postOz) < Math.hypot(ox, oz) - 1e-4;
+            if (preDepth <= 0) {
+                // Step would push into an untouched peer: stop before entering it instead of ping-ponging next tick.
+                if (approaches && postDepth > 0) return new Vec(0, motion.y, 0);
+                continue;
+            }
+            rx[count] = ox; rz[count] = oz; dep[count] = preDepth; count++;
+            if (approaches) deepensOther = true;
+        }
+        if (!deepensOther) return step;
+        var net = SeparationStep.netEscape(rx, rz, dep, count, SeparationStep.SHOVE * closestShare);
+        if (net.hlen() < 1e-4 || !groundFooting.test(net)) return new Vec(0, motion.y, 0);
+        return new Vec(net.x(), motion.y, net.z());
+    }
+
+    static boolean mayTip(boolean moving, boolean standing, boolean free, boolean walking) {
+        return !moving && standing && free && !walking;
+    }
+
+    private boolean activeWalker() {
+        return !body.motor().waitingOnFoot() && (body.motor().steppedRecently() || body.getMoveControl().hasWanted()
+                || body.getNavigation() instanceof YukkuriGroundNavigation g && g.walking());
+    }
+
     /** A body stands on an edge (a nest's rim, a step) only while its middle does, whatever it is about there: one that stopped with it over
      *  the open slides off at the pace of a shove, to the side it hangs over, unless another body is there, level with it or below the edge. */
     Vec3 tip(Vec3 motion) {
-        if (motion.horizontalDistanceSqr() > 1.0E-6 || !standing() || !free()) return motion;
+        if (!mayTip(motion.horizontalDistanceSqr() > 1.0E-6, standing(), free(), activeWalker())) return motion;
         var way = SurfaceApproach.tips(body);
         if (way == null) return motion;
         var slide = way.scale(SeparationStep.SHOVE);

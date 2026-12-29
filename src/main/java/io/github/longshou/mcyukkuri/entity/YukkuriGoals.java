@@ -369,10 +369,10 @@ final class YukkuriGoals {
         executor(destination);
         // Plain incidental looks and an undirected stroll stay below all chosen work.
         wildLook = new WildLookAroundGoal(owner);
-        goalSelector.addGoal(9, idleLook = presentationGoals.bind(PresentationGoals.WILD_LOOK_AROUND, idleGoal(wildLook), wildLook));
-        goalSelector.addGoal(9, idleWalk = presentationGoals.bind(PresentationGoals.ROAMING, idleGoal(roaming), roaming));
-        goalSelector.addGoal(10, playerLook = idleGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F)));
-        goalSelector.addGoal(11, randomLook = idleGoal(new RandomLookAroundGoal(owner)));
+        goalSelector.addGoal(9, idleLook = presentationGoals.bind(PresentationGoals.WILD_LOOK_AROUND, idleGoal(wildLook, true), wildLook));
+        goalSelector.addGoal(9, idleWalk = presentationGoals.bind(PresentationGoals.ROAMING, idleGoal(roaming, false), roaming));
+        goalSelector.addGoal(10, playerLook = idleGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F), true));
+        goalSelector.addGoal(11, randomLook = idleGoal(new RandomLookAroundGoal(owner), true));
     }
 
     /** Register every voluntary executor at the one shared priority below fixed reflex/control and above idle wandering/looks. */
@@ -397,21 +397,29 @@ final class YukkuriGoals {
         }
     }
 
-    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed or under a claimed duty. */
-    private Goal idleGoal(Goal delegate) {
+    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed, under a claimed duty, or (for look goals) holding an addressee or active goal look. */
+    private Goal idleGoal(Goal delegate, boolean lookGoal) {
         boolean walks = delegate.getFlags().contains(Goal.Flag.MOVE);
         return new Goal() {
             { setFlags(delegate.getFlags()); }
+            private void runIdle(Runnable action) {
+                if (lookGoal && owner.getLookControl() instanceof YukkuriLookControl look) look.runAsIdle(action);
+                else action.run();
+            }
             @Override public boolean canUse() {
-                return !(walks && owner.pet().care().walk().towed()) && basicFree(false) && delegate.canUse();
+                return !(walks && owner.pet().care().walk().towed())
+                        && !(lookGoal && (owner.holdingAddressLook() || owner.activeGoalLook()))
+                        && basicFree(false) && delegate.canUse();
             }
             @Override public boolean canContinueToUse() {
-                return !(walks && owner.pet().care().walk().towed()) && delegate.canContinueToUse();
+                return !(walks && owner.pet().care().walk().towed())
+                        && !(lookGoal && (owner.holdingAddressLook() || owner.activeGoalLook()))
+                        && delegate.canContinueToUse();
             }
             @Override public boolean isInterruptable() { return delegate.isInterruptable(); }
             @Override public boolean requiresUpdateEveryTick() { return delegate.requiresUpdateEveryTick(); }
-            @Override public void start() { delegate.start(); }
-            @Override public void tick() { delegate.tick(); }
+            @Override public void start() { runIdle(delegate::start); }
+            @Override public void tick() { runIdle(delegate::tick); }
             @Override public void stop() { delegate.stop(); }
             @Override public String toString() { return delegate.getClass().getSimpleName(); }
         };

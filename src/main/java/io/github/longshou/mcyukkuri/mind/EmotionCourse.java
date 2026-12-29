@@ -2153,7 +2153,10 @@ public final class EmotionCourse {
             if (watched != null) {
                 long now = y.level().getGameTime();
                 Vec3 point = watched.target(y, f, now);
-                if (watched.stand == null) face(y, point);
+                if (watched.stand == null) {
+                    if (point != null) y.getLookControl().setLookAt(point.x, y.getEyeY(), point.z, 30, 30);
+                    face(y, point);
+                }
                 if ((f.stage() == Stage.PEAK || f.stage() == Stage.EASING && watched.recalled) && !watched.peakSeen) watched.plan(y, f, point);
                 if (watched.stand != null) {
                     watched.walk(y, point);

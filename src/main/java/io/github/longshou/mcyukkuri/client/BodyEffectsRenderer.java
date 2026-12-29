@@ -490,12 +490,13 @@ public final class BodyEffectsRenderer {
         float health = y.getMaxHealth() <= 0 ? 1f : y.getHealth() / y.getMaxHealth();
         pt.mul(BodySigns.sagWidth(health, open), BodySigns.sagHeight(health, open), BodySigns.sagWidth(health, open));
         boolean held = y.contactPose().equals("LIFT") || y.contactPose().equals("GRIP");
-        float lean = LookUp.lean(y, held, partialTick);
+        float maxLean = held ? LookUp.MOST : model.maxLean(y.hasVisibleAccessory(), y.visibleHairLoss());
+        float lean = LookUp.lean(y, held, maxLean, partialTick);
         if (lean != 0f) {
-            float mid = model.bodyCenterY();
+            float mid = held ? model.bodyCenterY() : 0f;
             pt.y -= mid;
             new Quaternionf().rotationX((float) Math.toRadians(lean)).transform(pt);
-            pt.y += mid;
+            pt.y += held ? mid : model.leanLift(lean);
         }
         pt.mul(y.growthScale() * y.getScale());
         float bodyYaw = Mth.lerp(partialTick, y.yBodyRotO, y.yBodyRot);

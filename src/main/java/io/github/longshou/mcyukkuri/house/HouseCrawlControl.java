@@ -49,7 +49,7 @@ public final class HouseCrawlControl extends MoveControl {
             if (speedModifier > 0 && dx * dx + dz * dz > MIN_SPEED_SQR) toward = Mth.atan2(dz, dx) * Mth.RAD_TO_DEG - 90;
         }
         double requested = speedModifier;
-        shuffles = moving && left <= Walk.STAND_ARRIVED && (requested <= 0 || entity.isCrawling());
+        shuffles = moving && (requested <= 0 || left <= Walk.STAND_ARRIVED);
         speedModifier = BodyAbility.groundModifier(entity, requested);
         // Vanilla consumes this value for both forward input and acceleration.
         if (moving || operation == Operation.JUMPING)

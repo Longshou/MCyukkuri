@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.motor.geom;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GaitTest {
@@ -95,5 +96,24 @@ class GaitTest {
     @org.junit.jupiter.api.Test void aSpentWalkKeepsALoweredCarriageThatBreathes() {
         for (double t = 0; t < 2.4; t += .1)
             org.junit.jupiter.api.Assertions.assertTrue(Gait.tiredSag(t) > .9 && Gait.tiredSag(t) < .96);
+    }
+
+    @Test void turnRadiusMatchesChordGeometry() {
+        assertEquals(0, Gait.turnRadius(0, 12), 1e-9);
+        assertEquals(0, Gait.turnRadius(.1, 0), 1e-9);
+        double r = Gait.turnRadius(.1, 12);
+        assertEquals(.1, 2 * r * Math.sin(Math.toRadians(6)), 1e-9);
+        assertTrue(Gait.turnRadius(.1, 6) > r);
+    }
+
+    @Test void shortSideStepDoesNotPivotOrReverseYaw() {
+        assertTrue(Gait.isShortSideStep(0.6 * 0.6));
+        assertTrue(Gait.isShortSideStep(0.99 * 0.99));
+        assertFalse(Gait.isShortSideStep(1.0 * 1.0));
+        // Forward close turn inside turning circle still pivots, while a short sideways give-way step never pivots.
+        assertTrue(Gait.mustPivot(0.5, 0.14, 12, 90, false));
+        assertFalse(Gait.mustPivot(0.5, 0.14, 12, 90, true));
+        assertFalse(Gait.mustPivot(1.5, 0.14, 12, 90, false));
+        assertFalse(Gait.mustPivot(0.5, 0.14, 12, 10, false));
     }
 }

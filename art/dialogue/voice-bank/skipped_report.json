@@ -1,0 +1,315 @@
+{
+  "policy": "Agent-learning policy: dialogue-only, zero plot. Limited repro (sukkiri/breeding) and abuse_pain (pain/plea/defiance) SPOKEN LINES are now ALLOWED with explicit register tags so they never pollute daily dialogue. Only narrator prose, hard rape/gore narration, exact duplicates, and inaccessible 403/404 sites remain excluded.",
+  "inaccessible_sites": [
+    {
+      "target": "yukkuri.fandom.com",
+      "status": "HTTP 403",
+      "note": "未绕过；本地 wiki/pages/ 已有中文译文归档"
+    },
+    {
+      "target": "w.atwiki.jp",
+      "status": "HTTP 403",
+      "note": "未绕过；本地 wiki/novel-reading/ 已有 134 张作品卡与摘要"
+    },
+    {
+      "target": "oneyukkuriplace.wordpress.com",
+      "status": "HTTP 404",
+      "note": "站点已不存在"
+    },
+    {
+      "target": "yukkuri-anko.blog.jp / yukkuriplace_anko.blog.jp / yukkuri-ss.blog.jp / yugyakuss.blog.jp",
+      "status": "HTTP 404 / SSL error",
+      "note": "搜索摘要提及但直连不可达"
+    }
+  ],
+  "v2_skipped_novels": [
+    {
+      "id": "N138",
+      "title": "ちぇんじとかいはとれいん！ゆっくり最後の日",
+      "reason": "NSFW/rape parody (れいぱーありす 串联恶搞)"
+    },
+    {
+      "title": "れいぱーキャンセラーありす",
+      "url": "https://yukkuriss-library.blog.jp/archives/1060322967.html",
+      "reason": "NSFW/rape parody title"
+    },
+    {
+      "title": "ごっぺに☆ありすのお仕事（野良れいむ凌辱編）",
+      "url": "https://yugyakuss.seesaa.net/article/431081201.html",
+      "reason": "NSFW/凌辱 title"
+    },
+    {
+      "title": "こっそりすっきりの代償（野良まりさ制裁編）",
+      "url": "https://yugyakuss.seesaa.net/article/431080626.html",
+      "reason": "偷做すっきり制裁题材（未抓，若需要 sukkiri 语气可补抓）"
+    }
+  ],
+  "v2_filtered_lines": {
+    "N136_count": 6,
+    "N143_count": 1,
+    "note": "正则 れいぱー|ぺにぺに|あにゃる|犯|凌辱|レイプ|セックス|汁|精液；含 N136 帕秋莉宣判句 [70] 及 4 条带引号旁白"
+  },
+  "v3_skipped_articles": [
+    {
+      "kind": "skip_title",
+      "title": "ちぇんじとかいはとれいん！ゆっくり最後の日",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082223776.html",
+      "cat": "index",
+      "reason": "NSFW/rape parody title"
+    },
+    {
+      "kind": "skip_empty",
+      "title": "ドスの飾りは不名誉の証",
+      "url": "https://yukkuriss-library.blog.jp/archives/1068919600.html",
+      "cat": "index",
+      "reason": "too few quotes (1)"
+    },
+    {
+      "kind": "skip_empty",
+      "title": "リクエスト虐待３",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680260.html",
+      "cat": "index",
+      "reason": "too few quotes (1)"
+    },
+    {
+      "kind": "skip_empty",
+      "title": "どすまりさの悩み",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061703053.html",
+      "cat": "index",
+      "reason": "too few quotes (1)"
+    },
+    {
+      "kind": "skip_title",
+      "title": "れいぱーキャンセラーありす",
+      "url": "https://yukkuriss-library.blog.jp/archives/1060322967.html",
+      "cat": "tag:ありす",
+      "reason": "NSFW/rape parody title"
+    },
+    {
+      "kind": "skip_http",
+      "title": "続きを読む",
+      "url": "https://yugyakuss.seesaa.net/article/431081420.html",
+      "cat": "gyakutai",
+      "reason": "HTTP 503"
+    },
+    {
+      "kind": "skip_title",
+      "title": "ごっぺに☆ありすのお仕事（野良れいむ凌辱編）",
+      "url": "https://yugyakuss.seesaa.net/article/431081201.html",
+      "cat": "other",
+      "reason": "NSFW/rape parody title"
+    }
+  ],
+  "v3_filtered_lines_count": 68,
+  "v3_filtered_lines_summary": {
+    "sample_count_moved_local": 25,
+    "sample_hits_by_keyword": {
+      "あにゃる": 9,
+      "れいぱー": 7,
+      "ぺにぺに": 6,
+      "まむまむ": 3,
+      "犯": 1,
+      "汁": 1
+    },
+    "reason": "Filtered by NSFW/sexual-assault/gore regex during v3 scrape; full sample lines moved to local .local/voice-corpus/raw/skipped_samples.json (public repository stores counts and reasons only)."
+  },
+  "deep_mine_skipped_sections": [
+    {
+      "novel_id": "N140",
+      "line_excerpt": "r1220–r1239 (safety pin piercing & tearing tail/ears of stray Chen)",
+      "reason": "Graphic torture/gore (safety pins stabbed into ears, tail and ear rings torn off, throwing injured Chen outside). Three usable non-gore distress/defiance lines are already in quotes.jsonl (q165–q167)."
+    },
+    {
+      "novel_id": "N143",
+      "line_excerpt": "r1317–r1331 (づけゆ live baby marisa eaten in shaved ice)",
+      "reason": "Live-eating gore story; also species_hint 'alice' is a false positive caused by the menu example '「ありす種、メロンシロップ」なら「ありメロ」'. No genuine Alice lines exist."
+    },
+    {
+      "novel_id": "N139",
+      "line_excerpt": "r1116–r1219 (human detective dialogue + needle torture of Alice + fused chimera yukkuri)",
+      "reason": "Overwhelmingly human-to-human detective conversation and needle torture of Alice (「ﾕﾞｯﾕﾞｯ」/「ごろじで」). The only other yukkuri is a fused chimera speaking plain human-like Japanese with no species dialect."
+    },
+    {
+      "novel_id": "N136",
+      "line_excerpt": "r1009–r1056 (drugged mushroom assault ritual & aftermath)",
+      "reason": "Explicit sexual assault (non-consensual すっきりー after aphrodisiac mushroom). Only clean pre-ritual ceremony, friendship, feast, and rivalry lines (r0972–r1006) were harvested."
+    },
+    {
+      "novel_id": "N19",
+      "line_excerpt": "r0847–r0931 (BBQ/fire revenge torture of invading Reimu/Marisa family)",
+      "reason": "Graphic fire/iron-ball torture and killing of children/adults. Clean pet Myon lines were harvested from r0741–r0777 and r0951–r0965."
+    },
+    {
+      "novel_id": "N137",
+      "line_excerpt": "r1104–r1115 (eye-gouging book passage & stress-death ending)",
+      "reason": "Explicit reference to アマギり (eye-gouging) and fatal stress death; only clean daily/book/coughing lines (r1063–r1091) were harvested."
+    },
+    {
+      "novel_id": "N142",
+      "line_excerpt": "r1301–r1312 (crushing/burning flyers and burning Patchouli's tongue)",
+      "reason": "Graphic burning/tongue-scald cruelty and despair; only clean flyer/grimoire/hesitation/eureka lines (r1272–r1300) were harvested."
+    },
+    {
+      "novel_id": "N22",
+      "line_excerpt": "r0176–r0181 (6 lines total)",
+      "reason": "Narrator-only except r0177, which is already promoted into quotes.jsonl as q133."
+    }
+  ],
+  "local_archive_skipped_categories": [
+    "Duplicates already in quotes.jsonl (EH01/EH02/EH03/M02-M09/N14-N105)",
+    "NSFW / mating / dirty jokes: EH02-004 punchline, EH01-001/002 sukkiri/licking strips, myon.md profanity meme '鸡巴！！！', alice.md mating lines",
+    "Gore / severe abuse: EH01-001 insect swarm death, EH01-004/007 violence strips, EH03-007 smash impact",
+    "Borderline Touhou-lore / infidelity: EH02-008 cheating narration, EH01-001 半灵, EH01-007 幽幽子大人",
+    "Human/narrator/unverified speaker: EH14-004 owner line, EH14-006 narrator, EH08-005 identity-unverified baby Reimu"
+  ],
+  "restored_in_this_pass": {
+    "retried_http_503_ok": 11,
+    "restored_curated_repro_abuse_anchors": 17,
+    "restored_raw_dialogue_lines": 57
+  },
+  "denoising_stats": {
+    "dropped_narrator_prose": 513,
+    "dropped_exact_duplicates": 434,
+    "dropped_too_short": 5,
+    "dropped_hard_rape_gore_terms": 0,
+    "kept_clean_utterances": 6471
+  },
+  "still_skipped_novels_for_user_decision": [
+    {
+      "id": "N138",
+      "title": "ちぇんじとかいはとれいん！ゆっくり最後の日",
+      "reason": "纯 rape parody 串联恶搞梗（んほぉー 刷屏）"
+    },
+    {
+      "title": "れいぱーキャンセラーありす",
+      "url": "https://yukkuriss-library.blog.jp/archives/1060322967.html",
+      "reason": "标题即 rape parody，未抓"
+    },
+    {
+      "title": "ごっぺに☆ありすのお仕事（野良れいむ凌辱編）",
+      "url": "https://yugyakuss.seesaa.net/article/431081201.html",
+      "reason": "标题明标凌辱编，未抓"
+    }
+  ],
+  "eh_cn_skipped": [
+    "EH04, EH12, EH20, EH21, EH24 (withdrawn in works/EH*.md: out of game entity scope)",
+    "EH23 (silent comic — no Chinese dialogue text in pages 002-003)",
+    "EH14-004 (untranslated Japanese 「ゆっくりしていってね!」)",
+    "EH18-005/006/008 (long dense illustrated-novel vertical strips — noted as shku+hastur AI-assisted translation; skipped verbatim extraction in this pass to avoid misreading tiny text)",
+    "EH05, EH06, EH09, EH10, EH11, EH13, EH15, EH17, EH19, EH26, EH28, EH29, EH34, EH35, EH36 (no local images folder under wiki/art-references/ehentai/images/; only markdown notes exist)"
+  ],
+  "eh_mtl_galleries_excluded_from_term_authority": [
+    "[机翻汉化][ゆっくり] [もる実ちゃん] 油虐合集",
+    "[机翻汉化][ゆっくり] [もる実ちゃん] 涂鸦合集",
+    "[机翻汉化][ゆっくり] [合体あき] 万圣节鲜笋 你知道吗？",
+    "[机翻汉化][ゆっくり] [ぽぐぃ] 多毛并不像多毛",
+    "[机翻汉化][ゆっくり] [リコン蒸気 ]  平民的伙伴！",
+    "[机翻汉化][ゆっくり] [シリコン蒸気] 金蛋麻里沙和金蛋麻理洽合集！",
+    "[机翻汉化][ゆっくり] [グワバラ] 好吃好吃饭先生",
+    "[机翻汉化][ゆっくり] [それなり味 ]  麻理沙想要使用『请吃了偶』",
+    "[机翻汉化][ゆっくり] [ソウロウ] 麻里洽甜度比拼",
+    "[机翻汉化][ゆっくり] [もる実ちゃん] 短篇合集",
+    "[机翻汉化][ゆっくり] [ほぬあき] ほぬあき的短篇集",
+    "[机翻汉化][ゆっくり] [ぽぐぃ] 思考与实验_2&小段子集",
+    "[机翻汉化][ゆっくり] [道路の白い染み] 【油虐】来养下种油库里吧！",
+    "[机翻汉化][ゆっくり] [ピロウ]  可乐先生可以油库里捏",
+    "[机翻汉化][ゆっくり] [ぽぐぃ] 思考与实验&油食推进委员会",
+    "[机翻汉化][ゆっくり] [ぽぐぃ] 和赤油一起玩吧！",
+    "[机翻汉化][ゆっくり] [ぽぐぃ] 油库里捏捏乐的制作方法",
+    "[机翻汉化][ゆっくり] [ぽぐぃ] 上传失败例_成功例",
+    "[机翻汉化][ゆっくり] [グワバラ] 现实逐渐清晰",
+    "[机翻汉化][ゆっくり] [ピロウ] 与父同行",
+    "[机翻汉化][ゆっくり][なのじぇリオン]娱乐油库里",
+    "[机翻汉化][ゆっくり] [moripero]  油库里考察",
+    "[翻机汉化][ゆっくり]pakopako ぱこ汁やぬす 箱中的油库里",
+    "[基翻汉化][ゆっくり]ぶれんまりさ 大哥哥的油库里饲养日记3D",
+    "[机翻汉化][ゆっくり] パク]油库里虐待_插图",
+    "[机翻汉化][ゆっくり] [あんこすきー]想成为宠物油库里的麻里恰",
+    "[机翻汉化][ゆっくり] [うどんげさんど] 油库里的箱庭",
+    "[机翻汉化][ゆっくり] [街ゆあき]  油库里觉的读心术&油库里虐待咨询室 2",
+    "[机翻汉化][ゆっくり] [ 街ゆあき]油库里亲子与人渣系列 _ ●REC",
+    "[机翻汉化][ゆっくり] [腹痛くん ]  来疼爱油库里吧！&麻里恰的出走&为了他人而做的善举&飞行日"
+  ],
+  "repo_glossary_conflicts_for_user": [
+    "ALL 8 RESOLVED 2026-12-29 (via 56 glossary + 13 skip verdicts)"
+  ],
+  "user_decisions_2026_12_29": {
+    "cf_common_narrate": {
+      "decision": "override",
+      "note": "可以允许，只是不能一直这么干",
+      "status": "applied (common.json & wiki/setting/speech.md & yukkuri-voice SKILL.md)"
+    },
+    "cf_myon_sword": {
+      "decision": "keep_rec",
+      "status": "applied (corpus/species/myon.json -> 楼观剑; conflicts.json removed; wiki/glossary & live lines await voice-glossary-review)"
+    },
+    "cf_myon_redeye": {
+      "decision": "keep_rec",
+      "status": "applied (corpus/species/myon.json -> 只发短音; conflicts.json removed)"
+    },
+    "cf_chen_lift": {
+      "decision": "keep_rec",
+      "status": "confirmed_global (conflicts.json marked status=confirmed_global)"
+    },
+    "sk_n138": {
+      "decision": "keep_rec",
+      "status": "kept_skipped"
+    },
+    "sk_rapecanceler": {
+      "decision": "keep_rec_pending_content",
+      "note": "要看具体内容",
+      "inspection": {
+        "http": 200,
+        "url": "https://yukkuriss-library.blog.jp/archives/1060322967.html",
+        "total_quoted_spans": 39,
+        "body_counts": {
+          "れいぱー": 33,
+          "とかいは": 13,
+          "ぺにぺに": 5,
+          "凌辱": 0,
+          "レイプ": 0,
+          "まむまむ": 0,
+          "あにゃる": 0
+        },
+        "summary": "约 29 处是旁白概念引号，实际人物台词约 9 句，含 2 句 repro/explicit 与 6–7 句邪教腔爱丽丝台词。"
+      },
+      "status": "confirmed_skipped (2026-12-29: 维持跳过)"
+    },
+    "sk_goppeni": {
+      "decision": "restore_pending_content",
+      "note": "要看具体内容",
+      "inspection": {
+        "http": 403,
+        "url": "https://yugyakuss.seesaa.net/article/431081201.html",
+        "summary": "本次直连 yugyakuss.seesaa.net 返回 HTTP 403 Forbidden，按规则未绕过，本地亦无缓存，暂无法查看正文。",
+        "retry_with_standard_headers": "HTTP 403 Forbidden (nginx)"
+      },
+      "status": "blocked_http_403_nginx_awaiting_user_paste"
+    },
+    "sk_hard_words": {
+      "decision": "keep_rec",
+      "status": "boundary_kept"
+    },
+    "sk_eh_mtl": {
+      "decision": "override",
+      "note": "作为弱一级的备选参考",
+      "status": "applied (eh_cn_catalog.json -> tier=secondary_fallback; README & SKILL updated)"
+    },
+    "sk_eh_local_misc": {
+      "decision": "keep_rec",
+      "status": "kept_skipped"
+    },
+    "sk_eh_borderline": {
+      "decision": "keep_rec",
+      "status": "kept_excluded"
+    },
+    "sk_blocked_sites": {
+      "decision": "keep_rec",
+      "status": "kept_no_bypass"
+    },
+    "sk_empty_short": {
+      "decision": "keep_rec",
+      "status": "kept_skipped"
+    }
+  }
+}

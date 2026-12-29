@@ -81,6 +81,25 @@ public final class YieldRule {
         return cmp < 0 || cmp == 0 && blockerId < selfId;
     }
 
+    /**
+     * Shared priority for departing nest-mates (any nest kind): life-threatening urgency (tier 2) outranks
+     * physiological urgency (tier 1), which outranks ordinary departure (tier 0); among urgent exits, deeper
+     * hunger weighs more than distance to the door, while ordinary and life-threat exits compare distance.
+     */
+    public static double nestExitPriority(int urgencyTier, double nutrition, double distSq) {
+        double hunger = urgencyTier == 1 ? Math.clamp((30.0 - nutrition) / 30.0, 0.0, 1.0) * 2.0 : 0.0;
+        return urgencyTier * 100.0 + hunger - Math.sqrt(Math.max(0.0, distSq)) * 0.5;
+    }
+
+    /** Strict, transitive total order for departing nest-mates: higher {@link #nestExitPriority} goes first; ties break by smaller id. */
+    public static boolean nestExitAhead(int blockerTier, double blockerNutrition, double blockerDistSq, int blockerId,
+                                        int selfTier, double selfNutrition, double selfDistSq, int selfId) {
+        double b = nestExitPriority(blockerTier, blockerNutrition, blockerDistSq);
+        double s = nestExitPriority(selfTier, selfNutrition, selfDistSq);
+        int cmp = Double.compare(s, b);
+        return cmp < 0 || cmp == 0 && blockerId < selfId;
+    }
+
     /** True while a non-urgent departing nest-mate may wait for a mate ahead under the single shared exit-order cap. */
     public static boolean shouldWaitNestExitOrder(boolean urgent, long waitStarted, long now, boolean ahead) {
         return !urgent && ahead && (waitStarted < 0 || now - waitStarted < BED_EXIT_WAIT);
@@ -89,6 +108,11 @@ public final class YieldRule {
     /** True once an urgent departing walker whose hop could not clear a sleeping doorway blocker may squeeze gently past it. */
     public static boolean shouldSqueezeBedExit(boolean urgent, long heldTicks, boolean birthInNest, boolean blockerSleeping) {
         return urgent && !birthInNest && blockerSleeping && heldTicks >= BED_SQUEEZE_WAIT;
+    }
+
+    /** True once an urgent departing walker pinned against an awake same-nest mate after hop failure may gently squeeze past it. */
+    public static boolean shouldSqueezeAwakeNestMate(boolean urgent, long heldTicks, boolean birthInNest, boolean sameNest) {
+        return urgent && !birthInNest && sameNest && heldTicks >= BED_SQUEEZE_WAIT;
     }
 
     /** True when a departing walker may attempt waking a wakeable doorway sleeper (urgent exits retry after {@link #BED_RETRY_WAKE_WAIT}). */

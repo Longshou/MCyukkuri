@@ -201,6 +201,10 @@ public final class CareApproach {
     }
     /** Another caregiver's agreement holds this receiver right now: a second one picks a different child instead. */
     public boolean heldByOther(YukkuriEntity caregiver) { return waiting()&&incoming.owner!=caregiver; }
+    /** Read-only counterpart to {@link #waiting()}: never cancels an expired agreement (safe inside navigation/steer queries). */
+    public boolean hasIncoming() {
+        return incoming != null && incoming.lease >= owner.level().getGameTime() && incoming.invalidReason() == null;
+    }
     public boolean waiting() {
         if (incoming==null) return false;
         String reason=incoming.invalidReason();

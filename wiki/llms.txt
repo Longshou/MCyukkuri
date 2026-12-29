@@ -148,7 +148,7 @@
 ## Optional
 
 - [设定条目](facts.json): 九百多条作品写法，每条带出处页和原句
-- [小说与设定文](novel-reading/README.md): 134 篇的内容卡片，按主题分组
+- [小说与设定文](novel-reading/README.md): 152 篇的内容卡片，按主题分组
 - [小说原句](novel-reading/evidence.md): 62 段带释义的原文
 - [跨作品核对](novel-reading/cross-checks.md): 哪些作品互相印证
 - [生态来源](hakkei-reference/sources-lore.md): L 编号对应的网页

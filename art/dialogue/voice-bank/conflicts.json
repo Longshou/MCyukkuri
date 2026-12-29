@@ -1,0 +1,13 @@
+[
+  {
+    "id": "cf_chen_lift",
+    "severity": "info",
+    "status": "confirmed_global",
+    "species": [
+      "chen"
+    ],
+    "rule_source": "wiki/setting/human.md (user 12-27/12-28 global 2s lift reflex; confirmed 12-29)",
+    "conflicting_file": "wiki/pages/chen.md (F74)",
+    "summary": "F74 称橙通常不说「像在飞一样」（天生会爬），而 12-27/12-28 全局定稿规定被举起前 2 秒统一喊「好像在天上飞——」（除非睡着/昏迷/死亡/冰冻）。用户 12-29 已确认：维持全局反射。"
+  }
+]

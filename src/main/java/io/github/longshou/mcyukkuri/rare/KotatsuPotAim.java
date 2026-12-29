@@ -18,7 +18,7 @@ public final class KotatsuPotAim {
     /** Bounds of {@code kotatsu_stew_pot} in its own model units (handles stick out on X). */
     public static final float POT_RADIUS = 2.94f, POT_TOP = 2.52f;
     public static final float HANDLE_HALF_X = 3.78f, HANDLE_MIN_Y = 1.68f, HANDLE_MAX_Y = 2.10f, HANDLE_HALF_Z = 0.84f;
-    public static final float STEW_HALF = 2.10f, STEW_MIN_Y = 1.68f, STEW_MAX_Y = 4.62f;
+    public static final float STEW_HALF = 2.10f, STEW_MIN_Y = 1.68f, STEW_MAX_Y = 2.10f;
     /** Extra picking margin on sides and top only (never below y=0, so clicking the quilt or face still talks). */
     public static final float MARGIN = 0.25f;
 

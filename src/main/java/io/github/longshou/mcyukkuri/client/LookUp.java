@@ -46,13 +46,13 @@ final class LookUp {
         return lean == null ? 0f : lean.degrees;
     }
 
-    /** Degrees this body leans back now. */
-    static float lean(YukkuriEntity body, boolean held, float partial) {
+    /** Degrees this body leans back now, capped by its geometry and visible worn things ({@code maxLean}). */
+    static float lean(YukkuriEntity body, boolean held, float maxLean, float partial) {
         float goal = 0;
         if (held) goal = toHolder(body, partial);
         else if (body.onGround() && !body.isPassenger()) {
             float up = Mth.clamp((-Mth.lerp(partial, body.xRotO, body.getXRot()) - FROM) / (FULL - FROM), 0, 1);
-            goal = MOST * room(body.getAnimationId()) * up * up * (3 - 2 * up);
+            goal = Math.min(maxLean, MOST * room(body.getAnimationId()) * up * up * (3 - 2 * up));
         }
         var lean = LEANS.get(body);
         double now = body.level().getGameTime() + partial;
@@ -68,7 +68,7 @@ final class LookUp {
             LEANS.remove(body);
             return 0;
         }
-        return lean.degrees;
+        return held ? lean.degrees : Math.min(lean.degrees, maxLean);
     }
 
     /** The share of the lean a clip leaves room for: none once the body does anything but stand and look. */

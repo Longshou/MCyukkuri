@@ -1078,7 +1078,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.kin && s.contact == 0) {
             // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
             if (!entity.status().reactions().threat().hiding() && !victim.status().reactions().threat().hiding()) {
-                entity.speakTo(s.reunion ? (s.teary ? "reunion_child" : "child_sees_parent") : "kin_comfort_pressed", victim);
+                String line = s.reunion ? (s.teary ? "reunion_child" : null) : "kin_comfort_pressed";
+                if (line != null) entity.speakTo(line, victim);
             }
             if (s.reunion) entity.family().embraced();
             GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} side={} child_clip={} parent_clip={}", entity.getId(),

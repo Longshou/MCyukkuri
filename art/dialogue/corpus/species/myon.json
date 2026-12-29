@@ -69,9 +69,9 @@
     },
     {
       "id": "lexical_preferences",
-      "zh": "可谈工作、护卫、木棍和礼貌问候；个体也可能胆小。",
-      "ja": "仕事・護衛・木の棒・挨拶を話題にできるが、臆病な個体もいる。",
-      "en": "Work, guarding, sticks, and polite greetings are possible topics; timid individuals also exist.",
+      "zh": "可谈工作、护卫、楼观剑和礼貌问候；个体也可能胆小。",
+      "ja": "仕事・護衛・楼観剣・挨拶を話題にできるが、臆病な個体もいる。",
+      "en": "Work, guarding, Roukanken, and polite greetings are possible topics; timid individuals also exist.",
       "basis": ["L05", "L06", "L36", "F193", "P"],
       "status": "rule",
       "data": {"preferred_topics": ["forage", "guard", "kanroken", "greeting"], "fixed_courage": false}
@@ -98,9 +98,9 @@
     },
     {
       "id": "kinbao_frame_example",
-      "zh": "{t}找到木棍先生了哦。",
-      "ja": "{t}棒さんを見つけたよ。",
-      "en": "{t}I found Mr. Stick.",
+      "zh": "{t}找到楼观剑了哦。",
+      "ja": "{t}ろうかんけんを見つけたよ。",
+      "en": "{t}I found Roukanken.",
       "basis": ["P"],
       "status": "ready",
       "kind": "slot_frame",
@@ -108,9 +108,9 @@
     },
     {
       "id": "red_eye_overlay_ref",
-      "zh": "红眼妖梦保留个体口癖；不祥只是群体信念，不是新声线。",
-      "ja": "赤眼妖夢も個体口癖を保ち、不吉という集団の信念を新声線にしない。",
-      "en": "Red-eyed Myon keeps its individual tic; group superstition is not a new voice.",
+      "zh": "红眼妖梦不会说话，只发短音（用户 12-27）。",
+      "ja": "赤眼のみょんは話さず、短い鳴き声だけを出す。",
+      "en": "Red-eyed Myon does not speak and only makes short cries.",
       "basis": ["L05", "P"],
       "status": "rule",
       "data": {"special_ref": "red_eyed_myon"}

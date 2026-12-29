@@ -79,6 +79,11 @@ public final class KinReunion {
         return relief >= TEARY_REUNION;
     }
 
+    /** Chooses the parent's reunion line so a short greeting yields when either side warrants tears. */
+    public static String reunionEvent(boolean parentTeary, boolean childTeary) {
+        return parentTeary || childTeary ? "reunion_relief" : "reunion_brief";
+    }
+
     /** A body greets a returning kin with joy.kin_return unless grieving, or a dependent child that was lost on the previous tick of its own state (its lost->found tick plays joy.family_reunion instead). */
     public static boolean greetsReturn(boolean grieving, boolean adult, boolean subadult, boolean selfLostLastTick) {
         return !grieving && (adult || subadult || !selfLostLastTick);

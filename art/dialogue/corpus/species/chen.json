@@ -13,42 +13,42 @@
     },
     {
       "id": "understand_adult",
-      "zh": "瓦卡鲁哟",
+      "zh": "懂了喵",
       "ja": "わかるよー",
       "en": "I get it!",
       "basis": ["E04", "E06", "P"],
       "status": "ready",
-      "kind": "original_chinese_transliteration",
+      "kind": "canonical_term",
       "applies_to": ["adult"]
     },
     {
       "id": "not_understand_adult",
-      "zh": "瓦卡拉奈哟",
+      "zh": "不懂喵",
       "ja": "わからないよー",
       "en": "I don't get it.",
       "basis": ["F74", "P"],
       "status": "ready",
-      "kind": "original_chinese_transliteration",
+      "kind": "canonical_term",
       "applies_to": ["adult"]
     },
     {
       "id": "understand_baby",
-      "zh": "瓦卡呜哟",
+      "zh": "懂了喵",
       "ja": "わかるよぅ",
       "en": "I get it!",
       "basis": ["P"],
       "status": "ready",
-      "kind": "original_chinese_transliteration",
+      "kind": "canonical_term",
       "applies_to": ["baby", "juvenile"]
     },
     {
       "id": "not_understand_baby",
-      "zh": "瓦卡呐奈哟",
+      "zh": "不懂喵",
       "ja": "わからないよぅ",
       "en": "I don't get it.",
       "basis": ["P"],
       "status": "ready",
-      "kind": "original_chinese_transliteration",
+      "kind": "canonical_term",
       "applies_to": ["baby", "juvenile"]
     },
     {
@@ -63,12 +63,12 @@
     },
     {
       "id": "phonetic_overrides",
-      "zh": "橙的理解／不理解词形成幼分开；不懂时不能用肯定口癖。",
-      "ja": "理解・不理解の語形を成幼で分け、不理解に肯定語尾を使わない。",
-      "en": "Keep Chen's get-it forms stage-specific; never use the affirmative form while confused.",
+      "zh": "橙的理解／不理解中文统一用「懂了喵／不懂喵」，不做原创音译；不懂时不能用肯定口癖。",
+      "ja": "理解・不理解の中国語は「懂了喵／不懂喵」に統一し、不理解に肯定語尾を使わない。",
+      "en": "Render Chen's understand/don't-understand in Chinese as 懂了喵/不懂喵 without invented transliteration; never use the affirmative form while confused.",
       "basis": ["E04", "E06", "P"],
       "status": "rule",
-      "data": {"adult": {"positive": "瓦卡鲁哟", "negative": "瓦卡拉奈哟"}, "baby": {"positive": "瓦卡呜哟", "negative": "瓦卡呐奈哟"}, "semantic_consistency": true}
+      "data": {"adult": {"positive": "懂了喵", "negative": "不懂喵"}, "baby": {"positive": "懂了喵", "negative": "不懂喵"}, "semantic_consistency": true}
     },
     {
       "id": "address_forms",
@@ -90,7 +90,7 @@
     },
     {
       "id": "adult_example",
-      "zh": "要轮流呀，瓦卡鲁哟！",
+      "zh": "要轮流呀，懂了喵！",
       "ja": "交代でやるんだよ、わかるよー！",
       "en": "We take turns, I get it!",
       "basis": ["E04", "P"],
@@ -100,7 +100,7 @@
     },
     {
       "id": "juvenile_expedition",
-      "zh": "要一起走呀，瓦卡呜哟！",
+      "zh": "要一起走呀，懂了喵！",
       "ja": "いっしょにいくよぅ、わかるよぅ！",
       "en": "Let's go together, I get it!",
       "basis": ["P"],
@@ -111,7 +111,7 @@
     },
     {
       "id": "weather_example",
-      "zh": "天上暗下来了，瓦卡鲁哟。",
+      "zh": "天上暗下来了，懂了喵。",
       "ja": "空が暗くなってきたよ、わかるよー。",
       "en": "The sky is getting dark, I get it.",
       "basis": ["E04", "P"],
@@ -121,7 +121,7 @@
     },
     {
       "id": "confused_example",
-      "zh": "瓦卡拉奈哟……这个记号，能教教我吗？",
+      "zh": "不懂喵……这个记号，能教教我吗？",
       "ja": "わからないよー……この印を教えてくれる？",
       "en": "I don't get it... can you teach me this mark?",
       "basis": ["P"],
@@ -132,7 +132,7 @@
     },
     {
       "id": "song_example",
-      "zh": "大家坐一起，瓦卡鲁哟，暖暖呀！",
+      "zh": "大家坐一起，懂了喵，暖暖呀！",
       "ja": "みんなで座るよ、わかるよー、ぽかぽかだ！",
       "en": "Everyone sit together, I get it; warm and warm!",
       "basis": ["P"],

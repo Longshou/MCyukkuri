@@ -136,6 +136,7 @@ public final class ItemContact {
      *  another bearing each tick, and in the middle of a step or on a brink it finds no stand at all. */
     public static final class Stand {
         private Vec3 at, feet;
+        private int reachedNoTouch;
         private final HungerDrive.Rejections refused = new HungerDrive.Rejections();
 
         /** One tick of the walk that brings the mouth to {@code thing}: to a stand beside it, and there the turn to it. {@code DONE} is
@@ -152,7 +153,11 @@ public final class ItemContact {
             boolean there = SurfaceApproach.arrived(actor, stand);
             if (!there) {
                 var result = travel.tick(id, actor, stand, speed, () -> touches(actor, thing) || SurfaceApproach.arrived(actor, stand));
-                if (result == IntentRunner.Result.RUNNING || result == IntentRunner.Result.DONE) return IntentRunner.Result.RUNNING;
+                if (result == IntentRunner.Result.RUNNING) {
+                    reachedNoTouch = 0;
+                    return IntentRunner.Result.RUNNING;
+                }
+                if (result == IntentRunner.Result.DONE && ++reachedNoTouch < 2) return IntentRunner.Result.RUNNING;
             } else {
                 travel.stop();
                 if (!turned(actor, thing, .1)) return IntentRunner.Result.RUNNING;
@@ -192,7 +197,7 @@ public final class ItemContact {
             return feet;
         }
 
-        public void clear() { at = feet = null; }
+        public void clear() { at = feet = null; reachedNoTouch = 0; }
     }
 
     public record BowlStand(Vec3 feet, Vec3 contact) {

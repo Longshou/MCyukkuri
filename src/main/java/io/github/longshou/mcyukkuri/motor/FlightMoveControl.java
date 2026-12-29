@@ -15,7 +15,7 @@ public final class FlightMoveControl extends FlyingMoveControl {
      *  crawling or walking prey. */
     static final float TURN_RATE = 15.0F;
     /** A wanted point within this many blocks of the body's middle has no side to turn to. */
-    private static final double UNDER = .25;
+    public static final double UNDER = .65;
 
     private int facingTick = -1;
     private float facingYaw;

@@ -103,6 +103,23 @@ class DialogueStyleTest {
         var mid = new Temperament(50, 50, 50, 50, 50);
         var baseMid = DialogueStyle.preferences(mid, Identity.WILD_FAMILY, false, false, false, 10f, "reimu");
         assertEquals(baseMid, DialogueStyle.withContext(baseMid, mid, false, false, false, null));
+
+        // Addressing or calling a known parent prepends to_mother/to_father with to_kin right behind as fallback.
+        assertEquals(List.of("to_mother", "to_kin", "wild", "plain"),
+                DialogueStyle.withContext(baseMid, mid, false, false, false, "to_mother"));
+        assertEquals(List.of("to_father", "to_kin", "wild", "plain"),
+                DialogueStyle.withContext(baseMid, mid, false, false, false, "to_father"));
+    }
+
+    @Test void selectNeverLeaksUnmatchedParentVariant() {
+        var choices = List.of(
+                line("plain", null),
+                line("mom", "to_mother"),
+                line("dad", "to_father"));
+        IntUnaryOperator rng = bound -> 0;
+        assertEquals("mom", NativeDialogue.selectLine(choices, List.of("to_mother", "to_kin", "plain"), List.of(), Set.of(), rng).id());
+        assertEquals("dad", NativeDialogue.selectLine(choices, List.of("to_father", "to_kin", "plain"), List.of(), Set.of(), rng).id());
+        assertEquals("plain", NativeDialogue.selectLine(choices, List.of("to_kin", "plain"), List.of("k.plain"), Set.of(), rng).id());
     }
 
     @Test void selectNeverFallsBackToUnmatchedStateVariants() {

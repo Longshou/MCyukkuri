@@ -46,8 +46,9 @@ public final class WildLookAroundGoal extends Goal {
                 // this is for the idle calm it shares priority 9 with, not a body already reacting to real danger.
                 && !animal.status().reactions().threat().responding()
                 && animal.life().mealTicks() == 0
-                // A body in a reaction clip (a flinch, a shout) is not scanning: the look ends and the reaction shows.
-                && animal.reactionAction() == null;
+                // A body in a reaction clip or holding an addressee look is not scanning: idle scanning yields to the addressed listener.
+                && animal.reactionAction() == null
+                && !animal.holdingAddressLook();
     }
 
     @Override public boolean canUse() {

@@ -126,5 +126,50 @@ class YieldRuleTest {
         assertTrue(YieldRule.shouldRetryBedWake(true, false, true, YieldRule.BED_RETRY_WAKE_WAIT, 6000));
         assertFalse(YieldRule.shouldRetryBedWake(false, false, true, YieldRule.BED_RETRY_WAKE_WAIT, 6000));
         assertTrue(YieldRule.shouldRetryBedWake(false, false, true, 6000, 6000));
+
+        // Awake same-nest squeezing: only urgent, after BED_SQUEEZE_WAIT, outside birth, same nest.
+        assertFalse(YieldRule.shouldSqueezeAwakeNestMate(false, 500, false, true));
+        assertFalse(YieldRule.shouldSqueezeAwakeNestMate(true, 500, true, true));
+        assertFalse(YieldRule.shouldSqueezeAwakeNestMate(true, 500, false, false));
+        assertFalse(YieldRule.shouldSqueezeAwakeNestMate(true, YieldRule.BED_SQUEEZE_WAIT - 1, false, true));
+        assertTrue(YieldRule.shouldSqueezeAwakeNestMate(true, YieldRule.BED_SQUEEZE_WAIT, false, true));
+    }
+
+    @Test void weighted_nest_exit_order_prefers_urgency_then_hunger_and_nearer_door_and_is_transitive() {
+        // Life-threat (tier 2) outranks urgent hunger (tier 1), which outranks ordinary (tier 0), regardless of distance.
+        assertTrue(YieldRule.nestExitAhead(2, 80, 9.0, 9, 1, 0, 0.1, 1));
+        assertFalse(YieldRule.nestExitAhead(1, 0, 0.1, 1, 2, 80, 9.0, 9));
+        assertTrue(YieldRule.nestExitAhead(1, 25, 4.0, 9, 0, 50, 0.1, 1));
+        assertFalse(YieldRule.nestExitAhead(0, 50, 0.1, 1, 1, 25, 4.0, 9));
+        // Both hungry: clearly hungrier goes first even from slightly farther back (1.73m vs 1.00m).
+        assertTrue(YieldRule.nestExitAhead(1, 0, 3.0, 2, 1, 25, 1.0, 1));
+        assertFalse(YieldRule.nestExitAhead(1, 25, 1.0, 1, 1, 0, 3.0, 2));
+        // Both nearly equally hungry: nearer the door goes first.
+        assertTrue(YieldRule.nestExitAhead(1, 26, 1.0, 2, 1, 24, 3.0, 1));
+        assertFalse(YieldRule.nestExitAhead(1, 24, 3.0, 1, 1, 26, 1.0, 2));
+        // Both ordinary: distance only, matching the original rule.
+        assertTrue(YieldRule.nestExitAhead(0, 10, 0.5, 2, 0, 90, 2.0, 1));
+        // Strictly antisymmetric and transitive across 3 competing nest-mates (different sizes/positions/hunger).
+        record M(int tier, double nut, double distSq, int id) {}
+        M[] mates = {
+                new M(1, 0, 3.0, 10),
+                new M(1, 15, 0.25, 5),
+                new M(1, 26, 0.1, 2),
+                new M(0, 40, 0.05, 1)
+        };
+        for (var a : mates) for (var b : mates) {
+            if (a == b) {
+                assertFalse(YieldRule.nestExitAhead(a.tier, a.nut, a.distSq, a.id, b.tier, b.nut, b.distSq, b.id));
+                continue;
+            }
+            boolean bAhead = YieldRule.nestExitAhead(b.tier, b.nut, b.distSq, b.id, a.tier, a.nut, a.distSq, a.id);
+            boolean aAhead = YieldRule.nestExitAhead(a.tier, a.nut, a.distSq, a.id, b.tier, b.nut, b.distSq, b.id);
+            assertTrue(bAhead != aAhead);
+            for (var c : mates) {
+                if (bAhead && YieldRule.nestExitAhead(c.tier, c.nut, c.distSq, c.id, b.tier, b.nut, b.distSq, b.id)) {
+                    assertTrue(YieldRule.nestExitAhead(c.tier, c.nut, c.distSq, c.id, a.tier, a.nut, a.distSq, a.id));
+                }
+            }
+        }
     }
 }

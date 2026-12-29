@@ -282,6 +282,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         if (inside) {
             var home = entity.habitat().shelter();
             if (home != null && home.contains(here) && home.entrance().distManhattan(here) >= 2
+                    && !triedSteps.contains(new StepAttempt(here, home.entrance()))
                     && entity.life().reachable(home.entrance(), false)) {
                 foundExit = home.entrance();
             }

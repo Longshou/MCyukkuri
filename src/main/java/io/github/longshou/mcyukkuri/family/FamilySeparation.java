@@ -203,15 +203,16 @@ final class FamilySeparation {
         boolean danger=(episode!=null&&episode.danger)||inDanger(e)||inDanger(child);
         if (!count.close(child.getUUID())) return;
         float relief=KinReunion.reunionRelief(apartTicks,maxDist,danger,e.life().personality().attachment());
-        boolean teary=KinReunion.tearyReunion(relief);
+        boolean teary=KinReunion.tearyReunion(relief)||child.family().reunionTeary(e);
         lastReunionTeary=teary;
         lastReunionPeer=child.getUUID();
         lastReunionAt=o.level().getGameTime();
         o.call().found(child.getUUID());
-        if(via!=Reunion.COMFORT_CONTACT)Performances.play(e, "joy.child_found", Facts.of(teary?"reunion_relief":"reunion_brief").band(teary?"missed":"").to(child));
+        String line=KinReunion.reunionEvent(teary,false);
+        if(via!=Reunion.COMFORT_CONTACT)Performances.play(e, "joy.child_found", Facts.of(line).band(teary?"missed":"").to(child));
         BirthStaging.affection(e);
         GameplayLog.event(e,"family","child search reunited child={} distance={} maxDist={} apart={} danger={} relief={} teary={} line={} via={}",child.getUUID(),
-                Math.round(distNow*100)/100.0,Math.round(maxDist*100)/100.0,apartTicks,danger,Math.round(relief*100)/100.0,teary,teary?"reunion_relief":"reunion_brief",via);
+                Math.round(distNow*100)/100.0,Math.round(maxDist*100)/100.0,apartTicks,danger,Math.round(relief*100)/100.0,teary,line,via);
     }
     void tick(){
         if(o.entity().tickCount%20!=0)return;

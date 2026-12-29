@@ -169,7 +169,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "おかざりを かえしてねー。",
-      "chinese": "把饰物还回来呢——！",
+      "chinese": "把帽子还回来呢——！",
       "events": [
         "lost_accessory"
       ],
@@ -181,7 +181,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "おかざりが もどったよー。",
-      "chinese": "饰物回来啦——！",
+      "chinese": "帽子回来啦——！",
       "events": [
         "returned_accessory"
       ],
@@ -429,7 +429,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "おかじゃりを かえちてねー。",
-      "chinese": "把饰物还肥来捏——！",
+      "chinese": "把帽子还肥来捏——！",
       "events": [
         "lost_accessory"
       ],
@@ -441,7 +441,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "おかじゃりが もどっちゃよー。",
-      "chinese": "饰物肥来啦——！",
+      "chinese": "帽子肥来啦——！",
       "events": [
         "returned_accessory"
       ],
@@ -1467,7 +1467,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "だれ？わかにゃいよー！こないでー！",
-      "chinese": "系谁？瓦卡呐奈哟！别过来呀！",
+      "chinese": "系谁？不懂喵！别过来呀！",
       "events": [
         "settlement_shun"
       ],
@@ -1479,7 +1479,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "ここはだめー！わかうよー！",
-      "chinese": "介里不行！瓦卡呜哟！",
+      "chinese": "介里不行！懂了喵！",
       "events": [
         "settlement_drive"
       ],
@@ -2071,7 +2071,7 @@
       "species": "remilia",
       "age": "adult",
       "japanese": "うー、親はどこにいるのだろう……。",
-      "chinese": "呜——亲油在哪里呢……",
+      "chinese": "呜——亲油在哪里咚……",
       "events": [
         "lost_parent"
       ],
@@ -2299,7 +2299,7 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、おきたのだ！",
-      "chinese": "呜——醒来啦！",
+      "chinese": "呜——醒来啦咚！",
       "events": [
         "awake"
       ],
@@ -2340,7 +2340,7 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、こあいのだ！",
-      "chinese": "呜——好口怕！",
+      "chinese": "呜——好口怕咚！",
       "events": [
         "afraid"
       ],
@@ -2379,7 +2379,7 @@
       "species": "remilia",
       "age": "young",
       "japanese": "おかざり、ないのだ……。",
-      "chinese": "饰饰不见啦……",
+      "chinese": "帽子不见啦咚……",
       "events": [
         "lost_accessory"
       ],
@@ -2563,7 +2563,7 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、おやしゃん、どこ……？",
-      "chinese": "呜——亲亲油，在哪……？",
+      "chinese": "呜——亲亲油，在哪咚……？",
       "events": [
         "lost_parent"
       ],
@@ -2883,7 +2883,7 @@
       "species": "flandre",
       "age": "adult",
       "japanese": "うー、おかざりさんが もどってきたよ！",
-      "chinese": "呜——头饰先生回来啦！",
+      "chinese": "呜——帽子先生回来啦！",
       "events": [
         "returned_accessory"
       ],
@@ -3191,7 +3191,7 @@
       "species": "flandre",
       "age": "young",
       "japanese": "うー、このひとくち、おいちい！ しゃーわちぇ！",
-      "chinese": "呜——这口好粗！好幸乎！",
+      "chinese": "呜——这口好粗！好幸胡！",
       "events": [
         "fed"
       ],
@@ -10587,7 +10587,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……ゆぶっ！ たすけて！",
-      "chinese": "咕呜！救命呀！",
+      "chinese": "姆啾……咕呜！救命呀！",
       "english": "Help! I am in the water!",
       "events": [
         "water_help"
@@ -10599,7 +10599,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……くわえたよ！ はなさないで！",
-      "chinese": "咬住你了！抓紧！",
+      "chinese": "姆啾……咬住你了！抓紧！",
       "english": "I've got you in my mouth! Hang on!",
       "events": [
         "braid_rescue_mouth_grip"
@@ -10611,7 +10611,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……ゆぶっ！ たしゅけて！",
-      "chinese": "咕呜！救命呀！",
+      "chinese": "姆啾……咕呜！救命呀！",
       "english": "Help! I am in the water!",
       "events": [
         "water_help"
@@ -10623,7 +10623,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……くわえたよ！ はなさないで！",
-      "chinese": "咬住你惹！抓紧！",
+      "chinese": "姆啾……咬住你惹！抓紧！",
       "english": "Got you in my mouth! Hang on!",
       "events": [
         "braid_rescue_mouth_grip"
@@ -13474,7 +13474,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "あみゃあみゃ！ むーちゃ、むーちゃ……しゃーわちぇ！",
-      "chinese": "搞甜搞甜！嚼嚼……好幸乎！",
+      "chinese": "搞甜搞甜！嚼嚼……好幸胡！",
       "english": "Sweet, sweet! Munch, munch... so happy!",
       "events": [
         "snack_eat"
@@ -13864,7 +13864,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "あみゃあみゃ！ むーちゃ、むーちゃ……しゃーわちぇ！",
-      "chinese": "搞甜搞甜！嚼嚼……好幸乎！",
+      "chinese": "搞甜搞甜！嚼嚼……好幸胡！",
       "english": "Sweet, sweet! Munch, munch... so happy!",
       "events": [
         "snack_eat"
@@ -14254,7 +14254,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "あみゃあみゃ！ むーちゃ、むーちゃ……しゃーわちぇ！",
-      "chinese": "搞甜搞甜！嚼嚼……好幸乎！",
+      "chinese": "搞甜搞甜！嚼嚼……好幸胡！",
       "english": "Sweet, sweet! Munch, munch... so happy!",
       "events": [
         "snack_eat"
@@ -14553,7 +14553,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "にゃぅ…… ぷくーっ、 どうして だめ なの？ わからないよー……",
-      "chinese": "喵呜……噗咕——，为什么不行嘛？瓦卡拉奈哟——……",
+      "chinese": "喵呜……噗咕——，为什么不行嘛？不懂喵——……",
       "english": "Nyau... puff, why not? I don't get it...",
       "events": [
         "request_sulk"
@@ -14644,7 +14644,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "あみゃあみゃ！ むーちゃ、むーちゃ……しゃーわちぇ！",
-      "chinese": "搞甜搞甜！嚼嚼……好幸乎！",
+      "chinese": "搞甜搞甜！嚼嚼……好幸胡！",
       "english": "Sweet, sweet! Munch, munch... so happy!",
       "events": [
         "snack_eat"
@@ -14748,7 +14748,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "にゃぅ…… ぷきゅー、 どうして なの？ わからないよー。",
-      "chinese": "喵呜……噗啾，为什么嘛？瓦卡呐奈哟——。",
+      "chinese": "喵呜……噗啾，为什么嘛？不懂喵——。",
       "english": "Nyau... puff, why? I don't get it.",
       "events": [
         "request_sulk"
@@ -15034,7 +15034,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ。あみゃあみゃ！ むーちゃ、むーちゃ……しゃーわちぇ！",
-      "chinese": "姆啾。搞甜搞甜！嚼嚼……好幸乎！",
+      "chinese": "姆啾。搞甜搞甜！嚼嚼……好幸胡！",
       "english": "Mukyu. Sweet, sweet! Munch, munch... so happy!",
       "events": [
         "snack_eat"
@@ -15424,7 +15424,7 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、あみゃあみゃ！ むーちゃ、むーちゃ……しゃーわちぇ！",
-      "chinese": "呜——搞甜搞甜！嚼嚼……好幸乎！",
+      "chinese": "呜——搞甜搞甜！嚼嚼……好幸胡！",
       "english": "Uu... Sweet, sweet! Munch, munch... so happy!",
       "events": [
         "snack_eat"
@@ -15814,7 +15814,7 @@
       "species": "flandre",
       "age": "young",
       "japanese": "うー、あみゃあみゃ！ むーちゃ、むーちゃ……しゃーわちぇ！",
-      "chinese": "呜——搞甜搞甜！嚼嚼……好幸乎！",
+      "chinese": "呜——搞甜搞甜！嚼嚼……好幸胡！",
       "english": "Uu... Sweet, sweet! Munch, munch... so happy!",
       "events": [
         "snack_eat"
@@ -16613,7 +16613,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "かざりさんも ないの？ あっち いって！",
-      "chinese": "头饰先生都没有？走开哟！",
+      "chinese": "头上的宝贝都没有？走开哟！",
       "english": "You have no ornament? Go away!",
       "events": [
         "hatless_scorn"
@@ -16625,7 +16625,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "おかじゃり、にゃい！ あっち いっちぇよぉ！",
-      "chinese": "头饰都没惹！走开哟！",
+      "chinese": "头上的宝贝都没惹！走开哟！",
       "english": "No ornament! Go away!",
       "events": [
         "hatless_scorn"
@@ -16637,7 +16637,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "かざりさんも ないの？ あっち いって！",
-      "chinese": "头饰先生都没有？走开贼！",
+      "chinese": "头上的宝贝都没有？走开贼！",
       "english": "You have no ornament? Go away!",
       "events": [
         "hatless_scorn"
@@ -16649,7 +16649,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "おかじゃり、にゃい！ あっち いっちぇのじぇ！",
-      "chinese": "头饰都没惹！走开惹杰！",
+      "chinese": "头上的宝贝都没惹！走开惹杰！",
       "english": "No ornament! Go away!",
       "events": [
         "hatless_scorn"
@@ -16661,7 +16661,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "かざりさんも ないの？ あっち いって！",
-      "chinese": "头饰先生都没有？走开哇！",
+      "chinese": "头上的宝贝都没有？走开哇！",
       "english": "You have no ornament? Go away!",
       "events": [
         "hatless_scorn"
@@ -16673,7 +16673,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "おかじゃり、にゃい！ あっち いっちぇわ！",
-      "chinese": "头饰都没惹！走开哇！",
+      "chinese": "头上的宝贝都没惹！走开哇！",
       "english": "No ornament! Go away!",
       "events": [
         "hatless_scorn"
@@ -16685,7 +16685,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "かざりさんも ないの？ あっち いって！",
-      "chinese": "头饰先生都没有？走开哟——！",
+      "chinese": "头上的宝贝都没有？走开哟——！",
       "english": "You have no ornament? Go away!",
       "events": [
         "hatless_scorn"
@@ -16697,7 +16697,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "おかじゃり、にゃい！ あっち いっちぇよぅ！",
-      "chinese": "头饰都没惹！走开哟——！",
+      "chinese": "头上的宝贝都没惹！走开哟——！",
       "english": "No ornament! Go away!",
       "events": [
         "hatless_scorn"
@@ -16709,7 +16709,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ。かざりさんも ないの？ あっち いって！",
-      "chinese": "姆啾。头饰先生都没有？走开哇！",
+      "chinese": "姆啾。头上的宝贝都没有？走开哇！",
       "english": "Mukyu. You have no ornament? Go away!",
       "events": [
         "hatless_scorn"
@@ -16721,7 +16721,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ。おかじゃり、にゃい！ あっち いっちぇわ！",
-      "chinese": "姆啾。头饰都没惹！走开哇！",
+      "chinese": "姆啾。头上的宝贝都没惹！走开哇！",
       "english": "Mukyu. No ornament! Go away!",
       "events": [
         "hatless_scorn"
@@ -16901,7 +16901,7 @@
       "species": "marisa",
       "age": "baby",
       "japanese": "ごはんしゃん！ むーちゃむーちゃ、しゃーわちぇのじぇ！",
-      "chinese": "饭先森！嚼嚼，好幸乎惹杰！",
+      "chinese": "饭先森！嚼嚼，好幸胡惹杰！",
       "events": [
         "fed"
       ],
@@ -17565,7 +17565,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "おかざりさんも ないなんて、ゆっくりじゃ ないよ！",
-      "chinese": "连头饰先生都没有，才不是油库里哟！",
+      "chinese": "连头上的宝贝都没有，才不是油库里哟！",
       "events": [
         "hatless_scorn"
       ],
@@ -17589,7 +17589,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "おかじゃり にゃい、ゆっくりじゃ にゃいよぉ！",
-      "chinese": "头饰都没惹，才不是油库里哟！",
+      "chinese": "头上的宝贝都没惹，才不是油库里哟！",
       "events": [
         "hatless_scorn"
       ],
@@ -17613,7 +17613,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "おかざりさんも ないなんて、ゆっくりじゃ ないのぜ！",
-      "chinese": "连头饰先生都没有，才不是油库里贼！",
+      "chinese": "连头上的宝贝都没有，才不是油库里贼！",
       "events": [
         "hatless_scorn"
       ],
@@ -17637,7 +17637,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "おかじゃり にゃい、ゆっくりじゃ にゃいのじぇ！",
-      "chinese": "头饰都没惹，才不是油库里惹杰！",
+      "chinese": "头上的宝贝都没惹，才不是油库里惹杰！",
       "events": [
         "hatless_scorn"
       ],
@@ -17661,7 +17661,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "おかざりさんも ないなんて、ゆっくりじゃ ないわ！",
-      "chinese": "连头饰先生都没有，才不是油库里哇！",
+      "chinese": "连头上的宝贝都没有，才不是油库里哇！",
       "events": [
         "hatless_scorn"
       ],
@@ -17685,7 +17685,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "おかじゃり にゃい、ゆっくりじゃ にゃいわよぉ！",
-      "chinese": "头饰都没惹，才不是油库里哇哟！",
+      "chinese": "头上的宝贝都没惹，才不是油库里哇哟！",
       "events": [
         "hatless_scorn"
       ],
@@ -17709,7 +17709,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "おかざりさんも ないなんて、ゆっくりじゃ ないよー！",
-      "chinese": "连头饰先生都没有，才不是油库里哟——！",
+      "chinese": "连头上的宝贝都没有，才不是油库里哟——！",
       "events": [
         "hatless_scorn"
       ],
@@ -17733,7 +17733,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "おかじゃり にゃい、ゆっくりじゃ にゃいよぅ！",
-      "chinese": "头饰都没惹，才不是油库里哟——！",
+      "chinese": "头上的宝贝都没惹，才不是油库里哟——！",
       "events": [
         "hatless_scorn"
       ],
@@ -17757,7 +17757,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……おかざりさんも ないなんて、ゆっくりじゃ ないわ！",
-      "chinese": "姆啾……连头饰先生都没有，才不是油库里哇！",
+      "chinese": "姆啾……连头上的宝贝都没有，才不是油库里哇！",
       "events": [
         "hatless_scorn"
       ],
@@ -17781,7 +17781,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……おかじゃり にゃい、ゆっくりじゃ にゃいわぁ！",
-      "chinese": "姆啾……头饰都没惹，才不是油库里哇！",
+      "chinese": "姆啾……头上的宝贝都没惹，才不是油库里哇！",
       "events": [
         "hatless_scorn"
       ],
@@ -17817,7 +17817,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "おかざりさんは どこ？ なくした やつは はずかしいよ！",
-      "chinese": "头饰先生呢？丢掉头饰的家伙真丢脸哟！",
+      "chinese": "头上的宝贝呢？光秃秃的家伙真丢脸哟！",
       "events": [
         "hatless_jeer"
       ],
@@ -17829,7 +17829,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "ははっ、おかざりなしで うろうろ してるよ！",
-      "chinese": "哈哈，没头饰还敢晃来晃去哟！",
+      "chinese": "哈哈，光秃秃还敢晃来晃去哟！",
       "events": [
         "hatless_jeer"
       ],
@@ -17853,7 +17853,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "おかじゃり どこ？ にゃくして はじゅかしいよぉ！",
-      "chinese": "头饰先生不见惹？真丢脸哟！",
+      "chinese": "头上的宝贝不见惹？真丢脸哟！",
       "events": [
         "hatless_jeer"
       ],
@@ -17865,7 +17865,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "えへへ、おかじゃり にゃいのに うろうろ してるよぉ！",
-      "chinese": "嘻嘻，没头饰还到处跑哟！",
+      "chinese": "嘻嘻，光秃秃还到处跑哟！",
       "events": [
         "hatless_jeer"
       ],
@@ -17889,7 +17889,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "おかざりさんは どこ？ なくした やつは はずかしいのぜ！",
-      "chinese": "头饰先生呢？丢掉头饰的家伙真丢脸贼！",
+      "chinese": "头上的宝贝呢？光秃秃的家伙真丢脸贼！",
       "events": [
         "hatless_jeer"
       ],
@@ -17901,7 +17901,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "ははっ、おかざりなしで うろうろ してるのぜ！",
-      "chinese": "哈哈，没头饰还敢晃来晃去贼！",
+      "chinese": "哈哈，光秃秃还敢晃来晃去贼！",
       "events": [
         "hatless_jeer"
       ],
@@ -17925,7 +17925,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "おかじゃり どこ？ にゃくして はじゅかしいのじぇ！",
-      "chinese": "头饰先生不见惹？真丢脸惹杰！",
+      "chinese": "头上的宝贝不见惹？真丢脸惹杰！",
       "events": [
         "hatless_jeer"
       ],
@@ -17937,7 +17937,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "えへへ、おかじゃり にゃいのに うろうろ してるのじぇ！",
-      "chinese": "嘻嘻，没头饰还到处跑惹杰！",
+      "chinese": "嘻嘻，光秃秃还到处跑惹杰！",
       "events": [
         "hatless_jeer"
       ],
@@ -17961,7 +17961,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "おかざりさんは どこ？ なくした やつは はずかしいわ！",
-      "chinese": "头饰先生呢？丢掉头饰的家伙真丢脸哇！",
+      "chinese": "头上的宝贝呢？光秃秃的家伙真丢脸哇！",
       "events": [
         "hatless_jeer"
       ],
@@ -17973,7 +17973,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "ははっ、おかざりなしで うろうろ してるわ！",
-      "chinese": "哈哈，没头饰还敢晃来晃去哇！",
+      "chinese": "哈哈，光秃秃还敢晃来晃去哇！",
       "events": [
         "hatless_jeer"
       ],
@@ -17997,7 +17997,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "おかじゃり どこ？ にゃくして はじゅかしいわよぉ！",
-      "chinese": "头饰先生不见惹？真丢脸哇哟！",
+      "chinese": "头上的宝贝不见惹？真丢脸哇哟！",
       "events": [
         "hatless_jeer"
       ],
@@ -18009,7 +18009,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "えへへ、おかじゃり にゃいのに うろうろ してるわよぉ！",
-      "chinese": "嘻嘻，没头饰还到处跑哇哟！",
+      "chinese": "嘻嘻，光秃秃还到处跑哇哟！",
       "events": [
         "hatless_jeer"
       ],
@@ -18033,7 +18033,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "おかざりさんは どこ？ なくした やつは はずかしいよー！",
-      "chinese": "头饰先生呢？丢掉头饰的家伙真丢脸哟——！",
+      "chinese": "头上的宝贝呢？光秃秃的家伙真丢脸哟——！",
       "events": [
         "hatless_jeer"
       ],
@@ -18045,7 +18045,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "ははっ、おかざりなしで うろうろ してるよー！",
-      "chinese": "哈哈，没头饰还敢晃来晃去哟——！",
+      "chinese": "哈哈，光秃秃还敢晃来晃去哟——！",
       "events": [
         "hatless_jeer"
       ],
@@ -18069,7 +18069,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "おかじゃり どこ？ にゃくして はじゅかしいよぅ！",
-      "chinese": "头饰先生不见惹？真丢脸哟——！",
+      "chinese": "头上的宝贝不见惹？真丢脸哟——！",
       "events": [
         "hatless_jeer"
       ],
@@ -18081,7 +18081,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "えへへ、おかじゃり にゃいのに うろうろ してるよぅ！",
-      "chinese": "嘻嘻，没头饰还到处跑哟——！",
+      "chinese": "嘻嘻，光秃秃还到处跑哟——！",
       "events": [
         "hatless_jeer"
       ],
@@ -18105,7 +18105,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……おかざりさんは どこ？ なくした やつは はずかしいわ！",
-      "chinese": "姆啾……头饰先生呢？丢掉头饰的家伙真丢脸哇！",
+      "chinese": "姆啾……头上的宝贝呢？光秃秃的家伙真丢脸哇！",
       "events": [
         "hatless_jeer"
       ],
@@ -18117,7 +18117,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……ははっ、おかざりなしで うろうろ してるわ！",
-      "chinese": "姆啾……哈哈，没头饰还敢晃来晃去哇！",
+      "chinese": "姆啾……哈哈，光秃秃还敢晃来晃去哇！",
       "events": [
         "hatless_jeer"
       ],
@@ -18141,7 +18141,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……おかじゃり どこ？ にゃくして はじゅかしいわぁ！",
-      "chinese": "姆啾……头饰先生不见惹？真丢脸哇！",
+      "chinese": "姆啾……头上的宝贝不见惹？真丢脸哇！",
       "events": [
         "hatless_jeer"
       ],
@@ -18153,7 +18153,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……えへへ、おかじゃり にゃいのに うろうろ してるわぁ！",
-      "chinese": "姆啾……嘻嘻，没头饰还到处跑哇！",
+      "chinese": "姆啾……嘻嘻，光秃秃还到处跑哇！",
       "events": [
         "hatless_jeer"
       ],
@@ -18177,7 +18177,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "おかざりの ない こは めのまえに いないでよ。",
-      "chinese": "没头饰的家伙别挡在眼前哟。",
+      "chinese": "光秃秃的家伙别挡在眼前哟。",
       "events": [
         "hatless_shoo"
       ],
@@ -18213,7 +18213,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "おかじゃり にゃい こ、じゃまよぉ。",
-      "chinese": "没头饰的别站在前面哟。",
+      "chinese": "光秃秃的别站在前面哟。",
       "events": [
         "hatless_shoo"
       ],
@@ -18249,7 +18249,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "おかざりの ない こは めのまえに いないでのぜ。",
-      "chinese": "没头饰的家伙别挡在眼前贼。",
+      "chinese": "光秃秃的家伙别挡在眼前贼。",
       "events": [
         "hatless_shoo"
       ],
@@ -18285,7 +18285,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "おかじゃり にゃい こ、じゃまのじぇ。",
-      "chinese": "没头饰的别站在前面惹杰。",
+      "chinese": "光秃秃的别站在前面惹杰。",
       "events": [
         "hatless_shoo"
       ],
@@ -18321,7 +18321,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "おかざりの ない こは めのまえに いないでわ。",
-      "chinese": "没头饰的家伙别挡在眼前哇。",
+      "chinese": "光秃秃的家伙别挡在眼前哇。",
       "events": [
         "hatless_shoo"
       ],
@@ -18357,7 +18357,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "おかじゃり にゃい こ、じゃまわよぉ。",
-      "chinese": "没头饰的别站在前面哇哟。",
+      "chinese": "光秃秃的别站在前面哇哟。",
       "events": [
         "hatless_shoo"
       ],
@@ -18393,7 +18393,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "おかざりの ない こは めのまえに いないでよー。",
-      "chinese": "没头饰的家伙别挡在眼前哟——。",
+      "chinese": "光秃秃的家伙别挡在眼前哟——。",
       "events": [
         "hatless_shoo"
       ],
@@ -18429,7 +18429,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "おかじゃり にゃい こ、じゃまよぅ。",
-      "chinese": "没头饰的别站在前面哟——。",
+      "chinese": "光秃秃的别站在前面哟——。",
       "events": [
         "hatless_shoo"
       ],
@@ -18465,7 +18465,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……おかざりの ない こは めのまえに いないでわ。",
-      "chinese": "姆啾……没头饰的家伙别挡在眼前哇。",
+      "chinese": "姆啾……光秃秃的家伙别挡在眼前哇。",
       "events": [
         "hatless_shoo"
       ],
@@ -18501,7 +18501,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……おかじゃり にゃい こ、じゃまわぁ。",
-      "chinese": "姆啾……没头饰的别站在前面哇。",
+      "chinese": "姆啾……光秃秃的别站在前面哇。",
       "events": [
         "hatless_shoo"
       ],
@@ -18525,7 +18525,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "ねえ……あの こ、おかざりさんが ないよ……",
-      "chinese": "你看呀……那家伙头饰先生不见了哟……",
+      "chinese": "你看呀……那家伙头上的宝贝不见了哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18537,7 +18537,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "しーっ……おかざりなし、ちょっと へんよ……",
-      "chinese": "小声点……没头饰的好奇怪哟……",
+      "chinese": "小声点……光秃秃的好奇怪哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18549,7 +18549,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "ほんとうに おかざり ないのね……はなれて いようよ……",
-      "chinese": "真的没有头饰呢……离它远点好哟……",
+      "chinese": "真的光秃秃的呢……离它远点好哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18561,7 +18561,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "ねえ……あの こ、おかじゃり にゃいよぉ……",
-      "chinese": "你看呀……它没有头饰惹哟……",
+      "chinese": "你看呀……它光秃秃的惹哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18573,7 +18573,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "しーっ……おかじゃり にゃい、へんなのよぉ……",
-      "chinese": "小声点……没头饰的好怪哟……",
+      "chinese": "小声点……光秃秃的好怪哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18585,7 +18585,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "ほんとに おかじゃり にゃい……とおく いこうよぉ……",
-      "chinese": "真的没头饰呢……躲远点哟……",
+      "chinese": "真的光秃秃呢……躲远点哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18597,7 +18597,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "ねえ……あの こ、おかざりさんが ないのぜ……",
-      "chinese": "你看呀……那家伙头饰先生不见了贼……",
+      "chinese": "你看呀……那家伙头上的宝贝不见了贼……",
       "events": [
         "hatless_whisper"
       ],
@@ -18609,7 +18609,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "しーっ……おかざりなし、ちょっと へんのぜ……",
-      "chinese": "小声点……没头饰的好奇怪贼……",
+      "chinese": "小声点……光秃秃的好奇怪贼……",
       "events": [
         "hatless_whisper"
       ],
@@ -18621,7 +18621,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "ほんとうに おかざり ないのね……はなれて いようのぜ……",
-      "chinese": "真的没有头饰呢……离它远点好贼……",
+      "chinese": "真的光秃秃的呢……离它远点好贼……",
       "events": [
         "hatless_whisper"
       ],
@@ -18633,7 +18633,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "ねえ……あの こ、おかじゃり にゃいのじぇ……",
-      "chinese": "你看呀……它没有头饰惹惹杰……",
+      "chinese": "你看呀……它光秃秃的惹惹杰……",
       "events": [
         "hatless_whisper"
       ],
@@ -18645,7 +18645,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "しーっ……おかじゃり にゃい、へんなののじぇ……",
-      "chinese": "小声点……没头饰的好怪惹杰……",
+      "chinese": "小声点……光秃秃的好怪惹杰……",
       "events": [
         "hatless_whisper"
       ],
@@ -18657,7 +18657,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "ほんとに おかじゃり にゃい……とおく いこうのじぇ……",
-      "chinese": "真的没头饰呢……躲远点惹杰……",
+      "chinese": "真的光秃秃呢……躲远点惹杰……",
       "events": [
         "hatless_whisper"
       ],
@@ -18669,7 +18669,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "ねえ……あの こ、おかざりさんが ないわ……",
-      "chinese": "你看呀……那家伙头饰先生不见了哇……",
+      "chinese": "你看呀……那家伙头上的宝贝不见了哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18681,7 +18681,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "しーっ……おかざりなし、ちょっと へんわ……",
-      "chinese": "小声点……没头饰的好奇怪哇……",
+      "chinese": "小声点……光秃秃的好奇怪哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18693,7 +18693,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "ほんとうに おかざり ないのね……はなれて いようわ……",
-      "chinese": "真的没有头饰呢……离它远点好哇……",
+      "chinese": "真的光秃秃的呢……离它远点好哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18705,7 +18705,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "ねえ……あの こ、おかじゃり にゃいわよぉ……",
-      "chinese": "你看呀……它没有头饰惹哇哟……",
+      "chinese": "你看呀……它光秃秃的惹哇哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18717,7 +18717,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "しーっ……おかじゃり にゃい、へんなのわよぉ……",
-      "chinese": "小声点……没头饰的好怪哇哟……",
+      "chinese": "小声点……光秃秃的好怪哇哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18729,7 +18729,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "ほんとに おかじゃり にゃい……とおく いこうわよぉ……",
-      "chinese": "真的没头饰呢……躲远点哇哟……",
+      "chinese": "真的光秃秃呢……躲远点哇哟……",
       "events": [
         "hatless_whisper"
       ],
@@ -18741,7 +18741,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "ねえ……あの こ、おかざりさんが ないよー……",
-      "chinese": "你看呀……那家伙头饰先生不见了哟——……",
+      "chinese": "你看呀……那家伙头上的宝贝不见了哟——……",
       "events": [
         "hatless_whisper"
       ],
@@ -18753,7 +18753,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "しーっ……おかざりなし、ちょっと へんよー……",
-      "chinese": "小声点……没头饰的好奇怪哟——……",
+      "chinese": "小声点……光秃秃的好奇怪哟——……",
       "events": [
         "hatless_whisper"
       ],
@@ -18765,7 +18765,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "ほんとうに おかざり ないのね……はなれて いようよー……",
-      "chinese": "真的没有头饰呢……离它远点好哟——……",
+      "chinese": "真的光秃秃的呢……离它远点好哟——……",
       "events": [
         "hatless_whisper"
       ],
@@ -18777,7 +18777,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "ねえ……あの こ、おかじゃり にゃいよぅ……",
-      "chinese": "你看呀……它没有头饰惹哟——……",
+      "chinese": "你看呀……它光秃秃的惹哟——……",
       "events": [
         "hatless_whisper"
       ],
@@ -18789,7 +18789,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "しーっ……おかじゃり にゃい、へんなのよぅ……",
-      "chinese": "小声点……没头饰的好怪哟——……",
+      "chinese": "小声点……光秃秃的好怪哟——……",
       "events": [
         "hatless_whisper"
       ],
@@ -18801,7 +18801,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "ほんとに おかじゃり にゃい……とおく いこうよぅ……",
-      "chinese": "真的没头饰呢……躲远点哟——……",
+      "chinese": "真的光秃秃呢……躲远点哟——……",
       "events": [
         "hatless_whisper"
       ],
@@ -18813,7 +18813,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……ねえ……あの こ、おかざりさんが ないわ……",
-      "chinese": "姆啾……你看呀……那家伙头饰先生不见了哇……",
+      "chinese": "姆啾……你看呀……那家伙头上的宝贝不见了哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18825,7 +18825,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……しーっ……おかざりなし、ちょっと へんわ……",
-      "chinese": "姆啾……小声点……没头饰的好奇怪哇……",
+      "chinese": "姆啾……小声点……光秃秃的好奇怪哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18837,7 +18837,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……ほんとうに おかざり ないのね……はなれて いようわ……",
-      "chinese": "姆啾……真的没有头饰呢……离它远点好哇……",
+      "chinese": "姆啾……真的光秃秃的呢……离它远点好哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18849,7 +18849,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……ねえ……あの こ、おかじゃり にゃいわぁ……",
-      "chinese": "姆啾……你看呀……它没有头饰惹哇……",
+      "chinese": "姆啾……你看呀……它光秃秃的惹哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18861,7 +18861,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……しーっ……おかじゃり にゃい、へんなのわぁ……",
-      "chinese": "姆啾……小声点……没头饰的好怪哇……",
+      "chinese": "姆啾……小声点……光秃秃的好怪哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18873,7 +18873,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……ほんとに おかじゃり にゃい……とおく いこうわぁ……",
-      "chinese": "姆啾……真的没头饰呢……躲远点哇……",
+      "chinese": "姆啾……真的光秃秃呢……躲远点哇……",
       "events": [
         "hatless_whisper"
       ],
@@ -18885,7 +18885,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "ぷくー！ おかざりが なくても れいむは ゆっくりよ！",
-      "chinese": "噗咕！没了头饰灵梦也是油库里哟！",
+      "chinese": "噗咕！没了蝴蝶结灵梦也是油库里哟！",
       "events": [
         "hatless_answer"
       ],
@@ -18897,7 +18897,7 @@
       "species": "reimu",
       "age": "adult",
       "japanese": "いつまでも わらわないで！ おかざりさんは きっと みつかるよ！",
-      "chinese": "别老是笑灵梦！头饰先生一定会找回来的哟！",
+      "chinese": "别老是笑灵梦！蝴蝶结先生一定会找回来的哟！",
       "events": [
         "hatless_answer"
       ],
@@ -18921,7 +18921,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "ぷくー！ おかじゃり にゃくても わたちは ゆっくりよぉ！",
-      "chinese": "噗咕！没头饰窝也是油库里哟！",
+      "chinese": "噗咕！没蝴蝶结窝也是油库里哟！",
       "events": [
         "hatless_answer"
       ],
@@ -18933,7 +18933,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "わらわないで！ おかじゃり きっと みちゅかるよぉ！",
-      "chinese": "不许老笑窝！头饰会回来的哟！",
+      "chinese": "不许老笑窝！蝴蝶结会回来的哟！",
       "events": [
         "hatless_answer"
       ],
@@ -18957,7 +18957,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "ぷくー！ おかざりが なくても まりさは ゆっくりのぜ！",
-      "chinese": "噗咕！没了头饰魔理沙也是油库里贼！",
+      "chinese": "噗咕！没了帽子魔理沙也是油库里贼！",
       "events": [
         "hatless_answer"
       ],
@@ -18969,7 +18969,7 @@
       "species": "marisa",
       "age": "adult",
       "japanese": "いつまでも わらわないで！ おかざりさんは きっと みつかるのぜ！",
-      "chinese": "别老是笑魔理沙！头饰先生一定会找回来的贼！",
+      "chinese": "别老是笑魔理沙！帽子先生一定会找回来的贼！",
       "events": [
         "hatless_answer"
       ],
@@ -18993,7 +18993,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "ぷくー！ おかじゃり にゃくても わたちは ゆっくりのじぇ！",
-      "chinese": "噗咕！没头饰窝也是油库里惹杰！",
+      "chinese": "噗咕！没帽子窝也是油库里惹杰！",
       "events": [
         "hatless_answer"
       ],
@@ -19005,7 +19005,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "わらわないで！ おかじゃり きっと みちゅかるのじぇ！",
-      "chinese": "不许老笑窝！头饰会回来的惹杰！",
+      "chinese": "不许老笑窝！帽子会回来的惹杰！",
       "events": [
         "hatless_answer"
       ],
@@ -19029,7 +19029,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "ぷくー！ おかざりが なくても ありすは ゆっくりわ！",
-      "chinese": "噗咕！没了头饰爱丽丝也是油库里哇！",
+      "chinese": "噗咕！没了发箍爱丽丝也是油库里哇！",
       "events": [
         "hatless_answer"
       ],
@@ -19041,7 +19041,7 @@
       "species": "alice",
       "age": "adult",
       "japanese": "いつまでも わらわないで！ おかざりさんは きっと みつかるわ！",
-      "chinese": "别老是笑爱丽丝！头饰先生一定会找回来的哇！",
+      "chinese": "别老是笑爱丽丝！发箍先生一定会找回来的哇！",
       "events": [
         "hatless_answer"
       ],
@@ -19065,7 +19065,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "ぷくー！ おかじゃり にゃくても わたちは ゆっくりわよぉ！",
-      "chinese": "噗咕！没头饰窝也是油库里哇哟！",
+      "chinese": "噗咕！没发箍窝也是油库里哇哟！",
       "events": [
         "hatless_answer"
       ],
@@ -19077,7 +19077,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "わらわないで！ おかじゃり きっと みちゅかるわよぉ！",
-      "chinese": "不许老笑窝！头饰会回来的哇哟！",
+      "chinese": "不许老笑窝！发箍会回来的哇哟！",
       "events": [
         "hatless_answer"
       ],
@@ -19101,7 +19101,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "ぷくー！ おかざりが なくても ちぇんは ゆっくりよー！",
-      "chinese": "噗咕！没了头饰橙也是油库里哟——！",
+      "chinese": "噗咕！没了帽子橙也是油库里哟——！",
       "events": [
         "hatless_answer"
       ],
@@ -19113,7 +19113,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "いつまでも わらわないで！ おかざりさんは きっと みつかるよー！",
-      "chinese": "别老是笑橙！头饰先生一定会找回来的哟——！",
+      "chinese": "别老是笑橙！帽子先生一定会找回来的哟——！",
       "events": [
         "hatless_answer"
       ],
@@ -19137,7 +19137,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "ぷくー！ おかじゃり にゃくても わたちは ゆっくりよぅ！",
-      "chinese": "噗咕！没头饰窝也是油库里哟——！",
+      "chinese": "噗咕！没帽子窝也是油库里哟——！",
       "events": [
         "hatless_answer"
       ],
@@ -19149,7 +19149,7 @@
       "species": "chen",
       "age": "young",
       "japanese": "わらわないで！ おかじゃり きっと みちゅかるよぅ！",
-      "chinese": "不许老笑窝！头饰会回来的哟——！",
+      "chinese": "不许老笑窝！帽子会回来的哟——！",
       "events": [
         "hatless_answer"
       ],
@@ -19173,7 +19173,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……ぷくー！ おかざりが なくても ぱちゅりーは ゆっくりわ！",
-      "chinese": "姆啾……噗咕！没了头饰帕秋莉也是油库里哇！",
+      "chinese": "姆啾……噗咕！没了帽子帕秋莉也是油库里哇！",
       "events": [
         "hatless_answer"
       ],
@@ -19185,7 +19185,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……いつまでも わらわないで！ おかざりさんは きっと みつかるわ！",
-      "chinese": "姆啾……别老是笑帕秋莉！头饰先生一定会找回来的哇！",
+      "chinese": "姆啾……别老是笑帕秋莉！帽子先生一定会找回来的哇！",
       "events": [
         "hatless_answer"
       ],
@@ -19209,7 +19209,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……ぷくー！ おかじゃり にゃくても わたちは ゆっくりわぁ！",
-      "chinese": "姆啾……噗咕！没头饰窝也是油库里哇！",
+      "chinese": "姆啾……噗咕！没帽子窝也是油库里哇！",
       "events": [
         "hatless_answer"
       ],
@@ -19221,7 +19221,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……わらわないで！ おかじゃり きっと みちゅかるわぁ！",
-      "chinese": "姆啾……不许老笑窝！头饰会回来的哇！",
+      "chinese": "姆啾……不许老笑窝！帽子会回来的哇！",
       "events": [
         "hatless_answer"
       ],

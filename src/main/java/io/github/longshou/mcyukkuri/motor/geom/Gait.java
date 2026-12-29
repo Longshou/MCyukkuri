@@ -56,6 +56,25 @@ public final class Gait {
         return Math.max(0, Math.cos(Math.toRadians(error)));
     }
 
+    /** Short give-way sidesteps under one block step sideways directly without turning first. */
+    public static final double SHORT_SIDE_STEP = 1.0;
+
+    /** True when a horizontal displacement squared is strictly shorter than {@link #SHORT_SIDE_STEP}. */
+    public static boolean isShortSideStep(double distanceSq) {
+        return distanceSq < SHORT_SIDE_STEP * SHORT_SIDE_STEP;
+    }
+
+    /** Geometric turning circle radius (blocks) for a step of {@code pace} turning at {@code turnRateDeg} degrees/tick. */
+    public static double turnRadius(double pace, double turnRateDeg) {
+        if (pace <= 0 || turnRateDeg <= 0) return 0;
+        return pace / (2 * Math.sin(Math.toRadians(Math.clamp(turnRateDeg, 1, 90)) * .5));
+    }
+
+    /** True when a forward step must pivot in place to avoid orbiting a close target; short sideways steps never pivot. */
+    public static boolean mustPivot(double left, double pace, double turnRateDeg, double errorDeg, boolean sideStep) {
+        return !sideStep && turnRateDeg > 0 && left < turnRadius(pace, turnRateDeg) && Math.abs(errorDeg) > turnRateDeg;
+    }
+
     public static double walk(double pace, double temperament) {
         return ease(pace * temperament, .12, HUMAN_WALK * .82);
     }

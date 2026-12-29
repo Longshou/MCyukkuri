@@ -4,7 +4,7 @@
   "entries": [
     {
       "id": "voice_slots",
-      "zh": "灵梦槽位：幼称灵梦，短鸣油，当前子油语尾捏、成油语尾哦。",
+      "zh": "灵梦槽位：赤油／子油自称灵缪，亚成油／成油自称灵梦，短鸣油，当前子油语尾捏、成油语尾哦。",
       "ja": "霊夢の槽：幼称れいみゅ、鳴き声ゆっ、現在の語尾は子体にぇ・成体よ。",
       "en": "Reimu slots: reimyu self-name, yu cry, current nye juvenile and yo adult endings.",
       "basis": ["P"],
@@ -37,7 +37,7 @@
       "en": "Mama, Papa, big sister, human, Mr. Human, Mr. Owner (pets may also choose big brother, big sister, or master for their own owner).",
       "basis": ["L36", "P"],
       "status": "rule",
-      "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先先"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生"}, "requires_recognition": true}
+      "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先森"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生"}, "requires_recognition": true}
     },
     {
       "id": "lexical_preferences",

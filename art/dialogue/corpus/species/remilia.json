@@ -79,7 +79,7 @@
     },
     {
       "id": "hatless_example",
-      "zh": "呜——没有头饰的怪物咚……！别过来！",
+      "zh": "呜——光秃秃的怪物咚……！别过来！",
       "ja": "うー、かざりのないかいぶつなのだ……！こっちにこないで！",
       "en": "Uu—a monster with no hair thing! Stay away!",
       "basis": ["F22", "P"],

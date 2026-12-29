@@ -119,4 +119,11 @@ class KinReunionTest {
         assertTrue(KinReunion.isRealReunion(450, 12, false, false), "long distant parting counts");
         assertTrue(KinReunion.isRealReunion(320, 9, true, false), "shorter parting under danger counts");
     }
+
+    @Test void shortReunionYieldsWhenEitherSideWarrantsTears() {
+        assertEquals("reunion_brief", KinReunion.reunionEvent(false, false));
+        assertEquals("reunion_relief", KinReunion.reunionEvent(true, false));
+        assertEquals("reunion_relief", KinReunion.reunionEvent(false, true));
+        assertEquals("reunion_relief", KinReunion.reunionEvent(true, true));
+    }
 }

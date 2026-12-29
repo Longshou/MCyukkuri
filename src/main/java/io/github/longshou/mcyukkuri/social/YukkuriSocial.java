@@ -1107,7 +1107,8 @@ public final class YukkuriSocial implements MotorOwner {
             }
             return;
         }
-        entity.getLookControl().setLookAt(target, 25, 25);
+        if (!(entity.getNavigation() instanceof io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation gy && gy.yielding()))
+            entity.getLookControl().setLookAt(target, 25, 25);
         if (task == Task.COWER) { EcologyMovement.halt(entity); return; }
         if (task == Task.ANSWER) {
             tickAnswer((YukkuriEntity) target);

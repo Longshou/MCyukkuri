@@ -281,9 +281,9 @@ final class GlassVigil {
         deadline=family.level().getGameTime()+length;
         // Never play a sad farewell while fleeing in panic.
         if (!reason.equals("danger") && !parent.isPanicking()) Performances.play(parent, "sad.glass_farewell", Facts.of(""));
-        // "Can't get through now" is the giving-up of a wait; pulled away by panic, a need or another task she says nothing of it.
+        // "Can't get through now" is a glass farewell, distinct from abandoning a fruitless search.
         boolean pulledAway=reason.equals("danger")||reason.equals("urgent_need")||reason.equals("interrupted");
-        boolean spoken=!pulledAway&&parent.speak("give_up_search");
+        boolean spoken=!pulledAway&&parent.speak("glass_farewell");
         GameplayLog.event(parent,"family","glass farewell child={} block={} reason={} spoken={}",child.getUUID(),glass,reason,spoken);
     }
 

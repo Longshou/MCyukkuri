@@ -68,6 +68,8 @@ final class PredatorPlay {
     /** Ticks into the nip clip (wind-back -> peck -> recoil -> head-cock sway), -1 outside it; whether its peck landed. */
     private int nipTicks = -1;
     private boolean nipDealt;
+    private int nipSide;
+    private Vec3 nipAhead;
     /** Ticks left hanging back and watching the just-released prey before the next pass is picked; -1 outside it. */
     private int nipWatchTicks = -1;
     /** The swat pass's own level line (the prey rides on its right); null outside a swat pass. */
@@ -93,6 +95,7 @@ final class PredatorPlay {
     void reset() {
         playful = false; playStarted = false; playNips = 0; nipTicks = -1; nipDealt = false; nipWatchTicks = -1;
         playMove = lastPlayMove = null; skimHeading = null; swatTicks = -1; swatHit = false; pinGrounded = false;
+        nipSide = 0; nipAhead = null;
     }
     /** True while the whole pursuit reads as play. */
     boolean playing() { return playful; }
@@ -159,6 +162,7 @@ final class PredatorPlay {
         playMove = null; skimHeading = null;
         swatTicks = -1; swatHit = false;
         nipTicks = -1; nipDealt = false;
+        nipSide = 0; nipAhead = null;
     }
 
     // ---- moves ----
@@ -168,10 +172,13 @@ final class PredatorPlay {
         boolean seen = life.seesPrey(target);
         Vec3 at = life.aim(target);
         Vec3 run = seen ? target.getDeltaMovement().multiply(1, 0, 1) : Vec3.ZERO;
-        Vec3 ahead = run.lengthSqr() > 1e-4 ? run.normalize() : life.flatUnit(at.subtract(animal.position()));
-        // The side of the prey's track the hunter is already on, so the cut never crosses over the prey.
+        if (run.lengthSqr() > 0.0025) nipAhead = run.normalize();
+        else if (nipAhead == null || life.passTicks <= 1) nipAhead = life.flatUnit(at.subtract(animal.position()));
+        Vec3 ahead = nipAhead;
+        // Keep the chosen flank for the whole pass so hovering over the prey's track never flips the cut across it.
         Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
-        if (side.dot(animal.position().subtract(at)) < 0) side = side.scale(-1);
+        if (nipSide == 0 || life.passTicks <= 1) nipSide = side.dot(animal.position().subtract(at)) < 0 ? -1 : 1;
+        side = side.scale(nipSide);
         double width = animal.getBbWidth();
         Vec3 cut = at.add(ahead.scale(width * NIP_LEAD)).add(side.scale(NIP_BERTH));
         double height = Math.min(life.clearHeight(cut), PredatorPlayMove.nipHeight(animal.life().personality().boldness()));

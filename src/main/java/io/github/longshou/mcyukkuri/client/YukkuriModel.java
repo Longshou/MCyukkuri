@@ -2900,20 +2900,14 @@ public final class YukkuriModel {
         float x=0;for(int v=part.start;v<part.start+part.count;v++)x+=vertices[v*8];
         return (HairParts.lossMask(part.name,x,selected!=null&&selected.hair.contains(part.name))&loss)!=0;
     }
-    /** Ground the shared adult-state rotation and scale, including visible hair and accessories. */
+    private int[] skinRanges() {
+        if (skinRanges == null) skinRanges = ranges(part -> part.anatomy.isEmpty() && bodySurface(part.name) && !part.name.contains("puff"));
+        return skinRanges;
+    }
+    private int[] skinRanges;
+    /** Ground a standing body's skin under the shared adult-state rotation and scale. */
     float presentationLift(float[] value, boolean accessory, int loss) {
-        var transform = Overlays.presentation(value);
-        var point = new Vector3f();
-        float minimum = Float.MAX_VALUE;
-        for (var part : parts) {
-            if (!part.anatomy.isEmpty() || part.name.contains("puff") || hairHidden(part, loss)
-                    || !accessory && accessoryPart(part)) continue;
-            for (int v = part.start; v < part.start+part.count; v++) {
-                point.set(restVertices[v*8], restVertices[v*8+1], restVertices[v*8+2]);
-                minimum = Math.min(minimum, transform.transformPosition(point).y / 16);
-            }
-        }
-        return minimum == Float.MAX_VALUE ? 0 : Math.max(0, ReproductionPose.GROUND_MARGIN-minimum);
+        return Overlays.standingPresentationLift(restVertices, 8, skinRanges(), value);
     }
 
     /** Place the lowest visible source vertex above the floor during rigid contact poses. */
@@ -2926,12 +2920,20 @@ public final class YukkuriModel {
         }
         return minimum==Float.MAX_VALUE?0:.006f-minimum;
     }
-    /** How far a body that leans back by a few degrees is lifted so that it stands on its hind edge ({@link LookUp}); it grows with the lean, so one measure does. */
-    float leanLift(float degrees,boolean accessory,int loss){
-        float full=leanLifts.computeIfAbsent(loss*2+(accessory?1:0),key->contactLift(LookUp.MOST,accessory,loss)-contactLift(0,accessory,loss));
-        return full*(float)(Math.sin(degrees*DEGREES)/Math.sin(LookUp.MOST*DEGREES));
+    /** Exact lift (blocks) that keeps the standing body's lowest skin vertex on the ground when leaning by {@code degrees} ({@link LookUp}). */
+    float leanLift(float degrees){
+        return Overlays.standingPitchLift(restVertices, 8, skinRanges(), degrees);
     }
-    private final Map<Integer,Float> leanLifts=new HashMap<>();
+    /** Greatest lean-back angle (degrees) allowed by this model's geometry and visible worn/attached parts without sinking below ground. */
+    float maxLean(boolean accessory, int loss) {
+        return maxLeans.computeIfAbsent(loss * 2 + (accessory ? 1 : 0), key -> {
+            int[] visible = ranges(part -> part.anatomy.isEmpty() && !part.name.contains("puff")
+                    && !part.name.startsWith("face_") && !hairHidden(part, loss)
+                    && (accessory || !accessoryPart(part)));
+            return Overlays.maxStandingPitch(restVertices, 8, skinRanges(), visible, LookUp.MOST);
+        });
+    }
+    private final Map<Integer, Float> maxLeans = new HashMap<>();
     /**
      * Exact lowest-vertex ground clearance (blocks) under an arbitrary axis-aligned forward roll
      * {@code Y(-relYaw) * X(-forwardAngle) * Y(+relYaw)}. Smoothly reaches zero at upright 360° multiples.

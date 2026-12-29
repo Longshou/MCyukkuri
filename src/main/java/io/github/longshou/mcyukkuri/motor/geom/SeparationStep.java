@@ -13,9 +13,12 @@ public final class SeparationStep {
     }
     // Lateral coordinate of the last closed flank of this pair. Recheck it before reversing into that pocket.
     private double blockedFlank = Double.NaN;
+    private static final int FLANK_HOLD_TICKS = 20;
     /** The side this body passes the pair's face on, picked once and kept while it is pressed there; 0 when none is picked. */
     private double flank;
     private boolean acrossX;
+    private int flankPeer = -1;
+    private int flankHold;
 
     // A quarter model unit of daylight before releasing a pair. Re-entry requires actual body contact.
     public static final double RELEASE_GAP = 1.0 / 64;
@@ -32,11 +35,27 @@ public final class SeparationStep {
         return step(Turn.ORDINARY, x, z, width, pressed, order, yield, wanted, walkable);
     }
 
+    /** Called on a clear tick so a flank chosen against a peer is held briefly across single-tick separation gaps. */
+    public void clearTick() {
+        if (flankHold > 0 && --flankHold == 0) {
+            blockedFlank = Double.NaN;
+            flank = 0;
+            flankPeer = -1;
+        }
+    }
+
     public Vec step(Turn turn, double x, double z, double width, boolean pressed, int order, double yield,
                     Vec wanted, Predicate<Vec> walkable) {
+        return step(turn, -1, x, z, width, pressed, order, yield, wanted, walkable);
+    }
+
+    public Vec step(Turn turn, int peerId, double x, double z, double width, boolean pressed, int order, double yield,
+                    Vec wanted, Predicate<Vec> walkable) {
         boolean faceX = Math.abs(x) >= Math.abs(z);
-        if (!pressed || acrossX != faceX) { blockedFlank = Double.NaN; flank = 0; }
+        boolean sameHeld = peerId >= 0 && peerId == flankPeer && flankHold > 0 && acrossX == faceX;
+        if ((!pressed && !sameHeld) || acrossX != faceX) { blockedFlank = Double.NaN; flank = 0; }
         acrossX = faceX;
+        if (peerId >= 0) flankPeer = peerId;
         if (clear(x, z, turn.clearance(width, pressed), wanted.x(), wanted.z())) return wanted;
         double gap = Math.max(Math.abs(x), Math.abs(z));
         if (turn == Turn.PASS || turn == Turn.AROUND) {
@@ -88,6 +107,7 @@ public final class SeparationStep {
         if (crowd != null) {
             // A walk that already steers along the face has chosen its way round; one that heads straight in takes the nearer flank.
             if (crowd.flank == 0) crowd.flank = Math.abs(tangent) > Math.abs(acrossX ? wanted.x() : wanted.z()) || side == 0 ? slide : side;
+            crowd.flankHold = FLANK_HOLD_TICKS;
             slide = Math.copySign(pace, Double.isNaN(crowd.blockedFlank) ? crowd.flank : side - crowd.blockedFlank);
         }
         var along = lateral(acrossX, slide, wanted.y());
@@ -111,5 +131,24 @@ public final class SeparationStep {
 
     private static boolean clear(double offset, double step, double clearance) {
         return Math.abs(offset) >= clearance && Math.copySign(1, offset) * (offset + step) >= clearance;
+    }
+
+    /**
+     * Net outward escape step when separating from one neighbour would press strictly deeper into another
+     * (e.g., three bodies crowded in a nest). Returns zero when opposite pushes balance out, preventing
+     * single-neighbour ping-pong across ticks.
+     */
+    public static Vec netEscape(double[] relX, double[] relZ, double[] depth, int count, double maxStep) {
+        double sx = 0, sz = 0;
+        for (int i = 0; i < count; i++) {
+            double len = Math.hypot(relX[i], relZ[i]);
+            if (len < 1e-6 || depth[i] <= 0) continue;
+            sx += (relX[i] / len) * depth[i];
+            sz += (relZ[i] / len) * depth[i];
+        }
+        double net = Math.hypot(sx, sz);
+        if (net < 1e-3 || maxStep <= 0) return new Vec(0, 0, 0);
+        double scale = Math.min(net, maxStep) / net;
+        return new Vec(sx * scale, 0, sz * scale);
     }
 }

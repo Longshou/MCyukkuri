@@ -254,7 +254,7 @@ final class KotatsuTable {
         for (int k = 0; k < 4; k++) {
             float t = (time / 46 + k / 4f) % 1;
             float alpha = Mth.sin(t * Mth.PI) * .26f * strength, half = .22f + .42f * t;
-            float x = Mth.sin(t * 4 + k * 2.1f) * .9f + (k % 2 == 0 ? .8f : -.7f), z = Mth.cos(t * 3 + k * 1.7f) * .8f, y = BROTH + 1.5f + 7.5f * t;
+            float x = Mth.sin(t * 4 + k * 2.1f) * .9f + (k % 2 == 0 ? .8f : -.7f), z = Mth.cos(t * 3 + k * 1.7f) * .8f, y = BROTH + .4f + 7.5f * t;
             pose.pushPose();
             pose.translate(x / 16, y / 16, z / 16);
             pose.mulPose(Axis.YP.rotationDegrees(40 * k + 60 * t));

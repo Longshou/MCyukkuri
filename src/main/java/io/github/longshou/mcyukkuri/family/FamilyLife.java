@@ -749,6 +749,7 @@ public final class FamilyLife {
     /** The tick it last came home after a real absence, or -1; kin at home who see it come in may welcome it. */
     public long cameHomeAt() { return separation.cameHome(); }
     /** Whether the last reunion this body felt was strong enough for tears. */
+    public boolean knowsParent(UUID id) { return id != null && !separation.absence().unknown(id); }
     public boolean lastReunionTeary() { return separation.lastReunionTeary(); }
     public boolean reunionTeary(YukkuriEntity peer) { return peer != null && separation.reunionTeary(peer.getUUID()); }
     /** Normalized developmental maturity in [0, 1] shared by tether, urgency and follow curves. */
@@ -1029,11 +1030,13 @@ public final class FamilyLife {
             // A catcher in its birth role hops from its own Attend instead: one owner of that hop.
             var hello=greetHop();
             if(hello!=null&&level().getGameTime()-hello.tick()==30&&birthRole()==null)entity.motor().run(BIRTH_GREET,new Gesture(Gesture.Kind.HOP_SMALL));
-            else if(greetee() instanceof YukkuriEntity other){
-                // Only on an idle motor (a running Face is left to finish), and only once it is off by more than GREET_TURN.
+            else if(greetee() instanceof YukkuriEntity other && !entity.activeGoalLook()){
+                // Only on an idle motor and when no active goal look owns attention; look at the newborn too so bodyTurn stays aligned.
                 float yaw=SurfaceApproach.yaw(entity.position(),other.position());
-                // Face completes on the body yaw, so the same yaw is what tells whether a turn is still owed.
-                if(!CareApproach.seatedWith(entity,other)&&Math.abs(Mth.wrapDegrees(yaw-entity.yBodyRot))>GREET_TURN)entity.motor().run(BIRTH_GREET,new Face(yaw));
+                if(!CareApproach.seatedWith(entity,other)&&Math.abs(Mth.wrapDegrees(yaw-entity.yBodyRot))>GREET_TURN){
+                    entity.getLookControl().setLookAt(other,20,20);
+                    entity.motor().run(BIRTH_GREET,new Face(yaw));
+                }
             }
             return false;
         }
@@ -1891,7 +1894,7 @@ public final class FamilyLife {
         }
         entity.pet().markTownRoots();
         YukkuriStatus.identityChanged(entity, before, "stem_alone");
-        Performances.play(entity, "fear.lost_parent", Facts.of("lost_parent"));
+        Performances.play(entity, "fear.lost_parent", Facts.of(""));
         entity.speakCue("stem_alone", null, 2);
         GameplayLog.event(entity, "family", "stem birth choice outcome=stray_alone child={} identity={}",
                 entity.getUUID(), entity.status().identity().id());
@@ -3207,7 +3210,9 @@ public final class FamilyLife {
         if(bankOnlyFor(other))return SurfaceApproach.arrived(entity,stand);
         if(!Senses.sees(entity,other))return SurfaceApproach.arrived(entity,stand);
         var gather=gatherAt(other);
-        return gather!=null?SurfaceApproach.arrived(entity,gather):!walking(other)&&entity.distanceTo(other)<FOLLOW_CLOSE*followRadius();
+        return gather!=null?SurfaceApproach.arrived(entity,gather)
+                :!walking(other)&&entity.distanceTo(other)<FOLLOW_CLOSE*followRadius()
+                &&(!entity.onGround()||entity.isInWaterOrBubble()||SurfaceApproach.stands(entity,entity.position()));
     }
     /** A follower steps out while it lags and falls in with the other's pace as it comes up: the gap settles where both go equally fast. Along
      *  the way it waddles; it breaks into the hopping run only a good two blocks behind. */
@@ -3514,7 +3519,8 @@ public final class FamilyLife {
                     if(!denial&&taskTicks==0&&stand==null)followFailed=true;
                     stop();return;
                 }
-                entity.getLookControl().setLookAt(target,20,20);
+                if(!(entity.getNavigation() instanceof io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation gy && gy.yielding()))
+                    entity.getLookControl().setLookAt(target,20,20);
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
                 // Only avoid the body when walking to an offset gathering stand; other.position() itself lies inside its inflated box.
                 var avoid=gatherAt(other)!=null?other:null;

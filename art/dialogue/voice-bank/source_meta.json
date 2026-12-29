@@ -1,0 +1,2204 @@
+{
+  "generated_at": "2026-12-29",
+  "novels": [
+    {
+      "id": "N10",
+      "title": "こたつむり愛で完全版",
+      "url": "https://yukkuriss-library.blog.jp/archives/1009388170.html",
+      "fetched": 48,
+      "on_page": 48,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "young"
+      }
+    },
+    {
+      "id": "N19",
+      "title": "私のみょんはプラチナバッチ",
+      "url": "https://yukkuriss-library.blog.jp/archives/1084488920.html",
+      "fetched": 253,
+      "on_page": 254,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "myon",
+        "identity": "pet",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N20",
+      "title": "まりさのまいほーむ♪（网页题名 myhome）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082223784.html",
+      "fetched": 34,
+      "on_page": 34,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N21",
+      "title": "頭のいいれいむ",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082218926.html",
+      "fetched": 13,
+      "on_page": 13,
+      "capped": false,
+      "hint": {
+        "species": "reimu",
+        "identity": "pet",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N22",
+      "title": "ゆっくりって何？",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082217050.html",
+      "fetched": 6,
+      "on_page": 6,
+      "capped": false,
+      "hint": {
+        "species": "chen",
+        "identity": "wild",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N37",
+      "title": "【ゆっくりSS】行商ゆっくり",
+      "url": "https://note.com/izumi_caron_/n/n847b65e3ad41",
+      "fetched": 30,
+      "on_page": 30,
+      "capped": false,
+      "hint": {
+        "species": "reimu",
+        "identity": "stray",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N79",
+      "title": "野良まりしゃの大晦日",
+      "url": "https://yugyakuss.seesaa.net/article/431081088.html",
+      "fetched": 19,
+      "on_page": 19,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N80",
+      "title": "野良まりちゃの新しいおうち",
+      "url": "https://yugyakuss.seesaa.net/article/431082295.html",
+      "fetched": 24,
+      "on_page": 24,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "baby"
+      }
+    },
+    {
+      "id": "N81",
+      "title": "決断のとき",
+      "url": "https://yugyakuss.seesaa.net/article/433972456.html",
+      "fetched": 16,
+      "on_page": 16,
+      "capped": false,
+      "hint": {
+        "species": "aquatic_marisa",
+        "identity": "wild",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N89",
+      "title": "側溝のゆっくり",
+      "url": "https://note.com/izumi_caron_/n/n57df29878607",
+      "fetched": 2,
+      "on_page": 2,
+      "capped": false,
+      "hint": {
+        "species": "house_marisa",
+        "identity": "house",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "N121",
+      "title": "やまない雨",
+      "url": "https://yugyakuss.seesaa.net/article/431082139.html",
+      "fetched": 31,
+      "on_page": 31,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N122",
+      "title": "野良まりしゃの新しいおうち",
+      "url": "https://yugyakuss.seesaa.net/article/431082032.html",
+      "fetched": 46,
+      "on_page": 46,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N123",
+      "title": "ハチと野良ゆと傍観者",
+      "url": "https://yugyakuss.seesaa.net/article/431081929.html",
+      "fetched": 13,
+      "on_page": 13,
+      "capped": false,
+      "hint": {
+        "species": "reimu",
+        "identity": "stray",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N124",
+      "title": "独り占めの罪と罰",
+      "url": "https://yugyakuss.seesaa.net/article/431081906.html",
+      "fetched": 27,
+      "on_page": 27,
+      "capped": false,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N125",
+      "title": "柿と餓鬼",
+      "url": "https://yugyakuss.seesaa.net/article/431081875.html",
+      "fetched": 14,
+      "on_page": 14,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N126",
+      "title": "あにゃるブレイク",
+      "url": "https://yugyakuss.seesaa.net/article/431081651.html",
+      "fetched": 14,
+      "on_page": 14,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N127",
+      "title": "田んぼの水上まりさ",
+      "url": "https://yugyakuss.seesaa.net/article/431080765.html",
+      "fetched": 24,
+      "on_page": 24,
+      "capped": false,
+      "hint": {
+        "species": "aquatic_marisa",
+        "identity": "wild",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N128",
+      "title": "田んぼの水上まりさ（土用干し編）",
+      "url": "https://yugyakuss.seesaa.net/article/431082392.html",
+      "fetched": 27,
+      "on_page": 27,
+      "capped": false,
+      "hint": {
+        "species": "aquatic_marisa",
+        "identity": "wild",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N129",
+      "title": "田んぼの水上まりさ（農薬散布編）",
+      "url": "https://yugyakuss.seesaa.net/article/431081065.html",
+      "fetched": 26,
+      "on_page": 26,
+      "capped": false,
+      "hint": {
+        "species": "aquatic_marisa",
+        "identity": "wild",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N130",
+      "title": "子まりさと掃除機",
+      "url": "https://yugyakuss.seesaa.net/article/431081837.html",
+      "fetched": 13,
+      "on_page": 13,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N131",
+      "title": "子まりさと湯たんぽ",
+      "url": "https://yugyakuss.seesaa.net/article/431080788.html",
+      "fetched": 43,
+      "on_page": 43,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N132",
+      "title": "子まりさとこたつ",
+      "url": "https://yugyakuss.seesaa.net/article/431080696.html",
+      "fetched": 52,
+      "on_page": 52,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N133",
+      "title": "子まりさと羽毛布団",
+      "url": "https://yugyakuss.seesaa.net/article/431080682.html",
+      "fetched": 78,
+      "on_page": 78,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N134",
+      "title": "子まりさとイモムシ",
+      "url": "https://yugyakuss.seesaa.net/article/431082115.html",
+      "fetched": 17,
+      "on_page": 17,
+      "capped": false,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N135",
+      "title": "水上まりちゃ",
+      "url": "https://yugyakuss.seesaa.net/article/431081521.html",
+      "fetched": 16,
+      "on_page": 16,
+      "capped": false,
+      "hint": {
+        "species": "aquatic_marisa",
+        "identity": "pet",
+        "stage": "young"
+      }
+    },
+    {
+      "id": "N136",
+      "title": "ありすの成ゆん式",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061643514.html",
+      "fetched": 90,
+      "on_page": 96,
+      "capped": false,
+      "nsfw_filtered": 6,
+      "hint": {
+        "species": "alice",
+        "identity": "wild",
+        "stage": "juvenile"
+      }
+    },
+    {
+      "id": "N137",
+      "title": "それでもぱちゅりーは本を読む",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061643369.html",
+      "fetched": 59,
+      "on_page": 59,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "pet",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N139",
+      "title": "暇人二人の旅行",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680422.html",
+      "fetched": 104,
+      "on_page": 104,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "alice",
+        "identity": "wild",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N140",
+      "title": "野良ちぇん虐待",
+      "url": "https://yugyakuss.seesaa.net/article/431081809.html",
+      "fetched": 20,
+      "on_page": 20,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "chen",
+        "identity": "stray",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N141",
+      "title": "飼育の後",
+      "url": "https://yugyakuss.seesaa.net/article/431081478.html",
+      "fetched": 32,
+      "on_page": 32,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "alice",
+        "identity": "pet",
+        "stage": "baby"
+      }
+    },
+    {
+      "id": "N142",
+      "title": "焚書",
+      "url": "https://yugyakuss.seesaa.net/article/431082006.html",
+      "fetched": 41,
+      "on_page": 41,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "wild",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N143",
+      "title": "づけゆ",
+      "url": "https://yugyakuss.seesaa.net/article/431081984.html",
+      "fetched": 19,
+      "on_page": 20,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "alice",
+        "identity": "wild",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "N144",
+      "title": "クイックルちぇん（使い捨てタイプ）",
+      "url": "https://yugyakuss.seesaa.net/article/431082193.html",
+      "fetched": 6,
+      "on_page": 6,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "chen",
+        "identity": "pet",
+        "stage": "adult"
+      }
+    },
+    {
+      "id": "V3-1009388312",
+      "title": "おかえりなさい",
+      "url": "https://yukkuriss-library.blog.jp/archives/1009388312.html",
+      "fetched": 52,
+      "on_page": 52,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1009389711",
+      "title": "お山の大将",
+      "url": "https://yukkuriss-library.blog.jp/archives/1009389711.html",
+      "fetched": 376,
+      "on_page": 376,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "alice",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1009470775",
+      "title": "愛で愛で・ゆっくリウム",
+      "url": "https://yukkuriss-library.blog.jp/archives/1009470775.html",
+      "fetched": 43,
+      "on_page": 46,
+      "capped": false,
+      "nsfw_filtered": 3,
+      "hint": {
+        "species": "reimu",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1009528440",
+      "title": "anko2947 まりさ、ゆっくりしていってね！！！　下",
+      "url": "https://yukkuriss-library.blog.jp/archives/1009528440.html",
+      "fetched": 205,
+      "on_page": 206,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1011299300",
+      "title": "anko2103 ゆっくり熟年離婚",
+      "url": "https://yukkuriss-library.blog.jp/archives/1011299300.html",
+      "fetched": 66,
+      "on_page": 69,
+      "capped": false,
+      "nsfw_filtered": 3,
+      "hint": {
+        "species": "reimu",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1020629758",
+      "title": "でいぶでいず",
+      "url": "https://yukkuriss-library.blog.jp/archives/1020629758.html",
+      "fetched": 361,
+      "on_page": 365,
+      "capped": false,
+      "nsfw_filtered": 4,
+      "hint": {
+        "species": "reimu",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1043497382",
+      "title": "つむりだからって愛でるとでも？",
+      "url": "https://yukkuriss-library.blog.jp/archives/1043497382.html",
+      "fetched": 118,
+      "on_page": 118,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1043968188",
+      "title": "つむりのゆん生",
+      "url": "https://yukkuriss-library.blog.jp/archives/1043968188.html",
+      "fetched": 66,
+      "on_page": 66,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1059310789",
+      "title": "まりさのいる生活",
+      "url": "https://yukkuriss-library.blog.jp/archives/1059310789.html",
+      "fetched": 103,
+      "on_page": 103,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1059411238",
+      "title": "優しい罰",
+      "url": "https://yukkuriss-library.blog.jp/archives/1059411238.html",
+      "fetched": 229,
+      "on_page": 235,
+      "capped": false,
+      "nsfw_filtered": 6,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1060323000",
+      "title": "かんきん",
+      "url": "https://yukkuriss-library.blog.jp/archives/1060323000.html",
+      "fetched": 26,
+      "on_page": 26,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1061643416",
+      "title": "ゆ～性遺伝の育てたモノは",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061643416.html",
+      "fetched": 47,
+      "on_page": 47,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1061643439",
+      "title": "かわいくてごめんねー",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061643439.html",
+      "fetched": 22,
+      "on_page": 22,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1061643462",
+      "title": "『卑屈れいむのゆん生』プロローグ",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061643462.html",
+      "fetched": 2,
+      "on_page": 2,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1061643491",
+      "title": "お野菜でゆっくりできない",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061643491.html",
+      "fetched": 136,
+      "on_page": 137,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1061643519",
+      "title": "暇人二人のゆっくりいじめ",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061643519.html",
+      "fetched": 120,
+      "on_page": 120,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1061667453",
+      "title": "ゆっくりを冷蔵庫で飼ってみよう",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061667453.html",
+      "fetched": 7,
+      "on_page": 7,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1061680997",
+      "title": "リクエスト虐待２",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061680997.html",
+      "fetched": 2,
+      "on_page": 3,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "patchouli",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1061732111",
+      "title": "ゆっくり手術",
+      "url": "https://yukkuriss-library.blog.jp/archives/1061732111.html",
+      "fetched": 3,
+      "on_page": 3,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "multi",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062235951",
+      "title": "次元の壁",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062235951.html",
+      "fetched": 97,
+      "on_page": 97,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062410050",
+      "title": "生きているから【修正ver】",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062410050.html",
+      "fetched": 53,
+      "on_page": 53,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062657393",
+      "title": "ゆ虐献花プロジェクト",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062657393.html",
+      "fetched": 2,
+      "on_page": 2,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062680289",
+      "title": "ゆっくり存在概論",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680289.html",
+      "fetched": 54,
+      "on_page": 54,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062680299",
+      "title": "お前の名前公衆便所？",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680299.html",
+      "fetched": 52,
+      "on_page": 53,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062680401",
+      "title": "泣きゆっくりのあやし方",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680401.html",
+      "fetched": 32,
+      "on_page": 32,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062680411",
+      "title": "泣きゆっくりを育てよう",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680411.html",
+      "fetched": 31,
+      "on_page": 31,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062680446",
+      "title": "親離れ",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680446.html",
+      "fetched": 2,
+      "on_page": 2,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062680457",
+      "title": "頭屋敷",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680457.html",
+      "fetched": 10,
+      "on_page": 10,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062680479",
+      "title": "ある加工所の一幕",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680479.html",
+      "fetched": 19,
+      "on_page": 19,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062680496",
+      "title": "頭屋敷2",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062680496.html",
+      "fetched": 23,
+      "on_page": 23,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1062752165",
+      "title": "ゆっくり虐待していってね！",
+      "url": "https://yukkuriss-library.blog.jp/archives/1062752165.html",
+      "fetched": 2,
+      "on_page": 2,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1063790954",
+      "title": "あかるい農村１",
+      "url": "https://yukkuriss-library.blog.jp/archives/1063790954.html",
+      "fetched": 24,
+      "on_page": 24,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1063858340",
+      "title": "明るい農村１－２",
+      "url": "https://yukkuriss-library.blog.jp/archives/1063858340.html",
+      "fetched": 29,
+      "on_page": 29,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1064018663",
+      "title": "明るい農村２－１",
+      "url": "https://yukkuriss-library.blog.jp/archives/1064018663.html",
+      "fetched": 35,
+      "on_page": 36,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1064850061",
+      "title": "明るい農村２－２",
+      "url": "https://yukkuriss-library.blog.jp/archives/1064850061.html",
+      "fetched": 73,
+      "on_page": 73,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1064885362",
+      "title": "ゆっくりと老職人　１",
+      "url": "https://yukkuriss-library.blog.jp/archives/1064885362.html",
+      "fetched": 24,
+      "on_page": 24,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1064905306",
+      "title": "ゆっくりと老職人　２",
+      "url": "https://yukkuriss-library.blog.jp/archives/1064905306.html",
+      "fetched": 26,
+      "on_page": 26,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1065310199",
+      "title": "あかるい農村２－３",
+      "url": "https://yukkuriss-library.blog.jp/archives/1065310199.html",
+      "fetched": 85,
+      "on_page": 85,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1065692121",
+      "title": "あかるい農村３－２",
+      "url": "https://yukkuriss-library.blog.jp/archives/1065692121.html",
+      "fetched": 31,
+      "on_page": 32,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1065692132",
+      "title": "あかるい農村３－１",
+      "url": "https://yukkuriss-library.blog.jp/archives/1065692132.html",
+      "fetched": 60,
+      "on_page": 62,
+      "capped": false,
+      "nsfw_filtered": 2,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1066247309",
+      "title": "お産は生まれて初めての経験だった",
+      "url": "https://yukkuriss-library.blog.jp/archives/1066247309.html",
+      "fetched": 90,
+      "on_page": 94,
+      "capped": false,
+      "nsfw_filtered": 4,
+      "hint": {
+        "species": "alice",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1067145022",
+      "title": "おねがいきいてね",
+      "url": "https://yukkuriss-library.blog.jp/archives/1067145022.html",
+      "fetched": 27,
+      "on_page": 27,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1067215355",
+      "title": "ぷれいす",
+      "url": "https://yukkuriss-library.blog.jp/archives/1067215355.html",
+      "fetched": 70,
+      "on_page": 70,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1067268657",
+      "title": "ゆっくりところてん（前編）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1067268657.html",
+      "fetched": 22,
+      "on_page": 22,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "multi",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1067268668",
+      "title": "ゆっくりところてん（後編）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1067268668.html",
+      "fetched": 52,
+      "on_page": 52,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1068919623",
+      "title": "ゆっくりの王国",
+      "url": "https://yukkuriss-library.blog.jp/archives/1068919623.html",
+      "fetched": 16,
+      "on_page": 16,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1068919639",
+      "title": "ゆっくり交通安全",
+      "url": "https://yukkuriss-library.blog.jp/archives/1068919639.html",
+      "fetched": 32,
+      "on_page": 32,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1068919653",
+      "title": "私は鬼にはなりきれないのだ",
+      "url": "https://yukkuriss-library.blog.jp/archives/1068919653.html",
+      "fetched": 33,
+      "on_page": 34,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1068919667",
+      "title": "四つ目ゆっくり",
+      "url": "https://yukkuriss-library.blog.jp/archives/1068919667.html",
+      "fetched": 37,
+      "on_page": 37,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1068919697",
+      "title": "水上まりさを捨てることになった。",
+      "url": "https://yukkuriss-library.blog.jp/archives/1068919697.html",
+      "fetched": 18,
+      "on_page": 18,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1069605423",
+      "title": "ゆっくり猫バンバン（前編）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1069605423.html",
+      "fetched": 43,
+      "on_page": 43,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1069605429",
+      "title": "ゆっくり猫バンバン（後編）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1069605429.html",
+      "fetched": 36,
+      "on_page": 36,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1071757125",
+      "title": "ゆっくりナイスショット（前編）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1071757125.html",
+      "fetched": 18,
+      "on_page": 18,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1071757141",
+      "title": "ゆっくりナイスショット（後編）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1071757141.html",
+      "fetched": 19,
+      "on_page": 19,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1072628266",
+      "title": "ゆっくりだけ（仮）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1072628266.html",
+      "fetched": 79,
+      "on_page": 79,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1072880246",
+      "title": "ゆっくりキャッチボール（前編）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1072880246.html",
+      "fetched": 37,
+      "on_page": 37,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1073054940",
+      "title": "ゆっくりキャッチボール（後編）",
+      "url": "https://yukkuriss-library.blog.jp/archives/1073054940.html",
+      "fetched": 67,
+      "on_page": 67,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1073146171",
+      "title": "ゆっくりだけ(？)",
+      "url": "https://yukkuriss-library.blog.jp/archives/1073146171.html",
+      "fetched": 153,
+      "on_page": 154,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1074743394",
+      "title": "ゆっくりだけ　再び",
+      "url": "https://yukkuriss-library.blog.jp/archives/1074743394.html",
+      "fetched": 15,
+      "on_page": 15,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1074743404",
+      "title": "ゆっくりだけ　更に",
+      "url": "https://yukkuriss-library.blog.jp/archives/1074743404.html",
+      "fetched": 112,
+      "on_page": 112,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "remilia",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082013334",
+      "title": "人生相談",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082013334.html",
+      "fetched": 6,
+      "on_page": 6,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082013713",
+      "title": "ゆっくり焼けていってね！",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082013713.html",
+      "fetched": 19,
+      "on_page": 19,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082013740",
+      "title": "空白",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082013740.html",
+      "fetched": 19,
+      "on_page": 19,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "multi",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082013774",
+      "title": "upyou",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082013774.html",
+      "fetched": 59,
+      "on_page": 59,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "multi",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082219866",
+      "title": "深海",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082219866.html",
+      "fetched": 11,
+      "on_page": 11,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082223765",
+      "title": "A",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082223765.html",
+      "fetched": 20,
+      "on_page": 22,
+      "capped": false,
+      "nsfw_filtered": 2,
+      "hint": {
+        "species": "multi",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082223794",
+      "title": "ゆうかにゃん",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082223794.html",
+      "fetched": 31,
+      "on_page": 31,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082225372",
+      "title": "賑わい",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082225372.html",
+      "fetched": 3,
+      "on_page": 3,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "patchouli",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1082226064",
+      "title": "レンジプール",
+      "url": "https://yukkuriss-library.blog.jp/archives/1082226064.html",
+      "fetched": 29,
+      "on_page": 29,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-1084411740",
+      "title": "ゆ虐施設",
+      "url": "https://yukkuriss-library.blog.jp/archives/1084411740.html",
+      "fetched": 182,
+      "on_page": 183,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "unknown",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080252",
+      "title": "イッキ",
+      "url": "https://yugyakuss.seesaa.net/article/431080252.html",
+      "fetched": 41,
+      "on_page": 41,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080393",
+      "title": "家ゆの母子",
+      "url": "https://yugyakuss.seesaa.net/article/431080393.html",
+      "fetched": 88,
+      "on_page": 92,
+      "capped": false,
+      "nsfw_filtered": 4,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080440",
+      "title": "家ゆの父子",
+      "url": "https://yugyakuss.seesaa.net/article/431080440.html",
+      "fetched": 109,
+      "on_page": 109,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080480",
+      "title": "子まりさ（498円・難有り）",
+      "url": "https://yugyakuss.seesaa.net/article/431080480.html",
+      "fetched": 78,
+      "on_page": 78,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080519",
+      "title": "子まりさとバナナ",
+      "url": "https://yugyakuss.seesaa.net/article/431080519.html",
+      "fetched": 25,
+      "on_page": 25,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080542",
+      "title": "こっそりすっきりの代償",
+      "url": "https://yugyakuss.seesaa.net/article/431080542.html",
+      "fetched": 105,
+      "on_page": 109,
+      "capped": false,
+      "nsfw_filtered": 4,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080598",
+      "title": "水上まりしゃ",
+      "url": "https://yugyakuss.seesaa.net/article/431080598.html",
+      "fetched": 64,
+      "on_page": 64,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080626",
+      "title": "こっそりすっきりの代償（野良まりさ制裁編）",
+      "url": "https://yugyakuss.seesaa.net/article/431080626.html",
+      "fetched": 84,
+      "on_page": 90,
+      "capped": false,
+      "nsfw_filtered": 6,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080638",
+      "title": "猫と野良ゆと傍観者",
+      "url": "https://yugyakuss.seesaa.net/article/431080638.html",
+      "fetched": 23,
+      "on_page": 23,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080654",
+      "title": "カラスと野良ゆと傍観者",
+      "url": "https://yugyakuss.seesaa.net/article/431080654.html",
+      "fetched": 14,
+      "on_page": 14,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080667",
+      "title": "ハトと野良ゆと傍観者",
+      "url": "https://yugyakuss.seesaa.net/article/431080667.html",
+      "fetched": 33,
+      "on_page": 36,
+      "capped": false,
+      "nsfw_filtered": 3,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080715",
+      "title": "花壇を荒らすものたち",
+      "url": "https://yugyakuss.seesaa.net/article/431080715.html",
+      "fetched": 83,
+      "on_page": 83,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080731",
+      "title": "子まりさと焼き芋",
+      "url": "https://yugyakuss.seesaa.net/article/431080731.html",
+      "fetched": 74,
+      "on_page": 76,
+      "capped": false,
+      "nsfw_filtered": 2,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080749",
+      "title": "おりぼんさんつけてね！",
+      "url": "https://yugyakuss.seesaa.net/article/431080749.html",
+      "fetched": 22,
+      "on_page": 22,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080808",
+      "title": "れいみゅはあきらめにゃい！",
+      "url": "https://yugyakuss.seesaa.net/article/431080808.html",
+      "fetched": 10,
+      "on_page": 10,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080816",
+      "title": "物乞いれいむ",
+      "url": "https://yugyakuss.seesaa.net/article/431080816.html",
+      "fetched": 39,
+      "on_page": 39,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080848",
+      "title": "ゆっくちあまやどり",
+      "url": "https://yugyakuss.seesaa.net/article/431080848.html",
+      "fetched": 15,
+      "on_page": 15,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080904",
+      "title": "れいむのしゅっさん",
+      "url": "https://yugyakuss.seesaa.net/article/431080904.html",
+      "fetched": 47,
+      "on_page": 49,
+      "capped": false,
+      "nsfw_filtered": 2,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080940",
+      "title": "ビー玉ころころ",
+      "url": "https://yugyakuss.seesaa.net/article/431080940.html",
+      "fetched": 15,
+      "on_page": 15,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080958",
+      "title": "？？と野良ゆと傍観者",
+      "url": "https://yugyakuss.seesaa.net/article/431080958.html",
+      "fetched": 21,
+      "on_page": 21,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080972",
+      "title": "野良まりしゃの最期",
+      "url": "https://yugyakuss.seesaa.net/article/431080972.html",
+      "fetched": 10,
+      "on_page": 10,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081002",
+      "title": "野良ゆの親子のシーソー遊び",
+      "url": "https://yugyakuss.seesaa.net/article/431081002.html",
+      "fetched": 51,
+      "on_page": 52,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081041",
+      "title": "しんぐるまざーと４匹のゲス赤ゆ",
+      "url": "https://yugyakuss.seesaa.net/article/431081041.html",
+      "fetched": 52,
+      "on_page": 52,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081165",
+      "title": "子まりさとクッキー",
+      "url": "https://yugyakuss.seesaa.net/article/431081165.html",
+      "fetched": 22,
+      "on_page": 22,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081342",
+      "title": "フリーフォール",
+      "url": "https://yugyakuss.seesaa.net/article/431081342.html",
+      "fetched": 30,
+      "on_page": 30,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081378",
+      "title": "ただ食わせて、うんうんさせるだけの話",
+      "url": "https://yugyakuss.seesaa.net/article/431081378.html",
+      "fetched": 30,
+      "on_page": 35,
+      "capped": false,
+      "nsfw_filtered": 5,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081457",
+      "title": "クモと家ゆと傍観者",
+      "url": "https://yugyakuss.seesaa.net/article/431081457.html",
+      "fetched": 9,
+      "on_page": 9,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081497",
+      "title": "釘刺し",
+      "url": "https://yugyakuss.seesaa.net/article/431081497.html",
+      "fetched": 37,
+      "on_page": 38,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "reimu",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081668",
+      "title": "おやつ",
+      "url": "https://yugyakuss.seesaa.net/article/431081668.html",
+      "fetched": 24,
+      "on_page": 26,
+      "capped": false,
+      "nsfw_filtered": 2,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082048",
+      "title": "八つ当たり",
+      "url": "https://yugyakuss.seesaa.net/article/431082048.html",
+      "fetched": 64,
+      "on_page": 64,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082081",
+      "title": "こたつむりは（餡子）脳天気",
+      "url": "https://yugyakuss.seesaa.net/article/431082081.html",
+      "fetched": 15,
+      "on_page": 15,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082216",
+      "title": "取ってこい",
+      "url": "https://yugyakuss.seesaa.net/article/431082216.html",
+      "fetched": 26,
+      "on_page": 26,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082240",
+      "title": "まぜまぜゆっくり（あまあまりちゃ味）",
+      "url": "https://yugyakuss.seesaa.net/article/431082240.html",
+      "fetched": 23,
+      "on_page": 23,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082264",
+      "title": "近所の水上まりさ",
+      "url": "https://yugyakuss.seesaa.net/article/431082264.html",
+      "fetched": 59,
+      "on_page": 59,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082314",
+      "title": "子まりさと寝○○",
+      "url": "https://yugyakuss.seesaa.net/article/431082314.html",
+      "fetched": 28,
+      "on_page": 30,
+      "capped": false,
+      "nsfw_filtered": 2,
+      "hint": {
+        "species": "marisa",
+        "identity": "pet",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082344",
+      "title": "まりさ（200円・教育不足）",
+      "url": "https://yugyakuss.seesaa.net/article/431082344.html",
+      "fetched": 32,
+      "on_page": 32,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082410",
+      "title": "炙る",
+      "url": "https://yugyakuss.seesaa.net/article/431082410.html",
+      "fetched": 16,
+      "on_page": 16,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431082429",
+      "title": "不法侵入者",
+      "url": "https://yugyakuss.seesaa.net/article/431082429.html",
+      "fetched": 30,
+      "on_page": 30,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431106908",
+      "title": "かしこいまりちゃ",
+      "url": "https://yugyakuss.seesaa.net/article/431106908.html",
+      "fetched": 26,
+      "on_page": 26,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "wild",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-432984464",
+      "title": "雪だるまりちゃ",
+      "url": "https://yugyakuss.seesaa.net/article/432984464.html",
+      "fetched": 11,
+      "on_page": 11,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-434343653",
+      "title": "野良まりちゃを作ろう",
+      "url": "https://yugyakuss.seesaa.net/article/434343653.html",
+      "fetched": 31,
+      "on_page": 32,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-434415816",
+      "title": "にぎにぎまりちゃ",
+      "url": "https://yugyakuss.seesaa.net/article/434415816.html",
+      "fetched": 13,
+      "on_page": 14,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-436323783",
+      "title": "一富士、二鷹、さんたまりちゃ",
+      "url": "https://yugyakuss.seesaa.net/article/436323783.html",
+      "fetched": 36,
+      "on_page": 36,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-450194543",
+      "title": "ゆっくりすとれすと",
+      "url": "https://yugyakuss.seesaa.net/article/450194543.html",
+      "fetched": 10,
+      "on_page": 11,
+      "capped": false,
+      "nsfw_filtered": 1,
+      "hint": {
+        "species": "marisa",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-521209105",
+      "title": "原点",
+      "url": "https://yugyakuss.seesaa.net/article/521209105.html",
+      "fetched": 9,
+      "on_page": 9,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "reimu",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081966",
+      "title": "垢舐めまりちゃ",
+      "url": "https://yugyakuss.seesaa.net/article/431081966.html",
+      "fetched": 34,
+      "on_page": 34,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081783",
+      "title": "まりさつもり",
+      "url": "https://yugyakuss.seesaa.net/article/431081783.html",
+      "fetched": 21,
+      "on_page": 21,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081746",
+      "title": "わかめ地獄",
+      "url": "https://yugyakuss.seesaa.net/article/431081746.html",
+      "fetched": 21,
+      "on_page": 21,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081402",
+      "title": "みかんネットのゆ虐的活用法",
+      "url": "https://yugyakuss.seesaa.net/article/431081402.html",
+      "fetched": 25,
+      "on_page": 25,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081274",
+      "title": "野良ゆいじめ",
+      "url": "https://yugyakuss.seesaa.net/article/431081274.html",
+      "fetched": 15,
+      "on_page": 15,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "stray",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081128",
+      "title": "饅頭の切り方講座",
+      "url": "https://yugyakuss.seesaa.net/article/431081128.html",
+      "fetched": 11,
+      "on_page": 11,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081118",
+      "title": "渇き",
+      "url": "https://yugyakuss.seesaa.net/article/431081118.html",
+      "fetched": 18,
+      "on_page": 18,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080927",
+      "title": "まりちゃのほうもちゅこ",
+      "url": "https://yugyakuss.seesaa.net/article/431080927.html",
+      "fetched": 42,
+      "on_page": 42,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431080882",
+      "title": "欄干渡り",
+      "url": "https://yugyakuss.seesaa.net/article/431080882.html",
+      "fetched": 34,
+      "on_page": 34,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    },
+    {
+      "id": "V3-431081361",
+      "title": "ぽかぽかゆっくりおやすみ",
+      "url": "https://yugyakuss.seesaa.net/article/431081361.html",
+      "fetched": 11,
+      "on_page": 11,
+      "capped": false,
+      "nsfw_filtered": 0,
+      "hint": {
+        "species": "*",
+        "identity": "*",
+        "stage": "unknown"
+      }
+    }
+  ],
+  "site_limits": [
+    "yukkuri.fandom.com: HTTP 403 (not bypassed; translated locally in wiki/pages/)",
+    "w.atwiki.jp: HTTP 403 (not bypassed; summarized locally in wiki/novel-reading/)",
+    "oneyukkuriplace.wordpress.com: HTTP 404"
+  ],
+  "notes": [
+    "N19 upgraded to full 254/254 quotes.",
+    "V3 public crawl added 115 clean articles (5,787 quotes) from yukkuriss-library.blog.jp & yugyakuss.seesaa.net.",
+    "See skipped_report.json for every skipped article, HTTP 403/404/503, filtered line, and borderline local entry.",
+    "novels_raw.jsonl species/identity/stage tags are article-level hints; multi-character stories contain multiple speakers."
+  ]
+}
