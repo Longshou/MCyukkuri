@@ -161,7 +161,7 @@ final class SqueezeDeformTest {
                             maxY = Math.max(maxY, tri[j + 1]);
                         }
                     }
-                    float nz = (tri[4] - tri[1]) * (tri[8] - tri[2]) - (tri[5] - tri[2]) * (tri[7] - tri[1]);
+                    float nz = (tri[3] - tri[0]) * (tri[7] - tri[1]) - (tri[4] - tri[1]) * (tri[6] - tri[0]);
                     if (nz >= 0f) continue;
                     if (isBody) skinFront.add(tri); else hairFront.add(tri);
                 }
