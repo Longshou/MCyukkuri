@@ -160,12 +160,25 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.compareExitAims(81, 63, 47, 86, 66, 49, 82, 64, 48) < 0);
         assertTrue(EgressPolicy.compareExitAims(81, 63, 47, 80, 63, 51, 80, 61, 51) < 0);
         assertTrue(EgressPolicy.compareExitAims(81, 63, 47, 84, 63, 47, 88, 63, 47) < 0);
-        // RB 2026122701/777123: stepping onto (82,64,46) must not finish mid-jump over (81,64,46).
+        // RB 2026122701/777123: stepping onto (82,64,46) must not finish mid-jump or perched outside the block rim where it slides back.
         assertFalse(EgressPolicy.stepReached(false, 81.5, 64.0, 46.5, 82, 64, 46));
         assertFalse(EgressPolicy.stepReached(true, 81.5, 64.0, 46.5, 82, 64, 46));
         assertFalse(EgressPolicy.stepReached(false, 82.5, 64.3, 46.5, 82, 64, 46));
         assertFalse(EgressPolicy.stepReached(true, 82.5, 63.8, 46.5, 82, 64, 46));
-        assertTrue(EgressPolicy.stepReached(true, 81.9, 64.0, 46.5, 82, 64, 46));
+        assertFalse(EgressPolicy.stepReached(true, 81.9, 64.0, 46.5, 82, 64, 46));
+        assertFalse(EgressPolicy.stepReached(true, 82.04, 64.0, 46.5, 82, 64, 46));
+        assertTrue(EgressPolicy.stepReached(true, 82.06, 64.0, 46.5, 82, 64, 46));
         assertTrue(EgressPolicy.stepReached(true, 82.5, 64.0, 46.5, 82, 64, 46));
+        // Starving body retries calling after hearing someone or waiting long, and reopens stalled steps once energy recovers or time passes.
+        assertFalse(EgressPolicy.canCall(1, 7f, false, 100));
+        assertTrue(EgressPolicy.canCall(1, 7f, true, 100));
+        assertTrue(EgressPolicy.canCall(1, 7f, false, EgressPolicy.STARVING_RECALL_TICKS));
+        assertFalse(EgressPolicy.canCall(2, 18f, true, EgressPolicy.STARVING_RECALL_TICKS));
+        assertFalse(EgressPolicy.shouldReopenAttempts(10f, 1f, 4f, true, 900, true));
+        assertFalse(EgressPolicy.shouldReopenAttempts(10f, 40f, 4f, false, 900, true));
+        assertFalse(EgressPolicy.shouldReopenAttempts(10f, 40f, 4f, true, 100, false));
+        assertTrue(EgressPolicy.shouldReopenAttempts(10f, 50f, 4f, true, 100, true));
+        assertTrue(EgressPolicy.shouldReopenAttempts(10f, 20f, 4f, true, EgressPolicy.STUCK_RETRY_TICKS, false));
+        assertFalse(EgressPolicy.shouldReopenAttempts(30f, 50f, 4f, true, EgressPolicy.STUCK_RETRY_TICKS, true));
     }
 }

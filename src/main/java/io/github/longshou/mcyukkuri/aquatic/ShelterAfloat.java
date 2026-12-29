@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
@@ -19,21 +21,33 @@ import net.minecraft.core.BlockPos;
 final class ShelterAfloat implements Intent {
     private static final int DEADLINE = 2400;
     private static final double ARRIVE = .8;
-    static final double ARRIVE_DRY = .25;
+    static final double ARRIVE_DRY = .10;
 
     private final YukkuriEntity body;
     private final BlockPos berth;
     private final long started;
+    private final double startDist;
 
     ShelterAfloat(YukkuriEntity body, BlockPos berth) {
         this.body = body;
         this.berth = berth;
         this.started = body.level().getGameTime();
+        var hat = AquaticLife.hat(body);
+        this.startDist = hat == null || berth == null ? 0
+                : Waters.surface(body.level(), berth).subtract(hat.position()).horizontalDistance();
     }
 
     BlockPos berth() { return berth; }
     @Override public String id() { return "shelter_afloat"; }
     @Override public long deadline() { return started + DEADLINE; }
+    @Override public Commitment commitment() { return Commitment.SOFT; }
+    @Override public double progress() {
+        var hat = AquaticLife.hat(body);
+        if (hat == null || berth == null) return 0;
+        double dist = Waters.surface(body.level(), berth).subtract(hat.position()).horizontalDistance();
+        if (!body.life().rainOnBody() && dist <= ARRIVE) return 1.0;
+        return DriveMath.wayCovered(startDist, dist);
+    }
     @Override public boolean satisfied() {
         return !AquaticLife.rain(body) && !body.life().rainOnBody()
                 || body.status().reactions().weather().thunderFrightened(body.level().getGameTime());

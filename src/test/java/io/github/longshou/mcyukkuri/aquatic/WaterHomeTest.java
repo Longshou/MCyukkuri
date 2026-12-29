@@ -256,6 +256,38 @@ class WaterHomeTest {
         assertEquals(100, WaterHome.youngAfloatShoreWant(60, 165, false, true), 1e-9);
     }
 
+    @Test void boatFoodWaitsForRainColdAndLowStrengthWhileHungerRisesContinuously() {
+        // Calm, warm, rested: keeps normal appetite (nutrition 65 => 30).
+        assertEquals(30, WaterHome.boatFoodDesire(30, 65f, false, 0, 80, 6), 1e-9);
+        assertEquals(48, WaterHome.boatFoodDesire(48, 59f, true, 0, 80, 6), 1e-9);
+        // Rain or cold: nearly-full snacks (nut 59..69) wait completely.
+        assertEquals(0, WaterHome.boatFoodDesire(30, 65f, false, 32, 80, 6), 1e-9);
+        assertEquals(0, WaterHome.boatFoodDesire(36, 63f, false, 53, 80, 6), 1e-9);
+        assertEquals(0, WaterHome.boatFoodDesire(48, 59f, true, 55, 80, 6), 1e-9);
+        // Deeper hunger competes continuously against cold/rain; starving still eats from larder or with energy left.
+        double mild = WaterHome.boatFoodDesire(100, 35f, false, 60, 80, 6);
+        double hungry = WaterHome.boatFoodDesire(100, 20f, false, 60, 80, 6);
+        assertTrue(hungry > mild && mild >= 0);
+        assertEquals(100, WaterHome.boatFoodDesire(100, 10f, false, 90, 0, 6), 1e-9);
+        assertEquals(0, WaterHome.boatFoodDesire(100, 10f, true, 90, 0, 6), 1e-9);
+        // Paddling bites yield when strength drops below shore reserve unless starving.
+        assertEquals(0, WaterHome.boatFoodDesire(60, 40f, true, 0, 2.0, 6.0), 1e-9);
+        assertTrue(WaterHome.boatFoodDesire(60, 40f, true, 0, 4.0, 6.0) < 60);
+    }
+
+    @Test void coldBoatReturnsToShoreWhenWokenChilledOrLowOnEnergy() {
+        double speed = 0.04, cost = 1.0 / 80.0;
+        assertFalse(WaterHome.boatColdReturn(false, false, 0.8, 10, 4, speed, cost, true));
+        // Mild chill with plenty of strength does not force urgent return yet (ordinary warmth pull still competes).
+        assertFalse(WaterHome.boatColdReturn(true, true, 0.1, 80, 4, speed, cost, false));
+        // Woken from a spent cold rest at energy 15 forces immediate return ashore.
+        assertTrue(WaterHome.boatColdReturn(true, false, 0.05, 15.0, 8, speed, cost, true));
+        // Deep chill or energy barely covering the bank distance forces urgent return.
+        assertTrue(WaterHome.boatColdReturn(true, true, 0.35, 80, 4, speed, cost, false));
+        assertTrue(WaterHome.boatColdReturn(true, false, 0.50, 80, 4, speed, cost, false));
+        assertTrue(WaterHome.boatColdReturn(true, false, 0.05, 5.0, 8, speed, cost, false));
+    }
+
     @Test void kindActiveParentBracesHeadAndSpentBrimRidersAgainstRockingOnly() {
         // PD #1781 (friendliness=84, attachment=90, int=68) holds head baby #1783 and spent brim juv #1784 during ROCKING.
         assertFalse(WaterHome.rockThrowsRider(true, true, 84, 90, 68, 67, 67));
