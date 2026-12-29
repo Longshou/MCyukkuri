@@ -37,10 +37,35 @@ def _make_run(*, tier='light-trace', end_tick=1000, actors=None, events=None, po
     )
 
 
-def _pose(t, x=0.0, y=64.0, z=0.0, by=0.0, scale=1.0, sleeping=False, nut=60.0, en=80.0, wet=0.0, hp=10.0, seen=()):
-    return dict(t=t, p=(x, y, z), by=by, hy=by, yaw=by, scale=scale, hold=None,
-                need=dict(nut=nut, en=en, wet=wet), hp=hp, sleeping=sleeping, seen=tuple(seen),
-                person=None, behavior='idle', drive_why=None, att='free', veh=None, animation=None, face=None)
+def _pose(t, x=0.0, y=64.0, z=0.0, by=0.0, hy=None, rx=None, gy=None, g=True, w=False, wr=False,
+          att='free', veh=None, acc=True, hl=0, contact='NONE', scale=1.0, sleeping=False,
+          nut=60.0, en=80.0, wet=0.0, hp=10.0, max_hp=20.0, seen=(),
+          intent_id=None, goals=(), act_id=None, act_owner=None, drive_cur=None, animation=None):
+    return dict(t=t, p=(x, y, z), by=by, hy=by if hy is None else hy, yaw=by, rx=rx, gy=gy,
+                g=g, w=w, wr=wr, scale=scale, hold=None,
+                need=dict(nut=nut, en=en, wet=wet), hp=hp, max_hp=max_hp, acc=acc, hl=hl,
+                contact=contact, sleeping=sleeping, seen=tuple(seen),
+                person=None, behavior='idle', drive_why=None, drive_cur=drive_cur,
+                intent_id=intent_id, intent_method=None, goals=tuple(goals),
+                act_id=act_id, act_owner=act_owner,
+                att=att, veh=veh, animation=animation, anim_start=None, face=None)
+
+
+class _StubPoseOracle:
+    """Deterministic stub avoiding JVM startup in pure rule unit tests."""
+    def __init__(self, values):
+        self.values = values
+
+    def has_sleep_clip(self, form):
+        return True
+
+    def lowest_body_y(self, form, clip, t_sec, **kw):
+        if callable(self.values):
+            return self.values(form, clip, t_sec, **kw)
+        return self.values.get((form, clip))
+
+    def close(self):
+        pass
 
 
 class WildReviewTests(unittest.TestCase):
@@ -402,6 +427,133 @@ class WildReviewTests(unittest.TestCase):
             r2 = wr.run_staircase_judge(kinds, out, cache_path=cache_p)
             self.assertEqual(r2['stats']['cache_hits'], 2)
             self.assertEqual(r2['stats']['judged'], 0)
+
+    def test_floats_and_sinks_rules_and_exemptions(self):
+        # Floating standing body (>1/16 = 0.0625b) for 40t while looking up -> hit!
+        def stub_fn(form, clip, t_sec, **kw):
+            if clip == 'float_clip':
+                return (0.12, 'rounded_body_surface', 0.22)
+            if clip == 'sink_clip':
+                return (-0.11, 'rounded_body_surface', 0.0)
+            if clip == 'tiny_dip':
+                return (-0.03, 'rounded_body_surface', 0.0)
+            if kw.get('lean_deg', 0.0) > 10.0 and form == 'marisa':
+                return (0.11, 'rounded_body_surface', 0.20)
+            return (0.0, 'rounded_body_surface', 0.0)
+
+        oracle = _StubPoseOracle(stub_fn)
+        actors = {
+            U1: dict(uuid=U1, species='marisa', form='marisa', stage='adult',
+                     traits=None, name='marisa', first=0, last=1000, died=None, out=None, yukkuri=True),
+        }
+        # 1) LookUp lean float sustained 60t -> caught.
+        run_float = _make_run(
+            actors=actors,
+            poses={U1: [_pose(100, rx=-25.0, g=True, intent_id='social:face_person', goals=('PersonGoal',)),
+                        _pose(140, rx=-25.0, g=True), _pose(160, rx=-25.0, g=True)]},
+            clips={U1: [dict(t=100, clip='idle', src='ch')]},
+        )
+        run_float['pose_writers'] = {U1: [dict(t=100, intent_id='social:face_person', intent_method=None,
+                                               goals=('PersonGoal',), act_id=None, act_owner=None, drive_cur=None)]}
+        occs_f = wr.cut_occurrences(run_float, pose_oracle=oracle)
+        fl = [o for o in occs_f if o['key'] == 'pose:floats']
+        self.assertEqual(len(fl), 1)
+        self.assertIn('lookup_lean:marisa', fl[0]['cause_text'])
+        self.assertIn('PersonGoal', fl[0]['card']['hits'][0])
+
+        # 2) Brief landing (10t < 16t) -> NOT caught.
+        run_brief = _make_run(
+            actors=actors,
+            poses={U1: [_pose(100, rx=-25.0, g=True), _pose(110, rx=-25.0, g=True)]},
+            clips={U1: [dict(t=100, clip='float_clip', src='ch')]},
+        )
+        self.assertFalse(any(o['key'] == 'pose:floats' for o in wr.cut_occurrences(run_brief, pose_oracle=oracle)))
+
+        # 3) Hop, seat/vehicle, carried, water -> NOT caught.
+        for kw, cname in [
+            (dict(rx=-25.0, g=True), 'hop'),
+            (dict(rx=-25.0, g=True, veh='hat-1'), 'float_clip'),
+            (dict(rx=-25.0, g=True, att='held'), 'float_clip'),
+            (dict(rx=-25.0, g=True, w=True), 'float_clip'),
+        ]:
+            r_ex = _make_run(actors=actors, poses={U1: [_pose(100, **kw), _pose(140, **kw)]},
+                             clips={U1: [dict(t=100, clip=cname, src='ch')]})
+            self.assertFalse(any(o['key'] == 'pose:floats' for o in wr.cut_occurrences(r_ex, pose_oracle=oracle)))
+
+        # 4) Sustained sink (-0.11b for 40t) -> caught; tiny squash dip (-0.03b) -> NOT caught.
+        run_sink = _make_run(
+            actors=actors,
+            poses={U1: [_pose(100, g=True), _pose(140, g=True)]},
+            clips={U1: [dict(t=100, clip='sink_clip', src='ch')]},
+        )
+        sk = [o for o in wr.cut_occurrences(run_sink, pose_oracle=oracle) if o['key'] == 'pose:sinks']
+        self.assertEqual(len(sk), 1)
+        run_dip = _make_run(
+            actors=actors,
+            poses={U1: [_pose(100, g=True), _pose(140, g=True)]},
+            clips={U1: [dict(t=100, clip='tiny_dip', src='ch')]},
+        )
+        self.assertFalse(any(o['key'] == 'pose:sinks' for o in wr.cut_occurrences(run_dip, pose_oracle=oracle)))
+
+        # 5) Explicit gy=None clears an earlier non-flat ground height so flat ticks do not inherit a stale float.
+        st_flat = wr._merge_state({'p': [0.0, 69.0, 0.0], 'g': True, 'gy': 68.0}, {'p': [1.0, 69.0, 0.0], 'gy': None})
+        snap_flat = wr._snapshot_tuple(140, st_flat)
+        self.assertIsNone(snap_flat['gy'])
+        run_gy_clear = _make_run(
+            actors=actors,
+            poses={U1: [_pose(100, x=0.0, y=69.0, g=True, gy=68.0), snap_flat, _pose(180, x=2.0, y=69.0, g=True)]},
+            clips={U1: [dict(t=100, clip='idle', src='ch')]},
+        )
+        self.assertFalse(any(o['key'] == 'pose:floats' for o in wr.cut_occurrences(run_gy_clear, pose_oracle=oracle)))
+
+    def test_twitches_rule_writers_and_shake_exemptions(self):
+        oracle = _StubPoseOracle({})
+        actors = {
+            U1: dict(uuid=U1, species='marisa', form='marisa', stage='adult',
+                     traits=None, name='marisa', first=0, last=1000, died=None, out=None, yukkuri=True),
+        }
+        # 1) Explicit k='tw' record during idle -> caught and names intent & goals.
+        run_tw = _make_run(actors=actors)
+        run_tw['twitches'] = {U1: [dict(
+            t=200, axis='rx', revs=6, span=12.0, clip='idle', pf='', behavior='idle',
+            intent=dict(id='social:greet', method='walk'), goals=('PersonGoal', 'WildLookAroundGoal'),
+            act=None, drive='social:greet', contact='NONE', samples=[],
+        )]}
+        tw_occs = [o for o in wr.cut_occurrences(run_tw, pose_oracle=oracle) if o['key'] == 'pose:twitches']
+        self.assertEqual(len(tw_occs), 1)
+        ev = tw_occs[0]['card']['hits'][0]
+        self.assertIn('social:greet', ev)
+        self.assertIn('PersonGoal', ev)
+        self.assertIn('WildLookAroundGoal', ev)
+
+        # 2) Tremble / chew / nod clips or VIBRATE contact -> exempted!
+        for cname, contact in [('tremble', 'NONE'), ('eat', 'NONE'), ('nod', 'NONE'), ('idle', 'VIBRATE')]:
+            run_ex = _make_run(actors=actors)
+            run_ex['twitches'] = {U1: [dict(
+                t=200, axis='rx', revs=6, span=12.0, clip=cname, pf='', behavior='idle',
+                intent=None, goals=(), act=None, drive=None, contact=contact, samples=[],
+            )]}
+            self.assertFalse(any(o['key'] == 'pose:twitches' for o in wr.cut_occurrences(run_ex, pose_oracle=oracle)))
+
+        # 3) Dense zigzag on derived LookUp lean (clip bouncing idle <-> waddle while rx=-25) -> caught!
+        poses = [_pose(100 + t, rx=-25.0, g=True, intent_id='fear:watch', goals=('PersonGoal',)) for t in range(30)]
+        clips = [dict(t=100 + t, clip=('idle' if (t // 2) % 2 == 0 else 'waddle'), src='ch') for t in range(30)]
+        run_dense = _make_run(actors=actors, poses={U1: poses}, clips={U1: clips})
+        run_dense['pose_writers'] = {U1: [dict(t=100, intent_id='fear:watch', intent_method=None,
+                                               goals=('PersonGoal',), act_id=None, act_owner=None, drive_cur=None)]}
+        lean_tw = [o for o in wr.cut_occurrences(run_dense, pose_oracle=oracle) if o['key'] == 'pose:twitches']
+        self.assertTrue(any('axis=lean' in o['card']['hits'][0] for o in lean_tw))
+
+        # 4) Smooth turn -> NOT caught.
+        smooth_poses = [_pose(100 + t, by=t * 4.0, hy=t * 4.0, rx=-t * 0.5, g=True) for t in range(30)]
+        run_smooth = _make_run(actors=actors, poses={U1: smooth_poses}, clips={U1: [dict(t=100, clip='idle', src='ch')]})
+        self.assertFalse(any(o['key'] == 'pose:twitches' for o in wr.cut_occurrences(run_smooth, pose_oracle=oracle)))
+
+        # 5) Position zigzag -> caught.
+        pos_poses = [_pose(100 + t, x=(0.05 if (t // 2) % 2 == 0 else 0.0), g=True) for t in range(30)]
+        run_pos = _make_run(actors=actors, poses={U1: pos_poses}, clips={U1: [dict(t=100, clip='idle', src='ch')]})
+        pos_tw = [o for o in wr.cut_occurrences(run_pos, pose_oracle=oracle) if o['key'] == 'pose:twitches']
+        self.assertTrue(any('axis=px' in o['card']['hits'][0] for o in pos_tw))
 
 
 if __name__ == '__main__':

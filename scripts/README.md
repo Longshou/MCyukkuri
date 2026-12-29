@@ -123,7 +123,7 @@
 |`safe_edit.py`|Replace one exact occurrence in a file…|
 |`scene_script.py`|Print what a scene shows as a script to…|
 |`update_museum_runtime.py`|Install a local or CI runtime for this…|
-|`wild_review.py`|Judge acts as they happen by themselves…|
+|`wild_review.py`|Judge acts, floats, sinks and twitches…|
 
 ### 统一导出与资源生成
 
