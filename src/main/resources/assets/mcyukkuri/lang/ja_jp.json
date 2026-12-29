@@ -1999,7 +1999,7 @@
   "notebook.mcyukkuri.childhood.independent": "独立した自分の住まい",
   "notebook.mcyukkuri.childhood.other": "現在の住まい、または住居探し",
   "activity.mcyukkuri.stay_home": "家族の巣の近くへ戻る",
-  "activity.mcyukkuri.family_chew": "赤ゆのために食べ物を噛み砕く",
+  "activity.mcyukkuri.family_chew": "幼ゆのために食べ物を噛み砕く",
   "activity.mcyukkuri.receive_mash": "親から柔らかい餌をもらう",
   "notebook.mcyukkuri.childhood.mash": "柔らかい餌（%s）",
   "notebook.mcyukkuri.childhood.dependent": "親が噛み砕いて与える必要がある",
@@ -49706,7 +49706,7 @@
   "shop.mcyukkuri.about.note.house_reimu": "家ゆは室内の隙間に住む小さな存在で、ペットではありません。飼育はおすすめしません。",
   "shop.mcyukkuri.about.note.house_marisa": "家ゆは室内の隙間に住む小さな存在で、ペットではありません。飼育はおすすめしません。",
   "shop.mcyukkuri.about.note.chen": "ちぇんの短い口ぐせは頭が悪いからではありません。足は速いが体は弱め。",
-  "shop.mcyukkuri.about.note.myon": "みょんは勇敢で体も丈夫ですが、おつむはいまひとつ。木の棒を「観楼剣」と呼んでくわえ、口癖はどちらか一つだけです。",
+  "shop.mcyukkuri.about.note.myon": "みょんは勇敢で体も丈夫ですが、おつむはいまひとつ。木の棒を「楼観剣」と呼んでくわえ、口癖はどちらか一つだけです。",
   "shop.mcyukkuri.about.note.alice": "ありすは繁殖期に暴走しがち。ペアは目を離さず、社交と採食も欠かさずに。",
   "shop.mcyukkuri.about.note.patchouli": "ぱちゅりーは読書好きで記憶力もよく、教え役。体がとても弱いので丁寧に。",
   "shop.mcyukkuri.about.note.predator": "捕食種は飛べますが、仲間を必ず食べるわけではありません。檻と訓練を先に用意し、他の子とは離して。",
@@ -50399,5 +50399,7 @@
   "pet.mcyukkuri.raincoat.refuse.swaddled": "おくるみを着けています。先に外してください。",
   "pet.mcyukkuri.raincoat.refuse.too_young": "まだ小さくてレインコートを着られません。",
   "pet.mcyukkuri.raincoat.refuse.not_calm": "今は燃えていたり、おびえています。落ち着かせてから。",
-  "pet.mcyukkuri.swaddle.refuse.raincoat": "レインコートを着ています。先に脱がせてください。"
+  "pet.mcyukkuri.swaddle.refuse.raincoat": "レインコートを着ています。先に脱がせてください。",
+  "shop.mcyukkuri.sp.house_marisa": "家ゆまりさ",
+  "shop.mcyukkuri.sp.house_reimu": "家ゆれいむ"
 }

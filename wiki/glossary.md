@@ -18,7 +18,7 @@
 | 金银章／バッジ | 教育、资格与社会评价的作品母题，项目规则见[宠物店、徽章与宠物培育](../docs/features/pets-and-shop.md#宠物店徽章与宠物培育) | 持有物品、获得资格、被他人认出应分别描述 |
 | 优良种／劣等种（垃圾种） | L36 汇总的角色与能力评价写法；部分版本兼看品行表现与才能 | 不视为跨作者统一的先天分类；徽章、实际能力与作品库评分各自区分 |
 | 认屋／おうち宣言 | 宣称某地归自己所有的行为 | 实际产权、共同筑巢、成年离巢不是一回事 |
-| 悠闲之地／ゆっくりプレイス | 角色认为可安居活动的地方 | 未必安全，也未必属于该角色 |
+| 悠闲之地／油库里普雷斯／ゆっくりプレイス | 角色认为可安居活动的地方；台词统一称“油库里普雷斯”（不加幼语口音，用户 12-29） | 未必安全，也未必属于该角色 |
 | 结界／けっかい | 本项目可指巢前细枝等实体边界；智力与自制都高的野生灵梦会用洞口库存里的细枝在洞口堆出一道枝叶屏（项目设计，用户要求） | 仍是物理的细枝叶屏，不是东方的魔法屏障，也不自动具有魔法屏障能力；见[灵梦封洞口](../docs/features/wild-ecology.md#野外住所) |
 | 茎生／植物型・植物式 | 头部茎上结实的繁殖版本 | 异作茎上赤体与项目落地子体的阶段不同 |
 | 胎生／動物型・胎生 | 身体内发育后产出的版本，见[消耗品与胎生](../docs/features/family-and-breeding.md#消耗品与胎生) | 具体出口、周期和胎数不能跨作品合并 |
@@ -42,7 +42,7 @@
 | 非油症（旧译不如意症）／Anti-yukkuritis | 站点把它写成“不能慢慢来”导致的抑郁，早期可用更好的环境治好。[W，F01](https://yukkuri.fandom.com/wiki/Anti-yukkuritis) | 项目的非油症是不可逆的终末阶段（狂乱→衰竭→死亡），不设治愈；见[性格与社会关系](hakkei-reference/world/personality-social.md)与[情绪链](../docs/features/behavior-and-mind.md#情绪链) |
 | 爱称／昵称 | 站点给每型一个检索用昵称，如 Yukkureimu、Yukkurisa、Mukyu、Myon、Kimeemaru、Miniaturekkuri。[W，F151](https://yukkuri.fandom.com/wiki/Yukkuri_Reimu)、[F126](https://yukkuri.fandom.com/wiki/Yukkuri_Marisa)、[F147](https://yukkuri.fandom.com/wiki/Yukkuri_Patchouli)、[F193](https://yukkuri.fandom.com/wiki/Yukkuri_Youmu)、[F68](https://yukkuri.fandom.com/wiki/Yukkuri_Aya)、[F171](https://yukkuri.fandom.com/wiki/Yukkuri_Shinmyoumaru) | 与种族名同义，不是独立品种，也不是个体名字 |
 | Deibu／灵胖 | 站点把肥胖好怒的灵梦写成 Deibu，子代称 Weibu。[W，F151](https://yukkuri.fandom.com/wiki/Yukkuri_Reimu) | 项目的灵胖是营养与压力跨阈值的后天体型变化，性格读数随肥胖度偏移（不改存档五轴，孩子不继承），没有 Weibu 称呼，见[灵胖](../docs/features/species-and-body.md#灵胖) |
-| Peni Peni／攻击素鸡立 | 站点写爱丽丝等型能操控该部位的形状与运动，并以其气流飞行。[W，F30](https://yukkuri.fandom.com/wiki/Peni_Peni)、[F66](https://yukkuri.fandom.com/wiki/Yukkuri_Alice) | 项目只有真实的「攻击素鸡立」茎生规则，不操控形态，也不拿来飞行，见[成体发情与攻击素鸡立](../docs/features/family-and-breeding.md#成体发情与攻击素鸡立) |
+| Peni Peni／（已禁用“攻击素鸡立”） | 站点写爱丽丝等型能操控该部位的形状与运动，并以其气流飞行。[W，F30](https://yukkuri.fandom.com/wiki/Peni_Peni)、[F66](https://yukkuri.fandom.com/wiki/Yukkuri_Alice) | 项目已禁用“攻击素鸡立”一词（用户 12-29，仅限爱丽丝雷普魔语境）；对应部位译作“佩尼佩尼／玛姆玛姆”，可进普通日常 |
 | 半灵／幽灵伴随物 | 站点把妖梦型身边的“幽灵”写成来历不明的伴随物。[W，F193](https://yukkuri.fandom.com/wiki/Yukkuri_Youmu) | 项目没有幽灵实体，妖梦只用真实的木棍，见[妖梦与稀有变体](../docs/features/species-and-body.md#妖梦与稀有变体) |
 | Mukyu | 帕秋莉的咳声，站点同时把它当爱称。[W，F147](https://yukkuri.fandom.com/wiki/Yukkuri_Patchouli) | 项目里是易吐与口癖的表现，不是状态名或数值 |
 
@@ -145,12 +145,17 @@
 | 非油症 | 非ゆ症（英文社区称 `Anti-yukkuritis`） | `non_yukkuri` | 项目统一用“非油症”，不再混写“不如意症” |
 | 低温僵直 | 低温硬直（仮） | `cold_stiff` | 严寒濒死的方块化状态，文中也写“冻僵” |
 | 噗咕 | ぷくー | `puff` | 统一写作“噗咕”，避免“噗呼” |
-| 素鸡立／攻击素鸡立 | すっきり／レイプすっきり | `sukkiri` | 日语正文统一用 `すっきり` |
+| 素鸡立（“攻击素鸡立”已禁用） | すっきり | `sukkiri` | 日语正文统一用 `すっきり`；“攻击素鸡立”已禁用（用户 12-29，该语境仅限爱丽丝雷普魔） |
 | 嗯嗯／嘘嘘 | うんうん／しーしー | `waste`／`pee` | 游戏界面正式词用“排泄物／嗯嗯”，避免混写“便便／尿尿” |
 | 襁褓布／树叶襁褓 | おくるみ／葉のおくるみ | `swaddle_cloth`／`leaf_swaddle` | 室内布襁褓与野外树叶襁褓分开 |
 | 帽船 | 帽子船（ぼうしぶね） | `hat_vessel` | 中文统一“帽船”，不写“帽子船” |
-| 悠闲之地 | ゆっくりプレイス | `yukkuri_place` | 中文统一“悠闲之地”，不写“油库里乐园” |
-| 观楼剑 | 観楼剣（かんろうけん） | `myon_stick` | 妖梦拾取的真实木棍，非真正刀剑 |
+| 油库里普雷斯 | ゆっくりプレイス | `yukkuri_place` | 中文台词统一称“油库里普雷斯”（不加幼语口音，用户 12-29），不写“悠闲之地”或“油库里乐园” |
+| 楼观剑 | 楼観剣（ろうかんけん） | `myon_stick` | 妖梦拾取的真实木棍，它视作“楼观剑”（用户 12-27 / 12-29 定稿，不再写“观楼剑”） |
+| 懂了喵／不懂喵 | わかるよー／わからないよー | `chen_wakaru` | 橙的口癖翻译带“喵”即可，不做原创音译（用户 12-29） |
+| 魔导书 | 魔導書（まどうしょ） | `patchouli_book` | 类比妖梦把木棍看作楼观剑，帕秋莉把书当成魔导书（用户 12-29） |
+| 蓝大人 | らんしゃま | `ran_sama` | 彩蛋称呼，未来可能作为种族加入（用户 12-29） |
+| 佩尼佩尼／玛姆玛姆 | ぺにぺに／まむまむ | `repro_organ` | 音译可进入普通日常（用户 12-29） |
+| 嗯嗯奴隶 | うんうん奴隷 | `unun_slave` | 处于油库里社会最底层的食粪奴隶，通常被排挤虐待（用户 12-29） |
 | 饰物／头饰 | お飾り／帽子 | `accessory`／`headwear` | 泛指身份识别物（蝴蝶结、帽子、头带等）统一用“饰物 ↔ お飾り”；仅指穿戴装备或垃圾帽位时用“头饰” |
 | 实子／茎果 | 実子（みっこ）／茎の実 | `stem_baby`／`stem_fruit` | 茎上发育中的未脱落幼体统一用“实子 ↔ 実子”；泛指带果实的整根茎或植物式结实产物时用“茎果 ↔ 茎の実” |
 | 刷怪蛋 | スポーンエッグ | `spawn_egg` | 全部实体（含捕食种与人类 NPC）统一称“刷怪蛋”，不再混写“生成蛋” |

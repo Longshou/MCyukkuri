@@ -7391,7 +7391,7 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、おきたのだ！",
-      "chinese": "呜——醒来啦！",
+      "chinese": "呜——醒来啦咚！",
       "events": [
         "awake"
       ],
@@ -7444,7 +7444,7 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、こあいのだ！",
-      "chinese": "呜——好口怕！",
+      "chinese": "呜——好口怕咚！",
       "events": [
         "afraid"
       ],
@@ -18277,7 +18277,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……ゆぶっ！ たすけて！",
-      "chinese": "咕呜！救命呀！",
+      "chinese": "姆啾……咕呜！救命呀！",
       "english": "Help! I am in the water!",
       "events": [
         "water_help"
@@ -18294,7 +18294,7 @@
       "species": "patchouli",
       "age": "adult",
       "japanese": "むきゅ……くわえたよ！ はなさないで！",
-      "chinese": "咬住你了！抓紧！",
+      "chinese": "姆啾……咬住你了！抓紧！",
       "english": "I've got you in my mouth! Hang on!",
       "events": [
         "braid_rescue_mouth_grip"
@@ -18311,7 +18311,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……ゆぶっ！ たしゅけて！",
-      "chinese": "咕呜！救命呀！",
+      "chinese": "姆啾……咕呜！救命呀！",
       "english": "Help! I am in the water!",
       "events": [
         "water_help"
@@ -18328,7 +18328,7 @@
       "species": "patchouli",
       "age": "young",
       "japanese": "むきゅ……くわえたよ！ はなさないで！",
-      "chinese": "咬住你惹！抓紧！",
+      "chinese": "姆啾……咬住你惹！抓紧！",
       "english": "Got you in my mouth! Hang on!",
       "events": [
         "braid_rescue_mouth_grip"
