@@ -1899,10 +1899,12 @@ public final class ParentCarry {
         long now = carrier.level().getGameTime();
         var who = threat == null ? null : threat.id();
         if (Objects.equals(who, decidedFor) && now - decidedAt < DECISION_MEMORY) return;
+        boolean setDownRefused = aboard && setDownStillRefused();
         if (flightYoung().isEmpty() && leftBehind().isEmpty()) {
-            if (!ours().isEmpty() && threat != null) bind(threat, Leg.RUN, cause, 1);
+            if (!ours().isEmpty() && threat != null && !setDownRefused) bind(threat, Leg.RUN, cause, 1);
             return;
         }
+        if (setDownRefused && flightYoung().stream().noneMatch(this::fetchable)) return;
         decide(cause, threat, who, now, 1);
     }
 
@@ -2493,7 +2495,14 @@ public final class ParentCarry {
         // A hop or a lift still holds her: the set-down follows it.
         if (requestedSetDown() == null) return;
         var next = due();
-        if (next == null) { end("set_down_refused"); return; }
+        if (next == null) {
+            if (dangerId != null) {
+                decidedFor = dangerId;
+                decidedAt = carrier.level().getGameTime();
+            }
+            end("set_down_refused");
+            return;
+        }
         if (!setLogged) {
             setLogged = true;
             GameplayLog.event(carrier, "family", "carry set down started reason={} child={}", next.getValue(), next.getKey().getUUID());
@@ -2844,6 +2853,13 @@ public final class ParentCarry {
         if (purpose == Purpose.PROTECT && (leg == Leg.SET || shelteredFrom(leg != null ? danger() : carrier.status().reactions().threat().evidence()))) return "reached_nest";
         if (purpose == Purpose.NEST_RIM) return "nest_rim_to_cushion";
         return null;
+    }
+
+    /** True when the carried child's last Release failed and nothing about its host, home or surrounding ground has changed. */
+    private boolean setDownStillRefused() {
+        return settingDown != null && !ours().isEmpty()
+                && ours().stream().anyMatch(child -> settingDown.child() == child)
+                && !settingDown.changed(carrier, setDownHost(), setDownHome(settingDown.child()));
     }
 
     /** The next child to set down and why (the one being set down first), or null: a pure read of the carry's state. */

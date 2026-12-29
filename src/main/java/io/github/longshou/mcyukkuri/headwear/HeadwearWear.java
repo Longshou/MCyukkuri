@@ -61,4 +61,10 @@ public final class HeadwearWear {
         int next = currentDamage + levels;
         return next > TORN ? -1 : next;
     }
+
+    /** Ordinary pull to fetch a dropped headwear shard; sharply reduced while bleeding out or critically weak. */
+    public static double shardDesire(double base, boolean leaking, boolean weak) {
+        double drop = (leaking ? 35.0 : 0.0) + (weak ? 20.0 : 0.0);
+        return Math.max(5.0, base - drop);
+    }
 }

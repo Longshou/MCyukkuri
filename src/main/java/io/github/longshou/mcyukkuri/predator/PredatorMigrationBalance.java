@@ -63,13 +63,24 @@ final class PredatorMigrationBalance {
         return new Score(push, hold, threshold, total, leave, blocked);
     }
 
-    /** Score a candidate perch by prey actually spotted near it, cover, distance from old perch, and foreign territory. */
-    static double perchScore(int preyCount, double nearestPreyDist, double fromOldDist, boolean covered, boolean foreignTerritory) {
+    /**
+     * Score a candidate perch by prey actually spotted near it, cover, distance from old perch, foreign territory,
+     * armed defenders, and awake-crowd exposure right beneath the perch (ambush edges outscore dense watching crowds).
+     */
+    static double perchScore(int preyCount, double nearestPreyDist, double fromOldDist, boolean covered,
+                             boolean foreignTerritory, int armedDefenders, int nearAwakePrey, int boldness) {
         if (preyCount <= 0 || foreignTerritory || fromOldDist < MIN_SHIFT) return Double.NEGATIVE_INFINITY;
-        double prey = Math.min(60.0, preyCount * 18.0) - 0.5 * Math.min(32.0, Math.max(0.0, nearestPreyDist));
+        double prey = Math.min(60.0, preyCount * 18.0);
+        double timidity = 1.0 - Math.clamp(boldness, 0, 100) / 100.0;
+        double defenderRisk = Math.max(0, armedDefenders) * 40.0;
+        double crowdExcess = Math.max(0, nearAwakePrey - 2);
+        double exposureRisk = crowdExcess * (8.0 + 10.0 * timidity);
+        double distTerm = nearAwakePrey >= 3 && nearestPreyDist < 10.0
+                ? -(10.0 - Math.max(0.0, nearestPreyDist)) * 1.5
+                : -0.5 * Math.min(32.0, Math.max(0.0, nearestPreyDist));
         double cover = covered ? 10.0 : 0.0;
         double move = fromOldDist <= MAX_SHIFT ? 5.0 : -0.5 * (fromOldDist - MAX_SHIFT);
-        return prey + cover + move;
+        return prey + distTerm + cover + move - defenderRisk - exposureRisk;
     }
 
     /** Whether a follower keeps its pending target (only arrival, timeout, dead leader, or abandoned leader clears it). */

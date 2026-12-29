@@ -138,7 +138,11 @@ public final class LearnedFear {
             Object key = cause.holder() != null ? cause.holder().getUUID() : cause.fire();
             var danger = cause.holder() != null ? cause.holder().blockPosition() : cause.fire();
             int fear = cause.holder() == null ? 50 : body.life().personality().fear(cause.holder().getUUID());
-            return Desire.offer("danger", "retreat", key, cause.struck() ? 90 : 50 + fear / 2.0, 0, Tier.URGENT,
+            boolean predator = cause.holder() instanceof YukkuriEntity y && y.profile().dangerToYukkuri();
+            double distance = cause.holder() == null ? 0.0 : body.distanceTo(cause.holder());
+            double pull = Math.max(cause.struck() ? 90.0 : 0.0,
+                    io.github.longshou.mcyukkuri.perception.DangerMath.liveDangerPull(predator, fear, distance));
+            return Desire.offer("danger", "retreat", key, pull, 0, Tier.URGENT,
                     () -> java.util.List.of(body.blockPosition(), danger), () -> (cause.struck() ? "struck" : "learned") + " retreat");
         }
 

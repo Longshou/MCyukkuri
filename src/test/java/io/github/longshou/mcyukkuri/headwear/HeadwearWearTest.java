@@ -93,4 +93,12 @@ final class HeadwearWearTest {
         assertEquals(0, HeadwearWear.wearChance(Blow.STRIKE, 0f, true));
         assertFalse(HeadwearWear.knocksJunk(Blow.STRIKE, 0f, true));
     }
+
+    @Test
+    void shardDesireDropsWhileLeakingOrCriticallyWeak() {
+        assertEquals(60.0, HeadwearWear.shardDesire(60.0, false, false), 1e-9);
+        assertEquals(25.0, HeadwearWear.shardDesire(60.0, true, false), 1e-9);
+        assertEquals(40.0, HeadwearWear.shardDesire(60.0, false, true), 1e-9);
+        assertEquals(5.0, HeadwearWear.shardDesire(60.0, true, true), 1e-9);
+    }
 }

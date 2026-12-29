@@ -43,12 +43,24 @@ class PredatorMigrationBalanceTest {
     }
 
     @Test void perchScoringRequiresPreyAndDistanceWithoutForeignTerritory() {
-        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(0, 10, 48, true, false));
-        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(3, 10, 16, true, false));
-        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(3, 10, 48, true, true));
-        double rich = PredatorMigrationBalance.perchScore(3, 8, 48, true, false);
-        double poor = PredatorMigrationBalance.perchScore(1, 20, 48, false, false);
+        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(0, 10, 48, true, false, 0, 0, 50));
+        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(3, 10, 16, true, false, 0, 0, 50));
+        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(3, 10, 48, true, true, 0, 0, 50));
+        double rich = PredatorMigrationBalance.perchScore(3, 8, 48, true, false, 0, 1, 50);
+        double poor = PredatorMigrationBalance.perchScore(1, 20, 48, false, false, 0, 1, 50);
         assertTrue(rich > poor);
+    }
+
+    @Test void perchScoringFavorsQuietEdgeOverWatchedCrowdAndArmedDefenders() {
+        double edge = PredatorMigrationBalance.perchScore(5, 15, 48, true, false, 0, 1, 50);
+        double center = PredatorMigrationBalance.perchScore(14, 3, 48, true, false, 0, 10, 50);
+        double defended = PredatorMigrationBalance.perchScore(5, 15, 48, true, false, 1, 1, 50);
+        double timidCrowd = PredatorMigrationBalance.perchScore(6, 8, 48, true, false, 0, 6, 15);
+        double boldCrowd = PredatorMigrationBalance.perchScore(6, 8, 48, true, false, 0, 6, 85);
+        assertTrue(edge > center, "edge=" + edge + " center=" + center);
+        assertTrue(edge > defended, "edge=" + edge + " defended=" + defended);
+        assertTrue(boldCrowd > timidCrowd, "bold=" + boldCrowd + " timid=" + timidCrowd);
+        assertTrue(Double.isFinite(defended));
     }
 
     @Test void followTargetPersistsUntilArrivalTimeoutOrDeadOrAbandonedLeader() {
