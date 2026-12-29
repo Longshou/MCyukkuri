@@ -163,7 +163,8 @@ public final class HandArmMath {
         float armHalfWorld = ARM_HALF * PLAYER_SCALE;
         if (!off.twoHands()) {
             var body = new Vec(off.x(), shY + off.shoulderRelY() * cosP - off.forward() * sinP, off.shoulderRelY() * sinP + off.forward() * cosP);
-            var grip = singleGripPoint(body, new Vec(0f, 1f, 0f), new Vec(0f, 0f, -1f), halfHeight, halfWidth * 0.8f, p);
+            // Head frame has +Z forward (away from eyes), so the back of the held body facing the eyes is +Z.
+            var grip = singleGripPoint(body, new Vec(0f, 1f, 0f), new Vec(0f, 0f, 1f), halfHeight, halfWidth * 0.8f, p);
             float sx = rightArm ? SHOULDER_X : -SHOULDER_X;
             var sh = new Vec(sx, shY, 0f);
             var d = unit(sub(grip, sh));
