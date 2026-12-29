@@ -27,6 +27,7 @@ public final class BodyDriver {
     public final DrivenStride stride = new DrivenStride();
 
     public void propulsion(double dx, double dy, double dz, double fullStroke) {
+        waitingOnFootAt = -1;
         stride.drive(body.species().sprintRequested() ? body.tickCount : -1, dx, dy, dz, fullStroke);
     }
 
@@ -49,13 +50,15 @@ public final class BodyDriver {
      *  which the body stepped somewhere and was turned by its action ({@link Motor#bodyTurn}). */
     float spin;
     boolean planned;
-    int steppedAt = -1, facedAt = -1, goalTurnedAt = -21;
+    int steppedAt = -1, facedAt = -1, goalTurnedAt = -21, waitingOnFootAt = -1;
     /** Whether this body's yaw was explicitly turned on the current tick. */
     public boolean facedThisTick() { return facedAt == body.tickCount; }
     /** Whether a goal turned this body's yaw within the last second (so yielding address turns stand down instead of fighting it). */
     public boolean goalTurnedRecently() { return body.tickCount - goalTurnedAt <= 20; }
     /** Whether ground move control actively stepped this body within the last two ticks. */
     public boolean steppedRecently() { return steppedAt >= 0 && body.tickCount - steppedAt <= 2; }
+    /** Whether this body is standing still in a passage/doorway wait rather than actively walking. */
+    public boolean waitingOnFoot() { return waitingOnFootAt >= 0 && body.tickCount - waitingOnFootAt <= 2; }
     private YukkuriEntity leavingPartner;
     private long separationUntil;
     private Action current;

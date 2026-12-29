@@ -195,8 +195,8 @@ public final class BodyContact {
     }
 
     private boolean activeWalker() {
-        return body.motor().steppedRecently() || body.getMoveControl().hasWanted()
-                || body.getNavigation() instanceof YukkuriGroundNavigation g && g.walking();
+        return !body.motor().waitingOnFoot() && (body.motor().steppedRecently() || body.getMoveControl().hasWanted()
+                || body.getNavigation() instanceof YukkuriGroundNavigation g && g.walking());
     }
 
     /** A body stands on an edge (a nest's rim, a step) only while its middle does, whatever it is about there: one that stopped with it over

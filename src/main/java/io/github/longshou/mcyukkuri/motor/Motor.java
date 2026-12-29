@@ -58,6 +58,7 @@ public final class Motor {
     public static void waitOnFoot(Mob body) {
         body.getMoveControl().setWantedPosition(body.getX(), body.getY(), body.getZ(), 0);
         body.setSpeed(0);
+        if (body instanceof YukkuriEntity y) y.motor().waitingOnFootAt = y.tickCount;
         velocity(body, body.getDeltaMovement().multiply(0, 1, 0), "passage_wait");
     }
 
@@ -260,7 +261,7 @@ public final class Motor {
         double error = Mth.wrapDegrees(SurfaceApproach.yaw(Vec3.ZERO, delta) - body.getYRot());
         double rate = BodyAbility.of(body).turnRate();
         // Pivot in place when the target lies inside the turning circle so Motor.step does not orbit it.
-        if (rate > 0 && left < Gait.turnRadius(pace, rate) && Math.abs(error) > rate) return Vec3.ZERO;
+        if (Gait.mustPivot(left, pace, rate, error, false)) return Vec3.ZERO;
         double share = Gait.facingShare(error, left);
         return Vec3.directionFromRotation(0, body.getYRot()).scale(length * share * share);
     }
@@ -377,7 +378,10 @@ public final class Motor {
     }
 
     /** The ground control steps this body somewhere this tick: until it is there its feet lead the body, not its look. */
-    public static void stepped(YukkuriEntity body) { body.motor().steppedAt = body.tickCount; }
+    public static void stepped(YukkuriEntity body) {
+        body.motor().steppedAt = body.tickCount;
+        body.motor().waitingOnFootAt = -1;
+    }
 
     /** Aim a human's held tool from its eyes at the point of contact. */
     public static void face(LivingEntity actor, Vec3 contact) {
