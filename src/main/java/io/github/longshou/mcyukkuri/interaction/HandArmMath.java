@@ -112,13 +112,23 @@ public final class HandArmMath {
         float sinP = (float) Math.sin(pFollow);
         if (!two) {
             float cx = leftMain ? -0.06f : 0.06f;
-            float lat = SHOULDER_X - Math.abs(cx);
+            float dxS = cx - (leftMain ? -SHOULDER_X : SHOULDER_X);
             float dyC = -0.05f;
-            float targetY = dyC - halfHeight * 0.65f;
-            float reach = ARM_REACH * 0.95f;
-            float maxF = (float) Math.sqrt(Math.max(0.04f, reach * reach - lat * lat - targetY * targetY));
             float minF = CHEST_FRONT + halfWidth + 0.04f;
-            float f = clamp(Math.max(minF, maxF), minF, Math.max(minF, maxF));
+            float tuckBack = Math.min(halfWidth * 0.8f * 0.25f, 0.045f);
+            float armHalfWorld = ARM_HALF * PLAYER_SCALE;
+            // Solve body forward distance directly from the single rest grip point so the third-person arm meets it at ARM_REACH.
+            float lo = minF, hi = 0.55f;
+            for (int i = 0; i < 16; i++) {
+                float mid = (lo + hi) * 0.5f;
+                float my = dyC * cosP - mid * sinP - halfHeight;
+                float mz = dyC * sinP + mid * cosP + tuckBack;
+                var d = unit(new Vec(dxS, my - armHalfWorld, mz));
+                float ext = armSupportAlong(d, new Vec(0f, 1f, 0f), armHalfWorld, armHalfWorld);
+                float dist = (float) Math.sqrt(dxS * dxS + (my - ext) * (my - ext) + mz * mz);
+                if (dist < ARM_REACH) lo = mid; else hi = mid;
+            }
+            float f = lo;
             float ry = dyC * cosP - f * sinP;
             float rz = dyC * sinP + f * cosP;
             return new HeldOffset(cx, shY + ry, rz, f, dyC, 0f, false);
