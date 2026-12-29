@@ -28,8 +28,13 @@ final class SqueezeStruggleTest {
         assertTrue(bold.intensity() > timid.intensity());
         assertTrue(SqueezeStruggle.bodyPitchDeg(0.1f, bold) > 0f, "bold pushes back against thumb");
         assertTrue(SqueezeStruggle.bodyPitchDeg(0.1f, timid) < 0f, "timid curls inward");
-        assertTrue(Math.abs(SqueezeStruggle.appendageWaveDeg(0.12f, bold, 1, 2, 20f))
-                > Math.abs(SqueezeStruggle.appendageWaveDeg(0.12f, timid, 1, 2, 20f)));
+        float boldPeak = 0f, timidPeak = 0f;
+        for (int i = 0; i <= 40; i++) {
+            float sec = i * 0.025f;
+            boldPeak = Math.max(boldPeak, Math.abs(SqueezeStruggle.appendageWaveDeg(sec, bold, 1, 2, 20f)));
+            timidPeak = Math.max(timidPeak, Math.abs(SqueezeStruggle.appendageWaveDeg(sec, timid, 1, 2, 20f)));
+        }
+        assertTrue(boldPeak > timidPeak, "bold peak " + boldPeak + " must exceed timid peak " + timidPeak);
 
         var tired = SqueezeStruggle.compute(new SqueezeStruggle.Inputs(
                 true, true, true, false, false, false, 0.9f, 0.8f, 80, 35, 0.25f, 0.20f));
