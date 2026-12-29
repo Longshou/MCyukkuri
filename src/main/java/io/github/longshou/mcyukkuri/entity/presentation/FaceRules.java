@@ -471,8 +471,8 @@ public final class FaceRules {
      * nothing waiting is kept: the next beat is admitted against this record before it starts ({@link FaceRules#lead}).
      */
     public static final class Gate {
-        private String last, prev;
-        private long since;
+        private String last, prev, lastFamily = "";
+        private long since, familySince;
         private String polar;
         private long polarSeen, calmSince = -1;
         /** The authored clip or moment timeline whose face is showing (null: none): its later faces are not judged again. */
@@ -484,9 +484,9 @@ public final class FaceRules {
         /** Whether the face shown last has read out its floor, so that {@code face} would show at once. */
         public boolean floorServed(String face, long now) { return last == null || face.equals(last) || now - since >= MIN_HOLD[0]; }
 
-        /** Whether a non-urgent beat opening on {@code face} respects the 10-tick reading floor of a different family shown just before it. */
+        /** Whether a non-urgent beat opening on {@code incoming} respects the 10-tick reading floor of the current face family shown before it. */
         public boolean beatFloorServed(String face, long now) {
-            return FaceRules.beatFloorServed(false, last, face, now - since);
+            return FaceRules.beatFloorServed(false, last, face, now - familySince);
         }
 
         /**
@@ -573,7 +573,14 @@ public final class FaceRules {
         }
 
         private void seen(String face, long now) {
-            if (!face.equals(last)) { prev = last; last = face; since = now; }
+            if (!face.equals(last)) {
+                String fam = family(face);
+                if (last == null || fam.isEmpty() || !fam.equals(lastFamily)) {
+                    lastFamily = fam;
+                    familySince = now;
+                }
+                prev = last; last = face; since = now;
+            }
             String pole = pole(face);
             if (pole.equals("positive") || pole.equals("negative") || pole.equals("vacant")) {
                 polar = face;

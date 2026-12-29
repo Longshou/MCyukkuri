@@ -103,4 +103,57 @@ class PairingWishTest {
         assertTrue(shy <= PairingWish.REFUSAL_MAX_TICKS);
         assertTrue(PairingWish.refusalSorrow(WARM_BOLD) > PairingWish.refusalSorrow(SHY_PATIENT));
     }
+
+    @Test
+    void hygieneDistasteWeighsBothSidesAndAllowsTwoDirtyWildOnesToPair() {
+        Temperament plain = new Temperament(50, 50, 50, 50, 50);
+        Temperament picky = new Temperament(50, 20, 45, 50, 90);
+        Temperament warmEasy = new Temperament(50, 90, 80, 75, 25);
+
+        // Two dirty wild adults tolerate each other and may pair.
+        double wildDirty = PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                25f, 2, 25f, 2, false, false, 0L, false, 0f, plain, 20));
+        assertFalse(PairingWish.refusesDirty(wildDirty), "wildDirty=" + wildDirty);
+
+        // Clean picky house or pet adult turns down a filthy partner.
+        double housePick = PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                90f, 0, 12f, 3, true, false, 0L, false, 0f, picky, 20));
+        double petPick = PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                90f, 0, 15f, 3, false, true, 0L, false, 0f, plain, 20));
+        double wildCleanPicky = PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                95f, 0, 10f, 3, false, false, 0L, false, 0f, picky, 20));
+        assertTrue(PairingWish.refusesDirty(housePick), "housePick=" + housePick);
+        assertTrue(PairingWish.refusesDirty(petPick), "petPick=" + petPick);
+        assertTrue(PairingWish.refusesDirty(wildCleanPicky), "wildCleanPicky=" + wildCleanPicky);
+
+        // Clean partner gives zero distaste and zero penalty.
+        double clean = PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                90f, 0, 80f, 0, true, true, 0L, false, 0f, picky, 20));
+        assertEquals(0.0, clean, 1e-6);
+        assertEquals(0.0, PairingWish.cleanPenalty(clean), 1e-6);
+
+        // Days single, heat, pent-up drive, and liking soften distaste continuously.
+        double lonely = PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                90f, 0, 25f, 2, false, false, 5L * 24_000L, true, 80f, plain, 60));
+        double fresh = PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                90f, 0, 25f, 2, false, false, 0L, false, 0f, plain, 20));
+        assertTrue(lonely < fresh, "lonely=" + lonely + " fresh=" + fresh);
+
+        // Warm easygoing adult minds dirt less than a prickly controlled one.
+        double easy = PairingWish.hygieneDistaste(new PairingWish.DirtInputs(
+                85f, 0, 25f, 2, false, false, 0L, false, 0f, warmEasy, 20));
+        assertTrue(easy < fresh, "easy=" + easy + " fresh=" + fresh);
+
+        // Penalty scales smoothly with distaste and clamps at [0, 16].
+        assertTrue(PairingWish.cleanPenalty(0.5) > PairingWish.cleanPenalty(0.25));
+        assertEquals(16.0, PairingWish.cleanPenalty(1.2), 1e-6);
+
+        // Wash-first urgency activates for dirty pairing adults, jumps after a dirt refusal, and rises when water is near.
+        assertEquals(0.0, PairingWish.washFirstBoost(false, 20f, false, true), 1e-6);
+        assertEquals(0.0, PairingWish.washFirstBoost(true, 65f, false, true), 1e-6);
+        double wantWashDry = PairingWish.washFirstBoost(true, 30f, false, false);
+        double wantWashNear = PairingWish.washFirstBoost(true, 30f, false, true);
+        double refusedWashNear = PairingWish.washFirstBoost(false, 30f, true, true);
+        assertTrue(wantWashDry > 0.0 && wantWashNear > wantWashDry && refusedWashNear > wantWashNear);
+    }
 }

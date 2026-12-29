@@ -79,6 +79,10 @@ public final class IndependenceLife extends DriveGoal {
     private Task task = Task.NONE;
     private int wait = CHECK_INTERVAL, elapsed, contact, loadGrace, visits;
     private int parentWait = -1;
+    /** Loaded ticks since becoming eligible to leave, and household quarrels experienced (decaying daily). */
+    private long readyTicks;
+    private int recentQuarrels;
+    private int quarrelDecayTicks;
     private boolean running;
     private Vec3 target;
     private final GoTo.Travel approachWalk = new GoTo.Travel();
@@ -230,6 +234,22 @@ public final class IndependenceLife extends DriveGoal {
         if (parentWait > 0) parentWait--;
         if (loadGrace > 0) { loadGrace--; return; }
         if (wait > 0) wait--;
+        if (!independent && canLeaveHome() && member()) {
+            readyTicks++;
+            if (recentQuarrels > 0 && ++quarrelDecayTicks >= 24000) {
+                quarrelDecayTicks = 0;
+                recentQuarrels--;
+            }
+        } else {
+            readyTicks = 0;
+            quarrelDecayTicks = 0;
+        }
+    }
+    /** Records a household quarrel that nudges a ready young one toward leaving (shared hook in YukkuriSocial#quarrelled). */
+    public void notedQuarrel(YukkuriEntity peer) {
+        if (independent || entity.level().isClientSide || peer == null || !Bonds.careKin(entity, peer) && !Bonds.sameGroupId(entity, peer)) return;
+        recentQuarrels = Math.min(8, recentQuarrels + 1);
+        quarrelDecayTicks = 0;
     }
     public int departureChance() {
         var home = entity.habitat().shelter();
@@ -254,7 +274,9 @@ public final class IndependenceLife extends DriveGoal {
             return List.of(held.desire());
         }
         if (!eligible()) return List.of();
-        return List.of(Desire.offer("family", "independence_depart", null, 55, 0, Tier.ORDINARY,
+        var home = entity.habitat().shelter();
+        double desire = IndependenceRules.departDesire(readyTicks, home != null && home.crowded(), recentQuarrels, entity.life().personality().attachment());
+        return List.of(Desire.offer("family", "independence_depart", null, desire, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition()), () -> "depart"));
     }
 
@@ -744,6 +766,7 @@ public final class IndependenceLife extends DriveGoal {
         var tag = new CompoundTag(); FamilyData.putPosition(tag, "Origin", origin);
         tag.putString("Why", why()); tag.putBoolean("Force", armed); tag.putBoolean("Independent", independent); tag.putBoolean("Household",
                 household); tag.putInt("Wait", wait); tag.putInt("Visits", visits);
+        tag.putLong("ReadyTicks", readyTicks); tag.putInt("Quarrels", recentQuarrels); tag.putInt("QuarrelDecay", quarrelDecayTicks);
         if (parentWait >= 0) tag.putInt("ParentWait", parentWait);
         return tag;
     }
@@ -757,6 +780,9 @@ public final class IndependenceLife extends DriveGoal {
         wait = tag.contains("Wait") ? Math.clamp(tag.getInt("Wait"), 0, CHECK_INTERVAL) : CHECK_INTERVAL;
         if (armed) wait = 0;
         visits = Math.max(0, tag.getInt("Visits"));
+        readyTicks = Math.max(0L, tag.getLong("ReadyTicks"));
+        recentQuarrels = Math.clamp(tag.getInt("Quarrels"), 0, 8);
+        quarrelDecayTicks = Math.clamp(tag.getInt("QuarrelDecay"), 0, 24000);
         parentWait = tag.contains("ParentWait") ? tag.getInt("ParentWait") : -1;
         task = Task.NONE; running = false; visitor = null; elapsed = contact = 0; loadGrace = 100;
         target = null; approachWalk.stop(); stands.clear();

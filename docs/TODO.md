@@ -183,6 +183,8 @@
 
 - 岸上淋雨奔跑含泪（`rain_shelter`）：已接入待试玩。完成标准：雨中奔跑不写死哭脸，淋湿超耐受后按性格换险境脸。
 
+- 生存自然触发（`wp-comes-by-itself-1229`，`rain_shelter`、`den_mold_exile`、`independence`、`life_village`、`life_snow`）：已接入待试玩。用户看：物品吞咽是否按口味饿度演、平静事件拍是否不再被闲置脸抢掉、真雷暴是否会吓到幼体和躲雨个体、脏毛淋湿是否偶发起霉、亚成住久或吵架后是否更想离家。
+
 ## 冒烟发现的既有问题
 
 已知的既有冒烟失败按场景、失败签名与条目号登记在 [scripts/smoke_known.json](../scripts/smoke_known.json)；冒烟据此把失败标为 `KNOWN(<条目号>)` 或 `NEW`，修好即删条目。

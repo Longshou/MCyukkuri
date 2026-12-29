@@ -54,4 +54,33 @@ class ThunderFearTest {
         assertEquals("closed_smile", ThunderFear.calmFace(50));
         assertEquals("happy", ThunderFear.calmFace(75));
     }
+
+    @Test void ambientStormGateHabituationMufflingAndParentSeeking() {
+        assertTrue(ThunderFear.stormActive(true, true, 0.7f));
+        assertFalse(ThunderFear.stormActive(false, true, 1.0f), "dry weather never claps");
+        assertFalse(ThunderFear.stormActive(true, false, 1.0f), "plain rain never claps");
+        assertFalse(ThunderFear.stormActive(true, true, 0.2f), "cloud-free storm buildup/rest never claps");
+
+        int lo = ThunderFear.nextClapInterval(0.0), hi = ThunderFear.nextClapInterval(1.0);
+        assertTrue(lo >= 280 && hi <= 640 && lo < hi);
+
+        float openTimidYoung1 = ThunderFear.clapLoudness(20, 96, 20, true, 1, false);
+        float openTimidYoung4 = ThunderFear.clapLoudness(20, 96, 20, true, 4, false);
+        float muffledTimidYoung1 = ThunderFear.clapLoudness(20, 96, 20, true, 1, true);
+        float boldAdult1 = ThunderFear.clapLoudness(20, 96, 80, false, 1, false);
+        float boldAdult6 = ThunderFear.clapLoudness(20, 96, 80, false, 6, false);
+        float farAdult1 = ThunderFear.clapLoudness(80, 96, 50, false, 1, false);
+        assertTrue(openTimidYoung1 > openTimidYoung4, "repeated claps wear off");
+        assertTrue(openTimidYoung1 > muffledTimidYoung1, "indoor walls muffle thunder");
+        assertTrue(openTimidYoung1 > boldAdult1, "timid young scare harder than bold adults");
+        assertTrue(boldAdult1 > boldAdult6, "adult habituates across claps");
+        assertTrue(boldAdult6 >= 0.05f && ThunderFear.habituation(20, false) == 0.20);
+        assertTrue(ThunderFear.habituation(20, true) == 0.45);
+        assertTrue(farAdult1 < ThunderFear.clapLoudness(10, 96, 50, false, 1, false), "closer claps are louder");
+
+        assertTrue(ThunderFear.seeksParent(openTimidYoung1, 20, true));
+        assertFalse(ThunderFear.seeksParent(openTimidYoung1, 20, false), "adults do not seek parents");
+        assertFalse(ThunderFear.seeksParent(openTimidYoung1, 80, true), "bold young hold steady");
+        assertFalse(ThunderFear.seeksParent(0.30f, 20, true), "weak/habituated clap does not send young running");
+    }
 }

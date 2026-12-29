@@ -78,4 +78,23 @@ class MealFaceTest {
     @Test void swallowHoldMeetsReadableFloor() {
         assertTrue(LifeMeal.SWALLOW_TICKS >= 10, "swallow face must stay at least 10 ticks (0.5s): " + LifeMeal.SWALLOW_TICKS);
     }
+
+    @Test void swallowPerformanceCadenceThrottlesRoutineGrassAndAlwaysShowsTreats() {
+        var grass = new MealFace.SwallowInputs(false, false, false, false, false, false, false, null,
+                false, false, false, true, false, false, false, false, false, false, false, 56f);
+        assertTrue(MealFace.isRoutineGraze(grass, false, false, false));
+        assertFalse(MealFace.isRoutineGraze(grass, true, false, false), "fed grass is not routine grazing");
+        int played = 0;
+        for (int i = 0; i < 8; i++) if (MealFace.shouldPlaySwallow(true, 1, i)) played++;
+        assertEquals(2, played, "routine grass plays once per 4 bites");
+        assertEquals("sad.bitter_swallow", MealFace.swallowPerformance(grass, false, false));
+
+        var sweet = new MealFace.SwallowInputs(false, false, false, false, false, false, false, null,
+                false, true, false, false, true, false, false, false, false, true, false, 56f);
+        assertFalse(MealFace.isRoutineGraze(sweet, false, false, false));
+        for (int i = 0; i < 4; i++) assertTrue(MealFace.shouldPlaySwallow(false, 1, i), "treats always play");
+        assertEquals("joy.meal_swallow", MealFace.swallowPerformance(sweet, false, false));
+        assertEquals("joy.meal_tasty", MealFace.swallowPerformance(sweet, true, false));
+        assertEquals("sad.bitter_swallow", MealFace.swallowPerformance(sweet, false, true));
+    }
 }
