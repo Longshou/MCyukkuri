@@ -870,7 +870,8 @@ final class HairWoundRenderer {
                 return;
             }
             var sqState=model.squeezeState();
-            var sqFrame=sqState.active()?model.squeezeFrame():null;
+            boolean sqCollapsed=model.squeezeCollapsed();
+            var sqFrame=(sqState.active()||sqCollapsed)?model.squeezeFrame():null;
             if(sqFrame!=null&&tri.a.quad==null&&tri.b.quad==null&&tri.c.quad==null){
                 pose(tri.a,a,false);pose(tri.b,b,false);pose(tri.c,c,false);
                 float maxEdge=bodySurfacePart(part)||part.startsWith("face_")?SqueezeDeform.skinSubdivEdge(sqFrame):SqueezeDeform.otherSubdivEdge(sqFrame);
@@ -886,9 +887,9 @@ final class HairWoundRenderer {
                     var parentDir=new Vector3f();
                     boolean hasSlotDir=false;
                     if(card==null&&slotLift>0){
-                        var wp0=sqState.warp(sqFrame,new Vector3f(ua));
-                        var wp1=sqState.warp(sqFrame,new Vector3f(ub));
-                        var wp2=sqState.warp(sqFrame,new Vector3f(uc));
+                        var wp0=new Vector3f(ua);model.applyWarpAndCollapse(sqFrame,wp0);
+                        var wp1=new Vector3f(ub);model.applyWarpAndCollapse(sqFrame,wp1);
+                        var wp2=new Vector3f(uc);model.applyWarpAndCollapse(sqFrame,wp2);
                         parentDir.set(wp1).sub(wp0).cross(edge.set(wp2).sub(wp0));
                         if(parentDir.lengthSquared()>1e-12f){parentDir.normalize(slotLift);hasSlotDir=true;}
                     }
@@ -900,7 +901,7 @@ final class HairWoundRenderer {
                                 a.set(ua.x*a0+ub.x*a1+uc.x*a2,ua.y*a0+ub.y*a1+uc.y*a2,ua.z*a0+ub.z*a1+uc.z*a2);
                                 b.set(ua.x*b0+ub.x*b1+uc.x*b2,ua.y*b0+ub.y*b1+uc.y*b2,ua.z*b0+ub.z*b1+uc.z*b2);
                                 c.set(ua.x*c0+ub.x*c1+uc.x*c2,ua.y*c0+ub.y*c1+uc.y*c2,ua.z*c0+ub.z*c1+uc.z*c2);
-                                sqState.warp(sqFrame,a);sqState.warp(sqFrame,b);sqState.warp(sqFrame,c);
+                                model.applyWarpAndCollapse(sqFrame,a);model.applyWarpAndCollapse(sqFrame,b);model.applyWarpAndCollapse(sqFrame,c);
                                 model.woundFinishSkin(triId,a);model.woundFinishSkin(triId,b);model.woundFinishSkin(triId,c);
                                 normal.set(b).sub(a).cross(edge.set(c).sub(a));if(normal.lengthSquared()<1e-12)return;normal.normalize();
                                 WoundInk.lift(a,b,c,normal,offset,tri.a.u,tri.inset);
@@ -920,7 +921,7 @@ final class HairWoundRenderer {
                             });
                     return;
                 }
-                sqState.warp(sqFrame,a);sqState.warp(sqFrame,b);sqState.warp(sqFrame,c);
+                model.applyWarpAndCollapse(sqFrame,a);model.applyWarpAndCollapse(sqFrame,b);model.applyWarpAndCollapse(sqFrame,c);
                 model.woundFinishSkin(tri.a.triangle,a);model.woundFinishSkin(tri.b.triangle,b);model.woundFinishSkin(tri.c.triangle,c);
             }else{
                 pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);

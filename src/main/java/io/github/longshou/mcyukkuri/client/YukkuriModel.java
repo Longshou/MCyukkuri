@@ -753,6 +753,15 @@ public final class YukkuriModel {
         if (squeezeCheekFill > 0.02f) SqueezeDeform.applyCheekPuff(squeezeFrame(), squeezeCheekFill, target);
         if (squeezeCollapsed) SqueezeDeform.applyCollapse(squeezeFrame(), target);
     }
+    boolean squeezeCollapsed() { return squeezeCollapsed; }
+    /** Applies squeeze warp and death collapse without altering the accepted living subdivided cheek-puff silhouette. */
+    void applyWarpAndCollapse(SqueezeDeform.Frame frame, Vector3f target) {
+        if (squeezeState.active()) squeezeState.warp(frame, target);
+        if (squeezeCollapsed) {
+            if (squeezeCheekFill > 0.02f) SqueezeDeform.applyCheekPuff(frame, squeezeCheekFill, target);
+            SqueezeDeform.applyCollapse(frame, target);
+        }
+    }
     /** The posed skin of a worn wrap is prepared: overWear vertices are lifted over it as they are skinned. */
     private boolean wearClear;
     /** The raincoat's cloth, fitted once to this model; active snapshot for the body being drawn; scratch for non-entity bakes. */
@@ -1846,7 +1855,7 @@ public final class YukkuriModel {
         }
         int flags=(showNativeAcc?1:0)|(prop?2:0)|(wearClear?4:0);
         int farKey=flags|(puffAmount>0?8:0)|(retention>0?16:0)|(hairLoss<<5)|(Math.round(pregnancyBelly*16)<<16);
-        boolean dynamicDeform=wallTurns!=null&&wallTurns.turned()||pressingDish||woundDisplay!=null||softSkin!=null||squeezeState.active()||squeezeCheekFill>0.02f;
+        boolean dynamicDeform=wallTurns!=null&&wallTurns.turned()||pressingDish||woundDisplay!=null||softSkin!=null||squeezeState.active()||squeezeCheekFill>0.02f||squeezeCollapsed;
         long frame=PoseNeighbors.frame;
         double now=(entity.level().getGameTime()+(double)partial)/20.0;
         var entry=raincoatFits.get(entity);
@@ -1975,7 +1984,7 @@ public final class YukkuriModel {
                 AgitationPresentation.organSite(id)==null?new Matrix4f():world[rootBone()]);
         var bodyBuffer=buffer;boolean bellyDrawn=false;
         boolean hatAway=!accessory||hatProp!=null||brokenHat()!=null;
-        var sqFrame=squeezeState.active()?squeezeFrame():null;
+        var sqFrame=(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
             boolean isAcc=accessoryPart(part);
@@ -2040,9 +2049,9 @@ public final class YukkuriModel {
                         float u0=vertices[uv0],v0=vertices[uv0+1],u1=vertices[uv1],v1=vertices[uv1+1],u2=vertices[uv2],v2=vertices[uv2+1];
                         boolean hasLayerDir=false;
                         if(lifted==null&&layerLift>0){
-                            squeezeState.warp(sqFrame,sqWP0.set(p0));
-                            squeezeState.warp(sqFrame,sqWP1.set(p1));
-                            squeezeState.warp(sqFrame,sqWP2.set(p2));
+                            applyWarpAndCollapse(sqFrame,sqWP0.set(p0));
+                            applyWarpAndCollapse(sqFrame,sqWP1.set(p1));
+                            applyWarpAndCollapse(sqFrame,sqWP2.set(p2));
                             sqLayerDir.set(sqWP1).sub(sqWP0).cross(edge.set(sqWP2).sub(sqWP0));
                             if(sqLayerDir.lengthSquared()>1.0e-16f){sqLayerDir.normalize(layerLift);hasLayerDir=true;}
                         }
@@ -2066,9 +2075,9 @@ public final class YukkuriModel {
                                     sqA.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
                                     sqB.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
                                     sqC.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
-                                    squeezeState.warp(sqFrame,sqA);
-                                    squeezeState.warp(sqFrame,sqB);
-                                    squeezeState.warp(sqFrame,sqC);
+                                    applyWarpAndCollapse(sqFrame,sqA);
+                                    applyWarpAndCollapse(sqFrame,sqB);
+                                    applyWarpAndCollapse(sqFrame,sqC);
                                     if(lifted!=null){sqA.fma(cardLift,lifted);sqB.fma(cardLift,lifted);sqC.fma(cardLift,lifted);}
                                     else if(applyLayer){sqA.add(sqLayerDir);sqB.add(sqLayerDir);sqC.add(sqLayerDir);}
                                     clearOver(triStart,sqA);clearOver(triStart,sqB);clearOver(triStart,sqC);
@@ -2114,7 +2123,7 @@ public final class YukkuriModel {
                 normal.normalize();
                 // An affine, flat pair has the same source diagonal as a native quad.
                 // Keep nonlinear pregnancy/puff/delivery and damaged hats on their original triangles.
-                int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&!wrap&&woundDisplay==null&&!pressingDish&&!squeezeState.active()?quadFourth[first]:-1;
+                int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&!wrap&&woundDisplay==null&&!pressingDish&&!squeezeState.active()&&!squeezeCollapsed?quadFourth[first]:-1;
                 if(fourth>=0){skin(fourth,fourthCorner);if(curled!=null)curled.transformPosition(fourthCorner);
                     if(rearAnatomy)rearTransform.transformPosition(fourthCorner);}
                 int rotation=fourth>=0?quadRotation[first]:0;
@@ -2295,13 +2304,15 @@ public final class YukkuriModel {
     private void applyStruggleLayer(YukkuriView entity, float partial) {
         if (squeezeCollapsed) {
             initStruggleBones();
-            if (struggleBodyBone >= 0) pose[struggleBodyBone][3] += 10f;
+            if (struggleBodyBone >= 0) pose[struggleBodyBone][3] += 4f;
             for (var sb : struggleBones) {
                 int bi = sb.index;
-                // Limp gravity droop on braids, locks, ears, tails and wings once burst dead.
+                // Limp gravity droop at chain roots only so multi-bone locks/braids stay cohesive and never curl onto the arms.
                 if (sb.kind == 0) {
-                    pose[bi][3] += sb.depth == 0 ? 18f : 12f;
-                    pose[bi][5] += sb.side * 10f;
+                    if (sb.depth == 0) {
+                        pose[bi][3] += 4f;
+                        pose[bi][5] += sb.side * 6f;
+                    }
                 } else if (sb.kind == 1) {
                     pose[bi][5] += sb.side * 28f;
                 } else if (sb.kind == 2) {
@@ -2491,7 +2502,7 @@ public final class YukkuriModel {
             int soleOpacity=ExcitedLeak.soleOpacity(leakOpacity,puffAmount,entity.contactPose().equals("FIXED")||entity.contactPose().equals("SUPINE"));
             var contact=compatible&&(drawingSurfaceMarks||soleOpacity>0||contactWound!=null)
                     ?WoundRenderer.render(entity,expression,soleOpacity,world,stack,buffer,buffers,light,overlay,drawEvidence,
-                            squeezeState,squeezeState.active()?squeezeFrame():null):null;
+                            squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed):null;
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
                 woundDisplay.render(world,pregnancyBelly,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
             if(!entity.profile().houseBody()&&(!wounds.isEmpty()||entity.squeezeMouthSmear()>0.02f)){
@@ -2615,7 +2626,7 @@ public final class YukkuriModel {
                     hatProp==null&&accessory,headwear,0f);
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
             if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay,
-                    squeezeState,squeezeState.active()?squeezeFrame():null);
+                    squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed);
             if(woundDisplay!=null)woundDisplay.render(world,0,stack,buffers,light,overlay);
             if(!house&&(!wounds.isEmpty()||hasRealCracks)){
                 int rb=rootBone();
@@ -2719,9 +2730,9 @@ public final class YukkuriModel {
     private void renderReplacementHat(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
         String broken=brokenHat();
         if(broken!=null){
-            if(squeezeState.active()){
+            if(squeezeState.active()||squeezeCollapsed){
                 PropModels.renderWarped(broken,8,0,crownMatrix(brokenHatBone()),stack,evidenceBuffers("hat",buffers),
-                        light,overlay,squeezeState,squeezeFrame());
+                        light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed);
                 return;
             }
             stack.pushPose();applyCrownFrame(stack,brokenHatBone());
@@ -2729,12 +2740,12 @@ public final class YukkuriModel {
             stack.popPose();return;
         }
         if(hatProp==null)return;
-        if(squeezeState.active()){
+        if(squeezeState.active()||squeezeCollapsed){
             var m=crownMatrix(hatFollowBone());
             var seat=HatGeometry.anchor();float fit=hatDamageDraw.fit();
             m.translate(seat.x,seat.y,seat.z).scale(fit,fit,fit).translate(-seat.x,-seat.y,-seat.z);
             PropModels.renderWarped(hatProp,8,hatDamageDraw.level(),m,stack,evidenceBuffers("hat",buffers),
-                    light,overlay,squeezeState,squeezeFrame());
+                    light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed);
             return;
         }
         stack.pushPose();
@@ -2772,10 +2783,10 @@ public final class YukkuriModel {
         String prop="junk_"+junk.id();
         var seat=PropModels.anchor(prop,id);
         if(seat==null)throw new IllegalStateException("No junk headwear seat for "+id);
-        if(squeezeState.active()){
+        if(squeezeState.active()||squeezeCollapsed){
             var m=crownMatrix(featuresBone()).scale(16f).mul(seat.matrix()).scale(1f/16f);
             PropModels.renderWarped(prop,0,0,m,stack,evidenceBuffers("hat",buffers),
-                    light,overlay,squeezeState,squeezeFrame());
+                    light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed);
             return;
         }
         stack.pushPose();

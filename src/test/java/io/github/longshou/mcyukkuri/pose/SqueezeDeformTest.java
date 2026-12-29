@@ -573,4 +573,72 @@ final class SqueezeDeformTest {
             assertEquals(skinBottom, bottom, 1e-4f);
         }
     }
+
+    @Test void all24ModelsKeepHairClearUnderUniformCollapse() throws IOException {
+        var models = loadAll24Models();
+        var states = List.of(
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.0f, 0.55f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0f, 0.55f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0.55f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 0f, 0f, 0.55f)
+        );
+        // Proves split collapse (hair collapsed, skin uncollapsed) drops the crown hair below the scalp (-3.33 units on reimu).
+        var reimu = models.stream().filter(m -> m.name.equals("reimu.json")).findFirst().orElseThrow();
+        var rSkin = subdivide(reimu.skinFront, SqueezeDeform.skinSubdivEdge(reimu.frame));
+        var rHair = subdivide(reimu.hairFront, SqueezeDeform.otherSubdivEdge(reimu.frame));
+        var clampDead = states.get(2);
+        var tmp = new Vector3f();
+        float uncollapsedSkinMaxY = Float.NEGATIVE_INFINITY;
+        for (var t : rSkin) {
+            for (int k = 0; k < 9; k += 3) {
+                clampDead.warp(reimu.frame, tmp.set(t[k], t[k + 1], t[k + 2]));
+                uncollapsedSkinMaxY = Math.max(uncollapsedSkinMaxY, tmp.y);
+            }
+        }
+        float collapsedSkinMaxY = Float.NEGATIVE_INFINITY;
+        for (var t : rSkin) {
+            for (int k = 0; k < 9; k += 3) {
+                SqueezeDeform.applyCollapse(reimu.frame, clampDead.warp(reimu.frame, tmp.set(t[k], t[k + 1], t[k + 2])));
+                collapsedSkinMaxY = Math.max(collapsedSkinMaxY, tmp.y);
+            }
+        }
+        float collapsedHairMaxY = Float.NEGATIVE_INFINITY;
+        for (var t : rHair) {
+            for (int k = 0; k < 9; k += 3) {
+                SqueezeDeform.applyCollapse(reimu.frame, clampDead.warp(reimu.frame, tmp.set(t[k], t[k + 1], t[k + 2])));
+                collapsedHairMaxY = Math.max(collapsedHairMaxY, tmp.y);
+            }
+        }
+        assertTrue(collapsedHairMaxY - uncollapsedSkinMaxY < -1.0f,
+                "split collapse must drop hair below uncollapsed scalp, got " + (collapsedHairMaxY - uncollapsedSkinMaxY));
+        assertTrue(collapsedHairMaxY >= collapsedSkinMaxY,
+                "uniform collapse must keep hair crown over scalp, got " + (collapsedHairMaxY - collapsedSkinMaxY));
+
+        var a = new Vector3f();
+        var b = new Vector3f();
+        var c = new Vector3f();
+        for (var m : models) {
+            var subSkin = subdivide(m.skinFront, SqueezeDeform.skinSubdivEdge(m.frame));
+            var subHair = subdivide(m.hairFront, SqueezeDeform.otherSubdivEdge(m.frame));
+            var hairPts = restCoveredHairPoints(subHair, subSkin);
+            float hairFloor = m.name.equals("marisa_sparse.json") ? -0.15f : -0.025f;
+            for (var state : states) {
+                List<float[]> pts = new ArrayList<>(hairPts.size());
+                for (var p : hairPts) {
+                    SqueezeDeform.applyCollapse(m.frame, state.warp(m.frame, tmp.set(p[0], p[1], p[2])));
+                    pts.add(new float[]{tmp.x, tmp.y, tmp.z});
+                }
+                List<float[]> tris = new ArrayList<>(subSkin.size());
+                for (var t : subSkin) {
+                    SqueezeDeform.applyCollapse(m.frame, state.warp(m.frame, a.set(t[0], t[1], t[2])));
+                    SqueezeDeform.applyCollapse(m.frame, state.warp(m.frame, b.set(t[3], t[4], t[5])));
+                    SqueezeDeform.applyCollapse(m.frame, state.warp(m.frame, c.set(t[6], t[7], t[8])));
+                    tris.add(new float[]{a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z});
+                }
+                float worst = worstPenetration(pts, tris);
+                assertTrue(worst >= hairFloor,
+                        m.name + " hair clipped by skin under uniform collapse " + state + " worst=" + worst);
+            }
+        }
+    }
 }
