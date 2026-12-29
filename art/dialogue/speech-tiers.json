@@ -101720,7 +101720,7 @@
         "food_delight"
       ],
       "japanese": "おいしい、 みんなにも ひとくち！",
-      "chinese": "好香呀，大家快来尝一口！",
+      "chinese": "好香呀，这就开动啦！",
       "english": "So good, everyone take a bite!",
       "origin": "project-original",
       "basis": "nzh_431080715#n4",
@@ -125705,7 +125705,7 @@
         "hungry"
       ],
       "japanese": "にんげんさん……れいむ に ひとくち わけて よ。",
-      "chinese": "请分灵梦一口好吃的哟。",
+      "chinese": "拜托……分灵梦一口哟。",
       "english": "Please, Mr. Human... share a bite with Reimu.",
       "origin": "project-original",
       "basis": "nov_ch282_L0005_1",
@@ -129149,7 +129149,7 @@
         "known_peer"
       ],
       "japanese": "おっそい ぞ！ まりささま まちくたびれたぜ！",
-      "chinese": "哟，慢吞吞的油，差点错过本大人！",
+      "chinese": "哟，慢吞吞的，差点错过魔理沙大人！",
       "english": "Slowpoke! Almost missed Marisa-sama, ze!",
       "origin": "project-original",
       "basis": "eh06_p006_b05",
@@ -135883,7 +135883,7 @@
         "heat_unmet"
       ],
       "japanese": "いじわる、 がまん なんて つまらない！",
-      "chinese": "坏油，憋着一点都不好玩！",
+      "chinese": "哼，憋着一点都不好玩！",
       "english": "Meanie, waiting isn't fun!",
       "origin": "project-original",
       "basis": "eh02_p004_b04",
@@ -137489,7 +137489,7 @@
         "shaken_after"
       ],
       "japanese": "うー…… ぶれいもの どー！",
-      "chinese": "呜——真无礼咚！",
+      "chinese": "呜——太无礼了咚！",
       "english": "Uuu... insolent one, don!",
       "origin": "project-original",
       "basis": "hk_remi_L29"
@@ -137571,7 +137571,7 @@
         "shaken_check"
       ],
       "japanese": "ゆ…… にんげん、 まだ いる？",
-      "chinese": "油……刚才那个还在吗？",
+      "chinese": "油……那个，还在吗？",
       "english": "Yu... is that human still there?",
       "origin": "project-original",
       "basis": "hk_reimu_adult_L5438"
@@ -137679,7 +137679,7 @@
         "shaken_check"
       ],
       "japanese": "おい、 あいつ いったか ぜ？",
-      "chinese": "喂，那只油走了吗贼？",
+      "chinese": "喂，走了没有贼？",
       "english": "Hey, is that one gone, ze?",
       "origin": "project-original",
       "basis": "nov_ch202_L0021_1"
@@ -137774,7 +137774,7 @@
         "shaken_check"
       ],
       "japanese": "ゆ…… こわい ひと どこ……",
-      "chinese": "油……坏坏的呢……",
+      "chinese": "油……坏坏呢……",
       "english": "Yu... where's mean human...",
       "origin": "project-original",
       "basis": "nov_ch036_L0044_1"
@@ -164730,7 +164730,7 @@
         "contest_won_food"
       ],
       "japanese": "かったよ！ おなかに おいで",
-      "chinese": "赢咯！快进灵梦的彭彭吧",
+      "chinese": "赢咯！快进灵梦的彭彭吧！",
       "english": "Won! Into Reimu's tummy!",
       "origin": "project-original",
       "basis": "eh08_p006_b04",
