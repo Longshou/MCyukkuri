@@ -140,17 +140,31 @@ public final class SqueezeDeform {
 
     /**
      * Deflated gravity-drape applied on top of the killing squeeze shape once a body bursts dead in hand or lies as
-     * squeezed remains: flatter vertically, wider sideways, and outer flanks drooping over both sides of the hand.
+     * squeezed remains. Unclipped monotone sag in hand so chin/lower cheeks/belly hang naturally below the hands.
      */
     public static Vector3f applyCollapse(Frame frame, Vector3f point) {
+        return applyCollapse(frame, point, false);
+    }
+
+    /**
+     * Same deflation and sag as {@link #applyCollapse(Frame, Vector3f)}; when {@code grounded} is true (remains resting
+     * on the floor), applies a smooth strictly-monotone soft floor so the bottom flattens onto {@code y >= 0} without a flat cut.
+     */
+    public static Vector3f applyCollapse(Frame frame, Vector3f point, boolean grounded) {
         float w = Math.max(0.5f, frame.halfWidth);
         float cy = Math.max(0.5f, frame.halfHeight);
         float xf = Math.clamp(point.x / w, -1.0f, 1.0f);
         float sy = cy / REF_CY;
         float yn = Math.clamp(point.y / (cy * 2f), 0f, 1f);
-        // Gentle cohesive deflation & sag over the hand/ground — never crush outer hair/cuffs sideways into wings.
+        // Gentle cohesive deflation & sag — unclipped heavy bag in hand, smooth monotone rest on the ground.
         point.x *= 1.06f + 0.06f * (1f - yn);
-        point.y = Math.max(0f, point.y * 0.72f - xf * xf * 0.35f * sy);
+        float rawY = point.y * 0.72f - xf * xf * 0.35f * sy;
+        if (grounded) {
+            float soft = 0.7f * sy;
+            point.y = 0.5f * (rawY + (float) Math.sqrt(rawY * rawY + soft * soft));
+        } else {
+            point.y = rawY;
+        }
         point.z *= 1.06f;
         return point;
     }

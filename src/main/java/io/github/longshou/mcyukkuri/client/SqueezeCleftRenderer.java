@@ -29,7 +29,7 @@ final class SqueezeCleftRenderer {
 
     private SqueezeCleftRenderer() {}
 
-    static void render(String assetId, List<BodyWound> wounds, float mouthSmear, boolean collapsed, float cheekFill,
+    static void render(String assetId, List<BodyWound> wounds, float mouthSmear, boolean collapsed, boolean grounded, float cheekFill,
                        float timeSeconds, Matrix4f rootWorld, SqueezeDeform.State squeezeState,
                        SqueezeDeform.Frame frame, PoseStack stack, MultiBufferSource buffers,
                        int light, int overlay) {
@@ -69,19 +69,19 @@ final class SqueezeCleftRenderer {
                 if (!w.squeezeCrack() || !mesh.valid(w)) continue;
                 int sev = Math.clamp(w.severity(), 1, 3);
                 float seed = (w.triangle() % 13) * 0.47f;
-                drawCleft(out, pose, mesh, w, sev, collapsed, cheekFill, timeSeconds + seed, h, wScale,
+                drawCleft(out, pose, mesh, w, sev, collapsed, grounded, cheekFill, timeSeconds + seed, h, wScale,
                         active, frame, rootWorld, light, overlay,
                         rr, rg, rb, dr, dg, db, cr, cg, cb, gr, gg, gb);
             }
         }
         if (mouthSmear > 0.02f) {
-            drawMouthSmear(out, pose, mesh, mouthSmear, h, wScale, active, frame, collapsed, cheekFill, rootWorld, light, overlay,
+            drawMouthSmear(out, pose, mesh, mouthSmear, h, wScale, active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay,
                     dr, dg, db, cr, cg, cb, gr, gg, gb);
         }
     }
 
     private static void drawCleft(VertexConsumer out, PoseStack.Pose pose, WoundSurface mesh, BodyWound wound,
-                                  int sev, boolean collapsed, float cheekFill, float phase, float h, float wScale,
+                                  int sev, boolean collapsed, boolean grounded, float cheekFill, float phase, float h, float wScale,
                                   SqueezeDeform.State active, SqueezeDeform.Frame frame, Matrix4f rootWorld,
                                   int light, int overlay,
                                   int rr, int rg, int rb, int dr, int dg, int db,
@@ -128,14 +128,14 @@ final class SqueezeCleftRenderer {
 
         // Layer 1: dark jagged torn dough lip (slightly behind fill layer).
         drawRibbon(out, pose, spine, norms, sideAxes, rimHalfW, SKIN_LIFT,
-                active, frame, collapsed, cheekFill, rootWorld, light, overlay, rr, rg, rb);
+                active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, rr, rg, rb);
 
         // Layer 2: inner species filling core (deep tone) + central lit/gloss strip for grade >= 2.
         drawRibbon(out, pose, spine, norms, sideAxes, fillHalfW, SKIN_LIFT + 0.018f,
-                active, frame, collapsed, cheekFill, rootWorld, light, overlay, dr, dg, db);
+                active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, dr, dg, db);
         if (sev >= 2) {
             drawRibbon(out, pose, spine, norms, sideAxes, fillHalfW * 0.58f, SKIN_LIFT + 0.032f,
-                    active, frame, collapsed, cheekFill, rootWorld, light, overlay, cr, cg, cb);
+                    active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, cr, cg, cb);
 
             // Lower-tip welling bead (pulses gently as filling collects) + vertical gravity drip running down skin.
             float pulse = collapsed ? 1.25f : (0.85f + 0.28f * (float) Math.sin(phase * 3.1f));
@@ -143,10 +143,10 @@ final class SqueezeCleftRenderer {
             var bot = spine[SEGMENTS];
             var botN = norms[SEGMENTS];
             drawDisc(out, pose, bot, botN, sideAxes[SEGMENTS], beadR, beadR * 1.15f, SKIN_LIFT + 0.044f,
-                    active, frame, collapsed, cheekFill, rootWorld, light, overlay, cr, cg, cb);
+                    active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, cr, cg, cb);
             drawDisc(out, pose, new Vector3f(bot).fma(-beadR * 0.25f, sideAxes[SEGMENTS]).add(0f, beadR * 0.28f, 0f),
                     botN, sideAxes[SEGMENTS], beadR * 0.34f, beadR * 0.34f, SKIN_LIFT + 0.056f,
-                    active, frame, collapsed, cheekFill, rootWorld, light, overlay, gr, gg, gb);
+                    active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, gr, gg, gb);
 
             float dripLen = (sev == 2 ? 0.14f : 0.22f) * h * (collapsed ? 1.2f : 1.0f);
             int dSegs = 4;
@@ -167,16 +167,16 @@ final class SqueezeCleftRenderer {
                 dAxes[i] = ax;
             }
             drawRibbon(out, pose, dSpine, dNorms, dAxes, beadR * 0.50f, SKIN_LIFT + 0.036f,
-                    active, frame, collapsed, cheekFill, rootWorld, light, overlay, dr, dg, db);
+                    active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, dr, dg, db);
             var end = dSpine[dSegs];
             drawDisc(out, pose, end, dNorms[dSegs], dAxes[dSegs], beadR * 0.72f, beadR * 0.85f, SKIN_LIFT + 0.044f,
-                    active, frame, collapsed, cheekFill, rootWorld, light, overlay, cr, cg, cb);
+                    active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, cr, cg, cb);
         }
     }
 
     private static void drawMouthSmear(VertexConsumer out, PoseStack.Pose pose, WoundSurface mesh, float smear,
                                        float h, float wScale, SqueezeDeform.State active, SqueezeDeform.Frame frame,
-                                       boolean collapsed, float cheekFill, Matrix4f rootWorld, int light, int overlay,
+                                       boolean collapsed, boolean grounded, float cheekFill, Matrix4f rootWorld, int light, int overlay,
                                        int dr, int dg, int db, int cr, int cg, int cb, int gr, int gg, int gb) {
         float scale = 0.65f + 0.45f * Math.clamp(smear, 0f, 1f);
         // Low ragged smear across the lower lip/chin with two thin corner drips (never a central black circle + stick).
@@ -185,13 +185,13 @@ final class SqueezeCleftRenderer {
         snapFrontSkin(mesh, mouth, n);
         var ax = new Vector3f(1f, 0f, 0f);
         drawDisc(out, pose, mouth, n, ax, 0.90f * wScale * scale, 0.22f * wScale * scale, SKIN_LIFT + 0.042f,
-                active, frame, collapsed, cheekFill, rootWorld, light, overlay, cr, cg, cb);
+                active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, cr, cg, cb);
         drawDisc(out, pose, new Vector3f(mouth.x - 0.36f * wScale, mouth.y + 0.04f * wScale, mouth.z), n, ax,
                 0.38f * wScale * scale, 0.15f * wScale * scale, SKIN_LIFT + 0.046f,
-                active, frame, collapsed, cheekFill, rootWorld, light, overlay, dr, dg, db);
+                active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, dr, dg, db);
         drawDisc(out, pose, new Vector3f(mouth.x + 0.34f * wScale, mouth.y - 0.04f * wScale, mouth.z), n, ax,
                 0.28f * wScale * scale, 0.12f * wScale * scale, SKIN_LIFT + 0.052f,
-                active, frame, collapsed, cheekFill, rootWorld, light, overlay, gr, gg, gb);
+                active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, gr, gg, gb);
         for (float dx : new float[]{-0.52f, 0.44f}) {
             float dLen = (dx < 0f ? 0.68f : 0.48f) * wScale * scale;
             var top = new Vector3f(mouth.x + dx * wScale * scale, mouth.y, mouth.z);
@@ -201,7 +201,7 @@ final class SqueezeCleftRenderer {
             var bn = new Vector3f(tn);
             snapFrontSkin(mesh, bot, bn);
             drawRibbon(out, pose, new Vector3f[]{top, bot}, new Vector3f[]{tn, bn}, new Vector3f[]{ax, ax},
-                    0.16f * wScale * scale, SKIN_LIFT + 0.040f, active, frame, collapsed, cheekFill, rootWorld, light, overlay, dr, dg, db);
+                    0.16f * wScale * scale, SKIN_LIFT + 0.040f, active, frame, collapsed, grounded, cheekFill, rootWorld, light, overlay, dr, dg, db);
         }
     }
 
@@ -218,11 +218,11 @@ final class SqueezeCleftRenderer {
     }
 
     private static Vector3f transformPt(Vector3f rest, Vector3f norm, float lift, SqueezeDeform.State active,
-                                        SqueezeDeform.Frame frame, boolean collapsed, float cheekFill, Matrix4f rootWorld, Vector3f out) {
+                                        SqueezeDeform.Frame frame, boolean collapsed, boolean grounded, float cheekFill, Matrix4f rootWorld, Vector3f out) {
         out.set(rest);
         if (active != null) active.warp(frame, out);
         if (cheekFill > 0.02f) SqueezeDeform.applyCheekPuff(frame, cheekFill, out);
-        if (collapsed) SqueezeDeform.applyCollapse(frame, out);
+        if (collapsed) SqueezeDeform.applyCollapse(frame, out, grounded);
         out.fma(lift, norm);
         rootWorld.transformPosition(out);
         return out.mul(1f / 16f);
@@ -230,7 +230,7 @@ final class SqueezeCleftRenderer {
 
     private static void drawRibbon(VertexConsumer out, PoseStack.Pose pose, Vector3f[] spine, Vector3f[] norms,
                                    Vector3f[] sideAxes, float maxHalfW, float lift, SqueezeDeform.State active,
-                                   SqueezeDeform.Frame frame, boolean collapsed, float cheekFill, Matrix4f rootWorld, int light, int overlay,
+                                   SqueezeDeform.Frame frame, boolean collapsed, boolean grounded, float cheekFill, Matrix4f rootWorld, int light, int overlay,
                                    int r, int g, int b) {
         int n = spine.length;
         var l0 = new Vector3f();
@@ -243,10 +243,10 @@ final class SqueezeCleftRenderer {
             float t0 = (float) i / (n - 1), t1 = (float) (i + 1) / (n - 1);
             float w0 = maxHalfW * (0.28f + 0.72f * (float) Math.sin(t0 * Math.PI));
             float w1 = maxHalfW * (0.28f + 0.72f * (float) Math.sin(t1 * Math.PI));
-            transformPt(tmp.set(spine[i]).fma(-w0, sideAxes[i]), norms[i], lift, active, frame, collapsed, cheekFill, rootWorld, l0);
-            transformPt(tmp.set(spine[i]).fma(w0, sideAxes[i]), norms[i], lift, active, frame, collapsed, cheekFill, rootWorld, r0);
-            transformPt(tmp.set(spine[i + 1]).fma(-w1, sideAxes[i + 1]), norms[i + 1], lift, active, frame, collapsed, cheekFill, rootWorld, l1);
-            transformPt(tmp.set(spine[i + 1]).fma(w1, sideAxes[i + 1]), norms[i + 1], lift, active, frame, collapsed, cheekFill, rootWorld, r1);
+            transformPt(tmp.set(spine[i]).fma(-w0, sideAxes[i]), norms[i], lift, active, frame, collapsed, grounded, cheekFill, rootWorld, l0);
+            transformPt(tmp.set(spine[i]).fma(w0, sideAxes[i]), norms[i], lift, active, frame, collapsed, grounded, cheekFill, rootWorld, r0);
+            transformPt(tmp.set(spine[i + 1]).fma(-w1, sideAxes[i + 1]), norms[i + 1], lift, active, frame, collapsed, grounded, cheekFill, rootWorld, l1);
+            transformPt(tmp.set(spine[i + 1]).fma(w1, sideAxes[i + 1]), norms[i + 1], lift, active, frame, collapsed, grounded, cheekFill, rootWorld, r1);
             pose.transformNormal(norms[i].x, norms[i].y, norms[i].z, tn);
             emitQuad(out, pose, l0, r0, r1, l1, tn, light, overlay, r, g, b);
         }
@@ -254,12 +254,12 @@ final class SqueezeCleftRenderer {
 
     private static void drawDisc(VertexConsumer out, PoseStack.Pose pose, Vector3f center, Vector3f norm,
                                  Vector3f sideAxis, float rx, float ry, float lift, SqueezeDeform.State active,
-                                 SqueezeDeform.Frame frame, boolean collapsed, float cheekFill, Matrix4f rootWorld, int light, int overlay,
+                                 SqueezeDeform.Frame frame, boolean collapsed, boolean grounded, float cheekFill, Matrix4f rootWorld, int light, int overlay,
                                  int r, int g, int b) {
         var up = new Vector3f(norm).cross(sideAxis);
         if (up.lengthSquared() < 1e-4f) up.set(0f, 1f, 0f);
         else up.normalize();
-        var c = transformPt(center, norm, lift, active, frame, collapsed, cheekFill, rootWorld, new Vector3f());
+        var c = transformPt(center, norm, lift, active, frame, collapsed, grounded, cheekFill, rootWorld, new Vector3f());
         var tn = new Vector3f();
         pose.transformNormal(norm.x, norm.y, norm.z, tn);
         var p1 = new Vector3f();
@@ -270,9 +270,9 @@ final class SqueezeCleftRenderer {
             double a0 = i * Math.PI * 2.0 / segs;
             double a1 = (i + 1) * Math.PI * 2.0 / segs;
             transformPt(tmp.set(center).fma((float) Math.cos(a0) * rx, sideAxis).fma((float) Math.sin(a0) * ry, up),
-                    norm, lift, active, frame, collapsed, cheekFill, rootWorld, p1);
+                    norm, lift, active, frame, collapsed, grounded, cheekFill, rootWorld, p1);
             transformPt(tmp.set(center).fma((float) Math.cos(a1) * rx, sideAxis).fma((float) Math.sin(a1) * ry, up),
-                    norm, lift, active, frame, collapsed, cheekFill, rootWorld, p2);
+                    norm, lift, active, frame, collapsed, grounded, cheekFill, rootWorld, p2);
             emitQuad(out, pose, c, p1, p2, c, tn, light, overlay, r, g, b);
         }
     }

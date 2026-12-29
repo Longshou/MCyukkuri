@@ -344,10 +344,10 @@ final class WoundRenderer {
         var result=List.copyOf(BodySigns.of(WoundSurface.get(asset),seed,packed,wounds,healthFraction));SIGNS.put(key,Map.entry(id,result),frame);return result;
     }
     static Contact render(YukkuriView e,String expression,int leakOpacity,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence){
-        return render(e,expression,leakOpacity,world,stack,body,buffers,light,overlay,evidence,SqueezeDeform.State.NONE,null,false);
+        return render(e,expression,leakOpacity,world,stack,body,buffers,light,overlay,evidence,SqueezeDeform.State.NONE,null,false,false);
     }
     static Contact render(YukkuriView e,String expression,int leakOpacity,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,
-                          SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame,boolean squeezeCollapsed){
+                          SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame,boolean squeezeCollapsed,boolean collapseGrounded){
         float health=e.getMaxHealth()<=0?1:Math.clamp(e.getHealth()/e.getMaxHealth(),0,1);
         boolean house=e.profile().houseBody();var wounds=house?scorchOnly(e.visibleWounds()):e.visibleWounds();var signs=signs(e,e.getUUID(),e.assetId(),e.visibleSigns(),health,wounds);
         // House bodies keep independent mould and baked-sole signs, but omit wounds and old wound scars.
@@ -367,20 +367,20 @@ final class WoundRenderer {
         }
         boolean supine=e.contactPose().equals("FIXED")||e.contactPose().equals("SUPINE");
         var squeezeMarks=house?List.<SqueezeMarks.Mark>of():e.visibleSqueezeMarks();
-        return render(e,e.assetId(),expression,all,signs,squeezeMarks,LiveBirthGeometry.drawnBelly(e,0),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact,squeezeState,squeezeFrame,squeezeCollapsed);
+        return render(e,e.assetId(),expression,all,signs,squeezeMarks,LiveBirthGeometry.drawnBelly(e,0),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact,squeezeState,squeezeFrame,squeezeCollapsed,collapseGrounded);
     }
     static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
-        render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,SqueezeDeform.State.NONE,null,false);
+        render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,SqueezeDeform.State.NONE,null,false,false);
     }
     static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,
-                       SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame,boolean squeezeCollapsed){
-        render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,squeezeState,squeezeFrame,squeezeCollapsed);
+                       SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame,boolean squeezeCollapsed,boolean collapseGrounded){
+        render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,squeezeState,squeezeFrame,squeezeCollapsed,collapseGrounded);
     }
     private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,List<SqueezeMarks.Mark> squeezeMarks,float pregnancy,float contraction,float healthFraction,boolean house,
                        int leakOpacity,boolean supine,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact,
-                       SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame,boolean squeezeCollapsed){
+                       SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame,boolean squeezeCollapsed,boolean collapseGrounded){
         var propBuffers=evidence==null?buffers:evidence.buffers("prop",buffers);
         if(evidence!=null){body=evidence.buffer("body",body);buffers=evidence.buffers("body",buffers);}
         // Mechanical wounds, scars and heat now share the authored hair/skin renderer.
@@ -416,7 +416,7 @@ final class WoundRenderer {
         if(geometry.drawBody){
             if(sqActive)for(int i:geometry.activeVertices){
                 if(sqWarp)squeezeState.warp(squeezeFrame,geometry.posed[i]);
-                if(squeezeCollapsed)SqueezeDeform.applyCollapse(squeezeFrame,geometry.posed[i]);
+                if(squeezeCollapsed)SqueezeDeform.applyCollapse(squeezeFrame,geometry.posed[i],collapseGrounded);
             }
             if(sqActive)SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
             for(int i=0;i<geometry.posed.length;i+=3){
@@ -429,28 +429,28 @@ final class WoundRenderer {
         var sqMarkState=sqActive&&!geometry.drawBody?squeezeState:null;var sqMarkFrame=sqActive&&!geometry.drawBody?squeezeFrame:null;
         boolean sqMarkCollapsed=squeezeCollapsed&&!geometry.drawBody;
         if(geometry.woundMarks){var ink=buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(WOUNDS));
-            for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()<16)drawMark(geometry,mark,stack,ink,light,overlay,mark.material(),255,255,255,255,sqMarkState,sqMarkFrame,sqMarkCollapsed);}}
+            for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()<16)drawMark(geometry,mark,stack,ink,light,overlay,mark.material(),255,255,255,255,sqMarkState,sqMarkFrame,sqMarkCollapsed,collapseGrounded);}}
         if(geometry.toneMarks){
             var tone=buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(MARKS));
-            for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()>=16&&mark.material()<32)drawMark(geometry,mark,stack,tone,light,overlay,mark.material()-16,255,255,255,255,sqMarkState,sqMarkFrame,sqMarkCollapsed);}
+            for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()>=16&&mark.material()<32)drawMark(geometry,mark,stack,tone,light,overlay,mark.material()-16,255,255,255,255,sqMarkState,sqMarkFrame,sqMarkCollapsed,collapseGrounded);}
         }
         // Authored transparency preserves the subtle bruise and skin lip; geometry and UVs are cached with the injury.
         if(geometry.texturedMarks)for(int material=0;material<MATERIALS.length;material++){
             VertexConsumer texture=null;
             for(var mark:geometry.marks)if(mark.material()==32+material){
                 if(texture==null)texture=buffers.getBuffer(RenderType.entityTranslucent(MATERIALS[material]));
-                drawMark(geometry,mark,stack,texture,light,overlay,0,255,255,255,mark.material()==SurfaceMark.LEAK_WET_MATERIAL?leakOpacity:255,sqMarkState,sqMarkFrame,sqMarkCollapsed);
+                drawMark(geometry,mark,stack,texture,light,overlay,0,255,255,255,mark.material()==SurfaceMark.LEAK_WET_MATERIAL?leakOpacity:255,sqMarkState,sqMarkFrame,sqMarkCollapsed,collapseGrounded);
             }
         }
         // Temporary squeeze marks reuse the soft body dent texture tinted slightly reddish, fading over minutes.
         if(!geometry.squeezeDraws.isEmpty()){
             var texture=buffers.getBuffer(RenderType.entityTranslucent(MATERIALS[SQUEEZE_MATERIAL_INDEX]));
-            for(var draw:geometry.squeezeDraws)drawMark(geometry,draw.mark(),stack,texture,light,overlay,0,SQUEEZE_R,SQUEEZE_G,SQUEEZE_B,draw.alpha(),sqMarkState,sqMarkFrame,sqMarkCollapsed);
+            for(var draw:geometry.squeezeDraws)drawMark(geometry,draw.mark(),stack,texture,light,overlay,0,SQUEEZE_R,SQUEEZE_G,SQUEEZE_B,draw.alpha(),sqMarkState,sqMarkFrame,sqMarkCollapsed,collapseGrounded);
         }
         if(sqActive&&!geometry.drawBody){
             for(int i:geometry.activeVertices){
                 if(sqWarp)squeezeState.warp(squeezeFrame,geometry.posed[i]);
-                if(squeezeCollapsed)SqueezeDeform.applyCollapse(squeezeFrame,geometry.posed[i]);
+                if(squeezeCollapsed)SqueezeDeform.applyCollapse(squeezeFrame,geometry.posed[i],collapseGrounded);
             }
             SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
         }
@@ -478,7 +478,7 @@ final class WoundRenderer {
     }
     private static Vector3f restPoint(WoundSurface mesh,WoundSurface.Hit h){return mesh.anchor(h,WoundSurface.AnchorMath.FMA);}
     private static void drawMark(Geometry g,SurfaceMark mark,PoseStack stack,VertexConsumer buffer,int light,int overlay,int material,int r,int gr,int b,int alpha,
-                                 SqueezeDeform.State sqState,SqueezeDeform.Frame sqFrame,boolean sqCollapsed){
+                                 SqueezeDeform.State sqState,SqueezeDeform.Frame sqFrame,boolean sqCollapsed,boolean sqGrounded){
         pointNormal(g,mark.a(),g.na);pointNormal(g,mark.b(),g.nb);pointNormal(g,mark.c(),g.nc);
         point(g,mark.a(),mark.offset(),g.na,g.a);point(g,mark.b(),mark.offset(),g.nb,g.b);point(g,mark.c(),mark.offset(),g.nc,g.c);
         float u=(material+.5f)/16;
@@ -496,7 +496,7 @@ final class WoundRenderer {
                             g.b.set(uaPt.x*b0+ubPt.x*b1+ucPt.x*b2,uaPt.y*b0+ubPt.y*b1+ucPt.y*b2,uaPt.z*b0+ubPt.z*b1+ucPt.z*b2);
                             g.c.set(uaPt.x*c0+ubPt.x*c1+ucPt.x*c2,uaPt.y*c0+ubPt.y*c1+ucPt.y*c2,uaPt.z*c0+ubPt.z*c1+ucPt.z*c2);
                             if(sqWarp){sqState.warp(sqFrame,g.a);sqState.warp(sqFrame,g.b);sqState.warp(sqFrame,g.c);}
-                            if(sqCollapsed){SqueezeDeform.applyCollapse(sqFrame,g.a);SqueezeDeform.applyCollapse(sqFrame,g.b);SqueezeDeform.applyCollapse(sqFrame,g.c);}
+                            if(sqCollapsed){SqueezeDeform.applyCollapse(sqFrame,g.a,sqGrounded);SqueezeDeform.applyCollapse(sqFrame,g.b,sqGrounded);SqueezeDeform.applyCollapse(sqFrame,g.c,sqGrounded);}
                             g.na.set(na0).mul(a0).fma(a1,nb0).fma(a2,nc0);if(g.na.lengthSquared()>1e-12f)g.na.normalize();
                             g.nb.set(na0).mul(b0).fma(b1,nb0).fma(b2,nc0);if(g.nb.lengthSquared()>1e-12f)g.nb.normalize();
                             g.nc.set(na0).mul(c0).fma(c1,nb0).fma(c2,nc0);if(g.nc.lengthSquared()>1e-12f)g.nc.normalize();
@@ -509,7 +509,7 @@ final class WoundRenderer {
                 return;
             }
             if(sqWarp){sqState.warp(sqFrame,g.a);sqState.warp(sqFrame,g.b);sqState.warp(sqFrame,g.c);}
-            if(sqCollapsed){SqueezeDeform.applyCollapse(sqFrame,g.a);SqueezeDeform.applyCollapse(sqFrame,g.b);SqueezeDeform.applyCollapse(sqFrame,g.c);}
+            if(sqCollapsed){SqueezeDeform.applyCollapse(sqFrame,g.a,sqGrounded);SqueezeDeform.applyCollapse(sqFrame,g.b,sqGrounded);SqueezeDeform.applyCollapse(sqFrame,g.c,sqGrounded);}
         }
         emit(stack,buffer,light,overlay,g.a,g.b,g.c,ua,va,ub,vb,uc,vc,g.na,g.nb,g.nc,r,gr,b,alpha,g.temp);
     }

@@ -342,7 +342,7 @@ public final class PropModels {
     }
     /** Renders a static or damaged hat prop transformed into entity model units and warped through the shared squeeze/collapse deformation. */
     static void renderWarped(String name,int units,int level,Matrix4f crownToModel,PoseStack baseStack,MultiBufferSource buffers,
-                             int light,int overlay,SqueezeDeform.State state,SqueezeDeform.Frame frame,boolean collapsed){
+                             int light,int overlay,SqueezeDeform.State state,SqueezeDeform.Frame frame,boolean collapsed,boolean grounded){
         Model model=models.get(name);
         if(model==null){if(MISSING_LOGGED.add(name))LogUtils.getLogger().error("[render] Missing prop model, not drawn: {}",name);return;}
         String broken=level>0?broken(name,level):null;
@@ -364,7 +364,7 @@ public final class PropModels {
                     crownToModel.transformPosition(a.set(cloth[i]*16f,cloth[i+1]*16f,cloth[i+2]*16f));
                     crownToModel.transformPosition(b.set(cloth[i+8]*16f,cloth[i+9]*16f,cloth[i+10]*16f));
                     crownToModel.transformPosition(c.set(cloth[i+16]*16f,cloth[i+17]*16f,cloth[i+18]*16f));
-                    emitWarpedTri(consumer,poseMat,transform,part.red,part.green,part.blue,overlay,light,state,frame,collapsed,maxEdge,maxEdgeSq,
+                    emitWarpedTri(consumer,poseMat,transform,part.red,part.green,part.blue,overlay,light,state,frame,collapsed,grounded,maxEdge,maxEdgeSq,
                             a,b,c,cloth[i+3],cloth[i+4],cloth[i+11],cloth[i+12],cloth[i+19],cloth[i+20],sa,sb,sc,e1,e2,n);
                 }
             }
@@ -382,7 +382,7 @@ public final class PropModels {
                     var p0=switch(tri[0]){case 0->a;case 1->b;case 2->c;default->d;};
                     var p1=switch(tri[1]){case 0->a;case 1->b;case 2->c;default->d;};
                     var p2=switch(tri[2]){case 0->a;case 1->b;case 2->c;default->d;};
-                    emitWarpedTri(caps,poseMat,transform,r,g,bl,overlay,light,state,frame,collapsed,maxEdge,maxEdgeSq,
+                    emitWarpedTri(caps,poseMat,transform,r,g,bl,overlay,light,state,frame,collapsed,grounded,maxEdge,maxEdgeSq,
                             p0,p1,p2,.5f,.5f,.5f,.5f,.5f,.5f,sa,sb,sc,e1,e2,n);
                 }
             }
@@ -397,13 +397,13 @@ public final class PropModels {
                 crownToModel.transformPosition(a.set(v[i0],v[i0+1],v[i0+2]));
                 crownToModel.transformPosition(b.set(v[i1],v[i1+1],v[i1+2]));
                 crownToModel.transformPosition(c.set(v[i2],v[i2+1],v[i2+2]));
-                emitWarpedTri(consumer,poseMat,transform,part.red,part.green,part.blue,overlay,light,state,frame,collapsed,maxEdge,maxEdgeSq,
+                emitWarpedTri(consumer,poseMat,transform,part.red,part.green,part.blue,overlay,light,state,frame,collapsed,grounded,maxEdge,maxEdgeSq,
                         a,b,c,v[i0+3],v[i0+4],v[i1+3],v[i1+4],v[i2+3],v[i2+4],sa,sb,sc,e1,e2,n);
             }
         }
     }
     private static void emitWarpedTri(VertexConsumer consumer,Matrix4f poseMat,PoseStack.Pose transform,int r,int g,int bCol,int overlay,int light,
-                                      SqueezeDeform.State state,SqueezeDeform.Frame frame,boolean collapsed,float maxEdge,float maxEdgeSq,
+                                      SqueezeDeform.State state,SqueezeDeform.Frame frame,boolean collapsed,boolean grounded,float maxEdge,float maxEdgeSq,
                                       Vector3f p0,Vector3f p1,Vector3f p2,float u0,float v0,float u1,float v1,float u2,float v2,
                                       Vector3f sa,Vector3f sb,Vector3f sc,Vector3f e1,Vector3f e2,Vector3f n){
         boolean warp=state!=null&&state.active();
@@ -414,7 +414,7 @@ public final class PropModels {
                         sb.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
                         sc.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
                         if(warp){state.warp(frame,sa);state.warp(frame,sb);state.warp(frame,sc);}
-                        if(collapsed){SqueezeDeform.applyCollapse(frame,sa);SqueezeDeform.applyCollapse(frame,sb);SqueezeDeform.applyCollapse(frame,sc);}
+                        if(collapsed){SqueezeDeform.applyCollapse(frame,sa,grounded);SqueezeDeform.applyCollapse(frame,sb,grounded);SqueezeDeform.applyCollapse(frame,sc,grounded);}
                         e1.set(sb).sub(sa);e2.set(sc).sub(sa);n.set(e1).cross(e2);
                         if(n.lengthSquared()<1e-16f)return;
                         n.normalize();
@@ -427,7 +427,7 @@ public final class PropModels {
         }
         sa.set(p0);sb.set(p1);sc.set(p2);
         if(warp){state.warp(frame,sa);state.warp(frame,sb);state.warp(frame,sc);}
-        if(collapsed){SqueezeDeform.applyCollapse(frame,sa);SqueezeDeform.applyCollapse(frame,sb);SqueezeDeform.applyCollapse(frame,sc);}
+        if(collapsed){SqueezeDeform.applyCollapse(frame,sa,grounded);SqueezeDeform.applyCollapse(frame,sb,grounded);SqueezeDeform.applyCollapse(frame,sc,grounded);}
         e1.set(sb).sub(sa);e2.set(sc).sub(sa);n.set(e1).cross(e2);
         if(n.lengthSquared()<1e-16f)return;
         n.normalize();

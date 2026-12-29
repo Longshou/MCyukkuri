@@ -638,7 +638,45 @@ final class SqueezeDeformTest {
                 float worst = worstPenetration(pts, tris);
                 assertTrue(worst >= hairFloor,
                         m.name + " hair clipped by skin under uniform collapse " + state + " worst=" + worst);
+                // Also verify grounded smooth-floor collapse keeps hair clear of skin on remains.
+                List<float[]> gPts = new ArrayList<>(hairPts.size());
+                for (var p : hairPts) {
+                    SqueezeDeform.applyCollapse(m.frame, state.warp(m.frame, tmp.set(p[0], p[1], p[2])), true);
+                    gPts.add(new float[]{tmp.x, tmp.y, tmp.z});
+                }
+                List<float[]> gTris = new ArrayList<>(subSkin.size());
+                for (var t : subSkin) {
+                    SqueezeDeform.applyCollapse(m.frame, state.warp(m.frame, a.set(t[0], t[1], t[2])), true);
+                    SqueezeDeform.applyCollapse(m.frame, state.warp(m.frame, b.set(t[3], t[4], t[5])), true);
+                    SqueezeDeform.applyCollapse(m.frame, state.warp(m.frame, c.set(t[6], t[7], t[8])), true);
+                    gTris.add(new float[]{a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z});
+                }
+                float gWorst = worstPenetration(gPts, gTris);
+                assertTrue(gWorst >= hairFloor,
+                        m.name + " hair clipped by skin under grounded collapse " + state + " worst=" + gWorst);
             }
         }
+    }
+
+    @Test void collapsePreservesBelowZeroOrderInHandAndRestsSmoothlyOnGround() {
+        var frame = SqueezeDeform.Frame.STANDARD;
+        float[] ys = {-3.5f, -2.5f, -1.5f, -0.5f, 0f, 1.5f, 4.8f, 9.6f, 12.8f};
+        float prevHand = Float.NEGATIVE_INFINITY;
+        float prevGround = Float.NEGATIVE_INFINITY;
+        for (float y : ys) {
+            var hand = SqueezeDeform.applyCollapse(frame, new Vector3f(0f, y, -4f), false);
+            assertTrue(hand.y > prevHand, "hand collapse must stay strictly monotone at y=" + y + " got " + hand.y + " <= " + prevHand);
+            if (y < 0f) assertEquals(y * 0.72f, hand.y, 1e-4f, "below-zero point in hand must keep depth without flat clipping");
+            prevHand = hand.y;
+
+            var ground = SqueezeDeform.applyCollapse(frame, new Vector3f(0f, y, -4f), true);
+            assertTrue(ground.y > 0f, "grounded collapse must stay above floor at y=" + y);
+            assertTrue(ground.y > prevGround, "grounded collapse must stay strictly monotone at y=" + y + " got " + ground.y + " <= " + prevGround);
+            prevGround = ground.y;
+        }
+        // Check resting sag at flanks in hand drops lower than center, never clipped flat.
+        var center = SqueezeDeform.applyCollapse(frame, new Vector3f(0f, -3.0f, -4f), false);
+        var flank = SqueezeDeform.applyCollapse(frame, new Vector3f(6.4f, -3.0f, -4f), false);
+        assertTrue(flank.y < center.y && flank.y < -2.4f, "flank must sag below center in hand: center=" + center.y + " flank=" + flank.y);
     }
 }

@@ -730,15 +730,17 @@ public final class YukkuriModel {
     private SqueezeDeform.State squeezeState = SqueezeDeform.State.NONE;
     private SqueezeDeform.Frame squeezeFrame;
     private boolean squeezeCollapsed;
+    private boolean squeezeCollapseGrounded;
     private float squeezeCheekFill;
     private record StruggleBone(int index, int kind, int side, int depth) {}
     private StruggleBone[] struggleBones;
     private int struggleBodyBone = -2;
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
     void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
-    void setSqueezeCollapsed(boolean collapsed) { squeezeCollapsed = collapsed; }
+    void setSqueezeCollapsed(boolean collapsed) { setSqueezeCollapsed(collapsed, false); }
+    void setSqueezeCollapsed(boolean collapsed, boolean grounded) { squeezeCollapsed = collapsed; squeezeCollapseGrounded = collapsed && grounded; }
     void setSqueezeCheekFill(float fill) { squeezeCheekFill = Float.isFinite(fill) ? Math.clamp(fill, 0f, 1f) : 0f; }
-    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; squeezeCollapsed = false; squeezeCheekFill = 0f; }
+    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; squeezeCollapsed = false; squeezeCollapseGrounded = false; squeezeCheekFill = 0f; }
     SqueezeDeform.State squeezeState() { return squeezeState; }
     SqueezeDeform.Frame squeezeFrame() {
         if (squeezeFrame == null) {
@@ -751,7 +753,7 @@ public final class YukkuriModel {
     private void applySqueeze(Vector3f target) {
         if (squeezeState.active()) squeezeState.warp(squeezeFrame(), target);
         if (squeezeCheekFill > 0.02f) SqueezeDeform.applyCheekPuff(squeezeFrame(), squeezeCheekFill, target);
-        if (squeezeCollapsed) SqueezeDeform.applyCollapse(squeezeFrame(), target);
+        if (squeezeCollapsed) SqueezeDeform.applyCollapse(squeezeFrame(), target, squeezeCollapseGrounded);
     }
     boolean squeezeCollapsed() { return squeezeCollapsed; }
     /** Applies squeeze warp and death collapse without altering the accepted living subdivided cheek-puff silhouette. */
@@ -759,7 +761,7 @@ public final class YukkuriModel {
         if (squeezeState.active()) squeezeState.warp(frame, target);
         if (squeezeCollapsed) {
             if (squeezeCheekFill > 0.02f) SqueezeDeform.applyCheekPuff(frame, squeezeCheekFill, target);
-            SqueezeDeform.applyCollapse(frame, target);
+            SqueezeDeform.applyCollapse(frame, target, squeezeCollapseGrounded);
         }
     }
     /** The posed skin of a worn wrap is prepared: overWear vertices are lifted over it as they are skinned. */
@@ -2502,14 +2504,14 @@ public final class YukkuriModel {
             int soleOpacity=ExcitedLeak.soleOpacity(leakOpacity,puffAmount,entity.contactPose().equals("FIXED")||entity.contactPose().equals("SUPINE"));
             var contact=compatible&&(drawingSurfaceMarks||soleOpacity>0||contactWound!=null)
                     ?WoundRenderer.render(entity,expression,soleOpacity,world,stack,buffer,buffers,light,overlay,drawEvidence,
-                            squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed):null;
+                            squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed,squeezeCollapseGrounded):null;
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
                 woundDisplay.render(world,pregnancyBelly,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
             if(!entity.profile().houseBody()&&(!wounds.isEmpty()||entity.squeezeMouthSmear()>0.02f)){
                 float tSec=(entity.level().getGameTime()+partial)/20f;
                 int rb=rootBone();
                 boolean dyingGrip=(entity.visibleSigns()&BodySigns.DYING)!=0&&entity.contactPose().equals("GRIP");
-                SqueezeCleftRenderer.render(id,wounds,entity.squeezeMouthSmear(),dyingGrip,squeezeCheekFill,tSec,rb>=0?world[rb]:null,
+                SqueezeCleftRenderer.render(id,wounds,entity.squeezeMouthSmear(),dyingGrip,false,squeezeCheekFill,tSec,rb>=0?world[rb]:null,
                         squeezeState,squeezeFrame(),stack,buffers,light,overlay);
             }
             if(leakOpacity>0&&!ExcitedLeak.FLOW_FACE.equals(expression))
@@ -2626,11 +2628,11 @@ public final class YukkuriModel {
                     hatProp==null&&accessory,headwear,0f);
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
             if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay,
-                    squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed);
+                    squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed,squeezeCollapseGrounded);
             if(woundDisplay!=null)woundDisplay.render(world,0,stack,buffers,light,overlay);
             if(!house&&(!wounds.isEmpty()||hasRealCracks)){
                 int rb=rootBone();
-                SqueezeCleftRenderer.render(id,wounds,hasRealCracks?1f:0f,hasRealCracks,0f,0f,rb>=0?world[rb]:null,
+                SqueezeCleftRenderer.render(id,wounds,hasRealCracks?1f:0f,hasRealCracks,squeezeCollapseGrounded,0f,0f,rb>=0?world[rb]:null,
                         squeezeState,squeezeFrame(),stack,buffers,light,overlay);
             }
             // Taken last: the body and wound passes above still write into their own buffers.
@@ -2732,7 +2734,7 @@ public final class YukkuriModel {
         if(broken!=null){
             if(squeezeState.active()||squeezeCollapsed){
                 PropModels.renderWarped(broken,8,0,crownMatrix(brokenHatBone()),stack,evidenceBuffers("hat",buffers),
-                        light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed);
+                        light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed,squeezeCollapseGrounded);
                 return;
             }
             stack.pushPose();applyCrownFrame(stack,brokenHatBone());
@@ -2745,7 +2747,7 @@ public final class YukkuriModel {
             var seat=HatGeometry.anchor();float fit=hatDamageDraw.fit();
             m.translate(seat.x,seat.y,seat.z).scale(fit,fit,fit).translate(-seat.x,-seat.y,-seat.z);
             PropModels.renderWarped(hatProp,8,hatDamageDraw.level(),m,stack,evidenceBuffers("hat",buffers),
-                    light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed);
+                    light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed,squeezeCollapseGrounded);
             return;
         }
         stack.pushPose();
@@ -2786,7 +2788,7 @@ public final class YukkuriModel {
         if(squeezeState.active()||squeezeCollapsed){
             var m=crownMatrix(featuresBone()).scale(16f).mul(seat.matrix()).scale(1f/16f);
             PropModels.renderWarped(prop,0,0,m,stack,evidenceBuffers("hat",buffers),
-                    light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed);
+                    light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed,squeezeCollapseGrounded);
             return;
         }
         stack.pushPose();
