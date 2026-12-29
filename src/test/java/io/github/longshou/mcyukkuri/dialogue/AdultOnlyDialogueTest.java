@@ -11,7 +11,12 @@ class AdultOnlyDialogueTest {
             "heat_relief_1", "heat_relief_2", "heat_relief_3",
             "courtship", "courtship_held", "courtship_refused",
             "aftermath_realize", "aftermath_shock",
-            "elope_invite", "elope_leave"
+            "elope_invite", "elope_leave",
+            "confess", "confess_mate",
+            "sukkiri_boast", "sukkiri_boast_ask", "sukkiri_boast_praised",
+            "sukkiri_boast_shock", "sukkiri_boast_wait",
+            "sukkiri_hide", "sukkiri_lie", "sukkiri_naive",
+            "exam_hide_fail"
     );
 
     private static final List<String> SPECIES = List.of(

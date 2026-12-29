@@ -587,7 +587,7 @@ public final class ShopStaff {
         if (y != null && job.kind != Kind.TREAT && job.kind != Kind.FEED_YOUNG) {
             y.life().wakeForService(); // a sleeping animal is woken: the order or the move goes on
             y.getLookControl().setLookAt(staff, 30, 30);
-            if (!y.life().sedated() && !y.coldStiff()) { y.playAction("basket_in"); y.speak("basket_enter"); }
+            if (!y.life().sedated() && !y.coldStiff()) { y.playAction("basket_in"); y.speakTo("basket_enter", staff); }
             if (job.kind == Kind.BUY) ShopWindow.announceSale(level, y);
         }
         GameplayLog.event(staff, "shop", "action=job result=reach kind={} reach={} distance={} call_ticks={} target={} staff_at={} target_at={}", job.kind,
@@ -846,7 +846,7 @@ public final class ShopStaff {
         staff.swing(InteractionHand.MAIN_HAND);
         var tag = HumanCommerce.data(y).copy();
         if (!tag.contains(ShopTrade.FOR_SALE_SINCE)) { tag.putLong(ShopTrade.FOR_SALE_SINCE, level.getGameTime()); HumanCommerce.set(y, tag); }
-        if (!y.life().sedated() && !y.coldStiff()) { y.playAction("basket_out"); y.speak("basket_exit"); }
+        if (!y.life().sedated() && !y.coldStiff()) { y.playAction("basket_out"); y.speakTo("basket_exit", staff); }
         GameplayLog.event(y, "shop", "action=settle result=released shop={} token={} {}={} home={} staff={} stage={} age={}", shop.id, job.token,
                 pen ? "pen" : "nest", nest.toShortString(), !pen, staff.getUUID(), y.family().stageId(), y.family().age());
         end(staff, job, "released");

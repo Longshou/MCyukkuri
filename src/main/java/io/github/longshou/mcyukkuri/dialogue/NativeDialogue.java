@@ -231,7 +231,12 @@ public final class NativeDialogue {
                  "heat_relief_1", "heat_relief_2", "heat_relief_3",
                  "courtship", "courtship_held", "courtship_refused",
                  "aftermath_realize", "aftermath_shock",
-                 "elope_invite", "elope_leave" -> true;
+                 "elope_invite", "elope_leave",
+                 "confess", "confess_mate",
+                 "sukkiri_boast", "sukkiri_boast_ask", "sukkiri_boast_praised",
+                 "sukkiri_boast_shock", "sukkiri_boast_wait",
+                 "sukkiri_hide", "sukkiri_lie", "sukkiri_naive",
+                 "exam_hide_fail" -> true;
             default -> false;
         };
     }
@@ -273,7 +278,7 @@ public final class NativeDialogue {
                     "learned_cue_fear", "learned_cue_owner", "fire_fear", "predator_swat", "predator_cornered",
                     "shelter_removed_fear", "street_kicked",
                     "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
-                    "person_insolent_struck",
+                    "person_insolent_struck", "doll_snatch_flee",
                     "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne",
                     "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                     "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
@@ -378,7 +383,7 @@ public final class NativeDialogue {
                  "contest_yield_polite", "contest_thanks", "contest_yield_complain", "contest_puff", "contest_puff_raid", "contest_puff_fold", "contest_threat",
                  "contest_won_doll",
                  "sumo_start", "sumo_win", "sumo_lose",
-                 "doll_snatch_claim", "doll_stolen", "doll_snatch_defy", "doll_snatch_flee",
+                 "doll_snatch_claim", "doll_stolen", "doll_snatch_defy",
                  "addr_human_hostile_wary", "addr_human_hostile_rude",
                  "addr_predator_remilia", "addr_predator_flandre" -> 2;
             // A junk headwear being put on, refused, mocked or taken off answers the person handling the wearer right now.

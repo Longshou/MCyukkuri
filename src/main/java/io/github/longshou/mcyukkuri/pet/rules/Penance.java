@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.status.CoverSearch;
@@ -596,7 +597,7 @@ public final class Penance {
         voiced = false;
         if (line.isEmpty()) return;
         awaited = true;
-        pet.speakCueTo(BadgeSocial.reactionLine(pet, line, owner), null, 2, owner, said -> {
+        pet.speakCueTo(BadgeSocial.reactionLine(pet, line, owner), FaceRules.Mood.lineStyle(face), 2, owner, said -> {
             awaited = false;
             var heard = NativeDialogue.byKey(pet.getDialogueKey());
             voiced = said && heard != null && (heard.events().contains(line)

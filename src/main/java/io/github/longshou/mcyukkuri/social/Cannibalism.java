@@ -1568,19 +1568,19 @@ public final class Cannibalism extends DriveGoal {
                         entity.forceReaction(YukkuriAction.MOOD_FLICK, "hmph", "corpse_guard_relent", FaceRules.Tier.MEDIUM);
                         entity.beat("corpse_guard_end", "corpse_guard_relent");
                     }
-                    case PURSED -> say("pursed", "corpse_guard_relent");
-                    case TEARY -> say("teary", "corpse_guard_relent");
+                    case PURSED -> say("pursed", "corpse_guard_relent", "plain");
+                    case TEARY -> say("teary", "corpse_guard_relent", "timid");
                 }
                 guardCooldown = RELENT_COOLDOWN;
             }
-            case "gave_up" -> { say(guardAttacks ? "teary" : "cry", "corpse_guard_give_up"); guardCooldown = GAVE_UP_COOLDOWN; }
+            case "gave_up" -> { say(guardAttacks ? "teary" : "cry", "corpse_guard_give_up", "timid"); guardCooldown = GAVE_UP_COOLDOWN; }
             case "yielded" -> guardCooldown = GAVE_UP_COOLDOWN; // its flight spoke for it (PeerDefense)
             case "no_way" -> guardCooldown = NO_WAY_COOLDOWN;
             default -> { }
         }
     }
-    private void say(String face, String line) {
-        entity.forceReaction(face, line, FaceRules.Tier.MEDIUM);
+    private void say(String face, String line, String style) {
+        entity.forceReaction(face, line, FaceRules.Tier.MEDIUM, null, style);
         entity.beat("corpse_guard_end", line);
     }
     private void hunt() {

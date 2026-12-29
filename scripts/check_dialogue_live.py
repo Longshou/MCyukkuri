@@ -38,13 +38,13 @@ FORBIDDEN_OWNER_TERMS = ('家伙', '人类', '你这')
 NON_OWNER_EVENTS = frozenset({
     # Stranger / hostile human address and unowned-only human interactions
     'addr_human_kind', 'addr_human_hostile_wary', 'addr_human_hostile_rude',
-    'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_struggle',
+    'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_stranger_off', 'lead_stranger_look', 'lead_struggle',
     'plea_sad', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
-    'exam_answer_owner_becoming',
+    'exam_answer_owner_becoming', 'wild_plea_keep',
     # Wild / non-owner parent defense (KinWitness owned branch uses kin_plea_nuzzle / kin_plea_kowtow)
     'kin_charge', 'kin_charge_more', 'kin_plea_cry', 'kin_plea_cry_more', 'kin_stand', 'kin_beg',
     # Peer, predator, kin-to-kin, or ambient self-talk (no human owner listener)
-    'badge_proud', 'beg_curse',
+    'badge_proud', 'badge_mock', 'beg_curse',
     'carrion_drawn', 'carrion_look', 'carrion_stench_retreat',
     'corpse_eater_defiant', 'corpse_eater_seen', 'corpse_eater_unwilling',
     'corpse_eater_tempt', 'corpse_eater_tempt_ashamed', 'corpse_eater_tempt_greedy',

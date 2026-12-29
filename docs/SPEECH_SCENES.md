@@ -2,15 +2,21 @@
 
 本页由 `<py> scripts/build_speech_scenes.py --write` 从已完成章节自动生成（`--check` 仅作按需核对，不进门禁）。仅含本项目自撰的场景说明、事件列表、台词数量与缺口清单，不含外部原文或路径。
 
-- 已完成章节：57 章
+- 已完成章节：68 章
 
 | 章节 | 标题 | 事件数 | 新台词 | 旧句保留/改动/替换/删除 | 缺口 |
 | --- | --- | ---: | ---: | --- | ---: |
 | `colony_home_forage` | 筑巢、宣示家门与外出觅食 | 14 | 171 | 0 / 1 / 171 / 0 | 9 |
 | `colony_hunt_bandit` | 聚落狩猎、劫匪突袭与巢穴恐慌 | 11 | 215 | 0 / 0 / 209 / 0 | 6 |
-| `colony_migrate_explore` | 聚落迁徙、探险与配给 | 13 | 166 | 0 / 0 / 196 / 87 | 6 |
+| `colony_migrate_explore` | 聚落迁徙、探险与配给 | 13 | 173 | 0 / 0 / 196 / 87 | 6 |
 | `colony_mold_exile` | 发霉与聚落驱逐 | 13 | 171 | 13 / 36 / 38 / 0 | 4 |
 | `combat_hurt_flee` | 受伤、逃跑与求饶 | 17 | 252 | 0 / 43 / 1138 / 407 | 8 |
+| `count_children` | 数孩子数量（1–9与很多） | 10 | 209 | 0 / 0 / 207 / 0 | 2 |
+| `count_food` | 数食物数量（1–9与很多） | 10 | 209 | 0 / 0 / 207 / 0 | 1 |
+| `count_peers` | 数数（同伴数量） | 10 | 209 | 0 / 0 / 207 / 0 | 1 |
+| `count_stock` | 数存粮与库存（1–9与很多） | 10 | 209 | 0 / 0 / 207 / 0 | 2 |
+| `daily_address_human` | 称呼：人类与捕食者 | 6 | 76 | 0 / 407 / 0 / 4 | 2 |
+| `daily_address_kin` | 称呼：亲属与首领 | 8 | 108 | 0 / 267 / 88 / 9 | 3 |
 | `daily_cold_weather` | 寒冷、下雨与打雷 | 7 | 202 | 0 / 0 / 479 / 4 | 5 |
 | `daily_greet_states` | 带情绪/状态的招呼反应 | 17 | 236 | 0 / 0 / 1096 / 15 | 6 |
 | `daily_hunger_famine` | 饥饿、营养不良与饥荒 | 7 | 152 | 0 / 14 / 176 / 17 | 5 |
@@ -30,11 +36,13 @@
 | `family_heat_courtship` | 发情、求偶与私奔 | 14 | 225 | 0 / 14 / 181 / 51 | 5 |
 | `family_sever_exile` | 断亲驱逐与离家咒骂 | 17 | 202 | 0 / 27 / 705 / 683 | 3 |
 | `family_sever_siblings` | 断绝关系：兄弟姐妹旁观与求情 | 15 | 174 | 0 / 0 / 1151 / 540 | 4 |
-| `family_vow_farewell` | 丧亲誓言与独立告别 | 13 | 183 | 5 / 34 / 10 / 1 | 5 |
+| `family_stem_baby` | 茎生幼体与认亲/孤生 | 6 | 31 | 0 / 0 / 13 / 0 | 2 |
+| `family_vow_farewell` | 丧亲誓言与独立告别 | 13 | 183 | 5 / 34 / 13 / 1 | 5 |
 | `hatless_sanction` | 无帽歧视、嘲笑与驱逐 | 8 | 132 | 1 / 7 / 185 / 0 | 5 |
+| `house_egg_nest_life` | 家屋、蛋与窝生活 | 7 | 38 | 0 / 0 / 69 / 6 | 2 |
 | `pet_boasting` | 吹嘘守规矩与吹嘘爽快 | 10 | 116 | 0 / 0 / 344 / 715 | 5 |
 | `pet_questioning` | 被主人盘问与说谎 | 15 | 193 | 0 / 0 / 2136 / 26 | 5 |
-| `pet_rules_change` | 家规收紧/放宽与旁观 | 18 | 258 | 0 / 0 / 1591 / 0 | 5 |
+| `pet_rules_change` | 家规收紧/放宽与旁观 | 18 | 276 | 0 / 0 / 1591 / 0 | 5 |
 | `pet_rules_confess` | 犯规坦白、辩解与受罚收尾 | 18 | 228 | 0 / 552 / 1386 / 0 | 4 |
 | `player_basket_transport` | 外出笼与收容 | 6 | 198 | 0 / 0 / 149 / 0 | 5 |
 | `player_gentle_touch` | 玩家抚摸与温柔安抚 | 8 | 323 | 3 / 57 / 1121 / 131 | 11 |
@@ -42,27 +50,30 @@
 | `player_insolent_human` | 无礼对待人类 | 6 | 198 | 0 / 0 / 108 / 0 | 4 |
 | `player_kin_grip` | 亲人被人类抓走 | 32 | 291 | 0 / 0 / 715 / 1043 | 6 |
 | `player_leash_walk` | 牵绳散步与催走 | 12 | 192 | 0 / 0 / 1850 / 0 | 6 |
-| `player_pet_requests` | 宠物请求、道谢与撒娇 | 15 | 274 | 2 / 74 / 937 / 108 | 6 |
+| `player_pet_requests` | 宠物请求、道谢与撒娇 | 15 | 274 | 2 / 74 / 953 / 108 | 6 |
 | `player_rename_shaken` | 改名、受惊与事后检查 | 7 | 217 | 19 / 0 / 378 / 1 | 9 |
 | `player_scold_soothe` | 管教、责骂与安抚台阶 | 19 | 263 | 0 / 55 / 1799 / 488 | 7 |
 | `player_stranger_human` | 路遇人类：靠近、打招呼与打人 | 22 | 288 | 0 / 0 / 1865 / 117 | 5 |
-| `player_voice_cmd` | 玩家口令与手势引导 | 13 | 202 | 0 / 9 / 1186 / 852 | 4 |
-| `player_welcome_jealous` | 主人归来与争宠 | 9 | 213 | 0 / 0 / 1325 / 36 | 5 |
+| `player_voice_cmd` | 玩家口令与手势引导 | 13 | 203 | 0 / 9 / 1186 / 852 | 4 |
+| `player_welcome_jealous` | 主人归来与争宠 | 9 | 222 | 0 / 0 / 1325 / 36 | 5 |
+| `predator_life` | 捕食种与猎物互动 | 6 | 50 | 0 / 0 / 120 / 1 | 2 |
 | `rare_non_yukkuri` | 非油库里与红眼异变 | 3 | 80 | 1 / 16 / 45 / 0 | 3 |
 | `social_contest` | 争夺食物、床位与玩具 | 19 | 261 | 0 / 96 / 1277 / 59 | 7 |
 | `social_doll_play` | 抢玩偶与大游乐设施 | 8 | 272 | 0 / 0 / 458 / 4 | 5 |
 | `social_pile_thief` | 护粮堆与抓偷吃 | 16 | 180 | 0 / 0 / 286 / 40 | 5 |
 | `social_quarrel_makeup` | 吵架后道歉和好 | 2 | 124 | 0 / 8 / 132 / 278 | 4 |
 | `social_sumo` | 魔理沙相扑 | 3 | 141 | 0 / 0 / 201 / 2 | 4 |
+| `special_kanroken_shell` | 楼观剑与水下气泡音 | 4 | 52 | 0 / 0 / 36 / 0 | 3 |
+| `special_kotatsu` | 被炉取暖与炖菜 | 6 | 27 | 0 / 0 / 11 / 0 | 2 |
 | `stray_begging` | 乞讨与流浪求生 | 22 | 179 | 2 / 2 / 1195 / 193 | 3 |
 | `stray_junk_headwear` | 破烂头饰与饰品损毁修补 | 8 | 160 | 0 / 0 / 221 / 8 | 7 |
 | `taboo_carrion_corpse` | 食腐、守尸与同类相食 | 17 | 189 | 1 / 2 / 535 / 0 | 5 |
 | `taboo_offer_corpse` | 献身饲亲与哀悼拒食 | 10 | 136 | 0 / 1 / 856 / 0 | 7 |
 | `town_badges` | 徽章荣耀、羡慕与嘲讽 | 22 | 194 | 1 / 3 / 550 / 259 | 3 |
-| `town_exam` | 学校与认证考试 | 9 | 122 | 0 / 18 / 127 / 43 | 5 |
+| `town_exam` | 学校与认证考试 | 9 | 130 | 0 / 18 / 127 / 43 | 5 |
 | `town_shop` | 商店售卖、相亲与许可 | 8 | 211 | 0 / 47 / 162 / 42 | 5 |
 | `water_boat_voyage` | 帽船生活、满载与落水自救 | 23 | 239 | 3 / 33 / 256 / 30 | 8 |
-| `water_left_ashore` | 被留在岸边与等船 | 12 | 88 | 0 / 5 / 120 / 0 | 4 |
+| `water_left_ashore` | 被留在岸边与等船 | 12 | 100 | 0 / 5 / 120 / 0 | 4 |
 
 ## 筑巢、宣示家门与外出觅食（`colony_home_forage`）
 
@@ -101,7 +112,7 @@
 
 聚落在死亡过多、断粮或遭捕食种盯上时，由族长决定搬家并进入商议阶段（migrate_discuss），在场成员按性格反对（migrate_object）或顺从同意（migrate_agree）；随后迁移成员在窝点打包食物（migrate_pack）。小家庭或独居个体决定搬家时会回头告别旧家（migrate_look_back），启程时说出发（migrate_set_out），抵达新址安顿下来说到达（migrate_arrive）；而聚落抵达目前走 hello 分支。子油魔理沙（非亚成）在白天晴朗无聊时发起探险召集（explore_rally），出发点头（explore_depart），未带宝物归来时汇报（explore_return）；聚落首领发配给说 ration_give，成年户主领取说 ration_get；有成员排泄且附近有嗯嗯奴隶时，最多一名严厉目击者会喝令奴隶清理（pit_order）。
 
-**事件与台词数**：`explore_depart`（7）、`explore_rally`（10）、`explore_return`（9）、`migrate_agree`（13）、`migrate_arrive`（15）、`migrate_discuss`（17）、`migrate_look_back`（15）、`migrate_object`（14）、`migrate_pack`（13）、`migrate_set_out`（15）、`pit_order`（12）、`ration_get`（13）、`ration_give`（13）
+**事件与台词数**：`explore_depart`（8）、`explore_rally`（11）、`explore_return`（10）、`migrate_agree`（13）、`migrate_arrive`（16）、`migrate_discuss`（17）、`migrate_look_back`（16）、`migrate_object`（14）、`migrate_pack`（13）、`migrate_set_out`（16）、`pit_order`（12）、`ration_get`（14）、`ration_give`（13）
 
 **缺口与待补**：
 - 聚落搬到空地时没有“抵达新家”的台词，聚落出发时也没有“出发”的台词：Migration.java 把 migrate_look_back / migrate_set_out / migrate_arrive 都只给了 !isSettlement 分支，聚落抵达新空地反而播 hello。
@@ -140,6 +151,71 @@
 - hurt_tame_plea 缺少 owner_bro / owner_sis / owner_master 分支：被信任饲主打伤求饶（hurt_tame_plea）目前只有 plain/timid/hurt_bad/again/polite，未对接宠物对主人的固定称呼分支。
 - plea_sad 命名混淆（收养被拒/商店冷落）：新台词已按拒绝语境重写，重命名需同步迁移所有调用方，暂缓。
 - 旁观打架非胆小个体静音与剪毛区分操作者：属节奏/行为偏好，留作后续按需扩展。
+
+
+## 数孩子数量（1–9与很多）（`count_children`）
+
+成油亲油在归巢或开始喂食时清点可见且能认出的亲生／照料孩子（SpeciesLife.java:262，至少2只时触发），或受测宠物回答数数测验（PetStudy.java:84，1只及以上均可能触发）。当数量超过个体当前的计数上限（Skills.speechCap，幼声上限2、帕秋莉初始9、其余初始3并可随智力与练习升至9）时，改为播放 count_children_many。同耳距12格内若有其他油刚报过相同结果则跳过，避免扎堆复读。
+
+**事件与台词数**：`count_children_1`（27）、`count_children_2`（27）、`count_children_3`（18）、`count_children_4`（18）、`count_children_5`（18）、`count_children_6`（18）、`count_children_7`（18）、`count_children_8`（18）、`count_children_9`（18）、`count_children_many`（29）
+
+**缺口与待补**：
+- 实跑中 count_children_5..9 为 0 次，大多数家庭孩子数 ≤4。：高数字句主要服务于高智/练习后的数数测验与大家庭，保留短句即可不必堆砌花样。
+- 数完发现少了孩子时的焦虑/找孩子反应（PetStudy missing 分支）。：代码已传 band="missing"，但台词没有对应差分。
+
+
+## 数食物数量（1–9与很多）（`count_food`）
+
+油库里在闲聊检查时看到 5 格内有食物（SpeciesLife.java:447-454，食物总数至少 2 份时触发），或受测宠物回答食物数数测验（PetStudy.java:84，1 份及以上均可能触发）。超过当前个体计数上限时播放 count_food_many。
+
+**事件与台词数**：`count_food_1`（27）、`count_food_2`（27）、`count_food_3`（18）、`count_food_4`（18）、`count_food_5`（18）、`count_food_6`（18）、`count_food_7`（18）、`count_food_8`（18）、`count_food_9`（18）、`count_food_many`（29）
+
+**缺口与待补**：
+- 实跑中 count_food_1 与 count_food_4..9 为 0 次。：SpeciesLife.countFood 仅在 food >= 2 时触发；count_food_1 仅在 PetStudy 测验里可能出现。
+
+
+## 数数（同伴数量）（`count_peers`）
+
+油库里在闲聊检查时（SpeciesLife.java:430-445）统计 8 格内同群体、非亲属、非天敌且亲眼看见并认出的同伴，至少 2 只时触发 count_peers_<n>；超过当前个体计数上限时播放 count_peers_many。
+
+**事件与台词数**：`count_peers_1`（27）、`count_peers_2`（27）、`count_peers_3`（18）、`count_peers_4`（18）、`count_peers_5`（18）、`count_peers_6`（18）、`count_peers_7`（18）、`count_peers_8`（18）、`count_peers_9`（18）、`count_peers_many`（29）
+
+**缺口与待补**：
+- count_peers_1 在 SpeciesLife.countPeers() 中有 >=2 限制，正常野生群落几乎不会触发。：保留 count_peers_1 以备动态测试或命令触发，文案简短。
+
+
+## 数存粮与库存（1–9与很多）（`count_stock`）
+
+油库里向存粮堆成功存放食物后，在可以闲聊的状态下有 40% 概率清点真实存粮数量并报数（SpeciesLife.java:231-232，包含数量 1）。超过当前个体计数上限（Skills.speechCap）时改为播放 count_stock_many。耳距 12 格内近期刚报过相同数量则不重复。
+
+**事件与台词数**：`count_stock_1`（27）、`count_stock_2`（27）、`count_stock_3`（18）、`count_stock_4`（18）、`count_stock_5`（18）、`count_stock_6`（18）、`count_stock_7`（18）、`count_stock_8`（18）、`count_stock_9`（18）、`count_stock_many`（29）
+
+**缺口与待补**：
+- count_stock_1（实跑 312 次）和 count_stock_many（实跑 574 次）出现非常频繁，而旧台词几乎千篇一律且带冗余「……」。：本轮重写保留了简短自然、带种族口吻差异的报数，并在 many 处给灵梦/魔理沙增加成油变体。
+- 存粮只剩 1 份时的不安感。：目前 count_stock_1 只表达客观报数，不区分“刚开存粮只有1份”和“吃到只剩1份”；若将来想体现危机感，需要传入存粮增减趋势。
+
+
+## 称呼：人类与捕食者（`daily_address_human`）
+
+当油库里看见并识别附近的人类或捕食种时触发。人类路径在 SpeciesLife.addressHuman(line 379) 按 SpeechAddress.human(relation, insolent) 路由：OWNER_FOND/OWNER_WARY 走 addr_human_owner（21次），FRIEND/STRANGER 走 addr_human_kind（167次），HOSTILE 且非赤油且态度嚣张走 addr_human_hostile_rude（27次），其余敌意或 OWNER_HOSTILE 走 addr_human_hostile_wary（207次）。捕食者路径在 SpeciesLife.greetPredator(line 425) 按捕食者种属触发 addr_predator_remilia（128次）或 addr_predator_flandre（2次）。所有事件均为纯称呼短词，不包含问候套话、讨食命令或自述动作。
+
+**事件与台词数**：`addr_human_hostile_rude`（12）、`addr_human_hostile_wary`（15）、`addr_human_kind`（14）、`addr_human_owner`（20）、`addr_predator_flandre`（5）、`addr_predator_remilia`（10）
+
+**缺口与待补**：
+- addr_human_owner 仅触发 21 次却堆积 179 条长句：旧库把大量打招呼、讨饭、守规矩句子塞进纯称呼事件，并机械复制了全部种属×年龄×关系分支，本轮已精简为短称呼并保留 owner_bro/owner_sis/owner_master。
+- addr_predator_flandre 实跑仅触发 2 次：芙兰在试玩与长跑中远少于蕾米莉亚（128次），保留精简共享与少量种族呼喊即可。
+
+
+## 称呼：亲属与首领（`daily_address_kin`）
+
+当油库里认出并呼唤身边的亲属或首领时触发，主要经 SpeciesLife.greetKin、YukkuriSocial 的同伴问候、FamilyLife 隔水呼唤、FamilyTether 边缘呼唤、DenSeal 叩巢门以及 ChildCall/KinWitness 唤子/应母路径播放。按关系分为妈妈(addr_mother)、爸爸(addr_father)、伴侣(addr_partner)、孩子(addr_child)、兄姐(addr_sibling_elder)、弟妹(addr_sibling_younger)、族长(addr_leader)与帮主(addr_band_boss)。这些事件都是纯称呼短词，不应扩写成带具体行动、地点或抢劫计划的长句；其中 addr_child(6351次)、addr_sibling_elder(4440次)与 addr_mother(3866次)极高频，addr_leader(10次)与 addr_band_boss(1次)极低频。
+
+**事件与台词数**：`addr_band_boss`（8）、`addr_child`（15）、`addr_father`（18）、`addr_leader`（7）、`addr_mother`（19）、`addr_partner`（12）、`addr_sibling_elder`（15）、`addr_sibling_younger`（14）
+
+**缺口与待补**：
+- 子油误拥有 addr_partner 旧台词：旧库给 juvenile 阶段生成了 addr_partner 台词，实际子油不会有伴侣关系，本轮已标记 drop。
+- 捕食种亲属之间不走 greetKin：SpeciesLife.java:394 过滤了 ecology == PREDATOR，野生/宠物捕食种亲属（如蕾米与芙兰）平时不会通过 greetKin 互相喊姐姐/妹妹。
+- addr_band_boss 仅触发 1 次却堆积 72 条长句：帮派首领呼唤在实跑中极罕见，旧库却写了大量带具体抢劫剧情的句子，本轮压缩为短称呼。
 
 
 ## 寒冷、下雨与打雷（`daily_cold_weather`）
@@ -438,6 +514,17 @@
 - 多只兄弟姐妹同时目击时缺少互相附和或拉扯：目前每只旁观者各自按 stance 播一句，没有第二只手足安慰发抖的兄弟姐妹或劝止冷漠者的互动。
 
 
+## 茎生幼体与认亲/孤生（`family_stem_baby`）
+
+茎生幼体出生落地时呼唤周围可能存在的母亲（stem_call_mother，经 speakCueThen 回调 resolveStemAdults）。若有成油愿意收养，成油播 stem_foster_accept；若被拒，成油播 stem_foster_refuse，幼体随即转流浪并播 stem_refused_stray。若周围没有成油但有玩家在场，幼体印随认主并播 stem_owner_imprint；若完全空无一油也无玩家，幼体成为独生流浪并播 stem_alone。
+
+**事件与台词数**：`stem_alone`（4）、`stem_call_mother`（7）、`stem_foster_accept`（8）、`stem_foster_refuse`（4）、`stem_owner_imprint`（4）、`stem_refused_stray`（4）
+
+**缺口与待补**：
+- stem_foster_accept 后幼体的回应：acceptStemFoster 里幼体只播了 joy.wild_kin 动作，没有一句欢呼“有妈妈了！”的回应台词。
+- stem_alone 与“走丢”动作语义混淆：代码借用 fear.lost_parent 脸拍，容易误导玩家以为它之前有父母走散了。
+
+
 ## 丧亲誓言与独立告别（`family_vow_farewell`）
 
 丧亲立誓（GriefVow）在个体失去亲属后由 EmotionCourse 触发：失去伴侣且仍有幼体时说 vow_partner_young，失去父或母时自私者说 vow_blame_parent、否则说 vow_to_mother / vow_to_father，失去一个孩子但仍有其他幼体时说 vow_for_child。独立告别（IndependenceLife）在亚成体准备离家独立时依次触发：开口道别 farewell_say / farewell_say_teary，亲油回应 farewell_bless 或 farewell_cry，蹭脸静音（farewell_close），转身离开 farewell_go，途中回头 farewell_look_back（目前仅 DEVOTED_KIN 最后一次发声）。随后在 PARTING 情绪期间望向远方说 parting_gaze，亲油在孩子走远超过 16 格后以 parting_over 收尾。
@@ -464,6 +551,17 @@
 - hatless_sanction 与 hatless_sanction_drive 在 old-ids.json 中为 0 条（仅存在于 corpus/situation.json）：说明这两事件未像其他 6 事件一样进入 runtime-lines.json 的八种族多档体系，合入时需确认 export 链路覆盖。
 - 亲油不认得自己失帽孩子时的刺痛感：wiki/setting/ornament.md 指出恶霸摘掉孩子帽子后亲油认不出甚至会欺负自己孩子；现有台词未区分“陌生成体 vs 亲眼看着失帽的绝望孩子”，不过说话方按目击原则确实不能说出“这是我的孩子”。
 - 垃圾头饰被嘲笑（anger.junk_mock）未在本章 8 个事件内：Contempt.java:156 另有 junk_mock 路径，设定卡 ornament.md 将垃圾头饰被笑与失帽歧视并列，后续应确认对应章节覆盖。
+
+
+## 家屋、蛋与窝生活（`house_egg_nest_life`）
+
+家油进入或选中新屋窝时播放 house_arrival（fear.house_arrival）。叼起蛋或家什/食物搬运时共用 house_pickup，安放回窝时共用 house_deposit。母油在窝中产蛋播 laid_eggs，蛋成功孵化时照料者播 house_hatched。屋窝受扰动但未毁时播 house_startled，被摧毁后惊慌找新窝播 house_search_home。
+
+**事件与台词数**：`house_arrival`（6）、`house_deposit`（5）、`house_hatched`（5）、`house_pickup`（5）、`house_search_home`（6）、`house_startled`（6）、`laid_eggs`（5）
+
+**缺口与待补**：
+- 贴着蛋听动静（house_listen）：speech-tiers 里写了 4 条“卵先生动了吗”，但代码只有 Phase.LISTEN 没接说话调用，玩家永远听不到。
+- 搬蛋 vs 搬粮的专属台词：因 house_pickup 与 house_deposit 共用事件，搬蛋不能表达疼爱，存粮不能表达嘴馋。
 
 
 ## 吹嘘守规矩与吹嘘爽快（`pet_boasting`）
@@ -498,7 +596,7 @@
 
 主人为某只宠物立下、收紧或放宽一条家规时，当事宠物先按欲望、服从、恐惧与性格在 RuleReaction 中做出反应（收紧：畏缩/赌气后认栽/委屈/接受；放宽：高兴或腼腆并接道谢）。同屋目击的宠物若受同一家规影响且欲望够强或怕主人，会接着嫉妒或同情/戒备旁观。当同伴犯规被抓或受罚时，旁观宠物会按胆量与服从畏缩、咽口水或表态乖巧；日常忍住不破戒时也会自言自语克制。另：rule_blocked 实际属于聚落生育限额（Commons.BIRTH_LIMIT），误归在本章，已按无主人聚落语境重写并标注迁移。
 
-**事件与台词数**：`rule_blocked`（12）、`rule_bystander_fear`（13）、`rule_bystander_good`（13）、`rule_bystander_gulp`（13）、`rule_cower`（13）、`rule_grateful`（15）、`rule_hold`（12）、`rule_hold_bully`（12）、`rule_hold_eat`（14）、`rule_hold_song`（12）、`rule_hold_yard`（12）、`rule_loosen`（18）、`rule_sulk`（17）、`rule_tighten`（22）、`rule_tighten_sad`（16）、`rule_witness_envy`（15）、`rule_witness_wary`（14）、`rule_yield`（15）
+**事件与台词数**：`rule_blocked`（13）、`rule_bystander_fear`（14）、`rule_bystander_good`（14）、`rule_bystander_gulp`（14）、`rule_cower`（14）、`rule_grateful`（16）、`rule_hold`（13）、`rule_hold_bully`（13）、`rule_hold_eat`（15）、`rule_hold_song`（13）、`rule_hold_yard`（13）、`rule_loosen`（19）、`rule_sulk`（18）、`rule_tighten`（23）、`rule_tighten_sad`（17）、`rule_witness_envy`（16）、`rule_witness_wary`（15）、`rule_yield`（16）
 
 **缺口与待补**：
 - owner_bro / owner_sis / owner_master 称呼分支缺失：Conscience.java 传了 lineOwner，但本批 17 个宠物家规事件尚无对应称呼变体句，玩家选定大哥哥/大姐姐/主人后宠物立家规时仍不会叫出固定称呼。
@@ -681,7 +779,7 @@
 
 饲主通过互动轮盘对宠物下达「过来」「跟着」「别动」「回巢」「指方向」五类口令，或反复询问近况、发出玩耍邀请时触发。「过来」时若刚违规或低自控会先犹豫播放 cmd_come_hesitate，到达后按 dread/tie 四档播放 cmd_come；「跟着」途中被附近食物或玩具吸引会触发 cmd_follow_distracted，回神或被再喊时触发 cmd_follow_hurry；「别动」坐不住时触发 cmd_stay_fidget；被训斥罚回窝会触发 cmd_nest_sulk；「指方向」时看懂出发播 cmd_point_go，到达播 cmd_point_arrived，没看懂或故意抗命都错播 cmd_point_watch，无路可达播 cmd_lost；短时间内重复问近况按担心/恐惧占优分流为 ask_repeat_worry / ask_repeat_fear；拒绝玩耍邀请走 AnswerBeat.refusal 播 invite_refuse。
 
-**事件与台词数**：`ask_repeat_fear`（10）、`ask_repeat_worry`（10）、`cmd_come`（62）、`cmd_come_hesitate`（12）、`cmd_follow_distracted`（10）、`cmd_follow_hurry`（10）、`cmd_lost`（10）、`cmd_nest_sulk`（10）、`cmd_point_arrived`（10）、`cmd_point_go`（10）、`cmd_point_watch`（14）、`cmd_stay_fidget`（10）、`invite_refuse`（24）
+**事件与台词数**：`ask_repeat_fear`（10）、`ask_repeat_worry`（10）、`cmd_come`（63）、`cmd_come_hesitate`（12）、`cmd_follow_distracted`（10）、`cmd_follow_hurry`（10）、`cmd_lost`（10）、`cmd_nest_sulk`（10）、`cmd_point_arrived`（10）、`cmd_point_go`（10）、`cmd_point_watch`（14）、`cmd_stay_fidget`（10）、`invite_refuse`（24）
 
 **缺口与待补**：
 - cmd_nest_sulk 缺乏「睡前乖乖回窝」与「被罚反省」的台词区分：PetCommandGoal.java:360 有 bedtime 分支但未配独立台词，玩家晚上叫回窝时宠物只有哈欠没有道晚安或安心话。
@@ -694,7 +792,7 @@
 
 宠物油库里在饲主离开一阵后重新见到饲主归来时，会先判定自身是否畏惧、是否依恋，决定扑跳热情迎接（owner_welcome_leap）、平稳问候（owner_welcome_calm）、走到一半不敢再靠近（owner_welcome_torn），还是留在原地畏缩（owner_welcome_hang_back）或冷淡无视（owner_welcome_aloof）。玩家在交互轮盘对宠物执行「讨厌」操作（非忏悔惩罚期间）时，触发被主人嫌弃的委屈反应（owner_slight）。当宠物亲眼看见同伴正在被饲主抚摸、且自身依恋又冲动时，会凑过去鼓脸抗议（jealous_puff）；若同时性子急躁（RESTLESS），还会把同伴挤开（jealous_shove）；如果没能挤到位置或半途放弃，则在原地失落生闷气（jealous_gave_up）。
 
-**事件与台词数**：`jealous_gave_up`（17）、`jealous_puff`（25）、`jealous_shove`（21）、`owner_slight`（26）、`owner_welcome_aloof`（17）、`owner_welcome_calm`（26）、`owner_welcome_hang_back`（17）、`owner_welcome_leap`（47）、`owner_welcome_torn`（17）
+**事件与台词数**：`jealous_gave_up`（18）、`jealous_puff`（26）、`jealous_shove`（22）、`owner_slight`（27）、`owner_welcome_aloof`（18）、`owner_welcome_calm`（27）、`owner_welcome_hang_back`（18）、`owner_welcome_leap`（48）、`owner_welcome_torn`（18）
 
 **缺口与待补**：
 - 宠物归来迎接后进入 nuzzle（蹭蹭）衔接句：owner_welcome_leap 的后续是 tickOwnerWelcome nuzzle，但目前迎接台词与 nuzzle 间缺少「终于被抱住/蹭到了」的连贯回声。
@@ -702,6 +800,17 @@
 - 吃醋没挤过去后的主人安抚回响：jealous_gave_up 目前无后续；若玩家随后转头抚摸那只生闷气的宠物，能有一句破涕为笑的台词会更完整。
 - owner_slight 对不同关系等级与年龄的细腻差分：当前仅 19 条旧句，且没有 baby/juvenile 专属幼语；本批已补主干差分，落地时可继续补齐幼龄档。
 - 宠物多称呼（owner_bro / owner_sis / owner_master）覆盖：目前只有 owner_welcome_leap 与 1 条 owner_slight 有称呼分支，calm/hang_back/torn/aloof 若要全部用上固定称呼仍需按需扩展。
+
+
+## 捕食种与猎物互动（`predator_life`）
+
+驯化捕食种（蕾米莉亚、芙兰）接受主人命令播 predator_obey（bow+happy），未驯熟抗命播 predator_defy（ignore+hmph），看见受保护油库里强行克制冲动播 predator_restrain（restrain+neutral）。捕食种进食美味肉食/猎物时抽中 predator_meal_tasty。猎物侧：被拍击且 hurtBlow 未被接受时播 predator_swat（说话者是猎物！）；被逼至水边绝境畏缩时播 predator_cornered。
+
+**事件与台词数**：`predator_cornered`（10）、`predator_defy`（6）、`predator_meal_tasty`（9）、`predator_obey`（7）、`predator_restrain`（8）、`predator_swat`（10）
+
+**缺口与待补**：
+- 捕食种主动扑猎/俯冲时的威吓尖啸（predator_screech）：代码仅有常量未接语音，扑猎时缺少压迫感十足的“嘎喔——！”。
+- 捕食种饿极但找不到猎物时的抱怨：目前只有吃上美味猎物时的 predator_meal_tasty，缺乏空飞扑空或挨饿找肉时的专属吐槽。
 
 
 ## 非油库里与红眼异变（`rare_non_yukkuri`）
@@ -786,6 +895,29 @@
 - 亚种（灵胖、螺壳/被炉/水生魔理沙、多毛灵梦、家油）无相扑差分：现有 speech-tiers.json 无亚种相扑台词，均继承基础种。
 
 
+## 楼观剑与水下气泡音（`special_kanroken_shell`）
+
+妖梦种发现或拾回楼观剑时播放 kanroken_found；拔剑迎敌及战斗中（1/3 概率）播放 kanroken_draw（配 anger.myon_draw）；楼观剑丢失或损坏时播放 kanroken_lost（配 sad.kanroken_lost）。此外，当两栖油库里（如螺壳魔理沙）身处水中并尝试说普通低优先级台词（natural <= 1，排除 mouth_muffle 与 sleep）时，YukkuriEntity.java:2656 会全局拦截并强制替换为 shell_underwater。
+
+**事件与台词数**：`kanroken_draw`（16）、`kanroken_found`（16）、`kanroken_lost`（12）、`shell_underwater`（8）
+
+**缺口与待补**：
+- 水下想表达情绪时的区别：因为 YukkuriEntity:2656 把所有 natural<=1 台词统一换成同一批 shell_underwater 气泡音，玩家听不出它是在水下开心冒泡还是受惊呛水。
+- 观楼剑与木棍认知的命名统一：course 文档标题仍写作“观楼剑”，但设定卡与用语规范已定稿为“楼观剑”（ろうかんけん），后续文档需同步统一。
+- 妖梦 red_eye_omen / 失语状态下摸到楼观剑：MyonLife 的发现/拔剑/遗失目前只配了正常说话分支，若红眼失语期发生相同动作，由 YukkuriEntity 全局拦成无词短音，无独立演出说明。
+
+
+## 被炉取暖与炖菜（`special_kotatsu`）
+
+在被炉边或被炉下感到舒服暖和时（TemperatureLife:299, feeling==1）播放 kotatsu_warm；温度过高感到躁热时（feeling==2）播放 kotatsu_hot；被炉损坏且自身正在受冷时（KotatsuLife:94, broken() && coldNow()）播放 kotatsu_broken。炖菜煮熟时播放 kotatsu_stew_ripe；其他油库里靠近向守菜者讨要时播放 kotatsu_stew_ask；守菜者清醒且炖菜被不情愿地拿走时播放 kotatsu_stew_robbed。
+
+**事件与台词数**：`kotatsu_broken`（4）、`kotatsu_hot`（4）、`kotatsu_stew_ask`（6）、`kotatsu_stew_ripe`（3）、`kotatsu_stew_robbed`（4）、`kotatsu_warm`（6）
+
+**缺口与待补**：
+- 守菜者同意分炖菜的回应：有讨要 kotatsu_stew_ask 和被抢 kotatsu_stew_robbed，但缺乏慷慨同意分一口的专属回应台词。
+- 其他种族钻进被炉不想出来：原 speech-tiers 几乎只有魔理沙两句，若灵梦、橙等普通同伴钻到被炉边蹭暖，缺乏种族特色的抱怨或撒娇。
+
+
 ## 乞讨与流浪求生（`stray_begging`）
 
 本章合并了三条独立的乞食与求收养路径。第一条（beg_*）在 BegBite.java：饥饿的流浪油主动靠近嘴里叼着食物的宠物油，经过犹豫、哀求（beg_ask）后，宠物按性格与饥饱选择分食（beg_offer → beg_thanks）、求助饲主（beg_help → beg_curse）或拒绝（beg_refuse）；被拒的流浪油可能再次哀求（beg_plead_again）、绕圈跺脚（beg_pester）、哭泣（beg_cry），或在满足体型与敌意条件时直接抢食（beg_robbed → beg_chase / beg_grudge）。其中 beg_refuse 还被 KotatsuStewGoal.java:204 的暖桌看守者拒绝分炖菜共用。第二条（stray_ask_* / stray_refuse_*）在 PersonGoal.java：流浪油向人类求收养、想被带回家（并非讨食！），分胆小、犹豫、缠人三种开场，以及被拒后的垂头、溜走、咒骂三种反应。第三条（forage_beg_*）在 YukkuriLife.java + HungryBeg.java：空手饥饿的油库里向玩家讨食，按体力与警惕分为空手、胆小、疲惫三种姿态和放弃离开（forage_beg_giveup）。
@@ -860,7 +992,7 @@
 
 玩家带宠物前往徽章会馆参加认证考试（ExamSession）：等待阶段第 1 tick 仅胆小（TIMID）性格播 exam_nervous，其余性格静音做动作。接着自我介绍（复用 introduced），再被问及认不认得主人：已有主人的播 exam_answer_owner（严格按 SpeechAddress.ownerTerm 固定称呼饲主先生/主人/大哥哥/大姐姐），尚未正式认主的播 exam_answer_owner_becoming。公布结果时通过播 exam_pass（随后戴章骄傲复用 badge_proud/badge_pinned）；失败按性格分流：TIMID/ATTACHED 播 exam_fail，BOLD/HARSH 复用 request_sulk，其余播 exam_sorry。另有 3 个事件虽挂在 town_exam 名下但并非考场：exam_answer（PetStudy:85 数数练习成功且 count==0）、exam_unsure（PetStudy:85 数数练习失败）、exam_hide_fail（ConscienceGoal:298 智商<45 藏私胎拙劣露馅）。
 
-**事件与台词数**：`exam_answer`（13）、`exam_answer_owner`（9）、`exam_answer_owner_becoming`（13）、`exam_fail`（14）、`exam_hide_fail`（13）、`exam_nervous`（13）、`exam_pass`（22）、`exam_sorry`（12）、`exam_unsure`（13）
+**事件与台词数**：`exam_answer`（14）、`exam_answer_owner`（9）、`exam_answer_owner_becoming`（14）、`exam_fail`（15）、`exam_hide_fail`（14）、`exam_nervous`（14）、`exam_pass`（23）、`exam_sorry`（13）、`exam_unsure`（14）
 
 **缺口与待补**：
 - 考场等待阶段（BOLD/ATTACHED）开口反应：目前 ExamSession:325-329 仅 TIMID 会播 exam_nervous，BOLD（得意洋洋）与 ATTACHED（黏着主人泪眼汪汪）只做静音动作；玩家带自信型宠物考试时可能会期待一句大话。
@@ -905,7 +1037,7 @@
 
 水生魔理沙带幼体渡水时，若谨慎亲油判断最后一名幼体登船后帽船接近载重上限，会在岸边停顿并看向船体与孩子（load_hesitate）。决定把装不下的孩子暂时留在岸上时（未断亲），按冷淡/温和与首次/再次/最后警告播放 left_ashore_*（共 6 档）。被留岸的孩子随即按自身性格回应 WaitAnswer：沉稳回 wait_calm（首次与再次复用），依恋/胆小首次回 wait_ferry、再次回 wait_again_teary，大胆首次静音鼓脸、再次回 wait_again_puff，高冷首次静音哼甩头、再次回 wait_again_shrug。另外，SetOut 在把孩子留守食物旁时也会调用 left_ashore_warm（但此时不触发孩子作答）。
 
-**事件与台词数**：`left_ashore_again_cold`（5）、`left_ashore_again_warm`（5）、`left_ashore_cold`（5）、`left_ashore_last_cold`（5）、`left_ashore_last_warm`（5）、`left_ashore_warm`（6）、`load_hesitate`（6）、`wait_again_puff`（9）、`wait_again_shrug`（9）、`wait_again_teary`（9）、`wait_calm`（12）、`wait_ferry`（12）
+**事件与台词数**：`left_ashore_again_cold`（6）、`left_ashore_again_warm`（6）、`left_ashore_cold`（6）、`left_ashore_last_cold`（6）、`left_ashore_last_warm`（6）、`left_ashore_warm`（7）、`load_hesitate`（7）、`wait_again_puff`（10）、`wait_again_shrug`（10）、`wait_again_teary`（10）、`wait_calm`（13）、`wait_ferry`（13）
 
 **缺口与待补**：
 - 孩子对“最后警告”没有专属回应：LeaveBehind.java:273 触发 hearWait(parent, memo.coldParent, memo.stage != Stage.FIRST, true)，只传了 again 而未传 last；因此孩子听到“下次可能不回来接你了”时，只会播普通的“又要等下趟”或“噗咕我也想坐”，显得听不懂严重性。

@@ -467,7 +467,7 @@ public final class ShopWindow implements MotorOwner {
         if (!present(customer)) { leave(now, "customer_left"); return; }
         switch (mode) {
             case APPEAL, SHOW_OFF -> {
-                entity.speak("shop_appeal");
+                entity.speakTo("shop_appeal", customer);
                 if (!toGlass() && !startGlassPress()) beginPerformance(now);
             }
             case POLITE -> { entity.speak("hello"); beginPerformance(now); }
@@ -645,7 +645,7 @@ public final class ShopWindow implements MotorOwner {
                 look(sold);
                 entity.speak(BadgeSocial.reactionLine(entity, "badge_envy", sold));
             }
-            case ME_TOO -> entity.speak("shop_appeal");
+            case ME_TOO -> entity.speakTo("shop_appeal", buyer);
             default -> {}
         }
         GameplayLog.event(entity, "shop", "window witness kind={} sold={} kin={} friend={} buyer={} grade={} sold_grade={} esteem={} wariness={} closeness={} fear={} buyer_wariness={} buyer_closeness={} hope={}",
