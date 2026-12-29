@@ -139,7 +139,9 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         var model=YukkuriModel.get(asset(data));
         if(inputs.hasSqueezeShape()){
             var sqState=new SqueezeDeform.State(inputs.keptClamp()>=inputs.keptGrip()?SqueezeDeform.Mode.CLAMP:SqueezeDeform.Mode.GRIP,0f,inputs.keptGrip(),inputs.keptClamp());
+            boolean hasCracks=inputs.wounds().stream().anyMatch(io.github.longshou.mcyukkuri.body.BodyWound::squeezeCrack);
             model.setSqueeze(sqState);
+            model.setSqueezeCollapsed(hasCracks);
             try{
                 model.renderRemains(key,inputs,look,pose,buffers.getBuffer(RenderType.entityCutoutNoCull(look.texture())),buffers,light,overlay);
             }finally{

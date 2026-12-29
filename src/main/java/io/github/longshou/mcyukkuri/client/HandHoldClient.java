@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.ShellItems;
 import io.github.longshou.mcyukkuri.interaction.HandClickRules;
@@ -212,7 +213,7 @@ final class HandHoldClient {
         if (toldFor > 0) toldFor--;
         if (!mc.options.keyUse.isDown()) spent = false;
         var hand = held();
-        boolean free = mc.screen == null && !CareWheelHud.active() && hand != null && LASTING.get(hand.getId()) == Lasting.HELD;
+        boolean free = mc.screen == null && !CareWheelHud.active() && hand != null && (hand.visibleSigns() & BodySigns.DYING) == 0 && LASTING.get(hand.getId()) == Lasting.HELD;
         if (free && mc.options.keyAttack.isDown()) {
             if (++down == SQUEEZE_AFTER) {
                 squeezing = true;
@@ -236,7 +237,9 @@ final class HandHoldClient {
         if (body == null) body = aimed != null ? aimed : toldFor > 0 && told != null && told.isAlive() ? told : null;
         var state = body == null ? null : LASTING.get(body.getId());
         if (state == null) return;
-        String key = "hand.mcyukkuri." + state.name().toLowerCase(Locale.ROOT);
+        String key = state == Lasting.HELD && (body.visibleSigns() & BodySigns.DYING) != 0
+                ? "hand.mcyukkuri.held_dead"
+                : "hand.mcyukkuri." + state.name().toLowerCase(Locale.ROOT);
         var font = mc.font;
         var what = Component.translatable(key, body.getDisplayName());
         var use = mc.options.keyUse.getTranslatedKeyMessage();

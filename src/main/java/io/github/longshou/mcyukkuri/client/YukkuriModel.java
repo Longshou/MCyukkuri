@@ -729,12 +729,14 @@ public final class YukkuriModel {
     private int wear;
     private SqueezeDeform.State squeezeState = SqueezeDeform.State.NONE;
     private SqueezeDeform.Frame squeezeFrame;
+    private boolean squeezeCollapsed;
     private record StruggleBone(int index, int kind, int side, int depth) {}
     private StruggleBone[] struggleBones;
     private int struggleBodyBone = -2;
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
     void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
-    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; }
+    void setSqueezeCollapsed(boolean collapsed) { squeezeCollapsed = collapsed; }
+    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; squeezeCollapsed = false; }
     SqueezeDeform.State squeezeState() { return squeezeState; }
     SqueezeDeform.Frame squeezeFrame() {
         if (squeezeFrame == null) {
@@ -746,6 +748,7 @@ public final class YukkuriModel {
     }
     private void applySqueeze(Vector3f target) {
         if (squeezeState.active()) squeezeState.warp(squeezeFrame(), target);
+        if (squeezeCollapsed) SqueezeDeform.applyCollapse(squeezeFrame(), target);
     }
     /** The posed skin of a worn wrap is prepared: overWear vertices are lifted over it as they are skinned. */
     private boolean wearClear;
@@ -1680,7 +1683,7 @@ public final class YukkuriModel {
         }
         var says=entity==null?null:bodyMotion(entity,partial);
         if(says!=null)bodyLanguage.lay(says,pose);
-        if(entity!=null)applyStruggleLayer(entity,partial);
+        if(entity!=null||squeezeCollapsed)applyStruggleLayer(entity,partial);
         composeWorld();
         bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
         if(care!=null&&care.mouth!=null&&trunk==null&&drawn.pair.approach()!=null){
@@ -2285,6 +2288,26 @@ public final class YukkuriModel {
 
     /** Additive struggle layer over the squeeze pose: body wriggle + thumb push-back + appendage thrashing. */
     private void applyStruggleLayer(YukkuriView entity, float partial) {
+        if (squeezeCollapsed) {
+            initStruggleBones();
+            if (struggleBodyBone >= 0) pose[struggleBodyBone][3] += 10f;
+            for (var sb : struggleBones) {
+                int bi = sb.index;
+                // Limp gravity droop on braids, locks, ears, tails and wings once burst dead.
+                if (sb.kind == 0) {
+                    pose[bi][3] += sb.depth == 0 ? 18f : 12f;
+                    pose[bi][5] += sb.side * 10f;
+                } else if (sb.kind == 1) {
+                    pose[bi][5] += sb.side * 28f;
+                } else if (sb.kind == 2) {
+                    pose[bi][3] += 26f;
+                    pose[bi][5] += sb.side * 22f;
+                } else if (sb.kind == 3) {
+                    pose[bi][3] -= 22f;
+                }
+            }
+            return;
+        }
         if (entity.isDeadOrDying()) return;
         float strength = entity.squeezeStruggle();
         if (strength <= 0.02f) return;

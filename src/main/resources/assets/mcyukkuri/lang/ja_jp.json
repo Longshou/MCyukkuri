@@ -151,6 +151,8 @@
   "hand.mcyukkuri.end.aim": "狙って%s",
   "hand.mcyukkuri.held": "%s を手に持っています",
   "hand.mcyukkuri.held.end": "下ろす",
+  "hand.mcyukkuri.held_dead": "%s（死亡）を手に持っています",
+  "hand.mcyukkuri.held_dead.end": "下ろす",
   "hand.mcyukkuri.pressed": "%s を押さえています",
   "hand.mcyukkuri.pressed.end": "手を離す",
   "hand.mcyukkuri.come": "%s が来ています",

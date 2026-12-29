@@ -141,6 +141,10 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
     }
 
     private static String expression(YukkuriView entity) {
+        if ((entity.visibleSigns() & BodySigns.DYING) != 0 && entity.contactPose().equals("GRIP")) {
+            // Immediate death face: blank lifeless eyes during last words, shut eyes in silent limp death.
+            return entity.level().getGameTime() < entity.speechEnd() ? "dying_blank" : "dying_closed";
+        }
         String face = ParentCarryPresentation.expression(entity, entity.getExpressionId());
         if (FaceLibrary.openMouth(face) && !ParentCarryPresentation.openingMouth(entity)
                 && !StateOverrides.face("death").equals(face)) {
@@ -422,12 +426,14 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             var mode = PoseBridge.mode(preview, carried || hatLock || braidTransfer || !contact.equals("NONE") || adultPose || entity.pairedContact() && !entity.cheekToCheek(),
                     entity.hurtTicks(), entity.deathTicks(), entity.waterDistressPhase(), entity.getBehaviorId());
             if (mode != PoseBridge.Mode.OFF) PoseNeighbors.collect(source, partialTick, start, pose.last().pose());
+            boolean dyingGrip = !preview && (entity.visibleSigns() & BodySigns.DYING) != 0 && entity.contactPose().equals("GRIP");
             var squeezeState = preview
                     ? io.github.longshou.mcyukkuri.pose.SqueezeDeform.State.NONE
                     : SqueezeClient.state(entity, partialTick);
             WoundRenderer.Contact toolContact;
             YukkuriModel.StemFrame stemFrame = null;
             model.setSqueeze(squeezeState);
+            model.setSqueezeCollapsed(dyingGrip);
             try {
             toolContact=model.renderLiving(operated||behavior.equals(Behaviors.SLIDE_DOWN)?"idle":action, operated?0:clock, pose, buffer, packedLight, overlay,
                     entity.hasVisibleAccessory(), operated?Behaviors.IDLE:behavior,phaseTicks,entity.visibleHairLoss(),entity,expression,buffers,wallClearance,

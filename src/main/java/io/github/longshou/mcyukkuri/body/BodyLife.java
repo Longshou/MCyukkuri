@@ -504,6 +504,14 @@ public final class BodyLife {
         var freeSites=SqueezeMarks.pickTearSites(mesh,liveState,frame,true,2);
         float matchSq=2.0f*(frame.halfWidth()/SqueezeDeform.REF_W);
         matchSq*=matchSq;
+        // Burst ALL existing squeeze clefts straight to grade 3 (widest) and split 2 visible cheek/chin edges open too.
+        for(int i=0;i<wounds.size();i++){
+            var old=wounds.get(i);
+            if(!old.squeezeCrack())continue;
+            var wide=old.withSeverity(3);
+            wounds.set(i,wide);
+            if(!entity.profile().houseBody())BodyEffects.emit(entity,"leak",0.45f,WoundPlacement.outlet(entity,wide),WoundPlacement.outward(entity,wide));
+        }
         for(var ts:freeSites){
             if(!mesh.valid(ts.site()))continue;
             var pos=mesh.anchor(ts.site().triangle(),ts.site().u(),ts.site().v());
@@ -517,22 +525,23 @@ public final class BodyLife {
             BodyWound placed;
             if(match>=0){
                 var old=wounds.get(match);
-                placed=old.withSeverity(Math.min(3,Math.max(2,old.severity()+1))).withCrackAngle(Float.isFinite(ts.crackAngle())?ts.crackAngle():old.crackAngle());
+                placed=old.withSeverity(3).withCrackAngle(Float.isFinite(ts.crackAngle())?ts.crackAngle():old.crackAngle());
                 wounds.set(match,placed);
             }else{
                 placed=new BodyWound(ModRandom.identity(entity.getRandom()),WoundKind.TEAR,ts.site().triangle(),ts.site().u(),ts.site().v(),
-                        2,entity.profile().portionScale(),0,0,2,WoundShape.CUT,BodyWound.minPoints(2),ts.crackAngle());
+                        3,entity.profile().portionScale(),0,0,3,WoundShape.CUT,BodyWound.minPoints(3),ts.crackAngle());
                 if(wounds.size()<MAX_WOUNDS)wounds.add(placed);
                 else wounds.set(wounds.size()-1,placed);
             }
-            if(!entity.profile().houseBody())BodyEffects.emit(entity,"hit",0.35f,WoundPlacement.outlet(entity,placed),WoundPlacement.outward(entity,placed));
+            if(!entity.profile().houseBody())BodyEffects.emit(entity,"leak",0.5f,WoundPlacement.outlet(entity,placed),WoundPlacement.outward(entity,placed));
         }
         float avail=Math.max(0f,entity.getHealth()-0.02f);
         float gush=Math.min(avail,Math.max(0.25f,entity.getMaxHealth()*0.08f));
         if(gush>0f){
             entity.setHealth(Math.max(0.02f,entity.getHealth()-gush));
-            if(!entity.profile().houseBody())BodyEffects.emit(entity,"vomit",gush,MouthPlacement.position(entity),entity.getLookAngle());
         }
+        squeezeMouthSmear=1f;
+        if(!entity.profile().houseBody())BodyEffects.emit(entity,"squeeze_death_vomit",Math.max(0.35f,gush),MouthPlacement.position(entity),entity.getLookAngle());
         squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;
         float frozenGrip=keptGrip,frozenClamp=keptClamp;
         refreshWounds();
@@ -776,7 +785,7 @@ public final class BodyLife {
             }
             if(--dying==0)finishDying();else if(dying%20==0)entity.syncBody();return;
         }
-        if(squeezeMouthSmear>0f){
+        if(squeezeMouthSmear>0f&&dying==0){
             squeezeMouthSmear=Math.max(0f,squeezeMouthSmear-1f/260f);
             if(ticks%20==0||squeezeMouthSmear==0f)syncSqueezeMarksNow();
         }

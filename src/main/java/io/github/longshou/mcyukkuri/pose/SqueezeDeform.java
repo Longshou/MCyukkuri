@@ -139,6 +139,21 @@ public final class SqueezeDeform {
     }
 
     /**
+     * Deflated gravity-drape applied on top of the killing squeeze shape once a body bursts dead in hand or lies as
+     * squeezed remains: flatter vertically, wider sideways, and outer flanks drooping over both sides of the hand.
+     */
+    public static Vector3f applyCollapse(Frame frame, Vector3f point) {
+        float w = Math.max(0.5f, frame.halfWidth);
+        float cy = Math.max(0.5f, frame.halfHeight);
+        float xf = Math.clamp(point.x / w, -1.4f, 1.4f);
+        float sy = cy / REF_CY;
+        point.x *= 1.24f;
+        point.y = Math.max(0f, (point.y - cy) * 0.54f + cy * 0.58f - xf * xf * 1.15f * sy);
+        point.z *= 1.18f;
+        return point;
+    }
+
+    /**
      * Single deformation function for all body parts, faces, hair, ornaments, headwear, wraps, wounds and raincoats in model units.
      * At {@link Frame#STANDARD} every constant and falloff matches {@code hand-sketch-1227/engine.js}'s {@code warp()} verbatim.
      */
