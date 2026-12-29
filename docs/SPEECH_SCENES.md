@@ -312,7 +312,6 @@
 
 **缺口与待补**：
 - 孩子听见亲油警报时喊麻麻/拔拔：当前 `ThreatReaction.java:573` 未传 `to_mother` / `to_father`，台词按红线省去亲属称呼，亲情张力略弱。
-- 亲油抛下步行的孩子先逃（低依恋分支）：`ParentCarry.java:2097` 条件恒真导致 `protect_child_flee` 不可达，该戏剧反差实际永远不会出现。
 - 引开捕食者时孩子的回应区分：与亲油呼唤落单孩子共用 `protect_child_worry` / `protect_child_flee`，孩子无法明确表达对亲油的担心。
 - 多种低频分支长期实跑 0 次：`protect_child_selfish`、`protect_angered`、`protect_shield`、`protect_threat`、`afraid_owner` 在无玩家跑图中均为 0 次（虽有代码挂载），需在玩家试玩场专项验证触发率与观感。
 - 通用受惊 `afraid` 跨 22 个系统：不同起因无法点名原因（例如被垃圾帽子吓到、被洪水吓到、被捕食者吓到全说同一池台词）。

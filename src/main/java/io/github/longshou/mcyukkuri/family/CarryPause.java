@@ -5,7 +5,7 @@ package io.github.longshou.mcyukkuri.family;
  * the lasting reason against elapsed time and what the parent perceives at the child instead of using a permanent lock
  * or a flat cooldown. Fleeing never consults this class. No {@code net.minecraft.*} imports.
  */
-final class CarryPause {
+public final class CarryPause {
     /** Distance (blocks) a child or parent must move from the set-down spot before a place-bound reason stops holding. */
     static final double MOVED_AWAY = 1.5;
     /** Distance (blocks) past which separation pulls the parent back toward the child (matches {@code ParentCarry.fallsBehind}). */
@@ -15,9 +15,49 @@ final class CarryPause {
     /** Distance (blocks) within which a child set down beside a sleeping parent remains with her. */
     static final double SLEEP_SIDE = 8.0;
 
-    /** Pure admission gate for auto-starting {@code Task.CARRY}: never restart carry while a set-down is already requested ({@code givingUp}). */
-    static boolean shouldBeginCarry(boolean hasOurs, boolean migrateOrErrand, boolean panicking, boolean predator, boolean givingUp) {
-        return hasOurs && !migrateOrErrand && !panicking && !predator && !givingUp;
+    /** Pure admission gate for auto-starting {@code Task.CARRY}: never restart carry while a set-down is requested or blocked or the carrier cannot run it. */
+    static boolean shouldBeginCarry(boolean hasOurs, boolean migrateOrErrand, boolean panicking, boolean predator,
+                                    boolean givingUp, boolean urgentNeed, boolean sleeping, boolean commandPlaying,
+                                    boolean eating, boolean setDownBlocked) {
+        return hasOurs && !migrateOrErrand && !panicking && !predator && !givingUp
+                && !urgentNeed && !sleeping && !commandPlaying && !eating && !setDownBlocked;
+    }
+
+    /**
+     * Pure retry gate for a failed {@link io.github.longshou.mcyukkuri.motor.action.Release}: never relies on tick-count parity.
+     * Reopens immediately on a new target, after {@code recheckTicks} when the world changed, or after {@code retryAfterTicks}
+     * when {@code allowUnchangedRetry} permits retrying so setting down never ends for good.
+     */
+    public static boolean shouldRetryRelease(boolean hasOutcome, boolean sameTarget, long sinceCheckTicks, long elapsedTicks,
+                                             boolean worldChanged, long recheckTicks, boolean allowUnchangedRetry, long retryAfterTicks) {
+        if (!hasOutcome || !sameTarget) return true;
+        if (sinceCheckTicks < recheckTicks) return false;
+        if (worldChanged) return true;
+        return allowUnchangedRetry && elapsedTicks >= retryAfterTicks;
+    }
+
+    /**
+     * Pure carrier-need rule for ending a carry with {@code carrier_need}: a carrier hungry at lifting still yields once
+     * starving (nutrition below {@code starvingThreshold}, long before damage), and even a tired-only march stops at starvation.
+     */
+    static boolean carrierNeedDue(boolean rescueCold, boolean liftedHungry, float nutrition, float energy,
+                                  double exposureShare, boolean otherUrgent, boolean marchTiredOnly,
+                                  float urgentThreshold, float starvingThreshold) {
+        if (rescueCold) return exposureShare >= 0.90 || nutrition < starvingThreshold || energy < 10f;
+        if (marchTiredOnly) return nutrition < starvingThreshold;
+        if (liftedHungry) return otherUrgent || nutrition < starvingThreshold;
+        return otherUrgent || nutrition < urgentThreshold;
+    }
+
+    /**
+     * Pure admission rule for the last-resort "ground beside me" set-down fallback. Never drops into hazards (water,
+     * pit, hunter), open snow cold, occupied bodies, the carrier's own body, or through a wall.
+     */
+    public static boolean allowsBesideFallback(boolean atHome, boolean walkingChild,
+                                               boolean hazardAtSpot, boolean snowColdAtSpot, boolean warmForBaby,
+                                               boolean occupied, boolean overlapsCarrier, boolean wallBetween) {
+        if (hazardAtSpot || snowColdAtSpot || occupied || overlapsCarrier || wallBetween) return false;
+        return atHome && walkingChild || warmForBaby;
     }
 
     /** The world facts read right now for deciding whether the remembered set-down reason still holds. */
