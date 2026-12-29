@@ -88,8 +88,9 @@ final class ThermalComfortTest {
         assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 1300, 2400, 1.0, 28));
         // High freezing exposure always triggers return even right outside.
         assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 840, 2400, 1.0, 2));
-        // Juvenile chills faster (ageRate 1.5).
-        assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 600, 2400, 1.5, 22));
+        // Juvenile chills faster (ageRate 1.5): at 30 blocks (~1250t needed), 600 triggers return for juvenile but not adult.
+        assertFalse(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 600, 2400, 1.0, 30));
+        assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 600, 2400, 1.5, 30));
     }
 
     @Test
