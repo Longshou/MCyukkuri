@@ -178,6 +178,11 @@ final class Rescue implements Intent {
         var holds = ParentCarry.holdsFor(helper, faller);
         boolean braid = holds.stream().anyMatch(h -> h.reach() == ContactGeometry.Reach.BRAID);
         boolean mouth = holds.stream().anyMatch(h -> h.reach() == ContactGeometry.Reach.MOUTH);
+        // Check the helper's current supported footing first (e.g. if knocked onto a lily pad with the faller directly beneath her).
+        var here = helper.position();
+        if (!helper.isInWaterOrBubble() && SurfaceApproach.supported(helper, here)
+                && ((braid && ContactGeometry.braidGap(helper, here, faller) <= 0)
+                    || (mouth && ContactGeometry.inMouthReach(helper, here, faller)))) return here;
         double radius = SurfaceApproach.supportRadius(helper);
         var fallerVec = Floor.vec(faller.position());
         int edges = 0;

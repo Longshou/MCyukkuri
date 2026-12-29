@@ -807,7 +807,9 @@ final class Ashore implements Intent {
 
     private Paddle dockPaddle(PlacedHatEntity hat, Vec3 dock) {
         return new Paddle(() -> dock, distance -> distance <= DOCKED
-                || distance <= ARRIVE && Waters.moored(hat) && youngCanLand(hat) && Waters.shoreHop(hat, owner) != null);
+                || distance <= ARRIVE && youngCanLand(hat)
+                    && (Waters.moored(hat) || distance <= DOCKED * 2.5)
+                    && Waters.shoreHop(hat, owner) != null);
     }
 
     /** The bank her hop reaches from here is the one she means to land on: she has no bank in mind, it lies by the food or the child she

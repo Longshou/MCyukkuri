@@ -137,6 +137,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     private Vec3 amphibiousSunStand, amphibiousMeetStand;
     private YukkuriEntity amphibiousPeer;
     private final Map<UUID, Long> metAshore = new HashMap<>();
+    /** Transient stall counter for {@code resolve_own_hat} so repeated failed or interrupted trips without approach lose weight (not saved). */
+    private BlockPos reclaimCell;
+    private String reclaimForm;
+    private double reclaimBestDist = Double.POSITIVE_INFINITY;
+    private int reclaimStreak;
 
     private AquaticGoal(YukkuriEntity body) {
         super(body);
@@ -209,6 +214,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         runner.tick();
         var result = runner.result();
         if (result == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
+        recordReclaimEnd(runner, result);
         runner = null;
         return result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST
                 ? ExecutorGate.Step.FAILED : ExecutorGate.Step.DONE;
@@ -217,7 +223,45 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     @Override public void end(String reason) {
         var r = runner;
         runner = null;
-        if (r != null) r.stop(reason);
+        if (r != null) {
+            r.stop(reason);
+            recordReclaimEnd(r, IntentRunner.Result.INTERRUPTED);
+        }
+    }
+
+    private void recordReclaimEnd(IntentRunner finished, IntentRunner.Result result) {
+        if (finished == null || !"resolve_own_hat".equals(finished.intent().id())) return;
+        var hat = AquaticLife.hat(body);
+        if (result == IntentRunner.Result.DONE || hat == null) {
+            reclaimCell = null;
+            reclaimForm = null;
+            reclaimBestDist = Double.POSITIVE_INFINITY;
+            reclaimStreak = 0;
+            return;
+        }
+        var hCell = cell(hat);
+        var hForm = form(hat);
+        double dist = hat.distanceTo(body);
+        if (!Objects.equals(reclaimCell, hCell) || !Objects.equals(reclaimForm, hForm)) {
+            reclaimCell = hCell;
+            reclaimForm = hForm;
+            reclaimBestDist = dist;
+            reclaimStreak = 1;
+        } else if (dist <= reclaimBestDist - 2.0) {
+            reclaimBestDist = dist;
+            reclaimStreak = 0;
+        } else {
+            reclaimStreak = Math.min(reclaimStreak + 1, 8);
+        }
+    }
+
+    /** Pure read of reclaim desire from the last ended attempt's stall record (never mutates during offer evaluation). */
+    private double reclaimWant(PlacedHatEntity hat) {
+        boolean same = Objects.equals(reclaimCell, cell(hat)) && Objects.equals(reclaimForm, form(hat));
+        double dist = hat.distanceTo(body);
+        int streak = same && dist > reclaimBestDist - 2.0 ? reclaimStreak : 0;
+        boolean urgentFood = body.life().nutrition() < HungerDrive.URGENT;
+        return WaterHome.reclaimWant(num("reclaim", 85), streak, body.life().nutrition(), dist, urgentFood);
     }
 
     @Override protected boolean interruptible() {
@@ -727,13 +771,14 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // a hungry young set down on the bank is fed there first (the ground feed takes a portion from the hull's stores beside the bank)
             boolean feedDue = feedDue(body, hat);
             boolean usable = hat == null ? life.custody().worn() : AquaticLife.afloat(hat);
-            var reclaimWorld = hat == null ? null : List.of(cell(hat), form(hat), young.size());
+            var reclaimWorld = hat == null ? null : List.of(cell(hat), form(hat));
             boolean reclaimFailed = hat != null && drive().refused(key("resolve_own_hat"), reclaimWorld);
-            boolean boardable = hat == null || !usable || reclaimFailed || Ferry.canBoard(body, hat);
+            boolean canLaunch = hat != null || !usable || Waters.berth(body) != null || Waters.farShore(body, Set.of()) != null;
+            boolean boardable = hat == null ? canLaunch : !usable || reclaimFailed || Ferry.canBoard(body, hat);
             long now = body.level().getGameTime();
             boolean hereEmpty = body.forage().fruitlessSearch() || body.forageTrip().pilfer().isBare(body.blockPosition(), now);
             boolean hasLarder = hat != null && HullLarder.of(hat) != null && HullLarder.of(hat).has(life::seeksFood);
-            boolean elsewhere = foodNeed > 0 && !landFood && hereEmpty && usable && boardable
+            boolean elsewhere = foodNeed > 0 && !landFood && hereEmpty && usable && boardable && canLaunch
                     && (hasLarder || (hat != null && AquaticLife.afloat(hat)
                             ? Waters.unbareBank(hat, body, p -> body.forageTrip().pilfer().isBare(p, now)) != null
                             : Waters.unbareShore(body, p -> body.forageTrip().pilfer().isBare(p, now))));
@@ -750,7 +795,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                     asleep || noRoom && hungerSeek == 0 || searching || birth || nursery || overladen || feedDue || wetHeld(rain, dusk, soaked));
             // Setting out begins with gathering her young: one she sees strayed from her side pulls the same way, not to a walk home first.
             if (floor(setOut) > 0 && body.family().strayInSight()) setOut += num("stray_pull", 25);
-            var world = setOutFacts(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery, overladen, landFood, hereEmpty, elsewhere, feedDue, headcount.summary());
+            var world = setOutFacts(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery, overladen, landFood, hereEmpty, elsewhere, feedDue);
             boolean setOutFailed = drive().refused(key("set_out"), world);
             if (usable && boardable && !setOutFailed && !reclaimFailed) {
                 var berth = hat == null ? Waters.berth(body) : null;
@@ -784,12 +829,13 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // Newborns ashore go through family loading, never the solo reclaim that may finish aboard without them.
             boolean reclaiming = hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
                     && (leavingWater || !AquaticLife.afloat(hat) || floor(setOut) > 0 && !boardable || setOutFailed);
-            if (reclaiming)
-                out.add(Desire.of(DOMAIN, "resolve_own_hat", num("reclaim", 85), reclaimWorld,
-                        () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), formOrNone(h), body.family().headcount().perceivedNow().size()); },
-                        () -> "hat=" + form(hat), () -> Ashore.reclaim(body)));
+            double reclaimScore = reclaiming ? floor(reclaimWant(hat)) : 0;
+            if (reclaiming && reclaimScore > 0)
+                out.add(Desire.of(DOMAIN, "resolve_own_hat", reclaimScore, reclaimWorld,
+                        () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), formOrNone(h)); },
+                        () -> "hat=" + form(hat) + " streak=" + reclaimStreak, () -> Ashore.reclaim(body)));
             // The way to her hull failed: she still wants the water, and goes to sit by it.
-            if (makingDo || setOutFailed || reclaimFailed || !usable) offerWaterSide(out, reclaiming && !reclaimFailed);
+            if (makingDo || setOutFailed || reclaimFailed || !usable) offerWaterSide(out, reclaiming && !reclaimFailed && reclaimScore > 0);
             var strandedKin = saving || birth || !steadyFooting() ? null : AquaticLife.seenStrandedPassenger(body);
             if (strandedKin != null && (usable || new io.github.longshou.mcyukkuri.motor.action.Grab(strandedKin).grip(body).possible())) {
                 var kinId = strandedKin.getUUID();
@@ -860,27 +906,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (food && eat > 0) out.add(Desire.of(DOMAIN, "eat_aboard", floor(eat + num("eat_bonus", 15)), eatWorld,
                 () -> { var h = AquaticLife.hat(body); var l = h == null ? null : HullLarder.of(h); return List.of(cellOrZero(h), l == null ? 0 : l.count()); },
                 () -> "nutrition=" + Math.round(life.nutrition()) + " stores=" + larder.count(), () -> Provision.eat(body)));
-        // food to fish up: when hungry, or the hold runs low and has floor for it
-        var catchable = (eat > 0 || larder != null && larder.count() < num("stock_portions", 2) && larder.room(hat))
-                ? Waters.food(hat, body, 12) : null;
-        if (catchable != null && !canRow && hat.distanceToSqr(catchable) > Waters.GRAZE_REACH * Waters.GRAZE_REACH) catchable = null;
+        var boatFood = offerBoatForage(out, hat, larder, eat, canRow, true);
+        var catchable = boatFood.catchable();
         var forageWorld = catchable == null ? null : List.of(region(hat), catchable.getUUID());
-        if (catchable != null) {
-            var catchId = catchable.getUUID();
-            var targetFood = catchable;
-            out.add(Desire.of(DOMAIN, "forage", floor(Math.max(eat, num("forage_want", 35))), forageWorld,
-                    () -> List.of(regionOrEmpty(AquaticLife.hat(body)), catchId),
-                    () -> "item=" + targetFood.getItem().getItem() + " at=" + GameplayLog.at(targetFood.position()), () -> Provision.forage(body, targetFood)).on(catchId));
-        }
-        // Water plants growing beside calm water can be grazed straight from the hull when hungry, without risking a failed landing.
-        var waterPlant = eat > 0 && catchable == null ? Waters.waterPlant(hat, body, 12) : null;
+        var waterPlant = boatFood.plant();
         var plantWorld = waterPlant == null ? null : List.of(region(hat), waterPlant, canRow);
-        if (waterPlant != null) {
-            out.add(Desire.of(DOMAIN, "graze_aboard", floor(eat + num("eat_bonus", 15)), plantWorld,
-                    () -> { var h = AquaticLife.hat(body); return List.of(regionOrEmpty(h), waterPlant, h != null && Paddle.canRow(body, h).ok()); },
-                    () -> "plant=" + waterPlant.toShortString() + " nutrition=" + Math.round(life.nutrition()),
-                    () -> Provision.graze(body, waterPlant)));
-        }
         // no stick aboard (never had one, or lost it: one state) and one afloat in sight she can paddle to: fetch it.
         // A capsize or a righting changes the hull itself, so what failed before it is not a fact of this hull any more.
         var floating = stick ? null : Waters.floatingStick(hat, (int) num("stick_sight", 16));
@@ -1082,10 +1112,37 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 && kids.stream().noneMatch(y -> LeaveBehind.leftAshoreLimit(body, y) > 0);
     }
 
+    private record BoatFood(ItemEntity catchable, BlockPos plant) {}
+
+    /** Shared afloat foraging and surface-plant grazing for both owners and sailing young aboard their own hat. */
+    private BoatFood offerBoatForage(List<Desire> out, PlacedHatEntity hat, HullLarder larder, double eat, boolean canRow, boolean stock) {
+        var life = body.life();
+        var catchable = (eat > 0 || stock && larder != null && larder.count() < num("stock_portions", 2) && larder.room(hat))
+                ? Waters.food(hat, body, 12) : null;
+        if (catchable != null && !canRow && hat.distanceToSqr(catchable) > Waters.GRAZE_REACH * Waters.GRAZE_REACH) catchable = null;
+        if (catchable != null) {
+            var catchId = catchable.getUUID();
+            var targetFood = catchable;
+            var forageWorld = List.of(region(hat), catchId);
+            out.add(Desire.of(DOMAIN, "forage", floor(Math.max(eat, num("forage_want", 35))), forageWorld,
+                    () -> List.of(regionOrEmpty(AquaticLife.hat(body)), catchId),
+                    () -> "item=" + targetFood.getItem().getItem() + " at=" + GameplayLog.at(targetFood.position()), () -> Provision.forage(body, targetFood)).on(catchId));
+        }
+        var waterPlant = eat > 0 && catchable == null ? Waters.waterPlant(hat, body, 12) : null;
+        if (waterPlant != null) {
+            var plantWorld = List.of(region(hat), waterPlant, canRow);
+            out.add(Desire.of(DOMAIN, "graze_aboard", floor(eat + num("eat_bonus", 15)), plantWorld,
+                    () -> { var h = AquaticLife.hat(body); return List.of(regionOrEmpty(h), waterPlant, h != null && Paddle.canRow(body, h).ok()); },
+                    () -> "plant=" + waterPlant.toShortString() + " nutrition=" + Math.round(life.nutrition()),
+                    () -> Provision.graze(body, waterPlant)));
+        }
+        return new BoatFood(catchable, waterPlant);
+    }
+
     private static List<Object> setOutFacts(BlockPos at, boolean stick, boolean nearStick, int youngCount, boolean noRoom,
                                             boolean searching, boolean birth, boolean nursery, boolean overladen,
-                                            boolean landFood, boolean hereEmpty, boolean elsewhere, boolean feedDue, Object summary) {
-        return List.of(at, stick, nearStick, youngCount, noRoom, searching, birth, nursery, overladen, landFood, hereEmpty, elsewhere, feedDue, summary);
+                                            boolean landFood, boolean hereEmpty, boolean elsewhere, boolean feedDue) {
+        return List.of(at, stick, nearStick, youngCount, noRoom, searching, birth, nursery, overladen, landFood, hereEmpty, elsewhere, feedDue);
     }
 
     /** Pure live fact reader for {@code set_out}, sampled once at refusal independent of offer eligibility. */
@@ -1095,7 +1152,6 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean rain = AquaticLife.rain(body), dusk = AquaticLife.dusk(body.level()), stick = AquaticLife.stick(body);
         var young = body.family().headcount().perceivedNow();
         boolean nearStick = !stick && Waters.stick(body, 10, true) != null;
-        var headcount = body.family().headcount();
         boolean noRoom = noRoom();
         boolean searching = body.family().searchingChild();
         boolean birth = body.family().shoreBirthDue();
@@ -1107,15 +1163,16 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         long now = body.level().getGameTime();
         boolean hereEmpty = body.forage().fruitlessSearch() || body.forageTrip().pilfer().isBare(body.blockPosition(), now);
         boolean usable = hat == null ? life.custody().worn() : AquaticLife.afloat(hat);
-        boolean reclaimFailed = hat != null && drive().refused(key("resolve_own_hat"), List.of(cell(hat), form(hat), young.size()));
-        boolean boardable = hat == null || !usable || reclaimFailed || Ferry.canBoard(body, hat);
-        boolean elsewhere = foodNeed > 0 && !landFood && hereEmpty && usable && boardable
+        boolean reclaimFailed = hat != null && drive().refused(key("resolve_own_hat"), List.of(cell(hat), form(hat)));
+        boolean canLaunch = hat != null || !usable || Waters.berth(body) != null || Waters.farShore(body, Set.of()) != null;
+        boolean boardable = hat == null ? canLaunch : !usable || reclaimFailed || Ferry.canBoard(body, hat);
+        boolean elsewhere = foodNeed > 0 && !landFood && hereEmpty && usable && boardable && canLaunch
                 && (hasLarderFood || (hat != null && AquaticLife.afloat(hat)
                         ? Waters.unbareBank(hat, body, p -> body.forageTrip().pilfer().isBare(p, now)) != null
                         : Waters.unbareShore(body, p -> body.forageTrip().pilfer().isBare(p, now))));
         boolean feedDue = feedDue(body, hat);
         return setOutFacts(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery,
-                overladen, landFood, hereEmpty, elsewhere, feedDue, headcount.summary());
+                overladen, landFood, hereEmpty, elsewhere, feedDue);
     }
 
     private static List<Object> afloatFacts(List<Integer> region, boolean stick, int youngCount, long ashore, boolean birth,
@@ -1592,39 +1649,46 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean dusk = AquaticLife.dusk(body.level());
         if (ownAfloat) {
             paddleOff(out, own);
+            boolean ownCanRow = Paddle.canRow(body, own).ok();
+            boolean ownShoreHop = Waters.brimAshore(own, body) != null;
+            boolean ownSpentStranded = body.life().energy() <= 0 && !ownCanRow && !ownShoreHop;
+            var ownLarder = HullLarder.of(own);
+            boolean ownHasFood = ownLarder != null && ownLarder.has(body.life()::seeksFood);
+            double ownEat = eat(body);
+            if (ownEat > 0) offerBoatForage(out, own, ownLarder, ownEat, ownCanRow, false);
             long night = Math.floorDiv(body.level().getDayTime(), 24000L);
             boolean stayWithParent = dusk && !AquaticLife.rain(body) && hat != null && AquaticLife.afloat(hat) && AquaticLife.aboard(parent, hat);
             var nightWorld = List.of(region(own), night);
             boolean noNightWater = stayWithParent && drive().refused(key("night_rest"), nightWorld);
             boolean nightReady = stayWithParent && !noNightWater && body.life().drowsy() && !body.life().carrierRestOpen()
                     && Waters.restable(hat) && body.life().readyForCarrierRest();
-            boolean ownCanRow = Paddle.canRow(body, own).ok();
-            boolean ownShoreHop = Waters.brimAshore(own, body) != null;
-            boolean ownSpentStranded = body.life().energy() <= 0 && !ownCanRow && !ownShoreHop;
-            if (nightReady) out.add(Desire.of(DOMAIN, "night_rest", floor(num("night_rest_want", 50)),
+            double ownHunger = hunger(body.life().nutrition());
+            boolean ownHungry = ownHunger > 0 && !ownHasFood;
+            boolean ownStarving = body.life().nutrition() < HungerDrive.STARVING && !ownHasFood;
+            var ownFoodSpot = ownHungry ? foodAshore(body, false) : null;
+            long now = body.level().getGameTime();
+            var ownUnbare = ownHungry && ownFoodSpot == null
+                    ? Waters.unbareBank(own, body, p -> body.forageTrip().pilfer().isBare(p, now)) : null;
+            BlockPos youngToward = ownFoodSpot != null ? BlockPos.containing(ownFoodSpot) : ownUnbare;
+            boolean youngLeaveBare = ownHungry && ownFoodSpot == null && ownUnbare != null;
+            double shoreWant = WaterHome.youngAfloatShoreWant(num("young_return", 60), ownHunger, ownHasFood, ownFoodSpot != null || ownUnbare != null);
+            var ownShoreWorld = List.of(cell(own), body.life().energy() < 30, ownUnbare != null);
+            boolean ownShoreFailed = drive().refused(key("come_ashore"), ownShoreWorld);
+            if (ownHungry && (ownShoreFailed || ownSpentStranded || !ownCanRow && !ownShoreHop))
+                AquaticLife.callForHelp(body);
+            if (nightReady && !ownStarving) out.add(Desire.of(DOMAIN, "night_rest", floor(num("night_rest_want", 50)),
                     () -> List.of(regionOrEmpty(AquaticLife.hat(body)), Math.floorDiv(body.level().getDayTime(), 24000L)),
                     () -> "convoy dusk energy=" + Math.round(body.life().energy()), () -> new NightRest(body, true)));
-            else if (convoying && !noNightWater && ownCanRow) out.add(Desire.of(DOMAIN, "convoy", num("convoy_want", 65), convoyWorld, convoyReader, () -> "parent=" + parent.getUUID() + " own_hat=afloat",
+            else if (convoying && !noNightWater && ownCanRow && !ownStarving) out.add(Desire.of(DOMAIN, "convoy", num("convoy_want", 65), convoyWorld, convoyReader, () -> "parent=" + parent.getUUID() + " own_hat=afloat",
                     () -> new Convoy(body, parent)));
             else {
-                double shoreWant = floor(num("young_return", 60));
-                var ownLarder = HullLarder.of(own);
-                boolean ownHasFood = ownLarder != null && ownLarder.has(body.life()::seeksFood);
-                boolean ownHungry = hunger(body.life().nutrition()) > 0 && !ownHasFood;
-                var ownFoodSpot = ownHungry ? foodAshore(body, false) : null;
-                long now = body.level().getGameTime();
-                var ownUnbare = ownHungry && ownFoodSpot == null
-                        ? Waters.unbareBank(own, body, p -> body.forageTrip().pilfer().isBare(p, now)) : null;
-                BlockPos youngToward = ownFoodSpot != null ? BlockPos.containing(ownFoodSpot) : ownUnbare;
-                boolean youngLeaveBare = ownHungry && ownFoodSpot == null && ownUnbare != null;
-                var ownShoreWorld = List.of(cell(own), body.life().energy() < 30, ownUnbare != null);
-                boolean ownShoreFailed = drive().refused(key("come_ashore"), ownShoreWorld);
-                if (ownCanRow || ownShoreHop) out.add(Desire.of(DOMAIN, "come_ashore", shoreWant, ownShoreWorld,
+                if (ownCanRow || ownShoreHop) out.add(Desire.of(DOMAIN, "come_ashore", ownStarving ? shoreWant : floor(shoreWant), ownShoreWorld,
                         () -> List.of(cellOrZero(AquaticLife.hat(body)), body.life().energy() < 30,
                                 ownHungry && ownFoodSpot == null && AquaticLife.hat(body) != null
                                         && Waters.unbareBank(AquaticLife.hat(body), body, p -> body.forageTrip().pilfer().isBare(p, body.level().getGameTime())) != null),
-                        () -> "own_hat=afloat", () -> Ashore.come(body, youngToward, youngLeaveBare)));
-                boolean ownRestUrgent = ownSpentStranded && !(ownHasFood && eat(body) > 0);
+                        () -> "own_hat=afloat hunger=" + Math.round(ownHunger), () -> Ashore.come(body, youngToward, youngLeaveBare))
+                        .as(ownStarving ? Tier.URGENT : Tier.ORDINARY));
+                boolean ownRestUrgent = ownSpentStranded && !(ownHasFood && ownEat > 0);
                 boolean ownStranded = ownShoreFailed || !ownShoreHop || ownHungry && ownFoodSpot == null && ownUnbare == null;
                 if ((ownSpentStranded || !dusk && body.life().drowsy()) && !body.life().carrierRestOpen() && Waters.restable(own)
                         && (ownSpentStranded || youngResting || ownShoreFailed || !ownShoreHop)
@@ -1639,10 +1703,12 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         } else if (convoying && AquaticLife.ashore(body)) {
             out.add(Desire.of(DOMAIN, "convoy", num("convoy_want", 65), convoyWorld, convoyReader, () -> "parent=" + parent.getUUID() + " own_hat=" + (own == null ? "worn" : form(own)),
                     () -> new Convoy(body, parent)));
-        } else if (own != null && AquaticLife.ashore(body) && Ashore.canReclaim(body, own))
-            out.add(Desire.of(DOMAIN, "resolve_own_hat", num("reclaim", 85),
+        } else if (own != null && AquaticLife.ashore(body) && Ashore.canReclaim(body, own)) {
+            double ownReclaimScore = floor(reclaimWant(own));
+            if (ownReclaimScore > 0) out.add(Desire.of(DOMAIN, "resolve_own_hat", ownReclaimScore,
                     () -> { var o = AquaticLife.hat(body); return List.of(cellOrZero(o), formOrNone(o), body.blockPosition()); },
-                    () -> "hat=" + form(own), () -> Ashore.reclaim(body)));
+                    () -> "hat=" + form(own) + " streak=" + reclaimStreak, () -> Ashore.reclaim(body)));
+        }
         var ride = AquaticLife.riding(body);
         var larder = HullLarder.of(ride);
         double eat = eat(body);

@@ -500,8 +500,13 @@ public final class EscapeWater implements Intent {
     private List<Vec3> scan(int radius) {
         var out = new ArrayList<Vec3>();
         var at = body.blockPosition().below();
-        for (var pos : BlockPos.betweenClosed(at.offset(-radius, -DOWN, -radius), at.offset(radius, UP, radius)))
-            if (body.level().hasChunkAt(pos)) SurfaceApproach.collectStands(body, pos, out);
+        for (var pos : BlockPos.betweenClosed(at.offset(-radius, -DOWN, -radius), at.offset(radius, UP, radius))) {
+            if (!body.level().hasChunkAt(pos)) continue;
+            // Skip fragile non-sturdy pads floating over water (e.g. lily pads) so escape never maroons a body on an unwalkable island.
+            if (body.level().getFluidState(pos.below()).is(FluidTags.WATER)
+                    && !body.level().getBlockState(pos).isFaceSturdy(body.level(), pos, Direction.UP)) continue;
+            SurfaceApproach.collectStands(body, pos, out);
+        }
         return out;
     }
 }

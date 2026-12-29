@@ -173,6 +173,44 @@ public final class WaterHome {
     }
 
     /**
+     * How strongly she goes after her own hat right now, weighed against fullness, distance and repeated failed or
+     * interrupted attempts without progress. A close hat or a well-fed body with no stalled streak keeps the full wish;
+     * repeated stalls or starving far from the hat drop the wish so foraging and shelter win instead of looping.
+     */
+    public static double reclaimWant(double base, int failedStreak, double nutrition, double distance, boolean urgentFood) {
+        if (base <= 0) return 0;
+        double streak = Math.pow(0.6, Math.min(Math.max(failedStreak, 0), 6));
+        double fullness = distance <= 4 ? 1.0 : Math.clamp(0.25 + 0.75 * Math.clamp(nutrition, 0, 100) / 55.0, 0.25, 1.0);
+        double want = base * streak * fullness;
+        if (urgentFood && (failedStreak > 0 || distance > 8)) want = Math.min(want, 20);
+        return want;
+    }
+
+    /**
+     * How strongly a lone sailing juvenile aboard its own hat wants to come ashore. Fed or stocked with boat food keeps
+     * the baseline wish; starving with empty stores escalates with hunger (above baseline and past the refusal lapse step)
+     * so it retries reachable banks instead of idling on a refused landing until death.
+     */
+    public static double youngAfloatShoreWant(double base, double hungerNeed, boolean hasBoatFood, boolean shoreFoodKnown) {
+        if (hasBoatFood || hungerNeed <= 0) return base;
+        double climb = Math.min(40, hungerNeed * (shoreFoodKnown ? 0.5 : 0.3));
+        return Math.min(100, Math.max(base, base + climb));
+    }
+
+    /**
+     * Whether a hard rock during {@code ROCKING} (before an actual {@code capsize()} flip) throws a rider into the water.
+     * A live, kind/attached carrier aboard with energy left braces her head rider and catches a spent brim rider
+     * ({@code riderEnergy <= RAIN_ESCAPE_ENERGY}); unattended, cold/detached, or spent carriers still shed them honestly.
+     */
+    public static boolean rockThrowsRider(boolean head, boolean carrierPresent, int friendliness, int attachment,
+                                          int intelligence, double riderEnergy, double carrierEnergy) {
+        if (!carrierPresent || carrierEnergy <= 0) return true;
+        boolean kindOrAttached = friendliness >= 55 || attachment >= 55 || (intelligence <= 25 && friendliness >= 75);
+        if (!kindOrAttached) return true;
+        return !head && riderEnergy > RAIN_ESCAPE_ENERGY;
+    }
+
+    /**
      * The wish once her other concerns are counted, the same for setting out and for sitting by the water: what an errand across the
      * water adds, less twice what holds her ashore, less the night where she spends it on land; nothing while something keeps her.
      */

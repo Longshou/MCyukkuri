@@ -48,6 +48,20 @@ final class BrimPerformance extends Goal {
         var hat = head != null ? head : body.getVehicle() instanceof PlacedHatEntity ride ? ride : null;
         if (hat == null || !(hat.behavior() instanceof HullAfloat hull) || !hull.brimFall()) return false;
         if (head == null && !PlayAboard.onBrim(body, hat)) return false;
+        YukkuriEntity carrier = head != null ? (body.getVehicle() instanceof YukkuriEntity y ? y : null)
+                : (hat.owner() != null && hat.owner().getVehicle() == hat && hat.owner().isAlive() ? hat.owner() : null);
+        boolean carrierPresent = carrier != null && carrier.isAlive() && !carrier.life().isSleeping();
+        var personality = carrierPresent ? carrier.life().personality() : null;
+        if (!WaterHome.rockThrowsRider(head != null, carrierPresent,
+                personality == null ? 0 : personality.friendliness(),
+                personality == null ? 0 : personality.attachment(),
+                personality == null ? 50 : personality.intelligence(),
+                body.life().energy(),
+                carrierPresent ? carrier.life().energy() : 0)) {
+            GameplayLog.limited(body, "aquatic", "brim_hold", 200, "play hold_through_rock hat={} from={} energy={}",
+                    hat.getUUID(), head != null ? "head" : "brim", Math.round(body.life().energy()));
+            return false;
+        }
         var outward = body.position().subtract(hat.position()).multiply(1, 0, 1).normalize();
         Vec3 thrown = hat.getDeltaMovement().add(outward.scale(HullPresentation.number("throw_horizontal")));
         // the shared head shed: a real dismount off the carrier, then the normal escape or rescue
