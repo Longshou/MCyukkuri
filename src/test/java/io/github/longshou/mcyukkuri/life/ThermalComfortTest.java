@@ -1,10 +1,12 @@
 package io.github.longshou.mcyukkuri.life;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-class ThermalComfortTest {
+final class ThermalComfortTest {
     @Test void exposureTracksTheFeltDeficitAndAge() {
         assertEquals(1, ThermalComfort.exposureRate(-.8, .2, 1), 1e-9);
         assertEquals(.5, ThermalComfort.exposureRate(-.3, .2, 1), 1e-9);
@@ -57,5 +59,64 @@ class ThermalComfortTest {
         assertTrue(ThermalComfort.refugeAllowed(true, true, 0, false, true));
         assertTrue(ThermalComfort.refugeAllowed(false, true, 0, false, false));
         assertTrue(ThermalComfort.refugeAllowed(true, false, 0, false, false));
+    }
+
+    @Test
+    void ieeeFloatBurrowReadingIsNotCold() {
+        double daytimeBurrow = 0.0 + (-0.8) + 1.0; // 0.19999999999999996
+        assertFalse(ThermalComfort.isCold(daytimeBurrow, 0.2, 0.0));
+        assertFalse(ThermalComfort.isFreezing(daytimeBurrow, 0.0));
+        assertEquals(0.0, ThermalComfort.exposureRate(daytimeBurrow, 0.2, 1.0), 1e-9);
+        assertTrue(ThermalComfort.isCold(0.05, 0.2, 0.0));
+        assertFalse(ThermalComfort.isFreezing(0.05, 0.0));
+        assertTrue(ThermalComfort.isFreezing(0.0, 0.0));
+        assertTrue(ThermalComfort.isFreezing(-0.8, 0.0));
+    }
+
+    @Test
+    void urgentColdRejectsFreezingSunbask() {
+        assertFalse(ThermalComfort.sunBaskAllowed(true, -0.5, 0.0));
+        assertTrue(ThermalComfort.sunBaskAllowed(false, -0.5, 0.0));
+        assertTrue(ThermalComfort.sunBaskAllowed(true, 0.1, 0.0));
+    }
+
+    @Test
+    void returnMarginScalesWithDistanceAndFreezingExposure() {
+        assertFalse(ThermalComfort.mustReturnForWarmth(0.25, 0.2, 0.0, 1500, 2400, 1.0, 30));
+        assertFalse(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 200, 2400, 1.0, 8));
+        // Farther from home forces earlier return: at 28 blocks (~1180t needed), exposure 1300 leaves only 1100t.
+        assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 1300, 2400, 1.0, 28));
+        // High freezing exposure always triggers return even right outside.
+        assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 840, 2400, 1.0, 2));
+        // Juvenile chills faster (ageRate 1.5): at 30 blocks (~1250t needed), 600 triggers return for juvenile but not adult.
+        assertFalse(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 600, 2400, 1.0, 30));
+        assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 600, 2400, 1.5, 30));
+    }
+
+    @Test
+    void refugeScorePrefersFarInsulatedBurrowOverFreezingSunbeam() {
+        double burrowDay = ThermalComfort.refugeScore(30, -0.8, 0.2, 0.2, 0.0, true, false, false);
+        double burrowNight = ThermalComfort.refugeScore(30, -0.8, 0.05, 0.2, 0.0, true, false, false);
+        double sunSnow = ThermalComfort.refugeScore(0, -0.8, -0.5, 0.2, 0.0, false, false, true);
+        assertTrue(burrowDay < sunSnow);
+        assertTrue(burrowNight < sunSnow);
+    }
+
+    @Test
+    void warmthDesireAndAvailabilityScaleWithColdUrgency() {
+        assertEquals(42.0, ThermalComfort.warmthDesire(false, false, false, 0.0, false), 1e-9);
+        assertEquals(78.0, ThermalComfort.warmthDesire(true, false, false, 0.0, false), 1e-9);
+        double fresh = ThermalComfort.warmthDesire(true, true, true, 0.0, false);
+        double chilled = ThermalComfort.warmthDesire(true, true, true, 0.25, false);
+        double urgent = ThermalComfort.warmthDesire(true, true, true, 0.5, true);
+        assertEquals(20.0, fresh, 1e-9);
+        assertTrue(chilled >= 64.0 && chilled < urgent);
+        assertTrue(urgent >= 90.0 && urgent <= 95.0);
+
+        assertFalse(ThermalComfort.warmthAvailable(25f, false, false));
+        assertTrue(ThermalComfort.warmthAvailable(25f, true, false));
+        assertTrue(ThermalComfort.warmthAvailable(15f, true, true));
+        assertFalse(ThermalComfort.warmthAvailable(10f, true, true));
+        assertTrue(ThermalComfort.warmthAvailable(10f, true, false));
     }
 }

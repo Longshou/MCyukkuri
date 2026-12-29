@@ -79,10 +79,29 @@ public final class EgressPolicy {
         return Long.compare(distA, distB);
     }
 
+    /** Orders reachable open-sky exits from under cover: higher ground first (preferring a pit rim over its floor), then closer distance. */
+    public static int compareExitAims(int hereX, int hereY, int hereZ, int ax, int ay, int az, int bx, int by, int bz) {
+        int bandA = ay > hereY ? 0 : ay == hereY ? 1 : 2;
+        int bandB = by > hereY ? 0 : by == hereY ? 1 : 2;
+        if (bandA != bandB) return Integer.compare(bandA, bandB);
+        if (bandA == 0 && ay != by) return Integer.compare(by, ay);
+        long distA = (long) (ax - hereX) * (ax - hereX) + (long) (az - hereZ) * (az - hereZ);
+        long distB = (long) (bx - hereX) * (bx - hereX) + (long) (bz - hereZ) * (bz - hereZ);
+        return Long.compare(distA, distB);
+    }
+
     /** True once the body has reached close enough to {@code aim} (within 2 blocks horizontally and at or within 1 block of its height). */
     public static boolean aimReached(int hereX, int hereY, int hereZ, int aimX, int aimY, int aimZ) {
         long dx = hereX - aimX, dz = hereZ - aimZ;
         return dx * dx + dz * dz <= 4 && hereY >= aimY - 1;
+    }
+
+    /** True only once the body's center is squarely over the upper step (not perched outside its rim where it slides back). */
+    public static boolean stepReached(boolean onGround, double hereX, double hereY, double hereZ,
+                                      int stepX, int stepY, int stepZ) {
+        if (!onGround || hereY < stepY - 1e-3) return false;
+        double dx = hereX - (stepX + 0.5), dz = hereZ - (stepZ + 0.5);
+        return Math.abs(dx) <= 0.45 && Math.abs(dz) <= 0.45;
     }
 
     /** Keeps the current egress aim until it is reached, unloaded, or has no viable step left (preventing aim spinning across probes). */
@@ -133,8 +152,12 @@ public final class EgressPolicy {
         return Math.clamp(28.0 - hunger * 0.24 + stuck * 0.002, 22.0, 28.0);
     }
 
-    /** Max repeated calls at the same stuck anchor: fewer as hunger worsens so even young/timid stop calling well before starving. */
+    /** Max repeated calls at the same stuck anchor before resting or hearing someone new. */
     public static final int MAX_CALLS_WITHOUT_WAY = 3;
+    /** Ticks a starving body waits after exhausting its call cap before calling again in hope someone came within earshot. */
+    public static final int STARVING_RECALL_TICKS = 1200;
+    /** Ticks with no viable egress action before a starving body with strength left reopens failed steps and rotates sides. */
+    public static final int STUCK_RETRY_TICKS = 600;
 
     public static int maxCalls(float nutrition) {
         if (nutrition >= 20f) return MAX_CALLS_WITHOUT_WAY;
@@ -150,7 +173,20 @@ public final class EgressPolicy {
 
     /** Whether a body stuck at this anchor should call again. */
     public static boolean canCall(int callsAtAnchor, float nutrition) {
-        return callsAtAnchor < maxCalls(nutrition);
+        return canCall(callsAtAnchor, nutrition, false, 0);
+    }
+
+    /** Whether a body stuck at this anchor should call again: starving bodies retry when hearing someone new or after resting. */
+    public static boolean canCall(int callsAtAnchor, float nutrition, boolean heardSomeone, long ticksSinceLastCall) {
+        if (callsAtAnchor < maxCalls(nutrition)) return true;
+        return nutrition < STARVING_FALLBACK && (heardSomeone || ticksSinceLastCall >= STARVING_RECALL_TICKS);
+    }
+
+    /** True when a hungry body with strength left must reopen failed egress steps and probe a fresh side instead of freezing forever. */
+    public static boolean shouldReopenAttempts(float nutrition, float energy, float minDigEnergy,
+                                               boolean noAction, long ticksSinceProgress, boolean energyRecovered) {
+        return nutrition < HUNGER_TRIGGER && energy >= minDigEnergy && noAction
+                && (energyRecovered || ticksSinceProgress >= STUCK_RETRY_TICKS);
     }
 
     /** Desperate walkers (starving, or very hungry with an exhausted food search) may cross a group pit at high cost instead of starving behind it. */

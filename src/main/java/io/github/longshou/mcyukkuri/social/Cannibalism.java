@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.DangerMath;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.intent.Chooser;
@@ -813,14 +814,28 @@ public final class Cannibalism extends DriveGoal {
     }
     private record AvoidKey(UUID smell, @Nullable UUID turnedDown) {}
 
+    private double liveDangerPull() {
+        var fix = entity.danger().threatFix();
+        if (fix == null || !fix.perceived() || fix.live() == null || !fix.live().isAlive()) return 0.0;
+        if (fix.predator() ? entity.myon().brave()
+                : !(fix.human() && entity.danger().isHostile(fix.id()) || entity.danger().hasHarm(fix.id()))) return 0.0;
+        return DangerMath.liveDangerPull(fix.predator(), entity.life().personality().fear(fix.id()), fix.distance(entity));
+    }
+
     /** Walking out of a smell it bears badly (a body it just turned down is looked at first). Reads only; the route is found when it commits. */
     private void smell(List<Desire> out, @Nullable RemainsEntity turnedDown) {
         var smell = smelled();
         if (smell == null) return;
         float n = entity.life().nutrition();
         boolean soleFood = n < 30f && entity.habitat().pileHasFoodNear(smell.at(), 6.0);
-        double strength = CannibalDrive.avoidStrength(smell.desire(), n, soleFood);
-        Tier tier = strength < 40.0 && n < 20f ? Tier.ORDINARY : Tier.URGENT;
+        double dangerPull = liveDangerPull();
+        double strength = CannibalDrive.avoidStrength(smell.desire(), n, soleFood, dangerPull);
+        if (dangerPull > 0.0 && strength <= 0.0) return;
+        var home = entity.habitat().shelter();
+        boolean nearColdHome = entity.life().temperature().cold() && home != null
+                && Vec3.atCenterOf(home.getBlockPos()).distanceToSqr(smell.at()) <= 10.0 * 10.0;
+        if (nearColdHome) strength = Math.min(strength, entity.life().temperature().urgentWarmthTier() ? 20.0 : 35.0);
+        Tier tier = dangerPull > 0.0 || nearColdHome || strength < 40.0 && n < 20f ? Tier.ORDINARY : Tier.URGENT;
         var key = new AvoidKey(smell.id(), turnedDown == null ? null : turnedDown.getUUID());
         out.add(want(AVOID, key, strength, tier, smell.id(), (int) (smell.excess() * 10)));
     }
@@ -1087,7 +1102,7 @@ public final class Cannibalism extends DriveGoal {
         if (!ok || elapsed > limit()) return false;
         var watched = watchedBody();
         return switch (mode) {
-            case AVOID -> avoiding == null || avoiding.remains().isAlive();
+            case AVOID -> liveDangerPull() <= 0.0 && (avoiding == null || avoiding.remains().isAlive());
             case CARRION -> body != null && body.isAlive() && mayEat(body);
             case REFUSE -> body != null && body.isAlive() && mayEat(body) && refuseEnd == null;
             case HUNT -> prey != null && prey.isAlive() && !prey.body().dying() && bites < 6 && entity.life().nutrition() < 30

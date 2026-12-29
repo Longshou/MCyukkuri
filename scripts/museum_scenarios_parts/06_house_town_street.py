@@ -2760,7 +2760,7 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
     smoke=dict(ticks=700, commands=[*_DANCE_OWNER, *_DANCE_STAY,
         # The watcher does not stroll off before the first shake has been seen.
-        (14, f'yukkuri scenario hold {sel("dance_watch")} on'), (360, f'yukkuri scenario hold {sel("dance_watch")} off'),
+        (14, f'yukkuri scenario hold {sel("dance_watch")} on'), (180, f'yukkuri scenario hold {sel("dance_watch")} off'),
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (600, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',

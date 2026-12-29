@@ -41,6 +41,11 @@ public final class Performances {
 
     private static final int MILESTONE_RETRY_FROM = 10, MILESTONE_RETRY_STEP = 20, MILESTONE_RETRY_LIMIT = 160;
 
+    /** Whether {@code semantic} is a milestone that can defer and retry when momentarily blocked (e.g. by a 10-tick face floor). */
+    public static boolean canDefer(YukkuriEntity body, String semantic) {
+        return Moments.milestone(semantic) && canDeferMilestone(body, semantic, () -> true);
+    }
+
     private static boolean canDeferMilestone(YukkuriEntity body, String semantic, BooleanSupplier stillTrue) {
         boolean inWater = !body.isPassenger() && body.inHostileWater();
         boolean inCustody = body.operations().active() || body.isLeashed();

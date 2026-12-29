@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.life.HungerDrive;
+import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -8,6 +10,7 @@ import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.Encounter;
+import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -53,6 +56,7 @@ import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
@@ -111,7 +115,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  */
 public final class ParentCarry {
     // ==== state ====
-    public enum Purpose { MIGRATE, RETRIEVE, NEST_RIM, PROTECT, ERRAND }
+    public enum Purpose { MIGRATE, RETRIEVE, NEST_RIM, PROTECT, ERRAND, RESCUE_COLD }
     public enum Step { WORKING, FAILED }
     /** The bound threat flight: gather the young within her patience, run with them to the nest (or, with none, to cover or away), set each down there; at a refuge that is no nest she then stays low beside them (HIDE). */
     private enum Leg { GATHER, RUN, SET, HIDE }
@@ -222,7 +226,7 @@ public final class ParentCarry {
     private PickupFacts pickupFacts(YukkuriEntity child) {
         var scene = WorldSignature.of(child.position(), carrier.position(), Encounter.hostBlockers(carrier, child));
         return new PickupFacts(scene, ready() && carrier.motor().current() == null,
-                pickupFree(child) && child.life().mealTicks() == 0 && !child.isPanicking(), new Grab(child).check(carrier).reason());
+                pickupFree(child, child.coldStiff()) && child.life().mealTicks() == 0 && !child.isPanicking(), new Grab(child).check(carrier).reason());
     }
 
     /** A failed route shared by the young headed to that home. Recheck it while considering a new retrieval. */
@@ -1413,8 +1417,11 @@ public final class ParentCarry {
 
     /** Dry, free young that can stand still for a parent's Grab (includes predator young, unlike land-only FamilyLife search). */
     private static boolean pickupFree(YukkuriEntity child) {
+        return pickupFree(child, false);
+    }
+    private static boolean pickupFree(YukkuriEntity child, boolean allowColdStiff) {
         var family = child.family();
-        return child.isAlive() && !child.inert() && !child.profile().houseBody()
+        return child.isAlive() && !(allowColdStiff ? SceneHold.inert(child) : child.inert()) && !child.profile().houseBody()
                 && !child.isInWaterOrBubble() && !child.isPassenger() && !child.isCommandPlaying()
                 && !child.operations().active() && !family.awaitingLanding() && !family.laboring() && !family.birthDuty();
     }
@@ -1672,11 +1679,27 @@ public final class ParentCarry {
         return false;
     }
 
-    /** Why this child should be carried now: during a family march, home after straying, or along on a homeless errand. */
+    /** True when this adult kin sees a cold-stiffened dependent within rescue reach and a warm stand exists nearby. */
+    boolean rescueColdCandidate(YukkuriEntity child) {
+        return rescueColdAllowed(child) && capable(child) && !blocked(child);
+    }
+    private boolean rescueColdAllowed(YukkuriEntity child) {
+        if (!child.coldStiff() || !carrier.family().adult() || !carrier.family().caresFor(child)) return false;
+        if (!carrier.life().canRecognize(child) || !Senses.sees(carrier, child)) return false;
+        if (!WinterPolicy.kinRescuesStiff(true, true, carrier.distanceTo(child), TravelRange.NURSE_RADIUS, true,
+                carrier.life().temperature().exposureShare())) return false;
+        return !fetchedByOther(child) && warmRescueStand(child) != null;
+    }
+    private BlockPos warmRescueStand(YukkuriEntity child) {
+        return carrier.life().temperature().warmRescueStand(child.blockPosition(), TravelRange.NURSE_RADIUS);
+    }
+
+    /** Why this child should be carried now: during a family march, home after straying, rescuing from cold, or along on a homeless errand. */
     Purpose purposeFor(YukkuriEntity child) {
         if (!dependentYoung(child) || child.isPassenger() || child.settlement().canCatchUpOnFoot() || blocked(child)) return null;
-        if (carrier.life().isSleeping() || carrier.mind().nonYukkuri()
-                || carrier.life().hasUrgentNeedBesidesFood() && !carrier.settlement().marchTiredOnly()) return null;
+        if (carrier.life().isSleeping() || carrier.mind().nonYukkuri()) return null;
+        if (child.coldStiff() && rescueColdAllowed(child)) return Purpose.RESCUE_COLD;
+        if (carrier.life().hasUrgentNeedBesidesFood() && !carrier.settlement().marchTiredOnly()) return null;
         boolean marching = carrier.settlement().familyMarching();
         boolean moves = child.family().familyTravelling()
                 && (marching || carrier.settlement().migrating() && child.settlement().returningToSettledParent(carrier))
@@ -1737,6 +1760,10 @@ public final class ParentCarry {
     }
 
     private BlockPos destination(YukkuriEntity child) {
+        if (purpose == Purpose.RESCUE_COLD) {
+            var warm = warmRescueStand(child);
+            if (warm != null) return warm;
+        }
         var home = child.family().carryHome();
         return home == null ? carrier.life().homeStand() : home;
     }
@@ -1782,7 +1809,7 @@ public final class ParentCarry {
             return grabOutcome(child);
         }
         var problem = capacityProblem(carrier, child);
-        boolean urgent = intent == Purpose.PROTECT;
+        boolean urgent = intent == Purpose.PROTECT || intent == Purpose.RESCUE_COLD;
         boolean ready = urgent ? FamilyLife.ordinaryLandFree(carrier) && !carrier.isOnFire() : ready();
         if (problem != null || !ready) {
             GameplayLog.limited(carrier, "family", "carry.refused", 400, "carry pickup refused child={} reason={} ready={}", child.getUUID(),
@@ -1872,10 +1899,12 @@ public final class ParentCarry {
         long now = carrier.level().getGameTime();
         var who = threat == null ? null : threat.id();
         if (Objects.equals(who, decidedFor) && now - decidedAt < DECISION_MEMORY) return;
+        boolean setDownRefused = aboard && setDownStillRefused();
         if (flightYoung().isEmpty() && leftBehind().isEmpty()) {
-            if (!ours().isEmpty() && threat != null) bind(threat, Leg.RUN, cause, 1);
+            if (!ours().isEmpty() && threat != null && !setDownRefused) bind(threat, Leg.RUN, cause, 1);
             return;
         }
+        if (setDownRefused && flightYoung().stream().noneMatch(this::fetchable)) return;
         decide(cause, threat, who, now, 1);
     }
 
@@ -2466,7 +2495,14 @@ public final class ParentCarry {
         // A hop or a lift still holds her: the set-down follows it.
         if (requestedSetDown() == null) return;
         var next = due();
-        if (next == null) { end("set_down_refused"); return; }
+        if (next == null) {
+            if (dangerId != null) {
+                decidedFor = dangerId;
+                decidedAt = carrier.level().getGameTime();
+            }
+            end("set_down_refused");
+            return;
+        }
         if (!setLogged) {
             setLogged = true;
             GameplayLog.event(carrier, "family", "carry set down started reason={} child={}", next.getValue(), next.getKey().getUUID());
@@ -2503,6 +2539,9 @@ public final class ParentCarry {
     }
 
     private void breakOff(String why) { end(why); }
+
+    /** Releases an empty-handed bound threat flight when the parent turns to protect an endangered child instead. */
+    public void yieldForProtection() { if (leg != null && !carrying() && !lifting()) breakOff("protect"); }
 
     /** Ends a bound threat flight on a terminal death path that reaches {@code terminalKill} directly. */
     public void onTerminalDeath() {
@@ -2790,7 +2829,9 @@ public final class ParentCarry {
         if (life.isSleeping() || life.goingToSleep() && !carrier.isPassenger()) return "carrier_sleeping";
         if (carrier.mind().nonYukkuri()) return "carrier_broken";
         if (purpose != Purpose.MIGRATE && life.mealTicks() > 0 && mouthBusy()) return "carrier_eating";
-        boolean need = liftedHungry ? life.hasUrgentNeedBesidesFood() : life.hasUrgentNeedBesidesWet();
+        boolean need = purpose == Purpose.RESCUE_COLD
+                ? (carrier.life().temperature().exposureShare() >= 0.90 || life.nutrition() < 10 || life.energy() < 10)
+                : (liftedHungry ? life.hasUrgentNeedBesidesFood() : life.hasUrgentNeedBesidesWet());
         if (need && !carrier.settlement().marchTiredOnly()) return "carrier_need";
         if (now - since > MAX_CARRY_TICKS) return "timeout";
         if (giveUp != null) return giveUp;
@@ -2806,10 +2847,19 @@ public final class ParentCarry {
         if (now % 5 == 0 && hold != Hold.BRIM && seat(carrier, child) == null) return "seat_blocked";
         if (child.life().nutrition() < 30 && carrier.family().feeding().hasCarriedOpportunity(child)) return "feeding";
         if (purpose == Purpose.RETRIEVE && atHome(destination(child))) return "arrived_home";
+        if (purpose == Purpose.RESCUE_COLD && (atHome(destination(child)) || !carrier.life().temperature().cold() && Sky.bodyCovered(carrier)))
+            return "rescued_warm";
         if (purpose == Purpose.RETRIEVE && failedDestination(child)) return "home_unreachable";
         if (purpose == Purpose.PROTECT && (leg == Leg.SET || shelteredFrom(leg != null ? danger() : carrier.status().reactions().threat().evidence()))) return "reached_nest";
         if (purpose == Purpose.NEST_RIM) return "nest_rim_to_cushion";
         return null;
+    }
+
+    /** True when the carried child's last Release failed and nothing about its host, home or surrounding ground has changed. */
+    private boolean setDownStillRefused() {
+        return settingDown != null && !ours().isEmpty()
+                && ours().stream().anyMatch(child -> settingDown.child() == child)
+                && !settingDown.changed(carrier, setDownHost(), setDownHome(settingDown.child()));
     }
 
     /** The next child to set down and why (the one being set down first), or null: a pure read of the carry's state. */
@@ -2979,6 +3029,7 @@ public final class ParentCarry {
             tickPickup(more, null);
             return true;
         }
+        if (purpose == Purpose.RESCUE_COLD && !carrier.life().temperature().cold() && Sky.bodyCovered(carrier)) return true;
         var home = destination(child);
         if (home == null) { giveUp = "no_home"; return false; }
         if (atHome(home)) return true;

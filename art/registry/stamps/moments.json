@@ -20,7 +20,7 @@
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/review_models.py": "213f5f99fdbb5a5a61db8668bfd09e1574b3e556",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
-    "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "159ac870cd60455717a99ccf811be79a5363d73f",
     "src/main/java/io/github/longshou/mcyukkuri/body/HairParts.java": "bc53245443d1b1b89c4d8f2179b3dfd17dc85d74",
     "src/main/java/io/github/longshou/mcyukkuri/body/ModelFingerprint.java": "8f2824c61bb00e89d648e8a5525d56a2a83221a4",
     "src/main/java/io/github/longshou/mcyukkuri/body/SkinDecal.java": "cd8c60db493dfb8e94e3a146f8b8f1443a5e884d",

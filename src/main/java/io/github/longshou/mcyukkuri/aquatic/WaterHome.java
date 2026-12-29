@@ -90,6 +90,43 @@ public final class WaterHome {
         return (distance / speed) * costPerTick;
     }
 
+    /**
+     * Weighs a boat meal or grazing bite against pressing rain/cold ({@code pressure} on 0..100) and remaining paddle
+     * energy. Calm, warm, rested bodies keep {@code baseDesire}; under rain or cold a nearly-full bite waits completely
+     * while deeper hunger rises smoothly toward starving, and paddling bites respect {@code shoreReserve}.
+     */
+    public static double boatFoodDesire(double baseDesire, float nutrition, boolean costsPaddle,
+                                        double pressure, double energy, double shoreReserve) {
+        if (baseDesire <= 0) return 0;
+        if (costsPaddle && energy <= 0) return 0;
+        if (nutrition < io.github.longshou.mcyukkuri.life.HungerDrive.STARVING) return baseDesire;
+        double want = baseDesire;
+        if (pressure > 0) {
+            double hungerUrge = Math.clamp((55.0 - nutrition) / (55.0 - io.github.longshou.mcyukkuri.life.HungerDrive.STARVING), 0.0, 1.0);
+            if (hungerUrge <= 0) return 0;
+            want = Math.min(baseDesire, 100.0 * hungerUrge - pressure * (1.0 - 0.85 * hungerUrge));
+        }
+        if (costsPaddle && energy < shoreReserve) {
+            if (energy < Math.max(2.0, shoreReserve * 0.5) && nutrition >= io.github.longshou.mcyukkuri.life.HungerDrive.URGENT) return 0;
+            double hungerUrge = Math.clamp((55.0 - nutrition) / (55.0 - io.github.longshou.mcyukkuri.life.HungerDrive.STARVING), 0.0, 1.0);
+            double margin = Math.max(0.0, energy) / Math.max(1.0, shoreReserve);
+            want *= Math.clamp(hungerUrge + 0.5 * margin, 0.0, 1.0);
+        }
+        return Math.max(0.0, want);
+    }
+
+    /**
+     * Whether a cold body on water must head ashore for warmth right now: woken from a spent cold rest, already chilled
+     * past its return fraction, or left with little energy beyond reaching the nearest bank.
+     */
+    public static boolean boatColdReturn(boolean cold, boolean freezing, double exposureShare, double energy,
+                                         double bankDist, double speedPerTick, double costPerTick, boolean wokenByCold) {
+        if (!cold) return false;
+        if (wokenByCold) return true;
+        if (exposureShare >= 0.50 || (freezing && exposureShare >= 0.35)) return true;
+        return energy <= paddleCost(bankDist, speedPerTick, costPerTick) * 1.5 + 4.0;
+    }
+
     /** Reserve kept for getting back to the nearest bank (1.5x the direct stroke cost, at least a short turning allowance). */
     static double shoreReserve(double bankDistance, double speedPerTick, double costPerTick) {
         return Math.max(costPerTick * 40, paddleCost(bankDistance, speedPerTick, costPerTick) * 1.5);
@@ -170,6 +207,44 @@ public final class WaterHome {
         if (foodNeed <= 0) return new FoodPull(0, 0);
         if (foodHere || !hereEmpty) return new FoodPull(foodNeed, 0);
         return elsewhere ? new FoodPull(0, foodNeed) : new FoodPull(foodNeed, 0);
+    }
+
+    /**
+     * How strongly she goes after her own hat right now, weighed against fullness, distance and repeated failed or
+     * interrupted attempts without progress. A close hat or a well-fed body with no stalled streak keeps the full wish;
+     * repeated stalls or starving far from the hat drop the wish so foraging and shelter win instead of looping.
+     */
+    public static double reclaimWant(double base, int failedStreak, double nutrition, double distance, boolean urgentFood) {
+        if (base <= 0) return 0;
+        double streak = Math.pow(0.6, Math.min(Math.max(failedStreak, 0), 6));
+        double fullness = distance <= 4 ? 1.0 : Math.clamp(0.25 + 0.75 * Math.clamp(nutrition, 0, 100) / 55.0, 0.25, 1.0);
+        double want = base * streak * fullness;
+        if (urgentFood && (failedStreak > 0 || distance > 8)) want = Math.min(want, 20);
+        return want;
+    }
+
+    /**
+     * How strongly a lone sailing juvenile aboard its own hat wants to come ashore. Fed or stocked with boat food keeps
+     * the baseline wish; starving with empty stores escalates with hunger (above baseline and past the refusal lapse step)
+     * so it retries reachable banks instead of idling on a refused landing until death.
+     */
+    public static double youngAfloatShoreWant(double base, double hungerNeed, boolean hasBoatFood, boolean shoreFoodKnown) {
+        if (hasBoatFood || hungerNeed <= 0) return base;
+        double climb = Math.min(40, hungerNeed * (shoreFoodKnown ? 0.5 : 0.3));
+        return Math.min(100, Math.max(base, base + climb));
+    }
+
+    /**
+     * Whether a hard rock during {@code ROCKING} (before an actual {@code capsize()} flip) throws a rider into the water.
+     * A live, kind/attached carrier aboard with energy left braces her head rider and catches a spent brim rider
+     * ({@code riderEnergy <= RAIN_ESCAPE_ENERGY}); unattended, cold/detached, or spent carriers still shed them honestly.
+     */
+    public static boolean rockThrowsRider(boolean head, boolean carrierPresent, int friendliness, int attachment,
+                                          int intelligence, double riderEnergy, double carrierEnergy) {
+        if (!carrierPresent || carrierEnergy <= 0) return true;
+        boolean kindOrAttached = friendliness >= 55 || attachment >= 55 || (intelligence <= 25 && friendliness >= 75);
+        if (!kindOrAttached) return true;
+        return !head && riderEnergy > RAIN_ESCAPE_ENERGY;
     }
 
     /**

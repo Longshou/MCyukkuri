@@ -840,6 +840,7 @@ public final class ScenarioCommands {
                         from == null ? 0 : Math.round((from - mob.getY()) * 100) / 100.0, mob.onGround(), mob.isInWaterOrBubble());
                 if (!own) { mob.setNoAi(false); mob.setDeltaMovement(Vec3.ZERO); }
                 mob.removeTag(SceneHold.TAG);
+                if (mob instanceof HumanNpc npc) npc.restBeforeNextStroll();
             }
             changed++;
         }

@@ -725,9 +725,9 @@ public final class BodyLife {
         if(before!=mold)GameplayLog.event(entity,"body","mold stage {} -> {}; reason={} hygiene={} wetness={}",
                 before,mold,reason,entity.life().hygiene(),entity.life().wetness());
     }
-    /** The oldest light (not deep) wound that is not a burn closes one level. */
-    private void healMild(){for(int i=0;i<wounds.size();i++){var w=wounds.get(i);if(!injury(w)||w.kind()==WoundKind.SCORCH||severe(w)||entity.operations().pinsWound(w.id()))continue;
-            healWound(i);refreshWounds();return;}}
+    /** The next eligible light wound to close: actively leaking tears first (highest loss), then oldest. */
+    private void healMild(){int i=BodyWound.nextHealIndex(wounds,w->injury(w)&&w.kind()!=WoundKind.SCORCH&&!severe(w)&&!entity.operations().pinsWound(w.id()));
+        if(i<0)return;healWound(i);refreshWounds();}
     private boolean healBurn(){for(int i=0;i<wounds.size();i++){var w=wounds.get(i);if(w.kind()!=WoundKind.SCORCH||severe(w))continue;
             healWound(i);refreshWounds();return true;}return false;}
     private void healWound(int index){var wound=wounds.get(index);
@@ -752,15 +752,15 @@ public final class BodyLife {
     }
     /** Light enough for sugar-water saliva to close: anything short of a deep wound (komicolle 11518838; C2: 重伤治不了). */
     public static boolean lickable(BodyWound w){return injury(w)&&!severe(w);}
+    public boolean hasLeakingWound(){return wounds.stream().anyMatch(w->w.leakLoss()>0);}
     public boolean canLickMend(){return wounds.stream().anyMatch(this::canLickWound);}
     private boolean canLickWound(BodyWound wound){return lickable(wound)&&!entity.operations().pinsWound(wound.id());}
-    /** A finished lick: the oldest mild wound closes one level and a little health returns. Deep wounds are left alone. */
+    /** A finished lick: closes the worst actively leaking mild wound (else oldest mild) one level and restores a little health. */
     public boolean lickMend(){
         if(entity.level().isClientSide||!entity.isAlive())return false;
-        for(int i=0;i<wounds.size();i++){var w=wounds.get(i);if(!canLickWound(w))continue;
-            healWound(i);
-            refreshWounds();entity.heal(2);return true;}
-        return false;
+        int i=BodyWound.nextHealIndex(wounds,this::canLickWound);
+        if(i<0)return false;
+        healWound(i);refreshWounds();entity.heal(2);return true;
     }
     /** A step of a soak in orange juice: the oldest wound orange juice treats ({@link #juiceTreats}) that the operations are not
      *  holding closes one grade, deep wounds included, but only a grade at a time (the dose from a bottle clears them all at once). */

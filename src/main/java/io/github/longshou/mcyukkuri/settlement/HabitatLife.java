@@ -511,6 +511,8 @@ public final class HabitatLife {
         double timid=entity.life().personality().temperament().timid();
         var value=shelter();
         boolean lineForYoung=value!=null&&wantsLineForYoung(value);
+        boolean coldOrWinter=entity.life().temperature().cold()||WinteringLife.winter(entity);
+        boolean hasYoung=value!=null&&shelterHasYoung(value);
         float pentUp=entity.family().pentUp();
         int lining=value==null?4:value.lining();
         for(int i=0;i<all.size();i++) {
@@ -523,7 +525,11 @@ public final class HabitatLife {
                         : io.github.longshou.mcyukkuri.status.Sky.rainOn(entity));
                 want=NeedDesire.homeMealWant(want,nutrition,rainExposed,entity.life().wetness(),entity.body().mold());
             }
-            else if(LINING_PLANS.contains(plan.id()))want=NeedDesire.nestLineWant(want,lineForYoung,pentUp,lining);
+            else if(LINING_PLANS.contains(plan.id())) {
+                want=NeedDesire.nestLineWant(want,lineForYoung,pentUp,lining);
+                if(value!=null&&value.usable(entity)&&!stockFirst())
+                    want=NeedDesire.coldNestLineWant(want,coldOrWinter,hasYoung,lining);
+            }
             out.add(offer(plan.id(),plan.target(),want,i,NeedDesire.homeMealTier(isMeal,nutrition)));
         }
         return out;
@@ -531,6 +537,12 @@ public final class HabitatLife {
     /** The household's food, which a hungry body wants as much as any other food it knows of. */
     private static final Set<String> MEALS=Set.of("food","granary_take");
     private static final Set<String> LINING_PLANS=Set.of("pickup","harvest","deposit");
+    private boolean shelterHasYoung(ShelterBlockEntity value) {
+        for (var member : level().getEntitiesOfClass(YukkuriEntity.class, new net.minecraft.world.phys.AABB(value.getBlockPos()).inflate(8))) {
+            if (member.isAlive() && !member.family().adult() && value.owns(member.getUUID())) return true;
+        }
+        return false;
+    }
     private boolean wantsLineForYoung(ShelterBlockEntity value) {
         return entity.family().adult()&&entity.family().partner()!=null
                 &&(entity.family().inBreedingPeriod()||entity.family().pentUp()>=40f)

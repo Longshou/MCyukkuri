@@ -257,9 +257,17 @@ final class PredatorMigration {
                 int preyCount = preyList.size();
                 if (preyCount == 0) continue;
                 double nearest = preyList.stream().mapToDouble(y -> Math.sqrt(y.distanceToSqr(feet))).min().orElse(PREY_SCAN_RADIUS);
+                int armedDefenders = 0;
+                int nearAwakePrey = 0;
+                for (var candidate : preyList) {
+                    double d2 = candidate.distanceToSqr(feet);
+                    if (d2 <= 20.0 * 20.0 && life.fightsBack(candidate)) armedDefenders++;
+                    if (d2 <= 14.0 * 14.0 && !candidate.life().isSleeping()) nearAwakePrey++;
+                }
                 boolean foreign = !PredatorLife.outsideTerritories(zones, feet);
                 double fromOld = Math.sqrt(origin.distSqr(BlockPos.containing(feet)));
-                double score = PredatorMigrationBalance.perchScore(preyCount, nearest, fromOld, covered, foreign);
+                double score = PredatorMigrationBalance.perchScore(preyCount, nearest, fromOld, covered, foreign,
+                        armedDefenders, nearAwakePrey, animal.life().personality().boldness());
                 if (score > bestScore) {
                     bestScore = score;
                     best = feet;

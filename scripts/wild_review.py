@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Judge acts as they happen by themselves in real-terrain logs (and demo subtitles).
+"""Judge acts, floats, sinks and twitches in real-terrain logs (and demo subtitles).
 
 Usage:
     <py> scripts/wild_review.py <log or folder>... [--out-dir DIR] [--max-strip-kinds N] [--no-strips] [--eval-verdicts]
@@ -73,6 +73,18 @@ NEW_RULES = {
         severity='med',
         summary='Act (drive/pair/multi-step) never recorded an explicit end, completion, abort, or clean transition before its horizon.',
     ),
+    'floats': dict(
+        severity='high',
+        summary='Standing body (on ground, free, not in water, no hop/seat) whose lowest drawn skin point stays >1/16 block over ground longer than a landing.',
+    ),
+    'sinks': dict(
+        severity='high',
+        summary='Standing body whose lowest drawn skin point sinks below ground deeper than squash explains.',
+    ),
+    'twitches': dict(
+        severity='high',
+        summary='Look (yaw/head yaw/pitch/lean) or position reverses direction >=4 times within 1s beyond a small threshold while no clip/performance asks for shaking.',
+    ),
 }
 
 CONTACT_MARKERS = frozenset((
@@ -143,6 +155,33 @@ BENIGN_STOP_PREFIXES = (
 RESTART_LOOP_WINDOW = 300
 RESTART_LOOP_MIN = 3
 SEVERE_WEIGHT = {'high': 3.0, 'med': 1.5, 'low': 0.5, 'hint': 0.0}
+
+# Pose-rule thresholds (derived from client YukkuriRenderer / LookUp / OscillationTracker constants).
+FLOAT_GAP_BLOCKS = 1.0 / 16.0
+SINK_DEPTH_BLOCKS = 1.0 / 16.0
+FLOAT_SINK_MIN_TICKS = 16
+LOOKUP_MOST_DEG = 26.0
+LOOKUP_FROM_DEG = 13.0
+LOOKUP_FULL_DEG = 30.0
+LOOKUP_EASE = 0.28
+TWITCH_WINDOW_TICKS = 20
+TWITCH_MIN_REVERSALS = 4
+TWITCH_MIN_DEG = 2.0
+TWITCH_MIN_POS = 0.03
+TWITCH_MAX_GAP_TICKS = 5
+TWITCH_DEDUP_TICKS = 40
+FLOAT_DEDUP_TICKS = 200
+NON_STANDING_CLIPS = frozenset((
+    'hop', 'hop_leg', 'hat_hop_up', 'joy_hop', 'predator_fly', 'predator_dive', 'predator_swoop',
+    'water_plunge', 'boat_be_carried', 'be_cradled', 'supine', 'supine_struggle', 'supine_dazed',
+    'death', 'dying',
+))
+NON_STANDING_ACTS = frozenset(('hop', 'launch', 'flight', 'pinned'))
+SHAKE_CLIP_TOKENS = (
+    'tremble', 'shiver', 'chew', 'nod', 'shake', 'seize_tremble', 'struggle', 'flail',
+    'cough', 'gasp', 'vibrate', 'peck', 'eat', 'nuzzle', 'cheek_rub', 'lick', 'rump_dance', 'bob_lunge',
+)
+SHAKE_BEHAVIORS = frozenset(('eat', 'chew', 'family_chew', 'nuzzle', 'groom', 'sing', 'dance', 'slide_down'))
 
 
 def _reason_head(reason: str) -> str:
@@ -388,24 +427,44 @@ def _snapshot_tuple(t: int, st: dict[str, Any]):
     p = st.get('p')
     if not p or len(p) < 3:
         return None
+    att = st.get('att')
+    int_obj = st.get('int')
+    act_obj = st.get('act')
+    drv_obj = st.get('drive')
     return dict(
         t=int(t),
         p=(float(p[0]), float(p[1]), float(p[2])),
         by=float(st['by']) if st.get('by') is not None else None,
         hy=float(st['hy']) if st.get('hy') is not None else None,
         yaw=float(st['yaw']) if st.get('yaw') is not None else None,
+        rx=float(st['rx']) if st.get('rx') is not None else None,
+        gy=float(st['gy']) if st.get('gy') is not None else None,
+        g=bool(st['g']) if st.get('g') is not None else None,
+        w=bool(st['w']) if st.get('w') is not None else None,
+        wr=bool(st['wr']) if st.get('wr') is not None else None,
         scale=float(st['scale']) if st.get('scale') is not None else 1.0,
         hold=st.get('hold'),
         need=st.get('need'),
         hp=float(st['hp']) if st.get('hp') is not None else None,
+        max_hp=float(st['maxHp']) if st.get('maxHp') is not None else 20.0,
+        acc=bool(st['acc']) if st.get('acc') is not None else True,
+        hl=int(st['hl']) if st.get('hl') is not None else 0,
+        contact=st.get('contact') or 'NONE',
         sleeping=bool(st.get('sleeping', False)),
         seen=tuple(st.get('seen') or ()),
         person=st.get('person'),
         behavior=st.get('behavior'),
-        drive_why=((st.get('drive') or {}).get('why') if isinstance(st.get('drive'), dict) else None),
-        att=(st.get('att') or {}).get('kind') if isinstance(st.get('att'), dict) else None,
+        drive_why=(drv_obj.get('why') if isinstance(drv_obj, dict) else None),
+        drive_cur=(drv_obj.get('current') if isinstance(drv_obj, dict) else None),
+        intent_id=(int_obj.get('id') if isinstance(int_obj, dict) else None),
+        intent_method=(int_obj.get('method') if isinstance(int_obj, dict) else None),
+        goals=tuple(st.get('goals') or ()),
+        act_id=(act_obj.get('id') if isinstance(act_obj, dict) else None),
+        act_owner=(act_obj.get('owner') if isinstance(act_obj, dict) else None),
+        att=(att.get('kind') if isinstance(att, dict) else None),
         veh=st.get('veh'),
         animation=st.get('animation'),
+        anim_start=int(st['animationStart']) if st.get('animationStart') is not None else None,
         face=st.get('face'),
     )
 
@@ -571,11 +630,15 @@ def load_subtitles_run(sub_path: Path) -> dict[str, Any]:
             poses[uid].append(dict(
                 t=t, p=(float(row[1]), float(row[2]), float(row[3])),
                 by=float(row[4]) if len(row) > 4 and row[4] is not None else None,
-                hy=float(row[4]) if len(row) > 4 and row[4] is not None else None,
+                hy=float(row[5]) if len(row) > 5 and row[5] is not None else (float(row[4]) if len(row) > 4 and row[4] is not None else None),
                 yaw=float(row[4]) if len(row) > 4 and row[4] is not None else None,
-                scale=sc_default, hold=None, need=None, hp=None, sleeping=False,
-                seen=(), person=None, behavior=None, drive_why=None, att='free', veh=None,
-                animation=cur_ts.get('clip'), face=cur_ts.get('face'),
+                rx=float(row[6]) if len(row) > 6 and row[6] is not None else None,
+                gy=None, g=True, w=False, wr=False,
+                scale=sc_default, hold=None, need=None, hp=None, max_hp=20.0,
+                acc=True, hl=0, contact='NONE', sleeping=False,
+                seen=(), person=None, behavior=None, drive_why=None, drive_cur=None,
+                intent_id=None, intent_method=None, goals=(), act_id=None, act_owner=None,
+                att='free', veh=None, animation=cur_ts.get('clip'), anim_start=None, face=cur_ts.get('face'),
             ))
             # Emit compact 1t st rows into behaviour_rules only every 1t (or keep lightweight for speed).
             records.append(dict(v=1, run=label, seq=seq, t=t, dim='demo', win=win_name, u=uid, k='st', src='server',
@@ -646,7 +709,9 @@ def load_subtitles_run(sub_path: Path) -> dict[str, Any]:
         head_days=max(len(actors) * end_st / lc.LIFE_DAY, 1e-4),
         actors=actors, events=events, poses=poses, clips=clips, faces=faces,
         perfs=perfs, speeches=speeches, people=people, courses=courses,
-        existing_hits=[], never_report=None, missing_signals=['needs', 'hp', 'hold'],
+        existing_hits=[], never_report=None,
+        missing_signals=['needs', 'hp', 'hold'] + ([] if any(len(r) > 6 for rs in pose_map.values() for r in rs) else ['pitch_rx']),
+        twitches={}, pose_writers={},
         clip_transitions=sum(len(v) for v in clips.values()),
         sub=sub, digest_path=sub_path.parent / 'digest.json',
     )
@@ -670,6 +735,9 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
     speeches: list[dict[str, Any]] = []
     people: dict[str, list[dict[str, Any]]] = defaultdict(list)
     courses: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    twitches: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    pose_writers: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    last_writer_sig: dict[str, Any] = {}
     st_cache: dict[str, dict[str, Any]] = {}
     last_anim: dict[str, str] = {}
     last_face: dict[str, str] = {}
@@ -677,6 +745,8 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
     probe_uuids: set[str] = set()
     trace_count = 0
     saw_dense_key = False
+    saw_rx = False
+    saw_tw = False
     clip_transitions = 0
     start_t: int | None = None
     end_t: int | None = None
@@ -749,6 +819,8 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
                         st_delta = row.get('st') or {}
                         if 'animation' in st_delta or 'face' in st_delta:
                             saw_dense_key = True
+                        if 'rx' in st_delta:
+                            saw_rx = True
                         merged = _merge_state(st_cache.get(u, {}), st_delta)
                         st_cache[u] = merged
                         a = get_actor(u, t)
@@ -756,10 +828,23 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
                             a['stage'] = merged['stage']
                         snap = _snapshot_tuple(t, merged)
                         if snap is not None:
-                            # Subsample identical 1t snapshots? Keep all if position/yaw/clip/face changed or every 10t.
+                            wsig = (snap['intent_id'], snap['intent_method'], snap['goals'], snap['act_id'], snap['act_owner'], snap['drive_cur'])
+                            if wsig != last_writer_sig.get(u):
+                                last_writer_sig[u] = wsig
+                                pose_writers[u].append(dict(
+                                    t=t, intent_id=snap['intent_id'], intent_method=snap['intent_method'],
+                                    goals=snap['goals'], act_id=snap['act_id'], act_owner=snap['act_owner'],
+                                    drive_cur=snap['drive_cur'],
+                                ))
+                            # Keep snapshots on state/pitch/contact/ground changes (not only p/by/clip/face/hold) or every 10t.
                             prev_p = poses[u][-1] if poses[u] else None
                             if (prev_p is None or t - prev_p['t'] >= 10
                                     or snap['p'] != prev_p['p'] or snap['by'] != prev_p['by']
+                                    or snap['hy'] != prev_p['hy'] or snap['rx'] != prev_p['rx']
+                                    or snap['g'] != prev_p['g'] or snap['w'] != prev_p['w']
+                                    or snap['att'] != prev_p['att'] or snap['veh'] != prev_p['veh']
+                                    or snap['acc'] != prev_p['acc'] or snap['hl'] != prev_p['hl']
+                                    or snap['contact'] != prev_p['contact'] or snap['gy'] != prev_p['gy']
                                     or snap['animation'] != prev_p['animation'] or snap['face'] != prev_p['face']
                                     or snap['hold'] != prev_p['hold']):
                                 poses[u].append(snap)
@@ -777,6 +862,16 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
                             ca.pos = merged['p']
                         if life_obs is not None:
                             life_obs.on_trace(k, row, ca)
+                    elif k == 'tw':
+                        saw_tw = True
+                        twitches[u].append(dict(
+                            t=t, axis=row.get('axis') or '', revs=int(row.get('revs') or 0),
+                            span=float(row.get('span') or 0.0), clip=row.get('clip') or '',
+                            pf=row.get('pf') or '', behavior=row.get('behavior') or '',
+                            intent=row.get('int'), goals=tuple(row.get('goals') or ()),
+                            act=row.get('act'), drive=row.get('drive'), contact=row.get('contact') or 'NONE',
+                            samples=row.get('s') or (),
+                        ))
                     elif k == 'ch':
                         if row.get('key') == 'behavior.animation':
                             b = row.get('b')
@@ -852,10 +947,12 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
                     last_pos_ev[u] = (t, pos)
                     if not trace_count:
                         poses[u].append(dict(
-                            t=t, p=pos, by=None, hy=None, yaw=None,
-                            scale=fs._STAGE_SCALE.get(a['stage'], 1.0), hold=None, need=None, hp=None,
-                            sleeping=False, seen=(), person=None, behavior=None, drive_why=None,
-                            att='free', veh=None, animation=None, face=None,
+                            t=t, p=pos, by=None, hy=None, yaw=None, rx=None, gy=None,
+                            g=None, w=None, wr=None,
+                            scale=fs._STAGE_SCALE.get(a['stage'], 1.0), hold=None, need=None, hp=None, max_hp=20.0,
+                            acc=True, hl=0, contact='NONE', sleeping=False, seen=(), person=None,
+                            behavior=None, drive_why=None, drive_cur=None, intent_id=None, intent_method=None,
+                            goals=(), act_id=None, act_owner=None, att='free', veh=None, animation=None, anim_start=None, face=None,
                         ))
 
                 if cat == 'body':
@@ -898,11 +995,16 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
     tier = 'dense-trace' if saw_dense_key else ('light-trace' if trace_count else 'notrace+checks')
     missing = []
     if tier == 'notrace+checks':
-        missing = ['traits', 'body_yaw', 'needs', 'clip_trace', 'seen_people']
+        missing = ['traits', 'body_yaw', 'needs', 'clip_trace', 'seen_people', 'pitch_rx', 'twitch_subtick']
     elif tier == 'light-trace':
         if clip_transitions == 0:
             missing.append('clip_trace')
+        if not saw_rx:
+            missing.append('pitch_rx')
+            missing.append('twitch_subtick')
         missing.append('continuous_yaw_1t')
+    elif not saw_rx:
+        missing.append('pitch_rx')
 
     # Fill actor stages from census.json if available (improves notrace cards & strip scales!).
     if checks['census']:
@@ -980,6 +1082,7 @@ def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviou
         start_tick=start_t, end_tick=end_t, days=max((end_t - start_t) / lc.LIFE_DAY, 1e-4),
         head_days=head_days, actors=actors, events=events, poses=poses, clips=clips, faces=faces,
         perfs=dedup_perfs, speeches=speeches, people=people, courses=courses,
+        twitches=dict(twitches), pose_writers=dict(pose_writers),
         existing_hits=existing_hits, never_report=never_report, missing_signals=missing,
         clip_transitions=clip_transitions,
     )
@@ -1502,7 +1605,638 @@ def _check_new_rules(idx: _RunIndex, occ: dict[str, Any], pres: dict[str, Any]) 
     return hits
 
 
-def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
+# ---- pose rules: floats, sinks, twitches ---------------------------------------------------------------------------------------
+
+def _lookup_room(clip: str) -> float:
+    """Exact match to client LookUp.room(clip)."""
+    if clip == 'idle':
+        return 1.0
+    if clip == 'think':
+        return 0.9
+    if clip in ('bin_sniff', 'nod'):
+        return 0.8
+    if clip == 'look_around':
+        return 0.7
+    return 0.0
+
+
+def _lookup_goal_deg(rx: float | None, clip: str, grounded: bool, attached: bool) -> float:
+    """Target LookUp.lean degrees for the given server pitch, clip and support state."""
+    if rx is None or not grounded or attached:
+        return 0.0
+    u = max(0.0, min(1.0, (-rx - LOOKUP_FROM_DEG) / (LOOKUP_FULL_DEG - LOOKUP_FROM_DEG)))
+    return LOOKUP_MOST_DEG * _lookup_room(clip) * u * u * (3.0 - 2.0 * u)
+
+
+def _lookup_step(lean: float, goal: float, dt: int) -> float:
+    """Exact closed-form match to client LookUp.lean exponential easing over dt ticks."""
+    ticks = max(0, min(dt, 40))
+    if ticks <= 0:
+        return lean
+    next_lean = lean + (goal - lean) * (1.0 - (1.0 - LOOKUP_EASE) ** ticks)
+    return 0.0 if (goal == 0.0 and next_lean < 0.05) else next_lean
+
+
+def _is_body_surface_part(name: str) -> bool:
+    """Exact match to Java LeashRing.bodySurface(name)."""
+    return name.startswith('soft_head_slice_') or name.endswith('_body_surface')
+
+
+def _is_shake_exempt(clip: str | None, behavior: str | None = None, pf: str | None = None,
+                     contact: str | None = None) -> bool:
+    """True when the active clip, performance, behavior or contact explicitly asks for shaking/chewing/nodding."""
+    if contact == 'VIBRATE':
+        return True
+    cl = (clip or '').lower()
+    if cl and any(tok in cl for tok in SHAKE_CLIP_TOKENS):
+        return True
+    bl = (behavior or '').lower()
+    if bl in SHAKE_BEHAVIORS:
+        return True
+    pl = (pf or '').lower()
+    if pl and any(tok in pl for tok in ('tremble', 'shiver', 'chew', 'nod', 'shake', 'vibrate', 'seize')):
+        return True
+    return False
+
+
+def _detect_zigzag_reversals(series: list[tuple[int, float]], *, angle: bool, min_swing: float,
+                             window: int = TWITCH_WINDOW_TICKS, min_revs: int = TWITCH_MIN_REVERSALS,
+                             max_gap: int = TWITCH_MAX_GAP_TICKS, max_jump: float = 2.0) -> list[dict[str, Any]]:
+    """Run the same hysteresis peak/trough reversal detector as Java OscillationTracker on a dense series."""
+    if len(series) < 5:
+        return []
+    hits = []
+    init = False
+    last_t = 0
+    last_raw = 0.0
+    unwrapped = 0.0
+    ext_val = 0.0
+    ext_t = 0
+    direction = 0
+    hist: list[tuple[int, float]] = []
+    revs: list[int] = []
+    last_emit = -10**9
+    for t, raw in series:
+        if raw is None or not math.isfinite(raw):
+            continue
+        if not init or t <= last_t or t - last_t > max_gap:
+            init = True
+            last_t = t
+            last_raw = raw
+            unwrapped = raw
+            ext_val = raw
+            ext_t = t
+            direction = 0
+            hist = [(t, unwrapped)]
+            revs = []
+            continue
+        delta = _wrap_deg(raw - last_raw) if angle else (raw - last_raw)
+        if not angle and abs(delta) > max_jump:
+            last_t = t
+            last_raw = raw
+            unwrapped = raw
+            ext_val = raw
+            ext_t = t
+            direction = 0
+            hist = [(t, unwrapped)]
+            revs = []
+            continue
+        last_t = t
+        last_raw = raw
+        unwrapped += delta
+        hist.append((t, unwrapped))
+        hist = [item for item in hist if t - item[0] <= window]
+        if direction == 0:
+            d = unwrapped - ext_val
+            if abs(d) >= min_swing:
+                direction = 1 if d > 0 else -1
+                ext_val, ext_t = unwrapped, t
+        elif direction > 0:
+            if unwrapped > ext_val:
+                ext_val, ext_t = unwrapped, t
+            elif ext_val - unwrapped >= min_swing:
+                revs.append(ext_t)
+                direction = -1
+                ext_val, ext_t = unwrapped, t
+        else:
+            if unwrapped < ext_val:
+                ext_val, ext_t = unwrapped, t
+            elif unwrapped - ext_val >= min_swing:
+                revs.append(ext_t)
+                direction = 1
+                ext_val, ext_t = unwrapped, t
+        revs = [rt for rt in revs if t - rt <= window]
+        if len(revs) >= min_revs and t - last_emit >= window:
+            vals = [v for _, v in hist]
+            span = max(vals) - min(vals) if vals else 0.0
+            if span >= min_swing:
+                last_emit = t
+                hits.append(dict(t=t, revs=len(revs), span=round(span, 3 if not angle else 1)))
+    return hits
+
+
+class PoseSurfaceOracle:
+    """Lazy offline pose-worker adapter computing exact client lowest drawn skin Y (incl. clip, lean, hat offsets)."""
+
+    def __init__(self, root: Path = ROOT):
+        self.root = root
+        self.assets = root / 'src/main/resources/assets/mcyukkuri'
+        self.pres_dir = self.assets / 'yukkuri_presentation'
+        self._loaded = False
+        self._models_meta: dict[str, dict[str, Any]] = {}
+        self._pose_cache: dict[tuple[str, str, float], list[tuple[float, float, str]]] = {}
+        self._revisions: dict[str, Any] = {}
+        self._later: list[dict[str, Any]] = []
+        self._fits: dict[str, Any] = {}
+        self._living: dict[str, Any] = {}
+        self._client = None
+
+    def _ensure_tables(self):
+        if self._loaded:
+            return
+        self._loaded = True
+        mc_p = self.pres_dir / 'motion_corrections.json'
+        if mc_p.is_file():
+            self._revisions = json.loads(mc_p.read_text(encoding='utf-8')).get('models') or {}
+        for fname in ('house_ecology.json', 'toilet_contact.json'):
+            lp = self.pres_dir / fname
+            if lp.is_file():
+                self._later.append(json.loads(lp.read_text(encoding='utf-8')).get('models') or {})
+        pf_p = self.pres_dir / 'placement_fit.json'
+        if pf_p.is_file():
+            self._fits = json.loads(pf_p.read_text(encoding='utf-8')).get('models') or {}
+        sub_p = self.pres_dir / 'subspecies.json'
+        liv_p = self.pres_dir / 'living.json'
+        merged = dict(json.loads(sub_p.read_text(encoding='utf-8'))) if sub_p.is_file() else {}
+        if liv_p.is_file():
+            merged.update(json.loads(liv_p.read_text(encoding='utf-8')).get('variants') or {})
+        self._living = merged
+
+    def _client_req(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if self._client is None:
+            import pose_client
+            self._client = pose_client
+        return self._client.request(payload)
+
+    def _ensure_model(self, form: str) -> dict[str, Any] | None:
+        self._ensure_tables()
+        if form in self._models_meta:
+            return self._models_meta[form]
+        model_path = self.assets / 'yukkuri' / f'{form}.json'
+        if not model_path.is_file():
+            self._models_meta[form] = None
+            return None
+        model = json.loads(model_path.read_text(encoding='utf-8'))
+        names = [b['name'] for b in model.get('bones') or ()]
+        rev = self._revisions.get(form)
+        for later in self._later:
+            entry = later.get(form)
+            if rev and entry and entry.get('bone_names') == names:
+                rev = {**rev, 'clips': {**(rev.get('clips') or {}), **(entry.get('clips') or {})}}
+        reg = self._client_req({'op': 'register', 'model': model, 'revision': rev, 'fit': self._fits.get(form)})
+        spliced = reg['model']
+        clips_meta = {}
+        for src_key in ('clips', 'behavior_clips'):
+            for cname, cdata in (spliced.get(src_key) or {}).items():
+                clips_meta[cname] = (bool(cdata.get('loop', False)), max(0.05, float(cdata.get('duration') or 1.0)))
+        parts = spliced.get('parts') or []
+        rest_verts = spliced.get('vertices') or []
+        acc_prefixes = tuple((self._living.get(form) or {}).get('accessory_prefixes') or ())
+        info = dict(
+            reg_id=reg['id'],
+            parts=parts,
+            rest_verts=rest_verts,
+            acc_prefixes=acc_prefixes,
+            clips_meta=clips_meta,
+            has_sleep_clip=('sleep' in clips_meta),
+            lean_lift_cache={},
+        )
+        self._models_meta[form] = info
+        return info
+
+    def has_sleep_clip(self, form: str) -> bool:
+        info = self._ensure_model(form)
+        return bool(info and info['has_sleep_clip'])
+
+    def _lean_lift_full(self, info: dict[str, Any], acc: bool) -> float:
+        """Exact match to YukkuriModel.contactLift(LookUp.MOST, acc, 0) - contactLift(0, acc, 0)."""
+        key = bool(acc)
+        if key in info['lean_lift_cache']:
+            return info['lean_lift_cache'][key]
+        verts = info['rest_verts']
+        prefixes = info['acc_prefixes']
+        c26, s26 = math.cos(math.radians(LOOKUP_MOST_DEG)), math.sin(math.radians(LOOKUP_MOST_DEG))
+        min0 = float('inf')
+        min26 = float('inf')
+        for p in info['parts']:
+            name = p['name']
+            if p.get('anatomy') or 'puff' in name:
+                continue
+            if not acc and prefixes and any(name.startswith(px) for px in prefixes):
+                continue
+            st, cnt = p['start'], p['count']
+            for i in range(st, st + cnt):
+                y = verts[i * 8 + 1]
+                z = verts[i * 8 + 2]
+                y0 = y / 16.0
+                y26 = (y * c26 - z * s26) / 16.0
+                if y0 < min0:
+                    min0 = y0
+                if y26 < min26:
+                    min26 = y26
+        full = 0.0 if (min0 == float('inf') or min26 == float('inf')) else (min0 - min26)
+        info['lean_lift_cache'][key] = full
+        return full
+
+    def _body_yz(self, info: dict[str, Any], form: str, clip: str, t_sec: float) -> list[tuple[float, float, str]]:
+        import base64
+        import struct
+        cname = clip if clip in info['clips_meta'] else 'idle'
+        if cname not in info['clips_meta']:
+            return []
+        loop, dur = info['clips_meta'][cname]
+        tq = (t_sec % dur) if loop else max(0.0, min(t_sec, dur - 1e-4))
+        tq = round(tq, 1)
+        if loop and tq >= dur:
+            tq = 0.0
+        elif not loop and tq >= dur:
+            tq = max(0.0, dur - 1e-4)
+        ckey = (form, cname, tq)
+        if ckey in self._pose_cache:
+            return self._pose_cache[ckey]
+        res = self._client_req({
+            'op': 'render', 'id': info['reg_id'], 'action': cname, 'time': tq,
+            'expression': 'neutral', 'scale': 1.0, 'vertexFormat': 'float32le',
+        })
+        raw = base64.b64decode(res['vertices'])
+        arr = struct.unpack(f'<{len(raw) // 4}f', raw)
+        pts: list[tuple[float, float, str]] = []
+        for p in info['parts']:
+            name = p['name']
+            if p.get('anatomy') or 'puff' in name or not _is_body_surface_part(name):
+                continue
+            st, cnt = p['start'], p['count']
+            # Keep exact vertices (rounded_body_surface is 576 verts; sub-millimetre dedup speeds Python scans).
+            seen = set()
+            for i in range(st, st + cnt):
+                y = arr[i * 8 + 1]
+                z = arr[i * 8 + 2]
+                bk = (round(y, 2), round(z, 2))
+                if bk not in seen:
+                    seen.add(bk)
+                    pts.append((y, z, name))
+        self._pose_cache[ckey] = pts
+        return pts
+
+    def lowest_body_y(self, form: str, clip: str, t_sec: float, *, scale: float = 1.0,
+                      lean_deg: float = 0.0, acc: bool = True, hl: int = 0,
+                      sag_w: float = 1.0, sag_h: float = 1.0, sleep_y: float = 1.0,
+                      span_ticks: int = 0) -> tuple[float, str, float] | None:
+        info = self._ensure_model(form)
+        if info is None:
+            return None
+        cname = clip if clip in info['clips_meta'] else 'idle'
+        if cname not in info['clips_meta']:
+            return None
+        loop, dur = info['clips_meta'][cname]
+        lean_lift = 0.0
+        if abs(lean_deg) > 1e-4:
+            lean_lift = self._lean_lift_full(info, acc) * (math.sin(math.radians(lean_deg)) / math.sin(math.radians(LOOKUP_MOST_DEG)))
+        cl, sl = math.cos(math.radians(lean_deg)), math.sin(math.radians(lean_deg))
+        sy_total = sag_h * sleep_y
+
+        def sample_at(ts: float) -> tuple[float, str] | None:
+            pts = self._body_yz(info, form, cname, ts)
+            if not pts:
+                return None
+            best_y = float('inf')
+            best_part = ''
+            for y, z, name in pts:
+                yr = scale * (lean_lift + (sy_total * (y / 16.0)) * cl - (sag_w * (z / 16.0)) * sl)
+                if yr < best_y:
+                    best_y = yr
+                    best_part = name
+            return None if best_y == float('inf') else (best_y, best_part)
+
+        cur = sample_at(t_sec)
+        if cur is None:
+            return None
+        # Over sparse intervals on a looping clip (e.g. `run` bouncing 0.00 -> 0.07 -> 0.00 in 0.64s),
+        # check the cycle's lowest contact height so stride peaks never alias into fake sustained floats.
+        if loop and span_ticks > 4 and dur > 0.15:
+            dt_s = span_ticks / 20.0
+            if dt_s >= dur * 0.5:
+                step = max(0.1, dur / 8.0)
+                lo_y, lo_part = cur
+                hi_y, hi_part = cur
+                tt = 0.0
+                while tt < dur:
+                    alt = sample_at(tt)
+                    if alt is not None:
+                        if alt[0] < lo_y:
+                            lo_y, lo_part = alt
+                        if alt[0] > hi_y:
+                            hi_y, hi_part = alt
+                    tt += step
+                # Return the height closest to ground (0) across the cycle: only flags sustained float/sink!
+                if lo_y > 0.0:
+                    return lo_y, lo_part, lean_lift * scale
+                if hi_y < 0.0:
+                    return hi_y, hi_part, lean_lift * scale
+                return 0.0, lo_part, lean_lift * scale
+        return cur[0], cur[1], lean_lift * scale
+
+    def close(self):
+        if self._client is None:
+            return
+        for info in self._models_meta.values():
+            if info:
+                try:
+                    self._client.request({'op': 'release', 'id': info['reg_id']})
+                except Exception:
+                    pass
+        self._models_meta.clear()
+
+
+def _format_writers(writers_list: list[dict[str, Any]]) -> str:
+    ints, goals, acts, drvs = [], [], [], []
+    for w in writers_list:
+        iid = w.get('intent_id') or (w.get('intent') or {}).get('id') if isinstance(w.get('intent'), dict) else w.get('intent_id')
+        imeth = w.get('intent_method') or (w.get('intent') or {}).get('method') if isinstance(w.get('intent'), dict) else w.get('intent_method')
+        if iid:
+            tok = f'{iid}/{imeth}' if imeth else str(iid)
+            if tok not in ints:
+                ints.append(tok)
+        for g in w.get('goals') or ():
+            if g and g not in goals:
+                goals.append(str(g))
+        act_obj = w.get('act') if isinstance(w.get('act'), dict) else None
+        aid = w.get('act_id') or (act_obj.get('id') if act_obj else None)
+        aown = w.get('act_owner') or (act_obj.get('owner') if act_obj else None)
+        if aid:
+            tok = f'{aid}@{aown}' if aown else str(aid)
+            if tok not in acts:
+                acts.append(tok)
+        dv = w.get('drive_cur') or w.get('drive')
+        if dv and dv not in drvs:
+            drvs.append(str(dv))
+    parts = []
+    if ints:
+        parts.append('int=' + ','.join(ints[:4]))
+    if goals:
+        parts.append('goals=[' + ','.join(goals[:6]) + ']')
+    if acts:
+        parts.append('act=' + ','.join(acts[:4]))
+    if drvs:
+        parts.append('drive=' + ','.join(drvs[:3]))
+    return ' '.join(parts) or 'unknown'
+
+
+def _writers_in(run: dict[str, Any], u: str, lo: int, hi: int, extra: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    rows = (run.get('pose_writers') or {}).get(u) or []
+    out = []
+    if rows:
+        ts = [r['t'] for r in rows]
+        i0 = max(0, bisect_right(ts, lo) - 1)
+        for r in rows[i0:bisect_right(ts, hi)]:
+            if r['t'] <= hi:
+                out.append(r)
+    if extra:
+        out.append(extra)
+    return out
+
+
+def _standing_eligible(snap: dict[str, Any], clip: str) -> bool:
+    if snap.get('g') is not True:
+        return False
+    if snap.get('w') is True or snap.get('wr') is True:
+        return False
+    if (snap.get('att') or 'free') != 'free' or snap.get('veh'):
+        return False
+    if (snap.get('contact') or 'NONE') not in ('NONE', ''):
+        return False
+    hp = snap.get('hp')
+    if hp is not None and hp <= 0:
+        return False
+    cl = (clip or '').lower()
+    if cl in NON_STANDING_CLIPS or cl.startswith('predator_'):
+        return False
+    if (snap.get('act_id') or '') in NON_STANDING_ACTS:
+        return False
+    if (snap.get('behavior') or '') == 'slide_down':
+        return False
+    return True
+
+
+def check_pose_rules(run: dict[str, Any], idx: _RunIndex, *, oracle: PoseSurfaceOracle | None = None) -> list[dict[str, Any]]:
+    """Evaluate `floats`, `sinks`, and `twitches` over one RunData."""
+    hits: list[dict[str, Any]] = []
+    known_models = _strip_known_models()
+    own_oracle = False
+    if oracle is None:
+        oracle = PoseSurfaceOracle(ROOT)
+        own_oracle = True
+    try:
+        for u, actor in run['actors'].items():
+            if not actor.get('yukkuri'):
+                continue
+            form = _resolve_model_id(actor, known_models)
+            poses = run['poses'].get(u) or []
+            clips_tl = run['clips'].get(u) or []
+            clip_ts = [c['t'] for c in clips_tl]
+
+            def clip_info_at(tick: int, snap_anim: str | None = None) -> tuple[str, int]:
+                i = bisect_right(clip_ts, tick) - 1
+                if i >= 0:
+                    return clips_tl[i]['clip'], clips_tl[i]['t']
+                return (snap_anim or 'idle'), tick
+
+            # --- 1. twitches (from TraceRecorder k='tw' rows) ---
+            tw_seen_buckets: set[tuple[str, int]] = set()
+            for tw in (run.get('twitches') or {}).get(u) or ():
+                t = int(tw['t'])
+                axis = tw.get('axis') or ''
+                revs = int(tw.get('revs') or 0)
+                span = float(tw.get('span') or 0.0)
+                min_sw = TWITCH_MIN_POS if axis.startswith('p') else TWITCH_MIN_DEG
+                if revs < TWITCH_MIN_REVERSALS or span < min_sw:
+                    continue
+                clip_name = tw.get('clip') or clip_info_at(t)[0]
+                pf_near = idx.perfs_in(u, t - TWITCH_WINDOW_TICKS, t)
+                pf_id = tw.get('pf') or (pf_near[-1]['sem'] if pf_near else '')
+                if _is_shake_exempt(clip_name, tw.get('behavior'), pf_id, tw.get('contact')):
+                    continue
+                bkey = (axis, t // TWITCH_DEDUP_TICKS)
+                if bkey in tw_seen_buckets:
+                    continue
+                tw_seen_buckets.add(bkey)
+                writers_str = _format_writers(_writers_in(run, u, t - TWITCH_WINDOW_TICKS, t, tw))
+                unit = 'm' if axis.startswith('p') else '°'
+                hits.append(dict(
+                    rule='twitches', severity='high', tier='rule', tick=t, end_tick=t, actor=u,
+                    cause=f'twitch:{axis}:{clip_name}',
+                    evidence=[f'axis={axis} revs={revs} span={span}{unit} in <=20t | clip={clip_name} | writers: {writers_str}'],
+                ))
+
+            # --- 2. Build merged pose + clip-change timeline for LookUp lean & floats/sinks ---
+            if not poses:
+                continue
+            pose_ts = [p['t'] for p in poses]
+            merged_pts: list[tuple[int, dict[str, Any], str, int]] = []
+            for p in poses:
+                cname, cstart = clip_info_at(p['t'], p.get('animation'))
+                merged_pts.append((p['t'], p, cname, cstart))
+            # Insert clip-change ticks so fast look-up/clip oscillations are never missed between 40t st samples.
+            for c in clips_tl:
+                ct = c['t']
+                if ct < poses[0]['t'] or ct > poses[-1]['t']:
+                    continue
+                pi = bisect_right(pose_ts, ct) - 1
+                if pi >= 0 and poses[pi]['t'] != ct:
+                    merged_pts.append((ct, poses[pi], c['clip'], ct))
+            merged_pts.sort(key=lambda x: x[0])
+
+            # Step LookUp lean and evaluate dense zigzag twitches + floats/sinks.
+            lean = 0.0
+            prev_t: int | None = None
+            has_sleep_clip: bool | None = None
+            float_run: list[tuple[int, float, str, str, float | None, float, float, bool]] = []
+            sink_run: list[tuple[int, float, str, str, float | None, float, float, bool]] = []
+            lean_series: list[tuple[int, float]] = []
+            axis_series: dict[str, list[tuple[int, float]]] = defaultdict(list)
+
+            def flush_run(buf: list, rule_name: str, is_float: bool):
+                if len(buf) < 2:
+                    buf.clear()
+                    return
+                t0, t1 = buf[0][0], buf[-1][0]
+                if t1 - t0 < FLOAT_SINK_MIN_TICKS:
+                    buf.clear()
+                    return
+                peak = max(buf, key=lambda x: x[1]) if is_float else min(buf, key=lambda x: x[1])
+                _, pgap, pclip, ppart, prx, plean, plift, pacc = peak
+                writers_str = _format_writers(_writers_in(run, u, t0, t1))
+                cause_tag = (
+                    f'lookup_lean:{form}' if (is_float and plean > 1.0 and plift > FLOAT_GAP_BLOCKS)
+                    else f'clip:{pclip}:{form}'
+                )
+                rx_s = f'{prx:.1f}°' if prx is not None else 'n/a'
+                hits.append(dict(
+                    rule=rule_name, severity='high', tier='rule', tick=t0, end_tick=t1, actor=u,
+                    cause=cause_tag,
+                    evidence=[
+                        f'gap={pgap:+.3f}b ({pgap * 16:+.1f}/16) {(t1 - t0) / 20.0:.2f}s ({t1 - t0}t) '
+                        f'{form}/{pclip} rx={rx_s} lean={plean:.1f}° lift={plift:.3f}b acc={int(pacc)} | {writers_str}'
+                    ],
+                ))
+                buf.clear()
+
+            for pt_i, (t, snap, cname, cstart) in enumerate(merged_pts):
+                if not idx.alive_at(u, t):
+                    flush_run(float_run, 'floats', True)
+                    flush_run(sink_run, 'sinks', False)
+                    prev_t = t
+                    continue
+                grounded = (snap.get('g') is True)
+                attached = ((snap.get('att') or 'free') != 'free' or bool(snap.get('veh')) or (snap.get('contact') or 'NONE') not in ('NONE', ''))
+                rx = snap.get('rx')
+                goal = _lookup_goal_deg(rx, cname, grounded, attached)
+                if prev_t is None:
+                    lean = goal
+                else:
+                    lean = _lookup_step(lean, goal, t - prev_t)
+                prev_t = t
+                lean_series.append((t, lean))
+                # Track raw dense axes (for DENSE logs, demo subtitles, and clip-lean bounce).
+                if snap.get('hy') is not None:
+                    axis_series['hy'].append((t, snap['hy']))
+                if snap.get('by') is not None:
+                    axis_series['by'].append((t, snap['by']))
+                if snap.get('yaw') is not None:
+                    axis_series['yaw'].append((t, snap['yaw']))
+                if rx is not None:
+                    axis_series['rx'].append((t, rx))
+                axis_series['px'].append((t, snap['p'][0]))
+                axis_series['py'].append((t, snap['p'][1]))
+                axis_series['pz'].append((t, snap['p'][2]))
+
+                if len(merged_pts) < 2 or not _standing_eligible(snap, cname):
+                    flush_run(float_run, 'floats', True)
+                    flush_run(sink_run, 'sinks', False)
+                    continue
+                if has_sleep_clip is None:
+                    has_sleep_clip = oracle.has_sleep_clip(form)
+                t_sec = max(0.0, (t - (snap['anim_start'] if snap.get('anim_start') is not None else cstart)) / 20.0)
+                sleep_y = 0.96 if (not has_sleep_clip and (snap.get('behavior') or '') == 'sleep') else 1.0
+                # Pass held span length for this clip so looping stride bounces never alias into fake sustained floats.
+                next_same = (merged_pts[pt_i + 1][0] - t) if (pt_i + 1 < len(merged_pts) and merged_pts[pt_i + 1][2] == cname) else 0
+                span_t = max(0, t - cstart, next_same)
+                res = oracle.lowest_body_y(
+                    form, cname, t_sec,
+                    scale=float(snap.get('scale') or 1.0),
+                    lean_deg=lean, acc=bool(snap.get('acc', True)), hl=int(snap.get('hl', 0)),
+                    sleep_y=sleep_y, span_ticks=span_t,
+                )
+                if res is None:
+                    flush_run(float_run, 'floats', True)
+                    flush_run(sink_run, 'sinks', False)
+                    continue
+                min_y_rel, worst_part, lean_lift = res
+                gy_off = (snap['p'][1] - snap['gy']) if snap.get('gy') is not None else 0.0
+                gap = gy_off + min_y_rel
+                if gap > FLOAT_GAP_BLOCKS:
+                    float_run.append((t, gap, cname, worst_part, rx, lean, lean_lift, bool(snap.get('acc', True))))
+                    flush_run(sink_run, 'sinks', False)
+                elif gap < -SINK_DEPTH_BLOCKS:
+                    sink_run.append((t, gap, cname, worst_part, rx, lean, lean_lift, bool(snap.get('acc', True))))
+                    flush_run(float_run, 'floats', True)
+                else:
+                    flush_run(float_run, 'floats', True)
+                    flush_run(sink_run, 'sinks', False)
+            flush_run(float_run, 'floats', True)
+            flush_run(sink_run, 'sinks', False)
+
+            # --- 3. Dense-series zigzag twitches (handles DENSE logs, demo subtitles, and LookUp lean bounce) ---
+            check_axes = [('lean', False, TWITCH_MIN_DEG)] + [
+                (ax, ax in ('hy', 'by', 'yaw'), TWITCH_MIN_POS if ax.startswith('p') else TWITCH_MIN_DEG)
+                for ax in ('hy', 'rx', 'by', 'yaw', 'px', 'py', 'pz')
+            ]
+            for ax, is_ang, min_sw in check_axes:
+                pts = lean_series if ax == 'lean' else axis_series.get(ax) or []
+                if len(pts) < 5:
+                    continue
+                # Deduplicate same tick keeping latest value.
+                dedup: dict[int, float] = {}
+                for pt_t, pt_v in pts:
+                    dedup[pt_t] = pt_v
+                ordered = sorted(dedup.items())
+                for zh in _detect_zigzag_reversals(ordered, angle=is_ang, min_swing=min_sw,
+                                                   max_jump=(2.0 if ax.startswith('p') else float('inf'))):
+                    t = zh['t']
+                    bkey = (ax, t // TWITCH_DEDUP_TICKS)
+                    if bkey in tw_seen_buckets:
+                        continue
+                    clip_name = clip_info_at(t)[0]
+                    pf_near = idx.perfs_in(u, t - TWITCH_WINDOW_TICKS, t)
+                    pf_id = pf_near[-1]['sem'] if pf_near else ''
+                    p_at = idx.pose_at(u, t)
+                    if _is_shake_exempt(clip_name, (p_at or {}).get('behavior'), pf_id, (p_at or {}).get('contact')):
+                        continue
+                    tw_seen_buckets.add(bkey)
+                    writers_str = _format_writers(_writers_in(run, u, t - TWITCH_WINDOW_TICKS, t))
+                    unit = 'm' if ax.startswith('p') else '°'
+                    hits.append(dict(
+                        rule='twitches', severity='high', tier='rule', tick=t, end_tick=t, actor=u,
+                        cause=f'twitch:{ax}:{clip_name}',
+                        evidence=[f'axis={ax} revs={zh["revs"]} span={zh["span"]}{unit} in <=20t | clip={clip_name} | writers: {writers_str}'],
+                    ))
+    finally:
+        if own_oracle:
+            oracle.close()
+    return hits
+
+
+def cut_occurrences(run: dict[str, Any], *, pose_oracle: PoseSurfaceOracle | None = None) -> list[dict[str, Any]]:
     """Cut a RunData into occurrences keyed by `row:<row>`, `drive:<domain:intent>`, and `pair:<kind>`."""
     pres = _load_pres()
     idx = _RunIndex(run)
@@ -1740,13 +2474,30 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
             broken_reason=broken_reason, expects_answer=req_ans, partner_answered=answered, partner_detail=ans_detail,
         ))
 
+    # Evaluate pose rules (floats, sinks, twitches) as dedicated occurrences so nothing is double-counted or dropped.
+    pose_hits = check_pose_rules(run, idx, oracle=pose_oracle)
+    for ph in pose_hits:
+        u = ph['actor']
+        t0 = int(ph['tick'])
+        t1 = int(ph.get('end_tick', t0))
+        occs.append(dict(
+            key=f'pose:{ph["rule"]}', kind='pose', sem='', row='',
+            actor=u, partners=[], addressed=False, cause_tick=t0, start_tick=t0, end_tick=max(t0, t1),
+            cause_text=ph.get('cause') or ph['rule'], end_text=f'{ph["rule"]} ({t1 - t0}t)',
+            broken_reason=ph.get('cause') or ph['rule'], expects_answer=False, partner_answered=True, partner_detail='',
+            _pose_hit=ph,
+        ))
+
     # Evaluate existing + 5 new rules on every occurrence, compute wholeness & badness score.
     pres_data = _load_pres()
     for occ in occs:
         parts = [occ['actor']] + occ['partners']
-        existing = idx.hits_in(parts, occ['cause_tick'] - 10, occ['end_tick'] + 10)
-        new_hits = _check_new_rules(idx, occ, pres_data)
-        all_hits = existing + new_hits
+        if occ['kind'] == 'pose':
+            all_hits = [occ.pop('_pose_hit')]
+        else:
+            existing = idx.hits_in(parts, occ['cause_tick'] - 10, occ['end_tick'] + 10)
+            new_hits = _check_new_rules(idx, occ, pres_data)
+            all_hits = existing + new_hits
         occ['hits'] = all_hits
         sev_sum = sum(SEVERE_WEIGHT.get(h.get('severity', 'low'), 0.5) for h in all_hits)
         if occ['broken_reason']:
@@ -1827,7 +2578,7 @@ def build_card(idx: _RunIndex, occ: dict[str, Any]) -> dict[str, Any]:
         span=f't={t0}..{t1} ({occ["duration_s"]}s)',
         who=who, others=others, before=before, timeline=lines,
         end=occ['end_text'], badness=occ['badness'],
-        hits=[f'[{h["severity"]}] {h["rule"]}: {(h.get("evidence") or [""])[0][:110]}' for h in occ['hits'][:8]],
+        hits=[f'[{h["severity"]}] {h["rule"]}: {(h.get("evidence") or [""])[0][:200]}' for h in occ['hits'][:8]],
         missing_signals=run['missing_signals'],
     )
 
@@ -2514,8 +3265,8 @@ def summarize_kinds(runs: list[dict[str, Any]], all_occs: list[tuple[int, dict[s
             rule_counts=dict(rule_counts.most_common(8)),
             samples=picked,
         ))
-    # Split performances (`row:*`, `pair:*`) first, drives (`drive:*`) in their own list.
-    perf_rows = [r for r in rows if r['kind'] in ('row', 'pair')]
+    # Split performances (`row:*`, `pair:*`, `pose:*`) first, drives (`drive:*`) in their own list.
+    perf_rows = [r for r in rows if r['kind'] in ('row', 'pair', 'pose')]
     drive_rows = [r for r in rows if r['kind'] == 'drive']
     perf_rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
     drive_rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
@@ -2527,7 +3278,7 @@ def render_summary_md(report: dict[str, Any]) -> str:
     perf_kinds = report.get('performances')
     drive_kinds = report.get('drives')
     if perf_kinds is None or drive_kinds is None:
-        perf_kinds = [k for k in report['kinds'] if k['kind'] in ('row', 'pair')]
+        perf_kinds = [k for k in report['kinds'] if k['kind'] in ('row', 'pair', 'pose')]
         drive_kinds = [k for k in report['kinds'] if k['kind'] == 'drive']
     lines = [
         f'# wild_review summary ({report["elapsed_s"]:.1f}s)',
@@ -2649,7 +3400,7 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
     perf_kinds = report.get('performances')
     drive_kinds = report.get('drives')
     if perf_kinds is None or drive_kinds is None:
-        perf_kinds = [k for k in report['kinds'] if k['kind'] in ('row', 'pair')]
+        perf_kinds = [k for k in report['kinds'] if k['kind'] in ('row', 'pair', 'pose')]
         drive_kinds = [k for k in report['kinds'] if k['kind'] == 'drive']
     perf_cards_html = _kind_cards_html(perf_kinds, 5)
     drive_cards_html = _kind_cards_html(drive_kinds, 2)
@@ -3180,15 +3931,19 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
     runs = []
     idxs = []
     all_occs = []
-    for ri, item in enumerate(discovered):
-        run = (load_subtitles_run(item['path']) if item['kind'] == 'subtitles'
-               else load_log_run(item['path'], item['checks_dir'], run_behaviour=run_behaviour, extra_trace=item.get('extra_trace')))
-        idx = _RunIndex(run)
-        occs = cut_occurrences(run)
-        runs.append(run)
-        idxs.append(idx)
-        for o in occs:
-            all_occs.append((ri, o))
+    pose_oracle = PoseSurfaceOracle(ROOT)
+    try:
+        for ri, item in enumerate(discovered):
+            run = (load_subtitles_run(item['path']) if item['kind'] == 'subtitles'
+                   else load_log_run(item['path'], item['checks_dir'], run_behaviour=run_behaviour, extra_trace=item.get('extra_trace')))
+            idx = _RunIndex(run)
+            occs = cut_occurrences(run, pose_oracle=pose_oracle)
+            runs.append(run)
+            idxs.append(idx)
+            for o in occs:
+                all_occs.append((ri, o))
+    finally:
+        pose_oracle.close()
 
     kinds = summarize_kinds(runs, all_occs)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -3256,7 +4011,7 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
         strips_rendered=rendered_strips,
         missing_signals=missing_all,
         rule_totals=dict(rule_totals.most_common()),
-        performances=[k for k in kinds if k['kind'] in ('row', 'pair')],
+        performances=[k for k in kinds if k['kind'] in ('row', 'pair', 'pose')],
         drives=[k for k in kinds if k['kind'] == 'drive'],
         kinds=kinds,
         to_be_filmed=to_be_filmed,

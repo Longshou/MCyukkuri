@@ -375,8 +375,8 @@ _carrion_late = []
 _carrion_allow = []
 _carrion_shared_mother = uid('carrion', 'low_mother')
 for _label, _partner_slot, _mate_slot, _eater_slot, _x, _z, _friend, _control, _bold, _attach, _nut, _aff_delta, _mate_label in (
-        ('guard', 'partner_guard', 'mate_guard', 'starving_guard', -18, 0, 95, 95, 95, 75, 2, 0, '高亲密·大胆'),
-        ('refuse', 'partner_refuse', 'mate_refuse', 'starving_refuse', 0, -20, 95, 95, 10, 75, 2, 0, '高亲密·胆小'),
+        ('guard', 'partner_guard', 'mate_guard', 'starving_guard', -18, 0, 95, 95, 95, 75, 15, 0, '高亲密·大胆'),
+        ('refuse', 'partner_refuse', 'mate_refuse', 'starving_refuse', 0, -20, 95, 95, 10, 75, 15, 0, '高亲密·胆小'),
         ('low', 'partner_low', 'mate_brief', 'starving_eat', 18, 0, 20, 40, 25, 55, 60, -20, '低亲密伴侣')):
     _partner, _mate = uid('carrion', _partner_slot), uid('carrion', _mate_slot)
     _partner_kin = kin_of(Partner=_mate, Mother=_carrion_shared_mother) if _label == 'low' else kin_of(Partner=_mate)
@@ -1231,7 +1231,7 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
 
 
 add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙的蘑菇煲',
-    '雪原围栏里三只：暖桌魔理沙开着暖（桌板下的发热框和被子里子像萤石一样亮，照亮脚边的雪地），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。她吃得够饱时桌上慢慢长出一口冒热气的蘑菇煲，大约一分钟煮好：别的油走到桌前看着，开口讨或者抢，跳起来从锅里叼一口，在旁边吃，锅里跟着见底；拿空碗右键她也能舀走。她快饿时火变小变暗，再饿就熄了、自己也冷',
+    '雪原围栏里三只：暖桌魔理沙开着暖（桌板下的发热框和被子里子像萤石一样亮，照亮脚边的雪地），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。她吃得够饱时桌上慢慢长出一口冒热气的蘑菇煲，大约一分钟煮好：别的油走到桌前看着，开口讨或者抢，跳起来从锅里叼一口，在旁边吃，锅里跟着见底；拿空碗右键她或锅也能舀走，空手对准熟锅右键也能直接连碗拿走（吃后留碗）。她快饿时火变小变暗，再饿就熄了、自己也冷',
     '约 2–3 分钟', [
         'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains', *_snow_pen(-6, 6, 4),
         yk('marisa', 0, 0, 'kotatsu', yaw=180, lead=True, form='KOTATSU_MARISA', label='暖桌魔理沙', nutrition=100, energy=95),

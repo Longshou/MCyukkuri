@@ -123,17 +123,23 @@ public final class EmptyNestBalance {
      * Raised by own loss and neighbor losses; lowered when hurried or simple-minded.
      */
     public static double sealBeforeLeaveChance(SealInputs in) {
+        return sealBeforeLeaveChance(in, false, false);
+    }
+
+    /** Adds cold-weather urgency to sealing before leaving (young-bearing dens close first). */
+    public static double sealBeforeLeaveChance(SealInputs in, boolean cold, boolean hasYoung) {
         double sc = Math.clamp(in.selfControl(), 0, 100);
         double base = Math.clamp(in.ruleProbability(), 0.0, 1.0) * (0.15 + 0.007 * sc);
         double boost = 0.40 * Math.clamp(in.ownLossMemory(), 0.0, 1.0)
-                + 0.25 * Math.clamp(in.neighborLossMemory(), 0.0, 1.0);
+                + 0.25 * Math.clamp(in.neighborLossMemory(), 0.0, 1.0)
+                + (cold ? (hasYoung ? 0.35 : 0.20) : 0.0);
         double hungerHurry = in.nutrition() < 45f ? Math.clamp((45.0 - in.nutrition()) / 30.0, 0.0, 1.0) * 0.45 : 0.0;
         double lowCtrlHurry = sc < 35.0 ? (35.0 - sc) / 35.0 * 0.25 : 0.0;
         double hurry = Math.min(1.0,
                 (in.hurried() ? 0.35 : 0.0)
                 + hungerHurry
                 + Math.clamp(in.childFoodUrgency(), 0.0, 1.0) * 0.40
-                + (in.rainOrDusk() ? 0.25 : 0.0)
+                + (!cold && in.rainOrDusk() ? 0.25 : 0.0)
                 + lowCtrlHurry);
         double raw = Math.clamp(base + boost - 0.35 * hurry, 0.0, 0.95);
         if (Math.clamp(in.intelligence(), 0, 100) <= 30) raw *= 0.30;

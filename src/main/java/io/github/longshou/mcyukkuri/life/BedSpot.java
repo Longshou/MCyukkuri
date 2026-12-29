@@ -65,7 +65,7 @@ final class BedSpot {
         boolean shared = FamilyNest.shared(body, bed), middle = CareBlockEntity.expecting(body) || !shared && hollow.centreFirst();
         var front = care == null ? null : new Vec(care.entrance().getStepX(), 0, care.entrance().getStepZ());
         var there = !shared ? List.<YukkuriEntity>of() : body.level().getEntitiesOfClass(YukkuriEntity.class, AABB.ofSize(centre, 2 * half, 2, 2 * half),
-                o -> o != body && o.isAlive() && !o.isPassenger() && o.life().bedSpot.settled());
+                o -> o != body && o.isAlive() && !o.isPassenger() && (o.life().bedSpot.settled() || lands && o.occupiedBed() != null));
         // The way it then walks over the hollow's floor (YukkuriGroundNavigation#bedStep).
         var solid = new ArrayList<>(FamilyNest.rim(body, bed));
         for (var box : there.stream().map(YukkuriEntity::getBoundingBox).toList()) solid.add(Detour.Box.aligned(0, box.minX, box.minZ, box.maxX, box.maxZ));

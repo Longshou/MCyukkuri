@@ -28,15 +28,16 @@ class KotatsuRulesTest {
         assertEquals(.06, KotatsuRules.radiated(baby) / KotatsuRules.radiated(adult), 1e-6, "a baby gives as little as it pays");
     }
 
-    @Test void bowlsInAreBowlsOutOverEveryWayTheStewLeaves() {
+    @Test void onlyScoopingBringsABowlAndOnlyPersonTakesGiveOneBack() {
         int in = 0, out = 0;
         for (var way : KotatsuRules.Way.values()) {
             in += way.bowlsIn();
-            // A stew eaten gives back the bowl it was taken in, and no other.
-            out += way.bowlsIn();
+            out += way.bowlsOut();
             assertEquals(way == KotatsuRules.Way.SCOOPED ? 1 : 0, way.bowlsIn(), way.name());
+            assertEquals(way == KotatsuRules.Way.SCOOPED || way == KotatsuRules.Way.HAND ? 1 : 0, way.bowlsOut(), way.name());
         }
-        assertEquals(in, out);
+        assertEquals(1, in);
+        assertEquals(2, out, "empty-hand take lifts the table's own bowl; yukkuri eating leaves none");
     }
 
     @Test void aStewCostsMoreThanItGivesBackAndOnlyAFedBodyStartsOne() {

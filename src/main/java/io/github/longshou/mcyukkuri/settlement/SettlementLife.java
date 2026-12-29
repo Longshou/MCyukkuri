@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
+import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.season.Season;
@@ -856,6 +857,7 @@ public final class SettlementLife {
         // Transporting a member never causes cross-world or long-distance forced navigation.
         if (distance > 48 * 48 || SettlementSeasons.confined(entity)) return null;
         if (SettlementSeasons.assembling(level(), group)) {
+            if (entity.life().temperature().urgentWarmthTier()) return null;
             if (distance <= 6 * 6) return greeted != group.gatherUntil ? plan("hello", null, now) : null;
             return plan("assemble", group.center, now);
         }
@@ -892,9 +894,24 @@ public final class SettlementLife {
                 && !origin.pos().equals(group.center) && (Migration.isSimple(group) || group.commons.settledAt > 0L);
     }
 
+    private double regroupWant(BlockPos destination, double base) {
+        if (destination == null) return 0.0;
+        var fix = entity.danger().threatFix();
+        if (fix == null || !fix.perceived() && fix.distanceSqr(entity) > 576.0) return base;
+        if (fix.predator() ? entity.myon().brave()
+                : !(fix.human() && entity.danger().isHostile(fix.id()) || entity.danger().hasHarm(fix.id()))) return base;
+        double destX = destination.getX() + 0.5, destZ = destination.getZ() + 0.5;
+        double bodyDist = fix.distance(entity);
+        double destDist = Math.hypot(fix.at().x - destX, fix.at().z - destZ);
+        boolean onWay = FlightCourse.passesNearThreat(entity.getX(), entity.getZ(), destX, destZ, fix.at().x, fix.at().z, 10.0);
+        return MigrationBalance.regroupWant(base, true, fix.perceived(), onWay, bodyDist, destDist,
+                fix.predator(), entity.life().personality().fear(fix.id()));
+    }
+
     private Plan regroupPlan(SettlementData.Group group, double distance, long now) {
         if (distance <= 8 * 8) return null; // tick() records ground arrival.
         if (distance > 96 * 96 && !returnEligible() && !groupMovedSinceOrigin(group) || !setsOut()) return null;
+        if (regroupWant(group.center, Migration.underway(entity) ? MIGRATION_WANT : RETURN_WANT) <= 0.0) return null;
         return plan("regroup", group.center, now);
     }
 
@@ -960,12 +977,15 @@ public final class SettlementLife {
     public List<Desire> offers() {
         if (running != null) return canContinue() ? List.of(offer(running)) : List.of();
         if (plan == null || level().getGameTime() >= plan.until || !standing() || blockedReason() != null) return List.of();
-        return List.of(offer(plan));
+        var desire = offer(plan);
+        return desire.desire() <= 0.0 ? List.of() : List.of(desire);
     }
 
     private Desire offer(Plan p) {
         boolean migration = p.intent.equals("meeting") || Migration.underway(entity) && !p.intent.equals("home");
-        return Desire.offer("settlement", p.intent, p.destination, migration ? MIGRATION_WANT : RETURN_WANT, 0, Tier.ORDINARY,
+        double want = migration ? MIGRATION_WANT : RETURN_WANT;
+        if (p.intent.equals("regroup")) want = regroupWant(p.destination, want);
+        return Desire.offer("settlement", p.intent, p.destination, want, 0, Tier.ORDINARY,
                 () -> List.of(p.intent, String.valueOf(p.destination), entity.blockPosition()), () -> p.intent + "@" + p.destination);
     }
 
@@ -1192,6 +1212,8 @@ public final class SettlementLife {
                 || level().isRaining() || level().isNight() || entity.blockPosition().distSqr(target) <= 6 * 6)) return false;
         if (marching() && (group == null || Migration.nightPause(level(), group) || !(Migration.moving(group) ? target.equals(marchTarget(group)) && needsMarch(group)
                 : straggler(group) && target.equals(group.center)))) return false;
+        if (running.intent.equals("regroup") && regroupWant(target, Migration.underway(entity) ? MIGRATION_WANT : RETURN_WANT) <= 0.0)
+            return false;
         return !entity.independence().householdOuting() && !entity.wintering().active() && society.role() != SettlementData.Role.OUTCAST
                 && !entity.isPanicking() && !SettlementSeasons.confined(entity) && !entity.isCommandPlaying()
                 && !urgentBlocks() && entity.life().mealTicks() == 0

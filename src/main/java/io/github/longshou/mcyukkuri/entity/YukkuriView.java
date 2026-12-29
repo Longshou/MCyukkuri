@@ -194,6 +194,12 @@ public interface YukkuriView {
     default float keptGrip() { return 0f; }
     default float keptClamp() { return 0f; }
     String contactPose();
+    /** True when an empty hand may reach for her kotatsu stew pot (not pinned, on a table, carried, or frozen stiff). */
+    default boolean kotatsuPotAccessible() {
+        if (isPassenger() || visibleStiff()) return false;
+        String contact = contactPose();
+        return !contact.equals("PIN") && !contact.equals("FIXED") && !contact.equals("LIFT") && !contact.equals("GRIP");
+    }
     float contactTurn();
     /** The hand taking the hat off or putting it back ("HAT_REMOVE", "HAT_RETURN" or "") and its progress 0-1, whatever holds the body. */
     String hatMotion();

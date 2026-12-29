@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.BellBlock;
@@ -100,6 +101,9 @@ final class HandHoldClient {
         return null;
     }
 
+    /** True while a held body, raised finger, or aimed commanded pet claims the use button and bottom hint line. */
+    static boolean hasEnding() { return held() != null || pointing() != null || commanded() != null; }
+
     /** The pet this player is pointing for, null when not pointing. */
     static YukkuriEntity pointing() {
         for (var entry : LASTING.entrySet()) if (entry.getValue() == Lasting.POINT && body(entry.getKey()) instanceof YukkuriEntity y) return y;
@@ -137,6 +141,19 @@ final class HandHoldClient {
         var mc = Minecraft.getInstance();
         var player = mc.player;
         boolean bothEmpty = player != null && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
+        if (ends == null && event.isUseItem() && player != null && mc.level != null && !player.isSpectator()) {
+            boolean bowl = player.getItemInHand(event.getHand()).is(Items.BOWL);
+            if (bowl || mainHand && bothEmpty) {
+                var pot = KotatsuTable.pickPot(mc);
+                if (pot != null && !pot.visibleStiff() && (bowl || pot.kotatsuPotAccessible())) {
+                    event.setCanceled(true);
+                    event.setSwingHand(false);
+                    spent = true;
+                    PacketDistributor.sendToServer(new HandPayload.TakeStew(pot.getId(), event.getHand()));
+                    return;
+                }
+            }
+        }
         var from = player == null ? null : player.getEyePosition();
         var hit = ends == null && mainHand && bothEmpty && player != null && mc.level != null ? CareWheelClient.pickHit(mc) : null;
         double entityDist = hit == null || from == null ? Double.POSITIVE_INFINITY : hit.getLocation().distanceTo(from);

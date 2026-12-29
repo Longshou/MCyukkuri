@@ -87,6 +87,10 @@ public final class TraceRecorder {
     private static final double PERSON_MOVE_THRESHOLD_SQR = 0.5 * 0.5;
     private static final double JUMP_SUSPECT = .25;
     private static final double GROUNDED_VERTICAL_SLACK = .6;
+    /** Matches client LookUp.FROM (13 deg upward pitch is negative xRot). */
+    private static final float LOOK_UP_FROM_DEG = -13f;
+    private static final float LOOK_UP_RX_STEP_DEG = 5f;
+    private static final int LOOK_UP_RX_COOLDOWN = 4;
     /** Existing local-interaction range; scope only, never a gameplay decision. */
     private static final double NEAR_ITEM_RANGE_SQR = 16 * 16;
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().serializeNulls().create();
@@ -150,6 +154,10 @@ public final class TraceRecorder {
         private String attachment;
         private String lastAnimation;
         private long lastPositionTick = Long.MIN_VALUE;
+        private float lastEmittedRx;
+        private boolean lastLookUp;
+        private long lastRxEmitTick = Long.MIN_VALUE;
+        private final OscillationTracker oscillation = new OscillationTracker();
         private JsonObject previousLight;
         private long previousLightTick;
         private boolean lifeKnown;
@@ -972,15 +980,24 @@ public final class TraceRecorder {
         }
         JsonObject cheap = cheapState(full);
         Vec3 position = entity.position(), velocity = entity.getDeltaMovement();
+        float rx = round1(entity.getXRot());
+        boolean lookUp = rx < LOOK_UP_FROM_DEG && entity.onGround() && !entity.isPassenger();
         String attachment = attachmentKey(entity);
         boolean jump = cache.lastPosition != null && jump(entity, position, velocity, attachment, cache);
         if (cache.emitted == null) {
+            putGroundGap(entity, full, null, position);
             emit(entity, cache.window, "st", full);
             cache.emitted = full;
             cache.lastPositionTick = now;
+            cache.lastEmittedRx = rx;
+            cache.lastLookUp = lookUp;
+            cache.lastRxEmitTick = now;
         } else {
             boolean positionDue = cache.lastPositionTick == Long.MIN_VALUE || now - cache.lastPositionTick >= LIGHT_POSITION_TICKS;
+            boolean hadGy = cache.emitted.has("gy") && !cache.emitted.get("gy").isJsonNull();
+            if (positionDue || hadGy) putGroundGap(entity, full, cache.emitted, position);
             JsonObject observed = positionDue ? full : cheap.deepCopy();
+            if (!positionDue && hadGy && full.has("gy")) observed.add("gy", full.get("gy"));
             if (!positionDue) {
                 JsonObject att = observed.getAsJsonObject("att");
                 JsonObject prior = cache.emitted.getAsJsonObject("att");
@@ -997,19 +1014,37 @@ public final class TraceRecorder {
             }
             JsonObject delta = changedKeys(cache.emitted, observed);
             if (jump) {
+                if (!positionDue && !hadGy) putGroundGap(entity, full, cache.emitted, position);
                 if (cache.previousLight != null) emit(entity, cache.window, "st", cache.previousLight, cache.previousLightTick);
                 emit(entity, cache.window, "st", full);
                 cache.emitted = full;
                 cache.lastPositionTick = now;
+                cache.lastEmittedRx = rx;
+                cache.lastLookUp = lookUp;
+                cache.lastRxEmitTick = now;
             } else {
+                boolean rxEdge = (cache.lastRxEmitTick == Long.MIN_VALUE || now - cache.lastRxEmitTick >= LOOK_UP_RX_COOLDOWN)
+                        && (lookUp != cache.lastLookUp || (lookUp && Math.abs(rx - cache.lastEmittedRx) >= LOOK_UP_RX_STEP_DEG));
+                if (!positionDue && rxEdge) {
+                    delta.addProperty("rx", rx);
+                    cache.lastEmittedRx = rx;
+                    cache.lastLookUp = lookUp;
+                    cache.lastRxEmitTick = now;
+                }
                 if (!delta.isEmpty()) {
                     if (!positionDue && !Objects.equals(full.get("tc"), cache.emitted.get("tc"))) delta.add("tc", full.get("tc"));
                     emit(entity, cache.window, "st", delta);
                 }
                 for (String key : delta.keySet()) cache.emitted.add(key, delta.get(key));
-                if (positionDue) cache.lastPositionTick = now;
+                if (positionDue) {
+                    cache.lastPositionTick = now;
+                    cache.lastEmittedRx = rx;
+                    cache.lastLookUp = lookUp;
+                    cache.lastRxEmitTick = now;
+                }
             }
         }
+        emitTwitches(entity, cache, full, now, position);
         cache.previousLight = cheap.deepCopy();
         cache.previousLight.add("p", vec(position));
         cache.previousLight.add("v", vec(velocity));
@@ -1059,9 +1094,54 @@ public final class TraceRecorder {
         return out;
     }
 
+    private static void emitTwitches(YukkuriEntity entity, ActorCache cache, JsonObject full, long now, Vec3 position) {
+        var hits = cache.oscillation.sample(now, entity.getYHeadRot(), entity.getXRot(), entity.getYRot(),
+                entity.bodyYaw(), position.x, position.y, position.z);
+        if (hits.isEmpty()) return;
+        for (OscillationTracker.Hit hit : hits) {
+            JsonObject body = new JsonObject();
+            body.addProperty("axis", hit.axis());
+            body.addProperty("revs", hit.reversals());
+            body.addProperty("span", hit.span());
+            body.addProperty("clip", entity.getAnimationId());
+            String moment = entity.getMomentId();
+            if (!moment.isEmpty()) body.addProperty("pf", moment);
+            body.addProperty("behavior", entity.getBehaviorId());
+            body.add("int", full.get("int"));
+            body.add("goals", full.get("goals"));
+            body.add("act", full.get("act"));
+            JsonElement drive = full.get("drive");
+            if (drive != null && drive.isJsonObject() && drive.getAsJsonObject().has("current")) {
+                body.add("drive", drive.getAsJsonObject().get("current"));
+            }
+            String contact = entity.contactPose();
+            if (!"NONE".equals(contact)) body.addProperty("contact", contact);
+            JsonArray samples = new JsonArray();
+            for (OscillationTracker.Sample s : hit.samples()) {
+                JsonArray pair = new JsonArray();
+                pair.add(s.dt());
+                pair.add(s.value());
+                samples.add(pair);
+            }
+            body.add("s", samples);
+            emit(entity, cache.window, "tw", body);
+        }
+    }
+
+    private static void putGroundGap(YukkuriEntity entity, JsonObject full, JsonObject previous, Vec3 position) {
+        Double gy = entity.onGround() ? TraceBlocks.groundY(entity) : null;
+        if (gy != null && Math.abs(position.y - gy) > 0.005) {
+            full.addProperty("gy", Math.round(gy * 1000.0) / 1000.0);
+        } else if (previous != null && previous.has("gy") && !previous.get("gy").isJsonNull()) {
+            full.add("gy", JsonNull.INSTANCE);
+        }
+    }
+
+    private static float round1(float v) { return Math.round(v * 10f) / 10f; }
+
     private static JsonObject cheapState(JsonObject full) {
         JsonObject out = new JsonObject();
-        for (String key : new String[]{"att", "veh", "hold", "dep", "distress", "g", "w", "wr", "iw", "iwr", "hp", "phase", "int", "goals", "stage", "parents", "partner", "owner", "preg", "lab", "seen"}) out.add(key, full.get(key));
+        for (String key : new String[]{"att", "veh", "hold", "dep", "distress", "g", "w", "wr", "iw", "iwr", "hp", "acc", "hl", "contact", "phase", "int", "goals", "stage", "parents", "partner", "owner", "preg", "lab", "seen"}) out.add(key, full.get(key));
         // Keep only discrete PersonAwareness transitions in light mode so volatile wary/alert/room floats do not spam rows.
         JsonElement person = full.get("person");
         if (person == null || person.isJsonNull()) out.add("person", JsonNull.INSTANCE);
@@ -1106,6 +1186,7 @@ public final class TraceRecorder {
         out.addProperty("yaw", entity.getYRot());
         out.addProperty("by", entity.bodyYaw());
         out.addProperty("hy", entity.getYHeadRot());
+        out.addProperty("rx", round1(entity.getXRot()));
         out.addProperty("g", entity.onGround());
         out.addProperty("hc", entity.horizontalCollision);
         out.addProperty("vc", entity.verticalCollision);
@@ -1116,6 +1197,10 @@ public final class TraceRecorder {
         out.addProperty("iw", entity.getVehicle() instanceof YukkuriEntity ? Boolean.FALSE : rawWall);
         out.addProperty("iwr", rawWall);
         out.addProperty("hp", entity.getHealth());
+        out.addProperty("maxHp", entity.getMaxHealth());
+        out.addProperty("acc", entity.hasVisibleAccessory());
+        out.addProperty("hl", entity.visibleHairLoss());
+        out.addProperty("contact", entity.contactPose());
         out.add("att", attachment(entity));
         out.addProperty("veh", entity.getVehicle() == null ? null : entity.getVehicle().getUUID().toString());
         // The vehicle's own position, so a rider's displacement can be told apart from its vehicle's motion (a minecart is not traced).

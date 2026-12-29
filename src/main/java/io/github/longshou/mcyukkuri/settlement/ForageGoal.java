@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
@@ -140,14 +141,21 @@ public final class ForageGoal extends DriveGoal {
     private boolean grazes() { return diet().picks(); }
     /** A parent not yet hungry herself leaves the plants to the meal she owes her hungry child (below 40 her own hunger wins). */
     private boolean feedsChildFirst() { return entity.life().nutrition() >= 40 && entity.family().hasChildAwaitingFeed(); }
-    /** A plant out in the cold is not worth leaving a warm place for unless the body is truly hungry (below 30 it goes out anyway). */
+    /** A plant out in the cold is worth walking to only while its round-trip fits inside the remaining cold margin. */
     private boolean tooColdToGraze(BlockPos plant) { return tooColdToGraze(entity, plant); }
     static boolean tooColdToGraze(YukkuriEntity entity, BlockPos plant) {
-        return entity.life().nutrition() >= 30 && entity.life().temperature().sample(plant).felt() < YukkuriConfig.COLD_THRESHOLD.get();
+        var temp = entity.life().temperature();
+        if (!temp.coldAt(plant)) return false;
+        var home = entity.habitat().shelter();
+        boolean hasStoreFood = home != null && home.usable(entity) && home.hasFoodFor(entity);
+        double dist = Math.sqrt(entity.blockPosition().distSqr(plant));
+        return !WinterPolicy.worthColdTrip(io.github.longshou.mcyukkuri.rare.RareForms.winterActive(entity), true,
+                temp.exposureShare() * temp.stiffensAt(), temp.stiffensAt(), temp.sample(plant).felt(),
+                temp.coldThreshold(), temp.chillAgeRate(), entity.life().nutrition(), hasStoreFood, dist);
     }
     /** Rain risk cost for heading to {@code at}: 0 when dry, finite when hungry/bold enough for the hop, Infinity otherwise. */
     static double rainCost(YukkuriEntity entity, BlockPos at) {
-        if (!(entity.level() instanceof ServerLevel level) || !level.isRaining() || !Sky.wetsStand(entity, at)) return 0.0;
+        if (!(entity.level() instanceof ServerLevel level) || !Sky.open(level, at).wet() || !Sky.wetsStand(entity, at)) return 0.0;
         if (entity.status().reactions().weather().running()) return Double.POSITIVE_INFINITY;
         float n = entity.life().nutrition(), hp = entity.body().healthRatio();
         boolean storm = level.isThundering();
@@ -196,7 +204,8 @@ public final class ForageGoal extends DriveGoal {
                 && grazes() && entity.life().canEat()
                 && (nutrition < HungerDrive.URGENT || seeksPlants() && !entity.family().keepsToParent())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !yieldsToMarch()
-                && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst();
+                && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst()
+                && !entity.mind().feeling().holdsBereavement();
     }
 
     @Override public Commitment commitment() {
@@ -253,7 +262,8 @@ public final class ForageGoal extends DriveGoal {
                 || entity.life().raidDen() != null || entity.settlement().duties().pit().penned()
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
         if (!entity.life().canEat()) return false;
-        if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
+        if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()
+                || entity.mind().feeling().holdsBereavement()) return false;
         float seek = seekThreshold();
         if (entity.life().nutrition() >= seek) { fruitless.forget(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
         if (searchedOut()) return false;
@@ -417,7 +427,7 @@ public final class ForageGoal extends DriveGoal {
     private static final int PULL_FROM = 24;
     private double searchSpeed() { return entity.life().nutrition() < 20 ? 1.12 : 1; }
     private int dashRange() {
-        if (!level().isRaining() || entity.status().reactions().weather().running()) return 0;
+        if (!Sky.open(level(), entity.blockPosition()).wet() || entity.status().reactions().weather().running()) return 0;
         return RainShelter.dashMaxRange(entity.life().nutrition(), entity.body().healthRatio(), level().isThundering());
     }
     private boolean allowDash(int dashRange) {
@@ -452,7 +462,7 @@ public final class ForageGoal extends DriveGoal {
         }
         var heading = known;
         target = null; stand = null; known = null; int tests = 0, skippedNear = 0;
-        boolean raining = level.isRaining();
+        boolean raining = Sky.open(level, centre).wet();
         int dashRange = dashRange();
         boolean allowDash = allowDash(dashRange);
         var ordered = new ArrayList<BlockPos>();
@@ -495,6 +505,20 @@ public final class ForageGoal extends DriveGoal {
             ordered.addAll(exposed);
         } else {
             ordered.addAll(finds);
+        }
+        // In cold weather, rank reachable food by nearness against liking and drop out-of-margin targets before spending sweep checks.
+        if (entity.life().temperature().cold()) {
+            ordered.removeIf(pos -> {
+                var standPos = diet().stand(entity, pos);
+                return standPos == null || tooColdToGraze(standPos);
+            });
+            ordered.sort(java.util.Comparator.comparingDouble(pos -> {
+                double dist = Math.sqrt(centre.distSqr(pos));
+                var st = level.getBlockState(pos);
+                var kind = WildFood.kind(st);
+                double liking = kind != null ? WildFood.liking(entity, kind, WildFood.serving(st)) : 0.2;
+                return dist - (entity.life().nutrition() < 30f ? 2.0 : 8.0) * liking;
+            }));
         }
         var failed = new ArrayList<BlockPos>();
         BlockPos dashPos = null, dashStand = null;
@@ -559,7 +583,8 @@ public final class ForageGoal extends DriveGoal {
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
-        if (yieldsToMarch() || yieldsToBadgeBeg() || entity.groupInteraction().active() || entity.life().raidDen() != null) return false;
+        if (yieldsToMarch() || yieldsToBadgeBeg() || entity.groupInteraction().active() || entity.life().raidDen() != null
+                || entity.mind().feeling().holdsBereavement()) return false;
         return running && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.family().awaitingLanding() && entity.life().canEat()
                 && (target != null || known != null || entity.life().nutrition() < seekThreshold() && !searchedOut())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !entity.forageTrip().provisioningFirst()
@@ -577,7 +602,7 @@ public final class ForageGoal extends DriveGoal {
             return;
         }
         if (target != null && (!edible(target) || ForageThreat.threatZone(entity, target)
-                || level().isRaining() && !allowDash(dashRange()) && stand != null
+                || Sky.open(level(), entity.blockPosition()).wet() && !allowDash(dashRange()) && stand != null
                 && (Sky.wetsStand(entity, stand) || crossesRain(entity.getNavigation().getPath())))) {
             target = null;
             stand = null;
@@ -594,12 +619,13 @@ public final class ForageGoal extends DriveGoal {
                 searchSpot = null; return;
             }
             if ((attendingHolder || elapsed % 10 == 3) && attendFood()) return;
-            if (scanMissed && !missedWithoutGrass && (!level().isRaining() || entity.life().nutrition() < RainShelter.DRY_NUTRITION) && elapsed >= emptyReportedAt + 1200) {
+            boolean wetHere = Sky.open(level(), entity.blockPosition()).wet();
+            if (scanMissed && !missedWithoutGrass && (!wetHere || entity.life().nutrition() < RainShelter.DRY_NUTRITION) && elapsed >= emptyReportedAt + 1200) {
                 emptyReportedAt = elapsed;
                 entity.settlement().noteEmptyForage(true, 0.5f, 0.25f);
-                String tell = level().isRaining() && entity.life().nutrition() < 20 ? showHunger() : "none";
+                String tell = wetHere && entity.life().nutrition() < 20 ? showHunger() : "none";
                 GameplayLog.event(entity, "forage", "search still empty elapsed={} reach={} nutrition={} rain={} tell={}",
-                        elapsed, sweepReach(), entity.life().nutrition(), level().isRaining(), tell);
+                        elapsed, sweepReach(), entity.life().nutrition(), wetHere, tell);
             }
             if (searchSpot != null && ForageThreat.threatZone(entity, searchSpot)) {
                 searchSpot = null;
@@ -626,7 +652,7 @@ public final class ForageGoal extends DriveGoal {
                 var pull = leanWeight > 0 ? migratePull : streetPull();
                 BlockPos bestWet = null, bestDry = null, bestMigrate = null;
                 double bestWetCost = Double.POSITIVE_INFINITY, bestMigrateCost = Double.POSITIVE_INFINITY;
-                boolean raining = level().isRaining();
+                boolean raining = Sky.open(level(), entity.blockPosition()).wet();
                 boolean canDash = raining && allowDash(dashRange());
                 BlockPos here = entity.blockPosition();
                 BlockPos pullPos = pull == null ? null : BlockPos.containing(pull);

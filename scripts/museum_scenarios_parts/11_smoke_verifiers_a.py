@@ -285,11 +285,15 @@ def _wake_smoke(sid, style, answer, cost, walker_beats, sleeper_beat, waker_line
         if slept_at is None:
             return 'the sleeper left no trace position at its wake'
         after = [(t, p) for t, p in sleeper_at if woke_at < t <= woke_at + 150]
-        if not after or max(abs(p[0] - slept_at[0]) for _, p in after) < .9 or max(abs(p[2] - slept_at[2]) for _, p in after) > .8:
+        aside = next((t for t, p in after if abs(p[0] - slept_at[0]) >= .9), None)
+        if aside is None or any(abs(p[2] - slept_at[2]) > .8 for t, p in after if t <= aside):
             return f'the sleeper did not step sideways out of the lane after its wake (from {slept_at})'
         passed = [t for t, p in walker_at if t > woke_at and p[2] < slept_at[2] - 1.0]
         if not passed:
             return 'the walker never passed the place the sleeper had held up'
+        pass_at = next((t for t, p in walker_at if t > woke_at and p[2] < slept_at[2] - 0.5), passed[0])
+        if any(abs(p[0] - slept_at[0]) < .9 for t, p in after if aside <= t <= pass_at):
+            return f'the sleeper stepped back into the lane before the walker passed (aside={aside}, pass={pass_at})'
         stepped = next((t for t, p in after if math.hypot(p[0] - slept_at[0], p[2] - slept_at[2]) > .3), None)
         if stepped is None or stepped - woke_at < 8:
             return f'the sleeper stepped aside {None if stepped is None else stepped - woke_at} ticks after its wake: no transition beat first'
@@ -1348,8 +1352,9 @@ def _home_greedy_retreat(window, trace):
     stamps = [t for t, frame in frames.items() if t < end and frame['animation'] == 'stamp']
     if stamps != list(range(start, start + round(stamp['duration'] * 20))) or len({tuple(frames[t]['p']) for t in stamps}) != 1:
         return 'The claimant must show one complete stationary stamp'
+    # GaitHysteresis.waitsToWalk holds sulk for 2 ticks of sub-threshold start-up drift; check the first real step.
     first_step = next((frame for t, frame in frames.items() if start + len(stamps) <= t < end
-                       and frame['p'] != frames[start]['p']), None)
+                       and math.dist(frame['p'], frames[start]['p']) >= .05), None)
     if not first_step or (first_step['behavior'], first_step['animation'], first_step['face']) != ('home_claim_retreat', 'waddle', 'angry'):
         return 'The claimant’s first moving retreat frame must be an angry waddle'
     x, y, z = map(int, stage.groups())

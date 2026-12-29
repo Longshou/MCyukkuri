@@ -1726,7 +1726,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     /** The two are on their way to each other (a comforting, a search): neither is in the other's way. */
     private static boolean comeTogether(YukkuriEntity body, Entity other) {
-        return other instanceof YukkuriEntity y && body.family().comingTogether(y);
+        return other instanceof YukkuriEntity y && (body.family().comingTogether(y) || body.expedition().with(y));
     }
 
     /** Blocks a tick of the body's ordinary walk, or its crawl when weak or burned (a tenth of the walk attribute). */

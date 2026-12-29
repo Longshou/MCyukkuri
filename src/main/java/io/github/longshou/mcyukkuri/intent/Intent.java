@@ -20,6 +20,9 @@ public interface Intent {
 
     default Commitment commitment() { return Commitment.NONE; }
 
+    /** Pure completion ratio in {@code [0, 1]} feeding {@link DriveMath.Hold} so nearly-finished work resists ordinary interruptions. */
+    default double progress() { return 0; }
+
     /** Live eligibility, pure: false once its own domain rules the result unwanted on the present facts (a departure while labour is
      *  due ashore). The owner then ends it at the next interruptible boundary, as an interruption and never a failure. */
     default boolean valid() { return true; }

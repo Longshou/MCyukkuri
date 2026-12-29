@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.status;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.HeadTop;
+import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
@@ -38,6 +39,8 @@ public enum Sky {
     public static boolean roofCoversColumn(Level level, double x, double z, double soleY, double topY) {
         var pos = BlockPos.containing(x, topY, z);
         if (!level.hasChunkAt(pos)) return false;
+        // A body standing on a 2x2 predator aerie is always dry (species-and-body.md: rain never hits a body on the nest).
+        if (level.getBlockState(BlockPos.containing(x, soleY, z)).is(ModBlocks.PREDATOR_NEST.get())) return true;
         int limit = Math.min(level.getMaxBuildHeight(), pos.getY() + 4);
         while (pos.getY() < limit && !level.getFluidState(pos).isEmpty()
                 && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {

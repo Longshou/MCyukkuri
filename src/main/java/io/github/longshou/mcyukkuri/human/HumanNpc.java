@@ -140,6 +140,7 @@ public final class HumanNpc extends PathfinderMob {
     private HumanStreet.Stroll stroll() { if (stroll == null) stroll = new HumanStreet.Stroll(this); return stroll; }
     public UUID walkPetId() { return animals(Custody.Role.COMPANION).stream().findFirst().map(Entity::getUUID).orElse(null); }
     public boolean walking() { return walk().walking() || stroll().outing(); }
+    public void restBeforeNextStroll() { stroll().restBeforeNextStroll(); }
     public boolean holdsLeadFor(YukkuriEntity pet) { return walk().leads(pet) || stroll().escorts(pet); }
     boolean leadingWalk() { return walk().walking(); }
     public boolean strollingWith(YukkuriEntity pet) { return stroll.escorts(pet); }

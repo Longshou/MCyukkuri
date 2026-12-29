@@ -278,4 +278,17 @@ class MigrationBalanceTest {
         assertTrue(memory.recall(188, 64, 0, 32, 0.2, 4200L, p -> true) == null);
         assertTrue(memory.recall(188, 64, 0, 32, 0.2, 4100L + FoodPlaces.NO_WAY_WAIT, p -> true) != null);
     }
+
+    @Test void regroupWeighsLivingDangerInSightAndOnTheWay() {
+        assertEquals(72.0, MigrationBalance.regroupWant(72.0, false, false, false, 99, 99, false, 0), 1e-9);
+        assertEquals(0.0, MigrationBalance.regroupWant(72.0, true, false, true, 12.0, 5.0, true, 20), 1e-9);
+        assertEquals(0.0, MigrationBalance.regroupWant(50.0, true, false, false, 18.0, 8.0, true, 0), 1e-9);
+        double offAxisPredator = MigrationBalance.regroupWant(72.0, true, true, false, 6.0, 30.0, true, 40);
+        double predatorPull = io.github.longshou.mcyukkuri.perception.DangerMath.liveDangerPull(true, 40, 6.0);
+        assertTrue(offAxisPredator < predatorPull, "regroup=" + offAxisPredator + " must stay below predator=" + predatorPull);
+        double mildPeer = MigrationBalance.regroupWant(72.0, true, true, false, 20.0, 30.0, false, 20);
+        double peerPull = io.github.longshou.mcyukkuri.perception.DangerMath.liveDangerPull(false, 20, 20.0);
+        assertTrue(mildPeer < peerPull, "regroup=" + mildPeer + " must stay below peer=" + peerPull);
+        assertTrue(mildPeer > offAxisPredator);
+    }
 }

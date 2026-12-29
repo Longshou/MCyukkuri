@@ -612,8 +612,11 @@ public final class PresentationArbiter {
         if (e.life().grippingFood()) return physical("mouth.grip");
         String activity = e.activityFace();
         if (!activity.isEmpty() && !angerOnFlight(e, activity)) {
-            // A predator pressing its hunt keeps its own hunt/tease/search face without FaceRules clamping it to a gentle closed_smile.
-            if (e.predator().hunting() && e.predator().pressingHunt()) exempt = true;
+            // A predator on a hunt or feed beat keeps its own face; feed beats override a prior meal/finish smile held by T3.
+            if (e.predator().hunting()) {
+                exempt = true;
+                if (Behaviors.PREDATOR_FEED.equals(e.predator().activity())) overrideNow = true;
+            }
             return comfort(e, from("activity", e.getBehaviorId(), activity));
         }
         // Danger and contact keep their reaction faces; ordinary clips use the existing dry presets.

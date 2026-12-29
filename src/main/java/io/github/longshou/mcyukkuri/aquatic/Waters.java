@@ -917,14 +917,22 @@ final class Waters {
 
     /** Nearest reachable calm water cell under overhead cover (leaves, bank overhang, roof) within {@code range}, or null. */
     static BlockPos rainShelter(PlacedHatEntity hat, YukkuriEntity body, int range) {
+        return rainShelter(hat, body, range, p -> true);
+    }
+
+    /** Same as {@link #rainShelter(PlacedHatEntity, YukkuriEntity, int)}, skipping berths excluded by {@code allowed}. */
+    static BlockPos rainShelter(PlacedHatEntity hat, YukkuriEntity body, int range, Predicate<BlockPos> allowed) {
         var from = floatCell(hat);
         if (from == null) return null;
         boolean skipFrom = body.life().rainOnBody()
                 && surface(hat.level(), from).subtract(hat.position()).horizontalDistance() <= ShelterAfloat.ARRIVE_DRY;
-        if (!skipFrom && shelteredWater(hat, body, from)) return from;
+        if (!skipFrom && shelteredWater(hat, body, from) && allowed.test(from)) return from;
         var found = new ArrayList<BlockPos>();
-        for (var p : BlockPos.betweenClosed(from.offset(-range, 0, -range), from.offset(range, 0, range)))
-            if ((!skipFrom || !p.equals(from)) && shelteredWater(hat, body, p)) found.add(p.immutable());
+        for (var p : BlockPos.betweenClosed(from.offset(-range, 0, -range), from.offset(range, 0, range))) {
+            if (skipFrom && p.equals(from) || !shelteredWater(hat, body, p)) continue;
+            var imm = p.immutable();
+            if (allowed.test(imm)) found.add(imm);
+        }
         found.sort(Comparator.comparingDouble(p -> p.distSqr(from)));
         int asked = 0;
         for (var p : found) {

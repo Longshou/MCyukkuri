@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.entity.player.Player;
@@ -162,29 +163,51 @@ public final class KotatsuLife {
         return true;
     }
 
-    /** The stew as it leaves the table: without a bowl of somebody's own it is all food, and eating it leaves nothing. */
+    /** The stew as it leaves the table: a person's take (bowl or empty hand) carries a bowl; otherwise it is all food and leaves nothing. */
     private static ItemStack stew(KotatsuRules.Way way) {
         var stew = new ItemStack(Items.MUSHROOM_STEW);
-        if (way.bowlsIn() > 0) return stew;
+        if (way.bowlsOut() > 0) return stew;
         var food = stew.get(DataComponents.FOOD);
         stew.set(DataComponents.FOOD, new FoodProperties(food.nutrition(), food.saturation(), food.canAlwaysEat(),
                 food.eatSeconds(), Optional.empty(), food.effects()));
         return stew;
     }
 
-    /** A person scoops it into a bowl, as from a mooshroom. */
-    public void scoop(Player player, InteractionHand hand) {
-        if (!ripe) return;
+    /** A person takes the ripe stew into an empty hand (with the table's own bowl) or scoops it into a bowl, as from a mooshroom. */
+    public boolean scoop(Player player, InteractionHand hand) {
+        if (!ripe) return false;
+        ItemStack held = player.getItemInHand(hand);
+        boolean withBowl = held.is(Items.BOWL);
+        if (!withBowl && (hand != InteractionHand.MAIN_HAND || !held.isEmpty() || !player.getOffhandItem().isEmpty())) return false;
         ripe = false;
-        emptied();
-        player.setItemInHand(hand, ItemUtils.createFilledResult(player.getItemInHand(hand), player,
-                stew(KotatsuRules.Way.SCOOPED), false));
+        if (withBowl) emptied();
+        else {
+            eater = null;
+            emptyUntil = 0;
+        }
+        player.setItemInHand(hand, withBowl
+                ? ItemUtils.createFilledResult(held, player, stew(KotatsuRules.Way.SCOOPED), false)
+                : stew(KotatsuRules.Way.HAND));
         // Asleep or with its mind gone, she does not answer.
-        boolean heeds = !entity.life().isSleeping() && !entity.mind().nonYukkuri();
-        boolean gladly = entity.life().personality().temperament().caring() >= .5;
-        if (heeds && gladly) Performances.play(entity, "joy.ration_give", Facts.of("share").to(player));
-        else if (heeds) Performances.play(entity, "sad.accessory_lost", Facts.of("kotatsu_stew_robbed").to(player));
-        GameplayLog.event(entity, "kotatsu", "stew taken batch={} player={} heeds={} gladly={}", batch, player.getUUID(), heeds, gladly);
+        Boolean gladly = KotatsuRules.reaction(entity.life().isSleeping(), entity.mind().nonYukkuri(),
+                entity.life().personality().temperament().caring());
+        if (Boolean.TRUE.equals(gladly)) Performances.play(entity, "joy.ration_give", Facts.of("share").to(player));
+        else if (Boolean.FALSE.equals(gladly)) Performances.play(entity, "sad.accessory_lost", Facts.of("kotatsu_stew_robbed").to(player));
+        GameplayLog.event(entity, "kotatsu", "stew taken batch={} player={} bowl={} heeds={} gladly={}",
+                batch, player.getUUID(), withBowl, gladly != null, Boolean.TRUE.equals(gladly));
+        return true;
+    }
+
+    /** A person clicked the visible pot while it holds no ripe stew: she looks at it (when awake and lucid) and the player is told. */
+    public void notReady(Player player) {
+        int stage = pot();
+        if (stage == KotatsuRules.POT_NONE || ripe) return;
+        if (!entity.life().isSleeping() && !entity.mind().nonYukkuri()) {
+            Vec3 at = potAt();
+            entity.getLookControl().setLookAt(at.x, at.y, at.z, 30, 30);
+        }
+        player.displayClientMessage(Component.translatable(stage < KotatsuRules.POT_FULL ? "stew.mcyukkuri.not_ripe" : "stew.mcyukkuri.empty"), true);
+        GameplayLog.limited(entity, "kotatsu", "stew_not_ready", 20, "stew not ready pot={} batch={} player={}", stage, batch, player.getUUID());
     }
 
     /** A table that is no longer on her head, or a body that dies, leaves the stew on the ground. */

@@ -1031,8 +1031,13 @@ def _headcount_sever(window, scene, parent, far):
         return f'{parent}: waited for the far child twice in a row ({choices})'
     if kinds[-1] not in ('settled', 'left'):
         return f'{parent}: the far child\'s count ended on {kinds[-1]}, not a settle or a leave ({kinds})'
-    if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', after)) != 1:
-        return f'{parent}: set_out did not complete exactly once'
+    set_outs = [int(t) for t in re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' t=(\d+)[^\n]* set_out complete', after)]
+    if not set_outs:
+        return f'{parent}: set_out never completed after the cut'
+    if any(b - a < 1200 for a, b in zip(set_outs, set_outs[1:])):
+        return f'{parent}: set_out looped after the cut ({set_outs})'
+    if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out left_ashore=', after)) > 1:
+        return f'{parent}: set_out left children ashore more than once after the cut'
     retrieves = re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', after)
     if len(retrieves) > 1:
         return f'{parent}: carried a child home {len(retrieves)} times after the cut (the carry-to-dock loop)'
@@ -1059,22 +1064,23 @@ def _severance_scene(sid, title, watch, parent, label, parent_traits, child3_tra
     far_actor = None
     if far_sibling:
         far_actor = 'normal_far'
-        # Third young 15 blocks west of the straight west bank (inside parent's 24-block search, beyond 12-block sight and
-        # behind a 3-high stone wall) at its own covered assigned nest with water and apples so it stays safely at home
-        # (no lost_parent or search_abandoned severance) and misses the departure.
+        # Third young 25 blocks west of the straight west bank (beyond sight and hearing through the 3-high stone wall,
+        # even after the driven-out child walks west) at its own covered assigned nest with water and apples so it stays
+        # safely at home (no lost_parent or search_abandoned severance) and misses the departure.
         actors += [
-            box(bank_dx(0) - 14, 0, -2, bank_dx(0) - 14, 2, 2, 'minecraft:stone'),
-            box(bank_dx(0) - 17, 0, -1, bank_dx(0) - 17, 1, 1, 'minecraft:oak_fence'),
-            box(bank_dx(0) - 17, 0, -2, bank_dx(0) - 15, 1, -2, 'minecraft:oak_fence'),
-            box(bank_dx(0) - 17, 0, 2, bank_dx(0) - 15, 1, 2, 'minecraft:oak_fence'),
-            box(bank_dx(0) - 17, 2, -2, bank_dx(0) - 15, 2, 2, 'minecraft:oak_planks'),
-            block(bank_dx(0) - 16, 0, 0, 'mcyukkuri:yukkuri_nest'),
-            block(bank_dx(0) - 16, 0, -1, 'mcyukkuri:waterer{Water:8}'),
-            item('minecraft:apple', 2, bank_dx(0) - 16, 1, 'far_food'),
-            yk('marisa', bank_dx(0) - 15, 0, far_actor, aquatic=True, fam=_seat_family(.20, _YOUNG2_NOURISHMENT, 76000),
+            box(bank_dx(0) - 28, -1, -3, bank_dx(0) - 23, -1, 3, 'minecraft:grass_block'),
+            box(bank_dx(0) - 24, 0, -2, bank_dx(0) - 24, 2, 2, 'minecraft:stone'),
+            box(bank_dx(0) - 27, 0, -1, bank_dx(0) - 27, 1, 1, 'minecraft:oak_fence'),
+            box(bank_dx(0) - 27, 0, -2, bank_dx(0) - 25, 1, -2, 'minecraft:oak_fence'),
+            box(bank_dx(0) - 27, 0, 2, bank_dx(0) - 25, 1, 2, 'minecraft:oak_fence'),
+            box(bank_dx(0) - 27, 2, -2, bank_dx(0) - 25, 2, 2, 'minecraft:oak_planks'),
+            block(bank_dx(0) - 26, 0, 0, 'mcyukkuri:yukkuri_nest'),
+            block(bank_dx(0) - 26, 0, -1, 'mcyukkuri:waterer{Water:8}'),
+            item('minecraft:apple', 2, bank_dx(0) - 26, 1, 'far_food'),
+            yk('marisa', bank_dx(0) - 25, 0, far_actor, aquatic=True, fam=_seat_family(.20, _YOUNG2_NOURISHMENT, 76000),
                childhood=CHILDHOOD_CRAWLING_READY, uuid=uid(sid, far_actor), kin=f'Mother:{uuid_nbt(uid(sid, parent))}',
                label='远处的孩子', **pair_ready()),
-            home(far_actor, bank_dx(0) - 16, 0),
+            home(far_actor, bank_dx(0) - 26, 0),
         ]
     families = ((parent, verdict, branch, far_actor, _SEVER_SEATS, step_in),)
     pond(sid, title, title, watch, '约 10 秒翻船，上岸后约 40 秒时开始断亲，约 1 分半看完', actors,

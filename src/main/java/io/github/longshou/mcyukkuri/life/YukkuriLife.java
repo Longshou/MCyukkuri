@@ -315,6 +315,8 @@ public final class YukkuriLife {
     private boolean carrierRestStrandedAsk, carrierRestStranded;
     /** How long (ticks) an ask for a carrier rest waits for the goal to take it; the awake ticks after a carrier rest that a need, a danger or the rain cut short. */
     private static final int CARRIER_REST_ASK = 40, CARRIER_REST_RETRY = 400;
+    /** Game tick of the last carrier rest ended by cold (transient; not saved). */
+    private long carrierColdWakeAt = Long.MIN_VALUE;
     /** Project design: awake ticks that must pass after a short nap before the next roll; transient, not saved. */
     private int napCooldown;
     private static final int NAP_MIN_GAP = 300;
@@ -479,7 +481,10 @@ public final class YukkuriLife {
         carrierRest = false;
         boolean grew = false;
         if(rested) { restWait = restInterval(); grew = entity.family().woke(); }
-        else if (carried) restWait = Math.max(restWait, CARRIER_REST_RETRY);
+        else if (carried) {
+            restWait = Math.max(restWait, CARRIER_REST_RETRY);
+            if ("temperature".equals(cause) && temperature.cold()) carrierColdWakeAt = level().getGameTime();
+        }
         if (carried) {
             // a rested wake greets the morning (the face and the line the bed sleep gives); a need, a danger or the rain that cut it short says nothing of it
             boolean greeted = "rested".equals(cause) && !grew && Performances.play(entity, "neutral.wake", Facts.of("awake"));
@@ -502,8 +507,15 @@ public final class YukkuriLife {
         return true;
     }
 
+    /** Pure read: true after a spent carrier rest was cut short by cold while still aboard and holding energy to escape ashore. */
+    public boolean coldWakeEscapeActive() {
+        return carrierColdWakeAt != Long.MIN_VALUE && temperature.cold() && entity.isPassenger()
+                && !entity.onGround() && energy > 0;
+    }
+
     public void wakeForDanger(String reason) {
         if (!inSleepTask()) return;
+        if (carrierRest && "environment".equals(reason) && temperature.cold()) carrierColdWakeAt = level().getGameTime();
         var cause = "damage".equals(reason) ? SleepWakeMath.WakeCause.DAMAGE
                 : "environment".equals(reason) || "hot_floor".equals(reason) ? SleepWakeMath.WakeCause.ENVIRONMENT
                 : SleepWakeMath.WakeCause.DANGER;
@@ -1860,6 +1872,8 @@ public final class YukkuriLife {
             }
         }
         temperature.tick();
+        if (carrierColdWakeAt != Long.MIN_VALUE && (!entity.isPassenger() || !temperature.cold()))
+            carrierColdWakeAt = Long.MIN_VALUE;
         if (!entity.isAlive() || entity.inert()) return;
         if(inSleepTask() && (entity.isPanicking() || entity.isOnFire() || entity.inHostileWater()
                 || rainOnBody() && !SleepWakeMath.carrierRainSleepAllowed(carrierRest, fatigueActive(), energy)
@@ -2185,6 +2199,11 @@ public final class YukkuriLife {
                 || want == Want.STALL || want == Want.GARBAGE || want == Want.RAID || want == Want.BEG;
     }
 
+    private Tier wantTier(Want want) {
+        if (want == Want.WARMTH && temperature.urgentWarmthTier()) return Tier.URGENT;
+        return foodTier(want);
+    }
+
     private Tier foodTier(Want want) {
         return hungryUrgent() && isFoodWant(want) ? Tier.URGENT : Tier.ORDINARY;
     }
@@ -2210,9 +2229,13 @@ public final class YukkuriLife {
         if (doing != Want.RESUME && !protectsStep() && planWait == 0 && !entity.family().hearsColdCry() && !inFoundShelter()) {
             drinkWant(out, doing);
             if (!homeProvider().routineDue(this)) foodWants(out, doing);
+            if (doing != Want.WARMTH && temperature.wantsRefuge() && temperature.shouldHeadHomeForWarmth()) {
+                want(out, Want.WARMTH, "return_warmth", temperature.feltBand(), temperature.unsafeSleep(),
+                        temperature.urgentColdNow(), temperature.heatSourceCount());
+            }
         }
         out.add(Desire.offer(DOMAIN, doing.id(), doing == Want.RESUME ? null : entity.drive().held().key().target(),
-                offerStrength(doing), 0, foodTier(doing),
+                offerStrength(doing), 0, wantTier(doing),
                 () -> List.of(task, entity.blockPosition()), () -> "task=" + task));
         return out;
     }
@@ -2240,7 +2263,8 @@ public final class YukkuriLife {
             }
             case RELIEF -> NeedDesire.relief(toiletPressure());
             case LEAK_CARE -> 35;
-            case WARMTH -> NeedDesire.warmth(temperature.unsafeSleep());
+            case WARMTH -> NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
+                    temperature.exposureShare(), temperature.shouldHeadHomeForWarmth());
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();
             case CROP -> NeedDesire.cropErrand(nutrition, 1 - t.timid());
@@ -2267,7 +2291,7 @@ public final class YukkuriLife {
         world.add(entity.blockPosition());
         world.add(hasUrgentNeed());
         Collections.addAll(world, facts);
-        out.add(Desire.offer(DOMAIN, want.id(), null, offerStrength(want), 0, foodTier(want), () -> world, () -> why));
+        out.add(Desire.offer(DOMAIN, want.id(), null, offerStrength(want), 0, wantTier(want), () -> world, () -> why));
     }
 
     /** The same for a thing whose place it knows, that far aside as a share of its search reach. */
@@ -2514,6 +2538,9 @@ public final class YukkuriLife {
     /** The meal within {@code reach} blocks: one pass in the species' own order (taste, then nearness) over the portions it can see; the first one
      *  it can really walk to is the meal, else a bowl, else, with nothing else to do, a pane to press at. Reads only, so the offer can ask it;
      *  null when there is nothing to go to. */
+    /** O(1) read of food already held in the body's own mouth right now. */
+    boolean mouthHasFood() { return meal.ownLoadFeeds(); }
+
     /** O(1) read of food already held in the mouth or stored in a usable home shelter (no scan, no budget, no log). */
     public boolean hasImmediateOtherFood() {
         if (meal.ownLoadFeeds()) return true;

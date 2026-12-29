@@ -72,7 +72,7 @@ public final class RumpShow {
                 Performances.play(dancer, "joy.shy_rump", Facts.of(""));
                 return true;
             }
-            if (!Participation.audience(watcher, true)) continue;
+            if (!Participation.audience(watcher, true) || watcher.expedition().active()) continue;
             boolean known = data.affinity(watcher.getUUID(), dancer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if (watcher != companion && !known) continue;
             // It smiles at every beat and says its word once a dance.

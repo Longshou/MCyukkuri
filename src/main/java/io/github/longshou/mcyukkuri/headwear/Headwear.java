@@ -832,6 +832,7 @@ public final class Headwear implements MotorOwner {
         if(!entity.isAlive())return "not_alive";
         if(entity.inert())return "no_ai";
         if(entity.isPanicking())return "panicking";
+        if(entity.status().reactions().threat().responding()||entity.danger().perceivedNow())return "danger";
         if(entity.isCommandPlaying())return "command";
         if(entity.isPassenger())return "passenger";
         if(entity.life().isSleeping())return "sleeping";
@@ -944,7 +945,9 @@ public final class Headwear implements MotorOwner {
         @Override protected List<Desire> wants() {
             if (gatheringShard()) {
                 var piece = target;
-                return List.of(Desire.offer("headwear", "shard", piece.getUUID(), DriveWeights.of("headwear", "shard", 60),
+                double desire = HeadwearWear.shardDesire(DriveWeights.of("headwear", "shard", 60),
+                        entity.body().hasLeakingWound(), entity.body().weak());
+                return List.of(Desire.offer("headwear", "shard", piece.getUUID(), desire,
                         entity.distanceToSqr(piece), Tier.ORDINARY, () -> List.of(entity.blockPosition(), piece.blockPosition()),
                         () -> "dropped piece " + piece.getUUID()));
             }

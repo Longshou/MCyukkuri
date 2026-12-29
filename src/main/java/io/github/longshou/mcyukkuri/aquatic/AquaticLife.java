@@ -393,11 +393,15 @@ public final class AquaticLife {
         var parent = hat.owner();
         // she learns only from a scare she felt: aboard and awake
         if (parent == null || !parent.isAlive() || parent.life().isSleeping() || parent.getVehicle() != hat) return;
-        int misses = LoadSense.nearMiss(parent), intelligence = parent.life().personality().intelligence();
+        var p = parent.life().personality();
+        int misses = LoadSense.nearMiss(parent), intelligence = p.intelligence();
         GameplayLog.event(parent, "aquatic", "hull feels heavy hat={} ratio={} near_misses={}", hat.getUUID(),
                 String.format(Locale.ROOT, "%.3f", ratio), misses);
-        // the first scare, and each one that still sharpens her read; once she reads it as well as she can, a survived draw is no news
-        if (misses > 1 && LoadSense.sigma(intelligence, misses - 1) <= LoadSense.sigma(intelligence, misses) + 1e-9) return;
+        // the first scare, and each one that still sharpens her read or lowers her accepted risk margin
+        boolean tighter = LoadSense.sigma(intelligence, misses - 1) > LoadSense.sigma(intelligence, misses) + 1e-9
+                || LoadSense.margin(intelligence, p.boldness(), p.attachment(), misses - 1)
+                    > LoadSense.margin(intelligence, p.boldness(), p.attachment(), misses) + 1e-9;
+        if (misses > 1 && !tighter) return;
         parent.getLookControl().setLookAt(hat, 30, 30);
         // a warm parent worries for the young aboard, a cold one (harsh, not attached) for her hull and herself
         var t = parent.life().personality().temperament();

@@ -234,10 +234,15 @@ public final class DenSeal {
         long dayTime = level.getDayTime() % 24000L;
         boolean rainOrDusk = level.isRaining() || level.isThundering() || dayTime >= 11000L;
         double childUrgency = FamilyProvision.atHomeOf(y).childFoodUrgency(y);
+        boolean cold = y.life().temperature().cold() || WinteringLife.winter(y);
+        var home = y.habitat().shelter();
+        boolean hasYoung = home != null && !level.getEntitiesOfClass(YukkuriEntity.class,
+                new net.minecraft.world.phys.AABB(home.getBlockPos()).inflate(8),
+                m -> m.isAlive() && !m.family().adult() && home.owns(m.getUUID())).isEmpty();
         return EmptyNestBalance.sealBeforeLeaveChance(new EmptyNestBalance.SealInputs(
                 traits.ruleProbability(), traits.selfControl(), traits.intelligence(),
                 y.habitat().ownLossMemory(now), y.habitat().neighborLossMemory(now),
-                hurried, y.life().nutrition(), childUrgency, rainOrDusk));
+                hurried, y.life().nutrition(), childUrgency, rainOrDusk), cold, hasYoung);
     }
 
     /** True while a foraging trip must yield to an unrolled/chosen departure seal, being shut inside, or opening its own door outside. */

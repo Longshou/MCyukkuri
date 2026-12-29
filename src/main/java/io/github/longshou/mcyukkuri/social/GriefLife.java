@@ -213,7 +213,7 @@ public final class GriefLife {
                 || entity.profile().dangerToYukkuri() || entity.profile().houseBody() || entity.inert()
                 || entity.isPassenger() || entity.isOnFire() || entity.isInWaterOrBubble()
                 || entity.isCommandPlaying() || entity.operations().active()
-                || entity.family().carry().bound() || entity.kinWitness().engaged()) {
+                || entity.family().carryingOrLifting() || entity.kinWitness().engaged()) {
             danger = "none"; decision = "unavailable"; chance = 0; physicalBlock = protectBlock(); decided = false;
             return false;
         }
@@ -223,6 +223,8 @@ public final class GriefLife {
             return false;
         }
         // Every remembered child (plus a seen expecting/weak mate) the hunter menaces, nearest first.
+        // Refresh the shared sight scan before judging protection so a parent seeing a hunter right after release does not skip its young.
+        if (Senses.awake(entity)) entity.family().headcount().look();
         UUID firstId = null;
         var endangered = new ArrayList<YukkuriEntity>();
         for (var entry : entity.family().headcount().protectedChildren()) {
@@ -272,6 +274,7 @@ public final class GriefLife {
             GameplayLog.event(entity, "grief", "protection diversion refused predator={} child={} chance={}", hunter.getUUID(), firstId, chance);
             return false;
         }
+        entity.family().carry().yieldForProtection();
         challenger = hunter; protectedChild = child; endangeredChildren = endangered; protectTicks = tauntTicks = 0; unseenSince = 0;
         entity.life().personality().decided("protect_child");
         decision = "approaching"; decided = true;

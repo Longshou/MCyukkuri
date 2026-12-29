@@ -142,7 +142,8 @@ public final class GroupInteractionGoal {
                 && e.life().mealTicks()==0
                 && !e.dailyLife().active()&&!e.playLife().active()&&!e.family().active()&&!e.house().active()
                 && !e.independence().active()&&!e.forageTrip().outing()&&!e.settlement().active()&&!e.settlement().duties().active()
-                && !e.moldExile().active();
+                && !e.moldExile().active()&&!e.expedition().active()&&e.expedition().heardCall()==null
+                && !e.agitation().active();
     }
     private static boolean available(YukkuriEntity e) {
         return free(e) && e.body().condition().readyForGroupPlay()
@@ -339,7 +340,7 @@ public final class GroupInteractionGoal {
         var out=new ArrayList<Desire>();
         for(var peer:scan.nearby(entity,4,40+Math.floorMod(entity.getId(),20),e->e!=entity&&!e.inert())) {
             var id=peer.getUUID();
-            if(canSumo&&!(id.equals(declinedPeer)&&now<declinedUntil)&&challengeablePeer(peer)) {
+            if(canSumo&&!(id.equals(declinedPeer)&&now<declinedUntil)&&challengeablePeer(peer)&&peer.status().marks().dirt()<2) {
                 double want = PairingWish.dampDistraction(sumoWantOf(entity, peer, relations), pairFocus);
                 if (want > 0)
                     out.add(Desire.offer(DOMAIN,"sumo",id,want,0,Tier.ORDINARY,
