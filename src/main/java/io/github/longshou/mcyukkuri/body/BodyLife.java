@@ -764,7 +764,7 @@ public final class BodyLife {
             if(entity.operations().limpInHand()){
                 if(dying>1){
                     dying--;
-                    if(dying==40)entity.showReaction("dying_closed","",io.github.longshou.mcyukkuri.status.FaceRules.Tier.LONG);
+                    if(dying==40)entity.showReaction("dying_closed","",io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Tier.LONG);
                     if(dying%20==0||dying==1)entity.syncBody();
                 }
                 return;
