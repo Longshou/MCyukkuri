@@ -13,8 +13,43 @@ public final class ThunderFear {
     private static final int STORM_BOLD = 200, STORM_SPAN = 400;
     private static final double ASHORE_BOLD_DROP = .65;
     private static final int TIMID_MAX = 35, BOLD_MIN = 70;
+    /** Silence after the last clap before habituation resets cleanly (ticks, 2 minutes). */
+    public static final int HABITUATION_RESET_TICKS = 2400;
+    /** Interval between ambient storm thunder claps (ticks: ~14..32s). */
+    private static final int CLAP_GAP_MIN = 280, CLAP_GAP_SPAN = 360;
 
     private ThunderFear() {}
+
+    /** True only during active rain-bearing thunder (never during dry/cloud-free storm buildup or calm rests). */
+    public static boolean stormActive(boolean isRaining, boolean isThundering, float thunderLevel) {
+        return isRaining && isThundering && thunderLevel >= 0.5f;
+    }
+
+    /** Spacing between ambient storm thunder claps from a [0, 1] roll. */
+    public static int nextClapInterval(double roll01) {
+        return CLAP_GAP_MIN + (int) Math.round(Math.clamp(roll01, 0.0, 1.0) * CLAP_GAP_SPAN);
+    }
+
+    /** Repeated claps wear off: adults decay faster (floor 0.20), young habituate slower (floor 0.45). */
+    public static double habituation(int recentClaps, boolean young) {
+        int repeats = Math.max(0, recentClaps - 1);
+        double decay = young ? 0.80 : 0.65;
+        double floor = young ? 0.45 : 0.20;
+        return Math.max(floor, Math.pow(decay, repeats));
+    }
+
+    /** Perceived thunder fright loudness scaled by distance, courage, age, habituation, and indoor wall muffling. */
+    public static float clapLoudness(double distance, double maxCarry, int boldness, boolean young, int recentClaps, boolean muffled) {
+        double dist = Math.clamp(1.0 - distance / Math.max(1.0, maxCarry), 0.25, 0.95);
+        double sensitivity = 0.55 + 0.55 * (1.0 - Sight.ramp(boldness, 20, 80)) + (young ? 0.20 : 0.0);
+        double hab = habituation(recentClaps, young);
+        return (float) Math.clamp(dist * sensitivity * hab * (muffled ? 0.55 : 1.0), 0.05, 0.95);
+    }
+
+    /** Whether a thunder-startled dependent young one runs toward its perceived parent. */
+    public static boolean seeksParent(float loudness, int boldness, boolean young) {
+        return young && loudness >= 0.45f && boldness < 75;
+    }
 
     /** Minimum ticks a heard thunder clap frightens this body even if the sky clears right after (80 bold .. 200 timid). */
     public static int clapHold(int boldness) {

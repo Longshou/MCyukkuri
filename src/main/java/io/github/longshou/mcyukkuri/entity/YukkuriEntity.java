@@ -1926,8 +1926,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                         .replaces(waitingLine.rank());
         if (!FaceRules.canBeginRow(forced, isUrgent, ownerLine(), bodyLocked,
                 life().isSleeping() && !isWakeEvent(semantic, dialogue), life().activeEatingMouth(),
-                mouthBlocked, hasLine, nowTick < speechEnd(), blockedQueue, mind().muted()))
-            return false;
+                mouthBlocked, hasLine, nowTick < speechEnd(), blockedQueue, mind().muted())) return false;
         var tier = FaceRules.Tier.valueOf(Moments.hold(moment));
         if (!forced && (Moments.milestone(semantic) ? !milestoneAdmitted() || !isUrgent && !presentation.beatFloorServed(face)
                 : !displaces(tier, isUrgent, true, false, face))) return false;

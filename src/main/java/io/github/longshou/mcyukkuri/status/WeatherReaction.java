@@ -97,6 +97,8 @@ public final class WeatherReaction {
     /** Random search destinations that failed under their world signature: skipped until facts change or rain ends. */
     private final Map<BlockPos, WorldSignature> failedSearch = new HashMap<>();
     private long searchAfter, shakeAfter, huddleAfter, partnerScanAfter, startled = Long.MIN_VALUE / 2;
+    private int recentClaps;
+    private long lastClapAt = Long.MIN_VALUE / 2, seekParentUntil = Long.MIN_VALUE / 2;
     private long rainStartedAt = -1, lastWetOpenAt = Long.MIN_VALUE / 2;
     private static final int FLOOD_AVOID_TICKS = 400;
     private static final int FULL_COVER_TICKS = 400;
@@ -170,6 +172,7 @@ public final class WeatherReaction {
         }
         floodAvoidedWater.values().removeIf(until -> now >= until);
         fullCoverUntil.values().removeIf(until -> now >= until);
+        if (now - lastClapAt >= ThunderFear.HABITUATION_RESET_TICKS) recentClaps = 0;
         if (sky == Sky.CLEAR && stage == Stage.NONE && !y.level().isRaining() && !y.habitat().leaking()) {
             spoke = false;
             if (y.life().wetness() <= 0 && !y.life().temperature().cold()) chilledThisSpell = false;
@@ -229,7 +232,7 @@ public final class WeatherReaction {
     }
     /** True when stepping out into falling rain or a leak would immediately trigger urgent shelter and pull the body back in. */
     public boolean urgentCoverBlocksExit() {
-        return (y.level().isRaining() || y.habitat().leaking()) && coverUrgentNow();
+        return (y.level().isRaining() && y.life().rainWetGain() > 0f || y.habitat().leaking()) && coverUrgentNow();
     }
     /** During stage-1 frenzy, soaking rain or thunder takes shelter first; once dry or sheltered, frenzy/company resumes. */
     public boolean urgentShelterInFrenzy() {
@@ -273,11 +276,12 @@ public final class WeatherReaction {
         if (e.leafSwaddle().active()) return "swaddle";
         return e.woundComfort().active() ? "comfort" : null;
     }
-    /** Cold, or more uneasy than its boldness and age bear, or a timid one in a thunderstorm. */
+    private boolean seekingParent() { return y.level().getGameTime() < seekParentUntil; }
+    /** Cold, or more uneasy than its boldness and age bear, or a timid one in a thunderstorm, or a young one seeking its parent after thunder. */
     private boolean shaken() {
         var personality = y.life().personality();
         float bearable = MindLife.UNEASY * (.5f + personality.boldness() / 100f) * (y.family().adult() ? 1 : .75f);
-        return y.life().temperature().cold() || y.mind().unease() >= bearable
+        return y.life().temperature().cold() || y.mind().unease() >= bearable || seekingParent()
                 || Sky.open(y.level(), y.blockPosition()) == Sky.STORM && personality.temperament().is(Gate.TIMID);
     }
     /** Pure: what it would do now (NONE when nothing; RUN stands for any shelter run, whether or not a cover is known yet). Commits nothing. */
@@ -294,7 +298,7 @@ public final class WeatherReaction {
         if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter && !y.duty().claimed()) return Stage.SHAKE;
         if (y.profile().dangerToYukkuri()) return Stage.NONE;
         if (!pressing() && !y.duty().claimed() && y.level().isRaining() && Sky.sheltered(y) && suitor() != null) return Stage.HUDDLE;
-        if (now < huddleAfter || pressing() || !Sky.sheltered(y) || !shaken() || busy(y) != null) return Stage.NONE;
+        if (now < huddleAfter && !seekingParent() || pressing() || !Sky.sheltered(y) || !shaken() || busy(y) != null) return Stage.NONE;
         return Stage.HUDDLE;
     }
     /** The executor won the choice: plan the stage (a shelter run spends the search budget and picks its cover). False when it cannot be planned now. */
@@ -774,12 +778,13 @@ public final class WeatherReaction {
         for (var other : y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(HUDDLE_SIGHT, 2, HUDDLE_SIGHT),
                 o -> o != y && o != unreachable && y.hasLineOfSight(o))) {
             boolean kin = Reactions.kin(y, other);
-            var refusal = !kin && !company ? "no_company" : refusal(other, y);
+            boolean parent = seekingParent() && other.family().careParentOf(y);
+            var refusal = !kin && !parent && !company ? "no_company" : refusal(other, y);
             if (refusal != null) {
                 if (y.distanceToSqr(other) < nearestDistance) { nearestDistance = y.distanceToSqr(other); nearest = other.getUUID() + ":" + refusal; }
                 continue;
             }
-            int score = (kin ? 1000 : 0) + y.life().personality().trust(other.getUUID()) - (int) y.distanceTo(other);
+            int score = (parent ? 2000 : 0) + (kin ? 1000 : 0) + y.life().personality().trust(other.getUUID()) - (int) y.distanceTo(other);
             if (score > bestScore) { bestScore = score; best = other; }
         }
         return new Seek(best, nearest);
@@ -950,24 +955,40 @@ public final class WeatherReaction {
     public boolean thunderFrightened(long now) {
         return ThunderFear.active(now, startled, y.level().isThundering(), y.life().personality().boldness());
     }
-    /** A thunder clap it perceived through the shared perception layer: it flinches; a pressed pair, startled together, nestles in again after it. */
-    void clap(long now, double distance, Senses.Via via) {
+    /** A thunder clap it perceived through the shared perception layer: distance-, courage-, age-, habituation-, and wall-muffle-scaled;
+     *  young seek their parents, and bodies in a run/search/huddle flinch in place. */
+    void clap(long now, double distance, Senses.Via via, boolean muffled, String source) {
         if (!Reactions.thunderListener(y) || y.isInWaterOrBubble()) return;
+        int boldness = y.life().personality().boldness();
+        boolean young = !y.family().adult();
+        if (now - lastClapAt >= ThunderFear.HABITUATION_RESET_TICKS) recentClaps = 0;
+        recentClaps++;
+        lastClapAt = now;
+        float loudness = ThunderFear.clapLoudness(distance, io.github.longshou.mcyukkuri.perception.Cue.THUNDER.loudness,
+                boldness, young, recentClaps, muffled);
         boolean woke = false;
         if (y.life().inSleepTask()) {
-            if (!y.life().wakeableByVoice()
-                    || !SleepWakeMath.thunderWakes(y.life().sleepDepth(), distance, y.life().personality().boldness(), !y.family().adult())) {
+            if (!y.life().wakeableByVoice() || loudness < 0.30f
+                    || !SleepWakeMath.thunderWakes(y.life().sleepDepth(), distance, boldness, young)) {
                 return;
             }
             woke = y.life().wakeForAlarm(null, "thunder");
         }
-        startled = now;
-        float loudness = Math.clamp(1f - (float) (distance / 96.0), 0.35f, 0.95f);
+        if (loudness >= 0.25f) startled = now;
+        if (ThunderFear.seeksParent(loudness, boldness, young) && y.childhood().shouldStayWithParents() && !y.isPassenger()) {
+            seekParentUntil = now + ThunderFear.clapHold(boldness);
+            huddleAfter = 0;
+        }
         y.mind().feltWithStimulus(EmotionEvent.FRIGHTENED, loudness, 0.95f, false, "thunder", null);
-        if (pressedAt >= 0) pressedAt = now + STARTLE_TICKS;
-        if (!woke && stage == Stage.NONE && (!y.isPassenger() || Reactions.freeInHat(y)) && !y.life().dazed()) Performances.play(y, "fear.thunder_clap", Facts.of("thunder"));
-        GameplayLog.limited(y, "weather", "thunder", 600, "thunder clap heard distance={} via={} stage={} partner={}", () -> new Object[]{
-                    Math.round(distance), via, stage, partner == null ? null : partner.getUUID()});
+        if (pressedAt >= 0 && loudness >= 0.25f) pressedAt = now + STARTLE_TICKS;
+        if (!woke && loudness >= 0.25f
+                && (stage == Stage.NONE || stage == Stage.RUN || stage == Stage.SEARCH || stage == Stage.HUDDLE)
+                && (!y.isPassenger() || Reactions.freeInHat(y)) && !y.life().dazed())
+            Performances.play(y, "fear.thunder_clap", Facts.of("thunder"));
+        GameplayLog.limited(y, "weather", "thunder", 600,
+                "thunder clap heard source={} distance={} via={} muffled={} claps={} loudness={} stage={} partner={}",
+                () -> new Object[]{source, Math.round(distance), via, muffled, recentClaps,
+                        String.format(Locale.ROOT, "%.2f", loudness), stage, partner == null ? null : partner.getUUID()});
     }
 
     /** Search on foot, reach dry ground, then release routine movement: an urgent offer for rain and rising water, an ordinary one for shaking off and huddling. */

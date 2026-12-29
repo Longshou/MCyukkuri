@@ -80,5 +80,29 @@ public final class MealFace {
         return !in.sweet() && !in.grateful() && !in.liked() && in.nutritionBefore() >= HUNGRY_RELIEF;
     }
 
+    /** Grazing cadence: routine unliked wild grass plays a swallow performance once every this many bites (shifted per body). */
+    public static final int GRAZE_SWALLOW_CADENCE = 4;
+
+    /** True when this swallow is plain, unshared, un-given, unliked grass grazing (not a treat, liked food, bad bite, or care meal). */
+    public static boolean isRoutineGraze(SwallowInputs in, boolean hasFeeder, boolean preparedMeal, boolean sharedMeal) {
+        return in.grass() && !in.liked() && !in.sweet() && !in.spicy() && !in.toxic() && !in.spoilt() && !in.waste()
+                && !in.guilty() && !in.guarded() && !in.defiant() && !in.banditMeal()
+                && in.chastenedFace() == null && !in.weakHand() && !hasFeeder && !preparedMeal && !sharedMeal;
+    }
+
+    /** Whether a swallow emits a {@code Performances.play} row: every non-routine meal always, routine grass once every 4 bites per body. */
+    public static boolean shouldPlaySwallow(boolean routineGraze, int entityOffset, int grazeCount) {
+        return !routineGraze || Math.floorMod(entityOffset + grazeCount, GRAZE_SWALLOW_CADENCE) == 0;
+    }
+
+    /** Semantic performance id for a swallow chosen by taste, mood, hunger, and flesh/predator state. */
+    public static String swallowPerformance(SwallowInputs in, boolean tastyPredator, boolean flesh) {
+        if (tastyPredator) return "joy.meal_tasty";
+        if (flesh || in.guilty() || in.spicy() || in.toxic() || in.spoilt() || in.waste()
+                || in.reluctant() || in.grudging() || in.guarded() || in.grass() && !in.liked() || in.dullPlain())
+            return "sad.bitter_swallow";
+        return "joy.meal_swallow";
+    }
+
     private MealFace() {}
 }

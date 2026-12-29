@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,6 +39,7 @@ public final class Grooming extends DriveGoal implements MotorOwner {
 
     private final YukkuriEntity entity;
     private YukkuriEntity peer;
+    private BlockPos rinseWater, rinseStand;
     private JunkContact lick;
     private boolean licked;
     private int ticks;
@@ -98,6 +100,10 @@ public final class Grooming extends DriveGoal implements MotorOwner {
         var other = entity.getVehicle() == null ? soiledCompanion() : null;
         var p = entity.life().personality();
         double self = GroomingRound.selfWant(own, unease, p.boldness(), p.selfControl());
+        if (own < 60 && entity.getVehicle() == null && entity.family().washUrgency(false) > 0) {
+            boolean waterNear = entity.life().nearestRinseWater(8) != null;
+            self += entity.family().washUrgency(waterNear);
+        }
         double theirs = other == null ? 0 : GroomingRound.peerWant(other.life().hygiene(), unease,
                 p.boldness(), p.selfControl(), p.temperament().caring(),
                 YukkuriWorldData.get((ServerLevel) entity.level()).affinity(entity.getUUID(), other.getUUID()));
@@ -117,6 +123,12 @@ public final class Grooming extends DriveGoal implements MotorOwner {
         lick = null;
         licked = false;
         ticks = 0;
+        rinseWater = rinseStand = null;
+        if (peer == null && entity.getVehicle() == null && entity.life().hygiene() < 60 && entity.family().washUrgency(false) > 0) {
+            var water = entity.life().nearestRinseWater(8);
+            var stand = entity.life().waterBankStand(water);
+            if (water != null && stand != null) { rinseWater = water; rinseStand = stand; }
+        }
         return true;
     }
 
@@ -143,6 +155,23 @@ public final class Grooming extends DriveGoal implements MotorOwner {
             }
             SurfaceApproach.stopWalking(entity);
             Motor.face(entity, SurfaceApproach.yaw(entity.position(), peer.position()));
+        } else if (rinseWater != null && rinseStand != null) {
+            var standPos = Vec3.atBottomCenterOf(rinseStand);
+            if (entity.distanceToSqr(standPos) > 1.25 * 1.25) {
+                if (++ticks > APPROACH_LIMIT || SurfaceApproach.walkResult(entity, standPos, null, 1) == SurfaceApproach.Result.BLOCKED) {
+                    rinseWater = rinseStand = null;
+                } else return ExecutorGate.Step.RUNNING;
+            } else {
+                SurfaceApproach.stopWalking(entity);
+                Motor.face(entity, SurfaceApproach.yaw(entity.position(), Vec3.atCenterOf(rinseWater)));
+                float before = entity.life().hygiene();
+                entity.life().poolRinse();
+                licked = true;
+                nextGroomAt = GroomingRound.nextAt(entity.level().getGameTime());
+                GameplayLog.event(entity, "social", "groomed subject=water_rinse water={} hygiene={} -> {}",
+                        rinseWater.toShortString(), Math.round(before), Math.round(entity.life().hygiene()));
+                return ExecutorGate.Step.DONE;
+            }
         }
         var subject = peer == null ? entity : peer;
         lick = new JunkContact(YukkuriAction.COMFORT_LICK, "relieved", null, () -> groom(subject), this::free);
@@ -170,6 +199,7 @@ public final class Grooming extends DriveGoal implements MotorOwner {
         entity.motor().cancel(this, "groom_ended");
         SurfaceApproach.halt(entity);
         peer = null;
+        rinseWater = rinseStand = null;
         lick = null;
     }
 

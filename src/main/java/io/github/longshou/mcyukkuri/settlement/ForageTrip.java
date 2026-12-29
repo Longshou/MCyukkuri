@@ -663,7 +663,8 @@ public final class ForageTrip extends DriveGoal {
         if (carried() == 0) ownedLoad.clear();
         if (ok) lastTrip = level().getGameTime();
         else { lastTrip = level().getGameTime() - STOCK_INTERVAL / 2; scanAfter = entity.tickCount + 200; }
-        phase = Phase.NONE; ticks = 0; dest = null; leftHome = false; plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
+        plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
+        phase = Phase.NONE; ticks = 0; dest = null; leftHome = false;
     }
     private static final Set<String> FAILED = Set.of("barren", "late", "no_route", "no_route_home", "lapsed");
     /** A way home that fails keeps the family's load in the mouth (it is brought on after the pause); the other endings drop it. */
@@ -836,7 +837,8 @@ public final class ForageTrip extends DriveGoal {
                 // A hunter keeps behind its leader on the way out.
                 var chief = role == Role.HUNTER ? CommonHunt.chief(entity) : null;
                 if (chief != null && chief.forageTrip() != null && chief.forageTrip().phase() == Phase.OUT && entity.distanceToSqr(chief) > 7 * 7) { travel(chief.blockPosition()); return; }
-                travel(dest, () -> horizontal(dest) < 6);
+                var aim = dest; // the walk is still asked how far it got while the trip is being ended and dest is gone
+                travel(aim, () -> horizontal(aim) < 6);
             }
             case GATHER -> gather(activeDen);
             case BACK -> {

@@ -78,6 +78,24 @@ class PlayedOutRulesTest {
         assertEquals("impact_teary", gate.show("impact_teary", override, 116, mood).face());
     }
 
+    @Test void beatFloorMeasuresContinuousFamilyRunAcrossFastSameFamilyCycles() {
+        var gate = new Gate();
+        var timeline = new Ask(false, false, false, false, "moment:behavior_chew:200");
+        var mood = calm();
+        // An authored timeline (e.g. chewing <-> mouth_full every 4 ticks) bypasses T3 hold, yet keeps the same family clock.
+        assertEquals("chewing", gate.show("chewing", timeline, 200, mood).face());
+        assertFalse(gate.beatFloorServed("happy", 205), "family has only held 5 ticks");
+        assertEquals("mouth_full", gate.show("mouth_full", timeline, 204, mood).face());
+        assertEquals("chewing", gate.show("chewing", timeline, 208, mood).face());
+        assertEquals("mouth_full", gate.show("mouth_full", timeline, 212, mood).face());
+        assertTrue(gate.beatFloorServed("happy", 214), "same-family run has held 14 ticks");
+        assertTrue(gate.beatFloorServed("closed_smile", 214), "same-family run has held 14 ticks");
+        // Switching to a different family resets the 10-tick reading floor.
+        assertEquals("teary", gate.show("teary", new Ask(true, true, false, false, ""), 215, mood).face());
+        assertFalse(gate.beatFloorServed("closed_smile", 220), "new family has only held 5 ticks");
+        assertTrue(gate.beatFloorServed("closed_smile", 225), "new family has held 10 ticks");
+    }
+
     @Test void twoDifferingBackgroundSourcesSettleInsteadOfPingPonging() {
         var gate = new Gate();
         var bg = new Ask(false, false, false, false, "");
@@ -100,5 +118,15 @@ class PlayedOutRulesTest {
         assertFalse(FaceRules.shouldFaceAddressee(false, false, false, false, true, true, true, true), "no body turn while moving");
         assertFalse(FaceRules.shouldFaceAddressee(false, false, false, false, true, false, false, true), "no body turn while motor busy");
         assertTrue(FaceRules.shouldFaceAddressee(false, false, false, false, true, false, true, true), "free standing turns body");
+    }
+
+    @Test void calmEventBeatsReuseMilestoneDeferral() {
+        for (String sem : new String[]{"joy.meet_kin", "sad.stray_snubbed", "joy.settlement_hello",
+                "sad.nest_yield", "joy.pee_leak_joy", "joy.street_joy"}) {
+            assertTrue(Moments.milestone(sem), sem + " should defer behind held faces/lines");
+        }
+        assertTrue(FaceRules.milestoneDisplaces(false, true, false, false), "event beat replaces idle decorative face");
+        assertFalse(FaceRules.milestoneDisplaces(false, false, true, false), "waits behind sounding line");
+        assertFalse(FaceRules.milestoneDisplaces(false, false, false, true), "waits behind bound beat");
     }
 }
