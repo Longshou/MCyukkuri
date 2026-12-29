@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
 import numpy as np
 import soundfile as sf
@@ -436,8 +437,21 @@ def main():
         wav_path, ogg_path = masters / (ident + '.wav'), voice_ogg_path(line)
         ogg_path.parent.mkdir(parents=True, exist_ok=True)
         sf.write(wav_path, full, target_rate, subtype='PCM_16')
-        sf.write(ogg_path, full, target_rate, format='OGG', subtype='VORBIS')
-        decoded, check_rate = sf.read(ogg_path)
+        for attempt in range(3):
+            try:
+                sf.write(ogg_path, full, target_rate, format='OGG', subtype='VORBIS')
+                decoded, check_rate = sf.read(ogg_path)
+                break
+            except sf.LibsndfileError:
+                if attempt == 2:
+                    raise
+                time.sleep(0.15 * (attempt + 1))
+        if np.isfinite(decoded).all() and np.max(np.abs(decoded)) >= 1:
+            # Vorbis lossy reconstruction can overshoot a sample clipped at 0.99; nudge down slightly and re-encode.
+            full = full * (0.94 / float(np.max(np.abs(decoded))))
+            sf.write(wav_path, full, target_rate, subtype='PCM_16')
+            sf.write(ogg_path, full, target_rate, format='OGG', subtype='VORBIS')
+            decoded, check_rate = sf.read(ogg_path)
         assert check_rate == target_rate and decoded.ndim == 1 and abs(len(decoded) - len(full)) <= 2
         assert np.isfinite(decoded).all() and np.max(np.abs(decoded)) < 1, ident
 

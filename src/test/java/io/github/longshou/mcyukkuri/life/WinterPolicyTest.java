@@ -16,7 +16,10 @@ final class WinterPolicyTest {
 
         assertFalse(WinterPolicy.shouldRecallForCold(false, false, false, 11500, 0.1, 0));
         assertTrue(WinterPolicy.shouldRecallForCold(true, false, false, 10800, 0.0, 0));
-        assertTrue(WinterPolicy.shouldRecallForCold(true, false, false, 3000, 0.22, 1));
+        assertFalse(WinterPolicy.shouldRecallForCold(true, false, false, 3000, 0.22, 1));
+        assertTrue(WinterPolicy.shouldRecallForCold(true, false, false, 3000, 0.56, 1));
+        assertFalse(WinterPolicy.shouldRecallForCold(true, false, true, 3000, 0.35, 0));
+        assertTrue(WinterPolicy.shouldRecallForCold(true, false, true, 3000, 0.66, 0));
         assertTrue(WinterPolicy.shouldRecallForCold(true, true, true, 3000, 0.1, 0));
     }
 

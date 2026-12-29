@@ -583,7 +583,7 @@ public final class YukkuriLife {
     public boolean wakeForAlarm(LivingEntity danger, String reason) {
         if (!wakeableByVoice() || entity.coldStiff()) return false;
         var daze = wakeUnified(SleepWakeMath.WakeCause.ALARM, reason, danger, false, 0, true);
-        if (daze.snapped()) Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_peer"));
+        if (daze.snapped()) Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_alarm"));
         else Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
         return true;
     }
@@ -592,7 +592,7 @@ public final class YukkuriLife {
     public boolean wakeForContact(LivingEntity actor, String reason) {
         if (!inSleepTask() || drugSleep() > 0) return false;
         wakeUnified(SleepWakeMath.WakeCause.APPROACH, reason, actor, false, 0, false);
-        Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
+        Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed_touch"));
         return true;
     }
 
@@ -943,7 +943,7 @@ public final class YukkuriLife {
                 wakeUnified(cause, "disturb_startle", source, false, 0, true);
                 entity.mind().mood().spike(2.2f);
                 entity.getLookControl().setLookAt(source, 30, 30);
-                Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_peer"));
+                Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_approach"));
                 if (source instanceof YukkuriEntity y && y.profile().dangerToYukkuri()) entity.status().reactions().threat().heardPredator(source, now);
                 return true;
             }
@@ -2236,7 +2236,7 @@ public final class YukkuriLife {
         if (doing != Want.RESUME && !protectsStep() && planWait == 0 && !entity.family().hearsColdCry() && !inFoundShelter()) {
             drinkWant(out, doing);
             if (!homeProvider().routineDue(this)) foodWants(out, doing);
-            if (doing != Want.WARMTH && temperature.wantsRefuge() && temperature.shouldHeadHomeForWarmth()) {
+            if (doing != Want.WARMTH && temperature.wantsRefuge() && temperature.urgentWarmthTier()) {
                 want(out, Want.WARMTH, "return_warmth", temperature.feltBand(), temperature.unsafeSleep(),
                         temperature.urgentColdNow(), temperature.heatSourceCount());
             }
@@ -2270,8 +2270,12 @@ public final class YukkuriLife {
             }
             case RELIEF -> NeedDesire.relief(toiletPressure());
             case LEAK_CARE -> 35;
-            case WARMTH -> NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
-                    temperature.exposureShare(), temperature.shouldHeadHomeForWarmth());
+            case WARMTH -> {
+                boolean foodFirst = temperature.cold() && !temperature.urgentWarmthTier()
+                        && (nutrition < HungerDrive.STARVING || temperature.activeFoodTrip());
+                yield NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
+                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst);
+            }
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();
             case CROP -> NeedDesire.cropErrand(nutrition, 1 - t.timid());

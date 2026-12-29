@@ -377,8 +377,8 @@ public final class GriefLife {
                 Performances.play(challenger, "anger.protect_angered", Facts.of("protect_angered"));
                 int affinity = YukkuriWorldData.get(level()).affinity(protectedChild.getUUID(),entity.getUUID());
                 var t = protectedChild.life().personality().temperament();
-                String response = affinity >= 40 && !t.is(Gate.HARSH) ? "protect_child_worry"
-                        : t.is(Gate.SELFISH) ? "protect_child_selfish" : "protect_child_flee";
+                String response = affinity >= 40 && !t.is(Gate.HARSH) ? "child_worry_parent"
+                        : t.is(Gate.SELFISH) ? "protect_child_selfish" : "child_flee_diverted";
                 Performances.play(protectedChild, "sad.protect_child_worry", Facts.of(response).band(affinity >= 40 ? "caring" : "startled"));
                 GameplayLog.event(entity,"grief","protection diverted predator={} child={} affinity={} friendliness={} response={} selfish={}",
                         challenger.getUUID(),protectedChild.getUUID(),affinity,t.friendliness(),response,String.format(Locale.ROOT, "%.2f", t.selfish()));

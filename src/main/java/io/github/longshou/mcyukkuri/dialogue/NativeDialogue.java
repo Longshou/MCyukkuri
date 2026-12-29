@@ -200,7 +200,7 @@ public final class NativeDialogue {
     /** Small talk and lane manners: what a body says when nothing else fills its heart ({@code YukkuriEntity#strongMoment} silences them). */
     public static boolean everyday(String event) {
         return switch (event) {
-            case "yield_way", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup", "hello", "peer", "known_peer", "idle", "house_peek" -> true;
+            case "yield_way", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup", "hello", "peer", "known_peer", "house_peek" -> true;
             default -> false;
         };
     }
@@ -221,6 +221,25 @@ public final class NativeDialogue {
     /** Whether an incoming line may break off a running equal-priority cry (for example, spotting the missing child mid-sob). */
     public static boolean breaksRunning(String runningEvent, String incomingEvent) {
         return "child_call_tears".equals(runningEvent) && "child_spotted".equals(incomingEvent);
+    }
+
+    /** Heat, courtship, aftermath, and elopement events are strictly adult-only and spoken by sexually mature adults. */
+    public static boolean adultOnly(String event) {
+        if (event == null) return false;
+        return switch (event) {
+            case "heat_start", "heat_want", "heat_unmet", "heat_refuse",
+                 "heat_relief_1", "heat_relief_2", "heat_relief_3",
+                 "courtship", "courtship_held", "courtship_refused",
+                 "aftermath_realize", "aftermath_shock",
+                 "elope_invite", "elope_leave" -> true;
+            default -> false;
+        };
+    }
+
+    /** Resolves the voice/text tier for {@code event}; returns {@code null} when an adult-only event is refused for an immature body. */
+    public static String resolveTier(String event, String requestedTier, boolean firstNewbornHello, boolean pairingEligible) {
+        if (adultOnly(event)) return pairingEligible ? "adult" : null;
+        return firstNewbornHello ? "young" : requestedTier;
     }
 
     public static int priority(String event) {
@@ -265,7 +284,11 @@ public final class NativeDialogue {
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
                  "play_too_big_bold", "play_too_big_vain", "play_too_big_timid", "play_too_big_parent" -> 2;
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "shaken_after", "shaken_check", "gentle", "nuzzle", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
+            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "nuzzle", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
+                    "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
+                    "first_sail_hello", "owner_reunion", "succession_hello", "migrant_hello", "settlement_hello",
+                    "pair_formed", "own_name_ack", "exam_intro", "audience_cheer", "settlement_welcome", "junk_greeting",
+                    "thing_snatch", "hat_stores_refuse",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
                     "glass_wait", "glass_child_answer", "glass_ram", "glass_farewell", "search_family", "call_aboard" -> 2;
             case "give_up_search" -> 3;
@@ -284,7 +307,8 @@ public final class NativeDialogue {
             // A discipline beat's own words come in the same tick as the scold's generic answer (rank 2) and must replace it.
             case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
             // Peer-wake call/shout breaks in on and replaces any running blocked-lane complaint (rank 2); a peer startled awake cries out at once.
-            case "wake_call", "wake_shout", "wake_startle_peer", "wake_dazed", "owner_grip_release", "owner_abandoned" -> 3;
+            case "wake_call", "wake_shout", "wake_startle_peer", "wake_startle_alarm", "wake_startle_approach",
+                 "wake_dazed", "wake_dazed_hit", "wake_dazed_touch", "stuck_help", "owner_grip_release", "owner_abandoned" -> 3;
             // The wail of a blow on a cowed pet, and the betrayal a tick after the hand that comforted it struck, replace the struck cry and the
             // discipline beat of the same blow (said at rank 3).
             case "flick_cry_out", "betrayed" -> 4;
@@ -413,7 +437,7 @@ public final class NativeDialogue {
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).
             case "mouth_muffle" -> 2;
-            case "idle", "sleep", "house_peek", "peer", "known_peer" -> 0;
+            case "sleep", "house_peek", "peer", "known_peer" -> 0;
             // Ambient restlessness during a still-running period yields to everything else.
             case "heat_want" -> 0;
             default -> event.startsWith("count_children_") || event.startsWith("count_stock_") ? 2 : 1;

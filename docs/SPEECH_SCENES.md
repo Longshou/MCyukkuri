@@ -2,19 +2,68 @@
 
 本页由 `<py> scripts/build_speech_scenes.py --write` 从已完成章节自动生成（`--check` 仅作按需核对，不进门禁）。仅含本项目自撰的场景说明、事件列表、台词数量与缺口清单，不含外部原文或路径。
 
-- 已完成章节：9 章
+- 已完成章节：26 章
 
 | 章节 | 标题 | 事件数 | 新台词 | 旧句保留/改动/替换/删除 | 缺口 |
 | --- | --- | ---: | ---: | --- | ---: |
+| `colony_home_forage` | 筑巢、宣示家门与外出觅食 | 14 | 171 | 10 / 1 / 161 / 0 | 8 |
+| `combat_hurt_flee` | 受伤、逃跑与求饶 | 17 | 252 | 0 / 43 / 1138 / 407 | 6 |
 | `daily_cold_weather` | 寒冷、下雨与打雷 | 7 | 202 | 0 / 0 / 479 / 4 | 5 |
+| `daily_greet_states` | 带情绪/状态的招呼反应 | 17 | 236 | 0 / 0 / 1096 / 15 | 5 |
+| `daily_hunger_famine` | 饥饿、营养不良与饥荒 | 7 | 152 | 0 / 14 / 176 / 17 | 5 |
+| `daily_idle_greet` | 日常打招呼与招呼语 | 9 | 286 | 18 / 41 / 546 / 10 | 8 |
 | `daily_lane_yield` | 窄路让路与堵路 | 7 | 147 | 14 / 2 / 306 / 44 | 6 |
 | `daily_meal` | 吃东西与口味反应 | 24 | 359 | 3 / 4 / 1146 / 76 | 12 |
 | `daily_mood_affection` | 情绪、撒娇与蹭蹭 | 18 | 234 | 4 / 27 / 488 / 10 | 10 |
-| `daily_sleep_wake` | 睡觉与睡醒 | 13 | 255 | 5 / 29 / 1818 / 267 | 5 |
+| `daily_sleep_wake` | 睡觉与睡醒 | 13 | 269 | 5 / 29 / 1818 / 267 | 6 |
+| `daily_thing_san` | 对物件与装饰的拟人说话 | 10 | 282 | 0 / 10 / 340 / 0 | 8 |
 | `daily_toilet_leak` | 如厕、憋尿与漏尿 | 14 | 331 | 1 / 78 / 110 / 23 | 6 |
-| `family_alarm_protect` | 家族警报与护幼 | 15 | 292 | 34 / 52 / 813 / 414 | 5 |
+| `family_alarm_protect` | 家族警报与护幼 | 15 | 292 | 34 / 52 / 813 / 414 | 8 |
+| `family_birth_growth` | 怀孕、分娩与成长 | 13 | 184 | 2 / 5 / 377 / 103 | 6 |
+| `family_care_feed` | 亲代喂养与教导 | 8 | 191 | 0 / 0 / 303 / 88 | 6 |
 | `family_child_lost` | 孩子走失与重逢 | 28 | 546 | 6 / 168 / 558 / 97 | 6 |
+| `family_death_mourn` | 亲友濒死、死亡与哀悼 | 11 | 171 | 1 / 16 / 348 / 147 | 6 |
+| `family_heat_courtship` | 发情、求偶与私奔 | 14 | 225 | 0 / 14 / 181 / 51 | 5 |
 | `player_gentle_touch` | 玩家抚摸与温柔安抚 | 8 | 323 | 3 / 57 / 1121 / 131 | 11 |
+| `player_kin_grip` | 亲人被人类抓走 | 32 | 291 | 0 / 0 / 715 / 1043 | 5 |
+| `player_rename_shaken` | 改名、受惊与事后检查 | 7 | 217 | 19 / 0 / 378 / 1 | 9 |
+| `player_stranger_human` | 路遇人类：靠近、打招呼与打人 | 22 | 288 | 0 / 0 / 1865 / 117 | 4 |
+| `social_contest` | 争夺食物、床位与玩具 | 19 | 261 | 0 / 96 / 1277 / 59 | 6 |
+| `social_pile_thief` | 护粮堆与抓偷吃 | 16 | 180 | 0 / 0 / 286 / 40 | 5 |
+| `stray_begging` | 乞讨与流浪求生 | 22 | 179 | 2 / 2 / 1195 / 193 | 3 |
+| `water_boat_voyage` | 帽船生活、满载与落水自救 | 23 | 239 | 3 / 33 / 256 / 30 | 8 |
+
+## 筑巢、宣示家门与外出觅食（`colony_home_forage`）
+
+本章涵盖三组真实触发情境与一项错归事件。第一组为宣示家门与守家退让：野生家庭或个体占领新窝时由 HomeClaim.java 触发 home_declare（带 speechStyle band，实跑 246 次），无孩子在旁且战意不足时由 HomeTerritoryGoal.java 触发 territory_yield_fear（实跑 0 次），另有 mine 被跨 6 个以上场景重用（BadgeArcs、帮派集结、冬季争吵、开战、护同伴、捡玩偶，实跑 505 次）。第二组为农田偷摘与被抓包：Pilfer.java 在偷拿作物或野餐食物时按性格触发 forage_claim 或 forage_ashamed，见人类在场且克制时触发 forage_ask_field，事后被发现或喝止时触发 forage_caught_sorry 或 forage_caught_defy（目前均实跑 0 次）。第三组为聚落惩戒与排斥：SettlementSociety.java 对被拒 5 次的失饰者判为 UNUN_SLAVE（settlement_assign / settlement_submit）或 OUTCAST（settlement_drive / settlement_hurt），未满 5 次时触发 settlement_shun / settlement_hurt（仅 settlement_submit 实跑 2 次）。第四组 shard_gathered 实际来自 Headwear.java 捡回头饰碎片，错归本章且将喜悦集齐与伤感部分混用同一事件。
+
+**事件与台词数**：`forage_ashamed`（5）、`forage_ask_field`（5）、`forage_caught_defy`（6）、`forage_caught_sorry`（5）、`forage_claim`（6）、`home_declare`（35）、`mine`（33）、`settlement_assign`（11）、`settlement_drive`（11）、`settlement_hurt`（11）、`settlement_shun`（11）、`settlement_submit`（11）、`shard_gathered`（10）、`territory_yield_fear`（11）
+
+**缺口与待补**：
+- 聚落搬家/议事/分粮：colony.md 设定了族长召集采食、交公仓、傍晚优先补给赤油/孕母/伤病、以及压力大时决定迁徙，但本章几乎没有对应的发声事件。
+- 筑巢选址与挡雨评价：nest.md 强调先看躲雨、干燥、入口与能不能睡下全家，但代码只有占领瞬间的 home_declare，缺乏评价屋顶/漏雨/太挤的台词。
+- 结界堆枝条 / 挖洞分工：nest.md 记载野生灵梦堆细枝做结界、挖洞与搬土分工，本章无对应台词触发。
+- 实跑 0 次的多个分支：territory_yield_fear、forage_* 五个事件、settlement_assign/hurt/shun/drive、shard_gathered 在现有实跑统计中均为 0 次，需核查自然游玩与冒烟场景是否能真实触达。
+- mine 的 6+ 场景混用：BadgeArcs、HabitatHomes(bandit_rally)、HabitatSeasonal(winter_quarrel)、GroupInteractionGoal(bout_opened/protect_peer)、KeepsakeLife(pick up doll) 全部挤在 mine，缺乏贴合各自场景的专属句子。
+- 宝宝/幼体对聚落惩戒的反应：目前 settlement_* 只有 adult/young（且旧 young 全用「窝」），缺乏 baby/juvenile 面对被赶走或父母被排斥时的直觉台词。
+- 人类回应 forage_ask_field：Pilfer.java 记录了 askedUntil 160 tick 等待回应，但本章只有油库里开口要吃的台词，缺得到允许或被拒绝后的开心/失望收尾。
+- 家油在室内筑巢：nest.md 单独定义了家油住墙角用絮尘筑窝、人靠近就躲，但本章 home_declare 无家油专属语气。
+
+
+## 受伤、逃跑与求饶（`combat_hurt_flee`）
+
+本组对白覆盖油库里从吃痛到受击反应、求饶以及目击/救护的全链路。吃坏食物或撞玻璃触发 hurt，漏馅/摔落/被压/挨打触发 wounded（面对饲主时自动路由 wounded_owner）。受击后按 ReactionSpeech.struck 的姿态分流到 hurt_flee（带伤逃跑）、hurt_defy（带伤反击）、hurt_freeze（吓僵）、hurt_endure（强忍硬撑）、hurt_plea（非信任饲主求饶）与 hurt_tame_plea（被信任饲主打伤求饶）。未流血的被抓/受罚/被驱逐走 plea_spare（对饲主路由 plea_spare_owner）。旁观同类打架走 witnessed_attack，被迫卷入非相扑打斗走 bout_fear，惊慌中拒药走 treatment_panic，剪毛走 hair_cut_fear，去救被钩住的亲族走 hook_rescue_start；plea_sad 实际只在收养请求被拒或商店顾客走开时触发，不属于挨打求饶。
+
+**事件与台词数**：`bout_fear`（9）、`hair_cut_fear`（11）、`hook_rescue_start`（9）、`hurt`（22）、`hurt_defy`（14）、`hurt_endure`（12）、`hurt_flee`（23）、`hurt_freeze`（13）、`hurt_plea`（17）、`hurt_tame_plea`（12）、`plea_sad`（10）、`plea_spare`（17）、`plea_spare_owner`（17）、`treatment_panic`（9）、`witnessed_attack`（12）、`wounded`（28）、`wounded_owner`（17）
+
+**缺口与待补**：
+- 带伤求饶时的种族/亲疏应答（plea_spare / hurt_plea）：course 记录显示本组几乎所有事件 other_side_answers 均为「无」，亲族或伴侣目击求饶时缺少安慰/护卫对答。
+- 被钩救者（victim）的回应：hook_rescue_start 只有救援方开口，被钩住的亲族没有对应的呼救/安心回应。
+- 吃坏/辣食物与撞玻璃共用 hurt：吞咽辣食物（LifeMeal.java:992）与撞玻璃（Bash.java:140）都走 hurt，无法区分「好辣/难吃」和「好硬/撞疼」。
+- 伤口持续漏馅与摔落共用 wounded：BodyLife.java:578（漏馅）和 ThreatReaction.java:764（摔落）等 6 处共用 wounded，只能讲通用疼痛，无法按设定区分「馅要漏了」或「摔疼了」。
+- 商店橱窗被冷落缺少专属台词：ShopWindow.java:371,572 与收养被拒共用 plea_sad，缺少「橱窗里卖萌没人买」的专属短句。
+- hurt_tame_plea 缺少 owner_bro / owner_sis / owner_master 分支：被信任饲主打伤求饶（hurt_tame_plea）目前只有 plain/timid/hurt_bad/again/polite，未对接宠物对主人的固定称呼分支。
+
 
 ## 寒冷、下雨与打雷（`daily_cold_weather`）
 
@@ -28,6 +77,51 @@
 - 炎热吐舌/摊开找树荫抱怨热：chapter 覆盖了寒冷与烫伤，但 TemperatureLife 的炎热体感与找荫乘凉在本章无对应事件覆盖。
 - 避雨处被拆时区分是否淋雨/夜间暴露：FoundShelter.removed 已知 wet 布尔值（wet==true 会增加 12 潮湿），但未传入事件变体或拆分为淋湿暴露，也未传入拆除原因。
 - 雷声惊醒后的专有反应：WeatherReaction:1002 在被雷惊醒时静默 thunder，转由 wake_startle_peer/wake_dazed 接管，但后者不提雷声，玩家可能听不清为何惊醒。
+
+
+## 带情绪/状态的招呼反应（`daily_greet_states`）
+
+玩家右键、呼喊或全院喊话（GreetingReflex.answerPlayer / answerTargetedShout / hailAll）或同伴打招呼（answerPeer）时，只要个体处于能发声状态（未死、未濒死、未冻僵、非昏睡/失智/静音），就会被迫按当前状态执行招呼反射：依次判定 TORMENT_BROKEN、近期被该呼叫者殴打（BEATEN/ANGRY）、TORMENT_PLEAD、嘴满（MOUTH_FULL）、被叫醒（SLEEPY）、疼痛（HURT）、恐惧/逃跑/躲藏（AFRAID）、愤怒（ANGRY）、TORMENT_BOTHERED、TORMENT_PUZZLED、精疲力竭（EXHAUSTED）与胆怯/戒备/哀伤（SHY）。设定上无论多不情愿、害怕、疼痛或嘴满，招呼字眼仍须本能出口，只是破音、含糊或咬牙挤出；其中 SLEEPY/AFRAID/躲藏暴露接 greet_after_startle，HURT/BEATEN/PLEAD/BROKEN 接 greet_after_sob（SOB 与 WAIL 共用），ANGRY/BOTHERED 接 greet_after_resent。另有两个极低频主动安慰事件：善良天真的油库里看见疲惫或生气的玩家时靠近并说慢慢来（PersonGoal.comfortStep）。
+
+**事件与台词数**：`greet_afraid`（12）、`greet_after_resent`（13）、`greet_after_sob`（12）、`greet_after_startle`（13）、`greet_angry`（17）、`greet_beaten`（12）、`greet_bothered`（16）、`greet_broken`（15）、`greet_exhausted`（12）、`greet_hurt`（12）、`greet_mouth_full`（13）、`greet_plead`（15）、`greet_puzzled`（16）、`greet_shy`（17）、`greet_sleepy`（13）、`take_it_easy_angry`（14）、`take_it_easy_tired`（14）
+
+**缺口与待补**：
+- 躲藏中被呼唤而暴露（hidden giveaway）后的余韵：代码已把 hiding giveaway 强制转入 After.STARTLE 并静音气泡，但没有区分“醒来嘴瓢”与“躲藏时憋不住暴露位置”的台词语义。
+- 嘴满且害怕/逃跑时（mouth_full_worried）的台词：chooseFace 已区分 mouth_full 与 mouth_full_worried，但台词仍共用 greet_mouth_full，缺少紧张版含糊回礼。
+- 崩溃哀嚎（After.WAIL）与普通抽泣（After.SOB）的区分：两者目前共用 greet_after_sob，极端折磨后的崩溃哭嚎缺乏独立台词。
+- 主动安慰玩家（take_it_easy_tired / take_it_easy_angry）缺乏种族与多档台词：旧库在 speech-tiers.json 中为 0 条，仅在 situation.json 中各留 2 条 * 通用句，难以听出种族个性。
+- 哀伤（GRIEF）时的招呼反射：resolveState 把 GRIEF 归入 State.SHY（脸改 forlorn），但台词仍是 greet_shy，缺乏“强忍悲伤仍本能说油库里”的专属台词。
+
+
+## 饥饿、营养不良与饥荒（`daily_hunger_famine`）
+
+当油库里饥饿度升高（觅食、窝内空粮、幼体求食、成油提示、被亲油拒喂或茎耗尽）时触发 hungry；此外 LifeDoses 面粉成瘾（第 3 次摄入）与 EgressGoal 受困呼救也误用了 hungry。MalnutritionRule 状态激活/解除时通过 speakCueThen 触发 malnutrition_start / malnutrition_recover。聚落每日检查饥荒等级跃迁到 >=2 时仅由族长触发 famine。向持食玩家讨食太久放弃时触发 forage_gave_up。绝境吃嗯嗯时 PitSlave 同 tick 先播 sad.forage_hungry(hungry) 再播 forage_last_resort（或 _young），导致两句撞槽。
+
+**事件与台词数**：`famine`（14）、`forage_gave_up`（19）、`forage_last_resort`（12）、`forage_last_resort_young`（6）、`hungry`（75）、`malnutrition_recover`（13）、`malnutrition_start`（13）
+
+**缺口与待补**：
+- 饥荒解除（famine_over）：Rations.java:292 只对成员 mind-3 并记日志，没有任何台词或表情演出。
+- 向持食玩家讨食被拒后的普通成员回应：ForageGoal.abandonHolder 触发 forage_gave_up，但旧台词全部写的是「野外草丛找不到食物」，完全不符合实际场景。
+- 聚落普通成员在饥荒爆发时的反应：Rations.java:290 只让族长说 famine，其余成员仅 mind+5 无表情或短语回应。
+- 幼体饿哭/被亲油拒喂/茎耗尽细分：hungry 被 12 处调用混用，玩家看不出「单纯饿了」「被亲油拒喂委屈」「茎生母油耗尽」「受困呼救」与「粉粉成瘾」的区别。
+- Rations.java:292 famine_over 饥荒解除无演出与台词：需确认族长演出与状态表现，留待玩法包处理
+
+
+## 日常打招呼与招呼语（`daily_idle_greet`）
+
+本章节涵盖油库里在日常中最常出现的打招呼、自报家门、探头看家、听闻动静、忙碌拒绝搭话与排队等待轮次。主要在三种情况下触发：一是与人类或同伴照面、进入橱窗或执行打招呼反射时（hello、peer、known_peer、peer_stranger_greet），设定上油库里被打招呼必须本能回礼，不会因此害羞或脸红；二是从巢口走到外面探头张望（house_peek）、被叫本名或求偶/考试报名字（introduced）、以及听到声音或消息（heard）；三是忙于其他事拒绝温柔搭话（busy）或排队等待巢、食物、床、牵绳与玩耍（wait_turn）。idle 在代码中无直接语音调用点，本批不保留新台词。
+
+**事件与台词数**：`busy`（14）、`heard`（13）、`hello`（85）、`house_peek`（14）、`introduced`（19）、`known_peer`（39）、`peer`（44）、`peer_stranger_greet`（44）、`wait_turn`（14）
+
+**缺口与待补**：
+- idle 闲置自言自语（62 条旧台词全部不可听见）：idle 在 Java 代码中没有任何语音调用点（全为动作/状态字符串），玩家永远听不到那 62 条旧闲置台词。若需要日常安静时的轻声哼歌/自言自语，需接入低优先级（0）的闲置语音调用。
+- 被打招呼时的『必须回礼但心情不情愿』分级差异（wiki/setting/speech.md 已定）：虽然 GreetingReflex 已区分 GLAD/SHY/SLEEPY/MOUTH_FULL/HURT/AFRAID/BEATEN/ANGRY 等状态，但普通日常被同伴或人类反复打招呼（折磨感）目前缺乏与『正常打招呼』清晰衔接的渐进烦躁语序说明。
+- 打招呼『有来有回』后的回应拍（wiki/setting/peer.md）：普通同伴打招呼时对方会回礼，但『对方回了没回』之后缺乏对应的满意/失落收尾（如小说里『不回打招呼，很不油库里！』）。
+- heard 拆分后的 5 种专属情绪台词：本包只为 heard 写了中性兼容句，首领死讯悲伤、目击违规怒气、迁徙恐慌、应门开心和轮盘疑惑 5 个细分时刻仍缺各自专属事件与台词。
+- wait_turn 的具体等待对象缺失：排队等巢、抢食退让、让床、牵绳转身等待和等玩耍 5 处共用 wait_turn，目前通用句只能不提具体物件；拆开后可让饿肚子的油抱怨等饭、让床的油嘟囔想睡。
+- 亚种（灵胖/多毛灵梦/水生魔理沙/螺壳魔理沙/被炉魔理沙/家油）的日常问候差分：本批先以八大基础种族为准，亚种目前多沿用基础种问候；水生说船、螺壳回慢、灵胖催吃、被炉懒得起等特色问候待后续补充。
+- 宠物对饲主固定称呼（owner_bro / owner_sis / owner_master）的 hello 差分：DialogueStyle.forRelation 已支持这三种固定称呼，但 hello（含 PetLife 重逢主人）目前缺乏对应的称呼分支台词。
+- WheelWaitMath.java:215 heard 语义拆分：WheelWaitMathTest 断言 heard，留待单独同步单测
 
 
 ## 窄路让路与堵路（`daily_lane_yield`）
@@ -89,7 +183,7 @@
 
 油库里在屋巢、藏身角落、背负休息、掩体下或床/地面入睡时播放 sleep；只有睡眠因 rested 或 rested_dawn 自然睡饱结束时才播 awake（被饥饿、雨淋、危险或打断叫醒时保持静音）。当同伴睡觉挡路时，PeerWake 根据叫醒者性格决定温柔唤起（wake_call + 轻触）或粗暴吼撞（wake_shout + 撞击），若对方因麻醉或冻僵未醒则播 wake_failed；若醒来则按自身性格给出五种回应之一（wake_sorry / wake_startle_peer / wake_peer_grumpy / wake_stay / wake_defy）。此外，被主人训斥惊醒播 wake_startle 或 wake_grumpy；被警报、靠近者或轻触/挨打弄醒目前共用 wake_startle_peer 或 wake_dazed。
 
-**事件与台词数**：`awake`（32）、`sleep`（40）、`wake_call`（23）、`wake_dazed`（14）、`wake_defy`（18）、`wake_failed`（11）、`wake_grumpy`（15）、`wake_peer_grumpy`（18）、`wake_shout`（18）、`wake_sorry`（20）、`wake_startle`（12）、`wake_startle_peer`（16）、`wake_stay`（18）
+**事件与台词数**：`awake`（39）、`sleep`（47）、`wake_call`（23）、`wake_dazed`（14）、`wake_defy`（18）、`wake_failed`（11）、`wake_grumpy`（15）、`wake_peer_grumpy`（18）、`wake_shout`（18）、`wake_sorry`（20）、`wake_startle`（12）、`wake_startle_peer`（16）、`wake_stay`（18）
 
 **缺口与待补**：
 - 刚自然睡醒但很饿或很冷：awake 只判 rested，不区分醒来时是否饥饿/受冷，玩家看到它精神喊醒来下一秒就哭饿。
@@ -97,6 +191,24 @@
 - 轻触/抱起叫醒与警报半醒区分：wakeForContact 与 wakeForAlarm 都走 wake_dazed，玩家温柔抱起睡觉油库里时听不到困倦撒娇或对主人的回应。
 - 幼体孤单入睡/醒来不安：mind.md 规定幼体怕孤单，但 sleep/awake 没有 with_young 或落单变体，赤油独睡时无法表达怕孤单。
 - 睡醒后被主人温柔抚摸/打招呼的迷糊回应：wakeForGreeting(600) 刻意跳过 wake_dazed 直接静音等待打招呼反射，没有困倦破音的「油库里……」过渡句。
+- 自然睡醒未按昼夜区分早午晚变体（awake）：当前台词已去掉早安/太阳/晚安词，暂不改行为与昼夜分支
+
+
+## 对物件与装饰的拟人说话（`daily_thing_san`）
+
+油库里在日常中会对宝物/纪念物拟人称呼（发现、夜里看守、把玩、放回窝里，以及从同伴手里抢走宝物时触发 thing_san）；幼小孤单的灵梦或魔理沙会在没有清醒同伴时对着玩偶小声倾诉（doll_talk）；看到或推动玩具时触发 toy。身上裹着叶衣或布包巾需要排便时先触发 wrap_ask，排不出卡住后反复触发 wrap_stuck（实跑高频）；刚被裹上时触发 swaddle_on，而成长后的宠物穿布包巾时还会按性格与花边风格分支出得意/炫耀（swaddle_proud / swaddle_show）或害羞/退缩（swaddle_ashamed / swaddle_shrink）。
+
+**事件与台词数**：`doll_talk`（13）、`swaddle_ashamed`（29）、`swaddle_on`（29）、`swaddle_proud`（22）、`swaddle_show`（18）、`swaddle_shrink`（18）、`thing_san`（51）、`toy`（32）、`wrap_ask`（34）、`wrap_stuck`（36）
+
+**缺口与待补**：
+- 抢夺宝物时的得意/嚣张台词（TreasureLife:928）：与捡宝、夜里看宝、玩耍、存窝共用 thing_san，无法单独表达“抢到手了”的情绪。
+- 其他六种油库里对玩偶说话（doll_talk）：Keepsakes.fond() 硬限定仅 REIMU 与 MARISA，爱丽丝/帕秋莉/橙/妖梦/蕾米/芙兰永远不会触发 doll_talk，实跑 0 次。
+- 叶衣/布衣反应实跑覆盖不足（swaddle_proud / swaddle_show / swaddle_ashamed / swaddle_shrink / wrap_ask）：实跑统计均为 0 次，主要因需要成体/亚成宠物穿布包巾且满足性格阈值及周边同伴条件；wrap_ask 则容易直接跳到 wrap_stuck（2236 次）。
+- swaddle_on 缺少对“花边款（frill）”羞耻或炫耀的材质区分：SwaddleReaction 已把 frill 风格计入羞耻加分（+0.30），但台词事件未区分花边与普通款。
+- toy 事件混用多种语境：同时覆盖发现纪念物、赤油把玩偶放回窝、Task.TOY 玩玩具、第一次推球（RollingToy），旧 runtime-lines 台词却写「我也要玩」，语境错位。
+- LeafSwaddle 与 PetCare 共用 swaddle_on：本章台词已保持材质中性
+- PetCare.java:217 swaddle_show 未对亲油炫耀：属于触发行为调整，不随台词批改
+- KeepsakeLife.java:743 Keepsakes.fond() 仅含灵梦与魔理沙：属于种族限定设计问题，不随台词批改
 
 
 ## 如厕、憋尿与漏尿（`daily_toilet_leak`）
@@ -125,6 +237,39 @@
 - 引开捕食者时孩子的回应区分：与亲油呼唤落单孩子共用 `protect_child_worry` / `protect_child_flee`，孩子无法明确表达对亲油的担心。
 - 多种低频分支长期实跑 0 次：`protect_child_selfish`、`protect_angered`、`protect_shield`、`protect_threat`、`afraid_owner` 在无玩家跑图中均为 0 次（虽有代码挂载），需在玩家试玩场专项验证触发率与观感。
 - 通用受惊 `afraid` 跨 22 个系统：不同起因无法点名原因（例如被垃圾帽子吓到、被洪水吓到、被捕食者吓到全说同一池台词）。
+- ParentCarry.java:2097 低依恋亲油仍呼叫孩子（|| !followYoung.isEmpty() 为 commit 1527036af0 有意设计）：改动会改变行为，留待单独确认
+- ThreatReaction.java:574 afraid 被 22 文件 35 调用点复用：范围过大，需另包按原因拆分
+- ThreatReaction.java:573 family_alarm_answer 未传亲油听者，不能用 to_mother/to_father：当前监听对象是捕食者而非发出警报的亲油
+
+
+## 怀孕、分娩与成长（`family_birth_growth`）
+
+成油通过自然交配爽爽或人类人工辅助后进入孕期，触发期待宝宝（expecting）；穿雨衣的宠物需要脱衣时会向饲主发出 UNCOAT 请求（raincoat_birth_ask，不一定只为分娩）。活产母油进入第一拍用力分娩触发 birth；落地后新生赤油触发 newborn（分继续睡 sleeps_on 与醒来 wakes），家窝蛋槽孵化出的室油赤油触发 hatched。若新生儿落地磕伤，亲油/母油在 greet 或 postpartum beat 触发 newborn_hurt_fear。迟归父油发现宝宝已出生依次触发 late_birth_surprise 及 overjoyed/sorry/boast 之一。成长到子油或成油时触发 grown，变成大肥形态时触发 deibu_developed；caregiver 则被 8 个子系统广泛复用。
+
+**事件与台词数**：`birth`（15）、`caregiver`（29）、`deibu_developed`（12）、`expecting`（23）、`grown`（12）、`hatched`（9）、`late_birth_boast`（8）、`late_birth_overjoyed`（8）、`late_birth_sorry`（8）、`late_birth_surprise`（8）、`newborn`（13）、`newborn_hurt_fear`（22）、`raincoat_birth_ask`（17）
+
+**缺口与待补**：
+- 新生儿落地（newborn）与家窝蛋孵化（hatched）实跑 0 次：当前冒烟或运行日志中未触发到这两个事件，无法在实机确认其表现和音色是否贴合。
+- 迟归父油道歉（late_birth_sorry）与吹嘘（late_birth_boast）实跑 0 次：实跑仅见 surprise（8次）和 overjoyed（4次），另外两种性格分支从未被验证听到。
+- 成长升级（grown）与大肥进化（deibu_developed）实跑 0 次：完整生命周期长跑尚未覆盖自然成长与 deibu 演变瞬间。
+- 旧库 newborn/hatched 混入 adult/young 不可达条目，grown 缺 juvenile：年龄档位与真实触发逻辑错位，需要同步清理旧库并补全 juvenile 成长台词。
+- 分娩时母油与在场父油的接生/摘帽互动缺少专属对话呼应：设定卡 birth.md 明确提到魔理沙摘帽接孩子及家人围观，目前仅母油第一拍发声 birth，缺少一问一答。
+- 出生第一声问候在无人回应时的失落表现：设定卡 family.md 提到「出生第一句是问候，亲油和姐妹要马上回应，不然它会沮丧」，当前未在章节事件中独立覆盖。
+
+
+## 亲代喂养与教导（`family_care_feed`）
+
+亲代喂养在饿着的孩子求食、亲油决定照料时触发：先播应答 parent_accept_care，随后立即开始找食任务并播 parent_feed_care；父油/伴侣在新生健康宝宝落地的第 0 tick 会播 parent_meet_kin。分享事件 share 共用于七处完全不同的情境（喂完孩子、幼体递食物给玩偶、分食物给饿亲友、被炉分炖菜给玩家或家人、道歉后共享巢、向邻居粮堆运余粮）。教导与训练只在宠物身上触发：开始常规或识数/等零食训练播 lesson_start，习惯或徽章获表扬播 lesson_praised，等零食没忍住提前吃掉播 lesson_refused，有主人的宠物学会新技能并求夸时播 lesson_learned。
+
+**事件与台词数**：`lesson_learned`（16）、`lesson_praised`（18）、`lesson_refused`（15）、`lesson_start`（18）、`parent_accept_care`（38）、`parent_feed_care`（36）、`parent_meet_kin`（24）、`share`（26）
+
+**缺口与待补**：
+- 亲油拒绝孩子求食（FamilyFeeding.java:268 anger.care_refused）：当前传的是 Facts.of("")（完全静音），只有转身动作和孩子哭脸，缺乏冷漠/烦躁/嚣张亲油的一句拒喂台词。
+- 孩子看到亲油答应求食时的回应（FamilyFeeding.java:266 joy.care_accept_answer）：同样传空 Facts，玩家听不到饿着的小贝比开心地应一声“好耶/快点回来”。
+- 等零食训练成功（PetLessons.java:252 wait_learned）：已有独立事件 wait_learned，不在本章节 8 个事件内；后续应单独润色以和 lesson_refused（失败偷吃）形成完整成对演出。
+- 宠物拒绝开始训练（PetLessons.java:147）：只有客户端提示文字和短表情，没有宠物自己的拒绝台词（如困了、饿了、不想学）。
+- 亲油嚼碎食物准备递进孩子嘴里的瞬间：目前只在动身找食时（parent_feed_care）和已经喂进嘴后（share）说话，缺乏真正的“张嘴、来吃糜”交互时刻。
+- 向邻居粮堆运送余粮（HabitatSeasonal.java:148）：此时对面通常没有油库里站着，却播 share（通用分享），容易出现对着空气说“给你”的违和感。
 
 
 ## 孩子走失与重逢（`family_child_lost`）
@@ -140,6 +285,35 @@
 - 孩子掉下帽檐/尾巴或落单时的身体部位反应：wiki/setting/family.md 定下搬孩子方式（帽檐/尾巴/嘴含），目前只有魔理沙新写了几句帽檐台词，橙的双尾托娃尚缺专属失落/找回句。
 - 其他物种（爱丽丝、帕秋莉、橙、妖梦、蕾米、芙兰）对伴侣走失（wait_family）和归家（kin_returned）的专属台词：这两项偏向伴侣/日常守望而非幼体走失主线，本章只补齐关键短句与 * 兜底，完整差分留待对应伴侣章节补足。
 - 实跑中 child_sees_parent 9 次全部丢失、child_lost_brave 重复排队 12 次：前者因 5 个调用点同 tick 撞车；后者对已在游荡中的走失孩子反复触发而非仅初次出发时触发，玩家听感噪杂。
+
+
+## 亲友濒死、死亡与哀悼（`family_death_mourn`）
+
+当油库里的中枢馅受损进入濒死倒计时时，会触发 dying；若身边有能认出它的亲友目击（至多 4 名），则改播临终遗言 dying_kin，非冷漠亲友在 50+ tick 后延迟触发 kin_dying。对象确认死亡时，按羁绊亲疏分成三档：深厚羁绊播 family_died 并进入哀悼（母茎离体与人类饲主死亡也共用了同一事件）；浅交情播 kin_died_brief 并短暂低落；冷漠关系播 kin_died_cold（按友善度分 sour / plain 两档）且不进哀悼。哀悼期间非峰值播 mourn_miss，峰值按是否受寒分 mourn_sob 与 mourn_sob_cold，安静时回想一次 mourn_recall；走完确认死亡的深重哀悼后播 mourn_over 收尾。
+
+**事件与台词数**：`dying`（13）、`dying_kin`（25）、`family_died`（24）、`kin_died_brief`（17）、`kin_died_cold`（15）、`kin_dying`（17）、`mourn_miss`（12）、`mourn_over`（12）、`mourn_recall`（11）、`mourn_sob`（13）、`mourn_sob_cold`（12）
+
+**缺口与待补**：
+- 母茎被切离（DetachedStemBlockEntity:115）没有专属台词：目前借用 family_died，母亲不能明确喊「宝宝们」或乞求别剪茎干，情绪和因果不够具体。
+- 人类饲主死亡（Custody:210）没有专属台词：宠物面对饲主倒下理应喊出固定的主人称呼（饲主先生/大哥哥/大姐姐/主人），目前借用泛用 family_died 缺少这层羁绊。
+- dying 独自濒死实跑 0 次：玩家可能从未听到过无亲友陪伴的油库里的临终话语，需确认触发条件是否被过快处决或 dying_kin 完全盖掉。
+- 哀悼期 5 个事件缺乏种族与年龄差分：mourn_miss / mourn_sob / mourn_sob_cold / mourn_recall / mourn_over 在 speech-tiers.json 里原本为 0 条，赤油与子油只能念成油的共享句。
+- 临终亲友回应（kin_dying）缺少双人接话感：dying_kin 与 kin_dying 有 50+ tick 延迟，虽然不会撞车，但目前台词多为单向哭喊，缺乏「别走」回应「先睡了」的对答感。
+- 妖梦 kinbao 在悲伤/临终场景的专用短句：按 characters.md，kinbao 偏战斗喊声，目前需要确认红眼或 kinbao 妖梦在亲友死去时是只发短音还是保留克制的哀音。
+
+
+## 发情、求偶与私奔（`family_heat_courtship`）
+
+成年油库里在健康且压抑值上升时进入发情期（heat_start），待机发情观察拍偶尔抱怨渴望（heat_want）。若发情期结束仍未满足或长期压抑，会反复触发抱怨（heat_unmet，高频）；若遇上合适对象并完成爽爽节拍，则依次播报起拍（heat_relief_1）、中段（heat_relief_2）与释放（heat_relief_3）。爱丽丝的强制追逐若被外部打断，会触发发火（heat_refuse）；被强制的一方在事后发现异常会触发受惊（aftermath_shock），或在茎干开始抽取营养时才突然觉察（aftermath_realize）。单身成油求偶或回应求偶会触发示好（courtship），宠物求偶时会先害羞迟疑（courtship_held），被伴侣转身拒绝时只有追求者发言（courtship_refused）；野生外来油在院外招呼宠物（elope_invite）后，宠物若决定跟走会回头望向院子告别（elope_leave）。
+
+**事件与台词数**：`aftermath_realize`（12）、`aftermath_shock`（12）、`courtship`（31）、`courtship_held`（12）、`courtship_refused`（6）、`elope_invite`（8）、`elope_leave`（10）、`heat_refuse`（4）、`heat_relief_1`（17）、`heat_relief_2`（17）、`heat_relief_3`（17）、`heat_start`（30）、`heat_unmet`（33）、`heat_want`（16）
+
+**缺口与待补**：
+- 发情/爽爽全套台词缺少妖梦、蕾米莉亚、芙兰朵露：旧 runtime-lines.json 的 heat_start/heat_want/heat_relief_1-3/heat_unmet/aftermath_realize 仅覆盖主三族与帕秋莉/橙，三只特殊种族完全没台词。
+- 求偶被拒（courtship_refused）实装静默：Courtship.java:874 已调用该事件，但 speech-tiers.json 与 runtime-lines.json 均无对应台词。
+- 配对双方缺乏一问一答的呼应：SukkiriTimeline 与 beginCourt/receiveCourt 均各自独立抽句，没有按“发出者→接受者”做区分或呼应。
+- 拒绝求偶的一方（有伴侣者）转身拒绝时全程无声：Courtship.java:878-885 的 tickDeclinedAnswer 只做转头背对动作，没有配对的拒绝对白，玩家可能误判为卡住或没看见。
+- 私奔（elope_invite / elope_leave）与 heat_refuse / courtship_refused 实跑 0 次：长期跑测中未触发过这些低频分支，需确认触发门槛与演示场景是否覆盖。
 
 
 ## 玩家抚摸与温柔安抚（`player_gentle_touch`）
@@ -160,3 +334,106 @@
 - treated 无 healer 时的非人类施治场景与 juvenile 档位补齐：TreatmentItem.apply() 支持 healer=null，旧语料大量直呼人类先生；pet_praised / wash_refuse / treated_owner 旧库缺 juvenile 或 young 档（依赖跨档回退）。
 - 擦身戒备拒擦与初擦/渐松中间拍：wash_refused_guarded 与 WashProgression FLINCH/EASE 当前静音，涉及节奏取舍，暂留空。
 - gentle 拆出 gentle_owner 专用事件：目前 gentle 内已含主人关系分支（非抚摸的 6 个误用调用点已静音）；是否彻底拆事件属取舍。
+
+
+## 亲人被人类抓走（`player_kin_grip`）
+
+当人类抱起、持续握住或击打油库里的幼体或成年亲人时，目击或听见呼救的亲油与家人按亲疏、勇气和自身身份触发不同反应：信任饲主的幼体被抱起或放下时安心或紧张守望（kin_lift_calm/tense）；非饲主抱走或击打时按反应分为跟随、抗议、哀求、不敢动、冲撞与盾挡（kin_lift_* / kin_stand / kin_beg）；非父母家人走近握持者时触发害怕、悄悄靠近、跟随、求情、斥责、冲撞或无助哭泣（kin_held_*），而被抓住的油库里同时哭喊求救（kin_grip_cry）；父母持续面对握持者时从初轮蹭腿/磕头/大哭/冲撞升级到 _more 阶段；放开后触发获释啜泣（kin_released_sob）、重逢（kin_reunion）、回窝抱团（kin_huddle）、贴身安慰（kin_comfort_*）与留守陪伴（kin_beside）。
+
+**事件与台词数**：`kin_beg`（13）、`kin_beside`（14）、`kin_charge`（5）、`kin_charge_more`（4）、`kin_comfort_come`（7）、`kin_comfort_pressed`（5）、`kin_comfort_received`（7）、`kin_grip_cry`（16）、`kin_held_creep`（5）、`kin_held_fear`（6）、`kin_held_follow`（5）、`kin_held_plead`（6）、`kin_held_ram`（6）、`kin_held_scold`（6）、`kin_held_weep`（6）、`kin_huddle`（16）、`kin_lift_attack`（12）、`kin_lift_calm`（14）、`kin_lift_dare_not`（12）、`kin_lift_follow`（13）、`kin_lift_plead`（13）、`kin_lift_protest`（14）、`kin_lift_tense`（13）、`kin_plea_cry`（12）、`kin_plea_cry_more`（4）、`kin_plea_kowtow`（5）、`kin_plea_kowtow_more`（4）、`kin_plea_nuzzle`（6）、`kin_plea_nuzzle_more`（4）、`kin_released_sob`（7）、`kin_reunion`（13）、`kin_stand`（18）
+
+**缺口与待补**：
+- 非父母家人看到幼体被安全放下后的松一口气：KinWitness.java:751 对非父母传空事件名 ""，伴侣/手足全程紧张却在放下后毫无反馈。
+- 被抓住的油库里（kin_grip_cry）与亲油抗议/求情（kin_lift_protest / kin_lift_plead）的直接一问一答：目前双方各自独立触发事件，没有针对彼此台词的回应链（如孩子喊「救命」后父母接「马上就来」）。
+- 实跑中多数抓握升级事件几乎未触发：kin_plea_nuzzle* / kowtow* / kin_charge* / kin_held_* 实跑多为 0–1 次，玩家很难看到完整升级演出链路。
+- 父母安抚幼体 vs 幼体安抚受惊父母的角色区分：WoundComfort.java 中 kin_comfort_come 由幼体说出，而 kin_comfort_pressed/received 双向共用，缺少明确区分。
+- 亲油在被持续握住期间看到同类刚被放开时，缺乏针对不同亲属关系（伴侣/手足）的专属重逢句：kin_reunion 目前同时覆盖父母和亲油，不能放开写死「妈妈」或「小贝比」。
+
+
+## 改名、受惊与事后检查（`player_rename_shaken`）
+
+本章涵盖三组实际触发：(1) 玩家或命令对油库里使用非种名命名牌时，Naming.java 按 ForcedCall 压力阶段依次触发 renamed_upset（FRESH/PUZZLED）→ renamed_protest（BOTHERED）→ renamed_despair（PLEADING）→ renamed_broken（BROKEN）；若叫的是它自己的种名则走 joy.name_intro 开心接受。(2) 当油库里曾因某个人类（玩家或 HumanNpc）受惊且失去其视线时，PersonGoal.java:693 先触发 shaken_check 四处张望确认，待恐惧消退且不再敌视时在 712 行触发 shaken_over 松口气并 beliefGone。(3) PeerDefense.java:179 的 jeerFlinch(tearful=true) 调用 fear.taunt_flinch 并以 shaken_after 为台词键，实际表现的是被同伴嘲弄吓哭的瞬间退缩，而非一般危险后的余悸。unrecognized 则属头饰缺失认不出同伴，已标为越界移出。
+
+**事件与台词数**：`renamed_broken`（22）、`renamed_despair`（28）、`renamed_protest`（30）、`renamed_upset`（28）、`shaken_after`（45）、`shaken_check`（37）、`shaken_over`（27）
+
+**缺口与待补**：
+- shaken_after（3,765 次）、shaken_check（1,566 次）、shaken_over（202 次）缺少八种族专属台词：三个高频事件此前只落在 situation.json 的 species='*' 泛用池里，所有种族听起来一模一样且偏人类口吻。
+- renamed_upset 缺少宠物称呼与性格变体：speech-tiers.json 中 renamed_protest/despair/broken 各有 108 条（含 owner_bro/sis/master），但 renamed_upset 仅 27 条且无 owner_* 或 cocky/timid 分支。
+- renamed_* 缺少 young（亚成油）声线档：speech-tiers.json 仅提供 baby、juvenile、adult 三档，亚成油改名时被迫回退其他档位。
+- 改名压力阈值偏高导致后两阶难见：ForcedCall.NAME_WEIGHT=1.95、BROKEN_AT=6.80（连击窗口 25 秒），正常游玩极少连改 4 次以上，renamed_despair/broken 几乎听不到。
+- 设定卡提及『幼体被取名会吐馅』：wiki/setting/ornament.md 写有幼体吐馅，但 Naming.java:33 按用户 10-18 裁定不致死并封顶于 breakpoint-5，因此当前只表现哭泣与不安涨值，不会吐馅。
+- 被叫到本种名时的肯定回应（joy.name_intro）：Naming.java:106 在种名命中时播放 joy.name_intro，属于同一改名流程但未列入本章 course，后续应在对应喜悦/命名章补齐。
+- Naming.java:95 员工使用名牌跳过 renamed_* 台词：属于行为与演出设计决定
+- Naming.java:159 FRESH/BOTHERED/PLEADING/BROKEN 与 PUZZLED 演出入口不统一：需跨入口统一重构，超出台词批范围
+- YukkuriSocial.java:1253 unrecognized 仍被调用且归属失饰识别章：已保留旧句，待失饰识别章重写
+
+
+## 路遇人类：靠近、打招呼与打人（`player_stranger_human`）
+
+玩家或街头 NPC 靠近油库里时，按关系、性格与处境依次判定 GREET、WATCH、AVOID、INSULT 或护幼；流浪油看见人类手持食物会进入 person_food_in_hand 观望。人类持续尾随、驱赶、冲跑、挥动操作工具或动手打人/踢人时，触发对应的退避、惊叫、控诉与目击反应；受惊或挨打后触发习得恐惧与逃回窝门口喘息。
+
+**事件与台词数**：`learned_cue_fear`（3）、`learned_cue_owner`（10）、`learned_nest_safe`（10）、`learned_witness_fear`（5）、`person_came_running`（10）、`person_curious_watch`（19）、`person_food_in_hand`（17）、`person_keeps_following`（15）、`person_known_near`（31）、`person_sent_off`（11）、`person_slip_cry`（9）、`person_stranger_near`（52）、`person_struck_friend`（4）、`person_struck_kin`（9）、`person_struck_known`（3）、`person_struck_me`（12）、`person_struck_peer`（3）、`person_tool_in_hand`（14）、`person_young_beside`（13）、`street_kicked`（10）、`tool_appease`（12）、`tool_appease_owner`（16）
+
+**缺口与待补**：
+- 被迫回礼后露出真实情绪（setting/human.md）：设定要求刚挨打、害怕、生气时被招呼也要先回礼再露真情；当前 PersonGoal.GREET 只有单句且一律走 joy.human_greeting，没有“咬牙回礼+变脸”的第二拍。
+- 打人/护崽时不同年龄与种属的差异台词：旧库里 person_struck_* 与 street_kicked 全物种共用同一句 2-3 字短词；本次补齐了八种属分化，但代码里尚无专门针对幼体被打的 parent_struck_young 事件区分。
+- 对熟人/陌生人手持食物时的非流浪油反应：person_food_in_hand 仅在 STRAY 分支触发；野生油或极饿普通油目前走别的路径，玩家拿食物走近时可能沉默。
+- street_kicked 缺少关系/性格分化路由：HumanStreet.kick 未传 .to(npc) / .tone(...)，导致嚣张与胆小台词无法自动区分。
+
+
+## 争夺食物、床位与玩具（`social_contest`）
+
+当两只油库里同时看中同一份食物、床位（或窝位）、玩具、玩偶或粮堆时，系统发起争夺（Contest），按双方体型、健康、胆量、需求与后援决定走和平礼让（POLITE_YIELD）、抱怨退让（COMPLAIN_YIELD）、相扑推搡（SUMO_DECIDE）、鼓脸比拼（PUFF_DECIDE）还是直接撞击（ATTACK_DECIDE）。相扑开场双方分别说 contest_faceoff 与 contest_tussle；鼓脸赛在开场时由胜方喊 contest_puff 或掠夺/恶霸版的 contest_puff_raid，弱方气势垮掉时说 contest_puff_fold；撞击前占优方说 contest_threat，败方逃离时说 contest_lost；胜方按奖品说 contest_won_food/bed/toy/doll。夺窝驱逐（DenTakeover）复用 contest_yield_complain 与 contest_yield_polite；食盆/水盆排队由 YukkuriLife 触发 dish_guard_claim/release 与 dish_wait_timid/giveup；避雨处挤占由 FoundShelter 触发 shelter_contest_puff。
+
+**事件与台词数**：`contest_faceoff`（17）、`contest_lost`（13）、`contest_puff`（16）、`contest_puff_fold`（15）、`contest_puff_raid`（14）、`contest_thanks`（15）、`contest_threat`（14）、`contest_tussle`（16）、`contest_won_bed`（12）、`contest_won_doll`（10）、`contest_won_food`（12）、`contest_won_toy`（11）、`contest_yield_complain`（15）、`contest_yield_polite`（16）、`dish_guard_claim`（14）、`dish_guard_release`（13）、`dish_wait_giveup`（12）、`dish_wait_timid`（13）、`shelter_contest_puff`（13）
+
+**缺口与待补**：
+- 被夺窝后耸肩认栽（DenTakeover:238）：目前复用 contest_yield_polite，没有“家被占了只能认栽走人”的专属台词。
+- 掠夺战的抢夺方 vs 守窝方（contest_puff_raid）：同一事件同时给恶霸抢劫者和守家者使用，双方立场相反，导致台词必须两边兼容。
+- ATTACK_DECIDE 开场对峙：Contest.java:304 仅在 PUFF_DECIDE 时说开场挑衅，直接开打的对峙阶段全程静音。
+- 争夺中途奖品消失（Contest.java:725）：gone() 传了空台词，两只油库里只会困惑脸沉默收场。
+- 水盆与食盆专属语气：dish_guard_* 与 dish_wait_* 共用食盆和水盆，无法分别说出“口渴”或“好香”。
+- 实跑覆盖极低（9/19 事件实跑 0 次）：contest_puff_raid、contest_won_bed/toy/doll、contest_lost、dish_guard_release、dish_wait_timid/giveup、shelter_contest_puff 在采样实跑中均为 0 次，后续改完需要专门安排试玩/冒烟确认演出可见。
+
+
+## 护粮堆与抓偷吃（`social_pile_thief`）
+
+当油库里守着自家或聚落公仓粮堆（ForagePile）时，若亲眼看见或听见有同类或人类来偷拿，就会进入护粮对峙（PileStand / PileTheft）：先惊觉（pile_thief_seen），再视情况呼叫同伴（pile_call_others）。胆量与血量够的个体会吐出嘴里食物、怒吼警告（pile_shout_*）、逼近施压（pile_press_*）、赶跑后斥责（pile_scold_away），保住余粮后安心（pile_look_after）；认出是熟人偷拿则抱怨对方（pile_friend_took）；胆小或打不过的个体则会哀求（pile_plead_*）、边退边呜咽（pile_whimper），事后对着变少的粮堆伤心（pile_mourn）。偷粮者若大胆且被目击，会得意自语（narrate_steal_bold）；宝物或非玩偶纪念物被拿走时触发 treasure_stolen。注意 narrate_hide 实际只在 ParentCarry 带幼体躲入掩体时触发，与偷粮无关。
+
+**事件与台词数**：`narrate_hide`（8）、`narrate_steal_bold`（13）、`pile_call_others`（12）、`pile_friend_took`（7）、`pile_look_after`（11）、`pile_mourn`（12）、`pile_plead_human`（8）、`pile_plead_yukkuri`（8）、`pile_press_human`（11）、`pile_press_yukkuri`（9）、`pile_scold_away`（14）、`pile_shout_human`（15）、`pile_shout_yukkuri`（16）、`pile_thief_seen`（16）、`pile_whimper`（7）、`treasure_stolen`（13）
+
+**缺口与待补**：
+- 聚落守粮者隔墙听见动静但未目击（den_raided_fear）：PileTheft.java:164 实际调用了 den_raided_fear，但课程表漏列，现有旧台词又只有“小偷！”“别抢！”。
+- 护粮全套事件实跑 0 次：pile_thief_seen 至 pile_friend_took 共 13 个事件实跑均为 0 次，目前缺乏实机触发验证，玩家很难在日常游玩中看到护粮对峙完整演出。
+- 偷粮者被当场喝止/追赶时的回应：目前只有大胆偷粮者得意自语（narrate_steal_bold），缺少被抓包吓一跳吐粮求饶或边跑边回嘴的对称台词。
+- 熟人拿粮被抱怨后（pile_friend_took）的回话：目前只有护粮者单向抱怨，被点名的熟人没有“借一下嘛/下次补给你”之类的回应，双人对话不闭环。
+- 赤油/子油在护粮事件的覆盖：大部分护粮事件只在成年档触发（PileTheft.java:187 要求 adult()），若未来幼体守在粮堆旁受惊哭喊，目前没有幼语专属反应。
+
+
+## 乞讨与流浪求生（`stray_begging`）
+
+本章合并了三条独立的乞食与求收养路径。第一条（beg_*）在 BegBite.java：饥饿的流浪油主动靠近嘴里叼着食物的宠物油，经过犹豫、哀求（beg_ask）后，宠物按性格与饥饱选择分食（beg_offer → beg_thanks）、求助饲主（beg_help → beg_curse）或拒绝（beg_refuse）；被拒的流浪油可能再次哀求（beg_plead_again）、绕圈跺脚（beg_pester）、哭泣（beg_cry），或在满足体型与敌意条件时直接抢食（beg_robbed → beg_chase / beg_grudge）。其中 beg_refuse 还被 KotatsuStewGoal.java:204 的暖桌看守者拒绝分炖菜共用。第二条（stray_ask_* / stray_refuse_*）在 PersonGoal.java：流浪油向人类求收养、想被带回家（并非讨食！），分胆小、犹豫、缠人三种开场，以及被拒后的垂头、溜走、咒骂三种反应。第三条（forage_beg_*）在 YukkuriLife.java + HungryBeg.java：空手饥饿的油库里向玩家讨食，按体力与警惕分为空手、胆小、疲惫三种姿态和放弃离开（forage_beg_giveup）。
+
+**事件与台词数**：`beg_ask`（35）、`beg_chase`（5）、`beg_cry`（6）、`beg_curse`（4）、`beg_grudge`（4）、`beg_help`（4）、`beg_offer`（22）、`beg_pester`（6）、`beg_plead_again`（9）、`beg_refuse`（25）、`beg_robbed`（5）、`beg_thanks`（12）、`forage_beg_empty`（6）、`forage_beg_giveup`（4）、`forage_beg_timid`（4）、`forage_beg_weary`（4）、`stray_ask_hesitate`（4）、`stray_ask_pester`（6）、`stray_ask_timid`（5）、`stray_refuse_curse`（3）、`stray_refuse_droop`（3）、`stray_refuse_slink`（3）
+
+**缺口与待补**：
+- 流浪油求收养（stray_ask_*）被人类接受后缺乏本章节收尾台词：PersonGoal.java 只覆盖了求收养和被拒，没有对应的开心跟回家应答（需确认是否归入 pet_adoption 章节）。
+- 实跑 0 次的低频分支（beg_pester、beg_robbed、beg_help、beg_curse、stray_ask_*、stray_refuse_*、forage_beg_*）：冒烟测试或常规游玩中极少触发，需要专项场景确认触发条件是否过严。
+- 分食成功后的宠物收尾回应：BegBite:201 流浪油道谢（beg_thanks）后宠物只有 joy.beg_shared 动作，没有一句得意或温厚的回话。
+
+
+## 帽船生活、满载与落水自救（`water_boat_voyage`）
+
+水生魔理沙在岸上找不到水边时想回水边（want_water_home），靠岸时会招呼岸上的幼体上帽船（call_aboard），幼体划着自己的小帽并排随行时呼应（convoy_call）。帽船摇晃时乘员受惊（boat_rock_startle），超载险情后亲油按依恋与苛刻分别叹重或抱怨（hull_feels_heavy_warm / cold）；往帽内粮仓存粮及装满时反馈（hat_food_stored / hat_food_full）。任何非水生油落水或水生油体力耗尽时呼救（water_help），帽子/蝴蝶结漂远、够不到或找回时依次出声（hat_drifting / hat_out_of_reach / hat_recovered）。落水者会放帽当浮板、游向浮帽、抓缘拉升、滑落或成功上岸（self_rescue_*）；水生亲油或同伴会主动发起辫子或嘴部救援并在救上帽船或救上岸时收尾（braid_rescue_*）。
+
+**事件与台词数**：`boat_rock_startle`（23）、`braid_rescue_grip`（4）、`braid_rescue_mouth_grip`（18）、`braid_rescue_offer`（11）、`braid_rescue_safe`（11）、`braid_rescue_safe_ashore`（4）、`call_aboard`（9）、`convoy_call`（16）、`hat_drifting`（10）、`hat_food_full`（3）、`hat_food_stored`（4）、`hat_out_of_reach`（10）、`hat_recovered`（8）、`hull_feels_heavy_cold`（5）、`hull_feels_heavy_warm`（5）、`self_rescue_climb`（4）、`self_rescue_grip`（8）、`self_rescue_hat`（6）、`self_rescue_hat_seek`（8）、`self_rescue_safe`（21）、`self_rescue_slip`（4）、`want_water_home`（16）、`water_help`（31）
+
+**缺口与待补**：
+- 帽船储粮（hat_food_stored / hat_food_full）实跑 0 次：实跑统计中从未触发玩家/个体往水生魔理沙帽船存粮；建议核查交互入口是否显眼、帽内粮仓教程/提示是否清晰。
+- 编队随行时领队亲油没有回应：Convoy.java:156 幼体喊 convoy_call 后，仅更新亲油的 companion memory，没有对称的亲油回应台词（如「跟紧啦贼！」「慢点划！」）。
+- 攀爬发力（self_rescue_climb）与滑落（self_rescue_slip）实跑 0 次：可能是抓缘时已播放 self_rescue_grip 占用了发声窗口（!gripped 条件过严），或测试场景很少触发 SLIPPED。
+- 嘴部救援（braid_rescue_mouth_grip）与救上岸（braid_rescue_safe_ashore）实跑 0 次：实际水中救援几乎全走辫子并直接救上帽船；如果玩家期待非魔理沙种族用嘴救孩子上岸，需补场景验证。
+- 获救者没有感谢/惊魂未定回应：Rescue.java:227 仅由救援者说 braid_rescue_safe / braid_rescue_safe_ashore，获救的幼体或同伴获救后没有对答台词。
+- 帽船靠岸呼唤（call_aboard）触发极少（实跑 4 次）：实跑中很少看见亲油主动把岸上孩子叫上帽船，多半是直接走过去抱起。
+- 其余 6 种油库里在帽船生活/落水后的个性差异覆盖：旧词库中仅 boat_rock_startle 和 water_help 给了全 8 种的占位句，self_rescue_safe 没有任何非魔理沙/妖梦的专属台词；本次已补齐。
+- Rescue.java:65 恐惧脸下回退 speakCue 仅发声不换脸：需保证落水者听见救援呼喊，保持现状

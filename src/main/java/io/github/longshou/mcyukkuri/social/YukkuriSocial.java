@@ -1245,7 +1245,7 @@ public final class YukkuriSocial implements MotorOwner {
                     }
 
                 } else if (Recognition.junkCovered(peer)) {
-                    Performances.play(entity, "neutral.junk_greeting", Facts.of("peer"));
+                    Performances.play(entity, "neutral.junk_greeting", Facts.of("junk_greeting"));
                 } else if (Recognition.unrecognizedHatless(entity, peer)) {
                     // Walked up to greet and found no accessory: not taken for a yukkuri, and despised for it (headwear.Contempt).
                     Contempt.react((ServerLevel) entity.level(), entity, peer);

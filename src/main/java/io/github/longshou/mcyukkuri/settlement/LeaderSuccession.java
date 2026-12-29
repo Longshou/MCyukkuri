@@ -142,7 +142,7 @@ public final class LeaderSuccession {
             data.setDirty();
             candidate.getLookControl().setLookAt(witness, 25, 25);
             witness.getLookControl().setLookAt(candidate, 25, 25);
-            Performances.play(candidate, "joy.succession_hello", Facts.of("hello"));
+            Performances.play(candidate, "joy.succession_hello", Facts.of("succession_hello"));
         }
     }
 
@@ -287,7 +287,7 @@ public final class LeaderSuccession {
             // the news gets a small, visible response without being misreported as an eye-witnessed family death.
             if ("heard".equals(source)) {
                 member.mind().add(2, "leader_news");
-                Performances.play(member, "sad.leader_news", Facts.of("heard"));
+                Performances.play(member, "sad.leader_news", Facts.of("leader_gone_sad"));
             }
         } else {
             member.mind().felt(EmotionEvent.FRIGHTENED);
