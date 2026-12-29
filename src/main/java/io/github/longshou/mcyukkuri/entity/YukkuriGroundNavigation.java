@@ -510,10 +510,19 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return false;
     }
 
+    /** True when the flat straight line to {@code to} is open, level, dry, safe, and clear of {@code obstacle}. */
+    public boolean canSteerStraight(YukkuriEntity walker, Vec3 to, AABB obstacle) {
+        return opens(walker, walker.position(), to, obstacle);
+    }
+
     /** One straight walk over floor as level, dry, safe and allowed as the route's own cells. */
     private boolean opens(YukkuriEntity walker, Vec3 from, Vec3 to) {
+        return opens(walker, from, to, walkingQuery == null ? null : walkingQuery.obstacle());
+    }
+
+    private boolean opens(YukkuriEntity walker, Vec3 from, Vec3 to, AABB obstacle) {
         if (Math.abs(to.y - walker.getY()) > 1.0E-3 || to.distanceToSqr(walker.position()) > LOOK_AHEAD * LOOK_AHEAD
-                || crossesObstacle(from, to, walkingQuery.obstacle()) || blocksLevelStep(from, to, 0.12) || !SurfaceApproach.clearWay(walker, from, to)) return false;
+                || crossesObstacle(from, to, obstacle) || blocksLevelStep(from, to, 0.12) || !SurfaceApproach.clearWay(walker, from, to)) return false;
         boolean home = TravelRange.keepBabyHome(walker), dry = WeatherReaction.keepDry(walker);
         var pit = GroupPits.avoidedCells(walker);
         if (GroupPits.inCells(pit, walker.blockPosition()) || EgressPolicy.crossPit(walker.life().nutrition(), walker.forage().fruitlessSearch())) pit = List.of();
@@ -967,7 +976,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var walker = (YukkuriEntity) mob;
         var at = walker.position();
         var round = aim(to, true, rim);
-        var aim = round == null ? to : round;
+        // No open way round inside the bed's rim, or a standing non-cooperating peer occupies the target itself:
+        // wait on foot instead of hammering into the blocker and sliding sideways every tick.
+        if (round == null || round == to && goalOccupiedByPeer(walker, to)) {
+            if (round != null) askWay(to);
+            Motor.waitOnFoot(walker);
+            return SurfaceApproach.at(walker, to);
+        }
+        var aim = round;
         // A body walks the way it faces. Where that leads onto a wall of the bed there is no room for a curve: it shuffles over sideways.
         var ahead = at.add(Vec3.directionFromRotation(0, walker.getYRot()).scale(CURVE));
         double foot = walker.getBbWidth() * .5;
@@ -975,6 +991,17 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 && rim.stream().anyMatch(wall -> wall.gap(ahead.x, ahead.z) < Math.min(foot, wall.gap(at.x, at.z)))) Motor.sidle(walker, aim, speed);
         else Motor.step(walker, aim, speed);
         return SurfaceApproach.at(walker, to);
+    }
+
+    private boolean goalOccupiedByPeer(YukkuriEntity walker, Vec3 to) {
+        double foot = Occupancy.foot(walker.getBbWidth());
+        for (var e : near()) {
+            if (!(e instanceof YukkuriEntity peer) || !meets(walker, e, walker.getY(), null) || clearingForUs(e)) continue;
+            if (peer.getUUID().equals(contactPeer) || moving(peer)) continue;
+            var box = footprint(peer).box();
+            if (box.gap(to.x, to.z) < foot && box.gap(walker.getX(), walker.getZ()) <= foot + 0.08) return true;
+        }
+        return false;
     }
 
     /** A fixed straight step, outside the block route; retains the same walk's progress/watchdog. */
@@ -1668,7 +1695,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         double length = 0;
         for (int i = 0; i < legs.size(); i++) length += legs.get(i).distanceTo(i == 0 ? start : legs.get(i - 1));
         if (!legs.isEmpty()) {
-            blocker.getLookControl().setLookAt(walker, 30, 30);
+            if (!blocker.activeGoalLook()) blocker.lookAtAddress(walker);
             String lookReason = person
                     ? (blocker.pet().ownedBy(walker.getUUID())
                             || blocker.life().personality().relation(walker.getUUID()).closeness() >= BondLevels.TRUST_AT_20
@@ -1805,7 +1832,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (passage.last != null)
             passage.maxStep = Math.max(passage.maxStep, passage.last.subtract(body.position()).multiply(1, 0, 1).length());
         passage.last = body.position();
-        body.getLookControl().setLookAt(stand.x, body.getEyeY(), stand.z);
+        if (!body.activeGoalLook() && !body.holdingAddressLook() && left.lengthSqr() > 0.25 * 0.25) {
+            if (body.getLookControl() instanceof YukkuriLookControl look) look.setIdleLookAt(stand.x, body.getEyeY(), stand.z);
+            else body.getLookControl().setLookAt(stand.x, body.getEyeY(), stand.z);
+        }
         if (leaving != null) bedStep(NestDoorway.rim(body, leaving), stand, 1);
         else Motor.step(body, stand, 1);
         if (!passage.stepped) {

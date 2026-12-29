@@ -141,6 +141,8 @@ public final class GoTo implements Intent {
         private static final double STAND_DRIFT = .25;
         private IntentRunner runner;
         private final TravelRetry retry = new TravelRetry();
+        private int doneNoReach;
+        private Vec3 doneAt;
 
         private static WorldSignature worldAt(YukkuriEntity body, Vec3 stand) {
             return WorldSignature.of(stand, body.position(), Encounter.occupantIds(body, stand));
@@ -217,6 +219,8 @@ public final class GoTo implements Intent {
             if (reached.getAsBoolean()) {
                 stop("reached");
                 retry.clear();
+                doneNoReach = 0;
+                doneAt = null;
                 return IntentRunner.Result.DONE;
             }
             // A live stand beside a body that sways or shifts moves a little every tick: that is the same stand. One that drifts on
@@ -261,9 +265,28 @@ public final class GoTo implements Intent {
             }
             runner.tick();
             var result = runner.result();
-            if (result == IntentRunner.Result.DONE) retry.clear();
             if (!runner.active()) runner = null;
-            return result == IntentRunner.Result.EXHAUSTED ? exhausted(body, stand) : result;
+            if (result == IntentRunner.Result.DONE) {
+                if (reached.getAsBoolean()) {
+                    retry.clear();
+                    doneNoReach = 0;
+                    doneAt = null;
+                } else if (doneAt != null && stand.distanceToSqr(doneAt) < STAND_DRIFT * STAND_DRIFT) {
+                    if (++doneNoReach >= 3) {
+                        doneNoReach = 0;
+                        doneAt = null;
+                        return exhausted(body, stand);
+                    }
+                } else {
+                    doneNoReach = 1;
+                    doneAt = stand;
+                }
+            } else if (result == IntentRunner.Result.EXHAUSTED) {
+                doneNoReach = 0;
+                doneAt = null;
+                return exhausted(body, stand);
+            }
+            return result;
         }
 
         private IntentRunner.Result exhausted(YukkuriEntity body, Vec3 stand) {
@@ -278,6 +301,8 @@ public final class GoTo implements Intent {
         private void stop(String why) {
             if (runner != null) runner.stop(why);
             runner = null;
+            doneNoReach = 0;
+            doneAt = null;
         }
     }
 }

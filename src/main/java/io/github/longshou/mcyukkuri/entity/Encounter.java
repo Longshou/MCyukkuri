@@ -663,7 +663,7 @@ public final class Encounter {
     private boolean drive(long now) {
         var me = yielder;
         if (phase == Phase.NOTICE) {
-            if (now - start < notice) { still = true; SurfaceApproach.haltInput(me); me.getLookControl().setLookAt(keeper, 30, 30); return true; }
+            if (now - start < notice) { still = true; SurfaceApproach.haltInput(me); if (!me.activeGoalLook()) me.lookAtAddress(keeper); return true; }
             // Chosen when the encounter opened (the notice fits it); a sleeper that woke by itself since is nothing to wake.
             if (!keeper.life().isSleeping()) wake = WakeMath.Style.NONE;
             phase = wake == WakeMath.Style.NONE ? Phase.WALK : Phase.WAKE;
@@ -694,7 +694,7 @@ public final class Encounter {
             // The head follows the keeper all the way; the body only turns as far as 90 degrees from how it arrived.
             still = false;
             SurfaceApproach.haltInput(me);
-            me.getLookControl().setLookAt(keeper, 30, 30);
+            if (!me.activeGoalLook()) me.lookAtAddress(keeper);
             float toward = SurfaceApproach.yaw(me.position(), keeper.position());
             Motor.swing(me, watchYaw + Mth.clamp(Mth.wrapDegrees(toward - watchYaw), -90, 90));
             return true;
@@ -741,7 +741,10 @@ public final class Encounter {
         // A leg is done when the body is on its end or has carried past it (a step's momentum): turning back for a few centimetres would be a backward walk.
         Vec3 left = target.subtract(me.position()).multiply(1, 0, 1);
         if (left.length() < ARRIVED || left.dot(target.subtract(legFrom).multiply(1, 0, 1)) <= 0) { leg++; legFrom = null; return true; }
-        me.getLookControl().setLookAt(target.x, me.getEyeY(), target.z);
+        if (!me.activeGoalLook() && !me.holdingAddressLook() && left.lengthSqr() > 0.25 * 0.25) {
+            if (me.getLookControl() instanceof YukkuriLookControl look) look.setIdleLookAt(target.x, me.getEyeY(), target.z);
+            else me.getLookControl().setLookAt(target.x, me.getEyeY(), target.z);
+        }
 
         still = false;
         if (samplePos == null) { samplePos = me.position(); sampleTick = now; }

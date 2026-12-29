@@ -136,7 +136,7 @@ final class LifeMeal {
     /** A blocked release keeps the item in its mouth but gives movement back to competing needs. */
     int mealTicks() { return playingTuftMeal() ? Math.max(1, mealTicks) : refusedSpitAt == null ? mealTicks : 0; }
 
-    private boolean playingTuftMeal() { return tuftMeal != null && tuftReleaseRefusedAt == null; }
+    boolean playingTuftMeal() { return tuftMeal != null && tuftReleaseRefusedAt == null; }
     boolean braidHasFood() { return tuftMeal != null && mealTicks == 0 && hasMouthFood(); }
     String braidClip() { return playingTuftMeal() ? tuftMeal.route().id() : ""; }
     long braidStart() { return tuftMeal.start(); }
@@ -273,7 +273,7 @@ final class LifeMeal {
      * 8..80 ticks (timid ones longer, clever ones shorter), then eats normally. A body below nutrition 30 skips it. The kind is
      * remembered only when the pause ends, so an interruption cannot loop, and nothing here ever blocks the meal for good.
      */
-    boolean inspectsStrangeFood(ItemEntity food) {
+    boolean inspectsStrangeFood(ItemEntity food, boolean faceFood) {
         Item kind = food.getItem().getItem();
         if (!o.entity().status().identity().free() || o.nutrition() < FoodOrder.NO_INSPECTION_BELOW || inspected.contains(kind)) return false;
         var traits = o.personality().temperament();
@@ -293,7 +293,7 @@ final class LifeMeal {
             return false;
         }
         SurfaceApproach.halt(o.entity());
-        SurfaceApproach.face(o.entity(), SurfaceApproach.yaw(o.entity().position(), food.position()));
+        if (faceFood) SurfaceApproach.face(o.entity(), SurfaceApproach.yaw(o.entity().position(), food.position()));
         o.entity().getLookControl().setLookAt(food, 20, 20);
         return true;
     }

@@ -232,7 +232,7 @@ public final class Motor {
     /** The same step where a wall leaves no room for a curve: the body shuffles straight over while it turns, as slowly as it is turned away. */
     public static boolean sidle(YukkuriEntity body, Vec3 to, double speed) {
         double error = SurfaceApproach.yaw(body.position(), to) - body.getYRot(), share = Gait.facingShare(error, Double.POSITIVE_INFINITY);
-        swing(body, SurfaceApproach.yaw(body.position(), to));
+        swing(body, SurfaceApproach.yaw(body.position(), to), false);
         return step(body, to, speed * share * share, false);
     }
 
@@ -244,7 +244,7 @@ public final class Motor {
         var wanted=faceStep?to:body.position();
         body.getMoveControl().setWantedPosition(wanted.x,wanted.y,wanted.z,0);body.setSpeed(0);
         double pace=BodyAbility.of(body).walkSpeed()*BodyAbility.carrying(body)*speed*body.species().stride(speed);
-        if(faceStep&&distance>Walk.STAND_ARRIVED)swing(body,SurfaceApproach.yaw(body.position(),to));
+        if(faceStep&&distance>Walk.STAND_ARRIVED)swing(body,SurfaceApproach.yaw(body.position(),to),false);
         var v=limitHorizontal(faceStep ? ahead(body, delta, pace) : distance > pace ? delta.scale(pace / distance) : delta);
         body.motor().propulsion(v.x, 0, v.z, Math.min(pace, Gait.HUMAN_WALK));
         velocity(body,new Vec3(v.x,body.getDeltaMovement().y,v.z),"straight_step");
@@ -257,7 +257,11 @@ public final class Motor {
         double left = delta.horizontalDistance(), length = Math.min(pace, left);
         if (left < 1E-6) return Vec3.ZERO;
         if (left <= Walk.STAND_ARRIVED || !body.onGround() || body.isInWaterOrBubble()) return delta.multiply(1, 0, 1).scale(length / left);
-        double share = Gait.facingShare(SurfaceApproach.yaw(Vec3.ZERO, delta) - body.getYRot(), left);
+        double error = Mth.wrapDegrees(SurfaceApproach.yaw(Vec3.ZERO, delta) - body.getYRot());
+        double rate = BodyAbility.of(body).turnRate();
+        // Pivot in place when the target lies inside the turning circle so Motor.step does not orbit it.
+        if (rate > 0 && left < Gait.turnRadius(pace, rate) && Math.abs(error) > rate) return Vec3.ZERO;
+        double share = Gait.facingShare(error, left);
         return Vec3.directionFromRotation(0, body.getYRot()).scale(length * share * share);
     }
 
@@ -357,13 +361,19 @@ public final class Motor {
 
     /** Turns the whole body softly toward {@code yaw}: a free body that looks somewhere (yields to a non-yielding Face, cancels a yielding one). */
     public static void swing(YukkuriEntity body, float yaw) {
+        swing(body, yaw, true);
+    }
+
+    private static void swing(YukkuriEntity body, float yaw, boolean clearLook) {
         var motor = body.motor();
+        // Do not overwrite an explicit planned turn (Motor.face) already applied this tick.
+        if (motor.facedThisTick()) return;
         if (motor.current() instanceof Face && motor.owner() != null) {
             if (!motor.owner().yields()) return;
             motor.cancel(motor.owner(), "goal_turn");
         }
-        motor.goalTurnedAt = body.tickCount;
-        applyFacing(body, swingYaw(body, yaw));
+        if (clearLook) motor.goalTurnedAt = body.tickCount;
+        applyFacing(body, swingYaw(body, yaw), clearLook);
     }
 
     /** The ground control steps this body somewhere this tick: until it is there its feet lead the body, not its look. */
@@ -377,16 +387,26 @@ public final class Motor {
     /** Sets the initial pose for a system placement, including before a destination is tested at that pose. */
     public static void placementFacing(YukkuriEntity body, float yaw) {
         applyFacing(body, yaw);
+        body.setYHeadRot(yaw);
         body.yRotO = body.getYRot();
         body.yBodyRotO = body.yBodyRot;
         body.yHeadRotO = body.getYHeadRot();
     }
 
     private static void applyFacing(YukkuriEntity body, float yaw) {
+        applyFacing(body, yaw, true);
+    }
+
+    private static void applyFacing(YukkuriEntity body, float yaw, boolean clearLook) {
         body.motor().facedAt = body.tickCount;
+        if (clearLook && body.getLookControl() instanceof io.github.longshou.mcyukkuri.entity.YukkuriLookControl look) look.clearStaleLook();
         if (Attach.of(body) instanceof AttachState.OnHost on) {
             spot(on.host(), body, on.local(), Mth.wrapDegrees(yaw - on.host().entity().getYRot()), "face");
-        } else riderFacing(body, yaw);
+        } else {
+            body.setYRot(yaw);
+            body.setYBodyRot(yaw);
+            body.setYHeadRot(Mth.rotateIfNecessary(body.getYHeadRot(), body.bodyYaw(), (float) body.getMaxHeadYRot()));
+        }
     }
 
     /**
@@ -398,8 +418,9 @@ public final class Motor {
             double dx = body.getX() - body.xo, dz = body.getZ() - body.zo;
             if (body.motor().steppedAt == body.tickCount || !body.onGround() && dx * dx + dz * dz > MoveControl.MIN_SPEED_SQR) {
                 body.setYBodyRot(turnYaw(body, body.getYRot()));
-                body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
-            } else if (body.motor().facedAt != body.tickCount && !(body.motor().current() instanceof Face)) {
+                body.setYHeadRot(Mth.rotateIfNecessary(body.getYHeadRot(), body.bodyYaw(), (float) body.getMaxHeadYRot()));
+            } else if (body.motor().facedAt != body.tickCount && !body.motor().steppedRecently() && !(body.motor().current() instanceof Face)
+                    && (!(body.getLookControl() instanceof io.github.longshou.mcyukkuri.entity.YukkuriLookControl look) || look.hasActiveLook())) {
                 body.setYBodyRot(swingYaw(body, body.getYHeadRot()));
             }
         }
@@ -424,7 +445,7 @@ public final class Motor {
         if (body.isPassenger() || !(body.getMoveControl() instanceof FlightMoveControl flight)) return false;
         float heading = flight.holdingFacing() ? flight.heldFacing() : body.getYRot();
         body.setYBodyRot(body.yBodyRotO + (float) Effort.turn(body.yBodyRotO, heading, FlightMoveControl.TURN_RATE));
-        body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
+        body.setYHeadRot(Mth.rotateIfNecessary(body.getYHeadRot(), body.bodyYaw(), (float) body.getMaxHeadYRot()));
         settleSpin(body);
         return true;
     }

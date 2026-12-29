@@ -690,7 +690,7 @@ public final class WeatherReaction {
             }
             case WAIT -> {
                 SurfaceApproach.halt(y);
-                SurfaceApproach.face(y, outwardYaw);
+                if (!y.activeGoalLook() && !y.holdingAddressLook()) SurfaceApproach.face(y, outwardYaw);
                 if ((raining || y.habitat().leaking()) && Sky.rainOn(y) && ticks > 10) {
                     if (cover == null) searchOnFoot(); else { stage = Stage.RUN; ticks = 0; }
                     return;

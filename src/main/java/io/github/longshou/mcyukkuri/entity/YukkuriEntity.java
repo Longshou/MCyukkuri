@@ -374,6 +374,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         this.operations = new OperationLife(this);
         this.navigation = new YukkuriGroundNavigation(this,level);
         this.moveControl = new HouseCrawlControl(this);
+        this.lookControl = new YukkuriLookControl(this);
         this.jumpControl = new YukkuriJumpControl(this);
         setPathfindingMalus(PathType.WATER, -1);
         setPathfindingMalus(PathType.WATER_BORDER, 8);
@@ -563,6 +564,30 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 @Override public boolean shouldRecomputePath(BlockPos changed) {
                     status().reactions().threat().flight().collisionChanged(changed);
                     return super.shouldRecomputePath(changed);
+                }
+
+                @Override protected void followThePath() {
+                    super.followThePath();
+                    skipClearNodes();
+                }
+
+                @Override public boolean moveTo(net.minecraft.world.level.pathfinder.Path newPath, double speed) {
+                    boolean started = super.moveTo(newPath, speed);
+                    if (started) skipClearNodes();
+                    return started;
+                }
+
+                private void skipClearNodes() {
+                    if (path == null || path.isDone()) return;
+                    var from = getTempMobPos();
+                    int next = path.getNextNodeIndex();
+                    int limit = Math.min(path.getNodeCount() - 1, next + 6);
+                    for (int i = limit; i > next; i--) {
+                        if (canMoveDirectly(from, path.getEntityPosAtNode(mob, i))) {
+                            path.setNextNodeIndex(i);
+                            break;
+                        }
+                    }
                 }
             };
             flight.setCanPassDoors(!TravelRange.staysBehindDoors(this));
@@ -1571,7 +1596,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean purposefulAway = YukkuriAction.SULK.id().equals(anim) || YukkuriAction.SHY.id().equals(anim)
                 || purposefulTurnAwayFace(presentedFace())
                 || "sulk".equals(ownerId) || "nest_sulk".equals(ownerId) || "feed_refusal".equals(ownerId);
-        boolean moving = getNavigation() instanceof YukkuriGroundNavigation g && g.walking();
+        boolean moving = predatorFlying() || getNavigation() instanceof YukkuriGroundNavigation g && g.walking();
         boolean motorFree = motor.current() == null || motor.owner() == addressFace;
         return FaceRules.shouldFaceAddressee(physicalLock, fleeingOrPanicking, purposefulAway, sidePressClip(anim),
                 BodyAbility.of(this).turnRate() > 0, moving, motorFree, wantBodyTurn);
@@ -1602,12 +1627,26 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 == FaceRules.LookOwner.ADDRESS;
     }
 
+    /** True while a non-address, non-idle goal look owns head look; idle look goals and address turns must yield. */
+    public boolean activeGoalLook() {
+        return getLookControl() instanceof YukkuriLookControl look && look.activeGoalLook();
+    }
+
+    public void lookAtAddress(Entity target) {
+        if (getLookControl() instanceof YukkuriLookControl look) look.setAddressLookAt(target, 30, 30);
+        else getLookControl().setLookAt(target, 30, 30);
+    }
+
     /** Turns/holds look (and body when standing free) toward whoever this body is speaking to, reacting to, or acknowledging. */
     private void addressTurn() {
         if (!(level() instanceof ServerLevel server)) return;
         Entity target = resolveAddressTarget(server);
-        if (FaceRules.lookOwner(!canFaceAddressee(false), activeLookOverride(), target != null) != FaceRules.LookOwner.ADDRESS) return;
-        getLookControl().setLookAt(target, 30, 30);
+        if (FaceRules.lookOwner(!canFaceAddressee(false), activeLookOverride() || activeGoalLook(), target != null) != FaceRules.LookOwner.ADDRESS) {
+            if (activeGoalLook() && motor.current() instanceof Face && motor.owner() == addressFace)
+                motor.cancel(addressFace, "goal_look");
+            return;
+        }
+        lookAtAddress(target);
         if (!canFaceAddressee(true) || motor.goalTurnedRecently()) return;
         float yaw = SurfaceApproach.yaw(position(), target.position());
         if (Math.abs(Mth.wrapDegrees(yaw - yBodyRot)) <= Face.FACE_ARRIVED) return;
@@ -1622,7 +1661,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (fighting() || predator().pressingHunt() || grieving() || life.mealTicks() > 0 || reactionTicks > 0 || faceHeld() || speaking()) return;
         addressLookTarget = speaker.getUUID();
         addressLookUntil = level().getGameTime() + 40;
-        if (!activeLookOverride()) getLookControl().setLookAt(speaker, 30, 30);
+        if (!activeLookOverride() && !activeGoalLook()) lookAtAddress(speaker);
         GameplayLog.limited(this, "social", "addressed_look:" + speaker.getUUID(), 100,
                 "looked at speaker from={} dist={}", speaker.getUUID(), Math.round(distanceTo(speaker) * 10) / 10.0);
     }
@@ -1972,7 +2011,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 float yaw = SurfaceApproach.yaw(position(), listener.position());
                 double err = Math.abs(Mth.wrapDegrees(yaw - yBodyRot));
                 if (err > 45.0) {
-                    if (!activeLookOverride()) getLookControl().setLookAt(listener, 30, 30);
+                    if (!activeLookOverride() && !activeGoalLook()) lookAtAddress(listener);
                     double rate = Math.max(1.0, BodyAbility.of(this).turnRate());
                     delay = Math.max(delay, (int) Math.min(12, Math.ceil((err - 25.0) / rate)));
                 }

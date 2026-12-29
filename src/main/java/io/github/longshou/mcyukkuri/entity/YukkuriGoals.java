@@ -397,25 +397,29 @@ final class YukkuriGoals {
         }
     }
 
-    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed, under a claimed duty, or (for look goals) holding an addressee look. */
+    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed, under a claimed duty, or (for look goals) holding an addressee or active goal look. */
     private Goal idleGoal(Goal delegate, boolean lookGoal) {
         boolean walks = delegate.getFlags().contains(Goal.Flag.MOVE);
         return new Goal() {
             { setFlags(delegate.getFlags()); }
+            private void runIdle(Runnable action) {
+                if (lookGoal && owner.getLookControl() instanceof YukkuriLookControl look) look.runAsIdle(action);
+                else action.run();
+            }
             @Override public boolean canUse() {
                 return !(walks && owner.pet().care().walk().towed())
-                        && !(lookGoal && owner.holdingAddressLook())
+                        && !(lookGoal && (owner.holdingAddressLook() || owner.activeGoalLook()))
                         && basicFree(false) && delegate.canUse();
             }
             @Override public boolean canContinueToUse() {
                 return !(walks && owner.pet().care().walk().towed())
-                        && !(lookGoal && owner.holdingAddressLook())
+                        && !(lookGoal && (owner.holdingAddressLook() || owner.activeGoalLook()))
                         && delegate.canContinueToUse();
             }
             @Override public boolean isInterruptable() { return delegate.isInterruptable(); }
             @Override public boolean requiresUpdateEveryTick() { return delegate.requiresUpdateEveryTick(); }
-            @Override public void start() { delegate.start(); }
-            @Override public void tick() { delegate.tick(); }
+            @Override public void start() { runIdle(delegate::start); }
+            @Override public void tick() { runIdle(delegate::tick); }
             @Override public void stop() { delegate.stop(); }
             @Override public String toString() { return delegate.getClass().getSimpleName(); }
         };

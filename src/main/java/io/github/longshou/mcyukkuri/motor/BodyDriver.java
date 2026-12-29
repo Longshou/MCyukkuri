@@ -49,11 +49,13 @@ public final class BodyDriver {
      *  which the body stepped somewhere and was turned by its action ({@link Motor#bodyTurn}). */
     float spin;
     boolean planned;
-    int steppedAt = -1, facedAt = -1, goalTurnedAt = -2;
+    int steppedAt = -1, facedAt = -1, goalTurnedAt = -21;
     /** Whether this body's yaw was explicitly turned on the current tick. */
     public boolean facedThisTick() { return facedAt == body.tickCount; }
-    /** Whether a goal turned this body's yaw on this or the previous tick (so yielding default turns stand down). */
-    public boolean goalTurnedRecently() { return body.tickCount - goalTurnedAt <= 1; }
+    /** Whether a goal turned this body's yaw within the last second (so yielding address turns stand down instead of fighting it). */
+    public boolean goalTurnedRecently() { return body.tickCount - goalTurnedAt <= 20; }
+    /** Whether ground move control actively stepped this body within the last two ticks. */
+    public boolean steppedRecently() { return steppedAt >= 0 && body.tickCount - steppedAt <= 2; }
     private YukkuriEntity leavingPartner;
     private long separationUntil;
     private Action current;

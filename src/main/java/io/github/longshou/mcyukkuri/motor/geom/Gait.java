@@ -56,6 +56,12 @@ public final class Gait {
         return Math.max(0, Math.cos(Math.toRadians(error)));
     }
 
+    /** Geometric turning circle radius (blocks) for a step of {@code pace} turning at {@code turnRateDeg} degrees/tick. */
+    public static double turnRadius(double pace, double turnRateDeg) {
+        if (pace <= 0 || turnRateDeg <= 0) return 0;
+        return pace / (2 * Math.sin(Math.toRadians(Math.clamp(turnRateDeg, 1, 90)) * .5));
+    }
+
     public static double walk(double pace, double temperament) {
         return ease(pace * temperament, .12, HUMAN_WALK * .82);
     }

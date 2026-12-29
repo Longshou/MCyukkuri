@@ -96,4 +96,12 @@ class GaitTest {
         for (double t = 0; t < 2.4; t += .1)
             org.junit.jupiter.api.Assertions.assertTrue(Gait.tiredSag(t) > .9 && Gait.tiredSag(t) < .96);
     }
+
+    @Test void turnRadiusMatchesChordGeometry() {
+        assertEquals(0, Gait.turnRadius(0, 12), 1e-9);
+        assertEquals(0, Gait.turnRadius(.1, 0), 1e-9);
+        double r = Gait.turnRadius(.1, 12);
+        assertEquals(.1, 2 * r * Math.sin(Math.toRadians(6)), 1e-9);
+        assertTrue(Gait.turnRadius(.1, 6) > r);
+    }
 }

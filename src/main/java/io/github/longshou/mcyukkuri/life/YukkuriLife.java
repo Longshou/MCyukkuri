@@ -604,6 +604,7 @@ public final class YukkuriLife {
     private int groggyDuration;
     private boolean groggyScoldPending, groggyRefocused, wakeBlowTaken;
     private long approachNextAt = -100;
+    private long sleepTwitchLookAt = -100;
 
     /** It was woken by its owner's scold this very moment: the wake face stands in for the scold's own first reaction. */
     public boolean justWoken() { return entity.level().getGameTime() - scoldWokeAt < 2; }
@@ -912,7 +913,13 @@ public final class YukkuriLife {
                 Math.round(loudness * 100) / 100.0, Math.round(result.score() * 100) / 100.0);
         switch (result.outcome()) {
             case SLEEP_ON -> { return false; }
-            case TWITCH -> { entity.getLookControl().setLookAt(source, 12, 12); return false; }
+            case TWITCH -> {
+                if (now >= sleepTwitchLookAt) {
+                    sleepTwitchLookAt = now + 30;
+                    entity.getLookControl().setLookAt(source, 12, 12);
+                }
+                return false;
+            }
             case HALF_AWAKE -> {
                 wakeUnified(cause, "disturb_half_awake", source, false, 0, false);
                 entity.getLookControl().setLookAt(source, 15, 15);
@@ -2049,7 +2056,7 @@ public final class YukkuriLife {
     public boolean relinquishCustody(UUID owner,UUID token,UUID player,String cause){ return accessory.relinquishCustody(owner, token, player, cause); }
 
     public boolean protectsStep() {
-        return mealTicks() > 0 || task == Task.SLEEP || toiletTicks > 0 || task == Task.DRINK && drinkTicks > 0;
+        return mealTicks() > 0 || meal.playingTuftMeal() || task == Task.SLEEP || toiletTicks > 0 || task == Task.DRINK && drinkTicks > 0;
     }
 
     /** Food was just seen by another goal: let the next plan run now instead of after its wait. */
@@ -4253,7 +4260,7 @@ public final class YukkuriLife {
             else if (!braidAtFood(groundFoodContact(targetFood))) return;
             var way = foodRoute != null || meal.inspecting(targetFood) ? IntentRunner.Result.DONE : itemStand.come("life_walk", entity, targetFood, foodPace(), walk);
             if (way == IntentRunner.Result.DONE) {
-                if (meal.inspectsStrangeFood(targetFood)) return;
+                if (meal.inspectsStrangeFood(targetFood, foodRoute == null)) return;
                 var rivals = level().getEntitiesOfClass(YukkuriEntity.class, targetFood.getBoundingBox().inflate(1.5), other ->
                         other != entity && other.isAlive() && other.life().canEat() && Senses.sees(entity, other)
                                 && !other.life().foodRejected(targetFood)

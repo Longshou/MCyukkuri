@@ -1467,7 +1467,8 @@ public final class SurfaceApproach {
         if(ready&&navigation instanceof YukkuriGroundNavigation ground&&ground.takeStall()&&!current.routed){
             current.routed=true;current.target=null;current.lastStep=null;
         }
-        if(ready&&!current.routed&&direct(actor,destination,body)){
+        boolean activeRoute=active!=null&&!active.isDone()&&current.target.equals(active.getTarget())&&active.canReach();
+        if(ready&&!activeRoute&&!current.routed&&direct(actor,destination,body)){
             if(steer(actor,destination,speed,retreat)){current.target=null;current.lastStep=null;return observed(actor,Result.MOVING);}
             // the way round is no clear step: a planned route first, not a straight try every other tick
             current.routed=true;
@@ -1557,9 +1558,12 @@ public final class SurfaceApproach {
         return observed(actor,Result.BLOCKED);
     }
 
-    /** The straight last step to {@code destination} is clear of blocks and of the partner. */
+    /** The straight last step (or open flat look-ahead line) to {@code destination} is clear of blocks and of the partner. */
     private static boolean direct(YukkuriEntity actor,Vec3 destination,AABB body){
-        return clearOf(actor,actor.position(),destination,body)&&clearLastStep(actor,destination);
+        if (!clearOf(actor,actor.position(),destination,body)) return false;
+        if (clearLastStep(actor,destination)) return true;
+        return actor.onGround() && actor.getNavigation() instanceof YukkuriGroundNavigation ground
+                && ground.canSteerStraight(actor, destination, body);
     }
 
     private static Vec3 aim(YukkuriEntity actor,Vec3 destination,boolean moving){

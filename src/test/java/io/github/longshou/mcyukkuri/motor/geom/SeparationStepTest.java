@@ -178,4 +178,15 @@ class SeparationStepTest {
         var in = body.step(SeparationStep.Turn.ORDINARY, width + .02, 0, width, false, 1, SeparationStep.MAX_YIELD, new Vec(-.1, 0, 0), s -> true);
         assertTrue(width + .02 + in.x() >= width);
     }
+
+    @Test void netEscapeCancelsBalancedSandwichAndEscapesTowardOpenSide() {
+        var balanced = SeparationStep.netEscape(new double[]{0.3, -0.3}, new double[]{0, 0}, new double[]{0.1, 0.1}, 2, SeparationStep.SHOVE);
+        assertEquals(0, balanced.hlen(), 1e-12);
+
+        // Two peers pinning along X and slightly on -Z push outward toward +Z, bounded by maxStep.
+        var diagonal = SeparationStep.netEscape(new double[]{0.3, -0.3, 0.0}, new double[]{0.2, 0.2, 0.1},
+                new double[]{0.08, 0.08, 0.04}, 3, SeparationStep.SHOVE);
+        assertEquals(0, diagonal.x(), 1e-9);
+        assertTrue(diagonal.z() > 0 && diagonal.hlen() <= SeparationStep.SHOVE + 1e-12);
+    }
 }

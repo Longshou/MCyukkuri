@@ -313,6 +313,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private double wingStrain;
     private double flightSpeed;
     private int flightGoalTick = -1;
+    private Vec3 lastFlightGoal;
+    private Task lastFlightPathTask;
+    private int lastFlightPathTick = Integer.MIN_VALUE;
     private RemainsEntity eatRemains;
     private Push clearingPad;
     private LivingEntity territoryTarget, warnedIntruder;
@@ -3298,7 +3301,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         stoopHeading = null;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
         if (task != Task.LAND) pendingRest = 0;
-        contactHold = false; withdrawGoal = null; flightGoal = null;
+        contactHold = false; withdrawGoal = null; flightGoal = null; lastFlightGoal = null;
         if (task == Task.TAKEOFF && prey != null && !retaliation) { aim(prey); play.intendPlay(); }
         animal.life().interrupt(); animal.social().stop(); animal.groupInteraction().stop(); animal.playLife().stop();
         if (task == Task.FLAP) { animal.getNavigation().stop(); return; }
@@ -3450,7 +3453,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         return null;
     }
-    void fly(Vec3 goal, double speed) { fly(goal, speed, 6.25); }
+    void fly(Vec3 goal, double speed) { fly(goal, speed, 64); }
 
     private Vec3 shelfApproach(Vec3 feet) {
         return shelfApproach(feet, flightContact());
@@ -3505,9 +3508,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             directFlight(goal, speed);
             return;
         }
-        if (ticks % 10 == 1 || animal.getNavigation().isDone()) {
+        boolean needPath = animal.getNavigation().isDone() || lastFlightGoal == null || lastFlightPathTask != task
+                || goal.distanceToSqr(lastFlightGoal) > 16.0 || animal.tickCount - lastFlightPathTick >= 80;
+        if (needPath) {
             Vec3 pathGoal = flightPathGoal(goal);
-            if (!followFlightPath(pathGoal, speed)) {
+            if (followFlightPath(pathGoal, speed)) {
+                lastFlightGoal = goal;
+                lastFlightPathTask = task;
+                lastFlightPathTick = animal.tickCount;
+            } else {
+                lastFlightGoal = null;
                 GameplayLog.limited(animal,"predator","path_refused",200,"flight path refused; task={} prey={} destination={} elapsed={}",
                         task,prey==null?"none":prey.getUUID(),goal,ticks);
                 if ((task == Task.LAND || task == Task.RETURN) && landingStand != null && destination != null
@@ -3559,6 +3569,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     void directFlight(Vec3 goal, double speed) {
         animal.getNavigation().stop();
+        lastFlightGoal = null;
         flightGoal = goal; flightSpeed = speed; flightGoalTick = animal.tickCount;
         animal.getMoveControl().setWantedPosition(goal.x, goal.y, goal.z, speed);
     }
@@ -3572,7 +3583,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (lookTarget == null) return;
         animal.getLookControl().setLookAt(lookTarget, 30, 30);
         Vec3 toward = lookTarget.position().subtract(animal.position()).multiply(1, 0, 1);
-        if (toward.lengthSqr() > 1e-6) Motor.flyFacing(animal, SurfaceApproach.yaw(animal.position(), lookTarget.position()));
+        double under = io.github.longshou.mcyukkuri.motor.FlightMoveControl.UNDER;
+        if (toward.lengthSqr() > under * under) Motor.flyFacing(animal, SurfaceApproach.yaw(animal.position(), lookTarget.position()));
+        else Motor.flyFacing(animal, animal.getYRot());
     }
     /** Null leaves path-node flight to vanilla. A direct command steers inertia instead of adding vanilla's forward thrust twice. */
     public Vec3 flightStep(Vec3 inertia) {
