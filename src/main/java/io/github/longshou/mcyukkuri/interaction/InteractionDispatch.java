@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.item.NotebookItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
 import io.github.longshou.mcyukkuri.item.RaincoatItem;
 import io.github.longshou.mcyukkuri.item.SwaddleItem;
+import io.github.longshou.mcyukkuri.rare.KotatsuRules;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
@@ -76,6 +77,50 @@ public final class InteractionDispatch {
     }
     public static boolean ownsPet(Player player,YukkuriEntity target){
         return target.status().identity()==Identity.PET&&target.pet().owned(player);
+    }
+    /** Taking the stew off her table: one path for empty main hand aimed at the pot and for a bowl from the pot or her body. */
+    public static InteractionResult takeStew(Player player, YukkuriEntity target, InteractionHand hand, boolean aimedAtPot) {
+        if (target.level().isClientSide || !player.isAlive() || player.isSpectator() || !target.isAlive() || target.level() != player.level())
+            return InteractionResult.PASS;
+        ItemStack held = player.getItemInHand(hand);
+        boolean withBowl = held.is(Items.BOWL);
+        boolean emptyMainBothFree = hand == InteractionHand.MAIN_HAND && held.isEmpty() && player.getOffhandItem().isEmpty();
+        if (!withBowl && !(emptyMainBothFree && aimedAtPot)) return InteractionResult.PASS;
+        if (aimedAtPot) {
+            if (!requireReach(player, target, Math.max(5, player.entityInteractionRange()))) return InteractionResult.FAIL;
+            if (ExamSession.running(target)) {
+                refuse(player, target, "exam", "busy");
+                return InteractionResult.FAIL;
+            }
+            if (target.coldStiff()) {
+                refuse(player, target, "interact", STIFF);
+                return InteractionResult.FAIL;
+            }
+        }
+        boolean blockedPose = target.operations().pinned() || target.operations().table() != null
+                || target.isPassenger() || target.operations().pose() == OperationLife.Pose.LIFT
+                || target.operations().pose() == OperationLife.Pose.GRIP;
+        var decision = KotatsuRules.decideTake(withBowl, emptyMainBothFree, aimedAtPot, blockedPose,
+                target.kotatsu().pot(), target.kotatsu().ripe(),
+                ShopTrade.shopOfStock(target) != null,
+                target.pet().isPet() && !target.pet().owned(player),
+                gentleOwnerContact(player, target));
+        return switch (decision.action()) {
+            case SKIP -> InteractionResult.PASS;
+            case NOT_READY -> {
+                target.kotatsu().notReady(player);
+                yield InteractionResult.CONSUME;
+            }
+            case REFUSE -> {
+                refuse(player, target, "stew", decision.refusal());
+                yield InteractionResult.FAIL;
+            }
+            case TAKE_HAND, TAKE_BOWL -> {
+                boolean taken = target.kotatsu().scoop(player, hand);
+                if (taken && aimedAtPot && player instanceof ServerPlayer server) server.swing(hand, true);
+                yield taken ? InteractionResult.CONSUME : InteractionResult.PASS;
+            }
+        };
     }
     /** A player leads its own pets and unowned individuals; a house body and another owner's pet refuse. */
     public static String leashRefusal(Player player,YukkuriEntity target){

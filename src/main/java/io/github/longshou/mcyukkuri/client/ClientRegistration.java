@@ -63,6 +63,7 @@ public final class ClientRegistration {
         CareWheelClient.hook(modBus);
         HandHoldClient.hook(modBus);
         ShearSiteClient.hook(modBus);
+        KotatsuTable.hook(modBus);
         PlayerHandPoseClient.hook(modBus);
         PointingClient.hook();
         if (Boolean.getBoolean("mcyukkuri.clientProfile")) {

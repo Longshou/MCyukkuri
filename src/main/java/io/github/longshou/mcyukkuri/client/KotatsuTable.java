@@ -6,13 +6,17 @@ import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
+import io.github.longshou.mcyukkuri.rare.KotatsuPotAim;
 import io.github.longshou.mcyukkuri.rare.KotatsuRules;
+import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -21,26 +25,34 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** What a kotatsu Marisa's table shows beside its cloth and wood: the glowing heater, the light it throws round her, and the pot of stew.
  *  Everything follows the synced table bits ({@link Headwear#visual}); it changes over some ticks, so nothing jumps or flickers. */
 final class KotatsuTable {
-    /** Where the pot stands on the board, in model units: its foot, near the edge over her face (KotatsuLife.POT is its middle). */
-    static final float POT_Y = 12.42f, POT_Z = -3.9f;
     /** Height of the broth over the floor of the pot, which it sinks by when it is eaten (blocks), and of the open broth over the foot (units). */
-    private static final float DEPTH = 1.15f / 16, BROTH = 2.1f;
+    private static final float DEPTH = KotatsuPotAim.BROTH_DEPTH / 16, BROTH = 2.1f;
     /** Blocks the light reaches, and the ticks a change of the fire or the pot takes. */
     private static final float REACH = 3.6f, FIRE_TICKS = 30, POT_TICKS = 9;
     /** Beyond this many blocks from the camera the light on the ground is not drawn. */
     private static final double SEEN = 40;
     private static final int RELIST = 20;
+    private static final int HINT_MARGIN = 84;
 
     private static final class Look {
         float fire, redness, shownPot, broth, clock = Float.NaN;
@@ -49,10 +61,84 @@ final class KotatsuTable {
         BlockPos at;
         long listed;
         List<Lit> round = List.of();
+        final Matrix4f potToEntity = new Matrix4f();
+        Vec3 drawnAt = Vec3.ZERO;
+        long drawnTick = -1;
+        boolean hasPot;
     }
     /** One face of a block near her, as the block model draws it. */
     private record Lit(BlockPos at, BakedQuad quad, Vec3 offset, int tint) {}
     private static final Map<YukkuriView, Look> LOOKS = new WeakHashMap<>();
+
+    static void hook(IEventBus modBus) {
+        modBus.addListener(RegisterGuiLayersEvent.class,
+                event -> event.registerAbove(VanillaGuiLayers.SELECTED_ITEM_NAME, MCYukkuri.id("kotatsu_stew"), KotatsuTable::renderHint));
+    }
+
+    /** The kotatsu Marisa whose drawn pot is under the player's crosshair within interaction reach, or null. */
+    static YukkuriView pickPot(Minecraft mc) {
+        var player = mc.player;
+        var level = mc.level;
+        if (level == null || player == null || player.isSpectator() || LOOKS.isEmpty()) return null;
+        Vec3 from = player.getEyePosition();
+        Vec3 view = player.getViewVector(1f);
+        Vector3f lookDir = view.toVector3f();
+        double reach = Math.max(5, player.entityInteractionRange());
+        var wall = level.clip(new ClipContext(from, from.add(view.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        double maxDist = wall.getType() == HitResult.Type.MISS ? reach : wall.getLocation().distanceTo(from);
+        var hitEntity = mc.hitResult instanceof EntityHitResult entityHit ? entityHit.getEntity() : null;
+        double hitEntityDist = mc.hitResult instanceof EntityHitResult entityHit ? entityHit.getLocation().distanceTo(from) : Double.POSITIVE_INFINITY;
+        long now = level.getGameTime();
+        YukkuriView best = null;
+        double bestDist = maxDist;
+        for (var entry : LOOKS.entrySet()) {
+            var look = entry.getValue();
+            if (!look.hasPot || look.drawnTick < now - 2 || look.drawnTick > now) continue;
+            var body = entry.getKey();
+            if (!body.isAlive() || body.isRemoved() || body.level() != level
+                    || body.subspeciesKind() != SubspeciesLife.Kind.KOTATSU_MARISA || !body.hasVisibleAccessory()) continue;
+            if (Headwear.kotatsuPot(body.visibleHeadwear()) == KotatsuRules.POT_NONE) continue;
+            if (body.distanceToSqr(player.position()) > reach * reach) continue;
+            double dist = KotatsuPotAim.hitDistance(look.potToEntity, look.broth, from.subtract(look.drawnAt).toVector3f(), lookDir);
+            if (dist > bestDist) continue;
+            if (hitEntity != null && hitEntity != body && hitEntityDist < dist) continue;
+            best = body;
+            bestDist = dist;
+        }
+        return best;
+    }
+
+    /** Same HUD bar style as {@link ShearSiteClient}: shown when aiming empty-handed or with a bowl at a ripe pot. */
+    private static void renderHint(GuiGraphics g, DeltaTracker delta) {
+        var mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (mc.level == null || player == null || player.isSpectator() || mc.screen != null || mc.options.hideGui || CareWheelHud.active()) return;
+        if (HandHoldClient.hasEnding()) return;
+        var main = player.getMainHandItem();
+        boolean bothEmpty = main.isEmpty() && player.getOffhandItem().isEmpty();
+        boolean hasBowl = main.is(Items.BOWL) || (main.isEmpty() && player.getOffhandItem().is(Items.BOWL));
+        if (!bothEmpty && !hasBowl) return;
+        var target = pickPot(mc);
+        if (target == null || (target.visibleHeadwear() & Headwear.KOTATSU_STEW) == 0 || target.visibleStiff()) return;
+        if (!hasBowl && !target.kotatsuPotAccessible()) return;
+        if (Identity.STOCK.translationKey().equals(target.identityTranslationKey())) return;
+
+        var where = Component.translatable("stew.mcyukkuri.pot");
+        var button = mc.options.keyUse.getTranslatedKeyMessage();
+        var state = Component.translatable("stew.mcyukkuri.take");
+        var font = mc.font;
+        int gap = 6;
+        int cap = font.width(button) + 6;
+        int w = font.width(where) + gap + cap + gap + font.width(state);
+        int x = (g.guiWidth() - w) / 2, y = g.guiHeight() - HINT_MARGIN;
+        g.fill(x - 7, y - 5, x + w + 7, y + 13, WheelPalette.FILL_DEAD);
+        g.renderOutline(x - 7, y - 5, w + 14, 18, WheelPalette.FILL_HOVER);
+        g.drawString(font, where, x, y, WheelPalette.TEXT, false);
+        x += font.width(where) + gap;
+        g.fill(x, y - 2, x + cap, y + 10, WheelPalette.FILL_HOVER);
+        g.drawString(font, button, x + 3, y, WheelPalette.TEXT_HOVER, false);
+        g.drawString(font, state, x + cap + gap, y, WheelPalette.TEXT, false);
+    }
 
     /** How much heater light falls on a body here, as a block light level; several burning tables do not add up. */
     static int lit(YukkuriView body, int packed) {
@@ -133,20 +219,29 @@ final class KotatsuTable {
         return out;
     }
 
-    /** Heater and pot, in the body's own model space; {@code model} still holds the pose it was drawn in. */
-    static void render(YukkuriView body, YukkuriModel model, RenderType glow, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    /** Heater and pot, in the body's own model space; {@code model} still holds the pose it was drawn in. {@code start} is null for previews. */
+    static void render(YukkuriView body, YukkuriModel model, RenderType glow, float partial, Matrix4f start, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         var look = look(body, partial);
         if (look == null) return;
         int headwear = body.visibleHeadwear();
         if (look.fire > .01f) model.kotatsuGlow(pose, buffers.getBuffer(glow), overlay, headwear, look.fire, look.redness);
-        if (look.shownPot <= .02f || !body.hasVisibleAccessory()) return;
+        if (look.shownPot <= .02f || !body.hasVisibleAccessory()) {
+            if (start != null) look.hasPot = false;
+            return;
+        }
         float time = body.level().getGameTime() % 24000 + partial;
         pose.pushPose();
         pose.mulPose(model.kotatsuBoard(headwear));
-        pose.translate(0, POT_Y / 16, POT_Z / 16);
+        pose.translate(0, KotatsuPotAim.POT_Y / 16, KotatsuPotAim.POT_Z / 16);
         // It pops up: a little too tall and thin at first, then its own shape.
         float pop = Math.clamp((time - look.since) / POT_TICKS, 0, 1), swing = Mth.sin(pop * Mth.PI) * .16f, size = look.shownPot;
         pose.scale(size * (1 - swing * .6f), size * (1 + swing), size * (1 - swing * .6f));
+        if (start != null) {
+            look.potToEntity.set(start).invert().mul(pose.last().pose()).scale(1f / 16f);
+            look.drawnAt = body.getPosition(partial);
+            look.drawnTick = body.level().getGameTime();
+            look.hasPot = true;
+        }
         if (look.broth <= .02f) PropModels.render("kotatsu_stew_pot", 0, pose, buffers, light, overlay);
         else PropModels.renderShiftedPart("kotatsu_stew_pot", "stew", -DEPTH * (1 - look.broth), pose, buffers, light, overlay);
         if (look.broth > .3f && look.stage >= KotatsuRules.POT_FULL) steam(time, look.broth, pose, buffers, light);
@@ -194,9 +289,8 @@ final class KotatsuTable {
             look.stage = stage;
             look.since = time;
         }
-        float size = switch (stage) { case KotatsuRules.POT_NONE -> 0; case 1 -> .5f; case 2 -> .75f; default -> 1; };
-        float broth = switch (stage) { case KotatsuRules.POT_NONE, KotatsuRules.POT_EMPTY -> 0; case 1 -> .35f; case 2 -> .7f; case KotatsuRules.POT_FULL -> 1;
-            case 4 -> .62f; default -> .3f; };
+        float size = KotatsuPotAim.size(stage);
+        float broth = KotatsuPotAim.broth(stage);
         look.shownPot = Mth.approach(look.shownPot, size, passed / POT_TICKS);
         look.broth = Mth.approach(look.broth, broth, passed / (2 * POT_TICKS));
         return look;

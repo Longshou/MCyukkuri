@@ -18,9 +18,36 @@ public final class KotatsuRules {
 
     /** The ways the one stew leaves the table. It grows in the table's own dish: only a person who scoops brings a bowl. */
     public enum Way {
-        EATEN, SHARED, SNATCHED, SPILT, SCOOPED;
+        EATEN, SHARED, SNATCHED, SPILT, SCOOPED, HAND;
         /** Bowls this way takes from the world, which is also how many the stew gives back when it is eaten. */
         public int bowlsIn() { return this == SCOOPED ? 1 : 0; }
+    }
+
+    /** Outcome of a player right-click on a kotatsu pot or body for its stew. */
+    public enum TakeAction { TAKE_HAND, TAKE_BOWL, NOT_READY, REFUSE, SKIP }
+    public record TakeDecision(TakeAction action, String refusal) {}
+
+    /**
+     * One shared rule path for taking stew empty-handed (aimed at the pot) or with a bowl (pot or body).
+     * {@code blockedPose}: pinned, on a table, or carried (empty hand stays as today).
+     */
+    public static TakeDecision decideTake(boolean withBowl, boolean emptyMainBothFree, boolean aimedAtPot, boolean blockedPose,
+                                          int potStage, boolean ripe, boolean shopStock, boolean otherPet, boolean gentleOk) {
+        if (!withBowl && !(emptyMainBothFree && aimedAtPot)) return new TakeDecision(TakeAction.SKIP, null);
+        if (!withBowl && blockedPose) return new TakeDecision(TakeAction.SKIP, null);
+        if (!ripe) {
+            return !withBowl && potStage != POT_NONE
+                    ? new TakeDecision(TakeAction.NOT_READY, null)
+                    : new TakeDecision(TakeAction.SKIP, null);
+        }
+        String refused = shopStock ? "shop" : otherPet ? "owner" : !gentleOk ? "fear" : null;
+        if (refused != null) return new TakeDecision(TakeAction.REFUSE, refused);
+        return new TakeDecision(withBowl ? TakeAction.TAKE_BOWL : TakeAction.TAKE_HAND, null);
+    }
+
+    /** How she answers a stew take: glad (true), grumbling (false), or silent while asleep or mind-broken (null). */
+    public static Boolean reaction(boolean sleeping, boolean mindBroken, double caring) {
+        return sleeping || mindBroken ? null : caring >= .5;
     }
 
     private KotatsuRules() {}
