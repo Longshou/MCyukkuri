@@ -978,7 +978,8 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         if (activeKind == EgressPolicy.StepKind.EXIT) {
             if (finished || !baseCanRun() || exitCell == null) return Step.DONE;
             if (exitIsStep) {
-                if (entity.blockPosition().getY() >= exitCell.getY() && entity.distanceToSqr(Vec3.atBottomCenterOf(exitCell)) <= 1.5) {
+                if (EgressPolicy.stepReached(entity.onGround(), entity.getX(), entity.getY(), entity.getZ(),
+                        exitCell.getX(), exitCell.getY(), exitCell.getZ())) {
                     entity.forage().forgetFruitless();
                     cachedExit = null;
                     cachedExitIsStep = false;

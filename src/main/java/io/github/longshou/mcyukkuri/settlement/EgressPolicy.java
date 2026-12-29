@@ -96,6 +96,14 @@ public final class EgressPolicy {
         return dx * dx + dz * dz <= 4 && hereY >= aimY - 1;
     }
 
+    /** True only once the body has landed on (or rests across the edge of) the upper step, not mid-jump over the lower cell. */
+    public static boolean stepReached(boolean onGround, double hereX, double hereY, double hereZ,
+                                      int stepX, int stepY, int stepZ) {
+        if (!onGround || hereY < stepY - 1e-3) return false;
+        double dx = hereX - (stepX + 0.5), dz = hereZ - (stepZ + 0.5);
+        return dx * dx + dz * dz <= 0.65 * 0.65;
+    }
+
     /** Keeps the current egress aim until it is reached, unloaded, or has no viable step left (preventing aim spinning across probes). */
     public static boolean keepPersistentAim(boolean hasAim, boolean loaded, boolean reached, boolean hasOption) {
         return hasAim && loaded && !reached && hasOption;
