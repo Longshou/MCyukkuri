@@ -2199,12 +2199,20 @@ _JAVA_SITES_CACHE: dict[str, list[str]] | None = None
 _SEASON_NEVER_RE = re.compile(r'(?:winter|snow|frost|freeze|thaw|ice|blizzard|hibernat|autumn|summer|heat|sunstroke|sakura|solstice)', re.I)
 _RARE_SP_NEVER_RE = re.compile(r'(?:flandre|kotatsu|scarlet|dos_)', re.I)
 _WORLD_MISS_RE = re.compile(
-    r'(?:point_|cards_|hook_|spray_|dose_|doll_|toy_|jewel_|old_jewel|shard|junk_|garbage_|carton|bin_|bowl|ration|medicine|paper_cover|glass_)',
+    r'(?:point_|hook_|spray_|dose_|doll_|toy_|jewel_|old_jewel|shard|junk_|garbage_|carton|bin_|bowl|ration|medicine|paper_cover|glass_)',
+    re.I,
+)
+_PLAYER_EXTRA_RE = re.compile(
+    r'(?:dish_guard|dish_wait|dish_gave_up|wash_refuse|wash_joy|thank_help|look_beg|serving_wait_drool|bed_yielded|'
+    r'study_confused|tool_seen|reconcile_unmade|jealous_gave_up|toy_joy|food_spoilt|food_greedy_full|food_later|'
+    r'food_untouched|food_proud|food_dreaded|food_suspicious|boxed_cry|boxed_shock|flick_stunned|rotor_plea|'
+    r'sterilized|await_caress|accessory_cut|cut_too_early|treatment_refused|flour_craving|dose_refuse|fear\.lifted|'
+    r'hook_rescue|glass_farewell)',
     re.I,
 )
 _PARTNER_NEVER_RE = re.compile(
     r'(?:corpse_guard|farewell|comfort_child|comfort_nuzzle|family_nuzzle|care_answer|care_nuzzle|greet_newborn|'
-    r'newborn_jealous|jealous_gave_up|puff_answer|migrant_hello|mood_answer|name_intro|match_intro|pairing_decline|'
+    r'newborn_jealous|puff_answer|migrant_hello|mood_answer|name_intro|match_intro|pairing_decline|'
     r'quarrel_bystander|pile_call_others|pile_friend_took|pee_sibling|bystander|lead_relief|lead_taunt|seal_heard|'
     r'kin_died_cold|dying_last_words|late_birth_sorry)',
     re.I,
@@ -2217,14 +2225,23 @@ def _index_java_play_sites(root: Path = ROOT) -> dict[str, list[str]]:
         return _JAVA_SITES_CACHE
     sites: dict[str, list[str]] = defaultdict(list)
     play_re = re.compile(r'Performances\.play(?:Noticed)?\s*\([^;]{0,120}?"([a-z]+\.[a-z0-9_]+)"')
+    dyn_re = re.compile(r'"((?:anger|bittersweet|body|disgust|fear|joy|neutral|sad|shy|task|vacant)\.[a-z0-9_]+)"')
+    dyn_ctx_re = re.compile(r'(?:case\s+|->|\?|:|semantic\s*=|return\s+|Performances\.play)')
     jroot = root / 'src/main/java'
     if jroot.is_dir():
         for jp in sorted(jroot.rglob('*.java')):
             rel = jp.relative_to(root).as_posix()
             txt = jp.read_text(encoding='utf-8', errors='replace')
+            has_play = 'Performances.play' in txt
             for i, ln in enumerate(txt.splitlines(), 1):
+                matched_line: set[str] = set()
                 for m in play_re.finditer(ln):
                     sites[m[1]].append(f'{rel}:{i}')
+                    matched_line.add(m[1])
+                if has_play and dyn_ctx_re.search(ln):
+                    for m in dyn_re.finditer(ln):
+                        if m[1] not in matched_line:
+                            sites[m[1]].append(f'{rel}:{i}')
     out = dict(sites)
     if root == ROOT:
         _JAVA_SITES_CACHE = out
@@ -2241,14 +2258,17 @@ def _classify_never_sem(sem: str, meta: dict[str, Any], sites: list[str],
         return 'excluded:player_or_prop', f'life_record.PERF_EXCLUDED_ITEMS ({lr.PERF_EXCLUDED_ITEMS[sem]})'
     if lr.PERF_TOWN_PAT.search(sem) or any(k in paths_s for k in ('/shop/', '/town/', '/badge/', '/pit/', '/sanction/', '/park/')):
         return 'excluded:shop_or_town', 'town/shop/badge/park caller'
-    if (lr.PERF_PLAYER_PAT.search(sem) or meta.get('cause') in ('praise', 'scolded', 'rule')
-            or any(k in paths_s for k in ('/pet/', '/house/', '/command/', '/training/', 'homeclaim.java', 'persongoal.java'))):
-        return 'excluded:player_or_house', 'player/pet/house caller'
+    if (lr.PERF_PLAYER_PAT.search(sem) or _PLAYER_EXTRA_RE.search(sem) or meta.get('cause') in ('praise', 'scolded', 'rule')
+            or any(k in paths_s for k in ('/pet/', '/house/', '/command/', '/training/', '/interaction/',
+                                          'homeclaim.java', 'persongoal.java', 'lifedoses.java', 'consumables.java',
+                                          'hookrescuegoal.java', 'treatmentitem.java', 'loadingarmblockentity.java',
+                                          'yukkuriinteractions.java'))):
+        return 'excluded:player_or_house', 'player/pet/house/operation caller'
     if _RARE_SP_NEVER_RE.search(sem + ' ' + paths_s):
         return 'excluded:absent_rare_species', 'rare species/prop absent from wild runs'
     if _SEASON_NEVER_RE.search(sem) or '/winter/' in paths_s:
         return 'excluded:other_season', 'seasonal condition not reached'
-    if _WORLD_MISS_RE.search(sem) or any(k in paths_s for k in ('groupcards.java', 'kotatsulife.java', 'medicine', 'doses', 'spray', 'rollingtoy', 'placeddoll')):
+    if _WORLD_MISS_RE.search(sem) or any(k in paths_s for k in ('kotatsulife.java', 'medicine', 'doses', 'spray', 'rollingtoy', 'placeddoll')):
         return 'no such thing in the world', 'required world prop/item absent in wild areas'
     if _PARTNER_NEVER_RE.search(sem):
         return 'no partner', 'requires eligible kin/mate/peer/bystander interaction'

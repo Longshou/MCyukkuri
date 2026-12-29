@@ -272,6 +272,11 @@ public final class Senses {
         return Hearing.audible(Hearing.radius(cue.loudness, 50, false, listener.isSleeping(), false, layers), distance) ? Via.HEARD : null;
     }
 
+    /** Walls a sound passes on its way to this body's ear. */
+    public static int wallLayers(Level level, Vec3 at, BlockPos accept, LivingEntity body) {
+        return layers(level, at, accept, body);
+    }
+
     /** Solid cells (full blocks other than leaves, glass, shut doors) between source and ear; open-sky pits also carry sound up through their mouth. */
     private static int layers(Level level, Vec3 at, BlockPos accept, LivingEntity body) {
         var earPos = body.getEyePosition();

@@ -330,6 +330,8 @@ public final class YukkuriSocial implements MotorOwner {
     public static void quarrelled(YukkuriEntity a, YukkuriEntity b) {
         a.social().rememberQuarrel(b);
         b.social().rememberQuarrel(a);
+        a.independence().notedQuarrel(b);
+        b.independence().notedQuarrel(a);
     }
     private void rememberQuarrel(YukkuriEntity peer) {
         quarrelPeer = peer.getUUID();

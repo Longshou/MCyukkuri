@@ -142,7 +142,10 @@ public final class Moments {
             "joy.meal_joy", "joy.meal_tasty",
             "joy.birth_done", "joy.egg_laid", "joy.egg_hatched", "joy.home_egg_hatched",
             "joy.home_match", "joy.match_intro", "joy.expecting_mother", "joy.expecting_father",
-            "joy.greet_newborn", "joy.late_birth_overjoyed");
+            "joy.greet_newborn", "joy.late_birth_overjoyed",
+            // Calm event beats meant to be seen instead of dropped behind an idle/ambient face or 10t reading floor.
+            "joy.meet_kin", "sad.stray_snubbed", "joy.settlement_hello", "sad.nest_yield",
+            "joy.pee_leak_joy", "joy.street_joy");
 
     /** Whether the semantic id is a life milestone that retries briefly if the body is momentarily busy instead of dropping. */
     public static boolean milestone(String semantic) { return MILESTONES.contains(semantic); }

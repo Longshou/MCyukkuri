@@ -676,7 +676,8 @@ public final class ForageTrip extends DriveGoal {
         if (carried() == 0) ownedLoad.clear();
         if (ok) lastTrip = level().getGameTime();
         else { lastTrip = level().getGameTime() - STOCK_INTERVAL / 2; scanAfter = entity.tickCount + 200; }
-        phase = Phase.NONE; ticks = 0; dest = null; leftHome = false; plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
+        plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
+        phase = Phase.NONE; ticks = 0; dest = null; leftHome = false;
     }
     private static final Set<String> FAILED = Set.of("barren", "late", "no_route", "no_route_home", "lapsed");
     /** A way home that fails keeps the family's load in the mouth (it is brought on after the pause); the other endings drop it. */
