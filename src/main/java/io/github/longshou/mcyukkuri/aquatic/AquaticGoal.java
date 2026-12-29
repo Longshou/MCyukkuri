@@ -1016,7 +1016,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 ? Waters.unbareBank(hat, body, p -> body.forageTrip().pilfer().isBare(p, now)) : null;
         var foodPull = WaterHome.food(foodNeed, fed, !fed, landFood || unbareBank != null);
         double hungerPull = foodPull.seek();
-        var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, nightAshore, landFood, unbareBank != null, headFeed, verdictAshore, kinPull > 0, waterlessThirst, canRow, headcount.summary());
+        var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, nightAshore, landFood, unbareBank != null, headFeed, verdictAshore, kinPull > 0, waterlessThirst, canRow, life.temperature().freezing(), headcount.summary());
         boolean thunder = body.status().reactions().weather().thunderFrightened(body.level().getGameTime());
         var runningShelter = runner != null && runner.intent() instanceof ShelterAfloat sa && !sa.satisfied() ? sa : null;
         boolean landingAshoreNow = runner != null && runner.intent() instanceof Ashore a && a.landing() && !a.satisfied();
@@ -1250,8 +1250,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     private static List<Object> afloatFacts(List<Integer> region, boolean stick, int youngCount, long ashore, boolean birth,
                                             boolean heavy, boolean nightAshore, boolean landFood, boolean hasUnbare,
                                             boolean headFeed, boolean verdictAshore, boolean kinPull, boolean waterlessThirst,
-                                            boolean canRow, Object summary) {
-        return List.of(region, stick, youngCount, ashore, birth, heavy, nightAshore, landFood, hasUnbare, headFeed, verdictAshore, kinPull, waterlessThirst, canRow, summary);
+                                            boolean canRow, boolean freezing, Object summary) {
+        return List.of(region, stick, youngCount, ashore, birth, heavy, nightAshore, landFood, hasUnbare, headFeed, verdictAshore, kinPull, waterlessThirst, canRow, freezing, summary);
     }
 
     /** Pure live fact reader for owner afloat {@code come_ashore}/{@code cruise}, sampled once at refusal independent of offer eligibility. */
@@ -1291,7 +1291,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean verdictAshore = !saving(AquaticLife.splashing(body)) && LeaveBehind.wantsAshore(body);
         boolean kinPull = hat != null && hurtKinAshore(hat) != null;
         return afloatFacts(regionOrEmpty(hat), stick, young.size(), ashore, birth, heavy, nightAshore,
-                landFood, hasUnbare, headFeed, verdictAshore, kinPull, DrinkAboard.waterless(body, hat), canRow, headcount.summary());
+                landFood, hasUnbare, headFeed, verdictAshore, kinPull, DrinkAboard.waterless(body, hat), canRow, life.temperature().freezing(), headcount.summary());
     }
 
     /** A hungry young she has food for (her hull's stores or her mouth) and whose feeding her care decision accepted. A head rider is out of

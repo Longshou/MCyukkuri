@@ -571,12 +571,46 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     if (wide != null) return wide;
                 }
             }
+            // Wide body with an already-open 1-wide corridor ahead: widen flanks or upper step cells before giving up.
+            if (span >= 2) {
+                for (var d : dirs) {
+                    if (d.getStepX() * dx + d.getStepZ() * dz < 0) continue;
+                    var ahead = here.relative(d);
+                    var aheadUp = ahead.above();
+                    if (!clear(level, ahead) || !clear(level, aheadUp)) continue;
+                    var wide = pickWideStairCell(level, here, d, aheadUp, aim, bodyPos, skip, allowShallowEdge);
+                    if (wide != null) return wide;
+                    var cw = d.getClockWise();
+                    var ccw = d.getCounterClockWise();
+                    var side = cw.getStepX() * dx + cw.getStepZ() * dz >= ccw.getStepX() * dx + ccw.getStepZ() * dz ? cw : ccw;
+                    var other = side == cw ? ccw : cw;
+                    for (var flank : new BlockPos[] { ahead.relative(side), ahead.relative(other), here.relative(side) }) {
+                        if (bodyPos.distanceToSqr(Vec3.atCenterOf(flank)) <= 8.5
+                                && !skip.contains(flank) && diggable(level, flank, allowShallowEdge)) {
+                            return flank.immutable();
+                        }
+                    }
+                }
+            }
             // Upward Pass 2: any soft upper block facing the light/aim before considering foot-level cells.
             for (var d : dirs) {
                 var aheadUp = here.relative(d).above();
                 if (!skip.contains(aheadUp) && diggable(level, aheadUp, allowShallowEdge)) return aheadUp.immutable();
             }
             if (!skip.contains(head) && diggable(level, head, allowShallowEdge)) return head.immutable();
+            // Upward Pass 3: when adjacent upper cells are already open, reach one cell further along an open corridor.
+            for (var d : dirs) {
+                if (d.getStepX() * dx + d.getStepZ() * dz < 0) continue;
+                var ahead = here.relative(d);
+                var aheadUp = ahead.above();
+                if (!clear(level, ahead) || !clear(level, aheadUp)) continue;
+                for (var far : new BlockPos[] { aheadUp.relative(d), aheadUp.relative(d.getClockWise()), aheadUp.relative(d.getCounterClockWise()) }) {
+                    if (bodyPos.distanceToSqr(Vec3.atCenterOf(far)) <= 8.5
+                            && !skip.contains(far) && diggable(level, far, allowShallowEdge)) {
+                        return far.immutable();
+                    }
+                }
+            }
             // Do not carve away sturdy foot-level steps when trying to climb upward toward daylight.
             return null;
         }

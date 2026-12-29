@@ -119,7 +119,7 @@ final class Ashore implements Intent {
     private final Set<UUID> attemptedReleases = new HashSet<>();
     /** Landings where she has already given the hull its one bounded wait to come to rest. */
     private final Set<BlockPos> settledAt = new HashSet<>();
-    private static final int LANDINGS = 3;
+    private static final int LANDINGS = 5;
     private final Ferry.Beckoning beckoning = new Ferry.Beckoning();
     /** The one water way has been derived; ending anywhere but aboard gives this reclaim up. */
     private boolean waterTried;
@@ -299,8 +299,6 @@ final class Ashore implements Intent {
         record PaddleToAnother(PlacedHatEntity hat, Waters.Edge next, List<Vec3> route, Vec3 waypoint) implements Relocation {}
     }
 
-    private record BankRoute(Waters.Edge edge, List<Vec3> route) {}
-
     /** Pure: whether a blocked landing aboard has a physically distinct, feasible first step that changes conditions. */
     private Feasibility canRelocate() {
         var hat = AquaticLife.hat(owner);
@@ -324,12 +322,12 @@ final class Ashore implements Intent {
             if (!seatAttempted && PlayAboard.onBrim(owner, hat) && new Hop(hat).check(owner).ok())
                 return new Relocation.Seat(hat);
         }
-        var target = nextUntriedRoute(hat);
+        var target = nextDistinctPaddle(hat);
         if (target == null) return null;
         var bank = bankNear(hat);
         if (bank != null && !samePush(bank.normal()) && new PushOff(bank.normal()).check(owner).ok())
-            return new Relocation.PushToAnother(hat, bank, target.edge());
-        return nextDistinctPaddle(hat);
+            return new Relocation.PushToAnother(hat, bank, target.next());
+        return target;
     }
 
     /** Commits the physically distinct relocation step and records its actual physical action so it is never repeated. */
@@ -369,7 +367,6 @@ final class Ashore implements Intent {
                 landing = next;
                 recordMove(waypoint);
                 if (route.size() > 1) yield List.of(() -> new Step.Do(new Paddle(waypoint, ARRIVE)));
-                tried.add(next.stand());
                 yield List.of(() -> new Step.Do(dockPaddle(hat, waypoint)));
             }
         };
@@ -442,20 +439,28 @@ final class Ashore implements Intent {
         }
     }
 
-    /** Pure: another bank landing with a valid water route, excluding current, tried, stuck and current brim-exit stands. */
-    private BankRoute nextUntriedRoute(PlacedHatEntity hat) {
-        var skip = baseSkip(hat);
-        var found = new Waters.Edge[1];
-        return WatersKeys.pickNew(skip, LANDINGS, s -> (found[0] = Waters.landing(hat, owner, s, toward)) == null ? null : found[0].stand(), stand -> {
-            if (stuck(owner, stand)) return null;
-            var route = Waters.route(hat, found[0].water());
-            return route.isEmpty() ? null : new BankRoute(found[0], route);
-        });
+    /** Skip set widened by orthogonal neighbors of already-tried stands so relocating leaves a jammed shore corner. */
+    private Set<BlockPos> spreadSkip(Set<BlockPos> skip) {
+        if (tried.isEmpty()) return skip;
+        var out = new HashSet<BlockPos>(skip);
+        for (var p : tried) {
+            out.add(p.north());
+            out.add(p.south());
+            out.add(p.east());
+            out.add(p.west());
+        }
+        return out;
     }
 
     /** Pure: another bank landing whose actual first paddle waypoint is both feasible and distinct from every attempted move. */
     private Relocation.PaddleToAnother nextDistinctPaddle(PlacedHatEntity hat) {
         var skip = baseSkip(hat);
+        var spread = spreadSkip(skip);
+        var found = spread == skip ? null : findDistinctPaddle(hat, spread);
+        return found != null ? found : findDistinctPaddle(hat, skip);
+    }
+
+    private Relocation.PaddleToAnother findDistinctPaddle(PlacedHatEntity hat, Set<BlockPos> skip) {
         var found = new Waters.Edge[1];
         return WatersKeys.pickNew(skip, LANDINGS, s -> (found[0] = Waters.landing(hat, owner, s, toward)) == null ? null : found[0].stand(), stand -> {
             if (stuck(owner, stand)) return null;
@@ -781,7 +786,9 @@ final class Ashore implements Intent {
     private List<Supplier<Step>> paddle(PlacedHatEntity hat) {
         if (landing == null && tried.size() >= LANDINGS) return null;
         if (landing == null) {
-            landing = Waters.landing(hat, owner, tried, toward);
+            var spread = spreadSkip(tried);
+            landing = spread == tried ? null : Waters.landing(hat, owner, spread, toward);
+            if (landing == null) landing = Waters.landing(hat, owner, tried, toward);
             if (landing != null && startDist < 0)
                 startDist = Waters.surface(owner.level(), landing.water()).subtract(hat.position()).horizontalDistance();
         }
