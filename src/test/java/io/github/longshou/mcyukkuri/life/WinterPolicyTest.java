@@ -14,40 +14,41 @@ final class WinterPolicyTest {
         assertFalse(WinterPolicy.warmHours(3000, true));
         assertFalse(WinterPolicy.warmHours(11000, false));
 
-        assertFalse(WinterPolicy.shouldRecallForCold(false, false, false, 11500, 0.1, 0));
-        assertTrue(WinterPolicy.shouldRecallForCold(true, false, false, 10800, 0.0, 0));
-        assertFalse(WinterPolicy.shouldRecallForCold(true, false, false, 3000, 0.22, 1));
-        assertTrue(WinterPolicy.shouldRecallForCold(true, false, false, 3000, 0.56, 1));
-        assertFalse(WinterPolicy.shouldRecallForCold(true, false, true, 3000, 0.35, 0));
-        assertTrue(WinterPolicy.shouldRecallForCold(true, false, true, 3000, 0.66, 0));
-        assertTrue(WinterPolicy.shouldRecallForCold(true, true, true, 3000, 0.1, 0));
+        assertFalse(WinterPolicy.shouldRecallForCold(false, false, 11500));
+        assertTrue(WinterPolicy.shouldRecallForCold(true, false, 10800));
+        assertFalse(WinterPolicy.shouldRecallForCold(true, false, 3000));
+        assertTrue(WinterPolicy.shouldRecallForCold(true, true, 3000));
     }
 
     @Test
     void foragingRadiusAndTripWeighRealColdMargin() {
-        assertEquals(64, WinterPolicy.coldForageRadius(64, false, 0, 2400, 0.5, 0.2, 1.0, 45f));
-        // Full margin at -0.8 (adult rate 1.0): (2400-240-160)/50 = 40 blocks; juvenile (1.5): (1600-240-160)/50 = 24 blocks.
-        assertEquals(40, WinterPolicy.coldForageRadius(64, true, 0, 2400, -0.8, 0.2, 1.0, 45f));
-        assertEquals(24, WinterPolicy.coldForageRadius(64, true, 0, 2400, -0.8, 0.2, 1.5, 45f));
-        // Low margin shrinks reach sharply; starving keeps at least an 8-block last dash.
-        assertEquals(4, WinterPolicy.coldForageRadius(64, true, 1800, 2400, -0.8, 0.2, 1.0, 45f));
-        assertEquals(8, WinterPolicy.coldForageRadius(64, true, 2200, 2400, -0.8, 0.2, 1.0, 5f));
+        double margin = ThermalComfort.characterMargin(50, 50); // 280
+        assertEquals(64, WinterPolicy.coldForageRadius(64, false, Double.POSITIVE_INFINITY, margin));
+        // Full margin at -0.8 (adult 2400t): (2400-280-100)/70 = 28 blocks; juvenile (1600t): (1600-280-100)/70 = 17 blocks.
+        assertEquals(28, WinterPolicy.coldForageRadius(64, true, 2400, margin));
+        assertEquals(17, WinterPolicy.coldForageRadius(64, true, 1600, margin));
+        // Low margin shrinks reach to floor.
+        assertEquals(4, WinterPolicy.coldForageRadius(64, true, 600, margin));
+        assertEquals(4, WinterPolicy.coldForageRadius(64, true, 200, margin));
 
         // Mild weather unaffected; kotatsu Marisa stays active in winter.
-        assertTrue(WinterPolicy.worthColdTrip(false, false, 0, 2400, 0.5, 0.2, 1.0, 90f, true, 40));
-        assertTrue(WinterPolicy.worthColdTrip(true, true, 2000, 2400, -0.8, 0.2, 1.0, 90f, true, 40));
-        // Full with store stays in; hungry at 45 with full margin goes out far smarter than starving at 5 with none.
-        assertFalse(WinterPolicy.worthColdTrip(false, true, 0, 2400, -0.8, 0.2, 1.0, 80f, true, 6));
-        assertTrue(WinterPolicy.worthColdTrip(false, true, 0, 2400, -0.8, 0.2, 1.0, 45f, false, 20));
-        assertFalse(WinterPolicy.worthColdTrip(false, true, 2200, 2400, -0.8, 0.2, 1.0, 5f, false, 20));
-        assertTrue(WinterPolicy.worthColdTrip(false, true, 2200, 2400, -0.8, 0.2, 1.0, 5f, false, 6));
+        assertTrue(WinterPolicy.worthColdTrip(false, false, Double.POSITIVE_INFINITY, 90f, true, 0, 40, 40, margin, 17400));
+        assertTrue(WinterPolicy.worthColdTrip(true, true, 400, 90f, true, 2000, 40, 40, margin, 17400));
+        // Full with store stays in; hungry at 45 with full margin accepts 20m but refuses 32m.
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 2400, 80f, true, 0, 6, 6, margin, 21600));
+        assertTrue(WinterPolicy.worthColdTrip(false, true, 2400, 45f, false, 0, 20, 20, margin, 17400));
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 2400, 45f, false, 0, 32, 32, margin, 17400));
+        // Low cold margin refuses 20m when starvation is far off, but takes it when starvation kills even sooner.
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 200, 5f, false, 2200, 20, 20, margin, 12600));
+        assertTrue(WinterPolicy.worthColdTrip(false, true, 200, 0f, false, 2200, 20, 20, margin, 150));
     }
 
     @Test
     void coldTripAllowsFreshHungryAndBlocksChilledOrFullWithStore() {
-        assertTrue(WinterPolicy.worthColdTrip(false, true, 0, 2400, -0.8, 0.2, 1.5, 45f, false, 12));
-        assertFalse(WinterPolicy.worthColdTrip(false, true, 600, 2400, -0.8, 0.2, 1.0, 70f, true, 4));
-        assertFalse(WinterPolicy.worthColdTrip(false, true, 1200, 2400, -0.8, 0.2, 1.5, 45f, false, 12));
+        double margin = ThermalComfort.characterMargin(50, 50);
+        assertTrue(WinterPolicy.worthColdTrip(false, true, 1600, 45f, false, 0, 12, 12, margin, 17400));
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 1800, 70f, true, 600, 4, 4, margin, 20400));
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 800, 45f, false, 1200, 12, 12, margin, 17400));
     }
 
     @Test

@@ -288,6 +288,16 @@ class WaterHomeTest {
         assertTrue(WaterHome.boatColdReturn(true, false, 0.05, 5.0, 8, speed, cost, false));
     }
 
+    @Test void boatFailureBandsReopenWhenEnergyRecoversOrColdDeepens() {
+        assertTrue(WaterHome.energyBand(0.17) != WaterHome.energyBand(12.69));
+        assertEquals(WaterHome.energyBand(0.0), WaterHome.energyBand(5.0));
+        assertTrue(WaterHome.energyBand(12.69) < WaterHome.energyBand(30.0));
+        assertEquals(0, WaterHome.coldBand(false, false, 0.9));
+        assertTrue(WaterHome.coldBand(true, true, 0.25) < WaterHome.coldBand(true, true, 0.50));
+        assertTrue(WaterHome.coldBand(true, true, 0.50) < WaterHome.coldBand(true, true, 0.75));
+        assertTrue(WaterHome.coldBand(true, false, 0.25) != WaterHome.coldBand(true, true, 0.25));
+    }
+
     @Test void kindActiveParentBracesHeadAndSpentBrimRidersAgainstRockingOnly() {
         // PD #1781 (friendliness=84, attachment=90, int=68) holds head baby #1783 and spent brim juv #1784 during ROCKING.
         assertFalse(WaterHome.rockThrowsRider(true, true, 84, 90, 68, 67, 67));

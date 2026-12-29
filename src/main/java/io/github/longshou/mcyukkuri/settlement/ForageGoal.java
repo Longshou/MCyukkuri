@@ -103,6 +103,10 @@ public final class ForageGoal extends DriveGoal {
     }
     /** True while this search actually perceives a specific food target (claimed plant or visible food holder). */
     public boolean perceivedFood() { return running && (target != null || attendingHolder); }
+    /** Horizontal/3D distance to the currently targeted plant, or Infinity when no plant target is held. */
+    public double targetDistance() { return running && target != null ? Math.sqrt(entity.blockPosition().distSqr(stand != null ? stand : target)) : Double.POSITIVE_INFINITY; }
+    /** Distance from the currently targeted plant back to known warmth (for finishing food two steps away). */
+    public double targetDistBack() { return running && target != null ? entity.life().temperature().distBackToWarmth(stand != null ? stand : target) : Double.POSITIVE_INFINITY; }
     /** Ticks elapsed in this search with no food perceived yet. */
     public int searchTicks() { return running && target == null && !attendingHolder ? elapsed : 0; }
     /** Pure read of whether this body remembers an empty search on its current ground. */
@@ -141,17 +145,20 @@ public final class ForageGoal extends DriveGoal {
     private boolean grazes() { return diet().picks(); }
     /** A parent not yet hungry herself leaves the plants to the meal she owes her hungry child (below 40 her own hunger wins). */
     private boolean feedsChildFirst() { return entity.life().nutrition() >= 40 && entity.family().hasChildAwaitingFeed(); }
-    /** A plant out in the cold is worth walking to only while its round-trip fits inside the remaining cold margin. */
+    /** A plant out in the cold is worth walking to only while out + eat + back + margin fits before stiffening (or starvation kills sooner). */
     private boolean tooColdToGraze(BlockPos plant) { return tooColdToGraze(entity, plant); }
     static boolean tooColdToGraze(YukkuriEntity entity, BlockPos plant) {
         var temp = entity.life().temperature();
+        double feltAtPlant = temp.sample(plant).felt();
         if (!temp.coldAt(plant)) return false;
         var home = entity.habitat().shelter();
         boolean hasStoreFood = home != null && home.usable(entity) && home.hasFoodFor(entity);
-        double dist = Math.sqrt(entity.blockPosition().distSqr(plant));
+        double distOut = Math.sqrt(entity.blockPosition().distSqr(plant));
+        double distBack = temp.distBackToWarmth(plant);
         return !WinterPolicy.worthColdTrip(io.github.longshou.mcyukkuri.rare.RareForms.winterActive(entity), true,
-                temp.exposureShare() * temp.stiffensAt(), temp.stiffensAt(), temp.sample(plant).felt(),
-                temp.coldThreshold(), temp.chillAgeRate(), entity.life().nutrition(), hasStoreFood, dist);
+                temp.weakestColdTicksLeft(feltAtPlant), entity.life().nutrition(), hasStoreFood,
+                temp.exposureShare() * temp.stiffensAt(), distOut, distBack, temp.coldMargin(),
+                entity.life().starveTicksLeft());
     }
     /** Rain risk cost for heading to {@code at}: 0 when dry, finite when hungry/bold enough for the hop, Infinity otherwise. */
     static double rainCost(YukkuriEntity entity, BlockPos at) {

@@ -5,6 +5,9 @@ public final class ThermalComfort {
     static final int HEAT_RADIUS = 4, HEAT_HEIGHT = 2;
     /** Guards biome-temperature arithmetic against IEEE-754 rounding (e.g. 0.0 - 0.8 + 1.0 = 0.19999999999999996). */
     public static final double EPS = 1e-6;
+    /** Estimated walk time in snow/open terrain (ticks per block, matching logged snow trips ~31.5 t/b) and bite/eat time. */
+    public static final double TICKS_PER_BLOCK = 35.0;
+    public static final double EAT_TICKS = 100.0;
     private static final double REFUGE_GAIN = .15;
 
     private ThermalComfort() {}
@@ -33,29 +36,28 @@ public final class ThermalComfort {
         return !urgentCold || !isFreezing(targetFelt, freezeLimit);
     }
 
-    /** True when remaining cold margin no longer comfortably covers walking back to warmth (plus settle buffer). */
-    static boolean mustReturnForWarmth(double felt, double coldLimit, double freezeLimit, double exposure,
-                                       double stiffens, double ageRate, double distance) {
-        if (!isCold(felt, coldLimit, freezeLimit) || stiffens <= 0) return false;
-        double share = exposure / stiffens;
-        if (share >= 0.85 || (isFreezing(felt, freezeLimit) && share >= 0.55)) return true;
-        double rate = Math.max(0.05, exposureRate(felt, coldLimit, ageRate));
-        double ticksLeft = Math.max(0.0, stiffens - exposure) / rate;
-        double neededTicks = Math.max(300.0, Math.max(0.0, distance) * 35.0 + 200.0);
-        return ticksLeft <= neededTicks;
+    static double walkTicks(double distance) {
+        return Math.max(0.0, distance) * TICKS_PER_BLOCK;
     }
 
-    /** Estimated ticks until cold exposure stiffens this body (mild non-freezing chill is far less urgent). */
-    static double coldTicksLeft(double felt, double coldLimit, double freezeLimit, double exposure,
-                                double stiffens, double ageRate) {
-        if (!isCold(felt, coldLimit, freezeLimit) || stiffens <= 0) return Double.POSITIVE_INFINITY;
-        double rate = Math.max(0.05, exposureRate(felt, coldLimit, ageRate));
-        double toStiffen = Math.max(0.0, stiffens - exposure) / rate;
-        return isFreezing(felt, freezeLimit) ? toStiffen : toStiffen * 2.5 + 1200.0;
+    /** Caution margin before stiffening (ticks), shifted by boldness and self-control: bold cuts closer, cautious turns sooner. */
+    public static double characterMargin(int boldness, int selfControl) {
+        double caution = 0.5 * (1.0 - Math.clamp(boldness, 0, 100) / 100.0)
+                + 0.5 * (Math.clamp(selfControl, 0, 100) / 100.0);
+        return 160.0 + 240.0 * caution;
+    }
+
+    /** Ticks left until accumulated exposure reaches stiffening under the colder of {@code feltHere} and {@code feltOnWay}. */
+    public static double timeToStiffen(double feltHere, double feltOnWay, double coldLimit, double exposure,
+                                       double stiffens, double ageRate) {
+        double worstFelt = Math.min(feltHere, feltOnWay);
+        double rate = exposureRate(worstFelt, coldLimit, ageRate);
+        if (rate <= 0.0 || stiffens <= 0.0) return Double.POSITIVE_INFINITY;
+        return Math.max(0.0, stiffens - exposure) / Math.max(0.05, rate);
     }
 
     /** Estimated ticks until starvation kills this body from current nutrition and health. */
-    static double starveTicksLeft(float nutrition, float health, double demand, int hungerInterval) {
+    public static double starveTicksLeft(float nutrition, float health, double demand, int hungerInterval) {
         double interval = Math.max(20, hungerInterval);
         double burnPerCycle = Math.max(0.06, 2.0 * Math.max(0.06, demand));
         double burnTicks = Math.max(0.0, nutrition) / burnPerCycle * interval;
@@ -63,31 +65,21 @@ public final class ThermalComfort {
         return burnTicks + hpTicks;
     }
 
-    /** True only when freezing exposure is genuinely close to stiffening the body. */
-    static boolean reallyDangerousCold(double felt, double coldLimit, double freezeLimit, double exposure,
-                                       double stiffens, double ageRate) {
-        if (!isFreezing(felt, freezeLimit) || stiffens <= 0) return false;
-        double share = exposure / stiffens;
-        return share >= 0.80 || coldTicksLeft(felt, coldLimit, freezeLimit, exposure, stiffens, ageRate) <= 500.0;
+    /** True when outbound + eat + return + margin fits before stiffening, or starvation kills even sooner than the cold. */
+    static boolean tripFits(double coldTicksLeft, double distOut, double distBack, double eatTicks,
+                            double margin, double starveTicksLeft) {
+        if (!Double.isFinite(coldTicksLeft)) return true;
+        double tripTicks = walkTicks(distOut) + Math.max(0.0, eatTicks) + walkTicks(distBack) + Math.max(0.0, margin);
+        if (coldTicksLeft >= tripTicks) return true;
+        return starveTicksLeft < coldTicksLeft;
     }
 
-    /** Compares cold exposure margin against starvation margin and lets an active food trip finish unless cold is dangerous. */
-    static boolean coldUrgentAgainstHunger(double felt, double coldLimit, double freezeLimit, double exposure,
-                                           double stiffens, double ageRate, double distance,
-                                           float nutrition, float health, double demand, int hungerInterval,
-                                           boolean foodTripActive) {
-        if (!isCold(felt, coldLimit, freezeLimit)) return false;
-        boolean dangerous = reallyDangerousCold(felt, coldLimit, freezeLimit, exposure, stiffens, ageRate);
-        if (dangerous) return true;
-        if (foodTripActive) return false;
-        boolean mustReturn = mustReturnForWarmth(felt, coldLimit, freezeLimit, exposure, stiffens, ageRate, distance);
-        if (!mustReturn) return false;
-        if (nutrition < HungerDrive.STARVING) {
-            return isFreezing(felt, freezeLimit)
-                    && coldTicksLeft(felt, coldLimit, freezeLimit, exposure, stiffens, ageRate)
-                    < starveTicksLeft(nutrition, health, demand, hungerInterval);
-        }
-        return true;
+    /** True when remaining time to stiffen only just covers returning to warmth plus margin, and cold kills before starvation. */
+    static boolean mustBreakOffForWarmth(double coldTicksLeft, double distBack, double margin,
+                                         double starveTicksLeft) {
+        if (!Double.isFinite(coldTicksLeft)) return false;
+        double returnTicks = walkTicks(distBack) + Math.max(0.0, margin);
+        return coldTicksLeft <= returnTicks && coldTicksLeft < starveTicksLeft;
     }
 
     /**
@@ -95,12 +87,13 @@ public final class ThermalComfort {
      * than turning back to a reachable refuge and still fits inside the remaining cold margin.
      */
     static boolean marchBeatsRefuge(double ticksToStiffen, double distToGoal, double distToRefuge,
-                                    double hereAmbient, double goalAmbient, boolean hasReachableRefuge) {
+                                    double hereAmbient, double goalAmbient, boolean hasReachableRefuge,
+                                    double margin) {
         if (!Double.isFinite(distToGoal) || distToGoal < 0.0 || ticksToStiffen <= 0.0) return false;
-        double goalTicks = Math.max(0.0, distToGoal) * 25.0 + 120.0;
+        double goalTicks = walkTicks(distToGoal) + Math.max(0.0, margin);
         if (goalTicks > ticksToStiffen) return false;
         if (!hasReachableRefuge || !Double.isFinite(distToRefuge)) return true;
-        double refugeTicks = Math.max(0.0, distToRefuge) * 25.0 + 200.0;
+        double refugeTicks = walkTicks(distToRefuge) + Math.max(0.0, margin);
         if (goalAmbient >= hereAmbient + 0.15 && goalTicks <= refugeTicks) return true;
         return distToGoal <= Math.min(18.0, distToRefuge + 4.0);
     }
@@ -117,19 +110,25 @@ public final class ThermalComfort {
         return score;
     }
 
-    /** Continuous pull of thermal refuge: low at full margin so hungry foraging finishes, rising steeply past 0.25 to beat errands and corpse smell. */
+    /** Continuous pull of thermal refuge: low at full margin so hungry foraging finishes, rising steeply past 0.25 and holding while recovering. */
     static double warmthDesire(boolean unsafeSleep, boolean cold, boolean freezing, double exposureShare, boolean mustReturn) {
-        return warmthDesire(unsafeSleep, cold, freezing, exposureShare, mustReturn, false);
+        return warmthDesire(unsafeSleep, cold, freezing, exposureShare, mustReturn, false, false);
     }
 
     static double warmthDesire(boolean unsafeSleep, boolean cold, boolean freezing, double exposureShare,
                                boolean mustReturn, boolean foodFirst) {
+        return warmthDesire(unsafeSleep, cold, freezing, exposureShare, mustReturn, foodFirst, false);
+    }
+
+    static double warmthDesire(boolean unsafeSleep, boolean cold, boolean freezing, double exposureShare,
+                               boolean mustReturn, boolean foodFirst, boolean recovering) {
+        double s = Math.clamp(exposureShare, 0, 1);
+        if (recovering) return Math.clamp(86.0 + 9.0 * Math.clamp((s - 0.25) / 0.50, 0, 1), 86.0, 95.0);
         if (!unsafeSleep) return 42;
         if (!cold) return 78;
-        double s = Math.clamp(exposureShare, 0, 1);
         if (foodFirst) return Math.min(28.0, 16.0 + 16.0 * s);
         if (!mustReturn && s < 0.25) return 20.0 + 120.0 * s; // 20..50 on ordinary tier
-        if (!mustReturn && !freezing && s < 0.80) return 20.0 + 40.0 * s; // mild chill stays ordinary
+        if (!mustReturn && !freezing) return 20.0 + 40.0 * s; // mild chill stays ordinary
         double urgent = 64.0 + 31.0 * Math.clamp((s - 0.25) / 0.50, 0, 1) + (mustReturn ? 12.0 : 0.0) + (freezing ? 4.0 : 0.0);
         return Math.clamp(urgent, 64.0, 95.0);
     }

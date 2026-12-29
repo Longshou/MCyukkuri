@@ -81,53 +81,58 @@ final class ThermalComfortTest {
     }
 
     @Test
-    void returnMarginScalesWithDistanceAndFreezingExposure() {
-        assertFalse(ThermalComfort.mustReturnForWarmth(0.25, 0.2, 0.0, 1500, 2400, 1.0, 30));
-        assertFalse(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 200, 2400, 1.0, 8));
-        // Farther from home forces earlier return: at 28 blocks (~1180t needed), exposure 1300 leaves only 1100t.
-        assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 1300, 2400, 1.0, 28));
-        // High freezing exposure triggers return even right outside once past the 55% margin.
-        assertFalse(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 840, 2400, 1.0, 2));
-        assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 1320, 2400, 1.0, 2));
-        // Mild chill (above freezing) with plenty of time left does not force an urgent return.
-        assertFalse(ThermalComfort.mustReturnForWarmth(0.10, 0.2, 0.0, 926, 2400, 1.0, 4));
-        // Juvenile chills faster (ageRate 1.5): at 30 blocks (~1250t needed), 600 triggers return for juvenile but not adult.
-        assertFalse(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 600, 2400, 1.0, 30));
-        assertTrue(ThermalComfort.mustReturnForWarmth(-0.8, 0.2, 0.0, 600, 2400, 1.5, 30));
-    }
+    void singleColdComparisonHandlesStartBreakOffFoodTwoStepsAndMildChill() {
+        double neutral = ThermalComfort.characterMargin(50, 50); // 280
+        double bold = ThermalComfort.characterMargin(100, 0); // 160
+        double cautious = ThermalComfort.characterMargin(0, 100); // 400
+        assertTrue(bold < neutral && neutral < cautious);
 
-    @Test
-    void coldUrgencyComparesExposureMarginAgainstStarvationAndActiveFoodTrip() {
-        // Case B: slight chill (0.10, exp=926) at nutrition 0 never beats eating or foraging.
-        assertFalse(ThermalComfort.coldUrgentAgainstHunger(0.10, 0.2, 0.0, 926, 2400, 1.0, 4,
-                0f, 10f, 1.0, 240, false));
-        assertFalse(ThermalComfort.coldUrgentAgainstHunger(0.10, 0.2, 0.0, 926, 2400, 1.0, 4,
-                0f, 10f, 1.0, 240, true));
-        // Active food trip carries through moderate freezing cold, but yields once cold is genuinely dangerous.
-        assertFalse(ThermalComfort.coldUrgentAgainstHunger(-0.8, 0.2, 0.0, 1350, 2400, 1.0, 8,
-                0f, 10f, 1.0, 240, true));
-        assertTrue(ThermalComfort.coldUrgentAgainstHunger(-0.8, 0.2, 0.0, 1950, 2400, 1.0, 8,
-                0f, 10f, 1.0, 240, true));
-        // Without a food trip, moderate freezing cold yields to critical imminent starvation (hp 1, ~1200t left) when cold has >1200t.
-        assertFalse(ThermalComfort.coldUrgentAgainstHunger(-0.8, 0.2, 0.0, 1000, 2400, 1.0, 2,
-                0f, 1f, 1.0, 240, false));
-        // Food-first caps warmth desire below urgent graze (34).
+        // Mild chill (instance-547f229eddc4 t=66618: felt=0.10, exp=926, adult) takes ~14740t -> never breaks off or refuses food.
+        double mildTicks = ThermalComfort.timeToStiffen(0.10, 0.10, 0.20, 926, 2400, 1.0);
+        assertFalse(ThermalComfort.mustBreakOffForWarmth(mildTicks, 4.0, neutral, 12000));
+        assertTrue(ThermalComfort.tripFits(mildTicks, 6.0, 6.0, ThermalComfort.EAT_TICKS, neutral, 12000));
+
+        // Outbound 32-block snow trip (58dee233: felt=-0.8, exp=0): 32*35+100+32*35+280 = 2620 > 2400 -> refused unless starving sooner.
+        double adultSnow = ThermalComfort.timeToStiffen(-0.8, -0.8, 0.20, 0, 2400, 1.0);
+        double juvSnow = ThermalComfort.timeToStiffen(-0.8, -0.8, 0.20, 0, 2400, 1.5);
+        assertFalse(ThermalComfort.tripFits(adultSnow, 32.0, 32.0, ThermalComfort.EAT_TICKS, neutral, 17400));
+        assertTrue(ThermalComfort.tripFits(adultSnow, 20.0, 20.0, ThermalComfort.EAT_TICKS, neutral, 17400));
+        assertFalse(ThermalComfort.tripFits(juvSnow, 20.0, 20.0, ThermalComfort.EAT_TICKS, neutral, 17400));
+        assertTrue(ThermalComfort.tripFits(juvSnow, 12.0, 12.0, ThermalComfort.EAT_TICKS, neutral, 17400));
+        // From a warm den (+0.45) heading into snow (-0.8): feltOnWay controls stiffening time.
+        assertEquals(adultSnow, ThermalComfort.timeToStiffen(0.45, -0.8, 0.20, 0, 2400, 1.0), 1e-9);
+        // Starvation kills sooner than cold -> still takes the trip / does not break off.
+        assertTrue(ThermalComfort.tripFits(400, 12.0, 12.0, ThermalComfort.EAT_TICKS, neutral, 300));
+        assertFalse(ThermalComfort.mustBreakOffForWarmth(400, 12.0, neutral, 300));
+
+        // Mid-trip break-off happens when return + margin only just fits, not at a fixed 55% or 80% clamp.
+        assertFalse(ThermalComfort.mustBreakOffForWarmth(1050, 8.0, neutral, 12000)); // 560 needed
+        assertTrue(ThermalComfort.mustBreakOffForWarmth(500, 8.0, neutral, 12000));
+        assertTrue(ThermalComfort.mustBreakOffForWarmth(1100, 28.0, neutral, 12000)); // 1260 needed
+        // Food two steps away (2*35+100+8*35 = 450 <= 500) still fits physically before stiffening.
+        assertTrue(ThermalComfort.tripFits(500, 2.0, 8.0, ThermalComfort.EAT_TICKS, 0.0, 12000));
+        assertFalse(ThermalComfort.tripFits(400, 2.0, 8.0, ThermalComfort.EAT_TICKS, 0.0, 12000));
+
+        // Food-first caps warmth desire below urgent graze (34); recovering holds above granary_take:84!urgent in warm doorway.
         assertTrue(ThermalComfort.warmthDesire(true, true, false, 0.39, false, false) < 40.0);
         assertTrue(ThermalComfort.warmthDesire(true, true, true, 0.45, false, true) <= 28.0);
+        assertTrue(ThermalComfort.warmthDesire(false, false, false, 0.79, false, false, true) >= 94.0);
+        assertTrue(ThermalComfort.warmthDesire(false, false, false, 0.30, false, false, true) >= 86.0);
     }
 
     @Test
     void marchBeatsRefugeWhenGoalOrWarmerGroundIsCloserInTime() {
-        // 15 blocks to goal (~495t) with 750t left beats turning back 14 blocks to a refuge.
-        assertTrue(ThermalComfort.marchBeatsRefuge(750, 15, 14, -0.8, -0.8, true));
-        // Warmer goal 20 blocks away beats turning back to a refuge 25 blocks away.
-        assertTrue(ThermalComfort.marchBeatsRefuge(900, 20, 25, -0.8, 0.2, true));
+        double margin = ThermalComfort.characterMargin(50, 50); // 280
+        // 15 blocks to goal (15*35+280 = 805t) with 900t left beats turning back 14 blocks to a refuge.
+        assertTrue(ThermalComfort.marchBeatsRefuge(900, 15, 14, -0.8, -0.8, true, margin));
+        // Warmer goal 20 blocks away (980t) beats turning back to a refuge 25 blocks away.
+        assertTrue(ThermalComfort.marchBeatsRefuge(1100, 20, 25, -0.8, 0.2, true, margin));
         // Not enough time left to reach the goal -> do not push on blindly.
-        assertFalse(ThermalComfort.marchBeatsRefuge(300, 15, 4, -0.8, 0.2, true));
+        assertFalse(ThermalComfort.marchBeatsRefuge(300, 15, 4, -0.8, 0.2, true, margin));
         // Refuge right beside the body (3 blocks) beats walking 20 blocks in the same cold.
-        assertFalse(ThermalComfort.marchBeatsRefuge(800, 20, 3, -0.8, -0.8, true));
+        assertFalse(ThermalComfort.marchBeatsRefuge(1100, 20, 3, -0.8, -0.8, true, margin));
         // No reachable refuge at all, and goal fits inside margin -> keep going.
-        assertTrue(ThermalComfort.marchBeatsRefuge(700, 15, Double.POSITIVE_INFINITY, -0.8, -0.8, false));
+        assertTrue(ThermalComfort.marchBeatsRefuge(900, 15, Double.POSITIVE_INFINITY, -0.8, -0.8, false, margin));
     }
 
     @Test

@@ -294,8 +294,8 @@ public final class ForageTrip extends DriveGoal {
         var home = shelter();
         boolean hasStoreFood = home != null && home.hasFoodFor(entity);
         boolean coldOk = WinterPolicy.worthColdTrip(RareForms.winterActive(entity), temp.cold(),
-                temp.exposureShare() * temp.stiffensAt(), temp.stiffensAt(), temp.feltReading(),
-                temp.coldThreshold(), temp.chillAgeRate(), entity.life().nutrition(), hasStoreFood, 6.0);
+                temp.weakestColdTicksLeft(temp.feltReading()), entity.life().nutrition(), hasStoreFood,
+                temp.exposureShare() * temp.stiffensAt(), 6.0, 6.0, temp.coldMargin(), entity.life().starveTicksLeft());
         return fitToProvision() && fair() && coldOk && !SettlementSeasons.confined(entity) && !urgent() && canCarryForage();
     }
 
@@ -320,8 +320,7 @@ public final class ForageTrip extends DriveGoal {
         int base = Math.min(MAX_RADIUS, Math.round((BASE_RADIUS + (MAX_RADIUS - BASE_RADIUS) * want)
                 * entity.life().personality().exploreMultiplier()));
         var temp = entity.life().temperature();
-        return WinterPolicy.coldForageRadius(base, temp.cold(), temp.exposureShare() * temp.stiffensAt(),
-                temp.stiffensAt(), temp.feltReading(), temp.coldThreshold(), temp.chillAgeRate(), entity.life().nutrition());
+        return WinterPolicy.coldForageRadius(base, temp.cold(), temp.weakestColdTicksLeft(temp.feltReading()), temp.coldMargin());
     }
 
     /** A gathering ground: where to stand, and how well it likes the best it saw there (0 for grass only). */
@@ -825,8 +824,7 @@ public final class ForageTrip extends DriveGoal {
             var temp = entity.life().temperature();
             long dayTime = level.getDayTime() % 24000L;
             boolean wet = Sky.open(level, entity.blockPosition()).wet();
-            boolean coldRecall = WinterPolicy.shouldRecallForCold(temp.freezing(), temp.shouldHeadHomeForWarmth(),
-                    temp.urgentColdNow(), dayTime, temp.exposureShare(), carried());
+            boolean coldRecall = WinterPolicy.shouldRecallForCold(temp.freezing(), temp.shouldHeadHomeForWarmth(), dayTime);
             String why = now >= deadline ? "late" : dayTime >= 12000 ? "dusk" : wet ? "rain"
                     : coldRecall ? "cold" : entity.life().nutrition() < 30 ? "hungry" : null;
             if (why != null) { recall(why); }

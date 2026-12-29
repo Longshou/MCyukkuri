@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.season.Seasons;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import io.github.longshou.mcyukkuri.status.Identity;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
@@ -464,11 +465,18 @@ public final class SettlementLife {
         var brood = entity.family().brood();
         if (brood != null && !brood.cancelled && !brood.complete()
                 && (brood.kind == FamilyData.BirthKind.EGG || brood.progress() >= 0.65f)) newbornOrEgg = true;
+        double endure = Math.min(entity.life().starveTicksLeft(), temp.weakestColdTicksLeft(temp.feltReading()));
+        if (partner != null) {
+            var pt = partner.life().temperature();
+            endure = Math.min(endure, Math.min(partner.life().starveTicksLeft(), pt.weakestColdTicksLeft(pt.feltReading())));
+        }
         for (var childId : FamilyData.get(level()).children(entity.getUUID())) {
             if (level().getEntity(childId) instanceof YukkuriEntity child && child.isAlive() && child.childhood().shouldStayWithParents()) {
                 householdSize++;
                 mouthWeight += 0.5f;
                 if (child.family().age() < MigrationBalance.NEWBORN_TICKS) newbornOrEgg = true;
+                var ct = child.life().temperature();
+                endure = Math.min(endure, Math.min(child.life().starveTicksLeft(), ct.weakestColdTicksLeft(ct.feltReading())));
             }
         }
         boolean hasPile = shelter != null && shelter.pile() != null;
@@ -506,7 +514,9 @@ public final class SettlementLife {
                 "patchouli".equals(entity.getVariant().dialogueSpecies()), 0f, householdSize, leaking, destroyed,
                 storeDays, warmDen, newbornOrEgg, winter, winterPasses, sick, householdSize, stray, false,
                 goodSite != null, p.boldness(), p.intelligence(), p.attachment(), 0.0), 0);
-        boolean waitDaylight = score.leave() && MigrationBalance.waitsForDaylight(score.main(), level().isNight());
+        long darkTicks = MigrationBalance.darknessTicks(Math.floorMod(level().getDayTime(), 24000L));
+        boolean waitDaylight = score.leave() && MigrationBalance.waitsForDaylight(score.main(), level().isNight(),
+                endure, darkTicks, p.boldness());
         GameplayLog.world(level(), "settlement", "migration review group=solo kind=solo actor={} leave={} main={} {}{}",
                 entity.getUUID(), score.leave(), score.main(), score.text(), waitDaylight ? " wait=daylight" : "");
         if (!score.leave() || waitDaylight) return;
@@ -890,6 +900,7 @@ public final class SettlementLife {
         if (meeting != null) return plan("meeting", meeting, now);
         var group = group();
         if (Migration.moving(group) && (!SettlementSeasons.confined(entity)
+                || !Sky.open(level(), entity.blockPosition()).wet() && !Migration.nightPause(level(), group)
                 || MigrationBalance.nightUrgentCause(group.commons.migrateCause, group.commons.migrateReason)))
             return migrationPlan(group, now);
         if (group == null || !level().hasChunkAt(group.center)) return null;
@@ -1270,7 +1281,8 @@ public final class SettlementLife {
         return !entity.independence().householdOuting() && !entity.wintering().active() && society.role() != SettlementData.Role.OUTCAST
                 && !entity.isPanicking()
                 && (!SettlementSeasons.confined(entity)
-                        || movingNow && MigrationBalance.nightUrgentCause(group.commons.migrateCause, group.commons.migrateReason))
+                        || movingNow && (!Sky.open(level(), entity.blockPosition()).wet() && !Migration.nightPause(level(), group)
+                                || MigrationBalance.nightUrgentCause(group.commons.migrateCause, group.commons.migrateReason)))
                 && !entity.isCommandPlaying()
                 && !urgentBlocks() && entity.life().mealTicks() == 0
                 && (running.act() || (marching() || entity.distanceToSqr(Vec3.atBottomCenterOf(target)) <= 48 * 48)

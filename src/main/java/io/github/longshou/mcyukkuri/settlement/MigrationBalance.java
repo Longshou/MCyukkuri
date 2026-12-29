@@ -210,9 +210,20 @@ final class MigrationBalance {
         return "deaths".equals(why) || "predators".equals(why);
     }
 
-    /** Non-urgent departures (cold, scarcity, bare ground) wait for daylight before setting out. */
-    static boolean waitsForDaylight(String cause, boolean night) {
-        return night && !nightUrgentCause(cause, "");
+    /** Remaining dark ticks until morning (during a daytime storm darkening, a shorter bounded wait). */
+    static long darknessTicks(long dayTimeMod24000) {
+        return dayTimeMod24000 >= 12000L && dayTimeMod24000 < 23500L ? 23500L - dayTimeMod24000 : 6000L;
+    }
+
+    /**
+     * Non-urgent departures wait for daylight only while the weakest body can comfortably outlast the remaining dark
+     * plus morning travel margin (bold bodies set out sooner in the dark; timid ones wait longer for dawn).
+     */
+    static boolean waitsForDaylight(String cause, boolean night, double endureTicks, long ticksUntilDawn, int boldness) {
+        if (!night || nightUrgentCause(cause, "")) return false;
+        double bold = Math.clamp(boldness / 100.0, 0.0, 1.0);
+        double needed = Math.max(0.0, ticksUntilDawn) + 3500.0 + 2500.0 * bold;
+        return endureTicks > needed;
     }
 
     /**
