@@ -259,6 +259,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             persistentAim = null;
         }
         List<BlockPos> blockedAims = new ArrayList<>();
+        BlockPos bestOpenExit = null;
         BlockPos deepBlocked = null;
         int tested = 0;
         for (int radius : PROBE_RADII) {
@@ -280,8 +281,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 radiusTests++;
                 if (entity.life().reachable(cand, false)) {
                     if (inside) {
-                        foundExit = cand;
-                        break;
+                        if (bestOpenExit == null || EgressPolicy.compareExitAims(here.getX(), here.getY(), here.getZ(),
+                                cand.getX(), cand.getY(), cand.getZ(),
+                                bestOpenExit.getX(), bestOpenExit.getY(), bestOpenExit.getZ()) < 0) {
+                            bestOpenExit = cand;
+                        }
                     }
                     sawReachableOpen = true;
                 } else {
@@ -293,6 +297,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 }
             }
         }
+        if (foundExit == null && bestOpenExit != null) foundExit = bestOpenExit;
         if (EgressPolicy.isOpenGround(inside, sawReachableFood, sawReachableOpen, hasHigherBlocked)) {
             probeFoundBlocked = false;
             persistentAim = null;
@@ -1053,6 +1058,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Override public void end(String reason) {
         if (activeHop != null && entity.motor().current() == activeHop) entity.motor().cancel(this, reason);
         if (activeWade != null && entity.motor().current() == activeWade) entity.motor().cancel(this, reason);
+        if (activeKind == EgressPolicy.StepKind.EXIT && !"done".equals(reason)) {
+            cachedExit = null;
+            cachedExitIsStep = false;
+            probeFoundBlocked = false;
+        }
         activeHop = null;
         activeWade = null;
         activeKind = EgressPolicy.StepKind.NONE;

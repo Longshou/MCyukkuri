@@ -626,7 +626,9 @@ public final class MindLife {
         moodTick();
         if (nonYukkuri()) courseTick();
         else {
-            boolean activelyEased = entity.life().isSleeping() || comforted();
+            boolean activelyEased = entity.life().isSleeping() || comforted()
+                    || causes.getOrDefault("company", 0f) < 0f
+                    || causes.getOrDefault("family_shelter", 0f) < 0f;
             breakingTicks = NonYukkuriCourse.stepBreakingTicks(breakingTicks, preventionRemaining() != 0,
                     unease, breakpoint(), activelyEased, sampleRate);
             if (breakingTicks >= ONSET_TICKS) begin();
@@ -1042,7 +1044,7 @@ public final class MindLife {
                 course = Course.NONE; courseTicks = 0; breakingTicks = 0; frenzyRecovery = 0;
                 frenzyCompany = Loneliness.Company.NONE; rigid = false; poseTicks = 0;
                 unease = Math.min(unease, RECOVERED);
-                aloneTicks /= 2;
+                aloneTicks = Loneliness.afterFrenzyRecovery(aloneTicks, Loneliness.graceTicks(personality.temperament()));
                 lonely = false;
                 GameplayLog.event(entity, "mind", "non-yukkuri recovered from frenzy ticks={} unease={} company={} comforted={}",
                         lasted, round(unease), hasKin ? "kin" : hasPeaceful ? "peaceful" : "comfort", comforted());
@@ -1082,7 +1084,7 @@ public final class MindLife {
         for (var witness : Senses.witnesses(level, entity.getEyePosition(), null, Cue.NON_YUKKURI_SCREAM, entity)) {
             if (witness.body().mind().nonYukkuri()) continue;
             witness.body().mind().heard();
-            if (inFrenzy() && Bonds.comfortFamily(witness.body(), entity)) witness.body().woundComfort().noticeNow();
+            if (inFrenzy() && witness.body().woundComfort().canNoticeFrenzy(entity)) witness.body().woundComfort().noticeNow();
         }
     }
     /**

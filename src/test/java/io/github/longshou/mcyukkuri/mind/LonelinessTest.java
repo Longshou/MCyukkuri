@@ -202,4 +202,16 @@ class LonelinessTest {
         assertTrue(Loneliness.homeSeekScore(bold, 1f, 1f, 0, true) < 58.0);
         assertTrue(Loneliness.strangerPersonScore(bold, 1f, 1f, 0, false, 0, false) < 58.0);
     }
+
+    @Test
+    void resolvedStandArrivalStopsZeroTickLoopAndFrenzyRecoveryGrantsGrace() {
+        // PD #1787: homePos was >6 blocks away across water while the resolved dry stand was 2.5 blocks away.
+        assertFalse(Loneliness.shouldSeekResolved(2.5 * 2.5, 2.5));
+        assertFalse(Loneliness.shouldSeekResolved(2.0 * 2.0, 2.5));
+        assertTrue(Loneliness.shouldSeekResolved(2.6 * 2.6, 2.5));
+        // WL #1560: recovering from frenzy with 6600 aloneTicks and grace=2400 must not leave aloneTicks > grace.
+        assertEquals(1200, Loneliness.afterFrenzyRecovery(6600, 2400));
+        assertEquals(400, Loneliness.afterFrenzyRecovery(800, 2400));
+        assertEquals(0, Loneliness.afterFrenzyRecovery(0, 2400));
+    }
 }

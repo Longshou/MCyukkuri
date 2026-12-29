@@ -155,5 +155,10 @@ class EgressGoalTest {
         assertEquals(2, EgressPolicy.stairSpan(1.031));
         assertEquals(2, EgressPolicy.stairSpan(1.097));
         assertEquals(3, EgressPolicy.stairSpan(2.0));
+        // RB #1442: reachable exit under cover prefers the higher pit rim over a pit-floor exit at the same height.
+        assertTrue(EgressPolicy.compareExitAims(81, 63, 47, 86, 66, 49, 80, 63, 51) < 0);
+        assertTrue(EgressPolicy.compareExitAims(81, 63, 47, 86, 66, 49, 82, 64, 48) < 0);
+        assertTrue(EgressPolicy.compareExitAims(81, 63, 47, 80, 63, 51, 80, 61, 51) < 0);
+        assertTrue(EgressPolicy.compareExitAims(81, 63, 47, 84, 63, 47, 88, 63, 47) < 0);
     }
 }

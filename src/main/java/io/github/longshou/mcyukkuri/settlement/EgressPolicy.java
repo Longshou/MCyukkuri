@@ -79,6 +79,17 @@ public final class EgressPolicy {
         return Long.compare(distA, distB);
     }
 
+    /** Orders reachable open-sky exits from under cover: higher ground first (preferring a pit rim over its floor), then closer distance. */
+    public static int compareExitAims(int hereX, int hereY, int hereZ, int ax, int ay, int az, int bx, int by, int bz) {
+        int bandA = ay > hereY ? 0 : ay == hereY ? 1 : 2;
+        int bandB = by > hereY ? 0 : by == hereY ? 1 : 2;
+        if (bandA != bandB) return Integer.compare(bandA, bandB);
+        if (bandA == 0 && ay != by) return Integer.compare(by, ay);
+        long distA = (long) (ax - hereX) * (ax - hereX) + (long) (az - hereZ) * (az - hereZ);
+        long distB = (long) (bx - hereX) * (bx - hereX) + (long) (bz - hereZ) * (bz - hereZ);
+        return Long.compare(distA, distB);
+    }
+
     /** True once the body has reached close enough to {@code aim} (within 2 blocks horizontally and at or within 1 block of its height). */
     public static boolean aimReached(int hereX, int hereY, int hereZ, int aimX, int aimY, int aimZ) {
         long dx = hereX - aimX, dz = hereZ - aimZ;

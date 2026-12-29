@@ -93,7 +93,7 @@ public final class LonelinessSeekGoal extends DriveGoal {
                 && !owner.body().dying() && !owner.grieving() && !owner.waterDistress().active();
     }
 
-    private record Pick(String mode, UUID id, Entity live, Vec3 pos, boolean kin, boolean heardOnly, boolean memoryOnly,
+    private record Pick(String mode, UUID id, Entity live, Vec3 pos, Vec3 stand, boolean kin, boolean heardOnly, boolean memoryOnly,
                         boolean homeOnly, boolean personOnly, double score, double dist) {}
 
     private static String keyOf(UUID id) { return "seek:" + id; }
@@ -183,7 +183,7 @@ public final class LonelinessSeekGoal extends DriveGoal {
             double score = scoreFor(kin, !sees, personFallback, dist);
             if (score <= 0) continue;
             String mode = heard ? "seek_heard" : personFallback ? "follow_person" : "follow_company";
-            candidates.add(new Pick(mode, other.getUUID(), other, other.position(), kin, !sees, false, false, personFallback, score, dist));
+            candidates.add(new Pick(mode, other.getUUID(), other, other.position(), null, kin, !sees, false, false, personFallback, score, dist));
         }
         // Remembered kin: walk only to the stored CompanionMemory spot, never the unseen live body.
         long retention = CompanionMath.retentionTicks(personality.intelligence(), personality.attachment());
@@ -193,7 +193,7 @@ public final class LonelinessSeekGoal extends DriveGoal {
             if (dist <= STATIC_ARRIVE) continue;
             double score = Loneliness.seekMemoryScore(temp, aloneness, dist);
             if (score <= 0) continue;
-            candidates.add(new Pick("seek_memory", entry.id(), null, memPos, true, true, true, false, false, score, dist));
+            candidates.add(new Pick("seek_memory", entry.id(), null, memPos, null, true, true, true, false, false, score, dist));
         }
         // Way home when kin are not seen, heard or remembered closer.
         BlockPos home = owner.life().homeStand();
@@ -203,7 +203,7 @@ public final class LonelinessSeekGoal extends DriveGoal {
             if (dist > HOME_MIN_DIST) {
                 double score = Loneliness.homeSeekScore(temp, ageWeight, aloneness, dist, owner.family().isLost());
                 if (score > 0) {
-                    candidates.add(new Pick("seek_home", null, null, homePos, false, true, false, true, false, score, dist));
+                    candidates.add(new Pick("seek_home", null, null, homePos, null, false, true, false, true, false, score, dist));
                 }
             }
         }
@@ -218,7 +218,12 @@ public final class LonelinessSeekGoal extends DriveGoal {
             probed++;
             Vec3 stand = resolveStand(pick.live, pick.pos);
             if (isFailed(key, stand)) continue;
-            return pick;
+            boolean shoreOrStatic = pick.homeOnly || pick.memoryOnly || isWaterborne(pick.live);
+            double keep = shoreOrStatic || pick.heardOnly ? STATIC_ARRIVE : Loneliness.followKeepDistance(pick.kin, temp);
+            double checkDistSq = owner.position().distanceToSqr(shoreOrStatic ? stand : pick.pos);
+            if (!Loneliness.shouldSeekResolved(checkDistSq, keep)) continue;
+            return new Pick(pick.mode, pick.id, pick.live, pick.pos, stand, pick.kin, pick.heardOnly, pick.memoryOnly,
+                    pick.homeOnly, pick.personOnly, pick.score, pick.dist);
         }
         return null;
     }
@@ -264,6 +269,8 @@ public final class LonelinessSeekGoal extends DriveGoal {
                 () -> mode + " " + tgt);
     }
 
+    @Override public boolean refusesWhenDeclined() { return true; }
+
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         if (!(owner.level() instanceof ServerLevel level)) return false;
         String mode = offer.desire().intentId();
@@ -276,7 +283,7 @@ public final class LonelinessSeekGoal extends DriveGoal {
             if (home == null) return false;
             Vec3 homePos = Vec3.atBottomCenterOf(home);
             Vec3 stand = resolveStand(null, homePos);
-            if (stand == null) return false;
+            if (stand == null || !Loneliness.shouldSeekResolved(owner.position().distanceToSqr(stand), STATIC_ARRIVE)) return false;
             target = null;
             targetId = null;
             targetKin = false;
@@ -292,7 +299,7 @@ public final class LonelinessSeekGoal extends DriveGoal {
             var entry = owner.component(YukkuriComponents.COMPANION_MEMORY).entry(id);
             if (entry == null || entry.lastPos() == null) return false;
             Vec3 stand = resolveStand(null, entry.lastPos());
-            if (stand == null) return false;
+            if (stand == null || !Loneliness.shouldSeekResolved(owner.position().distanceToSqr(stand), STATIC_ARRIVE)) return false;
             target = null;
             targetId = id;
             targetKin = true;
@@ -308,9 +315,14 @@ public final class LonelinessSeekGoal extends DriveGoal {
         Vec3 stand = resolveStand(found, found.position());
         if (stand == null) return false;
         var kind = owner.mind().companyKind(found);
+        boolean kin = kind == Loneliness.Company.KIN;
+        boolean shore = isWaterborne(found);
+        double keep = shore || heardOnly ? STATIC_ARRIVE : Loneliness.followKeepDistance(kin, owner.life().personality().temperament());
+        double checkDistSq = owner.position().distanceToSqr(shore ? stand : found.position());
+        if (!Loneliness.shouldSeekResolved(checkDistSq, keep)) return false;
         target = found;
         targetId = id;
-        targetKin = kind == Loneliness.Company.KIN;
+        targetKin = kin;
         personOnly = kind == Loneliness.Company.NONE;
         lastKnown = found.position();
         lastStand = stand;

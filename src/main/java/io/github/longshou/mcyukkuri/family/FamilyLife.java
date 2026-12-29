@@ -148,6 +148,7 @@ public final class FamilyLife {
     enum Task { NONE, COURT, RECEIVE_COURT, BROOD, BIRTH_SITE, CATCH_BIRTH, FOLLOW, WAIT_CHILD, WATCH_CHILD, WATCH_LEAVE, SEARCH, FEED_CHILD, STAY_HOME, FETCH_HAT, CARRY, COMFORT, ABSENCE, WATCH_HOME, ATTEND, HELP_CALL }
     private UUID helpCaller;
     private Vec3 helpAt;
+    private boolean followFailed;
     /** The family anchor a dependent young's wandering is held to, and its comfort band from that anchor (blocks). */
     public record Leash(BlockPos anchor, int near, int far) {}
 
@@ -2404,7 +2405,7 @@ public final class FamilyLife {
             if (caregiver != null && !withinFollowDistance(caregiver) && !tether.holdsBackFromFollow(caregiver) && followAdmits(caregiver)
                     && (Bonds.parentOf(caregiver, entity)
                     || caregiver.life().nutrition() >= 35 && !ParentCarry.needsCarry(entity)))
-                return List.of(familyOffer("foster_follow",62,"foster_follow"));
+                return List.of(followOffer("foster_follow",62,caregiver,"foster_follow"));
         }
         if(emergencyForaging())return List.of();
         boolean shaking = entity.mind().feeling().shaking();
@@ -2417,8 +2418,11 @@ public final class FamilyLife {
         if(helpOffer!=null)return List.of(helpOffer);
         if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
         if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
-        if(seekingFamilyHelp() && !familyTravelling() && closestParent()==null && closestFamilyHelp()!=null)
-            return List.of(familyOffer("seek_help",48,"seek_help"));
+        if(seekingFamilyHelp() && !familyTravelling() && closestParent()==null) {
+            var helper=closestFamilyHelp();
+            if(helper!=null&&!withinFollowDistance(helper)&&followAdmits(helper))
+                return List.of(followOffer("seek_help",48,helper,"seek_help"));
+        }
         if(exploring()&&!familyTravelling()&&!entity.life().hasUrgentNeed())return List.of();
         if(!entity.childhood().shouldStayWithParents())return List.of();
         if(entity.getVehicle() instanceof YukkuriEntity || onHost())return List.of();
@@ -2437,7 +2441,7 @@ public final class FamilyLife {
         // A travelling child that can locate its escort follows the live body before answering an old call.
         if(familyTravelling()){
             var escort=migrationEscort();
-            if(escort!=null&&!withinFollowDistance(escort)&&!tether.holdsBackFromFollow(escort)&&followAdmits(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
+            if(escort!=null&&!withinFollowDistance(escort)&&!tether.holdsBackFromFollow(escort)&&followAdmits(escort))return List.of(followOffer("migration_follow",60,escort,"migration_follow"));
         }
         // A child hearing its parent's call answers so she knows where it is; a newborn beyond follow reach still stays put to be fetched.
         if(heard!=null)return List.of(familyOffer("answer_call",callWant(shaking),"parent_call"));
@@ -2445,7 +2449,7 @@ public final class FamilyLife {
         // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
         if(tether.staying())
             return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
-        if(parent!=null&&!withinFollowDistance(parent)&&!heldBackFromFollow(parent)&&followAdmits(parent))return List.of(familyOffer("follow_parent",followWant(shaking),"follow_parent"));
+        if(parent!=null&&!withinFollowDistance(parent)&&!heldBackFromFollow(parent)&&followAdmits(parent))return List.of(followOffer("follow_parent",followWant(shaking),parent,"follow_parent"));
         return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
     }
     /** An adult's errands compete by strength: every one that applies is offered, and the chooser takes the strongest
@@ -2536,15 +2540,28 @@ public final class FamilyLife {
     private Desire familyOffer(String intentId,double desire,String why) {
         return Desire.offer("family",intentId,null,desire,0,Tier.ORDINARY,()->entity.blockPosition(),()->why);
     }
+    /** A follow keyed on the target body so a failed walk refuses that target until either body moves or the refusal lapses. */
+    private Desire followOffer(String intentId, double desire, YukkuriEntity other, String why) {
+        UUID otherId = other.getUUID();
+        return Desire.offer("family", intentId, otherId, desire, 0, Tier.ORDINARY, () -> {
+            var live = level().getEntity(otherId);
+            return live == null ? List.of(entity.blockPosition()) : List.of(entity.blockPosition(), live.blockPosition());
+        }, () -> why);
+    }
     /** A young's meal: one that found no food in reach is not looked for again on the same facts. */
     private Desire mealOffer(String intentId,double desire,Tier tier,String why) {
         return Desire.offer("family",intentId,null,desire,0,tier,()->feeding.facts("first_meal".equals(intentId)),()->why);
     }
     /** Whether the family act of this tick failed on the facts its offer carried; asked once. */
-    public boolean takeFailed() { return feeding.takeFailed(); }
+    public boolean takeFailed() {
+        boolean failed = followFailed;
+        followFailed = false;
+        return failed || feeding.takeFailed();
+    }
     /** Commits the one offer {@link #offers} chose: re-derives its target through the same pure finders used to peek
      *  it (same tick, so no staleness) and performs the exact mutation the deleted first-match chain used to. */
     public boolean begin(Desire offer) {
+        followFailed = false;
         return switch(offer.intentId()) {
             case "resume" -> task!=Task.NONE;
             case "comfort" -> { if(!(comfortTicks>0&&adult()))yield false; task=Task.COMFORT;taskTicks=0;yield true; }
@@ -2822,7 +2839,7 @@ public final class FamilyLife {
 
     private boolean startFamilyHelp() {
         var helper=closestFamilyHelp();
-        if(helper==null||withinFollowDistance(helper))return false;
+        if(helper==null||withinFollowDistance(helper)||!followAdmits(helper))return false;
         target=helper;task=Task.FOLLOW;taskTicks=0;
         GameplayLog.limited(entity,"family","kin.help",600,"missing kin seeking company adult={} nutrition={}",
                 helper.getUUID(),entity.life().nutrition());
@@ -3200,11 +3217,10 @@ public final class FamilyLife {
         double chase=adult()?1:FamilyTetherMath.ramp(maturity());
         return 1+(Math.min(1.15,1+.075*(gap-radius))-1)*chase;
     }
-    /** Offered only when the walk to that other is not the one that just found no route (a changed stand, start or occupant reopens it). */
+    /** Offered only when the walk to that other has not already been reached and is not the one that just found no route (a changed stand, start or occupant reopens it). */
     private boolean followAdmits(YukkuriEntity other) {
         var stand=followStand(other);
-        if(stand==null)return false;
-        if(bankOnlyFor(other)&&SurfaceApproach.arrived(entity,stand))return false;
+        if(stand==null||followReached(other,stand))return false;
         return route.admits(entity,stand);
     }
     /** O(1) offer guard: do not re-offer stay_home to a bed spot that navigation or retry memory already refused. */
@@ -3495,6 +3511,7 @@ public final class FamilyLife {
                 boolean holdBack=!denial&&(called?!comesWhenCalled(target):heldBackFromFollow(target));
                 if(!denial&&(!entity.life().canRecognize(target)||tether.staying()||holdBack)||stand==null||!denial&&followReached(target,stand)){
                     if(!denial&&stand!=null&&bankOnlyFor(target)&&SurfaceApproach.arrived(entity,stand))callAcrossWater(target);
+                    if(!denial&&taskTicks==0&&stand==null)followFailed=true;
                     stop();return;
                 }
                 entity.getLookControl().setLookAt(target,20,20);
@@ -3507,6 +3524,7 @@ public final class FamilyLife {
                         :route.tick("follow",entity,stand,pace,()->followReached(other,stand),avoid);
                 if(result!=IntentRunner.Result.RUNNING){
                     if(result==IntentRunner.Result.DONE&&bankOnlyFor(other)&&SurfaceApproach.arrived(entity,stand))callAcrossWater(other);
+                    else if(result==IntentRunner.Result.EXHAUSTED||result==IntentRunner.Result.LOST)followFailed=true;
                     stop();
                 }
             }
