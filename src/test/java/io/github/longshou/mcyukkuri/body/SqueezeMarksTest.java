@@ -234,4 +234,39 @@ final class SqueezeMarksTest {
         float lowCap = SqueezeMarks.vomitLossUnits(babyMax, 0.05f, 1f, 0f);
         assertTrue(lowCap <= babyMax * 0.05f + 1e-5f, "loss must conserve remaining filling units");
     }
+
+    @Test void squeezeDeathDependsOnBodyStateNotTimeAndBurstTargetsFreeEnds() {
+        var mesh = reimu();
+        var frame = SqueezeMarks.frameFor(mesh);
+        var dent = new BodyWound(new UUID(0, 41), WoundKind.DENT, 0, 0.3f, 0.3f, 2, 1f, 0, 0, 2, WoundShape.BLUNT, 1f);
+        var crack = new BodyWound(new UUID(0, 42), WoundKind.TEAR, 0, 0.3f, 0.3f, 2, 1f, 0, 0, 2, WoundShape.CUT, 1f, 1.57f);
+
+        // Healthy body never dies from squeezing regardless of force; letting go (force = 0) never triggers death unless empty.
+        assertFalse(SqueezeMarks.isSqueezeLethal(10f, 10f, List.of(dent, crack), 1f));
+        assertFalse(SqueezeMarks.isSqueezeLethal(4f, 10f, List.of(dent, crack), 1f));
+        assertFalse(SqueezeMarks.isSqueezeLethal(1.2f, 10f, List.of(dent, crack), 0f));
+
+        // Glazing warns before death (low health/filling or two severe open cracks).
+        assertFalse(SqueezeMarks.isSqueezeGlazing(0.8f, List.of(dent)));
+        assertTrue(SqueezeMarks.isSqueezeGlazing(0.25f, List.of(dent)));
+        var crack2 = new BodyWound(new UUID(0, 43), WoundKind.TEAR, 3, 0.3f, 0.3f, 2, 1f, 0, 0, 2, WoundShape.CUT, 1f, 1.57f);
+        assertTrue(SqueezeMarks.isSqueezeGlazing(0.42f, List.of(dent, crack, crack2)));
+
+        // Depleted + cracked body under pressure crosses death; same health without cracks is still hurt & saveable.
+        assertFalse(SqueezeMarks.isSqueezeLethal(1.2f, 10f, List.of(dent), 1f));
+        assertTrue(SqueezeMarks.isSqueezeLethal(1.2f, 10f, List.of(dent, crack), 1f));
+        assertTrue(SqueezeMarks.isSqueezeLethal(0.03f, 10f, List.of(), 1f));
+
+        // Death burst cracks target free ends (top, bottom, or far outer flanks) rather than center face.
+        var clampState = new io.github.longshou.mcyukkuri.pose.SqueezeDeform.State(
+                io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0.35f);
+        var freeSites = SqueezeMarks.pickTearSites(mesh, clampState, frame, true, 2);
+        assertFalse(freeSites.isEmpty());
+        float h = frame.halfHeight() * 2f;
+        for (var s : freeSites) {
+            var p = mesh.anchor(s.site().triangle(), s.site().u(), s.site().v());
+            assertTrue(p.y >= 0.72f * h || p.y <= 0.18f * h || Math.abs(p.x) >= 0.80f * frame.halfWidth(),
+                    "death burst crack must land at a free end: " + p);
+        }
+    }
 }

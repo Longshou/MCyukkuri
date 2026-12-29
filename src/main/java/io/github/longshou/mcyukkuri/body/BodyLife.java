@@ -224,6 +224,7 @@ public final class BodyLife {
         updateMobility();
     }
     private void enforceKeptWoundBound(){
+        if(dying>0&&"squeeze".equals(dyingCause))return;
         float cap=SqueezeMarks.maxKeptForWounds(wounds);
         if(cap<=0f){keptGrip=0f;keptClamp=0f;return;}
         float total=keptGrip+keptClamp;
@@ -483,6 +484,67 @@ public final class BodyLife {
         for(var listener:DYING_LISTENERS){try{listener.dying(entity,cause,DYING_TICKS);}catch(RuntimeException ex){MCYukkuri.LOGGER.warn("Dying listener failed",ex);}}
         if(!entity.reactingTo("dying_kin")&&!entity.reactingTo("offer_give"))Performances.play(entity, "sad.dying", Facts.of("dying"));
     }
+    /**
+     * Lethal squeeze burst: freezes the killing shape, splits free-end skin cracks open, expels one final conserved gush of
+     * filling from the mouth, enters {@link #startDying} for last words/kin grief, and leaves the body limp in hand until put down.
+     */
+    public void startSqueezeDeath(DamageSource source,SqueezeDeform.Mode mode,float force){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||dying>0)return;
+        float targetKept=Math.min(SqueezeMarks.MAX_KEPT,Math.max(0.28f,Math.max(0f,force)*SqueezeMarks.MAX_KEPT));
+        if(mode==SqueezeDeform.Mode.GRIP)keptGrip=Math.max(keptGrip,targetKept);
+        else keptClamp=Math.max(keptClamp,targetKept);
+        var mesh=WoundSurface.get(entity.subspecies().assetId());
+        var frame=SqueezeMarks.frameFor(mesh);
+        var liveState=new SqueezeDeform.State(mode,Math.max(0.75f,force),keptGrip,keptClamp);
+        var freeSites=SqueezeMarks.pickTearSites(mesh,liveState,frame,true,2);
+        float matchSq=2.0f*(frame.halfWidth()/SqueezeDeform.REF_W);
+        matchSq*=matchSq;
+        for(var ts:freeSites){
+            if(!mesh.valid(ts.site()))continue;
+            var pos=mesh.anchor(ts.site().triangle(),ts.site().u(),ts.site().v());
+            int match=-1;float best=matchSq;
+            for(int i=0;i<wounds.size();i++){
+                var old=wounds.get(i);
+                if(!old.squeezeCrack()||!mesh.valid(old))continue;
+                float d=mesh.anchor(old).distanceSquared(pos);
+                if(d<best){best=d;match=i;}
+            }
+            BodyWound placed;
+            if(match>=0){
+                var old=wounds.get(match);
+                placed=old.withSeverity(Math.min(3,Math.max(2,old.severity()+1))).withCrackAngle(Float.isFinite(ts.crackAngle())?ts.crackAngle():old.crackAngle());
+                wounds.set(match,placed);
+            }else{
+                placed=new BodyWound(ModRandom.identity(entity.getRandom()),WoundKind.TEAR,ts.site().triangle(),ts.site().u(),ts.site().v(),
+                        2,entity.profile().portionScale(),0,0,2,WoundShape.CUT,BodyWound.minPoints(2),ts.crackAngle());
+                if(wounds.size()<MAX_WOUNDS)wounds.add(placed);
+                else wounds.set(wounds.size()-1,placed);
+            }
+            if(!entity.profile().houseBody())BodyEffects.emit(entity,"hit",0.35f,WoundPlacement.outlet(entity,placed),WoundPlacement.outward(entity,placed));
+        }
+        float avail=Math.max(0f,entity.getHealth()-0.02f);
+        float gush=Math.min(avail,Math.max(0.25f,entity.getMaxHealth()*0.08f));
+        if(gush>0f){
+            entity.setHealth(Math.max(0.02f,entity.getHealth()-gush));
+            if(!entity.profile().houseBody())BodyEffects.emit(entity,"vomit",gush,MouthPlacement.position(entity),entity.getLookAngle());
+        }
+        squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;
+        float frozenGrip=keptGrip,frozenClamp=keptClamp;
+        refreshWounds();
+        keptGrip=frozenGrip;keptClamp=frozenClamp;
+        startDying(source!=null?source:entity.damageSources().generic(),"squeeze");
+        keptGrip=frozenGrip;keptClamp=frozenClamp;
+        syncSqueezeMarksNow();
+        entity.refreshDimensions();
+        entity.operations().onSqueezeDeathBurst();
+        GameplayLog.event(entity,"body","squeeze death burst; mode={} freeCracks={} gush={} kept=({},{}) health={}/{}",
+                mode,freeSites.size(),gush,keptGrip,keptClamp,entity.getHealth(),entity.getMaxHealth());
+    }
+    /** Completes a deferred squeeze death once the player puts the limp body down (or the hold ends). */
+    public void finishSqueezeDeath(){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||dying<=0||!"squeeze".equals(dyingCause))return;
+        finishDying();
+    }
     private void finishDying(){
         terminalKill(dyingSource!=null?dyingSource:entity.damageSources().generic(),true,false,dyingCause);
         if(entity.isAlive())dying=1;
@@ -697,7 +759,18 @@ public final class BodyLife {
     }
     public void tick(){
         if(entity.level().isClientSide||!entity.isAlive())return;
-        if(dying>0){entity.getNavigation().stop();if(--dying==0)finishDying();else if(dying%20==0)entity.syncBody();return;}
+        if(dying>0){
+            entity.getNavigation().stop();
+            if(entity.operations().limpInHand()){
+                if(dying>1){
+                    dying--;
+                    if(dying==40)entity.showReaction("dying_closed","",io.github.longshou.mcyukkuri.status.FaceRules.Tier.LONG);
+                    if(dying%20==0||dying==1)entity.syncBody();
+                }
+                return;
+            }
+            if(--dying==0)finishDying();else if(dying%20==0)entity.syncBody();return;
+        }
         if(entity.inert())return;if(ticks++%200==0)WoundSurface.warm(entity.subspecies().assetId());
         int previousToxin=toxin;
         var life=entity.life();
@@ -838,6 +911,17 @@ public final class BodyLife {
     /** Internal attrition; the cause is kept only for a death this very hit causes. */
     private void damage(float amount,String cause){damage(entity.damageSources().generic(),amount,cause);}
     private void damage(DamageSource source,float amount,String cause){
+        if(dying==0&&!settled&&entity.operations().squeezing()
+                &&("squeeze".equals(cause)||"squeeze_vomit".equals(cause)||LEAK.equals(cause))
+                &&amount>=entity.getHealth()-0.05f){
+            float safe=Math.max(0f,entity.getHealth()-0.05f);
+            if(safe>0f){
+                String previous=internalDamageCause;internalDamageCause=cause;
+                try{entity.hurtInternal(source,safe);}finally{internalDamageCause=previous;}
+            }
+            startSqueezeDeath(source,SqueezeDeform.modeFor(entity.growthScale()*entity.getScale()),1f);
+            return;
+        }
         String previous=internalDamageCause;internalDamageCause=cause;
         try{entity.hurtInternal(source,amount);}finally{internalDamageCause=previous;}
     }

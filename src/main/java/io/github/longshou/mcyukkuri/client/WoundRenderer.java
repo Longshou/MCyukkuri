@@ -373,6 +373,11 @@ final class WoundRenderer {
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
         render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,SqueezeDeform.State.NONE,null);
     }
+    static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
+                       Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,
+                       SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame){
+        render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,squeezeState,squeezeFrame);
+    }
     private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,List<SqueezeMarks.Mark> squeezeMarks,float pregnancy,float contraction,float healthFraction,boolean house,
                        int leakOpacity,boolean supine,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact,
                        SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame){

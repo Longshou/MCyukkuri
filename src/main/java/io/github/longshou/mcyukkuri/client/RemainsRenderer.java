@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.body.HalfFood;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.family.FamilyGeometry;
 import io.github.longshou.mcyukkuri.family.RemainsStem;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.entity.*;
@@ -68,8 +69,11 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         pose.pushPose();
         // The tilt pivots on the ground contact; the source budget keeps it within the body's 12-degree limit.
         if(look.roll()!=0)pose.mulPose(Axis.ZP.rotationDegrees(look.roll()));
+        boolean squeezed=inputs.hasSqueezeShape();
         float spread=scale*fullnessSpread*rotSpread;
-        float sx=spread*look.sx(),sy=scale*Math.max(.15f,look.sy()*fullnessHeight*rotSlump),sz=spread*look.sz();
+        float sx=squeezed?spread:spread*look.sx();
+        float sy=scale*Math.max(.15f,(squeezed?1f:look.sy())*fullnessHeight*rotSlump);
+        float sz=squeezed?spread:spread*look.sz();
         pose.scale(sx,sy,sz);
         draw(key,data,look,inputs,pose,buffers,light,overlay);
         pose.popPose();
@@ -131,7 +135,18 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
     }
     private static void draw(Object key,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         // A corpse never changes pose: skin it once in model space per look (RemainsBake) and replay it under the remains pose.
+        // Squeezed remains keep their individual killing shape, cracks and filling, so they render directly without altering RemainsBake.
         var model=YukkuriModel.get(asset(data));
+        if(inputs.hasSqueezeShape()){
+            var sqState=new SqueezeDeform.State(inputs.keptClamp()>=inputs.keptGrip()?SqueezeDeform.Mode.CLAMP:SqueezeDeform.Mode.GRIP,0f,inputs.keptGrip(),inputs.keptClamp());
+            model.setSqueeze(sqState);
+            try{
+                model.renderRemains(key,inputs,look,pose,buffers.getBuffer(RenderType.entityCutoutNoCull(look.texture())),buffers,light,overlay);
+            }finally{
+                model.clearSqueeze();
+            }
+            return;
+        }
         var shape=inputs.shape();
         RemainsBake.get(new BakeKey(asset(data),look,shape),recorder->{
             var origin=new PoseStack();

@@ -279,6 +279,36 @@ public final class SqueezeMarks {
         return Math.min(current, loss);
     }
 
+    /**
+     * Progressive eyes-glazing warning before squeeze death burst, driven strictly by remaining health/filling ratio and open cracks.
+     */
+    public static boolean isSqueezeGlazing(float healthRatio, List<BodyWound> wounds) {
+        if (healthRatio <= 0.28f) return true;
+        int severeTears = 0;
+        for (var w : wounds) if (w.kind() == WoundKind.TEAR && w.squeezeCrack() && w.severity() >= 2) severeTears++;
+        return severeTears >= 2 && healthRatio <= 0.45f;
+    }
+
+    /**
+     * True when sustained squeezing crosses death strictly from the body's own state (remaining health/filling and accumulated
+     * bruises/cracks) — never from a fixed timer.
+     */
+    public static boolean isSqueezeLethal(float health, float maxHealth, List<BodyWound> wounds, float force) {
+        if (force <= 0f || maxHealth <= 0f) return false;
+        float ratio = Math.clamp(health / maxHealth, 0f, 1f);
+        if (health <= 0.05f || ratio <= 0.04f) return true;
+        int tears = 0, tearSeverity = 0, dentSeverity = 0;
+        for (var w : wounds) {
+            if (w.kind() == WoundKind.TEAR && w.squeezeCrack()) {
+                tears++;
+                tearSeverity += w.severity();
+            } else if (w.kind() == WoundKind.DENT && w.shape() == WoundShape.BLUNT) {
+                dentSeverity += w.severity();
+            }
+        }
+        return force >= 0.7f && ratio <= 0.14f && tears >= 1 && (tearSeverity >= 2 || dentSeverity >= 2);
+    }
+
     /** True if any active {@code DENT/BLUNT} wound covers {@code mark}'s surface site (prevents double-drawing mark + wound). */
     public static boolean coveredByDent(WoundSurface mesh, Mark mark, List<BodyWound> wounds) {
         if (mesh == null || wounds.isEmpty() || !mesh.valid(mark.site())) return false;

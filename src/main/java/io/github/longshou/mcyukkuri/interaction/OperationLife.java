@@ -130,7 +130,7 @@ public final class OperationLife {
     /** Runtime only, of the present hold: ticks since the hand closed hard, whether it ever did, and where it is being lowered to. */
     private int squeezeTicks,lowering,gushFaceTicks;
     private float tearStrain,vomitBuildup;
-    private boolean squeezed;
+    private boolean squeezed, limpInHand;
     private List<BodyWound.Site> gripSites = List.of();
     private boolean[] gripPending = new boolean[0];
     private Vec3 setDown;
@@ -274,9 +274,23 @@ public final class OperationLife {
     public boolean heldBy(Player player){return table==null&&pose!=Pose.NONE&&remaining==OperationRules.UNTIL_LET_GO&&player.getUUID().equals(operator);}
     /** Whether the hand that has it now has squeezed it. */
     public boolean squeezedInHand(){return inHand()&&squeezed;}
+    /** Whether the hand is actively squeezing a living body (not yet burst/limp). */
+    public boolean squeezing(){return pose==Pose.GRIP&&!limpInHand;}
+    /** Whether a burst squeeze victim is hanging limp in the hand awaiting put-down. */
+    public boolean limpInHand(){return limpInHand;}
+    /** Called by {@link BodyLife#startSqueezeDeath} when the squeezed body bursts in hand. */
+    public void onSqueezeDeathBurst(){
+        if(pose!=Pose.GRIP&&pose!=Pose.LIFT)return;
+        limpInHand=true;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;
+        entity.body().setSqueezeCheekFill(0f);
+        entity.body().setSqueezeStruggle(0f,0);
+        entity.body().syncSqueezeMarksNow();
+        GameplayLog.event(entity,"interaction","squeeze death burst limp in hand; actor={} kept={}",
+                operator,round2(entity.body().keptDeformTotal()));
+    }
     /** The hand that squeezed holds on gently again. */
     void ease(){
-        if(pose!=Pose.GRIP)return;
+        if(pose!=Pose.GRIP||limpInHand)return;
         GameplayLog.event(entity,"interaction","squeeze eased; actor={} ticks={} kept_grip={} kept_clamp={}",
                 operator,squeezeTicks,round2(entity.body().keptGrip()),round2(entity.body().keptClamp()));
         pose=Pose.LIFT;squeezeTicks=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;gripSites=List.of();gripPending=new boolean[0];
@@ -303,14 +317,14 @@ public final class OperationLife {
     }
     /** The player lets go: a held body is lowered to where the player points when it fits there, otherwise it drops from the hand. */
     void letGo(Player player){
-        ease();
+        if(!limpInHand)ease();
         // Set down before it knew the hand: the wonder ends here, not at the bottom of the way down.
         endWonder();
-        setDown=pose==Pose.LIFT?pointedSpot(player):null;
+        setDown=pose==Pose.LIFT||limpInHand?pointedSpot(player):null;
         lowering=0;
         entity.syncOperationOperator(-1);
         HandHold.tell(entity,operator,HandHold.Lasting.NONE);
-        GameplayLog.event(entity,"interaction","let go; actor={} pose={} elapsed={} at={}",operator,pose,elapsed,setDown==null?"in_place":setDown);
+        GameplayLog.event(entity,"interaction","let go; actor={} pose={} limp={} elapsed={} at={}",operator,pose,limpInHand,elapsed,setDown==null?"in_place":setDown);
         if(setDown==null)end("released");
     }
     private Vec3 pointedSpot(Player player){
@@ -330,6 +344,7 @@ public final class OperationLife {
      * off and, while the hand is gentle, stroke, praise and squeeze it. None of it ends the hold; only the release does.
      */
     boolean allowsWhileHeld(CareAction action){
+        if(limpInHand)return false;
         return switch(action){
             case COLD,FLICK,TAKE_ACCESSORY -> true;
             case UNWRAP,REMOVE_RAINCOAT -> inHand();
@@ -1012,6 +1027,11 @@ public final class OperationLife {
                     entity.pet().contact(operator,true);
                 }
             }
+            if (limpInHand) {
+                // Burst victim stays limp in hand with its killing shape until put down.
+                entity.body().setSqueezeStruggle(0f, 0);
+                entity.body().setSqueezeCheekFill(0f);
+            } else {
             if (skyLeft == 0 && !entity.life().groggy() && !entity.life().isSleeping()) weighHold(actor);
             // Additive struggle motion driven by fear, pain, temperament, strength and energy (fades out before death).
             {
@@ -1027,8 +1047,10 @@ public final class OperationLife {
                         fear, pain, p.boldness(), p.selfControl(), healthRatio, energyRatio));
                 entity.body().setSqueezeStruggle(sm.intensity(), SqueezeStruggle.styleFlags(sm));
                 if (pose == Pose.GRIP && entity.isAlive() && !entity.body().dying()) {
-                    if (gushFaceTicks == 0 && SqueezeMarks.cheekFillFor(vomitBuildup) < 0.35f && sm.active() && squeezeTicks % 16 == 0) {
-                        entity.showReaction(sm.gritTeeth() ? "squeezed_frown" : "squeezed_sob", "", FaceRules.Tier.SHORT, actor);
+                    boolean glazing = SqueezeMarks.isSqueezeGlazing(healthRatio, entity.body().wounds());
+                    if (gushFaceTicks == 0 && SqueezeMarks.cheekFillFor(vomitBuildup) < 0.35f && squeezeTicks % 16 == 0) {
+                        if (glazing) entity.showReaction("glazed_teary", "", FaceRules.Tier.SHORT, actor);
+                        else if (sm.active()) entity.showReaction(sm.gritTeeth() ? "squeezed_frown" : "squeezed_sob", "", FaceRules.Tier.SHORT, actor);
                     }
                     if (squeezeTicks >= 12 && squeezeTicks % 48 == 0 && !entity.hasDelayedLine()
                             && entity.level().getGameTime() >= entity.nextSpeech(0)) {
@@ -1064,6 +1086,10 @@ public final class OperationLife {
                     }
                     for (int i = 0; i < gripSites.size(); i++) {
                         if (!gripPending[i]) continue;
+                        if (entity.getHealth() <= 0.55f) {
+                            entity.body().startSqueezeDeath(attack(actor), mode, force);
+                            break;
+                        }
                         if (!entity.repeatHitIgnored(attack(actor), 0.5f)) {
                             boolean hit = strikeAt(actor, 0.5f, WoundShape.BLUNT, gripSites.get(i));
                             if (hit) {
@@ -1078,7 +1104,7 @@ public final class OperationLife {
                     }
                     // After bruises form (and before death), sustained pressure progressively splits high-stretch skin into TEAR cracks.
                     boolean bruised = entity.body().wounds().stream().anyMatch(w -> w.kind() == WoundKind.DENT && w.shape() == WoundShape.BLUNT);
-                    if (bruised && entity.isAlive() && !entity.profile().houseBody()) {
+                    if (!limpInHand && bruised && entity.isAlive() && !entity.profile().houseBody()) {
                         tearStrain += SqueezeMarks.tearStrainPerTick(force, softness);
                         if (tearStrain >= 1f) {
                             tearStrain -= 1f;
@@ -1095,12 +1121,12 @@ public final class OperationLife {
                                 }
                             }
                         }
-                        if (squeezeTicks % 18 == 0 && entity.isAlive()) {
+                        if (!limpInHand && squeezeTicks % 18 == 0 && entity.isAlive()) {
                             entity.body().emitSqueezeLeak(force, attack(actor));
                         }
                     }
                     // Hard pressure pushes filling up into the cheeks, holds back briefly, then gushes out the mouth (repeats while pressed).
-                    if (entity.isAlive() && !entity.profile().houseBody() && squeezeTicks >= 10) {
+                    if (!limpInHand && entity.isAlive() && !entity.profile().houseBody() && squeezeTicks >= 10) {
                         if (gushFaceTicks > 0) gushFaceTicks--;
                         float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                         float vomitTrait = io.github.longshou.mcyukkuri.entity.SpeciesTraits.of(entity.getVariant()).vomit();
@@ -1111,7 +1137,7 @@ public final class OperationLife {
                             vomitBuildup -= 1f;
                             float lossUnits = SqueezeMarks.vomitLossUnits(entity.getMaxHealth(), healthRatio, force, vomitTrait);
                             float lost = entity.body().vomit(lossUnits, attack(actor), "squeeze_vomit");
-                            if (lost > 0f) {
+                            if (lost > 0f && !entity.body().dying()) {
                                 gushFaceTicks = 12;
                                 entity.body().setSqueezeCheekFill(0f);
                                 entity.showReaction("distaste_bleh", "", FaceRules.Tier.SHORT, actor);
@@ -1122,7 +1148,12 @@ public final class OperationLife {
                             entity.showReaction("mouth_full_worried", "", FaceRules.Tier.SHORT, actor);
                         }
                     }
+                    if (!limpInHand && entity.isAlive() && !entity.body().dying()
+                            && SqueezeMarks.isSqueezeLethal(entity.getHealth(), entity.getMaxHealth(), entity.body().wounds(), force)) {
+                        entity.body().startSqueezeDeath(attack(actor), mode, force);
+                    }
                 }
+            }
             }
         }else if(pose==Pose.SUPINE||pose==Pose.BOX||pose==Pose.VIBRATE||pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN){
             if(table==null)moveTo(anchor);
@@ -1478,8 +1509,10 @@ public final class OperationLife {
         endWonder();
         skyLeft = 0;
         if (inHand()) heldAt = entity.level().getGameTime();
+        boolean wasLimp = limpInHand;
+        limpInHand = false;
         // A gentle put-down or grip release needs the hand actor before fields are cleared.
-        var holder = (wasLift || wasGrip) && entity.isAlive() ? loadedOperator() : null;
+        var holder = (wasLift || wasGrip) && !wasLimp && entity.isAlive() ? loadedOperator() : null;
         boolean wasRolling = pose == Pose.ROLL;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
@@ -1530,6 +1563,10 @@ public final class OperationLife {
                 entity.speak("kin_released_sob");
             }
             KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
+        }
+        if (wasLimp && entity.isAlive() && entity.body().dying()) {
+            entity.body().finishSqueezeDeath();
+            return returnInserted();
         }
         return returnInserted();
     }

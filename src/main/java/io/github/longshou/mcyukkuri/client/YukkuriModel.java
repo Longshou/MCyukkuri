@@ -39,6 +39,8 @@ import io.github.longshou.mcyukkuri.pose.ReproductionPose;
 import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.pose.Rig.Bone;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
+import io.github.longshou.mcyukkuri.body.SqueezeMarksTags;
+import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
 import io.github.longshou.mcyukkuri.pose.Skin;
@@ -2525,7 +2527,13 @@ public final class YukkuriModel {
     // ==== remains ====
     /** The remains data a frame reads, derived once per synced snapshot (RemainsRenderer caches it per entity). */
     record RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
-                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){
+                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk,
+                         float keptGrip,float keptClamp,List<BodyWound> wounds){
+        RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
+                      int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){
+            this(rotStage,packedSigns,fullness,subspeciesFlags,accessory,headwear,hairLoss,medal,wear,junk,0f,0f,List.of());
+        }
+        boolean hasSqueezeShape(){return keptGrip>0.005f||keptClamp>0.005f||!wounds.isEmpty();}
         /** The mesh-shaping inputs alone: the same value for every corpse that bakes to the same mesh (fullness only scales the pose). */
         RemainsInputs shape(){return new RemainsInputs(rotStage,packedSigns,1,subspeciesFlags,accessory,headwear,hairLoss,medal,wear&CareWearRenderer.RAINCOAT,junk);}
     }
@@ -2534,33 +2542,48 @@ public final class YukkuriModel {
         var body=data.getCompound("Body");
         // Remains never draw the dead body's own wounds or marks: the death cause picks one fixed look (RemainsAssets), so a corpse
         // is a static mesh baked once (RemainsBake). Only the rot stage adds mould, as one fixed sign set per stage (no per-corpse seed).
+        // Exception: squeezed remains carry their killing shape, deformation-derived TEAR cracks and DENT bruises.
         // Decay shows as mould patches (stale: middle tier, rotten: terminal) over the discoloured, sagging body (RemainsRenderer squashes it).
         int rotStage=RemainsRot.stage(data);
         int packedSigns=BodySigns.pack(rotStage==2?8:rotStage==1?4:0,false,false,false);
         float foodCapacity=CorpseFood.capacity(data);
         float fullness=foodCapacity<=0?0:Math.clamp(CorpseFood.remaining(data)/foodCapacity,0,1);
+        float keptGrip=SqueezeMarksTags.readKeptGrip(body),keptClamp=SqueezeMarksTags.readKeptClamp(body);
+        List<BodyWound> squeezeWounds=List.of();
+        if(keptGrip>0.005f||keptClamp>0.005f){
+            var mesh=WoundSurface.get(id);
+            squeezeWounds=WoundTags.read(body).stream()
+                    .filter(w->mesh.valid(w)&&(w.squeezeCrack()||(w.kind()==WoundKind.DENT&&w.shape()==WoundShape.BLUNT)))
+                    .toList();
+        }
         return new RemainsInputs(rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
                 !data.contains("Accessory")||data.getBoolean("Accessory"),data.getInt("Headwear"),body.getInt("HairLoss"),data.getInt("Medal"),
-                0,JunkHeadwear.read(data));
+                0,JunkHeadwear.read(data),keptGrip,keptClamp,squeezeWounds);
     }
     void renderRemains(Object key,RemainsInputs in,RemainsAssets.Look look,PoseStack stack,VertexConsumer buffer,
                               MultiBufferSource buffers,int light,int overlay){
         String face=look.face();
         boolean house=id.startsWith("house_");
-        var wounds=List.<BodyWound>of();int packedSigns=in.packedSigns();float fullness=in.fullness();
+        var wounds=in.wounds();int packedSigns=in.packedSigns();float fullness=in.fullness();
         var signs=WoundRenderer.signs(key,REMAINS_SEED,id,packedSigns,0,wounds);
-        drawingSurfaceMarks=!signs.isEmpty()&&woundGeometryCompatible();
-        drawingWoundedBody=false;
+        boolean compatible=woundGeometryCompatible();
+        drawingSurfaceMarks=(!signs.isEmpty()||!wounds.isEmpty())&&compatible;
+        drawingWoundedBody=!wounds.isEmpty()&&compatible&&HairWoundAssets.model(id)!=null;
+        boolean hasRealCracks=wounds.stream().anyMatch(BodyWound::squeezeCrack);
         setCarrying(false);setPregnancy(0,0);setDelivery(null);setExpression(face);setWear(in.wear()&~CareWearRenderer.RAINCOAT);
         hatScale=HatScale.factor(in.subspeciesFlags());
         hatProp=SubspeciesLife.Kind.values()[in.subspeciesFlags()&15].hatProp();
         boolean accessory=in.accessory();
         int headwear=in.headwear();hatDamageDraw.visual(headwear);
         try{
+            if(drawingWoundedBody)woundDisplay=HairWoundRenderer.prepare(key,this,id,face,wounds,packedSigns,fullness,in.hairLoss(),
+                    hatProp==null&&accessory,headwear,0f);
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
-            if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay);
+            if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay,
+                    squeezeState,squeezeState.active()?squeezeFrame():null);
+            if(woundDisplay!=null)woundDisplay.render(world,0,stack,buffers,light,overlay);
             // Taken last: the body and wound passes above still write into their own buffers.
-            if(look.overlay()!=null)renderRemainsSkin(stack,buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
+            if(look.overlay()!=null&&!hasRealCracks)renderRemainsSkin(stack,buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
             if(accessory)renderBadge(in.medal(),stack,buffers,light,overlay);
             if(accessory)renderReplacementHat(stack,buffers,light,overlay);
             renderJunkHat(in.junk(),stack,buffers,light,overlay);

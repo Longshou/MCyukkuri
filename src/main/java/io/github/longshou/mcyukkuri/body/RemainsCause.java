@@ -28,6 +28,8 @@ public final class RemainsCause {
     /** Server side, at the death snapshot. {@code internal} is the body's own cause string, empty when none. */
     public static String category(DamageSource source, String internal, boolean stemDepletion, boolean sukkiriExhaustion) {
         if (stemDepletion) return STARVED;
+        String detail = internal == null ? "" : internal;
+        if ("squeeze".equals(detail) || "squeeze_vomit".equals(detail)) return CRUSHED;
         if (source != null && !generic(source)) {
             if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_LIGHTNING)) return BURNED;
             if (source.is(DamageTypes.STARVE) || source.is(DamageTypes.DRY_OUT)) return STARVED;
@@ -39,7 +41,6 @@ public final class RemainsCause {
                     || source.is(DamageTypes.DRAGON_BREATH) || source.is(Consumables.SPICE_DAMAGE)) return SICK;
             return VIOLENT;
         }
-        String detail = internal == null ? "" : internal;
         if (detail.startsWith("core_")) return VIOLENT;
         switch (detail) {
             case "old_age" -> { return NATURAL; }
