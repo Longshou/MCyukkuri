@@ -2624,6 +2624,21 @@ public final class YukkuriModel {
         bodyCenterX();
         return remainsSkinFrame==null?0f:(remainsSkinFrame[4]+remainsSkinFrame[5]/2)/16f;
     }
+    /** Half-width of the rest bodySurface bounds, in model blocks. */
+    float bodyHalfWidth(){
+        bodyCenterX();
+        return remainsSkinFrame==null?SqueezeDeform.REF_W/16f:remainsSkinFrame[2]/16f;
+    }
+    /** Half-height of the rest bodySurface bounds, in model blocks. */
+    float bodyHalfHeight(){
+        bodyCenterX();
+        return remainsSkinFrame==null?SqueezeDeform.REF_CY/16f:remainsSkinFrame[5]*0.5f/16f;
+    }
+    /** Half-depth of the rest bodySurface bounds, in model blocks. */
+    float bodyHalfDepth(){
+        bodyCenterX();
+        return remainsSkinFrame==null?SqueezeDeform.REF_CY/16f:remainsSkinFrame[3]/16f;
+    }
     /**
      * The remains skin overlay: a cylindrical map over the rest skin (u around the body with the face at .5, v from the top to
      * the sole), drawn just outside the posed skin. Triangles an injury has replaced keep their own wound art.

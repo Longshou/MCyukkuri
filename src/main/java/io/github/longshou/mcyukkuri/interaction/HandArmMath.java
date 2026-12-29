@@ -63,8 +63,12 @@ public final class HandArmMath {
      */
     public record HeldOffset(float x, float y, float z, float forward, float shoulderRelY, float gripBack, boolean twoHands) {}
 
+    /** Right-handed orthonormal arm frame whose {@code y} axis runs from shoulder pivot toward the wrist tip. */
+    public record ArmBasis(Vec x, Vec y, Vec z) {}
+
     /** Camera-space (+X right, +Y up, -Z forward) arm placement whose +Y axis points along {@code dir} from {@code pivot}. */
-    public record FirstPersonArm(boolean right, float pivotX, float pivotY, float pivotZ, float dirX, float dirY, float dirZ) {}
+    public record FirstPersonArm(boolean right, float pivotX, float pivotY, float pivotZ,
+                                 float dirX, float dirY, float dirZ, ArmBasis basis) {}
 
     /** Model-space ray (facing -Z, feet at y=0) where a gripping thumb, finger, or clamping palm presses the skin. */
     public record ContactRay(String slot, Vec origin, Vec target) {}
@@ -192,9 +196,44 @@ public final class HandArmMath {
     private static Vec addScale(Vec a, Vec b, float s) { return new Vec(a.x + b.x * s, a.y + b.y * s, a.z + b.z * s); }
     private static Vec sub(Vec a, Vec b) { return new Vec(a.x - b.x, a.y - b.y, a.z - b.z); }
     private static float dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+    private static Vec cross(Vec a, Vec b) {
+        return new Vec(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+    }
     private static Vec unit(Vec v) {
         float len = (float) Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
         return len < 1e-5f ? new Vec(0f, 0f, -1f) : new Vec(v.x / len, v.y / len, v.z / len);
+    }
+
+    /**
+     * Builds a right-handed arm basis around unit {@code dir} (local {@code +Y}) twisted so a flat face of the vanilla
+     * rectangular arm meets the skin instead of a 45-degree corner:
+     * {@code alignXFace == false} (single-hand GRIP) keeps local {@code X} perpendicular to {@code alignNormal} ({@code bodyUp}),
+     * putting the broad {@code +-Z} wrist face flush under the waist;
+     * {@code alignXFace == true} (two-hand CLAMP) keeps local {@code Z} perpendicular to {@code alignNormal} ({@code bodyRight}),
+     * putting the flat {@code +-X} side face flush against the flank.
+     */
+    public static ArmBasis flatArmBasis(Vec dir, Vec alignNormal, boolean alignXFace) {
+        Vec y = unit(dir);
+        Vec n = unit(alignNormal);
+        if (!alignXFace) {
+            Vec c = cross(y, n);
+            if (dot(c, c) < 1e-6f) c = cross(y, new Vec(0f, 0f, 1f));
+            if (dot(c, c) < 1e-6f) c = new Vec(1f, 0f, 0f);
+            Vec x = unit(c);
+            Vec z = unit(cross(x, y));
+            return new ArmBasis(x, y, z);
+        }
+        Vec c = cross(n, y);
+        if (dot(c, c) < 1e-6f) c = cross(new Vec(0f, 1f, 0f), y);
+        if (dot(c, c) < 1e-6f) c = new Vec(0f, 0f, 1f);
+        Vec z = unit(c);
+        Vec x = unit(cross(y, z));
+        return new ArmBasis(x, y, z);
+    }
+
+    /** Exact support distance along unit {@code normal} of the vanilla arm cross-section oriented by {@code basis}. */
+    public static float flatArmSupportAlong(ArmBasis basis, Vec normal, float armHalfX, float armHalfZ) {
+        return armHalfX * Math.abs(dot(basis.x(), normal)) + armHalfZ * Math.abs(dot(basis.z(), normal));
     }
 
     /**
@@ -355,12 +394,14 @@ public final class HandArmMath {
             var shoulder = new Vec(s * 0.36f, -0.44f, -0.06f);
             var grip = singleGripPoint(bodyCenter, bodyUp, bodyBack, halfHeight, halfDepth, p);
             Vec target = grip;
-            for (int i = 0; i < 3; i++) {
+            ArmBasis basis = null;
+            for (int i = 0; i < 4; i++) {
                 var d = unit(sub(target, shoulder));
-                float ext = armSupportAlong(d, bodyUp, armHalfX, armHalfZ);
+                basis = flatArmBasis(d, bodyUp, false);
+                float ext = flatArmSupportAlong(basis, bodyUp, armHalfX, armHalfZ);
                 target = addScale(grip, bodyUp, -ext);
             }
-            return List.of(aim(!leftMain, shoulder, target));
+            return List.of(aim(!leftMain, shoulder, target, basis));
         }
         var arms = new FirstPersonArm[2];
         for (int idx = 0; idx < 2; idx++) {
@@ -369,17 +410,23 @@ public final class HandArmMath {
             var shoulder = new Vec(side * 0.48f, -0.42f, -0.08f);
             var grip = clampGripPoint(bodyCenter, bodyRight, bodyUp, bodyBack, halfWidth, halfHeight, halfDepth, right, p, armHalfZ);
             Vec target = grip;
-            for (int i = 0; i < 3; i++) {
+            ArmBasis basis = null;
+            for (int i = 0; i < 4; i++) {
                 var d = unit(sub(target, shoulder));
-                float ext = armSupportAlong(d, bodyRight, armHalfX, armHalfZ);
+                basis = flatArmBasis(d, bodyRight, true);
+                float ext = flatArmSupportAlong(basis, bodyRight, armHalfX, armHalfZ);
                 target = addScale(grip, bodyRight, side * ext);
             }
-            arms[idx] = aim(right, shoulder, target);
+            arms[idx] = aim(right, shoulder, target, basis);
         }
         return List.of(arms[0], arms[1]);
     }
 
     private static FirstPersonArm aim(boolean right, Vec shoulderHint, Vec target) {
+        return aim(right, shoulderHint, target, null);
+    }
+
+    private static FirstPersonArm aim(boolean right, Vec shoulderHint, Vec target, ArmBasis basis) {
         float dx = target.x - shoulderHint.x, dy = target.y - shoulderHint.y, dz = target.z - shoulderHint.z;
         float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1e-4f) {
@@ -391,6 +438,6 @@ public final class HandArmMath {
                 target.x - dx * ARM_TIP_BLOCKS,
                 target.y - dy * ARM_TIP_BLOCKS,
                 target.z - dz * ARM_TIP_BLOCKS,
-                dx, dy, dz);
+                dx, dy, dz, basis);
     }
 }

@@ -33,6 +33,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -301,8 +302,14 @@ public final class PlayerHandPoseClient {
         var camPos = camera.getPosition();
         var camRot = camera.rotation();
         var invCam = new Quaternionf(camRot).conjugate();
-        // Match YukkuriRenderer's exact rest-center pivot, body yaw and LookUp.lean tilt so the arm touches the drawn skin.
-        var bodyCenterWorld = body.getPosition(partialTick).add(0.0, pose.halfHeight, 0.0).subtract(camPos);
+        // Match YukkuriRenderer's exact drawn rest bounds, pivot, body yaw and LookUp.lean tilt so the arm meets the drawn skin.
+        var model = YukkuriModel.get(body.assetId());
+        float renderScale = body.growthScale() * body.getScale();
+        float modelCenterY = model.bodyCenterY() * renderScale;
+        float modelHalfW = model.bodyHalfWidth() * renderScale;
+        float modelHalfH = model.bodyHalfHeight() * renderScale;
+        float modelHalfD = model.bodyHalfDepth() * renderScale;
+        var bodyCenterWorld = body.getPosition(partialTick).add(0.0, modelCenterY, 0.0).subtract(camPos);
         var centerCam = invCam.transform(new Vector3f((float) bodyCenterWorld.x, (float) bodyCenterWorld.y, (float) bodyCenterWorld.z));
         float bodyYaw = Mth.lerp(partialTick, body.yBodyRotO, body.yBodyRot);
         float leanDeg = LookUp.currentLean(body);
@@ -310,14 +317,17 @@ public final class PlayerHandPoseClient {
         var rightCam = invCam.transform(modelRot.transform(new Vector3f(1f, 0f, 0f)));
         var upCam = invCam.transform(modelRot.transform(new Vector3f(0f, 1f, 0f)));
         var backCam = invCam.transform(modelRot.transform(new Vector3f(0f, 0f, 1f)));
+        // When the held body faces the camera, model +X points camera-left: align rightCam to camera +X so arms never cross.
+        if (rightCam.x < 0f) rightCam.negate();
+        // Keep backCam pointing away from camera (-Z) so the hand always tucks under/behind the front chin.
+        if (backCam.z > 0f) backCam.negate();
 
-        float halfDepth = pose.halfWidth * 0.8f;
-        var goals = HandArmMath.firstPersonInFrame(pose.mode, pose.worldScale, leftMain,
+        var goals = HandArmMath.firstPersonInFrame(pose.mode, renderScale, leftMain,
                 new HandArmMath.Vec(centerCam.x, centerCam.y, centerCam.z),
                 new HandArmMath.Vec(rightCam.x, rightCam.y, rightCam.z),
                 new HandArmMath.Vec(upCam.x, upCam.y, upCam.z),
                 new HandArmMath.Vec(backCam.x, backCam.y, backCam.z),
-                pose.halfWidth, pose.halfHeight, halfDepth, squeeze, armHalfX, armHalfZ);
+                modelHalfW, modelHalfH, modelHalfD, squeeze, armHalfX, armHalfZ);
         if (goals.isEmpty()) return;
 
         var buffers = mc.renderBuffers().bufferSource();
@@ -329,7 +339,15 @@ public final class PlayerHandPoseClient {
             boolean right = goal.right();
             var arm = ARMS[right ? 1 : 0];
             arm.pivot.set(goal.pivotX(), goal.pivotY(), goal.pivotZ());
-            arm.turn.rotationTo(new Vector3f(0f, 1f, 0f), new Vector3f(goal.dirX(), goal.dirY(), goal.dirZ()));
+            if (goal.basis() != null) {
+                var b = goal.basis();
+                arm.turn.setFromNormalized(new Matrix3f(
+                        b.x().x(), b.x().y(), b.x().z(),
+                        b.y().x(), b.y().y(), b.y().z(),
+                        b.z().x(), b.z().y(), b.z().z()));
+            } else {
+                arm.turn.rotationTo(new Vector3f(0f, 1f, 0f), new Vector3f(goal.dirX(), goal.dirY(), goal.dirZ()));
+            }
             arm.away = true;
             boolean main = right != leftMain;
             drawArm(player, renderer, poseStack, buffers, light, right, slim, arm, main ? player.getMainHandItem() : player.getOffhandItem());
