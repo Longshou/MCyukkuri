@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.network.HandPayload;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -150,7 +151,12 @@ public final class PlayerHandPoseClient {
             String contact = y.contactPose();
             var mode = contact.equals("GRIP") ? HandArmMath.Mode.SQUEEZE : contact.equals("LIFT") ? HandArmMath.Mode.HOLD : HandArmMath.Mode.NONE;
             if (mode == HandArmMath.Mode.NONE) continue;
-            HELD.put(op, new Pose(mode, id, y.growthScale() * y.getScale(), y.getBbWidth() * 0.5f, y.getBbHeight() * 0.5f));
+            float kg = y.keptGrip(), kc = y.keptClamp();
+            float kx = Math.max(SqueezeDeform.axisScaleX(kg, kc), SqueezeDeform.axisScaleZ(kg, kc));
+            float ky = SqueezeDeform.axisScaleY(kg, kc);
+            HELD.put(op, new Pose(mode, id, y.growthScale() * y.getScale(),
+                    y.getBbWidth() * 0.5f / Math.max(0.25f, kx),
+                    y.getBbHeight() * 0.5f / Math.max(0.25f, ky)));
         }
     }
 
@@ -176,9 +182,12 @@ public final class PlayerHandPoseClient {
         }
         if (pose.mode != HandArmMath.Mode.NONE) {
             float partial = ageInTicks - (float) Math.floor(ageInTicks);
-            float squeeze = (pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE)
-                    && player.level().getEntity(pose.bodyId) instanceof YukkuriEntity body
-                    ? SqueezeClient.pressure(body, partial) : 0f;
+            float squeeze = 0f;
+            if ((pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE)
+                    && player.level().getEntity(pose.bodyId) instanceof YukkuriEntity body) {
+                var st = SqueezeClient.state(body, partial);
+                squeeze = st.mode() == SqueezeDeform.Mode.GRIP ? st.gripTotal() : st.clampTotal();
+            }
             raised.pose = HandArmMath.thirdPerson(pose.mode, pose.worldScale, pose.halfWidth, pose.halfHeight,
                     player.getMainArm() == HumanoidArm.LEFT, player.isCrouching(),
                     netHeadYawDeg * Mth.DEG_TO_RAD, headPitchDeg * Mth.DEG_TO_RAD, ageInTicks, squeeze);
@@ -226,9 +235,12 @@ public final class PlayerHandPoseClient {
         }
         HandArmMath.FirstPersonArm goal = null;
         if (pose.mode != HandArmMath.Mode.NONE) {
-            float squeeze = (pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE)
-                    && mc.level.getEntity(pose.bodyId) instanceof YukkuriEntity body
-                    ? SqueezeClient.pressure(body, partialTick) : 0f;
+            float squeeze = 0f;
+            if ((pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE)
+                    && mc.level.getEntity(pose.bodyId) instanceof YukkuriEntity body) {
+                var st = SqueezeClient.state(body, partialTick);
+                squeeze = st.mode() == SqueezeDeform.Mode.GRIP ? st.gripTotal() : st.clampTotal();
+            }
             for (var each : HandArmMath.firstPerson(pose.mode, pose.worldScale, leftMain, handsAt(mc, pose, partialTick),
                     pose.halfWidth, pose.halfHeight, time, squeeze)) if (each.right() == right) goal = each;
         }

@@ -715,7 +715,13 @@ public final class Hop implements Action {
             return new Running(flight.size() + SETTLE - air, TravelMode.PASS);
         }
         var p = flight.get(++air);
-        if (air > 1 && launchYaw != landingYaw) {
+        if (!aboard && seat == null && body.body() != null && body.body().keptDeformTotal() > 0.05f) {
+            float r = Math.clamp(body.body().keptDeformTotal() / io.github.longshou.mcyukkuri.body.SqueezeMarks.MAX_KEPT, 0f, 1f);
+            float frac = (float) air / Math.max(1, flight.size() - 1);
+            float side = ((startTick / 10L & 1L) == 0L) ? 1f : -1f;
+            float baseYaw = launchYaw != landingYaw ? (float) HopHeading.flightYaw(launchYaw, landingYaw, air, flight.size() - 1) : landingYaw;
+            Motor.face(body, baseYaw + side * 22f * r * Mth.sin(frac * Mth.PI));
+        } else if (air > 1 && launchYaw != landingYaw) {
             float yaw = (float) HopHeading.flightYaw(launchYaw, landingYaw, air, flight.size() - 1);
             Motor.face(body, yaw + (aboard ? seatHost.entity().getYRot() : 0));
         }
