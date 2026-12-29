@@ -255,21 +255,13 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         }
     }
 
+    /** Pure read of reclaim desire from the last ended attempt's stall record (never mutates during offer evaluation). */
     private double reclaimWant(PlacedHatEntity hat) {
-        var hCell = cell(hat);
-        var hForm = form(hat);
+        boolean same = Objects.equals(reclaimCell, cell(hat)) && Objects.equals(reclaimForm, form(hat));
         double dist = hat.distanceTo(body);
-        if (!Objects.equals(reclaimCell, hCell) || !Objects.equals(reclaimForm, hForm)) {
-            reclaimCell = hCell;
-            reclaimForm = hForm;
-            reclaimBestDist = dist;
-            reclaimStreak = 0;
-        } else if (dist <= reclaimBestDist - 2.0) {
-            reclaimBestDist = dist;
-            reclaimStreak = 0;
-        }
+        int streak = same && dist > reclaimBestDist - 2.0 ? reclaimStreak : 0;
         boolean urgentFood = body.life().nutrition() < HungerDrive.URGENT;
-        return WaterHome.reclaimWant(num("reclaim", 85), reclaimStreak, body.life().nutrition(), dist, urgentFood);
+        return WaterHome.reclaimWant(num("reclaim", 85), streak, body.life().nutrition(), dist, urgentFood);
     }
 
     @Override protected boolean interruptible() {
