@@ -7,6 +7,7 @@
 1. 先核对 [术语表](../wiki/glossary.md) 与 [设定差异](../wiki/hakkei-reference/lore/conflicts.md)，避开东方原作超自然借词与已被项目否决的设定。
 2. 按场景归属读对应专题：[生活专题总表](../wiki/life-settings-coverage.md)（如 [宠物生活与襁褓](../wiki/pet-life.md)、[野外与交互](../wiki/wild-life.md)、[城市边缘生活](../wiki/city-life.md)、[金银章系统参考](../wiki/badges.md)、[人类世界](../wiki/hakkei-reference/world/human-world.md)），并查 [生活情景](../wiki/hakkei-reference/world/events.md) 与 [作品事件](../wiki/hakkei-reference/events/special-events.md) 了解行为起因与反应对象。
 3. 再读 [对白总览](../wiki/hakkei-reference/dialogue/README.md) 下的 [通用短语](../wiki/hakkei-reference/dialogue/common-phrases.md)、[种族口吻](../wiki/hakkei-reference/dialogue/species-variants.md)、[成长与语言](../wiki/hakkei-reference/dialogue/growth-stages.md)、[场景例句](../wiki/hakkei-reference/dialogue/scene-lines.md) 与 [作品对白证据](../wiki/hakkei-reference/dialogue/evidence.md)，确定说话者的称呼、拟人词、幼语近音词形和真实意图。
+4. 写／改／审台词前配合技能 [yukkuri-voice](../.agents/skills/yukkuri-voice/SKILL.md)，运行 `<py> scripts/voice_bank.py --query --species <种> --identity <身份> --stage <阶段>` 从 [分阶段语气库](../art/dialogue/voice-bank/README.md) 拉取实证原句、反例与对比，完稿后运行 `--lint` 自检。
 
 ## 2. 台词文件组织与选句链
 

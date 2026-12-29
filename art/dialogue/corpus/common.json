@@ -120,7 +120,7 @@
       "status": "ready",
       "kind": "action_reduplication",
       "forms": {
-        "baby": {"zh": "吧唧，吧唧。", "ja": "むーちゃ、むーちゃ。", "en": "Nom, nom."},
+        "baby": {"zh": "嚼嚼。", "ja": "むーちゃ、むーちゃ。", "en": "Munch munch."},
         "adult": {"zh": "嚼嚼。", "ja": "むーしゃむーしゃ。", "en": "Munch munch."}
       }
     },
@@ -169,8 +169,8 @@
       "status": "ready",
       "kind": "feeling",
       "forms": {
-        "baby": {"zh": "粉幸福！幸胡！", "ja": "しあわちぇ！", "en": "So happy!"},
-        "juvenile": {"zh": "粉幸福！幸胡！", "ja": "しあわちぇ！", "en": "So happy!"},
+        "baby": {"zh": "幸胡！", "ja": "しあわちぇ！", "en": "So happy!"},
+        "juvenile": {"zh": "幸胡！", "ja": "しあわちぇ！", "en": "So happy!"},
         "adult": {"zh": "幸福！", "ja": "しあわせ！", "en": "So happy!"}
       }
     },
@@ -235,7 +235,7 @@
     },
     {
       "id": "refusal_da",
-      "zh": "不要哒。",
+      "zh": "不要。",
       "ja": "いやだ。",
       "en": "No!",
       "basis": ["D01"],
@@ -262,7 +262,7 @@
     },
     {
       "id": "home_declaration_term",
-      "zh": "家园宣言",
+      "zh": "住家宣言",
       "ja": "おうち宣言",
       "en": "home declaration",
       "basis": ["E10", "E12"],
@@ -287,7 +287,7 @@
       "status": "ready",
       "kind": "place_word",
       "forms": {
-        "baby": {"zh": "油库气普雷啾", "ja": "ゆっくちぷれいちゅ", "en": "easy pway"},
+        "baby": {"zh": "油库里普雷斯", "ja": "ゆっくりプレイス", "en": "easy place"},
         "adult": {"zh": "油库里普雷斯", "ja": "ゆっくりプレイス", "en": "easy place"}
       }
     },
@@ -552,10 +552,10 @@
     },
     {
       "id": "narrate_own_action",
-      "zh": "把自己正在做或打算做的事直接说出来。",
-      "ja": "自分の行動や予定をそのまま口に出す。",
-      "en": "Narrate the speaker's own current action or plan directly.",
-      "basis": ["L36"],
+      "zh": "可以偶尔说出自己正在做或打算做的事，但不要一直白描/报幕（优先说想要、害怕和看法）。",
+      "ja": "自分の行動や予定をたまになら口に出してよいが、ずっと実況し続けない（望み・恐れ・見方を優先する）。",
+      "en": "May occasionally state a current action or plan, but avoid continuous self-narration (prefer wants, fears, and opinions).",
+      "basis": ["L36", "P"],
       "status": "rule",
       "kind": "narration_rule"
     },
@@ -621,7 +621,7 @@
       "basis": ["L36", "F21", "P"],
       "status": "rule",
       "kind": "address_table",
-      "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先先", "owner": "饲主先生"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "hostile": {"rude": "粪人类", "served": "粪奴隶"}, "requires_recognition": true}
+      "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先森", "owner": "饲主先生"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "hostile": {"rude": "粪人类", "served": "粪奴隶"}, "requires_recognition": true}
     },
     {
       "id": "human_kind_address",

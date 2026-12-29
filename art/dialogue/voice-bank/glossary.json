@@ -1,0 +1,2164 @@
+{
+  "schema_version": "2.0",
+  "purpose": "Deterministic terminology, allowed Chinese aliases, and AquesTalk1 Japanese pronunciations decided by user on 2026-12-29.",
+  "rule_priority": "user latest (2026-12-29 glossary & skip verdicts) > wiki/setting/*.md 已定 > docs/DIALOGUE_STYLE.md > wiki/pages/ > raw novel phrasing",
+  "taxonomy": {
+    "species": [
+      "*",
+      "reimu",
+      "marisa",
+      "aquatic_marisa",
+      "kotatsu_marisa",
+      "shell_marisa",
+      "house_marisa",
+      "dos_marisa",
+      "alice",
+      "patchouli",
+      "myon",
+      "chen",
+      "remilia",
+      "flandre"
+    ],
+    "identity": [
+      "*",
+      "pet",
+      "wild",
+      "stray",
+      "house",
+      "special"
+    ],
+    "stage": [
+      "*",
+      "baby",
+      "juvenile",
+      "young",
+      "adult"
+    ],
+    "scene": [
+      "greet",
+      "food",
+      "sukkiri_repro",
+      "birth_young",
+      "home_nest",
+      "play",
+      "work_guard",
+      "bath_clean",
+      "wear_ornament",
+      "weather_temp",
+      "water",
+      "exam_badge",
+      "scold_rules",
+      "plead_mercy",
+      "pain_hurt",
+      "loss_death",
+      "human_contact",
+      "sleep",
+      "excretion",
+      "general"
+    ],
+    "emotion": [
+      "happy",
+      "proud",
+      "warm",
+      "calm",
+      "shy_fluster",
+      "puzzled",
+      "greedy",
+      "annoyed",
+      "defiant",
+      "timid_wary",
+      "panic_fear",
+      "anger_cocky",
+      "pain_cry",
+      "broken_despair",
+      "sleepy",
+      "neutral"
+    ],
+    "register": [
+      "daily",
+      "repro",
+      "abuse_pain",
+      "anti_pattern"
+    ]
+  },
+  "canonical_terms": [
+    {
+      "id": "yukkuri_core",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "油库里",
+        "油库气",
+        "悠闲"
+      ],
+      "canonical_zh": "油库里 / 油库气",
+      "allowed_zh": [
+        "油库里",
+        "油库气"
+      ],
+      "allowed_ja": [
+        {
+          "id": "yukkuri_baby",
+          "text": "ゆっくち",
+          "koe": "ゆっくち。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "yukkuri_adult",
+          "text": "ゆっくり",
+          "koe": "ゆっくり。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里最核心的万能词，既指这个物种本身，也用来表达“安全、舒服、开心、慢慢来”；幼体口音会发成“油库气”。",
+      "note": "核心音译词，兼作问候、评价安全舒适与开心；幼语保留“油库气”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.655+00:00"
+    },
+    {
+      "id": "welcome_phrase",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "油库里洗跌一跌捏",
+        "油库气洗切一切捏",
+        "一起悠闲吧"
+      ],
+      "canonical_zh": "油库里洗跌一跌捏！ / 油库气洗切一切捏！",
+      "allowed_zh": [
+        "油库里洗跌一跌捏！",
+        "油库气洗切一切捏！"
+      ],
+      "allowed_ja": [
+        {
+          "id": "welcome_reimu_a",
+          "text": "ゆっくりしていってね！",
+          "koe": "ゆっくり/していってねー。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "welcome_reimu_b",
+          "text": "ゆっくちしちぇいっちぇにぇ！",
+          "koe": "ゆっくち/しちぇいっちぇにぇー。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里最具辨识度的经典开场欢迎语，平时打招呼或遇到友善对象时会喊，幼儿会含糊成“洗切一切捏”。",
+      "note": "D01 固定识别欢迎语，保留音译与幼语差异，不意译为普通寒暄。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.659+00:00"
+    },
+    {
+      "id": "yukkuri_place",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "悠闲之地",
+        "油库里普雷斯",
+        "油库气普雷啾",
+        "油库里乐园"
+      ],
+      "canonical_zh": "油库里普雷斯",
+      "allowed_zh": [
+        "油库里普雷斯"
+      ],
+      "allowed_ja": [
+        {
+          "id": "place_std",
+          "text": "ゆっくりプレイス",
+          "koe": "ゆっくり/ぷれいす。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里心目中“既安全又温暖、有饭吃还能一直慢下去”的理想栖息地，也是它们最渴望寻找的家园。",
+      "note": "所有的油库里都这么称呼，不需要加上幼油的口音",
+      "user_note": "所有的油库里都这么称呼，不需要加上幼油的口音",
+      "decided_at": "2026-12-29T14:29:49.663+00:00"
+    },
+    {
+      "id": "home_declaration",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "认屋",
+        "家园宣言",
+        "住家宣言"
+      ],
+      "canonical_zh": "住家宣言",
+      "allowed_zh": [
+        "住家宣言"
+      ],
+      "allowed_ja": [
+        {
+          "id": "home_ouchi",
+          "text": "おうち",
+          "koe": "おうち。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "home_ouchisan",
+          "text": "おうちさん",
+          "koe": "おうちさん。",
+          "profile": "reimu.young",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里找到满意洞穴或箱子后宣布“这里是我的家啦”的仪式性喊话，之后会视作自己的领地保护。",
+      "note": "这种行为叫做“住家宣言”，称呼还是家",
+      "user_note": "这种行为叫做“住家宣言”，称呼还是家",
+      "decided_at": "2026-12-29T14:29:49.666+00:00"
+    },
+    {
+      "id": "forever_easy_death",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "永远油库里了",
+        "永远油库里",
+        "永远慢慢来",
+        "大油库里"
+      ],
+      "canonical_zh": "永远油库里了",
+      "allowed_zh": [
+        "永远油库里了"
+      ],
+      "allowed_ja": [
+        {
+          "id": "death_eien",
+          "text": "永遠にゆっくり",
+          "koe": "えいえんに/ゆっくり。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "death_baby",
+          "text": "じゅっとゆっくち",
+          "koe": "じゅっと/ゆっくち。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里不懂人类的“死亡”概念，看到同伴再也不动、确认死掉后，会悲伤地说它“永远油库里了”。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.669+00:00"
+    },
+    {
+      "id": "ornament_headwear",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "饰物",
+        "头饰",
+        "头饰先生",
+        "蝴蝶结",
+        "帽子"
+      ],
+      "canonical_zh": "帽子先森 / 蝴蝶结先森 / 饰物",
+      "allowed_zh": [
+        "帽子先森",
+        "蝴蝶结先森",
+        "饰物"
+      ],
+      "allowed_ja": [
+        {
+          "id": "orn_oribon",
+          "text": "おりぼん",
+          "koe": "おりぼん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "orn_oboushi",
+          "text": "おぼうし",
+          "koe": "おぼうし。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        }
+      ],
+      "intro": "戴在油库里头顶的蝴蝶结或帽子，相当于它们的脸面与身份证明，掉了会恐慌，低智同伴甚至会认不出它。",
+      "note": "油库里不会用“饰物”“头饰”来概括，只会说具体的物品",
+      "user_note": "油库里不会用“饰物”“头饰”来概括，只会说具体的物品",
+      "decided_at": "2026-12-29T14:29:49.672+00:00"
+    },
+    {
+      "id": "stage_baby",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "赤油",
+        "赤体",
+        "小不点",
+        "贝比"
+      ],
+      "canonical_zh": "赤油 / 小贝比 / 小贝比（酱）",
+      "allowed_zh": [
+        "赤油",
+        "小贝比",
+        "小贝比（酱）"
+      ],
+      "allowed_ja": [
+        {
+          "id": "stage_akachan",
+          "text": "赤ちゃん",
+          "koe": "あかちゃん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "刚出生不久、体型很小、发音含糊且需要父母照看的油库里宝宝阶段。",
+      "note": "有时候会加一些适当的尾称，比如酱",
+      "user_note": "有时候会加一些适当的尾称，比如酱",
+      "decided_at": "2026-12-29T14:29:49.674+00:00"
+    },
+    {
+      "id": "stage_juvenile_subadult_adult",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "子油",
+        "子体",
+        "亚成油",
+        "亚成体",
+        "成油",
+        "成体"
+      ],
+      "canonical_zh": "子油 / 亚成油 / 成油",
+      "allowed_zh": [
+        "子油",
+        "亚成油",
+        "成油"
+      ],
+      "allowed_ja": [
+        {
+          "id": "stage_koyu",
+          "text": "子ゆ",
+          "koe": "こゆ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "stage_aseiyu",
+          "text": "亜成ゆ",
+          "koe": "あせいゆ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "stage_seiyu",
+          "text": "成ゆ",
+          "koe": "せいゆ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "赤油之后的三个生长阶段，对应童年、半大不小与完全成年（注意与语音幼语声线 young 区分）。",
+      "note": "阶段标签统一“X油”；与语音档位“幼语声线（young）”严格区分。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.677+00:00"
+    },
+    {
+      "id": "identity_pet_stray_house",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "宠物油",
+        "饲油",
+        "流浪油",
+        "野良油",
+        "家油"
+      ],
+      "canonical_zh": "宠物油 / 流浪油 / 家油",
+      "allowed_zh": [
+        "宠物油",
+        "流浪油",
+        "家油"
+      ],
+      "allowed_ja": [
+        {
+          "id": "id_kai",
+          "text": "飼いゆっくり",
+          "koe": "かいゆっくり。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "id_nora",
+          "text": "野良ゆっくり",
+          "koe": "のらゆっくり。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "区分油库里的生活身份：被人类养着的宠物油、野外漂泊的流浪油，以及体型微小的室内生态型“家油”。",
+      "note": "油库里不会自称家油，这是种族概念，注意不是宠物油的意思。",
+      "user_note": "油库里不会自称家油，这是种族概念，注意不是宠物油的意思。",
+      "decided_at": "2026-12-29T14:29:49.680+00:00"
+    },
+    {
+      "id": "non_yukkuri_disease",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "非油症",
+        "不如意症"
+      ],
+      "canonical_zh": "非油症",
+      "allowed_zh": [
+        "非油症"
+      ],
+      "allowed_ja": [],
+      "intro": "油库里遭受巨大打击或长期痛苦后丧失“油库里之心”、变得行尸走肉般的终末病症。",
+      "note": "油库里不懂这个专有名词，只会觉得“很不油库里”",
+      "user_note": "油库里不懂这个专有名词，只会觉得“很不油库里”",
+      "decided_at": "2026-12-29T14:29:49.681+00:00"
+    },
+    {
+      "id": "deibu_wasa_dos",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "灵胖",
+        "胖灵梦",
+        "多毛灵梦",
+        "蓬松灵梦",
+        "DOS"
+      ],
+      "canonical_zh": "灵胖 / 多毛灵梦 / DOS 魔理沙 / DOS",
+      "allowed_zh": [
+        "灵胖",
+        "多毛灵梦",
+        "DOS 魔理沙",
+        "DOS"
+      ],
+      "allowed_ja": [
+        {
+          "id": "sub_deibu",
+          "text": "でいぶ",
+          "koe": "でいぶ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "sub_wasa",
+          "text": "わされいむ",
+          "koe": "わされいむ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "sub_dos",
+          "text": "ドスまりさ",
+          "koe": "どすまりさ。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        }
+      ],
+      "intro": "三种经典亚种：贪吃变胖且脾气变坏的灵胖、长满蓬松绒毛的多毛灵梦、体型巨大带王冠威严的 DOS 魔理沙。",
+      "note": "统一正式亚种名，避免混写“胖灵梦/蓬松灵梦”；不采用 Weibu 称呼。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.683+00:00"
+    },
+    {
+      "id": "stem_baby_fruit",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "实子",
+        "茎果",
+        "胎体"
+      ],
+      "canonical_zh": "实子 / 茎果",
+      "allowed_zh": [
+        "实子",
+        "茎果"
+      ],
+      "allowed_ja": [],
+      "intro": "油库里头上或身边长出繁殖茎后，还没脱离茎部的幼小果实宝宝叫“实子”，整根带果实的茎叫“茎果”。",
+      "note": "油库里只会说，这是孩子，小baby，自己不会说这个名词",
+      "user_note": "油库里只会说，这是孩子，小baby，自己不会说这个名词",
+      "decided_at": "2026-12-29T14:29:49.686+00:00"
+    },
+    {
+      "id": "badge_tiers",
+      "category": "core_concept",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "铜章",
+        "银章",
+        "金章",
+        "钻石章",
+        "白金章"
+      ],
+      "canonical_zh": "铜章 / 银章 / 金章 / 钻石章",
+      "allowed_zh": [
+        "铜章 / 银章 / 金章 / 钻石章"
+      ],
+      "allowed_ja": [
+        {
+          "id": "badge_bronze",
+          "text": "銅バッジ",
+          "koe": "どうばっじ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "badge_silver",
+          "text": "銀バッジ",
+          "koe": "ぎんばっじ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "badge_gold",
+          "text": "金バッジ",
+          "koe": "きんばっじ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "badge_dia",
+          "text": "ダイヤバッジ",
+          "koe": "だいやばっじ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "宠物油通过考核后佩戴在身上的荣誉徽章等级，戴了徽章就证明是受人类承认的“好油”，等级越高越受优待。",
+      "note": "代码键保留 platinum，展示统一“钻石章”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.688+00:00"
+    },
+    {
+      "id": "mr_san",
+      "category": "address",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "先生",
+        "先森",
+        "先先",
+        "鲜笋"
+      ],
+      "canonical_zh": "先生 / 先森",
+      "allowed_zh": [
+        "先生",
+        "先森"
+      ],
+      "allowed_ja": [
+        {
+          "id": "san_std",
+          "text": "さん",
+          "koe": "さん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "san_shan",
+          "text": "しゃん",
+          "koe": "しゃん。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "san_chan",
+          "text": "ちゃん",
+          "koe": "ちゃん。",
+          "profile": "reimu.young",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里习惯给万事万物后面加的拟人尾缀（如饭先生、帽子先森、太阳先生），纯粹是口癖，并不代表懂礼貌。",
+      "note": "common.json address_forms 中赤油写作“人类先先”，其余文档统一“先森”。属口癖，与礼貌无关。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.691+00:00"
+    },
+    {
+      "id": "little_one_chibi",
+      "category": "address",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "小贝比酱",
+        "小贝比",
+        "小不点",
+        "赤油"
+      ],
+      "canonical_zh": "小贝比酱 / 小贝比",
+      "allowed_zh": [
+        "小贝比酱",
+        "小贝比"
+      ],
+      "allowed_ja": [
+        {
+          "id": "chibi_chan",
+          "text": "おちびちゃん",
+          "koe": "おちびちゃん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "chibi_short",
+          "text": "おちび",
+          "koe": "おちび。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "成年或大一点的油库里用来亲昵称呼小幼崽的词，只能用于真正的小宝宝或照看关系。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.693+00:00"
+    },
+    {
+      "id": "human_address",
+      "category": "address",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "人类",
+        "人类先生",
+        "粪人类",
+        "粪奴隶"
+      ],
+      "canonical_zh": "人类 / 人类先生 / 粪人类 / 粪奴隶",
+      "allowed_zh": [
+        "人类",
+        "人类先生",
+        "粪人类",
+        "粪奴隶"
+      ],
+      "allowed_ja": [
+        {
+          "id": "human_san",
+          "text": "にんげんさん",
+          "koe": "にんげんさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "human_kuso",
+          "text": "くそにんげん",
+          "koe": "くそにんげん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "human_dorei",
+          "text": "くそどれい",
+          "koe": "くそどれい。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        }
+      ],
+      "intro": "油库里对陌生人类（以及流浪油对所有人类）的称呼；友善或普通时叫“人类（先生）”，生气嚣张时骂“粪人类 / 粪奴隶”。",
+      "note": "对陌生人及野生/流浪油统一叫“人类”；“先生”仅为口癖。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.696+00:00"
+    },
+    {
+      "id": "owner_address",
+      "category": "address",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "饲主先生",
+        "大哥哥",
+        "大姐姐",
+        "主人"
+      ],
+      "canonical_zh": "饲主先生 / 大哥哥 / 大姐姐 / 主人",
+      "allowed_zh": [
+        "饲主先生",
+        "大哥哥",
+        "大姐姐",
+        "主人"
+      ],
+      "allowed_ja": [
+        {
+          "id": "owner_kai",
+          "text": "かいぬしさん",
+          "koe": "かいぬしさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "owner_nii",
+          "text": "おにいさん",
+          "koe": "おにいさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "owner_nee",
+          "text": "おねえさん",
+          "koe": "おねえさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "owner_shu",
+          "text": "ごしゅじん",
+          "koe": "ごしゅじん。",
+          "profile": "patchouli.adult",
+          "voice": "f3"
+        }
+      ],
+      "intro": "只有宠物油对认定的自己主人才能用的亲近称呼（每只个体固定用一种不混用），见了陌生人类依然叫“人类”。",
+      "note": "仅宠物油对自身主人可用；陌生人仍叫“人类”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.699+00:00"
+    },
+    {
+      "id": "oniisan_abuser",
+      "category": "address",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "鬼威惨",
+        "鬼意惨"
+      ],
+      "canonical_zh": "鬼威惨",
+      "allowed_zh": [
+        "鬼威惨"
+      ],
+      "allowed_ja": [
+        {
+          "id": "oniisan_fear",
+          "text": "鬼威惨（おにいさん）",
+          "koe": "おにいさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里圈子里专门指代虐待油库里的人类施虐者的汉字戏谑写法，源自“お兄さん（大哥哥）”的同音改写。",
+      "note": "人类施虐者 NPC 统一写作“鬼威惨”；源自对“お兄さん”的戏谑音变。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.701+00:00"
+    },
+    {
+      "id": "kin_parents",
+      "category": "address",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "妈妈",
+        "爸爸",
+        "麻麻",
+        "拔拔"
+      ],
+      "canonical_zh": "妈妈 / 爸爸 / 麻麻 / 拔拔",
+      "allowed_zh": [
+        "妈妈 / 爸爸",
+        "麻麻 / 拔拔"
+      ],
+      "allowed_ja": [
+        {
+          "id": "kin_okaasan",
+          "text": "おかあさん",
+          "koe": "おかあさん。",
+          "profile": "reimu.juvenile",
+          "voice": "f1"
+        },
+        {
+          "id": "kin_otousan",
+          "text": "おとうさん",
+          "koe": "おとうさん。",
+          "profile": "reimu.juvenile",
+          "voice": "f1"
+        },
+        {
+          "id": "kin_mama",
+          "text": "まま",
+          "koe": "まま。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "kin_papa",
+          "text": "ぱぱ",
+          "koe": "ぱぱ。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        }
+      ],
+      "intro": "仅限真实存在亲子血缘关系的油库里互相称呼；没有亲缘不能乱认爸爸妈妈。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.704+00:00"
+    },
+    {
+      "id": "ran_sama",
+      "category": "address",
+      "species": "chen",
+      "status": "confirmed",
+      "raw_forms": [
+        "蓝大人",
+        "蓝大银"
+      ],
+      "canonical_zh": "蓝大人",
+      "allowed_zh": [
+        "蓝大人"
+      ],
+      "allowed_ja": [
+        {
+          "id": "ran_shama",
+          "text": "らんしゃま",
+          "koe": "らんしゃま。",
+          "profile": "chen.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "东方原作里橙的监护者“八云蓝”；因为项目禁止引入无关东方人物，需定夺橙的台词里是否彻底不用。",
+      "note": "如果有地方会提到的话，可以允许提到，该角色可能后续会作为种族加入，现在可视为彩蛋",
+      "user_note": "如果有地方会提到的话，可以允许提到，该角色可能后续会作为种族加入，现在可视为彩蛋",
+      "decided_at": "2026-12-29T14:29:49.706+00:00"
+    },
+    {
+      "id": "yu_not_ren",
+      "category": "pronoun",
+      "species": "*",
+      "status": "rule_fixed",
+      "raw_forms": [
+        "油",
+        "别的油",
+        "好油",
+        "坏油",
+        "让人",
+        "人家",
+        "油家"
+      ],
+      "canonical_zh": "油 / 别的油 / 好油 / 坏油",
+      "allowed_zh": [
+        "油 / 别的油 / 好油 / 坏油"
+      ],
+      "allowed_ja": [],
+      "intro": "中文油库里语感的核心铁律：指代油库里同伴时说“别的油、好油、坏油、真让油伤心”，禁止写成“别人/好人/让人/人家”。",
+      "note": "用户 11-28 定稿；“真让油伤心”，禁止写成“让人/人家/油家”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.709+00:00"
+    },
+    {
+      "id": "self_pronoun",
+      "category": "pronoun",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "{self}",
+        "窝",
+        "我",
+        "俺"
+      ],
+      "canonical_zh": "{self}（本名/种名） / 窝",
+      "allowed_zh": [
+        "{self}（本名/种名）",
+        "窝"
+      ],
+      "allowed_ja": [
+        {
+          "id": "self_reimu",
+          "text": "れいむ（本名自称）",
+          "koe": "れいむ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "self_marisa",
+          "text": "まりさ（本名自称）",
+          "koe": "まりさ。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "self_bokyu",
+          "text": "ぼきゅ",
+          "koe": "ぼきゅ。",
+          "profile": "marisa.baby",
+          "voice": "f2"
+        }
+      ],
+      "intro": "油库里说话很少用“我/俺”，通常像幼儿一样用自己的名字/种名自称（如“灵梦想要吃”），幼体也常用“窝 / 偶”。",
+      "note": "赤油也有用自己名字自称的，不一定都用窝",
+      "user_note": "赤油也有用自己名字自称的，不一定都用窝",
+      "decided_at": "2026-12-29T14:29:49.711+00:00"
+    },
+    {
+      "id": "reimu_tic",
+      "category": "species_tic",
+      "species": "reimu",
+      "status": "confirmed",
+      "raw_forms": [
+        "油",
+        "油呜",
+        "哟",
+        "哦",
+        "呢",
+        "惹哟",
+        "捏"
+      ],
+      "canonical_zh": "油 / 油呜 / 哟 / 哦 / 呢 / 惹哟 / 捏",
+      "allowed_zh": [
+        "油 / 油呜",
+        "哟 / 哦 / 呢",
+        "惹哟 / 捏"
+      ],
+      "allowed_ja": [
+        {
+          "id": "reimu_yu",
+          "text": "ゆ",
+          "koe": "ゆ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "reimu_yuu",
+          "text": "ゆぅ",
+          "koe": "ゆー。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "reimu_jayo",
+          "text": "ぢゃよ / じゃよ",
+          "koe": "じゃよ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "reimu_nye",
+          "text": "にぇ",
+          "koe": "にぇ。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "reimu_dayo",
+          "text": "だよ",
+          "koe": "だよ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "灵梦的基础语气特征，句首常带软绵绵的“油 / 油呜”，句尾温柔上扬带“哟 / 哦 / 呢”，赤油会糊成“惹哟 / 捏”。",
+      "note": "灵梦基础声线，语气软而直接，保留“油”不换成“呦/唔”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.713+00:00"
+    },
+    {
+      "id": "marisa_tic",
+      "category": "species_tic",
+      "species": "marisa",
+      "status": "confirmed",
+      "raw_forms": [
+        "贼",
+        "惹杰",
+        "嗒杰",
+        "ze"
+      ],
+      "canonical_zh": "贼 / 惹杰 / 嗒杰",
+      "allowed_zh": [
+        "贼",
+        "惹杰 / 嗒杰"
+      ],
+      "allowed_ja": [
+        {
+          "id": "marisa_noze",
+          "text": "のぜ",
+          "koe": "のぜ。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "marisa_nanoze",
+          "text": "なのぜ",
+          "koe": "なのぜ。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "marisa_daze",
+          "text": "だぜ",
+          "koe": "だぜ。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "marisa_noje",
+          "text": "のじぇ",
+          "koe": "のじぇ。",
+          "profile": "marisa.baby",
+          "voice": "f2"
+        }
+      ],
+      "intro": "魔理沙最具代表性的霸气句尾：成体常收在“のぜ / だぜ（中文：贼 / 诺杰）”，幼体发不准会变成“のじぇ（惹杰 / 嗒杰）”。",
+      "note": "D01 旧版固定词形；不得全年龄统一为“贼”或“呢/吧”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.715+00:00"
+    },
+    {
+      "id": "alice_tokaiha",
+      "category": "species_tic",
+      "species": "alice",
+      "status": "confirmed",
+      "raw_forms": [
+        "都会派",
+        "都市派",
+        "都凯哈"
+      ],
+      "canonical_zh": "都会派",
+      "allowed_zh": [
+        "都会派"
+      ],
+      "allowed_ja": [
+        {
+          "id": "alice_tokaiha",
+          "text": "とかいは",
+          "koe": "とかいは。",
+          "profile": "alice.adult",
+          "voice": "f3"
+        },
+        {
+          "id": "alice_chokaiha",
+          "text": "ちょかいは",
+          "koe": "ちょかいは。",
+          "profile": "alice.baby",
+          "voice": "f3"
+        },
+        {
+          "id": "alice_nanowa",
+          "text": "とかいはなのわ",
+          "koe": "とかいはなのわ。",
+          "profile": "alice.adult",
+          "voice": "f3"
+        }
+      ],
+      "intro": "爱丽丝的口头禅与优越感标签，总爱自诩优雅讲究的“都会派”，幼体口音会含糊念成“ちょかいは”。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.717+00:00"
+    },
+    {
+      "id": "patchouli_mukyu",
+      "category": "species_tic",
+      "species": "patchouli",
+      "status": "confirmed",
+      "raw_forms": [
+        "姆啾",
+        "姆Q",
+        "姆丘"
+      ],
+      "canonical_zh": "姆啾",
+      "allowed_zh": [
+        "姆啾"
+      ],
+      "allowed_ja": [
+        {
+          "id": "pat_mukyu",
+          "text": "むきゅ",
+          "koe": "むきゅ。",
+          "profile": "patchouli.adult",
+          "voice": "f3"
+        },
+        {
+          "id": "pat_mukyuu",
+          "text": "むきゅー",
+          "koe": "むきゅー。",
+          "profile": "patchouli.adult",
+          "voice": "f3"
+        }
+      ],
+      "intro": "帕秋莉开口前经典的轻柔短鸣/咳嗽声，体弱多病或思考时常发出一声“姆啾——”。",
+      "note": "句首短鸣/咳声特征，并非无意义感叹；高智或敬畏时可带礼貌敬语。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.720+00:00"
+    },
+    {
+      "id": "chen_wakaru",
+      "category": "species_tic",
+      "species": "chen",
+      "status": "confirmed",
+      "raw_forms": [
+        "瓦卡鲁哟",
+        "瓦卡拉奈哟",
+        "瓦卡呜哟",
+        "瓦卡呐奈哟",
+        "懂了",
+        "不懂"
+      ],
+      "canonical_zh": "懂了喵 / 不懂喵",
+      "allowed_zh": [
+        "懂了喵 / 不懂喵"
+      ],
+      "allowed_ja": [
+        {
+          "id": "chen_wakaru",
+          "text": "わかるよー",
+          "koe": "わかるよー。",
+          "profile": "chen.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "chen_wakaranai",
+          "text": "わからないよー",
+          "koe": "わからないよー。",
+          "profile": "chen.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "chen_wakaranya",
+          "text": "わからにゃ",
+          "koe": "わからにゃ。",
+          "profile": "chen.young",
+          "voice": "f1"
+        }
+      ],
+      "intro": "橙的核心反应不是“慢慢来”，而是兴奋地喊“懂了/瓦卡鲁哟”或困惑地喊“不懂/瓦卡拉奈哟”（偶尔带猫音にゃ）。",
+      "note": "不需要搞原创音译，翻译带”喵“就够了",
+      "user_note": "不需要搞原创音译，翻译带”喵“就够了",
+      "decided_at": "2026-12-29T14:29:49.723+00:00"
+    },
+    {
+      "id": "myon_tic",
+      "category": "species_tic",
+      "species": "myon",
+      "status": "confirmed",
+      "raw_forms": [
+        "咪呦",
+        "妙",
+        "金寶",
+        "妖梦"
+      ],
+      "canonical_zh": "咪呦 / 金寶",
+      "allowed_zh": [
+        "咪呦",
+        "金寶"
+      ],
+      "allowed_ja": [
+        {
+          "id": "myon_myon",
+          "text": "みょん",
+          "koe": "みょん。",
+          "profile": "myon.adult",
+          "voice": "f3"
+        },
+        {
+          "id": "myon_myo",
+          "text": "みょ",
+          "koe": "みょ。",
+          "profile": "myon.adult",
+          "voice": "f3"
+        },
+        {
+          "id": "myon_chiinpo",
+          "text": "ちーんぽ",
+          "koe": "ちーんぽ。",
+          "profile": "myon.adult",
+          "voice": "f3"
+        }
+      ],
+      "intro": "妖梦经典的口癖有两套且单只个体严格互斥：正常款说“咪呦（みょん）”，特殊粗俗变体说“金寶（ちーんぽ）”。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.726+00:00"
+    },
+    {
+      "id": "remilia_end",
+      "category": "species_tic",
+      "species": "remilia",
+      "status": "confirmed",
+      "raw_forms": [
+        "咚",
+        "的说",
+        "哒"
+      ],
+      "canonical_zh": "咚（句首：呜——）",
+      "allowed_zh": [
+        "咚（句首：呜——）"
+      ],
+      "allowed_ja": [
+        {
+          "id": "remi_uu",
+          "text": "うー",
+          "koe": "うー。",
+          "profile": "remilia.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "remi_noda",
+          "text": "のだ",
+          "koe": "のだ。",
+          "profile": "remilia.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "remi_nanoda",
+          "text": "なのだ",
+          "koe": "なのだ。",
+          "profile": "remilia.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "remi_doo",
+          "text": "どぉ",
+          "koe": "どお。",
+          "profile": "remilia.adult",
+          "voice": "f2"
+        }
+      ],
+      "intro": "蕾米莉亚句首爱低鸣“呜——”，句尾高傲又稚气，日语常落在 のだ / なのだ / どぉ，本项目中文定稿统一为“咚”。",
+      "note": "日语保留 のだ/なのだ，中文统一用“咚”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.730+00:00"
+    },
+    {
+      "id": "flandre_end",
+      "category": "species_tic",
+      "species": "flandre",
+      "status": "confirmed",
+      "raw_forms": [
+        "jo",
+        "哦",
+        "呢",
+        "哟"
+      ],
+      "canonical_zh": "哦 / 呢（句首：呜——）",
+      "allowed_zh": [
+        "哦 / 呢（句首：呜——）"
+      ],
+      "allowed_ja": [
+        {
+          "id": "flan_uu",
+          "text": "うー",
+          "koe": "うー。",
+          "profile": "flandre.adult",
+          "voice": "f3"
+        },
+        {
+          "id": "flan_jo",
+          "text": "jo（じょ）",
+          "koe": "じょ。",
+          "profile": "flandre.adult",
+          "voice": "f3"
+        },
+        {
+          "id": "flan_joo",
+          "text": "joー（じょー）",
+          "koe": "じょー。",
+          "profile": "flandre.adult",
+          "voice": "f3"
+        }
+      ],
+      "intro": "芙兰朵露句首同样会“呜——”，但原漫常用独特语尾“jo”，本项目中文暂改为更顺口的“哦 / 呢”，听声音对比下。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.732+00:00"
+    },
+    {
+      "id": "belly_ponpon",
+      "category": "body_excrete",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "彭彭",
+        "彭彭先森",
+        "肚肚",
+        "肚子"
+      ],
+      "canonical_zh": "彭彭 / 彭彭先森",
+      "allowed_zh": [
+        "彭彭",
+        "彭彭先森"
+      ],
+      "allowed_ja": [
+        {
+          "id": "belly_pon",
+          "text": "ぽんぽん",
+          "koe": "ぽんぽん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "belly_ponsan",
+          "text": "ぽんぽんさん",
+          "koe": "ぽんぽんさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里指称自己腹部/小肚子的可爱叠词，吃饱了会拍拍“彭彭先森”，挨打饿肚子时也会喊“彭彭痛”。",
+      "note": "台词规范与 voice-bank 锁定“彭彭”，但 wiki/glossary 译者惯例表写作“肚肚”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.734+00:00"
+    },
+    {
+      "id": "unun_poop",
+      "category": "body_excrete",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "嗯嗯",
+        "嗯嗯先森",
+        "便便",
+        "排泄物"
+      ],
+      "canonical_zh": "嗯嗯 / 嗯嗯先森 / 嗯嗯奴隶",
+      "allowed_zh": [
+        "嗯嗯",
+        "嗯嗯先森",
+        "嗯嗯奴隶"
+      ],
+      "allowed_ja": [
+        {
+          "id": "unun_std",
+          "text": "うんうん",
+          "koe": "うんうん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "unun_san",
+          "text": "うんうんさん",
+          "koe": "うんうんさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里对大便/排泄物的委婉称呼，不混用人类词“便便”；与它们身体里的“馅”严格不是一回事。",
+      "note": "嗯嗯奴隶指的是处于油库里社会最底层的食粪奴隶，通常被排挤虐待",
+      "user_note": "嗯嗯奴隶指的是处于油库里社会最底层的食粪奴隶，通常被排挤虐待",
+      "decided_at": "2026-12-29T14:29:49.737+00:00"
+    },
+    {
+      "id": "shishi_pee",
+      "category": "body_excrete",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "嘘嘘",
+        "尿尿",
+        "唧唧"
+      ],
+      "canonical_zh": "嘘嘘",
+      "allowed_zh": [
+        "嘘嘘"
+      ],
+      "allowed_ja": [
+        {
+          "id": "pee_shishi",
+          "text": "しーしー",
+          "koe": "しーしー。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "pee_chichi",
+          "text": "ちーちー",
+          "koe": "ちーちー。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里对小便的专属词，跨所有中文汉化都统一叫“嘘嘘”，不使用人类词“尿尿”。",
+      "note": "避免混写“尿尿”；common.json 日语写 おしっこ，glossary 写 しーしー/ちーちー。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.739+00:00"
+    },
+    {
+      "id": "filling_core",
+      "category": "body_excrete",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "馅",
+        "馅料",
+        "中枢馅",
+        "中枢"
+      ],
+      "canonical_zh": "馅 / 中枢馅 / 中枢",
+      "allowed_zh": [
+        "馅",
+        "中枢馅",
+        "中枢"
+      ],
+      "allowed_ja": [
+        {
+          "id": "fill_anko",
+          "text": "餡（あんこ）",
+          "koe": "あんこ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "fill_core",
+          "text": "中枢餡",
+          "koe": "ちゅうすうあん。",
+          "profile": "patchouli.adult",
+          "voice": "f3"
+        }
+      ],
+      "intro": "油库里身体内部类似豆沙馅的填充组织，相当于它们的血肉；最核心的大脑部分叫“中枢馅”。",
+      "note": "新鲜漏馅/献身馅不写臭味，与排泄物“嗯嗯”严格区分。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.741+00:00"
+    },
+    {
+      "id": "swaddle_cloth_leaf",
+      "category": "food_item",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "襁褓",
+        "襁褓布",
+        "树叶襁褓"
+      ],
+      "canonical_zh": "襁褓布 / 树叶襁褓",
+      "allowed_zh": [
+        "襁褓布",
+        "树叶襁褓"
+      ],
+      "allowed_ja": [
+        {
+          "id": "swad_cloth",
+          "text": "おくるみ",
+          "koe": "おくるみ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "swad_leaf",
+          "text": "葉のおくるみ",
+          "koe": "はのおくるみ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "用来裹住赤油保暖和安抚的包巾：人类室内用的是布做的襁褓布，野外油库里会找树叶做成树叶襁褓。",
+      "note": "区分室内布襁褓与野外树叶襁褓。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.744+00:00"
+    },
+    {
+      "id": "roukanken_stick",
+      "category": "food_item",
+      "species": "myon",
+      "status": "confirmed",
+      "raw_forms": [
+        "楼观剑",
+        "观楼剑",
+        "木棍",
+        "树枝",
+        "棍子"
+      ],
+      "canonical_zh": "楼观剑",
+      "allowed_zh": [
+        "楼观剑"
+      ],
+      "allowed_ja": [
+        {
+          "id": "sword_roukan",
+          "text": "楼観剣（ろうかんけん）",
+          "koe": "ろうかんけん。",
+          "profile": "myon.adult",
+          "voice": "f3"
+        },
+        {
+          "id": "sword_kanrou",
+          "text": "観楼剣（かんろうけん）",
+          "koe": "かんろうけん。",
+          "profile": "myon.adult",
+          "voice": "f3"
+        }
+      ],
+      "intro": "妖梦油库里嘴里叼着的小木棍，但在妖梦自己的认知里，这就是无比帅气的名刀“楼观剑”（注意与 wiki 里的“观楼剑”字形和读音都相反！）。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.746+00:00"
+    },
+    {
+      "id": "patchouli_book",
+      "category": "food_item",
+      "species": "patchouli",
+      "status": "confirmed",
+      "raw_forms": [
+        "书先森",
+        "御书",
+        "魔导书",
+        "魔法书"
+      ],
+      "canonical_zh": "魔导书",
+      "allowed_zh": [
+        "魔导书"
+      ],
+      "allowed_ja": [
+        {
+          "id": "book_madousho",
+          "text": "まどうしょ",
+          "koe": "まどうしょ。",
+          "profile": "patchouli.adult",
+          "voice": "f3"
+        }
+      ],
+      "intro": "帕秋莉爱不释手的读物；项目为了剔除超自然魔法借词，把台词里的“魔导书/魔法书”改为更贴近油库里的“书先森 / 御书”。",
+      "note": "类比妖梦把木棍看作楼观剑，这里帕秋莉会把书当成魔导书",
+      "user_note": "类比妖梦把木棍看作楼观剑，这里帕秋莉会把书当成魔导书",
+      "decided_at": "2026-12-29T14:29:49.749+00:00"
+    },
+    {
+      "id": "sweet_sweets",
+      "category": "food_item",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "好甜好甜",
+        "搞甜搞甜",
+        "甜食先生"
+      ],
+      "canonical_zh": "好甜好甜 / 搞甜搞甜",
+      "allowed_zh": [
+        "好甜好甜",
+        "搞甜搞甜"
+      ],
+      "allowed_ja": [
+        {
+          "id": "sweet_ama",
+          "text": "あまあま",
+          "koe": "あまあま。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "sweet_amya",
+          "text": "あみゃあみゃ",
+          "koe": "あみゃあみゃ。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里最无法抗拒的甜食统称，提到甜点就会两眼放光喊“好甜好甜”；赤油口齿不清会念成“搞甜搞甜”。",
+      "note": "D01 固定叠词，“搞”是刻意近音，不修正为“好”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.750+00:00"
+    },
+    {
+      "id": "food_san",
+      "category": "food_item",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "饭先生",
+        "饭鲜笋",
+        "食物先生"
+      ],
+      "canonical_zh": "饭先生 / 饭鲜笋",
+      "allowed_zh": [
+        "饭先生",
+        "饭鲜笋"
+      ],
+      "allowed_ja": [
+        {
+          "id": "food_gohan",
+          "text": "ごはんさん",
+          "koe": "ごはんさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "food_manma",
+          "text": "まんま",
+          "koe": "まんま。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "food_gohanshan",
+          "text": "ごはんしゃん",
+          "koe": "ごはんしゃん。",
+          "profile": "reimu.young",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里对日常食物的拟人敬称；成体叫“饭先生”，赤油或口音重时说“饭鲜笋 / まんま”。",
+      "note": "食物拟人词，幼体保留“饭鲜笋”近音。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.753+00:00"
+    },
+    {
+      "id": "hat_vessel",
+      "category": "food_item",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "帽船",
+        "帽子船"
+      ],
+      "canonical_zh": "帽船",
+      "allowed_zh": [
+        "帽船"
+      ],
+      "allowed_ja": [
+        {
+          "id": "hat_boushi",
+          "text": "帽子船（ぼうしぶね）",
+          "koe": "ぼうしぶね。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        }
+      ],
+      "intro": "水生/螺壳系油库里可以乘着或漂在水上的帽子载具，文档中文统一简称“帽船”。",
+      "note": "中文统一简称“帽船”，不写“帽子船”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.756+00:00"
+    },
+    {
+      "id": "puff_pukuu",
+      "category": "emotion_state",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "噗咕",
+        "噗呼"
+      ],
+      "canonical_zh": "噗咕 / 噗咕——",
+      "allowed_zh": [
+        "噗咕",
+        "噗咕——"
+      ],
+      "allowed_ja": [
+        {
+          "id": "puff_pukuu",
+          "text": "ぷくー",
+          "koe": "ぷくー。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里不高兴、耍小脾气或吓唬对手时，把两腮鼓得圆圆的并发出的经典拟声词。",
+      "note": "配鼓脸动作，统一写作“噗咕”，避免“噗呼”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.757+00:00"
+    },
+    {
+      "id": "happiness_shiawase",
+      "category": "emotion_state",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "幸福",
+        "幸胡",
+        "粉幸福",
+        "幸乎"
+      ],
+      "canonical_zh": "幸福 / 幸胡",
+      "allowed_zh": [
+        "幸福",
+        "幸胡"
+      ],
+      "allowed_ja": [
+        {
+          "id": "happy_std",
+          "text": "しあわせ",
+          "koe": "しあわせ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "happy_chia",
+          "text": "ちあわちぇ",
+          "koe": "ちあわちぇ。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "happy_shaa",
+          "text": "しゃーわちぇ",
+          "koe": "しゃーわちぇ。",
+          "profile": "reimu.young",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里吃饱、被摸头或和家人团聚时常挂在嘴边的满足感叹；幼语发不准会说“幸胡 / 粉幸福”。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.760+00:00"
+    },
+    {
+      "id": "chew_musha",
+      "category": "emotion_state",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "嚼嚼",
+        "吧唧，吧唧"
+      ],
+      "canonical_zh": "嚼嚼",
+      "allowed_zh": [
+        "嚼嚼"
+      ],
+      "allowed_ja": [
+        {
+          "id": "chew_musha",
+          "text": "むーしゃむーしゃ",
+          "koe": "むーしゃ/むーしゃ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "chew_mucha",
+          "text": "むーちゃ",
+          "koe": "むーちゃ。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里大口吃东西时的拟声叠词，目前仓库里同时存在“嚼嚼”和“吧唧，吧唧”两种写法。",
+      "note": "common-phrases 写“成体/赤体皆见嚼嚼”，common.json 赤油单独改为“吧唧，吧唧”。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.762+00:00"
+    },
+    {
+      "id": "nuzzle_surisuri",
+      "category": "emotion_state",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "擦擦脸",
+        "渣渣脸"
+      ],
+      "canonical_zh": "擦擦脸 / 渣渣脸",
+      "allowed_zh": [
+        "擦擦脸",
+        "渣渣脸"
+      ],
+      "allowed_ja": [
+        {
+          "id": "nuz_suuri",
+          "text": "すーりすーり",
+          "koe": "すーり/すーり。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "nuz_juuri",
+          "text": "じゅーりじゅーり",
+          "koe": "じゅーり/じゅーり。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里亲昵时用圆滚滚的脸去蹭主人、伴侣或宝宝的动作拟声词，幼体发音含糊成“渣渣脸”。",
+      "note": "D01/E06 固定亲昵拟声叠词，不生造新叠词。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.765+00:00"
+    },
+    {
+      "id": "refusal_iyada",
+      "category": "emotion_state",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "不要哒",
+        "不要"
+      ],
+      "canonical_zh": "不要",
+      "allowed_zh": [
+        "不要"
+      ],
+      "allowed_ja": [
+        {
+          "id": "ref_iyada",
+          "text": "いやだ",
+          "koe": "いやだ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "ref_iyadayo",
+          "text": "いやだよ",
+          "koe": "いやだよ。",
+          "profile": "reimu.young",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里遇到讨厌的事、被强行拿走东西或害怕时发出的直白抗拒声。",
+      "note": "D01 固定拒绝口吻。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.768+00:00"
+    },
+    {
+      "id": "baby_phonetic_set",
+      "category": "baby_accent",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "介里",
+        "惹",
+        "口怕",
+        "搞甜搞甜",
+        "幸胡",
+        "饭鲜笋",
+        "窝",
+        "先森"
+      ],
+      "canonical_zh": "介 / 惹 / 口怕 / 搞甜搞甜 / 幸胡 / 饭鲜笋 / 窝 / 先森",
+      "allowed_zh": [
+        "介 / 惹 / 口怕",
+        "搞甜搞甜 / 幸胡 / 饭鲜笋",
+        "窝 / 先森"
+      ],
+      "allowed_ja": [
+        {
+          "id": "baby_yukkuchi",
+          "text": "ゆっくち",
+          "koe": "ゆっくち。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "baby_shiche",
+          "text": "しちぇ",
+          "koe": "しちぇ。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "baby_amya",
+          "text": "あみゃあみゃ",
+          "koe": "あみゃあみゃ。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        },
+        {
+          "id": "baby_chia",
+          "text": "ちあわちぇ",
+          "koe": "ちあわちぇ。",
+          "profile": "reimu.baby",
+          "voice": "f1"
+        }
+      ],
+      "intro": "赤油和幼语阶段故意保留的“大舌头”谐音写法（如介里、口怕、窝、先森），用来表现奶声奶气，不应被当错别字改掉。",
+      "note": "刻意发音不标准，不做全局错别字纠正，也不用来推导低智。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.769+00:00"
+    },
+    {
+      "id": "sukkiri_term",
+      "category": "repro_sukkiri",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "清爽",
+        "清爽啦",
+        "痛快了",
+        "素鸡立",
+        "素鸡力"
+      ],
+      "canonical_zh": "素鸡立 / 素鸡力 / 清爽啦",
+      "allowed_zh": [
+        "素鸡立",
+        "素鸡力",
+        "清爽啦"
+      ],
+      "allowed_ja": [
+        {
+          "id": "suk_std",
+          "text": "すっきり",
+          "koe": "すっきり。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "suk_long",
+          "text": "すっきりー",
+          "koe": "すっきりー。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里圈经典双关词：平时排泄完或痛快了说“清爽啦”，而在繁殖语境里特指交配受精行为“素鸡立 / 素鸡力”。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.772+00:00"
+    },
+    {
+      "id": "attack_sukkiri",
+      "category": "repro_sukkiri",
+      "species": "*",
+      "status": "banned",
+      "raw_forms": [
+        "攻击素鸡立",
+        "攻击素鸡力",
+        "强迫清爽"
+      ],
+      "canonical_zh": "攻击素鸡立",
+      "allowed_zh": [
+        "攻击素鸡立"
+      ],
+      "allowed_ja": [
+        {
+          "id": "asuk_reipu",
+          "text": "レイプすっきり",
+          "koe": "れいぷ/すっきり。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        }
+      ],
+      "intro": "仅限繁殖冲突/虐待语境（repro/abuse_pain）学习的术语，指强势或恶意油库里强行发起的繁殖攻击，严禁混入普通日常台词。",
+      "note": "没有这个词，这个语境仅限于爱丽丝雷普魔",
+      "user_note": "没有这个词，这个语境仅限于爱丽丝雷普魔",
+      "decided_at": "2026-12-29T14:29:49.774+00:00"
+    },
+    {
+      "id": "repro_organ_terms",
+      "category": "repro_sukkiri",
+      "species": "*",
+      "status": "fixed_daily_allowed",
+      "raw_forms": [
+        "阳具",
+        "阴部",
+        "肛门",
+        "佩尼佩尼",
+        "玛姆玛姆"
+      ],
+      "canonical_zh": "佩尼佩尼 / 玛姆玛姆（音译）",
+      "allowed_zh": [
+        "佩尼佩尼 / 玛姆玛姆（音译）"
+      ],
+      "allowed_ja": [
+        {
+          "id": "rep_peni",
+          "text": "ぺにぺに",
+          "koe": "ぺにぺに。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "rep_mamu",
+          "text": "まむまむ",
+          "koe": "まむまむ。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        }
+      ],
+      "intro": "油库里小说繁殖语境里出现的幼儿化器官词，仅在语音库 `register=repro` 独立语域隔离存放，禁止进入普通日常台词。",
+      "note": "这个可以进入普通日常，都是词语，不要搞什么区分，以免影响学习",
+      "user_note": "这个可以进入普通日常，都是词语，不要搞什么区分，以免影响学习",
+      "decided_at": "2026-12-29T14:29:49.777+00:00"
+    },
+    {
+      "id": "abuse_pain_register",
+      "category": "repro_sukkiri",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "慢慢去死",
+        "下等",
+        "渣",
+        "垃圾",
+        "馅子脑"
+      ],
+      "canonical_zh": "下等 / 渣 / 垃圾 / 馅子脑 / 慢慢去死改成油库里地去死吧",
+      "allowed_zh": [
+        "下等 / 渣 / 垃圾",
+        "馅子脑",
+        "慢慢去死改成油库里地去死吧"
+      ],
+      "allowed_ja": [
+        {
+          "id": "ab_shine",
+          "text": "ゆっくりしんでいってね",
+          "koe": "ゆっくり/しんでいってねー。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "ab_gesu",
+          "text": "げす",
+          "koe": "げす。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        },
+        {
+          "id": "ab_ankonou",
+          "text": "あんこのう",
+          "koe": "あんこのう。",
+          "profile": "alice.adult",
+          "voice": "f3"
+        },
+        {
+          "id": "ab_kuzu",
+          "text": "くず",
+          "koe": "くず。",
+          "profile": "marisa.adult",
+          "voice": "f2"
+        }
+      ],
+      "intro": "包含油虐与敌对冲突时才会出现的狠话、骂词和求饶台词（如慢慢去死、下等、馅子脑），单独放在 `abuse_pain` 语域供特定演出参考。",
+      "note": "请确认骂词与虐待/求饶词汇是否继续保留在语音库独立 register 中供敌对/受虐演出选用。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.780+00:00"
+    },
+    {
+      "id": "banned_human_age_addr",
+      "category": "banned_drift",
+      "species": "*",
+      "status": "rule_banned",
+      "raw_forms": [
+        "老头",
+        "老太婆",
+        "大叔",
+        "大妈"
+      ],
+      "canonical_zh": "禁用（统一改：人类 / 粪人类）",
+      "allowed_zh": [
+        "禁用（统一改：人类 / 粪人类）"
+      ],
+      "allowed_ja": [],
+      "intro": "油库里不会像人类一样叫“老头、老太婆、大叔、大妈”，哪怕生气也只叫“人类 / 粪人类”。",
+      "note": "用户 12-27 明确禁止年龄性别称呼。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.782+00:00"
+    },
+    {
+      "id": "banned_human_body",
+      "category": "banned_drift",
+      "species": "*",
+      "status": "rule_banned",
+      "raw_forms": [
+        "腮帮",
+        "脸颊",
+        "胸口",
+        "喉咙",
+        "胳膊",
+        "膝盖",
+        "手指"
+      ],
+      "canonical_zh": "禁用（改用：彭彭/脚脚/噗咕）",
+      "allowed_zh": [
+        "禁用（改用：彭彭/脚脚/噗咕）"
+      ],
+      "allowed_ja": [],
+      "intro": "油库里本质是馒头脑袋，没有胳膊、膝盖、胸口、喉咙或手指，台词必须改用彭彭、脚脚、噗咕、擦擦脸。",
+      "note": "油库里无人类躯干四肢结构，防止拟人漂移。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.784+00:00"
+    },
+    {
+      "id": "banned_touhou_lore",
+      "category": "banned_drift",
+      "species": "*",
+      "status": "rule_banned",
+      "raw_forms": [
+        "幻想乡",
+        "神社",
+        "红魔馆",
+        "吸血鬼",
+        "魔法",
+        "半灵",
+        "幽幽子大人",
+        "咲夜"
+      ],
+      "canonical_zh": "禁用（删除或泛化）",
+      "allowed_zh": [
+        "禁用（删除或泛化）"
+      ],
+      "allowed_ja": [],
+      "intro": "项目世界观不是东方幻想乡，台词严禁冒出神社、红魔馆、吸血鬼、魔法、半灵或无关原作角色名。",
+      "note": "严禁东方原作超自然设定与无关原作角色借词。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.787+00:00"
+    },
+    {
+      "id": "banned_narrate_action",
+      "category": "banned_drift",
+      "species": "*",
+      "status": "rule_banned",
+      "raw_forms": [
+        "白描式台词",
+        "报幕台词"
+      ],
+      "canonical_zh": "保留 common.json 现状",
+      "allowed_zh": [
+        "保留 common.json 现状"
+      ],
+      "allowed_ja": [],
+      "intro": "用户 12-27 明确要求：油库里要说“自己想要什么、怕什么、怎么看”，不要像旁白一样报幕“我现在正在走过去”。",
+      "note": "2026-12-29 用户已拍板定稿。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.788+00:00"
+    },
+    {
+      "id": "banned_formal_keigo",
+      "category": "banned_drift",
+      "species": "*",
+      "status": "rule_banned",
+      "raw_forms": [
+        "遵命",
+        "感激不尽",
+        "幸会"
+      ],
+      "canonical_zh": "禁用职场敬语（仅高智留适度“您”）",
+      "allowed_zh": [
+        "禁用职场敬语（仅高智留适度“您”）"
+      ],
+      "allowed_ja": [],
+      "intro": "油库里智商不高、说话稚嫩直接，禁止出现“遵命、感激不尽、幸会”这类人类职员敬语（仅高智帕秋莉敬畏时可少量用“您”）。",
+      "note": "避免油库里说话像机器人或人类职员。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.790+00:00"
+    },
+    {
+      "id": "counting_cap_rule",
+      "category": "banned_drift",
+      "species": "*",
+      "status": "confirmed",
+      "raw_forms": [
+        "最多只会数到三",
+        "好多好多"
+      ],
+      "canonical_zh": "好多好多（超上限表达） / 动态上限（禁写死一律只到三）",
+      "allowed_zh": [
+        "好多好多（超上限表达）",
+        "动态上限（禁写死一律只到三）"
+      ],
+      "allowed_ja": [
+        {
+          "id": "cnt_takusan",
+          "text": "たくさん",
+          "koe": "たくさん。",
+          "profile": "reimu.adult",
+          "voice": "f1"
+        },
+        {
+          "id": "cnt_ippai",
+          "text": "いーっぱい",
+          "koe": "いーっぱい。",
+          "profile": "reimu.young",
+          "voice": "f1"
+        }
+      ],
+      "intro": "不要把旧梗“最多只会数到三”写死成全物种铁律；游戏里数数能力随智力与练习增长，超过自己上限时统一喊“好多好多”。",
+      "note": "防止把旧社区夸张梗写成固定硬上限。",
+      "user_note": "",
+      "decided_at": "2026-12-29T14:29:49.793+00:00"
+    }
+  ]
+}
