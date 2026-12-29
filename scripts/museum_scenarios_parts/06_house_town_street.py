@@ -4948,9 +4948,8 @@ _sr_cmds = [
     (649, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
     (651, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
     (654, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
-    # Once supine (locked on anchor facing west), step just south-west so push rolls straight east (+X) while seeing the course side-on.
-    (699, 'execute positioned ~16.8 ~1.0 ~2.05 run yukkuri scenario tool_operator move'),
-    (701, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    # Stay straight west while laying down and pushing so the roll travels dead-east (+X) along the white carpet (roughness=0).
+    (699, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
     (719, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
     # After wheel closes and roll begins, step to the close south-side viewpoint (z=2.05, clear of carpet z=1) watching drop, wall stop and upright settle.
     (761, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),

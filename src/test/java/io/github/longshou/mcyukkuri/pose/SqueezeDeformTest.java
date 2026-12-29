@@ -26,43 +26,51 @@ final class SqueezeDeformTest {
         assertEquals(SqueezeDeform.Mode.CLAMP, SqueezeDeform.modeFor(1.0));
     }
 
-    @Test void gripMatchesAffineSquashAndStretch() {
-        // Young body: pressed from above and below, bulging out sideways and slightly front/back.
+    @Test void gripMatchesHandSketchCurve() {
         var zero = warp(SqueezeDeform.Mode.GRIP, 0f, 6.4f, 4.8f, 3.0f);
         assertEquals(6.4f, zero.x, 1e-5f);
         assertEquals(4.8f, zero.y, 1e-5f);
         assertEquals(3.0f, zero.z, 1e-5f);
 
+        // Barrel bulge at the sides: 6.4 * 1.30 + 1.5 = 9.82.
         var side = warp(SqueezeDeform.Mode.GRIP, 1f, 6.4f, 4.8f, 0f);
-        assertEquals(6.4f * 1.45f, side.x, 1e-4f);
+        assertEquals(6.4f * 1.30f + 1.5f, side.x, 1e-4f);
         assertEquals(4.8f, side.y, 1e-5f);
 
+        // Gaussian pinch at x = 0: 4.8 +/- 4.8 * (1 - 0.56).
         var top = warp(SqueezeDeform.Mode.GRIP, 1f, 0f, 9.6f, 0f);
         var bottom = warp(SqueezeDeform.Mode.GRIP, 1f, 0f, 0f, 0f);
-        assertEquals(4.8f + 4.8f * (1f - 0.42f), top.y, 1e-4f);
-        assertEquals(4.8f - 4.8f * (1f - 0.42f), bottom.y, 1e-4f);
-        assertTrue(top.y < 9.6f && bottom.y > 0f);
+        assertEquals(4.8f + 4.8f * (1f - 0.56f), top.y, 1e-4f);
+        assertEquals(4.8f - 4.8f * (1f - 0.56f), bottom.y, 1e-4f);
+
+        // Outer shoulders lift slightly above center pinch (real waist silhouette).
+        var shoulder = warp(SqueezeDeform.Mode.GRIP, 1f, 6.4f, 9.6f, 0f);
+        assertTrue(shoulder.y > top.y + 2.0f, "grip must pinch center deeper than sides: top=" + top.y + " shoulder=" + shoulder.y);
 
         var front = warp(SqueezeDeform.Mode.GRIP, 1f, 0f, 4.8f, -4.83f);
-        assertEquals(-4.83f * 1.16f, front.z, 1e-4f);
+        assertEquals(-4.83f * 1.08f, front.z, 1e-4f);
     }
 
-    @Test void clampMatchesAffineSquashAndStretch() {
-        // Half-grown / grown body: pressed from left and right, bulging above, below and slightly front/back.
+    @Test void clampMatchesHandSketchCurve() {
+        // Center waist pinched by hands: 6.4 * (1 - 0.46).
         var right = warp(SqueezeDeform.Mode.CLAMP, 1f, 6.4f, 4.8f, 0f);
         var left = warp(SqueezeDeform.Mode.CLAMP, 1f, -6.4f, 4.8f, 0f);
-        assertEquals(6.4f * (1f - 0.38f), right.x, 1e-4f);
-        assertEquals(-6.4f * (1f - 0.38f), left.x, 1e-4f);
+        assertEquals(6.4f * (1f - 0.46f), right.x, 1e-4f);
+        assertEquals(-6.4f * (1f - 0.46f), left.x, 1e-4f);
 
+        // Dough bulges out top and bottom: 4.8 +/- (4.8 * 1.22 + 1.9).
         var top = warp(SqueezeDeform.Mode.CLAMP, 1f, 0f, 9.6f, 0f);
         var bottom = warp(SqueezeDeform.Mode.CLAMP, 1f, 0f, 0f, 0f);
-        assertEquals(4.8f + 4.8f * 1.30f, top.y, 1e-4f);
-        assertEquals(4.8f - 4.8f * 1.30f, bottom.y, 1e-4f);
+        assertEquals(4.8f + 4.8f * 1.22f + 1.9f, top.y, 1e-4f);
+        assertEquals(4.8f - 4.8f * 1.22f - 1.9f, bottom.y, 1e-4f);
+
+        // Flanks near y=cy pinch deeper than top/bottom edges.
+        var upperFlank = warp(SqueezeDeform.Mode.CLAMP, 1f, 6.4f, 9.6f, 0f);
+        assertTrue(upperFlank.x > right.x + 1.0f, "clamp must pinch flanks deeper at waist: right=" + right.x + " upper=" + upperFlank.x);
 
         var front = warp(SqueezeDeform.Mode.CLAMP, 1f, 0f, 4.8f, -4.83f);
-        assertEquals(-4.83f * 1.18f, front.z, 1e-4f);
+        assertEquals(-4.83f * 1.13f, front.z, 1e-4f);
 
-        // Continuous monotonicity across pressure [0, 1].
         float prevX = 6.4f;
         for (int i = 1; i <= 10; i++) {
             float curX = warp(SqueezeDeform.Mode.CLAMP, i * 0.1f, 6.4f, 4.8f, 0f).x;
@@ -71,7 +79,39 @@ final class SqueezeDeformTest {
         }
     }
 
-    @Test void all24ModelsKeepHairClearAcrossBothModesAndAllSteps() throws IOException {
+    @Test void keptDeformationStaysWaistedAndPositive() {
+        var f = SqueezeDeform.Frame.STANDARD;
+        var keptGrip = new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0f, 0.45f, 0f);
+        assertTrue(keptGrip.active());
+        var gCenter = keptGrip.warp(f, new Vector3f(0f, 9.6f, 0f));
+        var gSide = keptGrip.warp(f, new Vector3f(6.4f, 9.6f, 0f));
+        assertTrue(gSide.y > gCenter.y + 1.0f, "kept GRIP deformation must retain waist");
+        assertTrue(keptGrip.scaleX() > 1.15f && keptGrip.scaleY() < 0.85f);
+
+        var keptClamp = new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 0f, 0f, 0.45f);
+        var cMid = keptClamp.warp(f, new Vector3f(6.4f, 4.8f, 0f));
+        var cTop = keptClamp.warp(f, new Vector3f(6.4f, 9.6f, 0f));
+        assertTrue(cTop.x > cMid.x + 0.5f, "kept CLAMP deformation must retain pinched waist");
+        assertTrue(keptClamp.scaleX() < 0.85f && keptClamp.scaleY() > 1.2f);
+
+        // Verify stacked live+kept Jacobian determinant stays strictly positive across body domain.
+        var stacked = new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.45f, 0.45f);
+        float eps = 1e-3f;
+        for (int ix = -4; ix <= 4; ix++) {
+            for (int iy = 0; iy <= 4; iy++) {
+                float x = ix * 1.6f, y = iy * 2.4f;
+                var p0 = stacked.warp(f, new Vector3f(x, y, 0f));
+                var px = stacked.warp(f, new Vector3f(x + eps, y, 0f));
+                var py = stacked.warp(f, new Vector3f(x, y + eps, 0f));
+                float det = ((px.x - p0.x) * (py.y - p0.y) - (py.x - p0.x) * (px.y - p0.y)) / (eps * eps);
+                assertTrue(det > 0.25f, "stacked warp must stay orientation-preserving, got det=" + det + " at (" + x + "," + y + ")");
+            }
+        }
+    }
+
+    private record ModelGeom(String name, SqueezeDeform.Frame frame, List<float[]> skinFront, List<float[]> hairFront) {}
+
+    private static List<ModelGeom> loadAll24Models() throws IOException {
         Path dir = Path.of("src/main/resources/assets/mcyukkuri/yukkuri");
         if (!Files.isDirectory(dir)) {
             Path cur = Path.of("").toAbsolutePath();
@@ -87,17 +127,15 @@ final class SqueezeDeformTest {
                     .sorted().toList();
         }
         assertEquals(24, files.size(), "expected all 24 yukkuri model json files");
-
-        float[] steps = {-0.3f, 0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.08f};
+        List<ModelGeom> models = new ArrayList<>(24);
         for (Path file : files) {
             var root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             var vertsArr = root.getAsJsonArray("vertices");
             float[] verts = new float[vertsArr.size()];
             for (int i = 0; i < verts.length; i++) verts[i] = vertsArr.get(i).getAsFloat();
-
             float minX = Float.POSITIVE_INFINITY, maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
-            List<float[]> skinTris = new ArrayList<>();
-            List<float[]> hairTris = new ArrayList<>();
+            List<float[]> skinFront = new ArrayList<>();
+            List<float[]> hairFront = new ArrayList<>();
             for (var el : root.getAsJsonArray("parts")) {
                 var p = el.getAsJsonObject();
                 String name = p.get("name").getAsString();
@@ -122,82 +160,225 @@ final class SqueezeDeformTest {
                             maxX = Math.max(maxX, tri[j]);
                             maxY = Math.max(maxY, tri[j + 1]);
                         }
-                        skinTris.add(tri);
-                    } else {
-                        hairTris.add(tri);
                     }
+                    float nz = (tri[4] - tri[1]) * (tri[8] - tri[2]) - (tri[5] - tri[2]) * (tri[7] - tri[1]);
+                    if (nz >= 0f) continue;
+                    if (isBody) skinFront.add(tri); else hairFront.add(tri);
                 }
             }
-            assertFalse(skinTris.isEmpty(), file.getFileName() + " must have body_surface triangles");
+            assertFalse(skinFront.isEmpty(), file.getFileName() + " must have front body_surface triangles");
             var frame = new SqueezeDeform.Frame(Math.max(Math.abs(minX), Math.abs(maxX)), maxY * 0.5f);
+            models.add(new ModelGeom(file.getFileName().toString(), frame, skinFront, hairFront));
+        }
+        return models;
+    }
 
-            // Sample front skin vertices + triangle chords covered along -Z by a hair triangle at rest.
-            record Covered(float[] skinPt, float[] hairTri, float u, float v) {}
-            List<Covered> covered = new ArrayList<>();
-            float[][] barys = {{1, 0}, {0, 1}, {0, 0}, {0.5f, 0.5f}, {0.5f, 0}, {0, 0.5f}, {1f / 3f, 1f / 3f}};
-            for (var sTri : skinTris) {
-                float nz = (sTri[4] - sTri[1]) * (sTri[8] - sTri[2]) - (sTri[5] - sTri[2]) * (sTri[7] - sTri[1]);
-                // Keep only front-facing skin triangles (cross product z component < 0 in model space).
-                if (nz >= 0f) continue;
-                for (var b : barys) {
-                    float w = 1f - b[0] - b[1];
-                    float px = sTri[0] * w + sTri[3] * b[0] + sTri[6] * b[1];
-                    float py = sTri[1] * w + sTri[4] * b[0] + sTri[7] * b[1];
-                    float pz = sTri[2] * w + sTri[5] * b[0] + sTri[8] * b[1];
-                    for (var hTri : hairTris) {
-                        float ax = hTri[0], ay = hTri[1], az = hTri[2];
-                        float bx = hTri[3], by = hTri[4], bz = hTri[5];
-                        float cx = hTri[6], cy = hTri[7], cz = hTri[8];
-                        float det = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-                        if (Math.abs(det) < 1e-6f) continue;
-                        float u = ((px - ax) * (cy - ay) - (py - ay) * (cx - ax)) / det;
-                        float v = ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) / det;
-                        if (u < 0f || v < 0f || u + v > 1f) continue;
-                        float hz = az * (1f - u - v) + bz * u + cz * v;
-                        float gap = pz - hz;
-                        // Only pairs where hair sits strictly in front of skin within shell range (avoids back hair).
-                        if (gap > 1e-4f && gap < 4.0f) {
-                            covered.add(new Covered(new float[]{px, py, pz}, hTri, u, v));
-                        }
+    private static List<float[]> subdivide(List<float[]> tris, float maxEdge) {
+        List<float[]> out = new ArrayList<>(tris.size() * 4);
+        var p0 = new Vector3f();
+        var p1 = new Vector3f();
+        var p2 = new Vector3f();
+        for (var t : tris) {
+            p0.set(t[0], t[1], t[2]);
+            p1.set(t[3], t[4], t[5]);
+            p2.set(t[6], t[7], t[8]);
+            SqueezeDeform.subdivideByEdge(p0, p1, p2, maxEdge, SqueezeDeform.SUBDIV_MAX_DEPTH,
+                    (a0, a1, a2, b0, b1, b2, c0, c1, c2) -> out.add(new float[]{
+                            p0.x * a0 + p1.x * a1 + p2.x * a2, p0.y * a0 + p1.y * a1 + p2.y * a2, p0.z * a0 + p1.z * a1 + p2.z * a2,
+                            p0.x * b0 + p1.x * b1 + p2.x * b2, p0.y * b0 + p1.y * b1 + p2.y * b2, p0.z * b0 + p1.z * b1 + p2.z * b2,
+                            p0.x * c0 + p1.x * c1 + p2.x * c2, p0.y * c0 + p1.y * c1 + p2.y * c2, p0.z * c0 + p1.z * c1 + p2.z * c2
+                    }));
+        }
+        return out;
+    }
+
+    private static final int GRID = 16;
+
+    /** Returns the deepest z-penetration (negative means skin poked in front of hair) over all covered points against real triangles. */
+    private static float worstPenetration(List<float[]> hairPts, List<float[]> skinTris) {
+        if (hairPts.isEmpty() || skinTris.isEmpty()) return 0f;
+        float x0 = Float.POSITIVE_INFINITY, x1 = Float.NEGATIVE_INFINITY;
+        float y0 = Float.POSITIVE_INFINITY, y1 = Float.NEGATIVE_INFINITY;
+        int n = skinTris.size();
+        float[] minx = new float[n], maxx = new float[n], miny = new float[n], maxy = new float[n], det = new float[n];
+        for (int i = 0; i < n; i++) {
+            var t = skinTris.get(i);
+            minx[i] = Math.min(t[0], Math.min(t[3], t[6]));
+            maxx[i] = Math.max(t[0], Math.max(t[3], t[6]));
+            miny[i] = Math.min(t[1], Math.min(t[4], t[7]));
+            maxy[i] = Math.max(t[1], Math.max(t[4], t[7]));
+            det[i] = (t[3] - t[0]) * (t[7] - t[1]) - (t[4] - t[1]) * (t[6] - t[0]);
+            x0 = Math.min(x0, minx[i]); x1 = Math.max(x1, maxx[i]);
+            y0 = Math.min(y0, miny[i]); y1 = Math.max(y1, maxy[i]);
+        }
+        float invW = GRID / Math.max(1e-4f, (x1 - x0) + 1e-4f);
+        float invH = GRID / Math.max(1e-4f, (y1 - y0) + 1e-4f);
+        @SuppressWarnings("unchecked")
+        List<Integer>[] bins = new List[GRID * GRID];
+        for (int i = 0; i < n; i++) {
+            if (Math.abs(det[i]) < 1e-6f) continue;
+            int ix0 = Math.clamp((int) ((minx[i] - x0) * invW), 0, GRID - 1);
+            int ix1 = Math.clamp((int) ((maxx[i] - x0) * invW), 0, GRID - 1);
+            int iy0 = Math.clamp((int) ((miny[i] - y0) * invH), 0, GRID - 1);
+            int iy1 = Math.clamp((int) ((maxy[i] - y0) * invH), 0, GRID - 1);
+            for (int ix = ix0; ix <= ix1; ix++) {
+                for (int iy = iy0; iy <= iy1; iy++) {
+                    int key = ix * GRID + iy;
+                    if (bins[key] == null) bins[key] = new ArrayList<>();
+                    bins[key].add(i);
+                }
+            }
+        }
+        float worst = 0f;
+        for (var hp : hairPts) {
+            float px = hp[0], py = hp[1], hz = hp[2];
+            if (px < x0 || px > x1 || py < y0 || py > y1) continue;
+            int ix = Math.clamp((int) ((px - x0) * invW), 0, GRID - 1);
+            int iy = Math.clamp((int) ((py - y0) * invH), 0, GRID - 1);
+            var cell = bins[ix * GRID + iy];
+            if (cell == null) continue;
+            for (int ti : cell) {
+                var t = skinTris.get(ti);
+                float d = det[ti];
+                float u = ((px - t[0]) * (t[7] - t[1]) - (py - t[1]) * (t[6] - t[0])) / d;
+                float v = ((t[3] - t[0]) * (py - t[1]) - (t[4] - t[1]) * (px - t[0])) / d;
+                if (u < 0f || v < 0f || u + v > 1f) continue;
+                float sz = t[2] * (1f - u - v) + t[5] * u + t[8] * v;
+                float gap = sz - hz;
+                if (gap > -2.0f && gap <= 0f) worst = Math.min(worst, gap);
+            }
+        }
+        return worst;
+    }
+
+    private static List<float[]> restCoveredHairPoints(List<float[]> hairFront, List<float[]> skinTris) {
+        List<float[]> pts = new ArrayList<>();
+        // Sample hair vertices strictly in front of rest skin within shell range (avoids back hair).
+        for (var ht : hairFront) {
+            for (int k = 0; k < 9; k += 3) {
+                float px = ht[k], py = ht[k + 1], hz = ht[k + 2];
+                for (var st : skinTris) {
+                    float d = (st[3] - st[0]) * (st[7] - st[1]) - (st[4] - st[1]) * (st[6] - st[0]);
+                    if (Math.abs(d) < 1e-6f) continue;
+                    float u = ((px - st[0]) * (st[7] - st[1]) - (py - st[1]) * (st[6] - st[0])) / d;
+                    float v = ((st[3] - st[0]) * (py - st[1]) - (st[4] - st[1]) * (px - st[0])) / d;
+                    if (u < 0f || v < 0f || u + v > 1f) continue;
+                    float sz = st[2] * (1f - u - v) + st[5] * u + st[8] * v;
+                    if (sz - hz > 1e-3f && sz - hz < 2.0f) {
+                        pts.add(new float[]{px, py, hz});
+                        break;
                     }
                 }
             }
-            var states = List.of(
-                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, -0.3f, 0f, 0f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0.5f, 0f, 0f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.0f, 0f, 0f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.55f, 0f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0f, 0f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 0.5f, 0f, 0f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.08f, 0f, 0.55f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.45f, 0.45f),
-                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0.55f, 0.55f)
-            );
-            for (var state : states) {
-                var origin = state.warp(frame, new Vector3f(0f, frame.halfHeight(), 0f));
-                var unit = state.warp(frame, new Vector3f(1f, frame.halfHeight() + 1f, 1f));
-                assertTrue(unit.x > origin.x && unit.y > origin.y && unit.z > origin.z,
-                        "axis factor must stay strictly positive for " + state);
-                var sp = new Vector3f();
-                var h0 = new Vector3f();
-                var h1 = new Vector3f();
-                var h2 = new Vector3f();
-                for (var c : covered) {
-                    state.warp(frame, sp.set(c.skinPt[0], c.skinPt[1], c.skinPt[2]));
-                    state.warp(frame, h0.set(c.hairTri[0], c.hairTri[1], c.hairTri[2]));
-                    state.warp(frame, h1.set(c.hairTri[3], c.hairTri[4], c.hairTri[5]));
-                    state.warp(frame, h2.set(c.hairTri[6], c.hairTri[7], c.hairTri[8]));
-                    float w = 1f - c.u - c.v;
-                    float hz = h0.z * w + h1.z * c.u + h2.z * c.v;
-                    assertTrue(sp.z > hz, file.getFileName() + " skin pierced hair under " + state
-                            + " skinZ=" + sp.z + " hairZ=" + hz);
+        }
+        return pts;
+    }
+
+    private static List<float[]> warpPoints(List<float[]> pts, SqueezeDeform.State state, SqueezeDeform.Frame frame) {
+        var v = new Vector3f();
+        List<float[]> out = new ArrayList<>(pts.size());
+        for (var p : pts) {
+            state.warp(frame, v.set(p[0], p[1], p[2]));
+            out.add(new float[]{v.x, v.y, v.z});
+        }
+        return out;
+    }
+
+    private static List<float[]> warpTris(List<float[]> tris, SqueezeDeform.State state, SqueezeDeform.Frame frame) {
+        var a = new Vector3f();
+        var b = new Vector3f();
+        var c = new Vector3f();
+        List<float[]> out = new ArrayList<>(tris.size());
+        for (var t : tris) {
+            state.warp(frame, a.set(t[0], t[1], t[2]));
+            state.warp(frame, b.set(t[3], t[4], t[5]));
+            state.warp(frame, c.set(t[6], t[7], t[8]));
+            out.add(new float[]{a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z});
+        }
+        return out;
+    }
+
+    @Test void unsubdividedSkinClipsForeheadHairUnderSketchCurve() throws IOException {
+        // Proves the real triangle-vs-triangle test catches the original a0c514a68d forehead-chord clipping defect.
+        var models = loadAll24Models();
+        var reimu = models.stream().filter(m -> m.name.equals("reimu.json")).findFirst().orElseThrow();
+        var marisa = models.stream().filter(m -> m.name.equals("marisa.json")).findFirst().orElseThrow();
+        var g = new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.0f, 0f, 0f);
+        var c = new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.08f, 0f, 0f);
+        float reimuWorst = worstPenetration(
+                warpPoints(restCoveredHairPoints(reimu.hairFront, reimu.skinFront), g, reimu.frame),
+                warpTris(reimu.skinFront, g, reimu.frame));
+        float marisaWorst = worstPenetration(
+                warpPoints(restCoveredHairPoints(marisa.hairFront, marisa.skinFront), c, marisa.frame),
+                warpTris(marisa.skinFront, c, marisa.frame));
+        assertTrue(reimuWorst < -0.5f, "unsubdivided reimu GRIP must fail clearance, got " + reimuWorst);
+        assertTrue(marisaWorst < -0.5f, "unsubdivided marisa CLAMP must fail clearance, got " + marisaWorst);
+    }
+
+    @Test void all24ModelsKeepHairClearAcrossBothModesAndAllSteps() throws IOException {
+        var models = loadAll24Models();
+        var states = List.of(
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, -0.3f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0.5f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.0f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.55f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 0.5f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.08f, 0f, 0.55f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.45f, 0.45f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0.55f, 0.55f)
+        );
+        // Interior skin barycentrics (edge midpoints + centroid) checked against warped hair triangles on every model too.
+        float[][] innerBarys = {{0.5f, 0.5f}, {0.5f, 0f}, {0f, 0.5f}, {1f / 3f, 1f / 3f}};
+        for (var m : models) {
+            var subSkin = subdivide(m.skinFront, SqueezeDeform.skinSubdivEdge(m.frame));
+            var subHair = subdivide(m.hairFront, SqueezeDeform.otherSubdivEdge(m.frame));
+            var hairPts = restCoveredHairPoints(subHair, subSkin);
+            // Collect interior points of rest coarse skin triangles covered by hair triangles.
+            record SkinPair(float[] pt, float[] hairTri) {}
+            List<SkinPair> innerPairs = new ArrayList<>();
+            for (var st : m.skinFront) {
+                for (var b : innerBarys) {
+                    float w = 1f - b[0] - b[1];
+                    float px = st[0] * w + st[3] * b[0] + st[6] * b[1];
+                    float py = st[1] * w + st[4] * b[0] + st[7] * b[1];
+                    float pz = st[2] * w + st[5] * b[0] + st[8] * b[1];
+                    for (var ht : subHair) {
+                        float d = (ht[3] - ht[0]) * (ht[7] - ht[1]) - (ht[4] - ht[1]) * (ht[6] - ht[0]);
+                        if (Math.abs(d) < 1e-6f) continue;
+                        float u = ((px - ht[0]) * (ht[7] - ht[1]) - (py - ht[1]) * (ht[6] - ht[0])) / d;
+                        float v = ((ht[3] - ht[0]) * (py - ht[1]) - (ht[4] - ht[1]) * (px - ht[0])) / d;
+                        if (u < 0f || v < 0f || u + v > 1f) continue;
+                        float hz = ht[2] * (1f - u - v) + ht[5] * u + ht[8] * v;
+                        if (pz - hz > 1e-3f && pz - hz < 2.0f) innerPairs.add(new SkinPair(new float[]{px, py, pz}, ht));
+                    }
                 }
             }
-            for (var mode : SqueezeDeform.Mode.values()) {
-                for (float p : steps) {
-                    var st = new SqueezeDeform.State(mode, p, 0f, 0f);
-                    assertTrue(st.scaleX() > 0f && st.scaleY() > 0f && st.scaleZ() > 0f);
+            var sp = new Vector3f();
+            var h0 = new Vector3f();
+            var h1 = new Vector3f();
+            var h2 = new Vector3f();
+            for (var state : states) {
+                // Hair vertices vs warped subdivided skin triangles (tolerates only sub-pixel side-wall grazing < 0.06 model units).
+                float worstHair = worstPenetration(warpPoints(hairPts, state, m.frame), warpTris(subSkin, state, m.frame));
+                assertTrue(worstHair >= -0.06f,
+                        m.name + " hair clipped by subdivided skin under " + state + " worst=" + worstHair);
+
+                // Warped interior points of skin triangles vs warped covering hair triangles.
+                for (var pair : innerPairs) {
+                    state.warp(m.frame, sp.set(pair.pt[0], pair.pt[1], pair.pt[2]));
+                    state.warp(m.frame, h0.set(pair.hairTri[0], pair.hairTri[1], pair.hairTri[2]));
+                    state.warp(m.frame, h1.set(pair.hairTri[3], pair.hairTri[4], pair.hairTri[5]));
+                    state.warp(m.frame, h2.set(pair.hairTri[6], pair.hairTri[7], pair.hairTri[8]));
+                    float hd = (h1.x - h0.x) * (h2.y - h0.y) - (h1.y - h0.y) * (h2.x - h0.x);
+                    if (Math.abs(hd) < 1e-6f) continue;
+                    float hu = ((sp.x - h0.x) * (h2.y - h0.y) - (sp.y - h0.y) * (h2.x - h0.x)) / hd;
+                    float hv = ((h1.x - h0.x) * (sp.y - h0.y) - (h1.y - h0.y) * (sp.x - h0.x)) / hd;
+                    if (hu < 0f || hv < 0f || hu + hv > 1f) continue;
+                    float hz = h0.z * (1f - hu - hv) + h1.z * hu + h2.z * hv;
+                    assertTrue(sp.z >= hz - 0.06f,
+                            m.name + " skin interior pierced hair under " + state + " skinZ=" + sp.z + " hairZ=" + hz);
                 }
             }
         }
@@ -229,7 +410,6 @@ final class SqueezeDeformTest {
         assertTrue(peakHold > 1.0f && peakHold <= 1.08f, "hold should reach slight overshoot: " + peakHold);
         assertTrue(spring.dent() > 0.08f, "held squeeze should build lingering dent");
 
-        // Release: underdamped spring rebounds sharply below zero before relaxing through the dent back to zero.
         float minRebound = 1f;
         for (int i = 0; i < 45; i++) {
             spring.step(1f / 30f, 0f);

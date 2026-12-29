@@ -3,10 +3,12 @@ package io.github.longshou.mcyukkuri.pose;
 import org.joml.Vector3f;
 
 /**
- * Shared squeeze deformation (positive diagonal affine squash-and-stretch) and elastic rebound spring (from
- * {@code hand-sketch-1227/engine.js}). Used by {@code YukkuriModel}, {@code WoundRenderer}, {@code PropModels}
- * and {@code HandArmMath} so body, face, hair, ornaments, headwear, wounds, wraps, raincoats and player arm contacts
- * share one continuous curve across every species and body size without hair/forehead clipping. No Minecraft imports.
+ * Shared squeeze deformation and elastic rebound spring ported directly from {@code hand-sketch-1227/engine.js}
+ * (the sketch the user approved on 12-28). Used by {@code YukkuriModel}, {@code WoundRenderer}, {@code PropModels},
+ * {@code RenderPose} and {@code HandArmMath} so body, face, hair, ornaments, headwear, wounds, wraps, raincoats and
+ * player arm contacts share one continuous curve across every species and body size. Coarse body skin and wide face
+ * cards are subdivided adaptively via {@link #subdivideByEdge} while a deformation is active so their chords follow
+ * the exact nonlinear pinch/barrel curve without forehead clipping or mark rings. No Minecraft imports.
  */
 public final class SqueezeDeform {
     /** {@link Mode#GRIP}: one hand pressing top and bottom, bulging sides. {@link Mode#CLAMP}: two hands pressing sides, bulging top and bottom. */
@@ -16,6 +18,11 @@ public final class SqueezeDeform {
     public static final float REF_W = 6.4f, REF_CY = 4.8f;
     /** World render scale ({@code growthScale * getScale}) at or above which two hands clamp the flanks instead of one hand gripping top/bottom. */
     public static final double TWO_HAND_SCALE = 0.42;
+    /** Frame-relative max unwarped edge fraction when adaptively subdividing active-squeeze skin, face and wide shell parts. */
+    public static final float SUBDIV_SKIN_EDGE_FRAC = 0.13f;
+    public static final float SUBDIV_FACE_EDGE_FRAC = 0.25f;
+    public static final float SUBDIV_OTHER_EDGE_FRAC = 0.35f;
+    public static final int SUBDIV_MAX_DEPTH = 5;
 
     /** Spring and lingering-dent constants matching {@code hand-sketch-1227/engine.js}. */
     private static final float SUBSTEP = 0.008f;
@@ -45,15 +52,15 @@ public final class SqueezeDeform {
         public boolean active() { return pressure != 0f || keptGrip != 0f || keptClamp != 0f; }
         public float gripTotal() { return Math.clamp(keptGrip + (mode == Mode.GRIP ? pressure : 0f), MIN_P, MAX_P); }
         public float clampTotal() { return Math.clamp(keptClamp + (mode == Mode.CLAMP ? pressure : 0f), MIN_P, MAX_P); }
-        public float scaleX() { return (1f + 0.45f * gripTotal()) * (1f - 0.38f * clampTotal()); }
-        public float scaleY() { return (1f - 0.42f * gripTotal()) * (1f + 0.30f * clampTotal()); }
-        public float scaleZ() { return (1f + 0.16f * gripTotal()) * (1f + 0.18f * clampTotal()); }
+        public float scaleX() { return active() ? warp(Frame.STANDARD, new Vector3f(REF_W, REF_CY, 0f)).x / REF_W : 1f; }
+        public float scaleY() { return active() ? (warp(Frame.STANDARD, new Vector3f(0f, REF_CY * 2f, 0f)).y - REF_CY) / REF_CY : 1f; }
+        public float scaleZ() { return active() ? warp(Frame.STANDARD, new Vector3f(0f, REF_CY, 1f)).z : 1f; }
         public Vector3f warp(Frame frame, Vector3f point) {
             if (!active()) return point;
-            float cy = frame.halfHeight;
-            point.x *= scaleX();
-            point.y = cy + (point.y - cy) * scaleY();
-            point.z *= scaleZ();
+            float g = gripTotal();
+            if (g != 0f) warpSingle(Mode.GRIP, g, frame, point);
+            float c = clampTotal();
+            if (c != 0f) warpSingle(Mode.CLAMP, c, frame, point);
             return point;
         }
     }
@@ -67,6 +74,14 @@ public final class SqueezeDeform {
         }
     }
 
+    /** Receives barycentric weights of one subdivided triangle relative to the original triangle's three corners. */
+    @FunctionalInterface
+    public interface SubTriConsumer {
+        void accept(float a0, float a1, float a2,
+                    float b0, float b1, float b2,
+                    float c0, float c1, float c2);
+    }
+
     private SqueezeDeform() {}
 
     public static Mode modeFor(double worldScale) {
@@ -75,17 +90,139 @@ public final class SqueezeDeform {
 
     /**
      * Single deformation function for all body parts, faces, hair, ornaments, headwear, wraps, wounds and raincoats in model units.
-     *
-     * <p>Uses a positive diagonal affine squash-and-stretch about {@code (0, cy, 0)} for both modes so every convex chord of the
-     * coarse body mesh stays in exact lockstep with the finely tessellated bangs, hair cap, bow, hat, face cards and raincoat.
-     * (The former Gaussian center dip dropped fine forehead bangs 1.5-2.5 model units below the coarse body-surface chord,
-     * pushing forehead skin through the fringe on babies and opening horizontal seams in stacked voxel bangs.)
-     * Because all three axis factors remain strictly positive across {@code [MIN_P, MAX_P]}, every layer strictly preserves its
-     * rest-space depth ordering and clearance to the skin for every species, size and spring rebound step.
+     * At {@link Frame#STANDARD} every constant and falloff matches {@code hand-sketch-1227/engine.js}'s {@code warp()} verbatim.
      */
     public static Vector3f warp(Mode mode, float p, Frame frame, Vector3f point) {
         if (p == 0f) return point;
-        return new State(mode, p, 0f, 0f).warp(frame, point);
+        return warpSingle(mode, p, frame, point);
+    }
+
+    private static Vector3f warpSingle(Mode mode, float p, Frame frame, Vector3f point) {
+        float w = frame.halfWidth;
+        float cy = frame.halfHeight;
+        float sx = w / REF_W;
+        float sy = cy / REF_CY;
+        float x = point.x;
+        float y = point.y;
+        float z = point.z;
+        float dy = y - cy;
+        float inX = Math.clamp(x, -w, w);
+        if (mode == Mode.GRIP) {
+            float nx = x / sx;
+            float near = (float) Math.exp(-(nx * nx) / 11.0);
+            float c = Math.clamp(dy, -cy, cy);
+            float xFrac = Math.clamp(x / w, -1f, 1f);
+            float cFrac = c / cy;
+            point.x = inX * (1f + 0.30f * p) + (x - inX) + p * 1.5f * sx * xFrac * (1f - cFrac * cFrac);
+            point.y = cy + c * (1f - p * (0.54f * near + 0.02f) + p * 0.12f * (1f - near)) + (dy - c);
+            point.z = z * (1f + 0.08f * p);
+        } else {
+            float ny = dy / sy;
+            float near = (float) Math.exp(-(ny * ny) / 17.0);
+            float yFrac = Math.clamp(dy / cy, -1f, 1f);
+            float xFrac = inX / w;
+            point.x = inX * (1f - p * (0.44f * near + 0.02f)) + (x - inX) * (1f - 0.35f * p);
+            point.y = cy + dy * (1f + 0.22f * p) + p * 1.9f * sy * yFrac * (1f - xFrac * xFrac);
+            point.z = z * (1f + 0.13f * p);
+        }
+        return point;
+    }
+
+    public static float skinSubdivEdge(Frame frame) {
+        return SUBDIV_SKIN_EDGE_FRAC * Math.min(frame.halfWidth, frame.halfHeight);
+    }
+
+    public static float faceSubdivEdge(Frame frame) {
+        return SUBDIV_FACE_EDGE_FRAC * Math.min(frame.halfWidth, frame.halfHeight);
+    }
+
+    public static float otherSubdivEdge(Frame frame) {
+        return SUBDIV_OTHER_EDGE_FRAC * Math.min(frame.halfWidth, frame.halfHeight);
+    }
+
+    /**
+     * Watertight longest-edge subdivision in unwarped posed space: adjacent triangles decide whether to split a shared edge
+     * solely from its squared length vs {@code maxEdge * maxEdge}, avoiding T-junctions while keeping fine triangles untouched.
+     * Winding order is preserved on every split. Zero allocation.
+     */
+    public static void subdivideByEdge(Vector3f p0, Vector3f p1, Vector3f p2, float maxEdge, int maxDepth, SubTriConsumer out) {
+        subdivideBary(p0, p1, p2,
+                1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f,
+                maxEdge * maxEdge, maxDepth, out);
+    }
+
+    private static float distSq(Vector3f p0, Vector3f p1, Vector3f p2,
+                                float a0, float a1, float a2, float b0, float b1, float b2) {
+        float ax = p0.x * a0 + p1.x * a1 + p2.x * a2;
+        float ay = p0.y * a0 + p1.y * a1 + p2.y * a2;
+        float az = p0.z * a0 + p1.z * a1 + p2.z * a2;
+        float bx = p0.x * b0 + p1.x * b1 + p2.x * b2;
+        float by = p0.y * b0 + p1.y * b1 + p2.y * b2;
+        float bz = p0.z * b0 + p1.z * b1 + p2.z * b2;
+        float dx = bx - ax, dy = by - ay, dz = bz - az;
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    private static void subdivideBary(Vector3f p0, Vector3f p1, Vector3f p2,
+                                      float a0, float a1, float a2,
+                                      float b0, float b1, float b2,
+                                      float c0, float c1, float c2,
+                                      float maxEdgeSq, int depth, SubTriConsumer out) {
+        if (depth <= 0) {
+            out.accept(a0, a1, a2, b0, b1, b2, c0, c1, c2);
+            return;
+        }
+        boolean s0 = distSq(p0, p1, p2, a0, a1, a2, b0, b1, b2) > maxEdgeSq;
+        boolean s1 = distSq(p0, p1, p2, b0, b1, b2, c0, c1, c2) > maxEdgeSq;
+        boolean s2 = distSq(p0, p1, p2, c0, c1, c2, a0, a1, a2) > maxEdgeSq;
+        int cnt = (s0 ? 1 : 0) + (s1 ? 1 : 0) + (s2 ? 1 : 0);
+        if (cnt == 0) {
+            out.accept(a0, a1, a2, b0, b1, b2, c0, c1, c2);
+            return;
+        }
+        if (cnt == 3) {
+            float ab0 = (a0 + b0) * 0.5f, ab1 = (a1 + b1) * 0.5f, ab2 = (a2 + b2) * 0.5f;
+            float bc0 = (b0 + c0) * 0.5f, bc1 = (b1 + c1) * 0.5f, bc2 = (b2 + c2) * 0.5f;
+            float ca0 = (c0 + a0) * 0.5f, ca1 = (c1 + a1) * 0.5f, ca2 = (c2 + a2) * 0.5f;
+            subdivideBary(p0, p1, p2, a0, a1, a2, ab0, ab1, ab2, ca0, ca1, ca2, maxEdgeSq, depth - 1, out);
+            subdivideBary(p0, p1, p2, ab0, ab1, ab2, b0, b1, b2, bc0, bc1, bc2, maxEdgeSq, depth - 1, out);
+            subdivideBary(p0, p1, p2, ca0, ca1, ca2, bc0, bc1, bc2, c0, c1, c2, maxEdgeSq, depth - 1, out);
+            subdivideBary(p0, p1, p2, ab0, ab1, ab2, bc0, bc1, bc2, ca0, ca1, ca2, maxEdgeSq, depth - 1, out);
+            return;
+        }
+        if (cnt == 1) {
+            if (s0) {
+                float m0 = (a0 + b0) * 0.5f, m1 = (a1 + b1) * 0.5f, m2 = (a2 + b2) * 0.5f;
+                subdivideBary(p0, p1, p2, a0, a1, a2, m0, m1, m2, c0, c1, c2, maxEdgeSq, depth - 1, out);
+                subdivideBary(p0, p1, p2, m0, m1, m2, b0, b1, b2, c0, c1, c2, maxEdgeSq, depth - 1, out);
+            } else if (s1) {
+                float m0 = (b0 + c0) * 0.5f, m1 = (b1 + c1) * 0.5f, m2 = (b2 + c2) * 0.5f;
+                subdivideBary(p0, p1, p2, a0, a1, a2, b0, b1, b2, m0, m1, m2, maxEdgeSq, depth - 1, out);
+                subdivideBary(p0, p1, p2, a0, a1, a2, m0, m1, m2, c0, c1, c2, maxEdgeSq, depth - 1, out);
+            } else {
+                float m0 = (c0 + a0) * 0.5f, m1 = (c1 + a1) * 0.5f, m2 = (c2 + a2) * 0.5f;
+                subdivideBary(p0, p1, p2, a0, a1, a2, b0, b1, b2, m0, m1, m2, maxEdgeSq, depth - 1, out);
+                subdivideBary(p0, p1, p2, m0, m1, m2, b0, b1, b2, c0, c1, c2, maxEdgeSq, depth - 1, out);
+            }
+            return;
+        }
+        // cnt == 2: rotate evenly so the unsplit edge is (c, a) and split edges are (a, b) and (b, c).
+        float ra0 = a0, ra1 = a1, ra2 = a2, rb0 = b0, rb1 = b1, rb2 = b2, rc0 = c0, rc1 = c1, rc2 = c2;
+        if (!s0) {
+            ra0 = b0; ra1 = b1; ra2 = b2; rb0 = c0; rb1 = c1; rb2 = c2; rc0 = a0; rc1 = a1; rc2 = a2;
+        } else if (!s1) {
+            ra0 = c0; ra1 = c1; ra2 = c2; rb0 = a0; rb1 = a1; rb2 = a2; rc0 = b0; rc1 = b1; rc2 = b2;
+        }
+        float m00 = (ra0 + rb0) * 0.5f, m01 = (ra1 + rb1) * 0.5f, m02 = (ra2 + rb2) * 0.5f;
+        float m10 = (rb0 + rc0) * 0.5f, m11 = (rb1 + rc1) * 0.5f, m12 = (rb2 + rc2) * 0.5f;
+        subdivideBary(p0, p1, p2, m00, m01, m02, rb0, rb1, rb2, m10, m11, m12, maxEdgeSq, depth - 1, out);
+        if (distSq(p0, p1, p2, m00, m01, m02, rc0, rc1, rc2) <= distSq(p0, p1, p2, ra0, ra1, ra2, m10, m11, m12)) {
+            subdivideBary(p0, p1, p2, ra0, ra1, ra2, m00, m01, m02, rc0, rc1, rc2, maxEdgeSq, depth - 1, out);
+            subdivideBary(p0, p1, p2, m00, m01, m02, m10, m11, m12, rc0, rc1, rc2, maxEdgeSq, depth - 1, out);
+        } else {
+            subdivideBary(p0, p1, p2, ra0, ra1, ra2, m00, m01, m02, m10, m11, m12, maxEdgeSq, depth - 1, out);
+            subdivideBary(p0, p1, p2, ra0, ra1, ra2, m10, m11, m12, rc0, rc1, rc2, maxEdgeSq, depth - 1, out);
+        }
     }
 
     public static float axisScaleX(float keptGrip, float keptClamp) { return new State(Mode.GRIP, 0f, keptGrip, keptClamp).scaleX(); }

@@ -484,6 +484,8 @@ final class RenderPose implements Overlays.Contact {
         Matrix4f localToWall=turn!=null?new Matrix4f(turn).scale(1/16f):new Matrix4f().scale(1/16f);
         Matrix4f wallToLocal=new Matrix4f(localToWall).invert();
         boolean coated=request.has("raincoat")&&!request.get("raincoat").isJsonNull()&&raincoat(request.getAsJsonObject("raincoat"));
+        boolean packed = request.has("vertexFormat") && request.get("vertexFormat").getAsString().equals("float32le");
+        JsonObject squeezeParts=squeezeState.active()?new JsonObject():null;
         for(int pi=0;pi<data.getAsJsonArray("parts").size();pi++){
             var part=data.getAsJsonArray("parts").get(pi).getAsJsonObject();
             String organ=part.has("anatomy")?part.get("anatomy").getAsString():"";
@@ -534,9 +536,56 @@ final class RenderPose implements Overlays.Contact {
                 }else if(a.length()>1e-8f){a.normalize();for(int j=0;j<3;j++){output[k+j*8+5]=a.x;output[k+j*8+6]=a.y;output[k+j*8+7]=a.z;}}
             }
             if(smooth)smooth(output,start,end,puff);
+            if(squeezeParts!=null&&!loose&&(!coated)){
+                float maxEdge=LeashRing.bodySurface(origName)?SqueezeDeform.skinSubdivEdge(squeezeFrame)
+                        :origName.startsWith("face_")?SqueezeDeform.faceSubdivEdge(squeezeFrame)
+                        :SqueezeDeform.otherSubdivEdge(squeezeFrame);
+                float maxEdgeSq=maxEdge*maxEdge;
+                boolean anySplit=false;
+                float layerLift=Skin.faceLayerLift(origName);
+                var sub=new ArrayList<Float>();
+                var cardDir=new Vector3f();
+                if(layerLift>0){
+                    for(int i=start;i<end;i+=3)if(source[i*8+7]<-.15f){
+                        var p0=belly>0?grown(i):skin(i);var p1=belly>0?grown(i+1):skin(i+1);var p2=belly>0?grown(i+2):skin(i+2);
+                        cardDir.add(new Vector3f(p1).sub(p0).cross(new Vector3f(p2).sub(p0)));
+                    }
+                    if(cardDir.lengthSquared()>1e-16f)cardDir.normalize(layerLift);
+                }
+                for(int i=start;i<end;i+=3){
+                    if(data.has("house")&&data.get("house").getAsBoolean()&&origName.startsWith("face_")&&source[i*8+7]>=-.15)continue;
+                    var p0=belly>0?grown(i):skin(i);var p1=belly>0?grown(i+1):skin(i+1);var p2=belly>0?grown(i+2):skin(i+2);
+                    if(layerLift>0){p0.add(cardDir);p1.add(cardDir);p2.add(cardDir);}
+                    if(p0.distanceSquared(p1)>maxEdgeSq||p1.distanceSquared(p2)>maxEdgeSq||p2.distanceSquared(p0)>maxEdgeSq)anySplit=true;
+                    int k0=i*8,k1=(i+1)*8,k2=(i+2)*8;
+                    float u0=source[k0+3],v0=source[k0+4],u1=source[k1+3],v1=source[k1+4],u2=source[k2+3],v2=source[k2+4];
+                    final var sqTurn=turn;
+                    var sa=new Vector3f();var sb=new Vector3f();var sc=new Vector3f();var nrm=new Vector3f();var eTmp=new Vector3f();
+                    SqueezeDeform.subdivideByEdge(p0,p1,p2,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
+                            (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
+                                sa.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
+                                sb.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
+                                sc.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
+                                squeezeState.warp(squeezeFrame,sa).mul(scale);
+                                squeezeState.warp(squeezeFrame,sb).mul(scale);
+                                squeezeState.warp(squeezeFrame,sc).mul(scale);
+                                if(sqTurn!=null){sqTurn.transformPosition(sa);sqTurn.transformPosition(sb);sqTurn.transformPosition(sc);}
+                                nrm.set(sb).sub(sa).cross(eTmp.set(sc).sub(sa));
+                                if(nrm.lengthSquared()<1e-12f)return;
+                                nrm.normalize();
+                                sub.add(sa.x);sub.add(sa.y);sub.add(sa.z);sub.add(u0*a0+u1*a1+u2*a2);sub.add(v0*a0+v1*a1+v2*a2);sub.add(nrm.x);sub.add(nrm.y);sub.add(nrm.z);
+                                sub.add(sb.x);sub.add(sb.y);sub.add(sb.z);sub.add(u0*b0+u1*b1+u2*b2);sub.add(v0*b0+v1*b1+v2*b2);sub.add(nrm.x);sub.add(nrm.y);sub.add(nrm.z);
+                                sub.add(sc.x);sub.add(sc.y);sub.add(sc.z);sub.add(u0*c0+u1*c1+u2*c2);sub.add(v0*c0+v1*c1+v2*c2);sub.add(nrm.x);sub.add(nrm.y);sub.add(nrm.z);
+                            });
+                }
+                if(anySplit&&!sub.isEmpty()){
+                    float[] arr=new float[sub.size()];for(int j=0;j<arr.length;j++)arr[j]=sub.get(j);
+                    squeezeParts.add(origName,vertexData(arr,packed));
+                }
+            }
         }
         var out=new JsonObject();
-        boolean packed = request.has("vertexFormat") && request.get("vertexFormat").getAsString().equals("float32le");
+        if(squeezeParts!=null&&!squeezeParts.isEmpty())out.add("squeeze_parts",squeezeParts);
         if(belly>0)pregnant(out,output,scale,turn,packed);
         if (request.has("emote")) {
             var cue = request.getAsJsonObject("emote");

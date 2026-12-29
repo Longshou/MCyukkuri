@@ -130,7 +130,7 @@ public final class OperationLife {
     private List<BodyWound.Site> gripSites = List.of();
     private boolean[] gripPending = new boolean[0];
     private Vec3 setDown;
-    private float turn,abrasion;
+    private float turn,abrasion,anchorYaw;
     private boolean ownDamage,settlingFlick;
     /** The ticks a flick's daze still waits for the hit face to end (not saved). */
     private int dazeWait;
@@ -823,7 +823,7 @@ public final class OperationLife {
         stopForContact(actor, rough, "contact");
         if (next != Pose.ROLL) entity.component(YukkuriComponents.BODY_ROLL).stop("operation");
         if ((next == Pose.LIFT || next == Pose.GRIP) && !inHand()) takeHold();
-        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=0;squeezeTicks=lowering=0;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();
+        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=0;squeezeTicks=lowering=0;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();anchorYaw=entity.bodyYaw();
         rollAction=null;rollStarted=false;
         ceiling=support;
         attachedWound=wound==null?null:wound.id();
@@ -1044,6 +1044,7 @@ public final class OperationLife {
             }
         }else if(pose==Pose.SUPINE||pose==Pose.BOX||pose==Pose.VIBRATE||pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN){
             if(table==null)moveTo(anchor);
+            if(pose==Pose.SUPINE)Motor.placementFacing(entity,anchorYaw);
             if(pose==Pose.VIBRATE&&elapsed%20==0){entity.family().stimulate();entity.life().spendNutrition(.5f);
                 if(elapsed%40==20)entity.mind().senseStimulus(0.50f,0.40f,false,"vibrate","vibrate",80L);}
             if (pose == Pose.VIBRATE && elapsed == ROTOR_PLEA)

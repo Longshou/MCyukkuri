@@ -1956,6 +1956,7 @@ public final class YukkuriModel {
                 AgitationPresentation.organSite(id)==null?new Matrix4f():world[rootBone()]);
         var bodyBuffer=buffer;boolean bellyDrawn=false;
         boolean hatAway=!accessory||hatProp!=null||brokenHat()!=null;
+        var sqFrame=squeezeState.active()?squeezeFrame():null;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
             boolean isAcc=accessoryPart(part);
@@ -2005,8 +2006,52 @@ public final class YukkuriModel {
                     PregnancyFaces.render(triangle,uv,delivery,stack,buffer,light,overlay,pregnantSurface,layerLift);continue;
                 }
                 if(belly)continue;
-                for (int corner = 0; corner < 3; corner++) skin(first + corner, triangle[corner]);
                 boolean wrap=kotatsuWrap&&isAcc;
+                boolean sqSubdiv=sqFrame!=null&&!wrap&&!rearAnatomy&&curled==null&&(!hatPart||hatDamageDraw.fit()>=.999f);
+                if(sqSubdiv){
+                    float maxEdge=bodySurface(part.name)?SqueezeDeform.skinSubdivEdge(sqFrame)
+                            :part.face?SqueezeDeform.faceSubdivEdge(sqFrame):SqueezeDeform.otherSubdivEdge(sqFrame);
+                    for(int corner=0;corner<3;corner++)skinUnwarped(first+corner,triangle[corner]);
+                    if(lifted!=null)for(int corner=0;corner<3;corner++)triangle[corner].fma(cardLift,lifted);
+                    else if(layerLift>0){
+                        normal.set(triangle[1]).sub(triangle[0]);edge.set(triangle[2]).sub(triangle[0]);normal.cross(edge);
+                        if(normal.lengthSquared()>1e-16f){normal.normalize();for(int corner=0;corner<3;corner++)triangle[corner].fma(layerLift,normal);}
+                    }
+                    var p0=triangle[0];var p1=triangle[1];var p2=triangle[2];
+                    float maxEdgeSq=maxEdge*maxEdge;
+                    if(p0.distanceSquared(p1)>maxEdgeSq||p1.distanceSquared(p2)>maxEdgeSq||p2.distanceSquared(p0)>maxEdgeSq){
+                        var outBuf=buffer;
+                        int triStart=first;
+                        int rCol=tint>>16&255,gCol=tint>>8&255,bCol=tint&255;
+                        int uv0=triStart*8+3,uv1=(triStart+1)*8+3,uv2=(triStart+2)*8+3;
+                        float u0=vertices[uv0],v0=vertices[uv0+1],u1=vertices[uv1],v1=vertices[uv1+1],u2=vertices[uv2],v2=vertices[uv2+1];
+                        var sa=new Vector3f();var sb=new Vector3f();var sc=new Vector3f();
+                        SqueezeDeform.subdivideByEdge(p0,p1,p2,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
+                                (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
+                                    sa.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
+                                    sb.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
+                                    sc.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
+                                    squeezeState.warp(sqFrame,sa);clearOver(triStart,sa);
+                                    squeezeState.warp(sqFrame,sb);clearOver(triStart,sb);
+                                    squeezeState.warp(sqFrame,sc);clearOver(triStart,sc);
+                                    normal.set(sb).sub(sa);edge.set(sc).sub(sa);normal.cross(edge);
+                                    if(normal.lengthSquared()<1.0e-16f)return;
+                                    normal.normalize();
+                                    var vNorm=lifted!=null?lifted:normal;
+                                    transform.transformNormal(vNorm,transformedNormal);
+                                    float ua=u0*a0+u1*a1+u2*a2,va=v0*a0+v1*a1+v2*a2;
+                                    float ub=u0*b0+u1*b1+u2*b2,vb=v0*b0+v1*b1+v2*b2;
+                                    float uc=u0*c0+u1*c1+u2*c2,vc=v0*c0+v1*c1+v2*c2;
+                                    if(bound>=0){observe.add(bound,sa);observe.add(bound,sb);observe.add(bound,sc);}
+                                    outBuf.addVertex(transform.pose(),sa.x/16,sa.y/16,sa.z/16).setColor(rCol,gCol,bCol,255).setUv(ua,va).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                                    outBuf.addVertex(transform.pose(),sb.x/16,sb.y/16,sb.z/16).setColor(rCol,gCol,bCol,255).setUv(ub,vb).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                                    outBuf.addVertex(transform.pose(),sc.x/16,sc.y/16,sc.z/16).setColor(rCol,gCol,bCol,255).setUv(uc,vc).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                                    outBuf.addVertex(transform.pose(),sc.x/16,sc.y/16,sc.z/16).setColor(rCol,gCol,bCol,255).setUv(uc,vc).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                                });
+                        continue;
+                    }
+                }
+                for (int corner = 0; corner < 3; corner++) skin(first + corner, triangle[corner]);
                 if(wrap)for(int corner=0;corner<3;corner++)wrapQuilt(first+corner,triangle[corner]);
                 if(rearAnatomy)for(int corner=0;corner<3;corner++)rearTransform.transformPosition(triangle[corner]);
                 if(curled!=null)for(int corner=0;corner<3;corner++)curled.transformPosition(triangle[corner]);
@@ -2706,6 +2751,11 @@ public final class YukkuriModel {
     void skin(int index, Vector3f target) {
         skinBase(index,target);
         skinOver(index,target);
+    }
+    /** Unwarped posed vertex (bones + pregnancy swell) before squeeze deformation, used for adaptive squeeze subdivision. */
+    private void skinUnwarped(int index, Vector3f target) {
+        skinBase(index,target);
+        swell(index,restPoint.set(restVertices[index*8],restVertices[index*8+1],restVertices[index*8+2]),target);
     }
     /** What the belly, a wrap, a wall and a dish do to a skinned point of this vertex's part. */
     private void skinOver(int index,Vector3f target){
