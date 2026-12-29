@@ -60,7 +60,7 @@
   "outputs": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/dialogue/": "969a0df2f3809977dee8686925026b970684c80b742d65887d78c2c65d842783",
-      "src/main/resources/assets/mcyukkuri/sounds/": "ec44c244789a2b7d94ab814b2ecdb422e34645398dd69053e456a7365e8ac0bf"
+      "src/main/resources/assets/mcyukkuri/sounds/": "8f8e1350a9ab513549043eb622a4523f87df518214a946d6b8ae3b1d4b723030"
     }
   },
   "read_patterns": [
