@@ -184,7 +184,7 @@ final class ReviewMarks {
         static final String TEXTURE = "textures/props/body_wounds/dent.png";
         private static float side(float[] a, float[] b, float[] p) { return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); }
         static float[] draw(WoundSurface mesh, SqueezeMarks.Mark m, Matrix4f[] world,
-                            SqueezeDeform.Mode mode, float amount, SqueezeDeform.Frame frame, float scale, Matrix4f turn) {
+                            SqueezeDeform.State state, SqueezeDeform.Frame frame, float scale, Matrix4f turn) {
             float r = 1.65f * m.radius(), range = r * 1.2f;
             var n = mesh.normal(m.triangle());
             var u = WoundSurface.tangent(n);
@@ -209,9 +209,9 @@ final class ReviewMarks {
                 float det = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]);
                 if (Math.abs(det) <= 1e-9f) continue;
                 float sign = Math.signum(det);
-                poseCorner(mesh, i, world, mode, amount, frame, pa, tmp);
-                poseCorner(mesh, i + 1, world, mode, amount, frame, pb, tmp);
-                poseCorner(mesh, i + 2, world, mode, amount, frame, pc, tmp);
+                poseCorner(mesh, i, world, state, frame, pa, tmp);
+                poseCorner(mesh, i + 1, world, state, frame, pb, tmp);
+                poseCorner(mesh, i + 2, world, state, frame, pc, tmp);
                 fn.set(pb).sub(pa).cross(tmp.set(pc).sub(pa));
                 if (fn.lengthSquared() < 1e-12f) continue;
                 fn.normalize();
@@ -253,11 +253,11 @@ final class ReviewMarks {
             return arr;
         }
         private static void poseCorner(WoundSurface mesh, int idx, Matrix4f[] world,
-                                       SqueezeDeform.Mode mode, float amount, SqueezeDeform.Frame frame, Vector3f out, Vector3f tmp) {
+                                       SqueezeDeform.State state, SqueezeDeform.Frame frame, Vector3f out, Vector3f tmp) {
             // Keep temporary squeeze marks flush on the coarse skin surface (offset = 0.036); depressing dense decal vertices
             // beneath coarse chords causes the flat body triangle to poke through the center as a ring.
             Skin.weighted(mesh.weights[idx], mesh.rest(idx), world, out, tmp);
-            if (amount != 0f && frame != null) SqueezeDeform.warp(mode, amount, frame, out);
+            if (state != null && state.active() && frame != null) state.warp(frame, out);
         }
     }
 

@@ -105,4 +105,41 @@ final class SqueezeMarksTest {
         assertTrue(SqueezeMarks.visualChanged(List.of(a), List.of(lowerBucket)));
         assertTrue(SqueezeMarks.visualChanged(List.of(a), List.of()));
     }
+
+    @Test void keptDeformationFollowsWoundStateContinuouslyAndSlowsMobility() {
+        // No DENT/BLUNT wound => zero kept deformation (shape and wound never disagree).
+        assertEquals(0f, SqueezeMarks.maxKeptForWounds(List.of()), 1e-6f);
+        assertEquals(0f, SqueezeMarks.recoverKept(0.4f, 0f, 20, 1f, 0), 1e-6f);
+
+        var id = new UUID(0, 20);
+        var sev1 = new BodyWound(id, WoundKind.DENT, 0, 0.2f, 0.2f, 1, 1f, 0, 0, 1, WoundShape.BLUNT, 1f);
+        var sev2 = new BodyWound(id, WoundKind.DENT, 0, 0.2f, 0.2f, 2, 1f, 0, 0, 2, WoundShape.BLUNT, 3f);
+        var sev3 = new BodyWound(id, WoundKind.DENT, 0, 0.2f, 0.2f, 3, 1f, 0, 0, 3, WoundShape.BLUNT, 6f);
+        float c1 = SqueezeMarks.maxKeptForWounds(List.of(sev1));
+        float c2 = SqueezeMarks.maxKeptForWounds(List.of(sev2));
+        float c3 = SqueezeMarks.maxKeptForWounds(List.of(sev3));
+        assertTrue(c1 > 0f && c1 < c2 && c2 < c3 && c3 <= SqueezeMarks.MAX_KEPT,
+                "kept cap must increase continuously with wound weight: " + c1 + " < " + c2 + " < " + c3);
+
+        // Babies give way faster than adults.
+        assertTrue(SqueezeMarks.keptGainPerTick(1f, SqueezeMarks.softness(0.22, false))
+                > SqueezeMarks.keptGainPerTick(1f, SqueezeMarks.softness(1.00, false)));
+
+        // Rest/care speeds up recovery; grade 3 stays visibly bent until treated while grade 2 heals back toward 0.
+        float normal = SqueezeMarks.recoverKept(c2, c2, 200, 1f, 2);
+        float rested = SqueezeMarks.recoverKept(c2, c2, 200, 3f, 2);
+        assertTrue(rested < normal && normal < c2);
+        float sev3Long = SqueezeMarks.recoverKept(c3, c3, 20000, 3f, 3);
+        assertEquals(c3 * 0.55f, sev3Long, 1e-4f);
+
+        // Mobility drops continuously with kept deformation.
+        assertEquals(1f, SqueezeMarks.mobilityFactor(0f, 0f), 1e-6f);
+        assertTrue(SqueezeMarks.mobilityFactor(0.25f, 0f) < 1f);
+        assertEquals(0.55f, SqueezeMarks.mobilityFactor(SqueezeMarks.MAX_KEPT, 0f), 1e-5f);
+
+        // Dual-axis stacking stays strictly positive and bounded.
+        var both = new io.github.longshou.mcyukkuri.pose.SqueezeDeform.State(
+                io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.GRIP, 1.08f, 0.55f, 0.55f);
+        assertTrue(both.scaleX() > 0.5f && both.scaleY() > 0.5f && both.scaleZ() > 0.5f);
+    }
 }

@@ -28,8 +28,35 @@ public final class SqueezeDeform {
     private static final float DENT_THRESHOLD = 0.5f;
     private static final float MIN_P = -0.3f;
     private static final float MAX_P = 1.08f;
+    /** Maximum permanent kept compression along either axis when severely squeezed (leaves room for live squeeze). */
+    public static final float MAX_KEPT = 0.55f;
     private static final float DEADBAND = 0.004f;
     private static final float SETTLED_VEL = 0.02f;
+
+    /** Combined live squeeze + wound-backed kept deformation along both axes; one authority for mesh, props, wounds, and hitbox. */
+    public record State(Mode mode, float pressure, float keptGrip, float keptClamp) {
+        public static final State NONE = new State(Mode.GRIP, 0f, 0f, 0f);
+        public State {
+            if (mode == null) mode = Mode.GRIP;
+            pressure = Float.isFinite(pressure) ? Math.clamp(pressure, MIN_P, MAX_P) : 0f;
+            keptGrip = Float.isFinite(keptGrip) ? Math.clamp(keptGrip, 0f, MAX_KEPT) : 0f;
+            keptClamp = Float.isFinite(keptClamp) ? Math.clamp(keptClamp, 0f, MAX_KEPT) : 0f;
+        }
+        public boolean active() { return pressure != 0f || keptGrip != 0f || keptClamp != 0f; }
+        public float gripTotal() { return Math.clamp(keptGrip + (mode == Mode.GRIP ? pressure : 0f), MIN_P, MAX_P); }
+        public float clampTotal() { return Math.clamp(keptClamp + (mode == Mode.CLAMP ? pressure : 0f), MIN_P, MAX_P); }
+        public float scaleX() { return (1f + 0.45f * gripTotal()) * (1f - 0.38f * clampTotal()); }
+        public float scaleY() { return (1f - 0.42f * gripTotal()) * (1f + 0.30f * clampTotal()); }
+        public float scaleZ() { return (1f + 0.16f * gripTotal()) * (1f + 0.18f * clampTotal()); }
+        public Vector3f warp(Frame frame, Vector3f point) {
+            if (!active()) return point;
+            float cy = frame.halfHeight;
+            point.x *= scaleX();
+            point.y = cy + (point.y - cy) * scaleY();
+            point.z *= scaleZ();
+            return point;
+        }
+    }
 
     /** Rest body half-width and vertical midpoint (in model units, with feet at {@code y = 0}). */
     public record Frame(float halfWidth, float halfHeight) {
@@ -58,24 +85,12 @@ public final class SqueezeDeform {
      */
     public static Vector3f warp(Mode mode, float p, Frame frame, Vector3f point) {
         if (p == 0f) return point;
-        float cy = frame.halfHeight;
-        float ax, ay, az;
-        if (mode == Mode.GRIP) {
-            // One hand pressing top and bottom, bulging out smoothly sideways and slightly front/back (near volume-preserving: ~0.98 at p=1).
-            ax = 1f + 0.45f * p;
-            ay = 1f - 0.42f * p;
-            az = 1f + 0.16f * p;
-        } else {
-            // Two hands clamping left and right, bulging up/down and slightly front/back (near volume-preserving: ~0.95 at p=1).
-            ax = 1f - 0.38f * p;
-            ay = 1f + 0.30f * p;
-            az = 1f + 0.18f * p;
-        }
-        point.x *= ax;
-        point.y = cy + (point.y - cy) * ay;
-        point.z *= az;
-        return point;
+        return new State(mode, p, 0f, 0f).warp(frame, point);
     }
+
+    public static float axisScaleX(float keptGrip, float keptClamp) { return new State(Mode.GRIP, 0f, keptGrip, keptClamp).scaleX(); }
+    public static float axisScaleY(float keptGrip, float keptClamp) { return new State(Mode.GRIP, 0f, keptGrip, keptClamp).scaleY(); }
+    public static float axisScaleZ(float keptGrip, float keptClamp) { return new State(Mode.GRIP, 0f, keptGrip, keptClamp).scaleZ(); }
 
     /**
      * Vertical offset (blocks) from body centre to the lowest gripped skin surface directly above a supporting hand,

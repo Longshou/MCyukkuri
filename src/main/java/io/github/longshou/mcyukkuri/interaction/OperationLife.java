@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
@@ -272,7 +273,8 @@ public final class OperationLife {
     /** The hand that squeezed holds on gently again. */
     void ease(){
         if(pose!=Pose.GRIP)return;
-        GameplayLog.event(entity,"interaction","squeeze eased; actor={} ticks={}",operator,squeezeTicks);
+        GameplayLog.event(entity,"interaction","squeeze eased; actor={} ticks={} kept_grip={} kept_clamp={}",
+                operator,squeezeTicks,round2(entity.body().keptGrip()),round2(entity.body().keptClamp()));
         pose=Pose.LIFT;squeezeTicks=0;gripSites=List.of();gripPending=new boolean[0];
         entity.body().syncSqueezeMarksNow();
         entity.syncOperation(pose.name(),0);
@@ -1008,23 +1010,32 @@ public final class OperationLife {
                     if (squeezeTicks % 40 == 0) strike(actor, 1, WoundShape.BLUNT);
                 } else {
                     float force = SqueezeMarks.pressForce(squeezeTicks);
+                    double ws = entity.growthScale() * entity.getScale();
                     boolean deibu = (entity.subspeciesFlags() & SubspeciesLife.DEIBU_FLAG) != 0;
-                    float softness = SqueezeMarks.softness(entity.growthScale() * entity.getScale(), deibu);
+                    float softness = SqueezeMarks.softness(ws, deibu);
+                    var mode = SqueezeDeform.modeFor(ws);
                     for (int i = 0; i < gripSites.size(); i++) {
                         if (gripPending[i]) continue;
                         var step = entity.body().pressSqueezeSite(gripSites.get(i), force, softness);
                         if (step.triggeredBruise()) gripPending[i] = true;
                     }
+                    entity.body().addKeptSqueeze(mode, SqueezeMarks.keptGainPerTick(force, softness));
                     if (squeezeTicks == 1 || squeezeTicks % 8 == 0) entity.body().syncSqueezeMarksNow();
+                    float keptNow = entity.body().keptDeformTotal();
+                    if (keptNow > 0.05f && keptNow < 0.45f && squeezeTicks % 30 == 0
+                            && entity.isAlive() && !entity.hasDelayedLine() && entity.level().getGameTime() >= entity.nextSpeech(0)) {
+                        entity.speakCue("wounded");
+                    }
                     for (int i = 0; i < gripSites.size(); i++) {
                         if (!gripPending[i]) continue;
                         if (!entity.repeatHitIgnored(attack(actor), 0.5f)) {
                             boolean hit = strikeAt(actor, 0.5f, WoundShape.BLUNT, gripSites.get(i));
                             if (hit) {
                                 gripPending[i] = false;
+                                entity.body().addKeptSqueeze(mode, SqueezeMarks.keptGainPerTick(force, softness));
                                 entity.body().syncSqueezeMarksNow();
-                                GameplayLog.event(entity, "interaction", "squeeze bruise; actor={} site={} tri={} force={} softness={}",
-                                        operator, i, gripSites.get(i).triangle(), round2(force), round2(softness));
+                                GameplayLog.event(entity, "interaction", "squeeze bruise; actor={} site={} tri={} force={} softness={} kept={}",
+                                        operator, i, gripSites.get(i).triangle(), round2(force), round2(softness), round2(entity.body().keptDeformTotal()));
                             }
                             break;
                         }

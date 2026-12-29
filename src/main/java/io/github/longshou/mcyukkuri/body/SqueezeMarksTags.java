@@ -26,11 +26,27 @@ public final class SqueezeMarksTags {
     }
 
     public static CompoundTag write(List<SqueezeMarks.Mark> marks) {
+        return write(marks, 0f, 0f);
+    }
+
+    public static CompoundTag write(List<SqueezeMarks.Mark> marks, float keptGrip, float keptClamp) {
         var t = new CompoundTag();
         var list = new ListTag();
         for (var m : marks) if (!m.expired()) list.add(save(m));
         t.put(LIST, list);
+        if (keptGrip > 0.001f) t.putFloat("KeptGrip", Math.clamp(keptGrip, 0f, SqueezeMarks.MAX_KEPT));
+        if (keptClamp > 0.001f) t.putFloat("KeptClamp", Math.clamp(keptClamp, 0f, SqueezeMarks.MAX_KEPT));
         return t;
+    }
+
+    public static float readKeptGrip(CompoundTag tag) {
+        return tag != null && tag.contains("KeptGrip") && Float.isFinite(tag.getFloat("KeptGrip"))
+                ? Math.clamp(tag.getFloat("KeptGrip"), 0f, SqueezeMarks.MAX_KEPT) : 0f;
+    }
+
+    public static float readKeptClamp(CompoundTag tag) {
+        return tag != null && tag.contains("KeptClamp") && Float.isFinite(tag.getFloat("KeptClamp"))
+                ? Math.clamp(tag.getFloat("KeptClamp"), 0f, SqueezeMarks.MAX_KEPT) : 0f;
     }
 
     public static List<SqueezeMarks.Mark> read(CompoundTag tag) {

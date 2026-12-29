@@ -103,6 +103,7 @@ final class YukkuriSync {
     private List<BodyWound> marksCache=List.of();
     private static final EntityDataAccessor<CompoundTag> SQUEEZE_MARKS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private List<SqueezeMarks.Mark> squeezeMarksCache=List.of();
+    private float keptGripCache,keptClampCache;
     private static final EntityDataAccessor<Integer> WOUND=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> WOUNDS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> BODY_SIGNS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
@@ -275,7 +276,15 @@ final class YukkuriSync {
     List<BodyWound> visibleMarks(){return marksCache;}
     void syncMarks(CompoundTag marks){if(owner.level().isClientSide)return;owner.getEntityData().set(MARKS,marks);marksCache=Marks.read(marks);}
     List<SqueezeMarks.Mark> visibleSqueezeMarks(){return squeezeMarksCache;}
-    void syncSqueezeMarks(CompoundTag marks){if(owner.level().isClientSide)return;owner.getEntityData().set(SQUEEZE_MARKS,marks);squeezeMarksCache=SqueezeMarksTags.read(marks);}
+    float keptGrip(){return keptGripCache;}
+    float keptClamp(){return keptClampCache;}
+    void syncSqueezeMarks(CompoundTag marks){
+        if(owner.level().isClientSide)return;
+        owner.getEntityData().set(SQUEEZE_MARKS,marks);
+        squeezeMarksCache=SqueezeMarksTags.read(marks);
+        keptGripCache=SqueezeMarksTags.readKeptGrip(marks);
+        keptClampCache=SqueezeMarksTags.readKeptClamp(marks);
+    }
     String contactPose(){return owner.getEntityData().get(CONTACT_POSE);}
     float contactTurn(){return owner.getEntityData().get(CONTACT_TURN);}
     int contactOperator(){return owner.getEntityData().get(CONTACT_OPERATOR);}
@@ -677,7 +686,14 @@ final class YukkuriSync {
         else if (STALKS.equals(key)) decodeStalks();
         else if (WOUNDS.equals(key)) woundsSnapshot = WoundTags.read(owner.getEntityData().get(WOUNDS));
         else if (MARKS.equals(key)) marksCache=Marks.read(owner.getEntityData().get(MARKS));
-        else if (SQUEEZE_MARKS.equals(key)) squeezeMarksCache=SqueezeMarksTags.read(owner.getEntityData().get(SQUEEZE_MARKS));
+        else if (SQUEEZE_MARKS.equals(key)) {
+            var tag=owner.getEntityData().get(SQUEEZE_MARKS);
+            squeezeMarksCache=SqueezeMarksTags.read(tag);
+            float ng=SqueezeMarksTags.readKeptGrip(tag),nc=SqueezeMarksTags.readKeptClamp(tag);
+            boolean keptChanged=SqueezeMarks.keptVisualChanged(keptGripCache,keptClampCache,ng,nc);
+            keptGripCache=ng;keptClampCache=nc;
+            if(keptChanged)owner.refreshDimensions();
+        }
         else if (HELD_PLACE.equals(key)) heldSnapshot = Held.read(owner.getEntityData().get(HELD_PLACE));
         if(GROWTH_SCALE.equals(key)||LIVE_PROGRESS.equals(key)||SUBSPECIES.equals(key))owner.refreshDimensions();
     }

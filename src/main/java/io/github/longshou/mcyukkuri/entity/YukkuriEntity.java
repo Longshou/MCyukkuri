@@ -657,7 +657,16 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                         BodyAbility.frail(this), body.footBurned(), life().energy(), life().nutrition(), getHealth());
             return;
         }
-        if (childhood == null || childhood.canJump() || isInWaterOrBubble() || isOnFire()) super.jumpFromGround();
+        if (childhood == null || childhood.canJump() || isInWaterOrBubble() || isOnFire()) {
+            super.jumpFromGround();
+            if (!level().isClientSide && body != null && body.keptDeformTotal() > 0.05f && !isInWaterOrBubble()) {
+                float r = Math.clamp(body.keptDeformTotal() / io.github.longshou.mcyukkuri.body.SqueezeMarks.MAX_KEPT, 0f, 1f);
+                var dm = getDeltaMovement();
+                float skew = ((tickCount / 10 & 1) == 0 ? 1f : -1f) * 0.05f * r * Math.max(0.45f, growthScale());
+                double yawRad = Math.toRadians(yBodyRot);
+                setDeltaMovement(dm.x + Math.cos(yawRad) * skew, dm.y * (1.0 - 0.25 * r), dm.z + Math.sin(yawRad) * skew);
+            }
+        }
     }
 
     @Override public void moveRelative(float acceleration, Vec3 input) {
@@ -1004,6 +1013,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public List<BodyWound> visibleMarks(){ return sync().visibleMarks(); }
     public void syncMarks(CompoundTag marks){ sync().syncMarks(marks); }
     public List<io.github.longshou.mcyukkuri.body.SqueezeMarks.Mark> visibleSqueezeMarks(){ return sync().visibleSqueezeMarks(); }
+    public float keptGrip(){ return level().isClientSide ? sync().keptGrip() : (body != null ? body.keptGrip() : 0f); }
+    public float keptClamp(){ return level().isClientSide ? sync().keptClamp() : (body != null ? body.keptClamp() : 0f); }
     public void syncSqueezeMarks(CompoundTag marks){ sync().syncSqueezeMarks(marks); }
     public OperationLife operations(){return operations;}
     // ==== passengers and dimensions ====
@@ -1074,7 +1085,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void syncFamily() { if(body!=null)body.syncStageHealth();sync().syncFamily(); }
     @Override protected EntityDimensions getDefaultDimensions(Pose pose) {
         if(family==null||subspecies==null||variant==null)return super.getDefaultDimensions(pose);
-        return LiveBirthGeometry.bodyDimensions(this,growthScale(),livePregnancyProgress());
+        var dims = LiveBirthGeometry.bodyDimensions(this,growthScale(),livePregnancyProgress());
+        float g = keptGrip(), c = keptClamp();
+        if (g > 0.005f || c > 0.005f) {
+            float fx = io.github.longshou.mcyukkuri.pose.SqueezeDeform.axisScaleX(g, c);
+            float fy = io.github.longshou.mcyukkuri.pose.SqueezeDeform.axisScaleY(g, c);
+            float fz = io.github.longshou.mcyukkuri.pose.SqueezeDeform.axisScaleZ(g, c);
+            return dims.scale(Math.max(fx, fz), fy);
+        }
+        return dims;
     }
     @Override public boolean fudgePositionAfterSizeChange(EntityDimensions previous) {
         // Live gestation normally checks the next body at these feet. Explicit scenario changes may still collide.

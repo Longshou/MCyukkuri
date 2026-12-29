@@ -191,6 +191,8 @@ public interface YukkuriView {
     List<BodyWound> visibleWounds();
     List<BodyWound> visibleMarks();
     default List<SqueezeMarks.Mark> visibleSqueezeMarks() { return List.of(); }
+    default float keptGrip() { return 0f; }
+    default float keptClamp() { return 0f; }
     String contactPose();
     float contactTurn();
     /** The hand taking the hat off or putting it back ("HAT_REMOVE", "HAT_RETURN" or "") and its progress 0-1, whatever holds the body. */

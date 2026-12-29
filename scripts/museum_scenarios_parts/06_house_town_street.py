@@ -4936,26 +4936,26 @@ _sr_roll_spawn = yk('marisa', 17.2, -0.5, 'sr_roll', dy=1.0625, uuid=uid('squeez
 _sr_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign('sr_baby', 'sr_teen', 'sr_grown'),
-    # Bays 1-3: baby (<0.42 top/bottom grip: gentle 10t then full 42t to bruise & show lingering marks after release),
+    # Bays 1-3: baby (<0.42 top/bottom grip: gentle 10t then full 68t to bruise, retain slight deformation & show marks after release),
     # half-grown (>=0.42 side clamp, ~30t reddened dents), grown Marisa with hat (>=0.42 side clamp, ~30t reddened dents).
-    # Bay 1 ends at t=200 and Bay 2 cuts at t=238 so marks remain visible after letting go.
-    *_sr_squeeze_phase(20, -18, 'sr_baby', 1.01, hold_ticks=42, gentle_first=True),
-    *_sr_squeeze_phase(240, -6, 'sr_teen', 1.27, hold_ticks=30),
-    *_sr_squeeze_phase(430, 6, 'sr_grown', 3.20, hold_ticks=30),
+    # Bay 1 ends at t=226 and Bay 2 cuts at t=264 so marks and kept bend remain visible after letting go.
+    *_sr_squeeze_phase(20, -18, 'sr_baby', 1.01, hold_ticks=68, gentle_first=True),
+    *_sr_squeeze_phase(266, -6, 'sr_teen', 1.27, hold_ticks=30),
+    *_sr_squeeze_phase(456, 6, 'sr_grown', 3.20, hold_ticks=30),
     # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).
     # FREE wheel carries lay_down directly, so no owner_at teleport is needed.
-    (620, _sr_roll_spawn),
-    (623, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
-    (625, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (628, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (646, _sr_roll_spawn),
+    (649, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
+    (651, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (654, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
     # Once supine (locked on anchor facing west), step just south-west so push rolls straight east (+X) while seeing the course side-on.
-    (673, 'execute positioned ~16.8 ~1.0 ~2.05 run yukkuri scenario tool_operator move'),
-    (675, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (693, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (699, 'execute positioned ~16.8 ~1.0 ~2.05 run yukkuri scenario tool_operator move'),
+    (701, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (719, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
     # After wheel closes and roll begins, step to the close south-side viewpoint (z=2.05, clear of carpet z=1) watching drop, wall stop and upright settle.
-    (735, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
-    (737, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
-    (845, 'yukkuri scenario tool_operator leave'),
+    (761, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
+    (763, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
+    (871, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -5001,7 +5001,7 @@ add('squeeze_roll', 'meadow', '按体型捏形变、捏痕与捏伤、按倒推�
            boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM),
         *own('sr_baby'), *own('sr_teen'), *own('sr_grown')],
     env=DAY, vantage=(18.9, 2.8, 180, 10, 1.45),
-    smoke=dict(ticks=865, commands=_sr_cmds, verify=_squeeze_roll_check,
+    smoke=dict(ticks=890, commands=_sr_cmds, verify=_squeeze_roll_check,
                expect=[r'\[interaction\][^\n]*squeeze started;',
                        r'\[interaction\][^\n]*squeeze eased;',
                        rf'\[interaction\][^\n]*uuid={_sr_baby} [^\n]*squeeze bruise;',

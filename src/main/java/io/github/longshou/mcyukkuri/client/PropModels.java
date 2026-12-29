@@ -339,9 +339,9 @@ public final class PropModels {
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,ResourceLocation look){
         renderPiece(name,units,pose,buffers,light,overlay,side,layers,look,null,0);
     }
-    /** Renders a static or damaged hat prop transformed into entity model units and warped through the shared {@link SqueezeDeform#warp}. */
+    /** Renders a static or damaged hat prop transformed into entity model units and warped through the shared {@link SqueezeDeform.State#warp}. */
     static void renderWarped(String name,int units,int level,Matrix4f crownToModel,PoseStack baseStack,MultiBufferSource buffers,
-                             int light,int overlay,SqueezeDeform.Mode mode,float pressure,SqueezeDeform.Frame frame){
+                             int light,int overlay,SqueezeDeform.State state,SqueezeDeform.Frame frame){
         Model model=models.get(name);
         if(model==null){if(MISSING_LOGGED.add(name))LogUtils.getLogger().error("[render] Missing prop model, not drawn: {}",name);return;}
         String broken=level>0?broken(name,level):null;
@@ -358,9 +358,9 @@ public final class PropModels {
                 var part=model.parts[partIndex];
                 var consumer=buffers.getBuffer(part.renderType);
                 for(int i=0;i<cloth.length;i+=32){
-                    SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(a.set(cloth[i]*16f,cloth[i+1]*16f,cloth[i+2]*16f)));
-                    SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(b.set(cloth[i+8]*16f,cloth[i+9]*16f,cloth[i+10]*16f)));
-                    SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(c.set(cloth[i+16]*16f,cloth[i+17]*16f,cloth[i+18]*16f)));
+                    state.warp(frame,crownToModel.transformPosition(a.set(cloth[i]*16f,cloth[i+1]*16f,cloth[i+2]*16f)));
+                    state.warp(frame,crownToModel.transformPosition(b.set(cloth[i+8]*16f,cloth[i+9]*16f,cloth[i+10]*16f)));
+                    state.warp(frame,crownToModel.transformPosition(c.set(cloth[i+16]*16f,cloth[i+17]*16f,cloth[i+18]*16f)));
                     e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
                     if(n.lengthSquared()<1e-16f)continue;
                     n.normalize();
@@ -375,10 +375,10 @@ public final class PropModels {
             float[] cf=baked.capFloats;int[] cc=baked.capColors;
             for(int cap=0;cap<baked.capCount;cap++){
                 int f=cap*FLOATS_PER_CAP,color=cc[cap];
-                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(a.set(cf[f]*16f,cf[f+1]*16f,cf[f+2]*16f)));
-                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(b.set(cf[f+3]*16f,cf[f+4]*16f,cf[f+5]*16f)));
-                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(c.set(cf[f+6]*16f,cf[f+7]*16f,cf[f+8]*16f)));
-                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(d.set(cf[f+9]*16f,cf[f+10]*16f,cf[f+11]*16f)));
+                state.warp(frame,crownToModel.transformPosition(a.set(cf[f]*16f,cf[f+1]*16f,cf[f+2]*16f)));
+                state.warp(frame,crownToModel.transformPosition(b.set(cf[f+3]*16f,cf[f+4]*16f,cf[f+5]*16f)));
+                state.warp(frame,crownToModel.transformPosition(c.set(cf[f+6]*16f,cf[f+7]*16f,cf[f+8]*16f)));
+                state.warp(frame,crownToModel.transformPosition(d.set(cf[f+9]*16f,cf[f+10]*16f,cf[f+11]*16f)));
                 e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
                 if(n.lengthSquared()<1e-16f)continue;
                 n.normalize();
@@ -396,9 +396,9 @@ public final class PropModels {
             var consumer=buffers.getBuffer(part.renderType);
             for(int first=part.start;first<part.start+part.count;first+=3){
                 int i0=first*8,i1=(first+1)*8,i2=(first+2)*8;
-                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(a.set(v[i0],v[i0+1],v[i0+2])));
-                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(b.set(v[i1],v[i1+1],v[i1+2])));
-                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(c.set(v[i2],v[i2+1],v[i2+2])));
+                state.warp(frame,crownToModel.transformPosition(a.set(v[i0],v[i0+1],v[i0+2])));
+                state.warp(frame,crownToModel.transformPosition(b.set(v[i1],v[i1+1],v[i1+2])));
+                state.warp(frame,crownToModel.transformPosition(c.set(v[i2],v[i2+1],v[i2+2])));
                 e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
                 if(n.lengthSquared()<1e-16f)continue;
                 n.normalize();

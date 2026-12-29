@@ -65,8 +65,7 @@ final class RenderPose implements Overlays.Contact {
     private final BitSet overSkin=new BitSet();
     private final Skin.Deform retain;
     private final SqueezeDeform.Frame squeezeFrame;
-    private SqueezeDeform.Mode squeezeMode=SqueezeDeform.Mode.GRIP;
-    private float squeezeAmount;
+    private SqueezeDeform.State squeezeState=SqueezeDeform.State.NONE;
     private List<SqueezeMarks.Mark> squeezeMarks=List.of();
     /** Limbs that give way to the request's "wall" (faces around the body axis in blocks, after its yaw), built on first use. */
     private WallYield wallYield;
@@ -316,7 +315,7 @@ final class RenderPose implements Overlays.Contact {
     }
     private Vector3f skin(int i){return skin(i,world);}
     private Vector3f skin(int i,Matrix4f[] bones){var p=new Vector3f();Skin.base(i,p,scratch,source,bindings,bones,retention>0?retain:null,puff,offsets,features,featureTransforms);return p;}
-    private Vector3f deformed(int i){var p=belly>0?grown(i):skin(i);if(squeezeAmount!=0f)SqueezeDeform.warp(squeezeMode,squeezeAmount,squeezeFrame,p);return p;}
+    private Vector3f deformed(int i){var p=belly>0?grown(i):skin(i);if(squeezeState.active())squeezeState.warp(squeezeFrame,p);return p;}
     public float minimumY(){float min=Float.POSITIVE_INFINITY;for(var raw:data.getAsJsonArray("parts")){
         var p=raw.getAsJsonObject();if(OfflineModel.group(p.get("name").getAsString()).equals("body"))for(int i=start(p);i<start(p)+count(p);i++)min=Math.min(min,skin(i).y);
     }return min;}
@@ -388,11 +387,14 @@ final class RenderPose implements Overlays.Contact {
         puff=clip.has("puff_envelope")?Clips.puffEnvelope(Rig.floats(clip.getAsJsonArray("puff_envelope")),clips.get(action).time(t)):0;
         if(request.has("scratch"))puff=0;
         retention=request.has("retention")?request.get("retention").getAsFloat():0;
-        squeezeMode=SqueezeDeform.Mode.GRIP;squeezeAmount=0f;squeezeMarks=List.of();
+        squeezeState=SqueezeDeform.State.NONE;squeezeMarks=List.of();
         if(request.has("squeeze")&&!request.get("squeeze").isJsonNull()){
             var sq=request.getAsJsonObject("squeeze");
-            if(sq.has("mode"))squeezeMode=SqueezeDeform.Mode.valueOf(sq.get("mode").getAsString());
-            if(sq.has("pressure"))squeezeAmount=sq.get("pressure").getAsFloat();
+            var mode=sq.has("mode")?SqueezeDeform.Mode.valueOf(sq.get("mode").getAsString()):SqueezeDeform.Mode.GRIP;
+            float pressure=sq.has("pressure")?sq.get("pressure").getAsFloat():0f;
+            float kg=sq.has("keptGrip")?sq.get("keptGrip").getAsFloat():0f;
+            float kc=sq.has("keptClamp")?sq.get("keptClamp").getAsFloat():0f;
+            squeezeState=new SqueezeDeform.State(mode,pressure,kg,kc);
         }
         if(request.has("squeezeMarks")&&request.get("squeezeMarks").isJsonArray()){
             var parsed=new ArrayList<SqueezeMarks.Mark>();
@@ -620,7 +622,7 @@ final class RenderPose implements Overlays.Contact {
             var arr=new JsonArray();
             for(var m:squeezeMarks){
                 var mark=new JsonObject();
-                mark.add("vertices",vertexData(ReviewMarks.Squeeze.draw(mesh,m,world,squeezeMode,squeezeAmount,squeezeFrame,scale,turn),packed));
+                mark.add("vertices",vertexData(ReviewMarks.Squeeze.draw(mesh,m,world,squeezeState,squeezeFrame,scale,turn),packed));
                 mark.addProperty("texture",ReviewMarks.Squeeze.TEXTURE);
                 mark.addProperty("opacity",Math.round(255f*m.visibleAlpha()));
                 var tint=new JsonArray();tint.add(255);tint.add(92);tint.add(96);mark.add("tint",tint);

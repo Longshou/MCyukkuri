@@ -161,27 +161,42 @@ final class SqueezeDeformTest {
                     }
                 }
             }
+            var states = List.of(
+                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, -0.3f, 0f, 0f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0.5f, 0f, 0f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.0f, 0f, 0f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.55f, 0f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0f, 0f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 0.5f, 0f, 0f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.08f, 0f, 0.55f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.45f, 0.45f),
+                    new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0.55f, 0.55f)
+            );
+            for (var state : states) {
+                var origin = state.warp(frame, new Vector3f(0f, frame.halfHeight(), 0f));
+                var unit = state.warp(frame, new Vector3f(1f, frame.halfHeight() + 1f, 1f));
+                assertTrue(unit.x > origin.x && unit.y > origin.y && unit.z > origin.z,
+                        "axis factor must stay strictly positive for " + state);
+                var sp = new Vector3f();
+                var h0 = new Vector3f();
+                var h1 = new Vector3f();
+                var h2 = new Vector3f();
+                for (var c : covered) {
+                    state.warp(frame, sp.set(c.skinPt[0], c.skinPt[1], c.skinPt[2]));
+                    state.warp(frame, h0.set(c.hairTri[0], c.hairTri[1], c.hairTri[2]));
+                    state.warp(frame, h1.set(c.hairTri[3], c.hairTri[4], c.hairTri[5]));
+                    state.warp(frame, h2.set(c.hairTri[6], c.hairTri[7], c.hairTri[8]));
+                    float w = 1f - c.u - c.v;
+                    float hz = h0.z * w + h1.z * c.u + h2.z * c.v;
+                    assertTrue(sp.z > hz, file.getFileName() + " skin pierced hair under " + state
+                            + " skinZ=" + sp.z + " hairZ=" + hz);
+                }
+            }
             for (var mode : SqueezeDeform.Mode.values()) {
                 for (float p : steps) {
-                    // Check positive monotonic ordering along every axis.
-                    var origin = SqueezeDeform.warp(mode, p, frame, new Vector3f(0f, frame.halfHeight(), 0f));
-                    var unit = SqueezeDeform.warp(mode, p, frame, new Vector3f(1f, frame.halfHeight() + 1f, 1f));
-                    assertTrue(unit.x > origin.x && unit.y > origin.y && unit.z > origin.z,
-                            "axis factor must stay strictly positive for " + mode + " p=" + p);
-                    var sp = new Vector3f();
-                    var h0 = new Vector3f();
-                    var h1 = new Vector3f();
-                    var h2 = new Vector3f();
-                    for (var c : covered) {
-                        SqueezeDeform.warp(mode, p, frame, sp.set(c.skinPt[0], c.skinPt[1], c.skinPt[2]));
-                        SqueezeDeform.warp(mode, p, frame, h0.set(c.hairTri[0], c.hairTri[1], c.hairTri[2]));
-                        SqueezeDeform.warp(mode, p, frame, h1.set(c.hairTri[3], c.hairTri[4], c.hairTri[5]));
-                        SqueezeDeform.warp(mode, p, frame, h2.set(c.hairTri[6], c.hairTri[7], c.hairTri[8]));
-                        float w = 1f - c.u - c.v;
-                        float hz = h0.z * w + h1.z * c.u + h2.z * c.v;
-                        assertTrue(sp.z > hz, file.getFileName() + " skin pierced hair under " + mode + " p=" + p
-                                + " skinZ=" + sp.z + " hairZ=" + hz);
-                    }
+                    var st = new SqueezeDeform.State(mode, p, 0f, 0f);
+                    assertTrue(st.scaleX() > 0f && st.scaleY() > 0f && st.scaleZ() > 0f);
                 }
             }
         }

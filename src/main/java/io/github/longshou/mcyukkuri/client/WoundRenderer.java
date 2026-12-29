@@ -344,10 +344,10 @@ final class WoundRenderer {
         var result=List.copyOf(BodySigns.of(WoundSurface.get(asset),seed,packed,wounds,healthFraction));SIGNS.put(key,Map.entry(id,result),frame);return result;
     }
     static Contact render(YukkuriView e,String expression,int leakOpacity,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence){
-        return render(e,expression,leakOpacity,world,stack,body,buffers,light,overlay,evidence,SqueezeDeform.Mode.GRIP,0f,null);
+        return render(e,expression,leakOpacity,world,stack,body,buffers,light,overlay,evidence,SqueezeDeform.State.NONE,null);
     }
     static Contact render(YukkuriView e,String expression,int leakOpacity,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,
-                          SqueezeDeform.Mode squeezeMode,float squeezeAmount,SqueezeDeform.Frame squeezeFrame){
+                          SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame){
         float health=e.getMaxHealth()<=0?1:Math.clamp(e.getHealth()/e.getMaxHealth(),0,1);
         boolean house=e.profile().houseBody();var wounds=house?scorchOnly(e.visibleWounds()):e.visibleWounds();var signs=signs(e,e.getUUID(),e.assetId(),e.visibleSigns(),health,wounds);
         // House bodies keep independent mould and baked-sole signs, but omit wounds and old wound scars.
@@ -367,15 +367,15 @@ final class WoundRenderer {
         }
         boolean supine=e.contactPose().equals("FIXED")||e.contactPose().equals("SUPINE");
         var squeezeMarks=house?List.<SqueezeMarks.Mark>of():e.visibleSqueezeMarks();
-        return render(e,e.assetId(),expression,all,signs,squeezeMarks,LiveBirthGeometry.drawnBelly(e,0),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact,squeezeMode,squeezeAmount,squeezeFrame);
+        return render(e,e.assetId(),expression,all,signs,squeezeMarks,LiveBirthGeometry.drawnBelly(e,0),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact,squeezeState,squeezeFrame);
     }
     static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
-        render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,SqueezeDeform.Mode.GRIP,0f,null);
+        render(key,asset,expression,wounds,signs,List.of(),pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null,SqueezeDeform.State.NONE,null);
     }
     private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,List<SqueezeMarks.Mark> squeezeMarks,float pregnancy,float contraction,float healthFraction,boolean house,
                        int leakOpacity,boolean supine,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact,
-                       SqueezeDeform.Mode squeezeMode,float squeezeAmount,SqueezeDeform.Frame squeezeFrame){
+                       SqueezeDeform.State squeezeState,SqueezeDeform.Frame squeezeFrame){
         var propBuffers=evidence==null?buffers:evidence.buffers("prop",buffers);
         if(evidence!=null){body=evidence.buffer("body",body);buffers=evidence.buffers("body",buffers);}
         // Mechanical wounds, scars and heat now share the authored hair/skin renderer.
@@ -404,7 +404,7 @@ final class WoundRenderer {
         var unroot=mesh.unroot(world,pregnancy);
         var bow=YukkuriModel.get(asset).bowing();
         if(unroot!=null)for(int i:geometry.activeVertices)mesh.swell(geometry.posed[i],geometry.rest[i],world,unroot,pregnancy,contraction,bow);
-        if(squeezeAmount!=0f&&squeezeFrame!=null)for(int i:geometry.activeVertices)SqueezeDeform.warp(squeezeMode,squeezeAmount,squeezeFrame,geometry.posed[i]);
+        if(squeezeState!=null&&squeezeState.active()&&squeezeFrame!=null)for(int i:geometry.activeVertices)squeezeState.warp(squeezeFrame,geometry.posed[i]);
         SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
         if(geometry.drawBody)for(int i=0;i<geometry.posed.length;i+=3){
             if(geometry.cavity!=null&&geometry.cavity.skin(i,mesh,geometry.posed,geometry.smoothNormals,geometry.normalSlots,stack,body,light,overlay))continue;

@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.body;
 
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +23,12 @@ public final class SqueezeMarks {
     /** Merge/suppression distance squared (model units squared) between marks or against an existing {@code DENT/BLUNT} wound. */
     public static final float MERGE_RADIUS_SQ = 1.6f * 1.6f;
     public static final float WOUND_COVER_RADIUS_SQ = 2.1f * 2.1f;
+    /** Maximum kept deformation per axis (same cap as {@link SqueezeDeform#MAX_KEPT}). */
+    public static final float MAX_KEPT = SqueezeDeform.MAX_KEPT;
+    /** Kept deformation gained per tick at {@code force = 1, softness = 1} while squeezed into a bruise wound. */
+    public static final float KEPT_GAIN_PER_TICK = 1f / 140f;
+    /** Baseline kept-deformation recovery per tick (6 minutes; resting/well-fed/clean speeds it up). */
+    public static final float KEPT_RECOVER_PER_TICK = 1f / 7200f;
 
     /** One lingering hand-press indentation on the rest skin surface. */
     public record Mark(UUID id, int triangle, float u, float v, float intensity, int remainingTicks, int totalTicks, float strain) {
@@ -170,6 +177,58 @@ public final class SqueezeMarks {
                     || Math.abs(x.intensity() - y.intensity()) >= 0.05f) return true;
         }
         return false;
+    }
+
+    /** Continuous kept-deformation gain per squeeze tick; softer/younger bodies give way fastest. */
+    public static float keptGainPerTick(float force, float softness) {
+        return Math.max(0f, force) * Math.max(0.4f, softness) * KEPT_GAIN_PER_TICK;
+    }
+
+    /**
+     * Upper bound on total kept deformation derived strictly from active {@code DENT/BLUNT} wounds so shape and wound
+     * remain one truth: zero with no bruise wound, rising smoothly from ~0.05 (first bruise) through ~0.23 (grade 2) to
+     * {@link #MAX_KEPT} (grade 3).
+     */
+    public static float maxKeptForWounds(List<BodyWound> wounds) {
+        float total = 0f;
+        for (var w : wounds) {
+            if (w.kind() == WoundKind.DENT && w.shape() == WoundShape.BLUNT) {
+                total += Math.max(w.points(), BodyWound.minPoints(w.severity()));
+            }
+        }
+        if (total <= 0f) return 0f;
+        return Math.clamp(total * 0.09f - 0.04f, 0f, MAX_KEPT);
+    }
+
+    /** Highest severity among active {@code DENT/BLUNT} wounds (0 if none). */
+    public static int maxDentSeverity(List<BodyWound> wounds) {
+        int max = 0;
+        for (var w : wounds) if (w.kind() == WoundKind.DENT && w.shape() == WoundShape.BLUNT) max = Math.max(max, w.severity());
+        return max;
+    }
+
+    /** Eases one kept-deformation channel while strictly bounded by its wound state (grade-3 wounds retain >=55% until treated). */
+    public static float recoverKept(float current, float maxAllowed, int ticks, float recoveryMultiplier, int maxDentSeverity) {
+        if (maxAllowed <= 0f || !Float.isFinite(current) || current <= 0f) return 0f;
+        float clamped = Math.min(current, maxAllowed);
+        float floor = maxDentSeverity >= 3 ? maxAllowed * 0.55f : 0f;
+        float next = Math.max(floor, clamped - Math.max(0, ticks) * Math.max(0f, recoveryMultiplier) * KEPT_RECOVER_PER_TICK);
+        return floor == 0f && next < 0.005f ? 0f : next;
+    }
+
+    /** Walk/hop speed multiplier for a body carrying kept squeeze deformation (down to 0.55x at full bend). */
+    public static float mobilityFactor(float keptGrip, float keptClamp) {
+        float t = Math.clamp((Math.max(0f, keptGrip) + Math.max(0f, keptClamp)) / MAX_KEPT, 0f, 1f);
+        return 1f - 0.45f * t;
+    }
+
+    /** Quantized bucket (0..22) for kept-deformation network sync and dimension refresh. */
+    public static int keptBucket(float kept) {
+        return Math.round(Math.clamp(Float.isFinite(kept) ? kept : 0f, 0f, MAX_KEPT) * 40f);
+    }
+
+    public static boolean keptVisualChanged(float g1, float c1, float g2, float c2) {
+        return keptBucket(g1) != keptBucket(g2) || keptBucket(c1) != keptBucket(c2);
     }
 
     private SqueezeMarks() {}
