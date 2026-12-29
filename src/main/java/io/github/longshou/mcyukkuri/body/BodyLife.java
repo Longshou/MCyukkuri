@@ -63,7 +63,7 @@ public final class BodyLife {
     private int burns,hairLoss;
     private final ArrayList<BodyWound> wounds=new ArrayList<>();
     private List<SqueezeMarks.Mark> squeezeMarks=List.of(),sentSqueezeMarks=List.of();
-    private float keptGrip,keptClamp,sentKeptGrip,sentKeptClamp,squeezeCheekFill,sentCheekFill,squeezeStruggle,sentStruggle;
+    private float keptGrip,keptClamp,sentKeptGrip,sentKeptClamp,squeezeCheekFill,sentCheekFill,squeezeStruggle,sentStruggle,squeezeMouthSmear,sentMouthSmear;
     private int squeezeStruggleFlags,sentStruggleFlags;
     private int releaseCursor;
     private boolean settled;
@@ -198,6 +198,7 @@ public final class BodyLife {
     public float squeezeCheekFill(){return squeezeCheekFill;}
     public float squeezeStruggle(){return squeezeStruggle;}
     public int squeezeStruggleFlags(){return squeezeStruggleFlags;}
+    public float squeezeMouthSmear(){return squeezeMouthSmear;}
     public void setSqueezeCheekFill(float fill){
         float next=Float.isFinite(fill)?Math.clamp(fill,0f,1f):0f;
         if(SqueezeMarks.cheekFillBucket(next)!=SqueezeMarks.cheekFillBucket(squeezeCheekFill)){
@@ -237,11 +238,12 @@ public final class BodyLife {
         boolean cheekChanged=SqueezeMarks.cheekFillBucket(squeezeCheekFill)!=SqueezeMarks.cheekFillBucket(sentCheekFill);
         boolean struggleChanged=io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(squeezeStruggle)
                 !=io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(sentStruggle)||squeezeStruggleFlags!=sentStruggleFlags;
-        if(!marksChanged&&!keptChanged&&!cheekChanged&&!struggleChanged)return;
-        entity.syncSqueezeMarks(SqueezeMarksTags.write(squeezeMarks,keptGrip,keptClamp,squeezeCheekFill,squeezeStruggle,squeezeStruggleFlags));
+        boolean smearChanged=Math.round(squeezeMouthSmear*10f)!=Math.round(sentMouthSmear*10f);
+        if(!marksChanged&&!keptChanged&&!cheekChanged&&!struggleChanged&&!smearChanged)return;
+        entity.syncSqueezeMarks(SqueezeMarksTags.write(squeezeMarks,keptGrip,keptClamp,squeezeCheekFill,squeezeStruggle,squeezeStruggleFlags,squeezeMouthSmear));
         sentSqueezeMarks=List.copyOf(squeezeMarks);
         sentKeptGrip=keptGrip;sentKeptClamp=keptClamp;sentCheekFill=squeezeCheekFill;
-        sentStruggle=squeezeStruggle;sentStruggleFlags=squeezeStruggleFlags;
+        sentStruggle=squeezeStruggle;sentStruggleFlags=squeezeStruggleFlags;sentMouthSmear=squeezeMouthSmear;
         if(keptChanged)entity.refreshDimensions();
     }
     /** Applies one tick of hand pressure at {@code site}; returns whether cumulative strain triggered a {@code DENT/BLUNT} bruise. */
@@ -361,7 +363,7 @@ public final class BodyLife {
         for(var healed:List.copyOf(wounds))if(juiceTreats(healed))entity.status().marks().healed(healed);
         wounds.removeIf(BodyLife::juiceTreats);
         cleared-=wounds.size();
-        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;syncSqueezeMarksNow();
+        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;squeezeMouthSmear=0f;syncSqueezeMarksNow();
         entity.setHealth(entity.getMaxHealth());mendFoot();refreshWounds();
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",
@@ -457,8 +459,11 @@ public final class BodyLife {
         damage(source!=null?source:entity.damageSources().generic(),fillingLoss,reason==null?"vomit":reason);
         float lost=Math.max(0f,before-entity.getHealth());
         if(lost>0f){
-            BodyEffects.emit(entity,"vomit",lost,MouthPlacement.position(entity),entity.getLookAngle());
+            String effectReason="squeeze_vomit".equals(reason)?"squeeze_vomit":"vomit";
+            if("squeeze_vomit".equals(reason))squeezeMouthSmear=1f;
+            BodyEffects.emit(entity,effectReason,lost,MouthPlacement.position(entity),entity.getLookAngle());
             witnessInjury(false,source==null?null:source.getEntity(),lost);
+            syncSqueezeMarksNow();
             GameplayLog.event(entity,"body","squeeze_vomit loss={} health={} -> {} energy={} -> {} reason={}",
                     lost,before,entity.getHealth(),energyBefore,entity.life().energy(),reason);
         }
@@ -770,6 +775,10 @@ public final class BodyLife {
                 return;
             }
             if(--dying==0)finishDying();else if(dying%20==0)entity.syncBody();return;
+        }
+        if(squeezeMouthSmear>0f){
+            squeezeMouthSmear=Math.max(0f,squeezeMouthSmear-1f/260f);
+            if(ticks%20==0||squeezeMouthSmear==0f)syncSqueezeMarksNow();
         }
         if(entity.inert())return;if(ticks++%200==0)WoundSurface.warm(entity.subspecies().assetId());
         int previousToxin=toxin;

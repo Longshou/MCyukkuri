@@ -48,6 +48,8 @@ public final class BodyEffectsRenderer {
     /** Visual mirror of ground urine puddles owned by the server ({@code life/UrinePuddles}). */
     private static final Map<Integer, PuddleMirror> PUDDLES = new LinkedHashMap<>();
     private static final ArrayDeque<DissolvePuff> DISSOLVES = new ArrayDeque<>();
+    private static final ArrayDeque<GushStream> STREAMS = new ArrayDeque<>();
+    private static final RenderType STREAM_LAYER = RenderType.entityCutoutNoCull(MCYukkuri.id("textures/props/body_cavity_white.png"));
     private static final EnumMap<Kind, RenderType> LAYERS = new EnumMap<>(Kind.class);
     static {
         for (var kind : Kind.values()) LAYERS.put(kind, RenderType.entityTranslucent(MCYukkuri.id(kind.texture)));
@@ -64,9 +66,23 @@ public final class BodyEffectsRenderer {
         final String look;
         /** Packed RGB the splat this shard leaves is tinted with. */
         final int tint;
+        final int airTicks;
+        final boolean vomit;
+        final float maxTrace;
         int age;
-        Fragment(Vec3 position, Vec velocity, float size, String look, int tint) {
+        Fragment(Vec3 position, Vec velocity, float size, String look, int tint, int airTicks, boolean vomit, float maxTrace) {
             this.position = position; this.velocity = velocity; this.size = size; this.look = look; this.tint = tint;
+            this.airTicks = airTicks; this.vomit = vomit; this.maxTrace = maxTrace;
+        }
+    }
+    private static final class GushStream {
+        final Vec3 origin, forward;
+        final float scale, width;
+        final int maxAge, deepRgb, baseRgb, glossRgb;
+        int age;
+        GushStream(Vec3 origin, Vec3 forward, float scale, float width, int maxAge, int deepRgb, int baseRgb, int glossRgb) {
+            this.origin = origin; this.forward = forward; this.scale = scale; this.width = width; this.maxAge = maxAge;
+            this.deepRgb = deepRgb; this.baseRgb = baseRgb; this.glossRgb = glossRgb;
         }
     }
     private static final class Trace {
@@ -172,9 +188,32 @@ public final class BodyEffectsRenderer {
         String asset = mc.level.getEntity(payload.sourceId()) instanceof YukkuriView entity ? entity.assetId() : null;
         String look = HairWoundAssets.lumpLook(asset);
         int tint = HairWoundAssets.splatTint(asset);
+        boolean vomit = BodyEffectLook.isSqueezeVomit(payload.reason());
+        boolean fatal = "squeeze_death_vomit".equals(payload.reason());
+        int air = BodyEffectLook.airTicks(payload.reason());
+        float maxTrace = BodyEffectLook.maxTraceSize(payload.reason());
+        var origin = new Vec3(payload.x(), payload.y(), payload.z());
         for (var shard : BodyEffectLook.shards(payload.sourceId(), payload.startTick(), payload.reason(),
-                payload.amount(), payload.scale(), direction, 48 - FRAGMENTS.size()))
-            FRAGMENTS.addLast(new Fragment(new Vec3(payload.x(), payload.y(), payload.z()), shard.velocity(), shard.size(), look, tint));
+                payload.amount(), payload.scale(), direction, 64 - FRAGMENTS.size()))
+            FRAGMENTS.addLast(new Fragment(origin, shard.velocity(), shard.size(), look, tint, air, vomit, maxTrace));
+        if (vomit) {
+            var core = HairWoundAssets.coreColourFor(asset);
+            var deep = HairWoundAssets.deepFillingFor(asset);
+            int baseRgb = (Math.clamp(Math.round(core.x), 0, 255) << 16) | (Math.clamp(Math.round(core.y), 0, 255) << 8) | Math.clamp(Math.round(core.z), 0, 255);
+            int deepRgb = (Math.clamp(Math.round(deep.x), 0, 255) << 16) | (Math.clamp(Math.round(deep.y), 0, 255) << 8) | Math.clamp(Math.round(deep.z), 0, 255);
+            int gr = Math.min(255, Math.round(core.x) + (255 - Math.round(core.x)) / 3);
+            int gg = Math.min(255, Math.round(core.y) + (255 - Math.round(core.y)) / 3);
+            int gb = Math.min(255, Math.round(core.z) + (255 - Math.round(core.z)) / 3);
+            int glossRgb = (Math.clamp(gr, 0, 255) << 16) | (Math.clamp(gg, 0, 255) << 8) | Math.clamp(gb, 0, 255);
+            var fwd = new Vec3(payload.directionX(), 0, payload.directionZ());
+            if (fwd.lengthSqr() < 1e-6) fwd = new Vec3(0, 0, 1); else fwd = fwd.normalize();
+            STREAMS.addLast(new GushStream(origin, fwd, Math.max(0.55f, Math.min(1.4f, payload.scale())),
+                    fatal ? 0.095f : 0.068f, fatal ? 34 : 22, deepRgb, baseRgb, glossRgb));
+            if (fatal) {
+                var ground = grounded(mc, origin, Kind.FILLING);
+                if (ground != null) addTrace(Kind.FILLING, tint, ground.add(fwd.scale(0.18)), 0.72f, 0, payload.startTick(), 1.15f);
+            }
+        }
     }
 
     public static void tick(ClientTickEvent.Post event) {
@@ -190,18 +229,21 @@ public final class BodyEffectsRenderer {
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
             if (hit != null && hit.getType() != HitResult.Type.MISS) {
                 if (hit instanceof BlockHitResult block && block.getDirection() == Direction.UP)
-                    addTrace(Kind.FILLING, fragment.tint, hit.getLocation().add(0, BodyEffectLook.FLOOR_LIFT, 0), fragment.size, 0, now);
+                    addTrace(Kind.FILLING, fragment.tint, hit.getLocation().add(0, BodyEffectLook.FLOOR_LIFT, 0),
+                            fragment.vomit ? fragment.size * 1.45f : fragment.size, 0, now, fragment.maxTrace);
                 it.remove();
                 continue;
             }
             fragment.position = next;
-            fragment.velocity = BodyEffectLook.nextVelocity(velocity);
-            if (++fragment.age >= BodyEffectLook.AIR_TICKS) {
+            fragment.velocity = BodyEffectLook.nextVelocity(velocity, fragment.vomit);
+            if (++fragment.age >= fragment.airTicks) {
                 var support = grounded(mc, fragment.position, Kind.FILLING);
-                if (support != null) addTrace(Kind.FILLING, fragment.tint, support, fragment.size, 0, now);
+                if (support != null) addTrace(Kind.FILLING, fragment.tint, support,
+                        fragment.vomit ? fragment.size * 1.45f : fragment.size, 0, now, fragment.maxTrace);
                 it.remove();
             }
         }
+        STREAMS.removeIf(s -> ++s.age >= s.maxAge);
         TRACES.removeIf(trace -> now - trace.born >= trace.kind.lifetime);
         PUDDLES.values().removeIf(p -> (p.lifeLeft -= p.drainRate) <= 0f);
         for (Iterator<DissolvePuff> it = DISSOLVES.iterator(); it.hasNext();) {
@@ -242,12 +284,16 @@ public final class BodyEffectsRenderer {
     }
 
     private static void addTrace(Kind kind, int tint, Vec3 position, float size, float yaw, long now) {
+        addTrace(kind, tint, position, size, yaw, now, 0.6f);
+    }
+
+    private static void addTrace(Kind kind, int tint, Vec3 position, float size, float yaw, long now, float maxTrace) {
         for (var it = TRACES.iterator(); it.hasNext();) {
             var trace = it.next();
             if (trace.kind != kind || trace.tint != tint || !BodyEffectLook.touches(
                     new Vec(trace.position.x, trace.position.y, trace.position.z), new Vec(position.x, position.y, position.z))) continue;
             trace.position = trace.position.scale(.5).add(position.scale(.5));
-            trace.size = BodyEffectLook.mergedSize(trace.size, size);
+            trace.size = BodyEffectLook.mergedSize(trace.size, size, maxTrace);
             trace.born = now;
             // Refresh insertion order too, so the recently extended puddle is not pressure-evicted.
             it.remove(); TRACES.addLast(trace);
@@ -256,7 +302,7 @@ public final class BodyEffectsRenderer {
         long chunk = chunk(position);
         while (tracesIn(chunk) >= MAX_PER_CHUNK) removeOldestIn(chunk);
         while (TRACES.size() >= MAX_TRACES) TRACES.removeFirst();
-        TRACES.addLast(new Trace(kind, tint, position, BodyEffectLook.traceSize(size), yaw, now));
+        TRACES.addLast(new Trace(kind, tint, position, BodyEffectLook.traceSize(size, maxTrace), yaw, now));
     }
 
     /** A short shard that did not hit a wall still settles on the first visible support below it. */
@@ -283,12 +329,13 @@ public final class BodyEffectsRenderer {
     public static void renderStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         var mc = Minecraft.getInstance();
-        if (mc.level == null || TRACES.isEmpty() && PUDDLES.isEmpty() && FRAGMENTS.isEmpty()) return;
+        if (mc.level == null || TRACES.isEmpty() && PUDDLES.isEmpty() && FRAGMENTS.isEmpty() && STREAMS.isEmpty()) return;
         PoseStack pose = event.getPoseStack();
         Vec3 camera = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         for (Kind kind : Kind.values()) renderTraces(kind, mc.level, pose, camera, buffers);
         if (!PUDDLES.isEmpty()) renderPuddles(mc.level, pose, camera, buffers);
+        if (!STREAMS.isEmpty()) renderStreams(mc.level, pose, camera, buffers);
         for (var fragment : FRAGMENTS) {
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(fragment.position));
             pose.pushPose();
@@ -350,6 +397,41 @@ public final class BodyEffectsRenderer {
 
     public static void unload(LevelEvent.Unload event) { if (event.getLevel() == clientLevel) clear(); }
     private static void resetFor(ClientLevel level) { if (clientLevel != level) { clear(); clientLevel = level; } }
-    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); PUDDLES.clear(); DISSOLVES.clear(); clientLevel = null; }
+    private static void renderStreams(ClientLevel level, PoseStack pose, Vec3 camera, MultiBufferSource buffers) {
+        var out = buffers.getBuffer(STREAM_LAYER);
+        var mat = pose.last().pose();
+        for (var s : STREAMS) {
+            float life = 1f - (float) s.age / s.maxAge;
+            float reach = Math.min(1f, (s.age + 2f) / 7f) * (0.48f + 0.42f * s.scale);
+            float drop = reach * (0.85f + 0.9f * (1f - life));
+            var right = new Vec3(-s.forward.z, 0, s.forward.x);
+            int light = LevelRenderer.getLightColor(level, BlockPos.containing(s.origin));
+            int segs = 7;
+            for (int i = 0; i < segs; i++) {
+                float u0 = (float) i / segs, u1 = (float) (i + 1) / segs;
+                float w0 = s.width * life * (0.85f + 0.5f * (float) Math.sin(u0 * Math.PI));
+                float w1 = s.width * life * (0.85f + 0.5f * (float) Math.sin(u1 * Math.PI));
+                var p0 = s.origin.add(s.forward.scale(reach * u0)).add(0, -drop * u0 * u0, 0).subtract(camera);
+                var p1 = s.origin.add(s.forward.scale(reach * u1)).add(0, -drop * u1 * u1, 0).subtract(camera);
+                int rgb = (i & 1) == 0 ? s.baseRgb : s.deepRgb;
+                var a0 = p0.add(right.scale(-w0)); var b0 = p0.add(right.scale(w0));
+                var a1 = p1.add(right.scale(-w1)); var b1 = p1.add(right.scale(w1));
+                vertex(mat, out, (float) a0.x, (float) a0.y, (float) a0.z, .5f, .5f, rgb, 255, light);
+                vertex(mat, out, (float) b0.x, (float) b0.y, (float) b0.z, .5f, .5f, rgb, 255, light);
+                vertex(mat, out, (float) b1.x, (float) b1.y, (float) b1.z, .5f, .5f, rgb, 255, light);
+                vertex(mat, out, (float) a1.x, (float) a1.y, (float) a1.z, .5f, .5f, rgb, 255, light);
+                // Cross-ribbon so the string reads solidly from front AND side views.
+                var c0 = p0.add(0, -w0, 0); var d0 = p0.add(0, w0, 0);
+                var c1 = p1.add(0, -w1, 0); var d1 = p1.add(0, w1, 0);
+                int rgb2 = i < 2 ? s.glossRgb : s.baseRgb;
+                vertex(mat, out, (float) c0.x, (float) c0.y, (float) c0.z, .5f, .5f, rgb2, 255, light);
+                vertex(mat, out, (float) d0.x, (float) d0.y, (float) d0.z, .5f, .5f, rgb2, 255, light);
+                vertex(mat, out, (float) d1.x, (float) d1.y, (float) d1.z, .5f, .5f, rgb2, 255, light);
+                vertex(mat, out, (float) c1.x, (float) c1.y, (float) c1.z, .5f, .5f, rgb2, 255, light);
+            }
+        }
+    }
+
+    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); PUDDLES.clear(); DISSOLVES.clear(); STREAMS.clear(); clientLevel = null; }
     private BodyEffectsRenderer() {}
 }

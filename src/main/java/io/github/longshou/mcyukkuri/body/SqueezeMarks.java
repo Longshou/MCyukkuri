@@ -163,39 +163,52 @@ public final class SqueezeMarks {
     }
 
     /**
-     * Picks up to {@code maxSites} spaced skin sites ranked by deformation-derived {@link SqueezeDeform#principalStretch}
-     * (never over the center face cards or hair crown). When {@code freeEnds} is true (death burst), prefers the highest-stretch
-     * free ends of the deformed body instead of just the visible front cheeks.
+     * Picks up to {@code maxSites} spaced bare-skin front sites for squeeze clefts (cheeks beside the eyes, lower cheek/chin
+     * sides, and forehead beside the fringe). Per the user's direction, clefts split vertically from top to bottom in BOTH
+     * presses ({@code up = (0, 1, 0)} projected onto the local tangent plane). When {@code freeEnds} is true (death burst),
+     * targets the widest visible outer cheek and lower chin/temple edges so the burst is unmistakable.
      */
     public static List<TearSite> pickTearSites(WoundSurface mesh, SqueezeDeform.State state, SqueezeDeform.Frame frame,
                                                boolean freeEnds, int maxSites) {
         if (mesh == null || state == null || !state.active() || maxSites <= 0) return List.of();
         float w = frame.halfWidth(), h = frame.halfHeight() * 2f;
-        float minSpaceSq = (2.1f * (w / SqueezeDeform.REF_W)) * (2.1f * (w / SqueezeDeform.REF_W));
+        float minSpaceSq = (2.3f * (w / SqueezeDeform.REF_W)) * (2.3f * (w / SqueezeDeform.REF_W));
         record Cand(int tri, Vector3f pt, Vector3f n, float angle, float stretch, float score) {}
         var primary = new ArrayList<Cand>();
         var fallback = new ArrayList<Cand>();
+        var worldUp = new Vector3f(0f, 1f, 0f);
         for (int t = 0; t < mesh.skinCount; t += 3) {
             var p = mesh.anchor(t, 1f / 3f, 1f / 3f);
             var n = mesh.normal(t);
-            if (n.lengthSquared() < 1e-6f) continue;
+            if (n.lengthSquared() < 1e-6f || n.z >= -0.22f) continue;
             var s = SqueezeDeform.principalStretch(state, frame, p, n);
             var baseU = WoundSurface.tangent(n);
             var baseV = new Vector3f(n).cross(baseU);
-            float angle = (float) Math.atan2(s.maxDir().dot(baseV), s.maxDir().dot(baseU));
+            // Vertical split direction in BOTH presses: world +Y projected onto local tangent plane.
+            var vert = new Vector3f(worldUp).fma(-worldUp.dot(n), n);
+            if (vert.lengthSquared() < 1e-4f) vert.set(baseV);
+            else vert.normalize();
+            float angle = (float) Math.atan2(vert.dot(baseV), vert.dot(baseU));
+            float ax = Math.abs(p.x);
             if (freeEnds) {
-                boolean nearFree = p.y >= 0.72f * h || p.y <= 0.18f * h || Math.abs(p.x) >= 0.80f * w;
-                if (!nearFree) continue;
-                boolean offFace = p.z > -0.2f * frame.halfHeight() || Math.abs(p.x) >= 0.35f * w || p.y >= 0.80f * h || p.y <= 0.14f * h;
-                if (!offFace) continue;
-                primary.add(new Cand(t, p, n, angle, s.maxStretch(), s.maxStretch() + (n.z < -0.1f ? 0.15f : 0f)));
+                boolean outerCheek = ax >= 0.70f * w && ax <= 0.92f * w && p.y >= 0.16f * h && p.y <= 0.56f * h;
+                boolean lowerChin = ax >= 0.30f * w && ax <= 0.68f * w && p.y >= 0.08f * h && p.y <= 0.25f * h;
+                boolean browSide = ax >= 0.52f * w && ax <= 0.85f * w && p.y >= 0.58f * h && p.y <= 0.74f * h;
+                if (outerCheek || lowerChin) {
+                    primary.add(new Cand(t, p, n, angle, s.maxStretch(), Math.abs(n.z) * 1.4f + s.maxStretch() * 0.3f));
+                } else if (browSide) {
+                    fallback.add(new Cand(t, p, n, angle, s.maxStretch(), Math.abs(n.z) * 1.2f + s.maxStretch() * 0.3f));
+                }
             } else {
-                if (n.z >= -0.12f || p.y < 0.12f * h || p.y > 0.62f * h) continue;
-                float ax = Math.abs(p.x);
-                if (ax >= 0.70f * w && ax <= 0.98f * w) {
-                    primary.add(new Cand(t, p, n, angle, s.maxStretch(), s.maxStretch() + Math.abs(n.z) * 0.25f));
-                } else if ((ax >= 0.54f * w && ax <= 0.99f * w) || (p.y <= 0.25f * h && ax >= 0.28f * w)) {
-                    fallback.add(new Cand(t, p, n, angle, s.maxStretch(), s.maxStretch() + Math.abs(n.z) * 0.20f));
+                // Bare front cheeks (clear of eyes |x|<=4.59/6.4=0.717 and mouth |x|<=1.78/6.4=0.278) + lower cheek beside mouth.
+                boolean bareCheek = ax >= 0.72f * w && ax <= 0.92f * w && p.y >= 0.22f * h && p.y <= 0.56f * h;
+                boolean lowerCheek = ax >= 0.36f * w && ax <= 0.66f * w && p.y >= 0.12f * h && p.y <= 0.28f * h;
+                if (bareCheek) {
+                    primary.add(new Cand(t, p, n, angle, s.maxStretch(), Math.abs(n.z) * 1.5f + s.maxStretch() * 0.25f));
+                } else if (lowerCheek) {
+                    primary.add(new Cand(t, p, n, angle, s.maxStretch(), Math.abs(n.z) * 1.25f + s.maxStretch() * 0.25f));
+                } else if (ax >= 0.55f * w && ax <= 0.96f * w && p.y >= 0.12f * h && p.y <= 0.66f * h) {
+                    fallback.add(new Cand(t, p, n, angle, s.maxStretch(), Math.abs(n.z) + s.maxStretch() * 0.2f));
                 }
             }
         }

@@ -373,7 +373,7 @@ final class HairWoundRenderer {
                         break;
                     }
                     boolean holed=false;
-                    for(var cut:cuts)if(cutsHole(cut)&&(!cut.skinOnly()||part.name().equals(info.body))&&cut.bounds(pa,pb,pc,1.5f,part.name())){
+                    for(var cut:cuts)if(!cut.skinOnly()&&cutsHole(cut)&&cut.bounds(pa,pb,pc,1.5f,part.name())){
                         holed=true;
                         var outside=new ArrayList<Bary[]>();
                         boolean hairPart=info.hair.contains(part.name());
@@ -390,7 +390,7 @@ final class HairWoundRenderer {
                     }
                     if(changed){var base=new ArrayList<Triangle>();for(var tri:triangles)base.add(triangle(first,tri,null,1));current.patches.put(first,base);}
                     if(holed&&part.name().equals(info.body))collectRims(first,triangles,pa,pb,pc,part.name());
-                    for(var cut:cuts)if((!cut.skinOnly()||part.name().equals(info.body))&&cut.bounds(pa,pb,pc,1.25f,part.name())){
+                    for(var cut:cuts)if(!cut.skinOnly()&&cut.bounds(pa,pb,pc,1.25f,part.name())){
                         String texture=WoundInk.material(cut.wound);
                         var layer=layer(HairWoundAssets.material(texture));
                         // Only the outward facing layer receives ink. Original depth testing

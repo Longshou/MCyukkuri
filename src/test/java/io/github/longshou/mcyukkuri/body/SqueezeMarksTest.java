@@ -179,17 +179,26 @@ final class SqueezeMarksTest {
         assertTrue(gripCheek.maxStretch() > 1.2f && Math.abs(gripCheek.maxDir().x) > Math.abs(gripCheek.maxDir().y) * 3f,
                 "GRIP cheek stretch must still run horizontally: " + gripCheek);
 
-        // Tear sites stay on visible skin outside the face center and progress strictly by force and softness.
+        // Tear sites sit on visible bare front skin outside the eyes/mouth and split vertically in BOTH presses (per user direction).
         var clampSites = SqueezeMarks.pickTearSites(mesh, clampState, frame, false, SqueezeMarks.MAX_SQUEEZE_TEARS);
         assertFalse(clampSites.isEmpty());
         for (var s : clampSites) {
             var p = mesh.anchor(s.site().triangle(), s.site().u(), s.site().v());
-            assertTrue(Math.abs(p.x) >= 0.50f * frame.halfWidth(), "tear site must stay off center face: " + p);
+            assertTrue(Math.abs(p.x) >= 0.34f * frame.halfWidth(), "tear site must stay off center face: " + p);
             var n = mesh.normal(s.site().triangle());
             var baseU = WoundSurface.tangent(n);
             var baseV = new Vector3f(n).cross(baseU);
             var slit = new Vector3f(baseU).mul((float) Math.cos(s.crackAngle())).fma((float) Math.sin(s.crackAngle()), baseV);
-            assertTrue(Math.abs(slit.y) > Math.abs(slit.x), "selected CLAMP tear must align vertically: " + slit);
+            assertTrue(Math.abs(slit.y) > Math.abs(slit.x) * 2f, "selected CLAMP tear must align vertically: " + slit);
+        }
+        var gripSites = SqueezeMarks.pickTearSites(mesh, gripState, frame, false, SqueezeMarks.MAX_SQUEEZE_TEARS);
+        assertFalse(gripSites.isEmpty());
+        for (var s : gripSites) {
+            var n = mesh.normal(s.site().triangle());
+            var baseU = WoundSurface.tangent(n);
+            var baseV = new Vector3f(n).cross(baseU);
+            var slit = new Vector3f(baseU).mul((float) Math.cos(s.crackAngle())).fma((float) Math.sin(s.crackAngle()), baseV);
+            assertTrue(Math.abs(slit.y) > Math.abs(slit.x) * 2f, "selected GRIP tear must also align vertically: " + slit);
         }
 
         assertTrue(SqueezeMarks.tearStrainPerTick(1f, 1.0f) > SqueezeMarks.tearStrainPerTick(0.5f, 1.0f));
@@ -262,7 +271,7 @@ final class SqueezeMarksTest {
         assertTrue(SqueezeMarks.isSqueezeLethal(1.2f, 10f, List.of(dent, crack), 1f));
         assertTrue(SqueezeMarks.isSqueezeLethal(0.03f, 10f, List.of(), 1f));
 
-        // Death burst cracks target free ends (top, bottom, or far outer flanks) rather than center face.
+        // Death burst cracks target visible outer cheeks or lower chin edges outside center face.
         var clampState = new io.github.longshou.mcyukkuri.pose.SqueezeDeform.State(
                 io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0.35f);
         var freeSites = SqueezeMarks.pickTearSites(mesh, clampState, frame, true, 2);
@@ -270,8 +279,8 @@ final class SqueezeMarksTest {
         float h = frame.halfHeight() * 2f;
         for (var s : freeSites) {
             var p = mesh.anchor(s.site().triangle(), s.site().u(), s.site().v());
-            assertTrue(p.y >= 0.72f * h || p.y <= 0.18f * h || Math.abs(p.x) >= 0.80f * frame.halfWidth(),
-                    "death burst crack must land at a free end: " + p);
+            assertTrue(Math.abs(p.x) >= 0.30f * frame.halfWidth() && (Math.abs(p.x) >= 0.70f * frame.halfWidth() || p.y <= 0.25f * h || p.y >= 0.58f * h),
+                    "death burst crack must land on visible outer cheek/chin/brow edge: " + p);
         }
     }
 }

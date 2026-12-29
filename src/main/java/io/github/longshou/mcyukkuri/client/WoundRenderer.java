@@ -446,8 +446,8 @@ final class WoundRenderer {
             for(int i:geometry.activeVertices)squeezeState.warp(squeezeFrame,geometry.posed[i]);
             SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
         }
-        // Wet filling remains at an open outlet; it represents no extra inventory.
-        if(healthFraction>0)for(int i=0;i<wounds.size();i++){var w=wounds.get(i);if(w.kind()==WoundKind.TEAR&&BodySigns.open(w)&&mesh.valid(w)
+        // Wet filling remains at an open outlet; squeeze clefts draw their own crisp filling & lower bead in SqueezeCleftRenderer.
+        if(healthFraction>0)for(int i=0;i<wounds.size();i++){var w=wounds.get(i);if(w.kind()==WoundKind.TEAR&&!w.squeezeCrack()&&BodySigns.open(w)&&mesh.valid(w)
                 &&(geometry.cavity==null||!geometry.cavity.opening.contains(mesh.anchor(w)))){
             var hit=mesh.displaySite(w).hit();pointNormal(geometry,hit,geometry.na);point(geometry,hit,.09f,geometry.na,geometry.a);stack.pushPose();stack.translate(geometry.a.x/16,geometry.a.y/16,geometry.a.z/16);float s=house?.035f:.10f;
                     stack.scale(s,s,s);PropModels.renderAs("core_filling",HairWoundAssets.lumpLook(asset),stack,propBuffers,light,overlay);stack.popPose();

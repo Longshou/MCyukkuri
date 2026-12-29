@@ -39,6 +39,11 @@ public final class SqueezeMarksTags {
 
     public static CompoundTag write(List<SqueezeMarks.Mark> marks, float keptGrip, float keptClamp, float cheekFill,
                                     float struggle, int struggleFlags) {
+        return write(marks, keptGrip, keptClamp, cheekFill, struggle, struggleFlags, 0f);
+    }
+
+    public static CompoundTag write(List<SqueezeMarks.Mark> marks, float keptGrip, float keptClamp, float cheekFill,
+                                    float struggle, int struggleFlags, float mouthSmear) {
         var t = new CompoundTag();
         var list = new ListTag();
         for (var m : marks) if (!m.expired()) list.add(save(m));
@@ -48,7 +53,13 @@ public final class SqueezeMarksTags {
         if (cheekFill > 0.01f) t.putFloat("CheekFill", Math.clamp(cheekFill, 0f, 1f));
         if (struggle > 0.01f) t.putFloat("Struggle", Math.clamp(struggle, 0f, 1f));
         if (struggleFlags != 0) t.putByte("StruggleFlags", (byte) struggleFlags);
+        if (mouthSmear > 0.01f) t.putFloat("MouthSmear", Math.clamp(mouthSmear, 0f, 1f));
         return t;
+    }
+
+    public static float readMouthSmear(CompoundTag tag) {
+        return tag != null && tag.contains("MouthSmear") && Float.isFinite(tag.getFloat("MouthSmear"))
+                ? Math.clamp(tag.getFloat("MouthSmear"), 0f, 1f) : 0f;
     }
 
     public static float readCheekFill(CompoundTag tag) {

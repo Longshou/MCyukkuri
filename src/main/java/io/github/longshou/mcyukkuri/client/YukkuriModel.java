@@ -2466,6 +2466,13 @@ public final class YukkuriModel {
                             squeezeState,squeezeState.active()?squeezeFrame():null):null;
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
                 woundDisplay.render(world,pregnancyBelly,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
+            if(!entity.profile().houseBody()&&(!wounds.isEmpty()||entity.squeezeMouthSmear()>0.02f)){
+                float tSec=(entity.level().getGameTime()+partial)/20f;
+                int rb=rootBone();
+                boolean dyingGrip=(entity.visibleSigns()&BodySigns.DYING)!=0&&entity.contactPose().equals("GRIP");
+                SqueezeCleftRenderer.render(id,wounds,entity.squeezeMouthSmear(),dyingGrip,tSec,rb>=0?world[rb]:null,
+                        squeezeState,squeezeFrame(),stack,buffers,light,overlay);
+            }
             if(leakOpacity>0&&!ExcitedLeak.FLOW_FACE.equals(expression))
                 renderLeakStream(stack,buffers,light,overlay,leakOpacity);
             hatDamageDraw.drawCaps(evidenceBuffers("hat",buffers));
@@ -2582,6 +2589,11 @@ public final class YukkuriModel {
             if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay,
                     squeezeState,squeezeState.active()?squeezeFrame():null);
             if(woundDisplay!=null)woundDisplay.render(world,0,stack,buffers,light,overlay);
+            if(!house&&(!wounds.isEmpty()||hasRealCracks)){
+                int rb=rootBone();
+                SqueezeCleftRenderer.render(id,wounds,hasRealCracks?1f:0f,hasRealCracks,0f,rb>=0?world[rb]:null,
+                        squeezeState,squeezeFrame(),stack,buffers,light,overlay);
+            }
             // Taken last: the body and wound passes above still write into their own buffers.
             if(look.overlay()!=null&&!hasRealCracks)renderRemainsSkin(stack,buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
             if(accessory)renderBadge(in.medal(),stack,buffers,light,overlay);
