@@ -25,7 +25,7 @@ This corpus is built for **agent reading & conditioning** (not ML training): zer
    - Need extra real Japanese utterances? Run `--search <kw> --include-raw --register <daily|repro|abuse_pain|all>`.
    - Respect `## CONFLICTS` and `## ANTI-PATTERN` (`N21` overly polite Reimu).
 3. **Draft strictly inside the voice**:
-   - Occasional self-narration is allowed, but do NOT keep narrating own actions (`不要一直白描/报幕`); no human body parts (`腮帮/胸口/喉咙/ほっぺ/むね/のど`), `油` not `让人/人家`, `都会派` not `都市派`, `楼观剑` (`ろうかんけん`/`かんろうけん`) not wood stick on `myon`, `魔导书` allowed on `patchouli`, `懂了喵/不懂喵` on `chen`, `蓝大人` allowed as easter egg, `油库里普雷斯` (no baby lisp), `住家宣言` (still say `家`), `帽/蝴蝶结先森` (never say `饰物`/`头饰` in speech), `非油症`/`实子`/`家油` are doc terms (never self-spoken), `佩尼佩尼`/`玛姆玛姆` allowed in daily learning, `攻击素鸡立` banned, `油库里地去死吧` (not `慢慢去死`), `miyo`/`kinbao` exclusive (no `妙`), red-eye `myon` short sounds only, `remilia` `咚`, `flandre` `哦/呢` (`うー`/`じょ`/`じょー`), `嚼嚼` (no `吧唧`), `不要` (no `不要哒`), `幸福/幸胡` (no `粉幸福/幸乎`), `彭彭/彭彭先森` (no `肚肚`), `素鸡立/素鸡力/清爽啦` allowed, `嗯嗯奴隶` = bottom waste slave, fixed owner address (`饲主/大哥哥/大姐姐/主人`), baby may also use self-name.
+   - Occasional self-narration is allowed, but do NOT keep narrating own actions (`不要一直白描/报幕`); no human body parts (`腮帮/胸口/喉咙/ほっぺ/むね/のど`), `油` not `让人/人家`, `都会派` not `都市派`, `楼观剑` (`ろうかんけん` only, per 12-29 later card) not wood stick on `myon`, `魔导书` allowed on `patchouli`, `懂了喵/不懂喵` on `chen` (no `瓦卡…` transliteration), `蓝大人` allowed as easter egg, `油库里普雷斯` (no baby lisp in `zh` or `ja`), `住家宣言` (still say `家`), `帽/蝴蝶结先森` (never say `饰物`/`头饰` in speech), `非油症`/`实子`/`茎果`/`家油` are doc terms (never self-spoken), `佩尼佩尼`/`玛姆玛姆` allowed in daily learning, `攻击素鸡立` banned, `油库里地去死吧` (not `慢慢去死`), `miyo`/`kinbao` exclusive, red-eye `myon` short sounds only, `remilia` `咚`, `flandre` `哦/呢` (`うー`/`じょ`/`じょー`), `嚼嚼` (no `吧唧`), `不要` (no `不要哒`), `幸福/幸胡` (no `粉幸福/幸乎`), `彭彭/彭彭先森` (no `肚子`/`肚肚`), `ぷくー`=`噗咕` / `ぷんすか`=`气呼呼/哼`, `くそにんげん`=`粪人类`, `素鸡立/素鸡力/清爽啦` allowed, `嗯嗯奴隶` = bottom waste slave, fixed owner address (`饲主/大哥哥/大姐姐/主人`), baby/juvenile self-name `灵缪` (Reimu) / `麻里恰` (Marisa) in Chinese (young/adult keep `灵梦`/`魔理沙`; `{self}` unchanged).
    - Do not invent citations for sparse cells; fall back to universal `*` entries.
 4. **Lint drafts**:
    ```powershell
@@ -35,5 +35,5 @@ This corpus is built for **agent reading & conditioning** (not ML training): zer
 
 ## 2. Sync & boundaries
 
-- `quotes.jsonl` and `novels_raw.jsonl` contain **dialogue utterances only** (no story plot summaries); `contrasts.jsonl` entries are `P` (project-original).
-- Keep `.agents/skills/yukkuri-voice/SKILL.md` and `.claude/skills/yukkuri-voice/SKILL.md` identical.
+- `quotes.jsonl` contains **curated dialogue utterances only** (no story plot summaries); `contrasts.jsonl` entries are `P` (project-original).
+- **Public repository rule**: `novels_raw.jsonl`, `oyp_notes.jsonl`, and filtered-out line samples (`skipped_samples.json`) are NEVER committed. Keep them locally under `<main>/.local/voice-corpus/raw/` (override with `MCYUKKURI_VOICE_RAW`); `scripts/voice_bank.py` reads them automatically when present and works cleanly without them.

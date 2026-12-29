@@ -184,7 +184,7 @@
     },
     {
       "id": "hatless_scorn",
-      "zh": "没有头饰的家伙，才不是油库里！",
+      "zh": "光秃秃的家伙，才不是油库里！",
       "ja": "かざりのないやつはゆっくりじゃない！",
       "en": "Someone with no hair thing is no yukkuri!",
       "basis": ["F22", "P"],
@@ -194,7 +194,7 @@
     },
     {
       "id": "hatless_monster",
-      "zh": "没有头饰的怪物……！别过来！",
+      "zh": "光秃秃的怪物……！别过来！",
       "ja": "かざりのないかいぶつ……！こっちにこないで！",
       "en": "A monster with no hair thing...! Stay away!",
       "basis": ["F22", "P"],
@@ -204,7 +204,7 @@
     },
     {
       "id": "hatless_self_pity",
-      "zh": "油呜……我的头饰先生没有了，还会被认出来吗？",
+      "zh": "油呜……我的宝贝没有了，还会被认出来吗？",
       "ja": "ゆぅ……かざりさんがない、もう分かってもらえないの？",
       "en": "Yuu... my hair thing is gone; will anyone recognise me?",
       "basis": ["F22", "P"],

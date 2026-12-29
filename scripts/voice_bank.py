@@ -16,13 +16,31 @@ Examples:
 """
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / "art/dialogue/voice-bank"
+
+
+def _shared_root() -> Path:
+    try:
+        common = subprocess.check_output(
+            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+        if common:
+            return Path(common).parent
+    except Exception:
+        pass
+    return ROOT
+
+
+RAW_DIR = Path(os.environ.get("MCYUKKURI_VOICE_RAW", _shared_root() / ".local/voice-corpus/raw"))
 
 BASE_SPECIES = {
     "aquatic_marisa": "marisa",
@@ -60,11 +78,15 @@ MIYO_RE = re.compile(r"咪呦|みょん|みょ")
 KINBAO_RE = re.compile(r"金寶|金宝|ちーんぽ|ちんぽ")
 
 
-def load_jsonl(name: str) -> list[dict]:
-    p = BANK / name
+def load_jsonl(name: str, base: Path = BANK) -> list[dict]:
+    p = base / name
     if not p.is_file():
         return []
     return [json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def load_raw_jsonl(name: str) -> list[dict]:
+    return load_jsonl(name, RAW_DIR)
 
 
 def load_json(name: str):
@@ -271,7 +293,10 @@ def cmd_search(args):
         if kw in hay:
             hits.append(("curated", q["source"], f"{q['species']}.{q['identity']}.{q['stage']}|{q['register']}", q["orig"], q.get("zh_gloss", "")))
     if args.include_raw:
-        for r in load_jsonl("novels_raw.jsonl"):
+        raw_rows = load_raw_jsonl("novels_raw.jsonl")
+        if not raw_rows:
+            print(f"(local raw pool absent at {RAW_DIR / 'novels_raw.jsonl'})")
+        for r in raw_rows:
             if sp and sp != "*" and r["species"] not in (sp, "*", BASE_SPECIES.get(sp)):
                 continue
             if not register_ok(r.get("register", "daily"), reg):
@@ -336,8 +361,10 @@ def cmd_stats(_args):
     profiles = load_jsonl("profiles.jsonl")
     quotes = load_jsonl("quotes.jsonl")
     contrasts = load_jsonl("contrasts.jsonl")
-    raw = load_jsonl("novels_raw.jsonl")
-    print(f"Profiles: {len(profiles)} | Curated quotes: {len(quotes)} | Contrasts: {len(contrasts)} | Clean utterance pool: {len(raw)}")
+    raw = load_raw_jsonl("novels_raw.jsonl")
+    oyp = load_raw_jsonl("oyp_notes.jsonl")
+    raw_note = f"{len(raw)}" if raw else f"0 (local pool absent: {RAW_DIR})"
+    print(f"Profiles: {len(profiles)} | Curated quotes: {len(quotes)} | Contrasts: {len(contrasts)} | Clean utterance pool: {raw_note} | OYP notes: {len(oyp)}")
     print("Curated by register:", dict(Counter(q.get("register") for q in quotes)))
     print("Curated by species :", dict(Counter(q.get("species") for q in quotes)))
     print("Curated by scene   :", dict(Counter(q.get("scene") for q in quotes)))
@@ -354,7 +381,7 @@ def cmd_check(_args):
     profiles = load_jsonl("profiles.jsonl")
     quotes = load_jsonl("quotes.jsonl")
     contrasts = load_jsonl("contrasts.jsonl")
-    raw = load_jsonl("novels_raw.jsonl")
+    raw = load_raw_jsonl("novels_raw.jsonl")
     conflicts = load_json("conflicts.json")
 
     def uniq(rows, name):

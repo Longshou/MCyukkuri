@@ -4,7 +4,7 @@
   "entries": [
     {
       "id": "voice_slots",
-      "zh": "魔理沙槽位：幼称魔理沙，短鸣油，成体语尾贼、幼体语尾惹杰。",
+      "zh": "魔理沙槽位：赤油／子油自称麻里恰，亚成油／成油自称魔理沙，短鸣油，成油语尾贼、幼语语尾惹杰。",
       "ja": "幼称まりちゃ、鳴き声ゆっ。用言につなぐ語尾は成体のぜ、幼体のじぇ。",
       "en": "Marisa uses maricha as a juvenile name and yu as a cry. Predicates take noze for adults and noje for young.",
       "basis": ["D01", "P"],

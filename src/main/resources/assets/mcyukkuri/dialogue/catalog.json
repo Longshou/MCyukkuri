@@ -67684,7 +67684,7 @@
     "events": [
       "kanroken_draw"
     ],
-    "ticks": 51,
+    "ticks": 52,
     "sound": "voice.original.myon.miyo.young.s_kanroken_draw",
     "quirk": "miyo"
   },
@@ -67723,7 +67723,7 @@
     "events": [
       "kanroken_found"
     ],
-    "ticks": 59,
+    "ticks": 60,
     "sound": "voice.original.myon.miyo.juvenile.s_kanroken_found",
     "quirk": "miyo"
   },
@@ -67762,7 +67762,7 @@
     "events": [
       "kanroken_lost"
     ],
-    "ticks": 61,
+    "ticks": 62,
     "sound": "voice.original.myon.miyo.adult.s_kanroken_lost",
     "quirk": "miyo"
   },
@@ -67775,7 +67775,7 @@
     "events": [
       "kanroken_lost"
     ],
-    "ticks": 59,
+    "ticks": 60,
     "sound": "voice.original.myon.miyo.juvenile.s_kanroken_lost",
     "quirk": "miyo"
   },
@@ -67801,7 +67801,7 @@
     "events": [
       "kanroken_lost"
     ],
-    "ticks": 48,
+    "ticks": 49,
     "sound": "voice.original.myon.miyo.baby.s_kanroken_lost",
     "quirk": "miyo"
   },
@@ -71918,7 +71918,7 @@
     "events": [
       "kanroken_draw"
     ],
-    "ticks": 58,
+    "ticks": 59,
     "sound": "voice.original.myon.kinbao.juvenile.s_kanroken_draw",
     "quirk": "kinbao"
   },
@@ -71931,7 +71931,7 @@
     "events": [
       "kanroken_draw"
     ],
-    "ticks": 54,
+    "ticks": 55,
     "sound": "voice.original.myon.kinbao.young.s_kanroken_draw",
     "quirk": "kinbao"
   },
@@ -71957,7 +71957,7 @@
     "events": [
       "kanroken_found"
     ],
-    "ticks": 52,
+    "ticks": 53,
     "sound": "voice.original.myon.kinbao.adult.s_kanroken_found",
     "quirk": "kinbao"
   },
@@ -71970,7 +71970,7 @@
     "events": [
       "kanroken_found"
     ],
-    "ticks": 63,
+    "ticks": 64,
     "sound": "voice.original.myon.kinbao.juvenile.s_kanroken_found",
     "quirk": "kinbao"
   },
@@ -71983,7 +71983,7 @@
     "events": [
       "kanroken_found"
     ],
-    "ticks": 58,
+    "ticks": 59,
     "sound": "voice.original.myon.kinbao.young.s_kanroken_found",
     "quirk": "kinbao"
   },
@@ -72009,7 +72009,7 @@
     "events": [
       "kanroken_lost"
     ],
-    "ticks": 61,
+    "ticks": 62,
     "sound": "voice.original.myon.kinbao.adult.s_kanroken_lost",
     "quirk": "kinbao"
   },
@@ -72022,7 +72022,7 @@
     "events": [
       "kanroken_lost"
     ],
-    "ticks": 59,
+    "ticks": 60,
     "sound": "voice.original.myon.kinbao.juvenile.s_kanroken_lost",
     "quirk": "kinbao"
   },
@@ -72048,7 +72048,7 @@
     "events": [
       "kanroken_lost"
     ],
-    "ticks": 48,
+    "ticks": 49,
     "sound": "voice.original.myon.kinbao.baby.s_kanroken_lost",
     "quirk": "kinbao"
   },
@@ -265928,7 +265928,7 @@
     "events": [
       "corpse_eater_seen"
     ],
-    "ticks": 96,
+    "ticks": 97,
     "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_eater_seen",
     "quirk": "kinbao",
     "variant": "proud"
@@ -266469,7 +266469,7 @@
     "events": [
       "corpse_guard_drive"
     ],
-    "ticks": 93,
+    "ticks": 94,
     "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_guard_drive",
     "quirk": "miyo",
     "variant": "proud"
@@ -267065,7 +267065,7 @@
     "events": [
       "corpse_guard_relent"
     ],
-    "ticks": 142,
+    "ticks": 143,
     "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_guard_relent",
     "quirk": "miyo",
     "variant": "timid"
@@ -267079,7 +267079,7 @@
     "events": [
       "corpse_guard_relent"
     ],
-    "ticks": 144,
+    "ticks": 145,
     "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_guard_relent",
     "quirk": "miyo",
     "variant": "proud"
@@ -267175,7 +267175,7 @@
     "events": [
       "corpse_guard_relent"
     ],
-    "ticks": 116,
+    "ticks": 117,
     "sound": "voice.original.myon.kinbao.adult.cs_r1_corpse_guard_relent",
     "quirk": "kinbao",
     "variant": "proud"
@@ -267715,7 +267715,7 @@
     "events": [
       "corpse_guard_give_up"
     ],
-    "ticks": 116,
+    "ticks": 117,
     "sound": "voice.original.myon.miyo.adult.cs_t2_corpse_guard_give_up",
     "quirk": "miyo",
     "variant": "timid"
@@ -267811,7 +267811,7 @@
     "events": [
       "corpse_guard_give_up"
     ],
-    "ticks": 145,
+    "ticks": 146,
     "sound": "voice.original.myon.kinbao.adult.cs_t2_corpse_guard_give_up",
     "quirk": "kinbao",
     "variant": "timid"
@@ -268324,7 +268324,7 @@
     "events": [
       "corpse_eater_unwilling"
     ],
-    "ticks": 122,
+    "ticks": 123,
     "sound": "voice.original.myon.miyo.adult.cs_t1_corpse_eater_unwilling",
     "quirk": "miyo",
     "variant": "timid"
@@ -269002,7 +269002,7 @@
     "events": [
       "corpse_eater_ashamed"
     ],
-    "ticks": 130,
+    "ticks": 131,
     "sound": "voice.original.myon.miyo.adult.cs_r1_corpse_eater_ashamed",
     "quirk": "miyo",
     "variant": "proud"
@@ -272880,7 +272880,7 @@
     "events": [
       "ask_repeat_fear"
     ],
-    "ticks": 102,
+    "ticks": 103,
     "sound": "voice.original.myon.miyo.baby.ar_fear_timid_2",
     "quirk": "miyo",
     "variant": "timid"
@@ -280116,7 +280116,7 @@
     "events": [
       "offer_ask"
     ],
-    "ticks": 152,
+    "ticks": 153,
     "sound": "voice.original.myon.miyo.adult.s_offer_ask_timid_1",
     "quirk": "miyo",
     "variant": "timid"
@@ -280410,7 +280410,7 @@
     "events": [
       "offer_give"
     ],
-    "ticks": 160,
+    "ticks": 161,
     "sound": "voice.original.myon.miyo.adult.s_offer_give_proud_1",
     "quirk": "miyo",
     "variant": "proud"
@@ -280550,7 +280550,7 @@
     "events": [
       "offer_hesitate"
     ],
-    "ticks": 183,
+    "ticks": 184,
     "sound": "voice.original.myon.miyo.adult.s_offer_hesitate_timid_1",
     "quirk": "miyo",
     "variant": "timid"
@@ -281124,7 +281124,7 @@
     "events": [
       "offer_witness_plea"
     ],
-    "ticks": 163,
+    "ticks": 164,
     "sound": "voice.original.myon.miyo.adult.s_offer_witness_plea_warm_1",
     "quirk": "miyo",
     "variant": "warm"
@@ -287774,7 +287774,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 112,
+    "ticks": 113,
     "sound": "voice.original.myon.miyo.adult.oa_afraid_owner_hostile_1",
     "quirk": "miyo",
     "variant": "hostile"
@@ -288320,7 +288320,7 @@
     "events": [
       "afraid_owner"
     ],
-    "ticks": 114,
+    "ticks": 115,
     "sound": "voice.original.myon.kinbao.adult.oa_afraid_owner_fond_2",
     "quirk": "kinbao",
     "variant": "fond"
@@ -292888,7 +292888,7 @@
     "events": [
       "plea_spare_owner"
     ],
-    "ticks": 187,
+    "ticks": 188,
     "sound": "voice.original.myon.miyo.adult.oa_plea_spare_owner_fond_2",
     "quirk": "miyo",
     "variant": "fond"
@@ -308440,7 +308440,7 @@
     "events": [
       "wounded_owner"
     ],
-    "ticks": 118,
+    "ticks": 119,
     "sound": "voice.original.myon.miyo.adult.oa_wounded_owner_fond_2",
     "quirk": "miyo",
     "variant": "fond"
@@ -316961,7 +316961,7 @@
     "events": [
       "pet_report_hurt_owner"
     ],
-    "ticks": 175,
+    "ticks": 176,
     "sound": "voice.original.myon.kinbao.adult.oa_pet_report_hurt_owner_fond_2",
     "quirk": "kinbao",
     "variant": "fond"
@@ -323074,7 +323074,7 @@
     "events": [
       "kin_died_brief"
     ],
-    "ticks": 127,
+    "ticks": 128,
     "sound": "voice.original.myon.miyo.young.g6_kin_died_brief_plain_1",
     "quirk": "miyo",
     "variant": "plain"
@@ -327247,7 +327247,7 @@
     "events": [
       "corpse_eater_tempt"
     ],
-    "ticks": 135,
+    "ticks": 136,
     "sound": "voice.original.myon.miyo.adult.g6_corpse_eater_tempt_timid_1",
     "quirk": "miyo",
     "variant": "timid"
@@ -327415,7 +327415,7 @@
     "events": [
       "corpse_eater_tempt"
     ],
-    "ticks": 142,
+    "ticks": 143,
     "sound": "voice.original.myon.kinbao.adult.g6_corpse_eater_tempt_timid_1",
     "quirk": "kinbao",
     "variant": "timid"
@@ -332837,7 +332837,7 @@
     "events": [
       "forage_beg_weary"
     ],
-    "ticks": 147,
+    "ticks": 148,
     "sound": "voice.original.myon.miyo.young.g5_forage_beg_weary_plain_2",
     "quirk": "miyo",
     "variant": "plain"
@@ -333901,7 +333901,7 @@
     "events": [
       "forage_beg_weary"
     ],
-    "ticks": 156,
+    "ticks": 157,
     "sound": "voice.original.myon.kinbao.young.g5_forage_beg_weary_plain_2",
     "quirk": "kinbao",
     "variant": "plain"
@@ -601924,7 +601924,7 @@
     "events": [
       "greet_sleepy"
     ],
-    "ticks": 169,
+    "ticks": 170,
     "sound": "voice.original.myon.miyo.adult.gf_greet_sleepy_1",
     "quirk": "miyo"
   },
@@ -601976,7 +601976,7 @@
     "events": [
       "greet_hurt"
     ],
-    "ticks": 89,
+    "ticks": 90,
     "sound": "voice.original.myon.miyo.adult.gf_greet_hurt_1",
     "quirk": "miyo"
   },
@@ -602108,7 +602108,7 @@
     "events": [
       "greet_exhausted"
     ],
-    "ticks": 132,
+    "ticks": 133,
     "sound": "voice.original.myon.miyo.adult.gf_greet_exhausted_2",
     "quirk": "miyo"
   },
@@ -602277,7 +602277,7 @@
     "events": [
       "greet_after_sob"
     ],
-    "ticks": 81,
+    "ticks": 82,
     "sound": "voice.original.myon.miyo.adult.gf_greet_after_sob_1",
     "quirk": "miyo"
   },
@@ -602368,7 +602368,7 @@
     "events": [
       "renamed_despair"
     ],
-    "ticks": 85,
+    "ticks": 86,
     "sound": "voice.original.myon.miyo.adult.gf_renamed_despair_2",
     "quirk": "miyo"
   },
@@ -602446,7 +602446,7 @@
     "events": [
       "greet_sleepy"
     ],
-    "ticks": 73,
+    "ticks": 74,
     "sound": "voice.original.myon.miyo.juvenile.gf_greet_sleepy_2",
     "quirk": "miyo"
   },
@@ -602668,7 +602668,7 @@
     "events": [
       "greet_bothered"
     ],
-    "ticks": 69,
+    "ticks": 70,
     "sound": "voice.original.myon.miyo.juvenile.gf_greet_bothered_2",
     "quirk": "miyo"
   },
@@ -602707,7 +602707,7 @@
     "events": [
       "greet_plead"
     ],
-    "ticks": 97,
+    "ticks": 98,
     "sound": "voice.original.myon.miyo.juvenile.gf_greet_plead_3",
     "quirk": "miyo"
   },
@@ -603632,7 +603632,7 @@
     "events": [
       "renamed_despair"
     ],
-    "ticks": 95,
+    "ticks": 96,
     "sound": "voice.original.myon.miyo.adult.ow_renamed_despair_bro",
     "quirk": "miyo",
     "variant": "owner_bro"
@@ -603646,7 +603646,7 @@
     "events": [
       "renamed_despair"
     ],
-    "ticks": 95,
+    "ticks": 96,
     "sound": "voice.original.myon.miyo.adult.ow_renamed_despair_sis",
     "quirk": "miyo",
     "variant": "owner_sis"
@@ -603660,7 +603660,7 @@
     "events": [
       "renamed_despair"
     ],
-    "ticks": 93,
+    "ticks": 94,
     "sound": "voice.original.myon.miyo.adult.ow_renamed_despair_master",
     "quirk": "miyo",
     "variant": "owner_master"
@@ -604049,7 +604049,7 @@
     "events": [
       "greet_sleepy"
     ],
-    "ticks": 162,
+    "ticks": 163,
     "sound": "voice.original.myon.kinbao.adult.gf_greet_sleepy_2",
     "quirk": "kinbao"
   },
@@ -604480,7 +604480,7 @@
     "events": [
       "renamed_despair"
     ],
-    "ticks": 101,
+    "ticks": 102,
     "sound": "voice.original.myon.kinbao.adult.gf_renamed_despair_2",
     "quirk": "kinbao"
   },
@@ -605744,7 +605744,7 @@
     "events": [
       "renamed_despair"
     ],
-    "ticks": 111,
+    "ticks": 112,
     "sound": "voice.original.myon.kinbao.adult.ow_renamed_despair_bro",
     "quirk": "kinbao",
     "variant": "owner_bro"
@@ -605758,7 +605758,7 @@
     "events": [
       "renamed_despair"
     ],
-    "ticks": 111,
+    "ticks": 112,
     "sound": "voice.original.myon.kinbao.adult.ow_renamed_despair_sis",
     "quirk": "kinbao",
     "variant": "owner_sis"
@@ -609053,7 +609053,7 @@
     "events": [
       "cmd_point_watch"
     ],
-    "ticks": 94,
+    "ticks": 96,
     "sound": "voice.original.myon.kinbao.baby.pt_watch_timid",
     "quirk": "kinbao",
     "variant": "timid"
@@ -609067,7 +609067,7 @@
     "events": [
       "cmd_point_watch"
     ],
-    "ticks": 63,
+    "ticks": 65,
     "sound": "voice.original.myon.kinbao.baby.pt_watch_cocky",
     "quirk": "kinbao",
     "variant": "cocky"
@@ -609081,7 +609081,7 @@
     "events": [
       "cmd_point_watch"
     ],
-    "ticks": 91,
+    "ticks": 94,
     "sound": "voice.original.myon.kinbao.juvenile.pt_watch_plain",
     "quirk": "kinbao",
     "variant": "plain"
@@ -609109,7 +609109,7 @@
     "events": [
       "cmd_point_watch"
     ],
-    "ticks": 82,
+    "ticks": 85,
     "sound": "voice.original.myon.kinbao.juvenile.pt_watch_cocky",
     "quirk": "kinbao",
     "variant": "cocky"
@@ -609123,7 +609123,7 @@
     "events": [
       "cmd_point_watch"
     ],
-    "ticks": 124,
+    "ticks": 127,
     "sound": "voice.original.myon.kinbao.adult.pt_watch_plain",
     "quirk": "kinbao",
     "variant": "plain"
@@ -610110,7 +610110,7 @@
     "events": [
       "cmd_point_go"
     ],
-    "ticks": 69,
+    "ticks": 71,
     "sound": "voice.original.myon.kinbao.baby.pt_go_plain",
     "quirk": "kinbao",
     "variant": "plain"
@@ -610124,7 +610124,7 @@
     "events": [
       "cmd_point_go"
     ],
-    "ticks": 86,
+    "ticks": 89,
     "sound": "voice.original.myon.kinbao.baby.pt_go_timid",
     "quirk": "kinbao",
     "variant": "timid"
@@ -610138,7 +610138,7 @@
     "events": [
       "cmd_point_go"
     ],
-    "ticks": 57,
+    "ticks": 59,
     "sound": "voice.original.myon.kinbao.baby.pt_go_cocky",
     "quirk": "kinbao",
     "variant": "cocky"
@@ -610152,7 +610152,7 @@
     "events": [
       "cmd_point_go"
     ],
-    "ticks": 98,
+    "ticks": 101,
     "sound": "voice.original.myon.kinbao.juvenile.pt_go_plain",
     "quirk": "kinbao",
     "variant": "plain"
@@ -610166,7 +610166,7 @@
     "events": [
       "cmd_point_go"
     ],
-    "ticks": 119,
+    "ticks": 123,
     "sound": "voice.original.myon.kinbao.juvenile.pt_go_timid",
     "quirk": "kinbao",
     "variant": "timid"
@@ -610208,7 +610208,7 @@
     "events": [
       "cmd_point_go"
     ],
-    "ticks": 118,
+    "ticks": 121,
     "sound": "voice.original.myon.kinbao.adult.pt_go_timid",
     "quirk": "kinbao",
     "variant": "timid"
@@ -610222,7 +610222,7 @@
     "events": [
       "cmd_point_go"
     ],
-    "ticks": 92,
+    "ticks": 95,
     "sound": "voice.original.myon.kinbao.adult.pt_go_cocky",
     "quirk": "kinbao",
     "variant": "cocky"
@@ -611195,7 +611195,7 @@
     "events": [
       "cmd_point_arrived"
     ],
-    "ticks": 93,
+    "ticks": 95,
     "sound": "voice.original.myon.kinbao.baby.pt_arrived_timid",
     "quirk": "kinbao",
     "variant": "timid"
@@ -611209,7 +611209,7 @@
     "events": [
       "cmd_point_arrived"
     ],
-    "ticks": 62,
+    "ticks": 63,
     "sound": "voice.original.myon.kinbao.baby.pt_arrived_cocky",
     "quirk": "kinbao",
     "variant": "cocky"

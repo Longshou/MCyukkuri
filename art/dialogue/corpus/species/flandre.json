@@ -79,7 +79,7 @@
     },
     {
       "id": "hatless_example",
-      "zh": "呜——没有头饰的家伙，才不是油库里哦！",
+      "zh": "呜——光秃秃的家伙，才不是油库里哦！",
       "ja": "うー、かざりのないやつはゆっくりじゃないよ！",
       "en": "Uu—someone with no hair thing is no yukkuri!",
       "basis": ["F22", "P"],
@@ -89,7 +89,7 @@
     },
     {
       "id": "hunt_example",
-      "zh": "呜——肚子饿了，要去捕猎哦。",
+      "zh": "呜——彭彭饿了，要去捕猎哦。",
       "ja": "うー、おなかがすいたから狩りにいくよ。",
       "en": "Uu—I'm hungry, so I'm going hunting.",
       "basis": ["P"],

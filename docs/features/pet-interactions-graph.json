@@ -19,7 +19,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/social/GreetingReflex.java": "b699810ef356a1e3",
     "src/main/java/io/github/longshou/mcyukkuri/social/OwnerFear.java": "621307640baca3fe",
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechAddress.java": "d7253754d5de14f1",
-    "src/main/resources/assets/mcyukkuri/dialogue/catalog.json": "2de429b3524b82e7"
+    "src/main/resources/assets/mcyukkuri/dialogue/catalog.json": "d6a2ff952b88ed06"
   },
   "source_line_counts": {
     "CareAction": 87,

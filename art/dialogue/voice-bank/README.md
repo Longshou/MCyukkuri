@@ -10,9 +10,9 @@
 - `profiles.jsonl`：52 份 `species × identity × stage` 画像（心态、句式节奏、高频锚点词、跑偏禁区、覆盖缺口备注）。
 - `quotes.jsonl`：338 条去情节、去重策展台词，均含 `lang`（`zh_native` 优先检索、`ja`、`en_oyp`）、`species`/`identity`/`stage`（通用句标 `*`）、`scene`、`emotion` 与 `register`（按 12-29 定夺，纯词例 `q256` 已归入 `daily`）。
 - `contrasts.jsonl`：74 组 `BAD -> GOOD` 对比（全部标 `P` 项目原创，带 `scene_cat`/`emotion` 与 `failure_tags`）。
-- `novels_raw.jsonl`：158 篇公开抓取小说经去旁白、去情节、去重后的 **6,471** 条纯日文台词池（默认不进 `--query`，仅在 `--search --include-raw` 召回）。
-- `oyp_notes.jsonl`：来自 `yukkuri.shiteitte.net` 的 233 条英文气泡注释池（供稀疏种族查证，翻译时须经中文原生术语表归一化）。
-- `skipped_report.json`：完整记录所有跳过项、已恢复项与待定夺清单。
+- `novels_raw.jsonl`（**本机保留，不提交**）：158 篇公开抓取小说经去旁白、去情节、去重后的 **6,471** 条纯日文台词池；仓库为公开仓库，严禁提交原始小说文本。文件保存在主检出 `.local/voice-corpus/raw/novels_raw.jsonl`（可通过环境变量 `MCYUKKURI_VOICE_RAW` 覆盖），`scripts/voice_bank.py` 在存在时自动读取，不存在时也能正常运行与校验。
+- `oyp_notes.jsonl`（**本机保留，不提交**）：来自 `yukkuri.shiteitte.net` 的 233 条英文气泡注释池，保存在 `.local/voice-corpus/raw/oyp_notes.jsonl`。
+- `skipped_report.json`：仅保留所有跳过项、已恢复项的计数与原因；被过滤原句样本保存在本机 `.local/voice-corpus/raw/skipped_samples.json`（不提交）。
 - `conflicts.json`：仓库/百科冲突核实表（`cf_myon_sword` / `cf_myon_redeye` 已按 12-29 定夺修正，`cf_chen_lift` 已确认为 `confirmed_global` 维持全局反射）。
 - `source_meta.json`：158 篇公开小说来源 URL、抓取/源站句数与 HTTP 403/404 限制说明。
 
@@ -27,7 +27,7 @@
 <py> scripts/voice_bank.py --query --species "*" --scene sukkiri_repro --register repro
 <py> scripts/voice_bank.py --query --species "*" --scene pain_hurt --register abuse_pain
 
-# 3. 搜索纯台词池（加 --include-raw 查全部 6,471 条）
+# 3. 搜索纯台词池（本机 .local/voice-corpus/raw/ 存在时加 --include-raw 查全部 6,471 条）
 <py> scripts/voice_bank.py --search 船桨先森 --include-raw --register all
 
 # 4. 确定性红线与跑偏自检 / 覆盖统计 / 结构校验
