@@ -183,7 +183,7 @@ public final class HandArmMath {
         }
         float side = rightArm ? 1f : -1f;
         float flank = SqueezeDeform.clampContactHalfWidth(p, halfWidth, halfHeight, armHalfWorld);
-        float tx = side * Math.max(0.02f, flank + armHalfWorld);
+        float tx = side * Math.max(0.02f, Math.min(flank + armHalfWorld, 0.52f));
         float gripF = off.forward() - off.gripBack();
         float ry = off.shoulderRelY();
         return new Vec(tx, shY + ry * cosP - gripF * sinP, ry * sinP + gripF * cosP);
