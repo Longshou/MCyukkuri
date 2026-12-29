@@ -59,7 +59,7 @@ class KotatsuTakeRulesTest {
                 if (decision.action() == TakeAction.TAKE_HAND || decision.action() == TakeAction.TAKE_BOWL) {
                     assertTrue(ripe);
                     ripe = false;
-                    stage = KotatsuRules.POT_EMPTY;
+                    stage = bowl ? KotatsuRules.POT_EMPTY : KotatsuRules.POT_NONE;
                     taken++;
                 }
             }

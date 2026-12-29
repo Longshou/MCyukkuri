@@ -16,11 +16,13 @@ public final class KotatsuRules {
     /** Heat a kotatsu at full output radiates to a body huddled against her: properly warm within three blocks, gone by four. */
     public static final double NEIGHBOUR_HEAT = 2.4;
 
-    /** The ways the one stew leaves the table. It grows in the table's own dish: only a person who scoops brings a bowl. */
+    /** The ways the one stew leaves the table. Yukkuri eating leaves no bowl; scooping brings a bowl for one, and empty-hand taking lifts the table's own bowl. */
     public enum Way {
         EATEN, SHARED, SNATCHED, SPILT, SCOOPED, HAND;
-        /** Bowls this way takes from the world, which is also how many the stew gives back when it is eaten. */
+        /** Bowls the player brings in (only scooping brings one). */
         public int bowlsIn() { return this == SCOOPED ? 1 : 0; }
+        /** Bowls the stew gives back when eaten: the player's bowl for scooping, or the table's own bowl for empty-hand taking. */
+        public int bowlsOut() { return this == SCOOPED || this == HAND ? 1 : 0; }
     }
 
     /** Outcome of a player right-click on a kotatsu pot or body for its stew. */

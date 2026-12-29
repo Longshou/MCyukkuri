@@ -163,24 +163,28 @@ public final class KotatsuLife {
         return true;
     }
 
-    /** The stew as it leaves the table: without a bowl of somebody's own it is all food, and eating it leaves nothing. */
+    /** The stew as it leaves the table: a person's take (bowl or empty hand) carries a bowl; otherwise it is all food and leaves nothing. */
     private static ItemStack stew(KotatsuRules.Way way) {
         var stew = new ItemStack(Items.MUSHROOM_STEW);
-        if (way.bowlsIn() > 0) return stew;
+        if (way.bowlsOut() > 0) return stew;
         var food = stew.get(DataComponents.FOOD);
         stew.set(DataComponents.FOOD, new FoodProperties(food.nutrition(), food.saturation(), food.canAlwaysEat(),
                 food.eatSeconds(), Optional.empty(), food.effects()));
         return stew;
     }
 
-    /** A person takes the ripe stew into an empty hand (without a bowl) or scoops it into a bowl, as from a mooshroom. */
+    /** A person takes the ripe stew into an empty hand (with the table's own bowl) or scoops it into a bowl, as from a mooshroom. */
     public boolean scoop(Player player, InteractionHand hand) {
         if (!ripe) return false;
         ItemStack held = player.getItemInHand(hand);
         boolean withBowl = held.is(Items.BOWL);
         if (!withBowl && (hand != InteractionHand.MAIN_HAND || !held.isEmpty() || !player.getOffhandItem().isEmpty())) return false;
         ripe = false;
-        emptied();
+        if (withBowl) emptied();
+        else {
+            eater = null;
+            emptyUntil = 0;
+        }
         player.setItemInHand(hand, withBowl
                 ? ItemUtils.createFilledResult(held, player, stew(KotatsuRules.Way.SCOOPED), false)
                 : stew(KotatsuRules.Way.HAND));
