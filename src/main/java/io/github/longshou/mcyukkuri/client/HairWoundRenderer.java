@@ -42,11 +42,12 @@ import org.joml.Vector3f;
 
 /** Authored profiles reprojected onto real skin, hair and face triangles at one authoritative site. */
 final class HairWoundRenderer {
-    record VisibleWound(UUID id,WoundKind kind,WoundShape shape,int triangle,float u,float v,int severity,float size) {
-        VisibleWound(BodyWound wound){this(wound.id(),wound.kind(),wound.shape(),wound.triangle(),wound.u(),wound.v(),wound.severity(),wound.size());}
+    record VisibleWound(UUID id,WoundKind kind,WoundShape shape,int triangle,float u,float v,int severity,float size,float crackAngle) {
+        VisibleWound(BodyWound wound){this(wound.id(),wound.kind(),wound.shape(),wound.triangle(),wound.u(),wound.v(),wound.severity(),wound.size(),wound.crackAngle());}
         /** Same comparison as record equality (float bits), without building a record. */
         boolean same(BodyWound wound){return id.equals(wound.id())&&kind==wound.kind()&&shape==wound.shape()&&triangle==wound.triangle()
-                &&Float.compare(u,wound.u())==0&&Float.compare(v,wound.v())==0&&severity==wound.severity()&&Float.compare(size,wound.size())==0;}
+                &&Float.compare(u,wound.u())==0&&Float.compare(v,wound.v())==0&&severity==wound.severity()&&Float.compare(size,wound.size())==0
+                &&Float.compare(crackAngle,wound.crackAngle())==0;}
     }
     /** Everything that selects the topology of a prepared body except the face expression. */
     private record Key(String asset,List<VisibleWound> wounds,int signs,int hairLoss,
@@ -210,6 +211,7 @@ final class HairWoundRenderer {
         boolean near(Vector3f point){return front(point)&&Math.abs(new Vector3f(point).sub(anchor).dot(n))<2.5f*scale;}
         boolean near(Vector3f point,String part){return core!=null&&info.coreTunnel.contains(part)||near(point);}
         boolean open(){return wound.kind()!=WoundKind.SCAR&&profile.open();}
+        boolean skinOnly(){return wound.squeezeCrack();}
         boolean dent(){return wound.kind()!=WoundKind.SCAR&&wound.shape()==WoundShape.BLUNT;}
         /** Whether the triangle's projected area reaches the dent ellipse (the only place its deformation is non-zero). */
         boolean dentTouches(Vector3f a,Vector3f b,Vector3f c){
@@ -330,7 +332,7 @@ final class HairWoundRenderer {
             if(donor==null){
                 current=new PartOut();
                 walls();
-                if(!simple)for(var cut:cuts)if(cut.open())hairEdge(cut,hairLoss,accessory);
+                if(!simple)for(var cut:cuts)if(cut.open()&&!cut.skinOnly())hairEdge(cut,hairLoss,accessory);
                 outputs.put(TAIL,current);
             }
             merge(outputs.get(TAIL));
@@ -371,7 +373,7 @@ final class HairWoundRenderer {
                         break;
                     }
                     boolean holed=false;
-                    for(var cut:cuts)if(cutsHole(cut)&&cut.bounds(pa,pb,pc,1.5f,part.name())){
+                    for(var cut:cuts)if(cutsHole(cut)&&(!cut.skinOnly()||part.name().equals(info.body))&&cut.bounds(pa,pb,pc,1.5f,part.name())){
                         holed=true;
                         var outside=new ArrayList<Bary[]>();
                         boolean hairPart=info.hair.contains(part.name());
@@ -388,7 +390,7 @@ final class HairWoundRenderer {
                     }
                     if(changed){var base=new ArrayList<Triangle>();for(var tri:triangles)base.add(triangle(first,tri,null,1));current.patches.put(first,base);}
                     if(holed&&part.name().equals(info.body))collectRims(first,triangles,pa,pb,pc,part.name());
-                    for(var cut:cuts)if(cut.bounds(pa,pb,pc,1.25f,part.name())){
+                    for(var cut:cuts)if((!cut.skinOnly()||part.name().equals(info.body))&&cut.bounds(pa,pb,pc,1.25f,part.name())){
                         String texture=WoundInk.material(cut.wound);
                         var layer=layer(HairWoundAssets.material(texture));
                         // Only the outward facing layer receives ink. Original depth testing

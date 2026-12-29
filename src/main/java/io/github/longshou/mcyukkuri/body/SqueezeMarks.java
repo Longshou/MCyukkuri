@@ -2,8 +2,10 @@ package io.github.longshou.mcyukkuri.body;
 
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import org.joml.Vector3f;
 
 /**
  * Pure model and rules for temporary squeeze marks (shallow dough-dent decals with slight reddening) and cumulative squeeze
@@ -29,6 +31,13 @@ public final class SqueezeMarks {
     public static final float KEPT_GAIN_PER_TICK = 1f / 140f;
     /** Baseline kept-deformation recovery per tick (6 minutes; resting/well-fed/clean speeds it up). */
     public static final float KEPT_RECOVER_PER_TICK = 1f / 7200f;
+    /** Cumulative tear strain per tick at {@code force = 1, softness = 1} once bruised (opens thin crack, then gaping). */
+    public static final float TEAR_STRAIN_PER_TICK = 1f / 48f;
+    /** Maximum distinct squeeze-derived skin cracks opened during sustained pressure before death burst. */
+    public static final int MAX_SQUEEZE_TEARS = 3;
+
+    /** One deformation-derived skin tear candidate site with its crack roll angle in {@link WoundInk.Plane} tangent space. */
+    public record TearSite(BodyWound.Site site, float crackAngle, float maxStretch) {}
 
     /** One lingering hand-press indentation on the rest skin surface. */
     public record Mark(UUID id, int triangle, float u, float v, float intensity, int remainingTicks, int totalTicks, float strain) {
@@ -140,6 +149,104 @@ public final class SqueezeMarks {
             next.add(updated);
         }
         return new StepResult(next, bruise, site, force);
+    }
+
+    /** Tear strain added per tick at {@code force} and {@code softness} (only accumulates once bruised). */
+    public static float tearStrainPerTick(float force, float softness) {
+        return Math.max(0f, force) * Math.max(0.4f, softness) * TEAR_STRAIN_PER_TICK;
+    }
+
+    /** Computes the model-space rest {@link SqueezeDeform.Frame} from a {@link WoundSurface}'s bounding box. */
+    public static SqueezeDeform.Frame frameFor(WoundSurface mesh) {
+        var b = mesh.bounds();
+        return new SqueezeDeform.Frame(Math.max(Math.abs(b[0]), Math.abs(b[3])), Math.max(0.5f, b[4] * 0.5f));
+    }
+
+    /**
+     * Picks up to {@code maxSites} spaced skin sites ranked by deformation-derived {@link SqueezeDeform#principalStretch}
+     * (never over the center face cards or hair crown). When {@code freeEnds} is true (death burst), prefers the highest-stretch
+     * free ends of the deformed body instead of just the visible front cheeks.
+     */
+    public static List<TearSite> pickTearSites(WoundSurface mesh, SqueezeDeform.State state, SqueezeDeform.Frame frame,
+                                               boolean freeEnds, int maxSites) {
+        if (mesh == null || state == null || !state.active() || maxSites <= 0) return List.of();
+        float w = frame.halfWidth(), h = frame.halfHeight() * 2f;
+        float minSpaceSq = (2.1f * (w / SqueezeDeform.REF_W)) * (2.1f * (w / SqueezeDeform.REF_W));
+        record Cand(int tri, Vector3f pt, Vector3f n, float angle, float stretch, float score) {}
+        var primary = new ArrayList<Cand>();
+        var fallback = new ArrayList<Cand>();
+        for (int t = 0; t < mesh.skinCount; t += 3) {
+            var p = mesh.anchor(t, 1f / 3f, 1f / 3f);
+            var n = mesh.normal(t);
+            if (n.lengthSquared() < 1e-6f) continue;
+            var s = SqueezeDeform.principalStretch(state, frame, p, n);
+            var baseU = WoundSurface.tangent(n);
+            var baseV = new Vector3f(n).cross(baseU);
+            float angle = (float) Math.atan2(s.maxDir().dot(baseV), s.maxDir().dot(baseU));
+            if (freeEnds) {
+                boolean nearFree = p.y >= 0.72f * h || p.y <= 0.18f * h || Math.abs(p.x) >= 0.80f * w;
+                if (!nearFree) continue;
+                boolean offFace = p.z > -0.2f * frame.halfHeight() || Math.abs(p.x) >= 0.35f * w || p.y >= 0.80f * h || p.y <= 0.14f * h;
+                if (!offFace) continue;
+                primary.add(new Cand(t, p, n, angle, s.maxStretch(), s.maxStretch() + (n.z < -0.1f ? 0.15f : 0f)));
+            } else {
+                if (n.z >= -0.12f || p.y < 0.12f * h || p.y > 0.62f * h) continue;
+                float ax = Math.abs(p.x);
+                if (ax >= 0.70f * w && ax <= 0.98f * w) {
+                    primary.add(new Cand(t, p, n, angle, s.maxStretch(), s.maxStretch() + Math.abs(n.z) * 0.25f));
+                } else if ((ax >= 0.54f * w && ax <= 0.99f * w) || (p.y <= 0.25f * h && ax >= 0.28f * w)) {
+                    fallback.add(new Cand(t, p, n, angle, s.maxStretch(), s.maxStretch() + Math.abs(n.z) * 0.20f));
+                }
+            }
+        }
+        var pool = primary.isEmpty() ? fallback : primary;
+        pool.sort(Comparator.comparingDouble(Cand::score).reversed());
+        var out = new ArrayList<TearSite>(maxSites);
+        var chosen = new ArrayList<Vector3f>(maxSites);
+        for (var c : pool) {
+            boolean close = false;
+            for (var prev : chosen) if (prev.distanceSquared(c.pt) < minSpaceSq) { close = true; break; }
+            if (close) continue;
+            chosen.add(c.pt);
+            out.add(new TearSite(new BodyWound.Site(c.tri, 1f / 3f, 1f / 3f), c.angle, c.stretch));
+            if (out.size() >= maxSites) break;
+        }
+        return out;
+    }
+
+    /**
+     * Picks the next progressive squeeze crack target: opens up to {@link #MAX_SQUEEZE_TEARS} spaced thin cracks first,
+     * then deepens the least-severe existing squeeze crack step by step (1 -> 2 -> 3).
+     */
+    public static TearSite nextTearTarget(WoundSurface mesh, SqueezeDeform.State state, SqueezeDeform.Frame frame,
+                                          List<BodyWound> wounds) {
+        var existing = wounds.stream().filter(BodyWound::squeezeCrack).toList();
+        var candidates = pickTearSites(mesh, state, frame, false, MAX_SQUEEZE_TEARS);
+        float wScale = frame.halfWidth() / SqueezeDeform.REF_W;
+        float matchDistSq = (2.0f * wScale) * (2.0f * wScale);
+        if (existing.size() < MAX_SQUEEZE_TEARS) {
+            for (var c : candidates) {
+                var pos = mesh.anchor(c.site().triangle(), c.site().u(), c.site().v());
+                boolean used = false;
+                for (var w : existing) if (mesh.valid(w) && mesh.anchor(w).distanceSquared(pos) < matchDistSq) { used = true; break; }
+                if (!used) return c;
+            }
+        }
+        // Deepen the least severe existing squeeze crack so thin cracks widen progressively before hitting grade 3.
+        BodyWound shallow = null;
+        for (var w : existing) {
+            if (w.severity() < 3 && (shallow == null || w.severity() < shallow.severity())) shallow = w;
+        }
+        if (shallow != null && mesh.valid(shallow)) {
+            var p = mesh.anchor(shallow);
+            var n = mesh.normal(shallow.triangle());
+            var baseU = WoundSurface.tangent(n);
+            var baseV = new Vector3f(n).cross(baseU);
+            float angle = Float.isFinite(shallow.crackAngle()) ? shallow.crackAngle()
+                    : SqueezeDeform.crackAngle(state, frame, p, n, baseU, baseV);
+            return new TearSite(shallow.origin(), angle, SqueezeDeform.principalStretch(state, frame, p, n).maxStretch());
+        }
+        return candidates.isEmpty() ? null : candidates.getFirst();
     }
 
     /** True if any active {@code DENT/BLUNT} wound covers {@code mark}'s surface site (prevents double-drawing mark + wound). */

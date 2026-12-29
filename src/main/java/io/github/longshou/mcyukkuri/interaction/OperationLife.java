@@ -17,7 +17,9 @@ import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
+import io.github.longshou.mcyukkuri.body.WoundKind;
 import io.github.longshou.mcyukkuri.body.WoundShape;
+import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.List;
@@ -126,6 +128,7 @@ public final class OperationLife {
     private int remaining,elapsed,cooldown;
     /** Runtime only, of the present hold: ticks since the hand closed hard, whether it ever did, and where it is being lowered to. */
     private int squeezeTicks,lowering;
+    private float tearStrain;
     private boolean squeezed;
     private List<BodyWound.Site> gripSites = List.of();
     private boolean[] gripPending = new boolean[0];
@@ -275,7 +278,7 @@ public final class OperationLife {
         if(pose!=Pose.GRIP)return;
         GameplayLog.event(entity,"interaction","squeeze eased; actor={} ticks={} kept_grip={} kept_clamp={}",
                 operator,squeezeTicks,round2(entity.body().keptGrip()),round2(entity.body().keptClamp()));
-        pose=Pose.LIFT;squeezeTicks=0;gripSites=List.of();gripPending=new boolean[0];
+        pose=Pose.LIFT;squeezeTicks=0;tearStrain=0f;gripSites=List.of();gripPending=new boolean[0];
         entity.body().syncSqueezeMarksNow();
         entity.syncOperation(pose.name(),0);
     }
@@ -289,7 +292,7 @@ public final class OperationLife {
         // What it still showed about being lifted ends under the pressing hand.
         entity.cancelReaction(); // a squeeze shows at once, whatever face was held before
         skyLeft=0;
-        pose=Pose.GRIP;squeezeTicks=0;squeezed=true;
+        pose=Pose.GRIP;squeezeTicks=0;tearStrain=0f;squeezed=true;
         if(loadedOperator() instanceof LivingEntity actor)resolveGripSites(actor);
         else{gripSites=List.of();gripPending=new boolean[0];}
         entity.syncOperation(pose.name(),0);
@@ -823,7 +826,7 @@ public final class OperationLife {
         stopForContact(actor, rough, "contact");
         if (next != Pose.ROLL) entity.component(YukkuriComponents.BODY_ROLL).stop("operation");
         if ((next == Pose.LIFT || next == Pose.GRIP) && !inHand()) takeHold();
-        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=0;squeezeTicks=lowering=0;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();anchorYaw=entity.bodyYaw();
+        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=0;squeezeTicks=lowering=0;tearStrain=0f;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();anchorYaw=entity.bodyYaw();
         rollAction=null;rollStarted=false;
         ceiling=support;
         attachedWound=wound==null?null:wound.id();
@@ -1043,6 +1046,29 @@ public final class OperationLife {
                                         operator, i, gripSites.get(i).triangle(), round2(force), round2(softness), round2(entity.body().keptDeformTotal()));
                             }
                             break;
+                        }
+                    }
+                    // After bruises form (and before death), sustained pressure progressively splits high-stretch skin into TEAR cracks.
+                    boolean bruised = entity.body().wounds().stream().anyMatch(w -> w.kind() == WoundKind.DENT && w.shape() == WoundShape.BLUNT);
+                    if (bruised && entity.isAlive() && !entity.profile().houseBody()) {
+                        tearStrain += SqueezeMarks.tearStrainPerTick(force, softness);
+                        if (tearStrain >= 1f) {
+                            tearStrain -= 1f;
+                            var mesh = WoundSurface.get(entity.subspecies().assetId());
+                            var frame = SqueezeMarks.frameFor(mesh);
+                            var liveState = new SqueezeDeform.State(mode, force, entity.body().keptGrip(), entity.body().keptClamp());
+                            var target = SqueezeMarks.nextTearTarget(mesh, liveState, frame, entity.body().wounds());
+                            if (target != null) {
+                                var opened = entity.body().openOrDeepenSqueezeTear(target.site(), target.crackAngle(), 0.5f, attack(actor));
+                                if (opened != null) {
+                                    GameplayLog.event(entity, "interaction", "squeeze tear; actor={} sev={} tri={} angleDeg={} force={} softness={} health={}",
+                                            operator, opened.severity(), opened.triangle(), Math.round(Math.toDegrees(opened.crackAngle())),
+                                            round2(force), round2(softness), round2(entity.getHealth()));
+                                }
+                            }
+                        }
+                        if (squeezeTicks % 18 == 0 && entity.isAlive()) {
+                            entity.body().emitSqueezeLeak(force, attack(actor));
                         }
                     }
                 }
@@ -1406,7 +1432,7 @@ public final class OperationLife {
         boolean wasRolling = pose == Pose.ROLL;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
-        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;squeezed=false;gripSites=List.of();gripPending=new boolean[0];setDown=null;
+        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;tearStrain=0f;rubFollow=null;liftWarmed=false;squeezed=false;gripSites=List.of();gripPending=new boolean[0];setDown=null;
         entity.body().syncSqueezeMarksNow();
         rollAction=null;rollStarted=false;
         if (wasRolling) {

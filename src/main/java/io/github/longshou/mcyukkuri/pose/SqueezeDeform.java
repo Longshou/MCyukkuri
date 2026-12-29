@@ -82,7 +82,57 @@ public final class SqueezeDeform {
                     float c0, float c1, float c2);
     }
 
+    /** Local tangent-plane principal stretches and unit directions derived from the deformation Jacobian of {@link State#warp}. */
+    public record Stretch(float maxStretch, float minStretch, Vector3f maxDir, Vector3f minDir) {}
+
     private SqueezeDeform() {}
+
+    /**
+     * Computes local tangent-plane principal stretches of {@code state.warp} at rest point {@code point} with outward unit normal {@code normal}
+     * via central finite differences (no hard-coded mode switch). {@code maxDir} aligns with the elongation/bulge axis orthogonal to greatest
+     * compression {@code minDir}: on side-press {@code CLAMP} front/side skin that runs vertically, on top/bottom {@code GRIP} horizontally.
+     */
+    public static Stretch principalStretch(State state, Frame frame, Vector3f point, Vector3f normal) {
+        var n = new Vector3f(normal);
+        if (n.lengthSquared() < 1e-12f) n.set(0f, 0f, -1f);
+        else n.normalize();
+        var ref = Math.abs(n.y) < 0.9f ? new Vector3f(0f, 1f, 0f) : new Vector3f(1f, 0f, 0f);
+        var t1 = new Vector3f(ref).cross(n).normalize();
+        var t2 = new Vector3f(n).cross(t1).normalize();
+        if (state == null || !state.active()) return new Stretch(1f, 1f, t1, t2);
+        final float eps = 0.05f;
+        var pPlus = new Vector3f();
+        var pMinus = new Vector3f();
+        var f1 = state.warp(frame, pPlus.set(point).fma(eps, t1))
+                .sub(state.warp(frame, pMinus.set(point).fma(-eps, t1)))
+                .mul(0.5f / eps);
+        var f2 = state.warp(frame, pPlus.set(point).fma(eps, t2))
+                .sub(state.warp(frame, pMinus.set(point).fma(-eps, t2)))
+                .mul(0.5f / eps);
+        float c11 = f1.dot(f1);
+        float c12 = f1.dot(f2);
+        float c22 = f2.dot(f2);
+        float trace = c11 + c22;
+        float diff = c11 - c22;
+        float disc = (float) Math.sqrt(diff * diff + 4f * c12 * c12);
+        float lMax = Math.max(0f, 0.5f * (trace + disc));
+        float lMin = Math.max(0f, 0.5f * (trace - disc));
+        float theta = (Math.abs(c12) < 1e-8f && Math.abs(diff) < 1e-8f) ? 0f : 0.5f * (float) Math.atan2(2.0 * c12, diff);
+        float ct = (float) Math.cos(theta), st = (float) Math.sin(theta);
+        var maxDir = new Vector3f(t1).mul(ct).fma(st, t2).normalize();
+        var minDir = new Vector3f(t1).mul(-st).fma(ct, t2).normalize();
+        return new Stretch((float) Math.sqrt(lMax), (float) Math.sqrt(lMin), maxDir, minDir);
+    }
+
+    /**
+     * Crack slit roll angle (radians in the local {@code (baseU, baseV)} tangent frame) derived from {@link #principalStretch}.
+     * Aligns the tear slit with {@code maxDir} (orthogonal to greatest compression {@code minDir}): vertical under {@code CLAMP},
+     * horizontal under {@code GRIP}, and following the deformed free-end stretch elsewhere.
+     */
+    public static float crackAngle(State state, Frame frame, Vector3f point, Vector3f normal, Vector3f baseU, Vector3f baseV) {
+        var s = principalStretch(state, frame, point, normal);
+        return (float) Math.atan2(s.maxDir.dot(baseV), s.maxDir.dot(baseU));
+    }
 
     public static Mode modeFor(double worldScale) {
         return worldScale >= TWO_HAND_SCALE ? Mode.CLAMP : Mode.GRIP;

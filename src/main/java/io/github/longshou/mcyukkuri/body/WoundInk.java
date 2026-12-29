@@ -23,14 +23,21 @@ public final class WoundInk {
 
         public Plane(WoundSurface mesh,BodyWound wound,Vector3f fitScale,Vector3f fitOffset,
                      float profileU,float profileV,float[] coreRadius){
-            anchor=mesh.anchor(wound);n=mesh.normal(wound.triangle());u=WoundSurface.tangent(n);v=new Vector3f(n).cross(u);
+            anchor=mesh.anchor(wound);n=mesh.normal(wound.triangle());
+            Vector3f baseU=WoundSurface.tangent(n),baseV=new Vector3f(n).cross(baseU);
+            if(Float.isFinite(wound.crackAngle())){
+                float c=(float)Math.cos(wound.crackAngle()),s=(float)Math.sin(wound.crackAngle());
+                u=new Vector3f(baseU).mul(c).fma(s,baseV).normalize();
+                v=new Vector3f(n).cross(u).normalize();
+            }else{u=baseU;v=baseV;}
             center=new Vector3f(0,4.5f,.5f).mul(fitScale).add(fitOffset);
             float size=decalSize(wound);
             float openingScale=wound.shape()==WoundShape.BLUNT?.76f:1;
+            float crackWidthScale=wound.squeezeCrack()?(wound.severity()==1?.5f:wound.severity()==2?.85f:1.15f):1f;
             vertical=WoundProfiles.verticalScale(mesh.assetId,n);
             scale=new Vector3f(n).mul(fitScale).length();
             radiusU=coreRadius==null?profileU*size*new Vector3f(u).mul(fitScale).length():coreRadius[0]/openingScale;
-            radiusV=coreRadius==null?profileV*size*new Vector3f(v).mul(fitScale).length()*vertical:coreRadius[1]/openingScale;
+            radiusV=coreRadius==null?profileV*size*crackWidthScale*new Vector3f(v).mul(fitScale).length()*vertical:coreRadius[1]/openingScale;
             box=new float[][]{{-radiusU,-radiusV},{radiusU,-radiusV},{radiusU,radiusV},{-radiusU,radiusV}};
         }
 

@@ -151,4 +151,54 @@ final class SqueezeMarksTest {
                 io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.GRIP, 1.08f, 0.55f, 0.55f);
         assertTrue(both.scaleX() > 0.5f && both.scaleY() > 0.5f && both.scaleZ() > 0.5f);
     }
+
+    @Test void crackDirectionFollowsDeformationAndTearsProgressMonotonically() {
+        var mesh = reimu();
+        var frame = SqueezeMarks.frameFor(mesh);
+        var cheek = new Vector3f(4.8f, 4.4f, -4.83f);
+        var frontNormal = new Vector3f(0f, 0f, -1f);
+        var clampState = new io.github.longshou.mcyukkuri.pose.SqueezeDeform.State(
+                io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0f);
+        var gripState = new io.github.longshou.mcyukkuri.pose.SqueezeDeform.State(
+                io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.GRIP, 1.0f, 0f, 0f);
+
+        // CLAMP side press stretches vertically -> crack slit runs predominantly vertically (|y| > |x|).
+        var clampStretch = io.github.longshou.mcyukkuri.pose.SqueezeDeform.principalStretch(clampState, frame, cheek, frontNormal);
+        assertTrue(clampStretch.maxStretch() > 1.2f && clampStretch.minStretch() < 0.7f);
+        assertTrue(Math.abs(clampStretch.maxDir().y) > Math.abs(clampStretch.maxDir().x) * 3f,
+                "CLAMP crack must run vertically from Jacobian: " + clampStretch.maxDir());
+
+        // GRIP top/bottom press stretches horizontally -> crack slit runs predominantly horizontally (|x| > |y|).
+        var gripStretch = io.github.longshou.mcyukkuri.pose.SqueezeDeform.principalStretch(gripState, frame, cheek, frontNormal);
+        assertTrue(gripStretch.maxStretch() > 1.2f && gripStretch.minStretch() < 0.7f);
+        assertTrue(Math.abs(gripStretch.maxDir().x) > Math.abs(gripStretch.maxDir().y) * 3f,
+                "GRIP crack must follow horizontal elongation from Jacobian: " + gripStretch.maxDir());
+
+        // Tear sites stay on visible skin outside the face center and progress strictly by force and softness.
+        var clampSites = SqueezeMarks.pickTearSites(mesh, clampState, frame, false, SqueezeMarks.MAX_SQUEEZE_TEARS);
+        assertFalse(clampSites.isEmpty());
+        for (var s : clampSites) {
+            var p = mesh.anchor(s.site().triangle(), s.site().u(), s.site().v());
+            assertTrue(Math.abs(p.x) >= 0.50f * frame.halfWidth(), "tear site must stay off center face: " + p);
+            var n = mesh.normal(s.site().triangle());
+            var baseU = WoundSurface.tangent(n);
+            var baseV = new Vector3f(n).cross(baseU);
+            var slit = new Vector3f(baseU).mul((float) Math.cos(s.crackAngle())).fma((float) Math.sin(s.crackAngle()), baseV);
+            assertTrue(Math.abs(slit.y) > Math.abs(slit.x), "selected CLAMP tear must align vertically: " + slit);
+        }
+
+        assertTrue(SqueezeMarks.tearStrainPerTick(1f, 1.0f) > SqueezeMarks.tearStrainPerTick(0.5f, 1.0f));
+        assertTrue(SqueezeMarks.tearStrainPerTick(1f, SqueezeMarks.softness(0.22, false))
+                > SqueezeMarks.tearStrainPerTick(1f, SqueezeMarks.softness(1.0, false)));
+
+        // First target opens a thin grade-1 crack; once max sites exist, next target deepens the least severe crack.
+        var first = SqueezeMarks.nextTearTarget(mesh, clampState, frame, List.of());
+        assertNotNull(first);
+        var w1 = new BodyWound(new UUID(0, 31), WoundKind.TEAR, first.site().triangle(), first.site().u(), first.site().v(),
+                1, 1f, 0, 0, 1, WoundShape.CUT, 1f, first.crackAngle());
+        assertTrue(w1.squeezeCrack());
+        assertFalse(BodySigns.open(w1));
+        assertTrue(BodySigns.open(w1.withSeverity(2)));
+        assertTrue(Float.isFinite(w1.withSeverity(2).crackAngle()));
+    }
 }

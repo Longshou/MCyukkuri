@@ -233,6 +233,60 @@ public final class BodyLife {
         squeezeMarks=result.marks();
         return result;
     }
+    /**
+     * Opens a new grade-1 deformation-derived skin {@code TEAR/CUT} crack at {@code site} (or deepens the nearest squeeze crack
+     * one grade up to 3), deals real {@code loss} damage attributed to {@code source}, and emits species-colour filling when open.
+     */
+    public BodyWound openOrDeepenSqueezeTear(BodyWound.Site site,float crackAngle,float loss,DamageSource source){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||site==null)return null;
+        var mesh=WoundSurface.get(entity.subspecies().assetId());
+        if(!mesh.valid(site))return null;
+        var pos=mesh.anchor(site.triangle(),site.u(),site.v());
+        float matchSq=(2.0f*(SqueezeMarks.frameFor(mesh).halfWidth()/SqueezeDeform.REF_W));
+        matchSq*=matchSq;
+        int match=-1;float best=matchSq;
+        for(int i=0;i<wounds.size();i++){
+            var old=wounds.get(i);
+            if(!old.squeezeCrack()||!mesh.valid(old))continue;
+            float d=mesh.anchor(old).distanceSquared(pos);
+            if(d<best){best=d;match=i;}
+        }
+        BodyWound placed;
+        if(match>=0){
+            var old=wounds.get(match);
+            int nextSev=Math.min(3,old.severity()+1);
+            placed=old.withSeverity(nextSev).withCrackAngle(Float.isFinite(crackAngle)?crackAngle:old.crackAngle());
+            wounds.set(match,placed);
+            refreshWounds();
+        }else{
+            placed=new BodyWound(ModRandom.identity(entity.getRandom()),WoundKind.TEAR,site.triangle(),site.u(),site.v(),
+                    1,entity.profile().portionScale(),0,0,1,WoundShape.CUT,BodyWound.minPoints(1),crackAngle);
+            insertWound(placed);
+            for(var w:wounds)if(w.id().equals(placed.id())){placed=w;break;}
+        }
+        if(loss>0)damage(source!=null?source:entity.damageSources().generic(),loss,"squeeze");
+        if(BodySigns.open(placed))emitWound("hit",Math.max(0.5f,loss),placed);
+        else if(!entity.profile().houseBody())BodyEffects.emit(entity,"crumb",.08f,WoundPlacement.outlet(entity,placed),WoundPlacement.outward(entity,placed));
+        entity.syncBody();
+        return placed;
+    }
+    /** Squeezes filling directly out of any open squeeze {@code TEAR} cracks while hand pressure holds. */
+    public float emitSqueezeLeak(float force,DamageSource source){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||force<=0f)return 0f;
+        var open=wounds.stream().filter(w->w.squeezeCrack()&&BodySigns.open(w)).toList();
+        if(open.isEmpty())return 0f;
+        float total=0f;for(var w:open)total+=w.leakLoss();
+        if(total<=0f)return 0f;
+        float before=entity.getHealth();
+        damage(source!=null?source:entity.damageSources().generic(),Math.min(1.2f,total*Math.max(0.35f,force)),LEAK);
+        float loss=Math.max(0f,before-entity.getHealth());
+        if(loss>0f){
+            for(var cut:open)emitWound("leak",loss*cut.leakLoss()/total,cut);
+            GameplayLog.limited(entity,"body","squeeze_leak",60,"squeeze crack leak outlets={} health={} -> {} loss={}",
+                    open.size(),before,entity.getHealth(),loss);
+        }
+        return loss;
+    }
     private void clearCoveredSqueezeMarks(WoundSurface mesh){
         if(squeezeMarks.isEmpty())return;
         var filtered=SqueezeMarks.visibleWithoutWounds(mesh,squeezeMarks,wounds);
