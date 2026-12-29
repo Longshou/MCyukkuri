@@ -819,8 +819,12 @@ public final class Cannibalism extends DriveGoal {
         if (smell == null) return;
         float n = entity.life().nutrition();
         boolean soleFood = n < 30f && entity.habitat().pileHasFoodNear(smell.at(), 6.0);
+        var home = entity.habitat().shelter();
+        boolean nearColdHome = entity.life().temperature().cold() && home != null
+                && Vec3.atCenterOf(home.getBlockPos()).distanceToSqr(smell.at()) <= 10.0 * 10.0;
         double strength = CannibalDrive.avoidStrength(smell.desire(), n, soleFood);
-        Tier tier = strength < 40.0 && n < 20f ? Tier.ORDINARY : Tier.URGENT;
+        if (nearColdHome) strength = Math.min(strength, entity.life().temperature().urgentWarmthTier() ? 20.0 : 35.0);
+        Tier tier = (strength < 40.0 && n < 20f) || nearColdHome ? Tier.ORDINARY : Tier.URGENT;
         var key = new AvoidKey(smell.id(), turnedDown == null ? null : turnedDown.getUUID());
         out.add(want(AVOID, key, strength, tier, smell.id(), (int) (smell.excess() * 10)));
     }

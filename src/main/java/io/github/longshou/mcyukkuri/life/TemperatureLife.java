@@ -641,7 +641,7 @@ public final class TemperatureLife {
                 && (brood == null || brood.cancelled || brood.complete() || brood.progress() < .9f)
                 && life.mealTicks() == 0 && life.drugSleep() == 0 && life.sprayDelay() == 0
                 && ThermalComfort.warmthAvailable(life.nutrition(), urgentWarmthTier(), life.mouthHasFood())
-                && life.toiletPressure() < 70;
+                && life.toiletPressure() < (urgentWarmthTier() ? 95 : 70);
     }
     public boolean plan() { return plan(false); }
     /** Preempts an active wind-gap shelter only for a real heat source, insulated nest, or winter sun — never bare biome-edge ground. */
@@ -699,7 +699,8 @@ public final class TemperatureLife {
         for (int i = 0; i < Math.min(16, candidates.size()); i++) {
             var candidate = candidates.get(i);
             if (walk.refusedOrFailed(entity, Vec3.atBottomCenterOf(candidate.pos()))) continue;
-            boolean farHome = homeBed != null && candidate.pos().equals(homeBed) && candidate.pos().distSqr(center) > 24 * 24;
+            boolean ownHome = homeBed != null && candidate.pos().equals(homeBed);
+            boolean farHome = ownHome && candidate.pos().distSqr(center) > reach * reach;
             if (farHome) {
                 if (!walk.admits(entity, Vec3.atBottomCenterOf(candidate.pos()))) continue;
             } else {
@@ -707,7 +708,8 @@ public final class TemperatureLife {
                 planningUrgentWarmth = urgent;
                 try { path = safePath(candidate.pos()); }
                 finally { planningUrgentWarmth = false; }
-                if (path == null) continue;
+                if (path == null && (!ownHome || !walk.admits(entity, Vec3.atBottomCenterOf(candidate.pos())))) continue;
+                if (path == null) farHome = true;
             }
             if (candidate.shielding()) departureFelt = Math.min(departureFelt, here.uncoveredFelt());
             target = candidate.pos(); taskTicks = restTicks = 0; basking = candidate.at().sun(); urgentWarmth = urgent;
@@ -870,7 +872,7 @@ public final class TemperatureLife {
         }
         restTicks = 0;
         if (!target.equals(checkedTarget)) {
-            boolean farHome = target.equals(homeShelterBed()) && target.distSqr(entity.blockPosition()) > 24 * 24;
+            boolean farHome = target.equals(homeShelterBed()) && target.distSqr(entity.blockPosition()) > 12 * 12;
             if (!farHome) {
                 if (safePath(target) == null) { stop(); return false; }
                 checkedTarget = target;
