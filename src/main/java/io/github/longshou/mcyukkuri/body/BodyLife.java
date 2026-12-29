@@ -63,7 +63,7 @@ public final class BodyLife {
     private int burns,hairLoss;
     private final ArrayList<BodyWound> wounds=new ArrayList<>();
     private List<SqueezeMarks.Mark> squeezeMarks=List.of(),sentSqueezeMarks=List.of();
-    private float keptGrip,keptClamp,sentKeptGrip,sentKeptClamp;
+    private float keptGrip,keptClamp,sentKeptGrip,sentKeptClamp,squeezeCheekFill,sentCheekFill;
     private int releaseCursor;
     private boolean settled;
     private float deathFood = -1;
@@ -194,6 +194,14 @@ public final class BodyLife {
     public List<SqueezeMarks.Mark> squeezeMarks(){return squeezeMarks;}
     public float keptGrip(){return keptGrip;}
     public float keptClamp(){return keptClamp;}
+    public float squeezeCheekFill(){return squeezeCheekFill;}
+    public void setSqueezeCheekFill(float fill){
+        float next=Float.isFinite(fill)?Math.clamp(fill,0f,1f):0f;
+        if(SqueezeMarks.cheekFillBucket(next)!=SqueezeMarks.cheekFillBucket(squeezeCheekFill)){
+            squeezeCheekFill=next;
+            syncSqueezeMarksNow();
+        }else squeezeCheekFill=next;
+    }
     public float keptDeformTotal(){return Math.min(SqueezeMarks.MAX_KEPT,keptGrip+keptClamp);}
     /** Adds kept squeeze deformation along {@code mode}, strictly bounded by active {@code DENT/BLUNT} wounds. */
     public void addKeptSqueeze(SqueezeDeform.Mode mode,float delta){
@@ -213,10 +221,11 @@ public final class BodyLife {
         if(entity.level().isClientSide)return;
         boolean marksChanged=SqueezeMarks.visualChanged(squeezeMarks,sentSqueezeMarks);
         boolean keptChanged=SqueezeMarks.keptVisualChanged(keptGrip,keptClamp,sentKeptGrip,sentKeptClamp);
-        if(!marksChanged&&!keptChanged)return;
-        entity.syncSqueezeMarks(SqueezeMarksTags.write(squeezeMarks,keptGrip,keptClamp));
+        boolean cheekChanged=SqueezeMarks.cheekFillBucket(squeezeCheekFill)!=SqueezeMarks.cheekFillBucket(sentCheekFill);
+        if(!marksChanged&&!keptChanged&&!cheekChanged)return;
+        entity.syncSqueezeMarks(SqueezeMarksTags.write(squeezeMarks,keptGrip,keptClamp,squeezeCheekFill));
         sentSqueezeMarks=List.copyOf(squeezeMarks);
-        sentKeptGrip=keptGrip;sentKeptClamp=keptClamp;
+        sentKeptGrip=keptGrip;sentKeptClamp=keptClamp;sentCheekFill=squeezeCheekFill;
         if(keptChanged)entity.refreshDimensions();
     }
     /** Applies one tick of hand pressure at {@code site}; returns whether cumulative strain triggered a {@code DENT/BLUNT} bruise. */
@@ -336,7 +345,7 @@ public final class BodyLife {
         for(var healed:List.copyOf(wounds))if(juiceTreats(healed))entity.status().marks().healed(healed);
         wounds.removeIf(BodyLife::juiceTreats);
         cleared-=wounds.size();
-        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;syncSqueezeMarksNow();
+        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;squeezeCheekFill=0f;syncSqueezeMarksNow();
         entity.setHealth(entity.getMaxHealth());mendFoot();refreshWounds();
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",
@@ -419,6 +428,25 @@ public final class BodyLife {
         witnessInjury(false,null,0f);
         GameplayLog.limited(entity,"body","vomit",200,"vomited energy={} -> {} toxin={}",energyBefore,entity.life().energy(),toxin);
         return true;
+    }
+    /**
+     * Forces filling out of the mouth under pressure: spends energy, deducts real health/filling units, and emits the matching
+     * conserved mouth filling gush (species palette + ground trace) along the entity's look direction.
+     */
+    public float vomit(float fillingLoss,DamageSource source,String reason){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||fillingLoss<=0f)return 0f;
+        float energyBefore=entity.life().energy();
+        entity.life().spendEnergy(Math.min(2,entity.life().energy()));
+        float before=entity.getHealth();
+        damage(source!=null?source:entity.damageSources().generic(),fillingLoss,reason==null?"vomit":reason);
+        float lost=Math.max(0f,before-entity.getHealth());
+        if(lost>0f){
+            BodyEffects.emit(entity,"vomit",lost,MouthPlacement.position(entity),entity.getLookAngle());
+            witnessInjury(false,source==null?null:source.getEntity(),lost);
+            GameplayLog.event(entity,"body","squeeze_vomit loss={} health={} -> {} energy={} -> {} reason={}",
+                    lost,before,entity.getHealth(),energyBefore,entity.life().energy(),reason);
+        }
+        return lost;
     }
     /**
      * The centre filling is hurt: fatal after a short dying state ({@link #DYING_TICKS}). Poison, terminal mould, the non-yukkuri

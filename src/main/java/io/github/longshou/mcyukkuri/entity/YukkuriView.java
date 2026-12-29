@@ -193,6 +193,7 @@ public interface YukkuriView {
     default List<SqueezeMarks.Mark> visibleSqueezeMarks() { return List.of(); }
     default float keptGrip() { return 0f; }
     default float keptClamp() { return 0f; }
+    default float squeezeCheekFill() { return 0f; }
     String contactPose();
     /** True when an empty hand may reach for her kotatsu stew pot (not pinned, on a table, carried, or frozen stiff). */
     default boolean kotatsuPotAccessible() {

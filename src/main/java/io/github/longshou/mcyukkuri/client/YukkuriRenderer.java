@@ -372,7 +372,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // Her held stack is drawn where the server's record puts it: the hold pose carries it only while her grip has it.
             var heldNow=HeldItemPresentation.now(entity,partialTick);
             model.setHeldItem(heldNow!=null&&heldNow.overlay(),heldNow!=null&&heldNow.attach(),entity.vehicleHat()!=null);
-            model.setStashCheeks(HeldItemPresentation.stashCheeks(entity));
+            model.setStashCheeks(Math.max(HeldItemPresentation.stashCheeks(entity),entity.squeezeCheekFill()));
             model.setMouthHolding(!HeldItemPresentation.stashedFull(entity)&&(HeldItemPresentation.closedGrip(entity)||!entity.getMouthBodyFood().isEmpty()||ParentCarry.mouthCarrying(entity)
                     ||operated&&!entity.getMouthItem().isEmpty()
                     ||heldNow!=null&&heldNow.mouth()));

@@ -1015,6 +1015,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public List<io.github.longshou.mcyukkuri.body.SqueezeMarks.Mark> visibleSqueezeMarks(){ return sync().visibleSqueezeMarks(); }
     public float keptGrip(){ return level().isClientSide ? sync().keptGrip() : (body != null ? body.keptGrip() : 0f); }
     public float keptClamp(){ return level().isClientSide ? sync().keptClamp() : (body != null ? body.keptClamp() : 0f); }
+    public float squeezeCheekFill(){ return level().isClientSide ? sync().squeezeCheekFill() : (body != null ? body.squeezeCheekFill() : 0f); }
     public void syncSqueezeMarks(CompoundTag marks){ sync().syncSqueezeMarks(marks); }
     public OperationLife operations(){return operations;}
     // ==== passengers and dimensions ====

@@ -127,8 +127,8 @@ public final class OperationLife {
     private Vec3 anchor=Vec3.ZERO,last=Vec3.ZERO;
     private int remaining,elapsed,cooldown;
     /** Runtime only, of the present hold: ticks since the hand closed hard, whether it ever did, and where it is being lowered to. */
-    private int squeezeTicks,lowering;
-    private float tearStrain;
+    private int squeezeTicks,lowering,gushFaceTicks;
+    private float tearStrain,vomitBuildup;
     private boolean squeezed;
     private List<BodyWound.Site> gripSites = List.of();
     private boolean[] gripPending = new boolean[0];
@@ -278,7 +278,8 @@ public final class OperationLife {
         if(pose!=Pose.GRIP)return;
         GameplayLog.event(entity,"interaction","squeeze eased; actor={} ticks={} kept_grip={} kept_clamp={}",
                 operator,squeezeTicks,round2(entity.body().keptGrip()),round2(entity.body().keptClamp()));
-        pose=Pose.LIFT;squeezeTicks=0;tearStrain=0f;gripSites=List.of();gripPending=new boolean[0];
+        pose=Pose.LIFT;squeezeTicks=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;gripSites=List.of();gripPending=new boolean[0];
+        entity.body().setSqueezeCheekFill(0f);
         entity.body().syncSqueezeMarksNow();
         entity.syncOperation(pose.name(),0);
     }
@@ -292,7 +293,7 @@ public final class OperationLife {
         // What it still showed about being lifted ends under the pressing hand.
         entity.cancelReaction(); // a squeeze shows at once, whatever face was held before
         skyLeft=0;
-        pose=Pose.GRIP;squeezeTicks=0;tearStrain=0f;squeezed=true;
+        pose=Pose.GRIP;squeezeTicks=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;squeezed=true;
         if(loadedOperator() instanceof LivingEntity actor)resolveGripSites(actor);
         else{gripSites=List.of();gripPending=new boolean[0];}
         entity.syncOperation(pose.name(),0);
@@ -826,7 +827,7 @@ public final class OperationLife {
         stopForContact(actor, rough, "contact");
         if (next != Pose.ROLL) entity.component(YukkuriComponents.BODY_ROLL).stop("operation");
         if ((next == Pose.LIFT || next == Pose.GRIP) && !inHand()) takeHold();
-        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=0;squeezeTicks=lowering=0;tearStrain=0f;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();anchorYaw=entity.bodyYaw();
+        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=0;squeezeTicks=lowering=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();anchorYaw=entity.bodyYaw();
         rollAction=null;rollStarted=false;
         ceiling=support;
         attachedWound=wound==null?null:wound.id();
@@ -1069,6 +1070,29 @@ public final class OperationLife {
                         }
                         if (squeezeTicks % 18 == 0 && entity.isAlive()) {
                             entity.body().emitSqueezeLeak(force, attack(actor));
+                        }
+                    }
+                    // Hard pressure pushes filling up into the cheeks, holds back briefly, then gushes out the mouth (repeats while pressed).
+                    if (entity.isAlive() && !entity.profile().houseBody() && squeezeTicks >= 10) {
+                        if (gushFaceTicks > 0) gushFaceTicks--;
+                        float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
+                        float vomitTrait = io.github.longshou.mcyukkuri.entity.SpeciesTraits.of(entity.getVariant()).vomit();
+                        vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
+                        float cheekFill = gushFaceTicks > 0 ? 0f : SqueezeMarks.cheekFillFor(vomitBuildup);
+                        entity.body().setSqueezeCheekFill(cheekFill);
+                        if (vomitBuildup >= 1f) {
+                            vomitBuildup -= 1f;
+                            float lossUnits = SqueezeMarks.vomitLossUnits(entity.getMaxHealth(), healthRatio, force, vomitTrait);
+                            float lost = entity.body().vomit(lossUnits, attack(actor), "squeeze_vomit");
+                            if (lost > 0f) {
+                                gushFaceTicks = 12;
+                                entity.body().setSqueezeCheekFill(0f);
+                                entity.showReaction("distaste_bleh", "", FaceRules.Tier.SHORT, actor);
+                                GameplayLog.event(entity, "interaction", "squeeze vomit; actor={} lost={} health={} trait={} force={}",
+                                        operator, round2(lost), round2(entity.getHealth()), round2(vomitTrait), round2(force));
+                            }
+                        } else if (cheekFill >= 0.35f && gushFaceTicks == 0 && squeezeTicks % 8 == 0) {
+                            entity.showReaction("mouth_full_worried", "", FaceRules.Tier.SHORT, actor);
                         }
                     }
                 }
@@ -1432,7 +1456,8 @@ public final class OperationLife {
         boolean wasRolling = pose == Pose.ROLL;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
-        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;tearStrain=0f;rubFollow=null;liftWarmed=false;squeezed=false;gripSites=List.of();gripPending=new boolean[0];setDown=null;
+        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;rubFollow=null;liftWarmed=false;squeezed=false;gripSites=List.of();gripPending=new boolean[0];setDown=null;
+        entity.body().setSqueezeCheekFill(0f);
         entity.body().syncSqueezeMarksNow();
         rollAction=null;rollStarted=false;
         if (wasRolling) {

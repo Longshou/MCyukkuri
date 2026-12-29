@@ -249,6 +249,36 @@ public final class SqueezeMarks {
         return candidates.isEmpty() ? null : candidates.getFirst();
     }
 
+    /** Base buildup per tick for throat filling under squeeze at {@code force = 1, full, softness = 1, vomitTrait = 0}. */
+    public static final float VOMIT_BUILDUP_PER_TICK = 1f / 46f;
+
+    /** Quantized bucket (0..10) for cheek-fill display syncing during squeeze hold-back. */
+    public static int cheekFillBucket(float fill) {
+        return Math.round(Math.clamp(Float.isFinite(fill) ? fill : 0f, 0f, 1f) * 10f);
+    }
+
+    /** Buildup per tick toward mouth filling gush, driven by pressure, fullness, {@code SpeciesTraits.vomit}, and softness. */
+    public static float vomitBuildupPerTick(float force, float healthRatio, float vomitTrait, float softness) {
+        if (force <= 0.3f || healthRatio <= 0f) return 0f;
+        float traitMult = 1f + 0.55f * Math.max(0f, vomitTrait);
+        float fillFactor = 0.35f + 0.85f * Math.clamp(healthRatio, 0f, 1f);
+        return Math.clamp(force, 0f, 1f) * fillFactor * traitMult * Math.max(0.4f, softness) * VOMIT_BUILDUP_PER_TICK;
+    }
+
+    /** Visible cheek swell {@code [0, 1]} as filling rises into the mouth while the body tries to hold back before gushing. */
+    public static float cheekFillFor(float buildup) {
+        return Math.clamp((buildup - 0.25f) / 0.70f, 0f, 1f);
+    }
+
+    /** Real filling (health) units expelled in one squeeze gush, conserved against the emitted mouth effect. */
+    public static float vomitLossUnits(float maxHealth, float healthRatio, float force, float vomitTrait) {
+        if (maxHealth <= 0f || healthRatio <= 0f || force <= 0f) return 0f;
+        float current = maxHealth * Math.clamp(healthRatio, 0f, 1f);
+        float base = Math.max(0.45f, maxHealth * (0.09f + 0.05f * Math.max(0f, vomitTrait)));
+        float loss = base * Math.max(0.4f, force) * (0.35f + 0.65f * Math.clamp(healthRatio, 0f, 1f));
+        return Math.min(current, loss);
+    }
+
     /** True if any active {@code DENT/BLUNT} wound covers {@code mark}'s surface site (prevents double-drawing mark + wound). */
     public static boolean coveredByDent(WoundSurface mesh, Mark mark, List<BodyWound> wounds) {
         if (mesh == null || wounds.isEmpty() || !mesh.valid(mark.site())) return false;

@@ -201,4 +201,37 @@ final class SqueezeMarksTest {
         assertTrue(BodySigns.open(w1.withSeverity(2)));
         assertTrue(Float.isFinite(w1.withSeverity(2).crackAngle()));
     }
+
+    @Test void squeezeVomitScalesByForceFullnessTraitSoftnessAndConservesFillingLoss() {
+        float softBaby = SqueezeMarks.softness(0.25, false);
+        float firmAdult = SqueezeMarks.softness(1.0, false);
+
+        // Zero below gentle squeeze threshold.
+        assertEquals(0f, SqueezeMarks.vomitBuildupPerTick(0.2f, 1f, 0f, softBaby), 1e-6f);
+        // Strictly monotone in force, fullness, SpeciesTraits.vomit, and softness.
+        assertTrue(SqueezeMarks.vomitBuildupPerTick(1.0f, 1f, 0f, firmAdult)
+                > SqueezeMarks.vomitBuildupPerTick(0.5f, 1f, 0f, firmAdult));
+        assertTrue(SqueezeMarks.vomitBuildupPerTick(1.0f, 1f, 0f, firmAdult)
+                > SqueezeMarks.vomitBuildupPerTick(1.0f, 0.3f, 0f, firmAdult));
+        assertTrue(SqueezeMarks.vomitBuildupPerTick(1.0f, 1f, 1f, firmAdult)
+                > SqueezeMarks.vomitBuildupPerTick(1.0f, 1f, 0f, firmAdult));
+        assertTrue(SqueezeMarks.vomitBuildupPerTick(1.0f, 1f, 0f, softBaby)
+                > SqueezeMarks.vomitBuildupPerTick(1.0f, 1f, 0f, firmAdult));
+
+        // Cheek swell telegraphs hold-back smoothly before gush.
+        assertEquals(0f, SqueezeMarks.cheekFillFor(0.1f), 1e-6f);
+        assertTrue(SqueezeMarks.cheekFillFor(0.6f) > 0.3f && SqueezeMarks.cheekFillFor(0.6f) < 0.7f);
+        assertEquals(1f, SqueezeMarks.cheekFillFor(1.0f), 1e-6f);
+
+        // Emitted filling units never exceed remaining health, and baby reaches danger sooner than adult.
+        float babyStart = 3.0f, babyMax = 3.0f, adultStart = 10.0f, adultMax = 10.0f;
+        float babyLoss = SqueezeMarks.vomitLossUnits(babyMax, babyStart / babyMax, 1f, 0f);
+        float adultLoss = SqueezeMarks.vomitLossUnits(adultMax, adultStart / adultMax, 1f, 0f);
+        assertTrue(babyLoss > 0f && babyLoss <= babyStart);
+        assertTrue((babyLoss / babyMax) > (adultLoss / adultMax),
+                "baby must lose larger share of filling per gush and reach danger sooner: baby="
+                        + (babyLoss / babyMax) + " adult=" + (adultLoss / adultMax));
+        float lowCap = SqueezeMarks.vomitLossUnits(babyMax, 0.05f, 1f, 0f);
+        assertTrue(lowCap <= babyMax * 0.05f + 1e-5f, "loss must conserve remaining filling units");
+    }
 }
