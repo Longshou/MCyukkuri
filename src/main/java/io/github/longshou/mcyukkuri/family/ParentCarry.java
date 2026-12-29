@@ -2094,7 +2094,7 @@ public final class ParentCarry {
         }
         var personality = carrier.life().personality();
         int attachment = personality.attachment();
-        boolean calls = attachment >= CALLING_ATTACHMENT || !followYoung.isEmpty();
+        boolean calls = attachment >= CALLING_ATTACHMENT;
         String line = calls ? "protect_child_worry" : "protect_child_flee";
         var left = walkers.stream().min(Comparator.comparingDouble(carrier::distanceToSqr)).get();
         long hesitation = tooClose(threat) ? 0 : CALL_BASE_TICKS + attachment / CALL_PER_ATTACHMENT;
