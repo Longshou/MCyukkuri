@@ -118,7 +118,7 @@ public final class HullLarder {
         var owner = hat.owner();
         if (owner == null) return;
         if (reason.equals("full")) Performances.play(owner, "joy.hat_food_full", Facts.of("hat_food_full"));
-        else Performances.play(owner, "anger.hat_stores_refuse", Facts.of(""));
+        else Performances.play(owner, "anger.hat_stores_refuse", Facts.of("hat_stores_refuse"));
     }
 
     /** A stack per kind, split only at the vanilla stack limit; vanilla items float after the spill. */

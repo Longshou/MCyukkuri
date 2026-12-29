@@ -734,7 +734,7 @@ final class Migration {
         // Ordinary "heard" speech competes for the nearby quiet window: keep the original first speaker.
         if (competing) informed = LoadedGroupMembers.encounterOrder(level, newsBox, informed);
         for (YukkuriEntity other : informed) {
-            Performances.play(other, "fear.migrate_news", Facts.of("heard"));
+            Performances.play(other, "fear.migrate_news", Facts.of("migrate_news"));
             other.mind().add(3, "migrate_news");
             if (!settlement) other.settlement().hearMove();
         }
@@ -903,7 +903,7 @@ final class Migration {
         c.hunt.calledAt = 0; c.hunt.departAt = 0; c.hunt.deadline = 0; c.hunt.outcome = "";
         c.clearRations();
         data.setDirty();
-        if (isSettlement(group)) Performances.play(caller, "joy.migrant_hello", Facts.of("hello"));
+        if (isSettlement(group)) Performances.play(caller, "joy.migrant_hello", Facts.of("migrant_hello"));
         else Performances.play(caller, "joy.migrate_arrive", Facts.of("migrate_arrive"));
         for (YukkuriEntity m : settledMembers) m.mind().add(-4, "migrate_settled");
     }

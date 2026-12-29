@@ -1001,7 +1001,7 @@ public final class SettlementLife {
         switch (seen.intent) {
             case "hello" -> {
                 greeted = group.gatherUntil;
-                Performances.play(entity, "joy.settlement_hello", Facts.of("hello"));
+                Performances.play(entity, "joy.settlement_hello", Facts.of("settlement_hello"));
             }
             case "discuss" -> {
                 discussedFor = group.migrateSince;

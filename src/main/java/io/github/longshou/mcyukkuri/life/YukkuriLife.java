@@ -583,7 +583,7 @@ public final class YukkuriLife {
     public boolean wakeForAlarm(LivingEntity danger, String reason) {
         if (!wakeableByVoice() || entity.coldStiff()) return false;
         var daze = wakeUnified(SleepWakeMath.WakeCause.ALARM, reason, danger, false, 0, true);
-        if (daze.snapped()) Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_peer"));
+        if (daze.snapped()) Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_alarm"));
         else Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
         return true;
     }
@@ -592,7 +592,7 @@ public final class YukkuriLife {
     public boolean wakeForContact(LivingEntity actor, String reason) {
         if (!inSleepTask() || drugSleep() > 0) return false;
         wakeUnified(SleepWakeMath.WakeCause.APPROACH, reason, actor, false, 0, false);
-        Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
+        Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed_touch"));
         return true;
     }
 
@@ -943,7 +943,7 @@ public final class YukkuriLife {
                 wakeUnified(cause, "disturb_startle", source, false, 0, true);
                 entity.mind().mood().spike(2.2f);
                 entity.getLookControl().setLookAt(source, 30, 30);
-                Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_peer"));
+                Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_approach"));
                 if (source instanceof YukkuriEntity y && y.profile().dangerToYukkuri()) entity.status().reactions().threat().heardPredator(source, now);
                 return true;
             }

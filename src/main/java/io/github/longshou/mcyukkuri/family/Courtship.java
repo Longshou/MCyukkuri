@@ -423,7 +423,7 @@ final class Courtship {
         if(Bonds.biological(o.entity(), other)||data.busyParent(o.entity().getUUID())||data.busyParent(other.getUUID()))return false;
         if(!data.pair(o.entity(),other,false))return false;
         other.family().waitTicks(0);o.waitTicks(0);
-        o.entity().setPersistenceRequired();other.setPersistenceRequired();Performances.play(o.entity(), "joy.match_intro", Facts.of("introduced").to(other));Performances.play(other, "joy.match_intro", Facts.of("introduced").to(o.entity()));
+        o.entity().setPersistenceRequired();other.setPersistenceRequired();Performances.play(o.entity(), "joy.match_intro", Facts.of("pair_formed").to(other));Performances.play(other, "joy.match_intro", Facts.of("pair_formed").to(o.entity()));
         return true;
     }
 
@@ -774,7 +774,7 @@ final class Courtship {
         if(e.conceived())body.agitation().completePair(mother,mother?e.motherHeat():e.fatherHeat());
         else if(e.paired()) {
             o.endBreedingPeriod();body.agitation().markRelieved(mother);
-            Performances.play(body, "joy.match_intro", Facts.of("introduced").to(peer));
+            Performances.play(body, "joy.match_intro", Facts.of("pair_formed").to(peer));
         } else {
             o.endBreedingPeriod();body.agitation().markRelieved(mother);
             Performances.play(body, "fear.pairing_fizzled", Facts.of(""));

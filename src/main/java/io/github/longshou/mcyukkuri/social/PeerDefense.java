@@ -176,7 +176,7 @@ public final class PeerDefense extends Goal {
 
     /** The visible answer to a jeer that startles or makes it cry: the jeer's own performance, forced over any face it held. */
     private void jeerFlinch(boolean tearful) {
-        String line = tearful ? "shaken_after" : "";
+        String line = tearful ? "taunt_flinch_cry" : "";
         var facts = Facts.of(line).band(tearful ? "tearful" : "")
                 .whenSpoken(spoken -> GameplayLog.event(entity, "social", "jeer flinch line={} spoken={}", line, spoken));
         boolean shown = Performances.play(entity, "fear.taunt_flinch", facts);

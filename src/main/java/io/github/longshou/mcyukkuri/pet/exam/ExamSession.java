@@ -347,7 +347,7 @@ public final class ExamSession {
         Performances.play(candidate, "joy.exam_greeting", Facts.of("").band(shy ? "shy" : ""));
         // The examiner's direct question comes first: any running non-cry line (such as greeting the stranger) yields.
         candidate.ownerAction();
-        candidate.speakCueTo("introduced", null, 2, examiner, spoken -> introduced(name, deficient, spoken));
+        candidate.speakCueTo("exam_intro", null, 2, examiner, spoken -> introduced(name, deficient, spoken));
     }
 
     /** The name card comes with the words, or alone when they could not be said. */
@@ -356,7 +356,7 @@ public final class ExamSession {
         introducedAt = phaseTicks;
         var line = NativeDialogue.byKey(candidate.getDialogueKey());
         boolean voice = spoken && (deficient ? candidate.getDialogueKey().equals("dialogue.mcyukkuri.deficient.babble")
-                : line != null && line.events().contains("introduced"));
+                : line != null && line.events().contains("exam_intro"));
         int hold = voice ? (int) Math.max(60, candidate.speechEnd() - level.getGameTime()) : 60;
         var reply = deficient ? Component.translatable("exam.mcyukkuri.reply.sound") : Component.translatable("exam.mcyukkuri.reply.name", name);
         nameCard = Staging.card(level, candidate.position().add(0, candidate.getBbHeight() + .6, 0), reply, hold, 1.3f);

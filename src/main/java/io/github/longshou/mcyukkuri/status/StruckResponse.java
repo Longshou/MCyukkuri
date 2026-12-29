@@ -127,7 +127,7 @@ final class StruckResponse implements MotorOwner {
             var away = body.position().subtract(danger.position()).multiply(1, 0, 1);
             var side = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(1, 0, 0);
             dazeStep = body.position().add(side.z * 0.85, 0, -side.x * 0.85);
-            Performances.play(body, "fear.wake_dazed", Facts.of("wake_dazed").to(danger));
+            Performances.play(body, "fear.wake_dazed", Facts.of("wake_dazed_hit").to(danger));
             GameplayLog.event(body, "threat", "struck stance=DAZED attacker={} loss={} duration={} sleep_depth={} reason=woken_from_sleep",
                     danger.getUUID(), loss, span, Math.round(body.life().sleepDepth() * 100) / 100.0);
             return StruckStance.DAZED;

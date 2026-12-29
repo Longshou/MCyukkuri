@@ -73,7 +73,7 @@ public final class SettlementSociety {
         var before = guest.status().identity();
         guest.settlement().join(entity.settlement().group());
         guest.pet().leaveTownLife();
-        Performances.play(guest, "joy.settlement_peer", Facts.of("known_peer"));
+        Performances.play(guest, "joy.settlement_peer", Facts.of("settlement_welcome"));
         guest.moldExile().welcomed(entity);
         YukkuriStatus.identityChanged(guest, before, "settlement_welcome");
     }

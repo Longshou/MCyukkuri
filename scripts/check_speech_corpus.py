@@ -46,7 +46,7 @@ OWNER_ADDRESS_EVENTS = frozenset({
     # Gated by DialogueStyle.forRelation / NativeDialogue.selectLine: non-owners never match owner_* variants.
     'ask_food', 'ask_play', 'pet_praised', 'gentle', 'scolded',
     'greet_puzzled', 'greet_bothered', 'greet_plead', 'greet_broken',
-    'renamed_protest', 'renamed_despair', 'renamed_broken',
+    'renamed_upset', 'renamed_protest', 'renamed_despair', 'renamed_broken',
     'exam_answer_owner',
 })
 
