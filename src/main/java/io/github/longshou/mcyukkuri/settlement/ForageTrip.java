@@ -293,9 +293,15 @@ public final class ForageTrip extends DriveGoal {
         var temp = entity.life().temperature();
         var home = shelter();
         boolean hasStoreFood = home != null && home.hasFoodFor(entity);
-        boolean coldOk = WinterPolicy.worthColdTrip(RareForms.winterActive(entity), temp.cold(),
-                temp.weakestColdTicksLeft(temp.feltReading()), entity.life().nutrition(), hasStoreFood,
-                temp.exposureShare() * temp.stiffensAt(), 6.0, 6.0, temp.coldMargin(), entity.life().starveTicksLeft());
+        boolean activeOut = (phase == Phase.OUT || phase == Phase.GATHER) && dest != null;
+        BlockPos probe = activeOut ? dest : home != null ? outside(home) : entity.blockPosition();
+        boolean coldTrip = temp.coldAt(probe) || temp.cold();
+        double feltOnWay = temp.coldAt(probe) ? temp.sample(probe).felt() : temp.feltReading();
+        double distOut = activeOut ? Math.sqrt(entity.blockPosition().distSqr(dest)) : 6.0;
+        double distBack = activeOut ? temp.distBackToWarmth(dest) : 6.0;
+        boolean coldOk = WinterPolicy.worthColdTrip(RareForms.winterActive(entity), coldTrip,
+                temp.weakestColdTicksLeft(feltOnWay), entity.life().nutrition(), hasStoreFood,
+                temp.exposureShare() * temp.stiffensAt(), distOut, distBack, temp.coldMargin(), entity.life().starveTicksLeft());
         return fitToProvision() && fair() && coldOk && !SettlementSeasons.confined(entity) && !urgent() && canCarryForage();
     }
 
@@ -320,7 +326,11 @@ public final class ForageTrip extends DriveGoal {
         int base = Math.min(MAX_RADIUS, Math.round((BASE_RADIUS + (MAX_RADIUS - BASE_RADIUS) * want)
                 * entity.life().personality().exploreMultiplier()));
         var temp = entity.life().temperature();
-        return WinterPolicy.coldForageRadius(base, temp.cold(), temp.weakestColdTicksLeft(temp.feltReading()), temp.coldMargin());
+        var home = shelter();
+        BlockPos probe = home != null ? outside(home) : entity.blockPosition();
+        boolean coldOutside = temp.coldAt(probe) || temp.cold();
+        double feltOutside = temp.coldAt(probe) ? temp.sample(probe).felt() : temp.feltReading();
+        return WinterPolicy.coldForageRadius(base, coldOutside, temp.weakestColdTicksLeft(feltOutside), temp.coldMargin());
     }
 
     /** A gathering ground: where to stand, and how well it likes the best it saw there (0 for grass only). */
@@ -364,7 +374,7 @@ public final class ForageTrip extends DriveGoal {
             if (found.isEmpty()) continue;
             var stand = new BlockPos(column.getX(), y, column.getZ());
             if (!level().isPositionEntityTicking(stand) || TownAware.inTown(level(), stand) || !level().getFluidState(stand).isEmpty() || !level().getFluidState(stand.below()).isEmpty()
-                    || threat.excludes(entity, stand)) continue;
+                    || threat.excludes(entity, stand) || ForageGoal.tooColdToGraze(entity, stand)) continue;
             for (var pos : found) {
                 if (grass(level().getBlockState(pos))) {
                     if (dx % 3 != 0 || dz % 3 != 0) continue;
@@ -413,7 +423,7 @@ public final class ForageTrip extends DriveGoal {
             var spot = new BlockPos(x, y, z);
             if (!level.isPositionEntityTicking(spot) || Math.abs(y - origin.getY()) > 12 || TownAware.inTown(level, spot)
                     || !level.getFluidState(spot.below()).isEmpty() || !level.getFluidState(spot).isEmpty()) continue;
-            if (threat.excludes(entity, spot)) continue;
+            if (threat.excludes(entity, spot) || ForageGoal.tooColdToGraze(entity, spot)) continue;
             int count = 0;
             double sum = 0, best = 0;
             for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
