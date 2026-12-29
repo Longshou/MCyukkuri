@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.season.Season;
 import io.github.longshou.mcyukkuri.season.Seasons;
+import io.github.longshou.mcyukkuri.status.Sky;
 import net.minecraft.world.level.Level;
 
 /** Settlement and household policy based on biome-driven seasons. */
@@ -33,7 +34,7 @@ public final class SettlementSeasons {
         if (!is(entity, Season.WINTER) || entity.profile().houseBody() || entity.profile().dangerToYukkuri()) return false;
         var shelter = entity.habitat().shelter();
         if (shelter == null || !shelter.usable(entity)) return false;
-        if (!entity.level().isNight() && !entity.level().isRaining()) return false;
+        if (!entity.level().isNight() && !Sky.open(entity.level(), entity.blockPosition()).wet()) return false;
         return !starving(entity, shelter);
     }
 

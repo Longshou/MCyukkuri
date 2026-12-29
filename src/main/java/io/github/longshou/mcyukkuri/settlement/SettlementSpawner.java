@@ -297,7 +297,14 @@ public final class SettlementSpawner {
                 FamilyData.get(level).register(family.get(j));
             }
         }
-        for(int i=0;i<homes.size();i++)homes.get(i).shelter().initializeEncounter(units.get(i));
+        for(int i=0;i<homes.size();i++) {
+            int room=i, sum=0, adults=0;
+            for(int m=0;m<members.size();m++)if(rooms.get(m)==room&&members.get(m).family().adult()) {
+                var p=members.get(m).life().personality();
+                sum+=(p.selfControl()+p.intelligence())/2;adults++;
+            }
+            homes.get(i).shelter().initializeEncounter(units.get(i),adults>0?sum/adults:50);
+        }
         // Members keep the constructor's wild draw; their young inherit below.
         for(int i=0;i<members.size();i++) {
             if(!members.get(i).habitat().choose(homes.get(rooms.get(i)).shelter())) {

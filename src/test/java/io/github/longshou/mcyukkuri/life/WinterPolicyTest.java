@@ -21,42 +21,42 @@ final class WinterPolicyTest {
     }
 
     @Test
-    void foragingRadiusAndDepartureGateMatchColdAndKotatsu() {
-        assertEquals(64, WinterPolicy.winterForageRadius(64, false, true, 0.0));
-        assertEquals(24, WinterPolicy.winterForageRadius(64, true, true, 0.0));
-        assertEquals(16, WinterPolicy.winterForageRadius(64, true, true, 0.2));
-        assertEquals(14, WinterPolicy.winterForageRadius(64, true, false, 0.0));
-        assertEquals(10, WinterPolicy.winterForageRadius(64, true, false, 0.2));
+    void foragingRadiusAndTripWeighRealColdMargin() {
+        assertEquals(64, WinterPolicy.coldForageRadius(64, false, 0, 2400, 0.5, 0.2, 1.0, 45f));
+        // Full margin at -0.8 (adult rate 1.0): (2400-240-160)/50 = 40 blocks; juvenile (1.5): (1600-240-160)/50 = 24 blocks.
+        assertEquals(40, WinterPolicy.coldForageRadius(64, true, 0, 2400, -0.8, 0.2, 1.0, 45f));
+        assertEquals(24, WinterPolicy.coldForageRadius(64, true, 0, 2400, -0.8, 0.2, 1.5, 45f));
+        // Low margin shrinks reach sharply; starving keeps at least an 8-block last dash.
+        assertEquals(4, WinterPolicy.coldForageRadius(64, true, 1800, 2400, -0.8, 0.2, 1.0, 45f));
+        assertEquals(8, WinterPolicy.coldForageRadius(64, true, 2200, 2400, -0.8, 0.2, 1.0, 5f));
 
         // Mild weather unaffected; kotatsu Marisa stays active in winter.
-        assertTrue(WinterPolicy.mayLeaveToForage(false, false, false, true, 0.0, false, false, false));
-        assertTrue(WinterPolicy.mayLeaveToForage(true, true, true, true, 0.5, false, false, false));
-        // Cold and full stays in; chilled waits; freezing night allows only starving with empty store.
-        assertFalse(WinterPolicy.mayLeaveToForage(false, true, true, true, 0.0, true, true, false));
-        assertFalse(WinterPolicy.mayLeaveToForage(false, true, true, false, 0.25, true, true, false));
-        assertFalse(WinterPolicy.mayLeaveToForage(false, true, true, false, 0.0, false, true, false));
-        assertTrue(WinterPolicy.mayLeaveToForage(false, true, true, false, 0.0, false, true, true));
-        assertTrue(WinterPolicy.mayLeaveToForage(false, true, true, false, 0.0, true, true, false));
+        assertTrue(WinterPolicy.worthColdTrip(false, false, 0, 2400, 0.5, 0.2, 1.0, 90f, true, 40));
+        assertTrue(WinterPolicy.worthColdTrip(true, true, 2000, 2400, -0.8, 0.2, 1.0, 90f, true, 40));
+        // Full with store stays in; hungry at 45 with full margin goes out far smarter than starving at 5 with none.
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 0, 2400, -0.8, 0.2, 1.0, 80f, true, 6));
+        assertTrue(WinterPolicy.worthColdTrip(false, true, 0, 2400, -0.8, 0.2, 1.0, 45f, false, 20));
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 2200, 2400, -0.8, 0.2, 1.0, 5f, false, 20));
+        assertTrue(WinterPolicy.worthColdTrip(false, true, 2200, 2400, -0.8, 0.2, 1.0, 5f, false, 6));
     }
 
     @Test
-    void coldGrazingAllowsWarmHoursShortDashAndBlocksFullOrNight() {
-        assertTrue(WinterPolicy.mayGrazeAt(false, false, 80f, false, 0.5, 40));
-        assertFalse(WinterPolicy.mayGrazeAt(true, true, 70f, true, 0.0, 4));
-        assertFalse(WinterPolicy.mayGrazeAt(true, true, 45f, false, 0.0, 4));
-        assertFalse(WinterPolicy.mayGrazeAt(true, true, 45f, true, 0.0, 20));
-        assertTrue(WinterPolicy.mayGrazeAt(true, true, 45f, true, 0.0, 8));
-        assertTrue(WinterPolicy.mayGrazeAt(true, true, 12f, false, 0.5, 10));
+    void coldTripAllowsFreshHungryAndBlocksChilledOrFullWithStore() {
+        assertTrue(WinterPolicy.worthColdTrip(false, true, 0, 2400, -0.8, 0.2, 1.5, 45f, false, 12));
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 600, 2400, -0.8, 0.2, 1.0, 70f, true, 4));
+        assertFalse(WinterPolicy.worthColdTrip(false, true, 1200, 2400, -0.8, 0.2, 1.5, 45f, false, 12));
     }
 
     @Test
-    void stayWantRisesWhenColdAndFullAndSkipsKotatsu() {
+    void stayWantRisesWhenColdAndFullAndLetsFreshHungryStepOut() {
         assertEquals(0.0, WinterPolicy.winterStayWant(true, true, true, 0.5, true), 1e-9);
         assertEquals(0.0, WinterPolicy.winterStayWant(false, true, false, 0.5, true), 1e-9);
         assertEquals(40.0, WinterPolicy.winterStayWant(false, false, true, 0.0, true), 1e-9);
         double coldFull = WinterPolicy.winterStayWant(false, true, true, 0.4, true);
-        double coldHungry = WinterPolicy.winterStayWant(false, true, true, 0.1, false);
-        assertTrue(coldFull > coldHungry && coldFull <= 76.0);
+        double coldChilled = WinterPolicy.winterStayWant(false, true, true, 0.3, false);
+        double coldFreshHungry = WinterPolicy.winterStayWant(false, true, true, 0.05, false);
+        assertTrue(coldFull > coldChilled && coldFull <= 76.0);
+        assertEquals(18.0, coldFreshHungry, 1e-9);
     }
 
     @Test

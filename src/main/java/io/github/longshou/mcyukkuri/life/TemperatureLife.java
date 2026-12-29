@@ -113,6 +113,10 @@ public final class TemperatureLife {
     private boolean tooCold(double felt) { return ThermalComfort.isCold(felt, coldLimit(), freezeLimit()); }
     private boolean comfortable(double felt) { return !tooCold(felt) && felt < hotLimit(); }
     public double exposureShare() { return Math.max(0.0, coldExposure / Math.max(1, YukkuriConfig.COLD_EXPOSURE_TICKS.get())); }
+    public double feltReading() { return current.felt(); }
+    public double coldThreshold() { return coldLimit(); }
+    public double stiffensAt() { return YukkuriConfig.COLD_EXPOSURE_TICKS.get(); }
+    public double chillAgeRate() { return ageRate(); }
     public boolean freezing() { return freezing(current.felt()); }
     public boolean coldAt(BlockPos pos) { return pos != null && level().hasChunkAt(pos) && tooCold(sample(pos).felt()); }
     public boolean freezingAt(BlockPos pos) { return pos != null && level().hasChunkAt(pos) && freezing(sample(pos).felt()); }
@@ -130,7 +134,7 @@ public final class TemperatureLife {
         return ThermalComfort.mustReturnForWarmth(current.felt(), coldLimit(), freezeLimit(),
                 coldExposure, YukkuriConfig.COLD_EXPOSURE_TICKS.get(), ageRate(), dist);
     }
-    public boolean urgentWarmthTier() { return urgentColdNow() || shouldHeadHomeForWarmth(); }
+    public boolean urgentWarmthTier() { return shouldHeadHomeForWarmth() || exposureShare() >= 0.35; }
     /** Pure read-only lookup for a warm stand within {@code reach} of a stiffened baby (own insulated bed first, then heat/shelter). */
     public BlockPos warmRescueStand(BlockPos childPos, int reach) {
         if (childPos == null || !level().hasChunkAt(childPos)) return null;
@@ -636,7 +640,7 @@ public final class TemperatureLife {
                 && !entity.family().active() && !entity.family().awaitingLanding()
                 && (brood == null || brood.cancelled || brood.complete() || brood.progress() < .9f)
                 && life.mealTicks() == 0 && life.drugSleep() == 0 && life.sprayDelay() == 0
-                && ThermalComfort.warmthAvailable(life.nutrition(), urgentWarmthTier(), life.hasImmediateOtherFood())
+                && ThermalComfort.warmthAvailable(life.nutrition(), urgentWarmthTier(), life.mouthHasFood())
                 && life.toiletPressure() < 70;
     }
     public boolean plan() { return plan(false); }

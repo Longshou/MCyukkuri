@@ -767,12 +767,20 @@ public final class ShelterBlockEntity extends BlockEntity {
         changed();return pile;
     }
     public void initializeEncounter(int count) {
+        initializeEncounter(count, 50);
+    }
+    /** Deep-winter spawns start with the autumn-gathered stock scaled by household size and adult providence (not a 10-day gift). */
+    public void initializeEncounter(int count, int providence) {
         lining=4;branches=kind()==ShelterBlock.Kind.BURROW?2:0;
         bedding.lining.clear();
         for(int i=0;i<lining;i++)bedding.lining.add(new ItemStack(Items.SHORT_GRASS));
         // The first stock is a real heap of grass on the pile, if a spot beside the entrance is free.
         nextPileTry=0;var pile=ensurePile();
-        if(pile!=null)pile.returnFood(new ItemStack(Items.SHORT_GRASS,Math.min(12,Math.max(2,count*2))));
+        boolean winter=level!=null&&io.github.longshou.mcyukkuri.season.Seasons.enabled()
+                &&io.github.longshou.mcyukkuri.season.Seasons.at(level,worldPosition)==io.github.longshou.mcyukkuri.season.Season.WINTER;
+        int stock=winter?Math.min(32,Math.max(4,count*(2+Math.clamp(Math.round(providence/25.0f),0,3))))
+                :Math.min(12,Math.max(2,count*2));
+        if(pile!=null)pile.returnFood(new ItemStack(Items.SHORT_GRASS,Math.min(pile.capacity(),stock)));
         changed();
     }
     public List<ItemEntity> wasteInside() {

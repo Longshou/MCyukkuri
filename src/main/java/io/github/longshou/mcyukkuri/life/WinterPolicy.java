@@ -26,32 +26,37 @@ public final class WinterPolicy {
         return freezing && carried > 0 && exposureShare >= 0.20;
     }
 
-    /** Shortens foraging trip search distance when freezing so round-trips stay inside the cold margin. */
-    public static int winterForageRadius(int baseRadius, boolean freezing, boolean adult, double exposureShare) {
-        if (!freezing) return baseRadius;
-        int cap = adult ? (exposureShare >= 0.15 ? 16 : 24) : (exposureShare >= 0.15 ? 10 : 14);
-        return Math.min(baseRadius, cap);
+    /** Blocks safely walkable out and back (plus bite/detour allowance) before cold exposure runs out. */
+    public static double safeRoundTripBlocks(double exposure, double stiffens, double felt, double coldLimit,
+                                             double ageRate, double bufferTicks) {
+        double deficit = Math.max(0.0, coldLimit - felt);
+        if (deficit <= ThermalComfort.EPS || stiffens <= 0) return 192.0;
+        double rate = Math.max(0.25, ageRate * deficit);
+        double usableTicks = Math.max(0.0, stiffens - exposure) / rate - Math.max(0.0, bufferTicks);
+        return Math.max(0.0, (usableTicks - 160.0) / 50.0);
     }
 
-    /** Whether a body may depart on a new household foraging trip under current temperature and timing. */
-    public static boolean mayLeaveToForage(boolean kotatsuWinterActive, boolean cold, boolean freezing, boolean full,
-                                             double exposureShare, boolean warmHours, boolean storeEmpty, boolean starving) {
+    /** One cold-cost-vs-margin foraging distance cap replacing fixed per-stage radii. */
+    public static int coldForageRadius(int baseRadius, boolean cold, double exposure, double stiffens,
+                                       double felt, double coldLimit, double ageRate, float nutrition) {
+        if (!cold) return baseRadius;
+        double buffer = nutrition < 15f ? 0.0 : 240.0;
+        double safe = safeRoundTripBlocks(exposure, stiffens, felt, coldLimit, ageRate, buffer);
+        if (nutrition < 15f) safe = Math.max(8.0, safe);
+        return Math.min(baseRadius, Math.max(4, (int) Math.floor(safe)));
+    }
+
+    /** Whether a trip or grazing step is worth its real round-trip cold cost at current hunger and exposure margin. */
+    public static boolean worthColdTrip(boolean kotatsuWinterActive, boolean cold, double exposure, double stiffens,
+                                        double felt, double coldLimit, double ageRate, float nutrition,
+                                        boolean hasStoreFood, double dist) {
         if (kotatsuWinterActive || !cold) return true;
-        if (full) return false;
-        if (exposureShare >= 0.25) return false;
-        if (freezing && !warmHours) return storeEmpty && starving;
-        return true;
-    }
-
-    /** Whether grazing at a plant is worth stepping into cold ground for right now. */
-    public static boolean mayGrazeAt(boolean cold, boolean freezing, float nutrition, boolean warmHours,
-                                     double exposureShare, double distFromHere) {
-        if (!cold) return true;
-        if (nutrition >= 65f) return false;
-        if (exposureShare >= 0.35 && nutrition >= 15f) return false;
-        if (freezing && !warmHours && nutrition >= 15f) return false;
-        if (nutrition < 30f) return true;
-        return warmHours && distFromHere <= 12.0;
+        if (nutrition >= 75f && hasStoreFood) return false;
+        if (nutrition >= 65f && hasStoreFood && exposure > 0.0) return false;
+        double buffer = nutrition < 15f ? 0.0 : 240.0;
+        double safe = safeRoundTripBlocks(exposure, stiffens, felt, coldLimit, ageRate, buffer);
+        if (nutrition < 15f) safe = Math.max(8.0, safe);
+        return dist <= safe;
     }
 
     /** Desire strength for staying inside a warmer insulated home during winter (0 skips stay). */
@@ -59,7 +64,9 @@ public final class WinterPolicy {
                                         double exposureShare, boolean full) {
         if (kotatsuWinterActive || !homeWarmer) return 0.0;
         if (!coldHere) return 40.0;
-        return Math.clamp(44.0 + 22.0 * Math.clamp(exposureShare, 0.0, 1.0) + (full ? 10.0 : 0.0), 44.0, 76.0);
+        double s = Math.clamp(exposureShare, 0.0, 1.0);
+        if (!full && s < 0.25) return 18.0; // hungry with a fresh cold margin may still step out to eat
+        return Math.clamp(44.0 + 22.0 * s + (full ? 10.0 : 0.0), 44.0, 76.0);
     }
 
     /**

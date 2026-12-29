@@ -2185,8 +2185,12 @@ public final class YukkuriLife {
                 || want == Want.STALL || want == Want.GARBAGE || want == Want.RAID || want == Want.BEG;
     }
 
-    private Tier foodTier(Want want) {
+    private Tier wantTier(Want want) {
         if (want == Want.WARMTH && temperature.urgentWarmthTier()) return Tier.URGENT;
+        return foodTier(want);
+    }
+
+    private Tier foodTier(Want want) {
         return hungryUrgent() && isFoodWant(want) ? Tier.URGENT : Tier.ORDINARY;
     }
 
@@ -2217,7 +2221,7 @@ public final class YukkuriLife {
             }
         }
         out.add(Desire.offer(DOMAIN, doing.id(), doing == Want.RESUME ? null : entity.drive().held().key().target(),
-                offerStrength(doing), 0, foodTier(doing),
+                offerStrength(doing), 0, wantTier(doing),
                 () -> List.of(task, entity.blockPosition()), () -> "task=" + task));
         return out;
     }
@@ -2273,7 +2277,7 @@ public final class YukkuriLife {
         world.add(entity.blockPosition());
         world.add(hasUrgentNeed());
         Collections.addAll(world, facts);
-        out.add(Desire.offer(DOMAIN, want.id(), null, offerStrength(want), 0, foodTier(want), () -> world, () -> why));
+        out.add(Desire.offer(DOMAIN, want.id(), null, offerStrength(want), 0, wantTier(want), () -> world, () -> why));
     }
 
     /** The same for a thing whose place it knows, that far aside as a share of its search reach. */
@@ -2520,6 +2524,9 @@ public final class YukkuriLife {
     /** The meal within {@code reach} blocks: one pass in the species' own order (taste, then nearness) over the portions it can see; the first one
      *  it can really walk to is the meal, else a bowl, else, with nothing else to do, a pane to press at. Reads only, so the offer can ask it;
      *  null when there is nothing to go to. */
+    /** O(1) read of food already held in the body's own mouth right now. */
+    boolean mouthHasFood() { return meal.ownLoadFeeds(); }
+
     /** O(1) read of food already held in the mouth or stored in a usable home shelter (no scan, no budget, no log). */
     public boolean hasImmediateOtherFood() {
         if (meal.ownLoadFeeds()) return true;

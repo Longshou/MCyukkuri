@@ -291,11 +291,10 @@ public final class ForageTrip extends DriveGoal {
     private boolean familyConditions() {
         var temp = entity.life().temperature();
         var home = shelter();
-        boolean storeEmpty = home == null || !home.hasFoodFor(entity);
-        boolean wet = Sky.open(level(), entity.blockPosition()).wet();
-        boolean coldOk = WinterPolicy.mayLeaveToForage(RareForms.winterActive(entity), temp.cold(), temp.freezing(),
-                entity.life().nutrition() >= 65f, temp.exposureShare(),
-                WinterPolicy.warmHours(level().getDayTime() % 24000L, wet), storeEmpty, entity.life().nutrition() < 15f);
+        boolean hasStoreFood = home != null && home.hasFoodFor(entity);
+        boolean coldOk = WinterPolicy.worthColdTrip(RareForms.winterActive(entity), temp.cold(),
+                temp.exposureShare() * temp.stiffensAt(), temp.stiffensAt(), temp.feltReading(),
+                temp.coldThreshold(), temp.chillAgeRate(), entity.life().nutrition(), hasStoreFood, 6.0);
         return fitToProvision() && fair() && coldOk && !SettlementSeasons.confined(entity) && !urgent() && canCarryForage();
     }
 
@@ -320,7 +319,8 @@ public final class ForageTrip extends DriveGoal {
         int base = Math.min(MAX_RADIUS, Math.round((BASE_RADIUS + (MAX_RADIUS - BASE_RADIUS) * want)
                 * entity.life().personality().exploreMultiplier()));
         var temp = entity.life().temperature();
-        return WinterPolicy.winterForageRadius(base, temp.freezing(), entity.family().adult(), temp.exposureShare());
+        return WinterPolicy.coldForageRadius(base, temp.cold(), temp.exposureShare() * temp.stiffensAt(),
+                temp.stiffensAt(), temp.feltReading(), temp.coldThreshold(), temp.chillAgeRate(), entity.life().nutrition());
     }
 
     /** A gathering ground: where to stand, and how well it likes the best it saw there (0 for grass only). */

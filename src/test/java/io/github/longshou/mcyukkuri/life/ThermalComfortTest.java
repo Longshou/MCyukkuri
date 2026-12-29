@@ -106,9 +106,11 @@ final class ThermalComfortTest {
     void warmthDesireAndAvailabilityScaleWithColdUrgency() {
         assertEquals(42.0, ThermalComfort.warmthDesire(false, false, false, 0.0, false), 1e-9);
         assertEquals(78.0, ThermalComfort.warmthDesire(true, false, false, 0.0, false), 1e-9);
-        double mild = ThermalComfort.warmthDesire(true, true, false, 0.0, false);
+        double fresh = ThermalComfort.warmthDesire(true, true, true, 0.0, false);
+        double chilled = ThermalComfort.warmthDesire(true, true, true, 0.25, false);
         double urgent = ThermalComfort.warmthDesire(true, true, true, 0.5, true);
-        assertEquals(68.0, mild, 1e-9);
+        assertEquals(20.0, fresh, 1e-9);
+        assertTrue(chilled >= 64.0 && chilled < urgent);
         assertTrue(urgent >= 90.0 && urgent <= 95.0);
 
         assertFalse(ThermalComfort.warmthAvailable(25f, false, false));

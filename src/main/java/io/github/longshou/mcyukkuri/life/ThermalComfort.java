@@ -57,18 +57,20 @@ final class ThermalComfort {
         return score;
     }
 
-    /** Continuous pull of thermal refuge: mild discomfort stays 42, heat 78, cold scales up to 95 with exposure. */
+    /** Continuous pull of thermal refuge: low at full margin so hungry foraging finishes, rising steeply past 0.25 to beat errands and corpse smell. */
     static double warmthDesire(boolean unsafeSleep, boolean cold, boolean freezing, double exposureShare, boolean mustReturn) {
         if (!unsafeSleep) return 42;
         if (!cold) return 78;
-        double base = 68 + 20 * Math.clamp(exposureShare, 0, 1) + (freezing ? 6 : 0) + (mustReturn ? 8 : 0);
-        return Math.clamp(base, 68, 95);
+        double s = Math.clamp(exposureShare, 0, 1);
+        if (!mustReturn && s < 0.25) return 20.0 + 120.0 * s; // 20..50 on ordinary tier
+        double urgent = 64.0 + 31.0 * Math.clamp((s - 0.25) / 0.50, 0, 1) + (mustReturn ? 12.0 : 0.0) + (freezing ? 4.0 : 0.0);
+        return Math.clamp(urgent, 64.0, 95.0);
     }
 
-    /** Hungry bodies still seek urgent warmth instead of freezing on long errands; near-immediate food wins only if starving. */
-    static boolean warmthAvailable(float nutrition, boolean urgentCold, boolean nearImmediateFood) {
+    /** Hungry bodies still seek urgent warmth instead of freezing on long errands; only food held in the mouth pauses warmth when starving. */
+    static boolean warmthAvailable(float nutrition, boolean urgentCold, boolean mouthFoodReady) {
         if (!urgentCold) return nutrition >= 30;
-        return nutrition >= 12 || !nearImmediateFood;
+        return nutrition >= 12 || !mouthFoodReady;
     }
 
     static boolean warmerRefuge(double here, double there, double hotLimit) {
