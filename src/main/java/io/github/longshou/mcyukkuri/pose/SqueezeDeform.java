@@ -145,11 +145,13 @@ public final class SqueezeDeform {
     public static Vector3f applyCollapse(Frame frame, Vector3f point) {
         float w = Math.max(0.5f, frame.halfWidth);
         float cy = Math.max(0.5f, frame.halfHeight);
-        float xf = Math.clamp(point.x / w, -1.4f, 1.4f);
+        float xf = Math.clamp(point.x / w, -1.0f, 1.0f);
         float sy = cy / REF_CY;
-        point.x *= 1.24f;
-        point.y = Math.max(0f, (point.y - cy) * 0.54f + cy * 0.58f - xf * xf * 1.15f * sy);
-        point.z *= 1.18f;
+        float yn = Math.clamp(point.y / (cy * 2f), 0f, 1f);
+        // Gentle cohesive deflation & sag over the hand/ground — never crush outer hair/cuffs sideways into wings.
+        point.x *= 1.06f + 0.06f * (1f - yn);
+        point.y = Math.max(0f, point.y * 0.72f - xf * xf * 0.35f * sy);
+        point.z *= 1.06f;
         return point;
     }
 

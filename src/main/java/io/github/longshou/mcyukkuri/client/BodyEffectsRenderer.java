@@ -207,8 +207,9 @@ public final class BodyEffectsRenderer {
             int glossRgb = (Math.clamp(gr, 0, 255) << 16) | (Math.clamp(gg, 0, 255) << 8) | Math.clamp(gb, 0, 255);
             var fwd = new Vec3(payload.directionX(), 0, payload.directionZ());
             if (fwd.lengthSqr() < 1e-6) fwd = new Vec3(0, 0, 1); else fwd = fwd.normalize();
-            STREAMS.addLast(new GushStream(origin, fwd, Math.max(0.55f, Math.min(1.4f, payload.scale())),
-                    fatal ? 0.095f : 0.068f, fatal ? 34 : 22, deepRgb, baseRgb, glossRgb));
+            float gScale = Math.max(0.55f, Math.min(1.4f, payload.scale()));
+            STREAMS.addLast(new GushStream(origin.add(0, 0.09 * gScale, 0), fwd, gScale,
+                    fatal ? 0.11f : 0.08f, fatal ? 34 : 24, deepRgb, baseRgb, glossRgb));
             if (fatal) {
                 var ground = grounded(mc, origin, Kind.FILLING);
                 if (ground != null) addTrace(Kind.FILLING, tint, ground.add(fwd.scale(0.18)), 0.72f, 0, payload.startTick(), 1.15f);
@@ -402,8 +403,8 @@ public final class BodyEffectsRenderer {
         var mat = pose.last().pose();
         for (var s : STREAMS) {
             float life = 1f - (float) s.age / s.maxAge;
-            float reach = Math.min(1f, (s.age + 2f) / 7f) * (0.48f + 0.42f * s.scale);
-            float drop = reach * (0.85f + 0.9f * (1f - life));
+            float reach = Math.min(1f, (s.age + 2f) / 6f) * (0.58f + 0.46f * s.scale);
+            float drop = reach * (0.62f + 0.65f * (1f - life));
             var right = new Vec3(-s.forward.z, 0, s.forward.x);
             int light = LevelRenderer.getLightColor(level, BlockPos.containing(s.origin));
             int segs = 7;

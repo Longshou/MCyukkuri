@@ -200,9 +200,9 @@ public final class SqueezeMarks {
                     fallback.add(new Cand(t, p, n, angle, s.maxStretch(), Math.abs(n.z) * 1.2f + s.maxStretch() * 0.3f));
                 }
             } else {
-                // Bare front cheeks (clear of eyes |x|<=4.59/6.4=0.717 and mouth |x|<=1.78/6.4=0.278) + lower cheek beside mouth.
-                boolean bareCheek = ax >= 0.72f * w && ax <= 0.92f * w && p.y >= 0.22f * h && p.y <= 0.56f * h;
-                boolean lowerCheek = ax >= 0.36f * w && ax <= 0.66f * w && p.y >= 0.12f * h && p.y <= 0.28f * h;
+                // Bare front cheeks (clear of eyes |x|<=4.59/6.4=0.717 and mouth |x|<=1.78/6.4=0.278) + lower chin sides.
+                boolean bareCheek = ax >= 0.72f * w && ax <= 0.94f * w && p.y >= 0.18f * h && p.y <= 0.56f * h;
+                boolean lowerCheek = ax >= 0.38f * w && ax <= 0.62f * w && p.y >= 0.08f * h && p.y <= 0.23f * h;
                 if (bareCheek) {
                     primary.add(new Cand(t, p, n, angle, s.maxStretch(), Math.abs(n.z) * 1.5f + s.maxStretch() * 0.25f));
                 } else if (lowerCheek) {

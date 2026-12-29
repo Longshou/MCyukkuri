@@ -24,7 +24,7 @@ final class SqueezeCleftRenderer {
     private static final ResourceLocation WHITE = MCYukkuri.id("textures/props/body_cavity_white.png");
     private static final RenderType LAYER = RenderType.entityCutoutNoCull(WHITE);
     private static final int SEGMENTS = 8;
-    private static final float SKIN_LIFT = 0.065f;
+    private static final float SKIN_LIFT = 0.09f;
     private static final float[] JAG = {0.0f, 0.22f, -0.18f, 0.28f, -0.14f, 0.20f, -0.24f, 0.12f, 0.0f};
 
     private SqueezeCleftRenderer() {}
@@ -92,9 +92,11 @@ final class SqueezeCleftRenderer {
         else baseN.normalize();
         // Grade 1: hairline ~1/5 face height; Grade 2: open ~1/3 face height; Grade 3: gaping ~1/2 face height.
         float halfLen = (sev == 1 ? 0.11f : sev == 2 ? 0.17f : 0.24f) * h;
+        // Compensate vertical squash under single-hand GRIP so baby clefts stay clearly vertical.
+        if (active != null && active.mode() == SqueezeDeform.Mode.GRIP) halfLen *= 1.42f;
         if (collapsed) halfLen *= 1.12f;
-        float rimHalfW = (sev == 1 ? 0.12f : sev == 2 ? 0.34f : 0.62f) * wScale * (collapsed ? 1.28f : 1f);
-        float fillHalfW = (sev == 1 ? 0.045f : sev == 2 ? 0.22f : 0.44f) * wScale * (collapsed ? 1.32f : 1f);
+        float rimHalfW = (sev == 1 ? 0.14f : sev == 2 ? 0.38f : 0.66f) * wScale * (collapsed ? 1.22f : 1f);
+        float fillHalfW = (sev == 1 ? 0.06f : sev == 2 ? 0.28f : 0.50f) * wScale * (collapsed ? 1.26f : 1f);
 
         // Compute tangent side axis (horizontal) perpendicular to vertical cleft axis.
         var up = new Vector3f(0f, 1f, 0f);
@@ -132,7 +134,7 @@ final class SqueezeCleftRenderer {
         drawRibbon(out, pose, spine, norms, sideAxes, fillHalfW, SKIN_LIFT + 0.018f,
                 active, frame, collapsed, rootWorld, light, overlay, dr, dg, db);
         if (sev >= 2) {
-            drawRibbon(out, pose, spine, norms, sideAxes, fillHalfW * 0.52f, SKIN_LIFT + 0.032f,
+            drawRibbon(out, pose, spine, norms, sideAxes, fillHalfW * 0.58f, SKIN_LIFT + 0.032f,
                     active, frame, collapsed, rootWorld, light, overlay, cr, cg, cb);
 
             // Lower-tip welling bead (pulses gently as filling collects) + vertical gravity drip running down skin.
@@ -176,22 +178,31 @@ final class SqueezeCleftRenderer {
                                        float h, float wScale, SqueezeDeform.State active, SqueezeDeform.Frame frame,
                                        boolean collapsed, Matrix4f rootWorld, int light, int overlay,
                                        int dr, int dg, int db, int cr, int cg, int cb, int gr, int gg, int gb) {
-        float scale = 0.65f + 0.55f * Math.clamp(smear, 0f, 1f);
-        var mouth = new Vector3f(0f, 0.20f * h, -frame.halfWidth() * 0.86f);
+        float scale = 0.65f + 0.45f * Math.clamp(smear, 0f, 1f);
+        // Low ragged smear across the lower lip/chin with two thin corner drips (never a central black circle + stick).
+        var mouth = new Vector3f(0f, 0.135f * h, -frame.halfWidth() * 0.86f);
         var n = new Vector3f(0f, 0f, -1f);
         snapFrontSkin(mesh, mouth, n);
         var ax = new Vector3f(1f, 0f, 0f);
-        drawDisc(out, pose, mouth, n, ax, 0.95f * wScale * scale, 0.42f * wScale * scale, SKIN_LIFT + 0.048f,
+        drawDisc(out, pose, mouth, n, ax, 0.90f * wScale * scale, 0.22f * wScale * scale, SKIN_LIFT + 0.042f,
+                active, frame, collapsed, rootWorld, light, overlay, cr, cg, cb);
+        drawDisc(out, pose, new Vector3f(mouth.x - 0.36f * wScale, mouth.y + 0.04f * wScale, mouth.z), n, ax,
+                0.38f * wScale * scale, 0.15f * wScale * scale, SKIN_LIFT + 0.046f,
                 active, frame, collapsed, rootWorld, light, overlay, dr, dg, db);
-        // Dripping chin trail straight below the mouth smear.
-        var chin = new Vector3f(mouth.x, Math.max(0.25f, mouth.y - 0.85f * wScale * scale), mouth.z);
-        var cn = new Vector3f(n);
-        snapFrontSkin(mesh, chin, cn);
-        drawRibbon(out, pose, new Vector3f[]{mouth, chin}, new Vector3f[]{n, cn}, new Vector3f[]{ax, ax},
-                0.38f * wScale * scale, SKIN_LIFT + 0.042f, active, frame, collapsed, rootWorld, light, overlay, cr, cg, cb);
-        drawDisc(out, pose, new Vector3f(mouth.x - 0.28f * wScale, mouth.y + 0.08f * wScale, mouth.z), n, ax,
-                0.24f * wScale * scale, 0.16f * wScale * scale, SKIN_LIFT + 0.058f,
+        drawDisc(out, pose, new Vector3f(mouth.x + 0.34f * wScale, mouth.y - 0.04f * wScale, mouth.z), n, ax,
+                0.28f * wScale * scale, 0.12f * wScale * scale, SKIN_LIFT + 0.052f,
                 active, frame, collapsed, rootWorld, light, overlay, gr, gg, gb);
+        for (float dx : new float[]{-0.52f, 0.44f}) {
+            float dLen = (dx < 0f ? 0.68f : 0.48f) * wScale * scale;
+            var top = new Vector3f(mouth.x + dx * wScale * scale, mouth.y, mouth.z);
+            var tn = new Vector3f(n);
+            snapFrontSkin(mesh, top, tn);
+            var bot = new Vector3f(top.x + (dx < 0f ? -0.05f : 0.04f) * wScale, Math.max(0.22f, top.y - dLen), top.z);
+            var bn = new Vector3f(tn);
+            snapFrontSkin(mesh, bot, bn);
+            drawRibbon(out, pose, new Vector3f[]{top, bot}, new Vector3f[]{tn, bn}, new Vector3f[]{ax, ax},
+                    0.16f * wScale * scale, SKIN_LIFT + 0.040f, active, frame, collapsed, rootWorld, light, overlay, dr, dg, db);
+        }
     }
 
     private static void snapFrontSkin(WoundSurface mesh, Vector3f pt, Vector3f norm) {
