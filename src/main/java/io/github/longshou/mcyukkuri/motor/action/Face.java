@@ -104,6 +104,8 @@ public final class Face implements Action {
         double left = Mth.wrapDegrees(yaw - body.yBodyRot);
         if (Math.abs(left) <= tolerance)
             return new Outcome.Done(String.format(Locale.ROOT, "yaw=%.1f", body.yBodyRot));
+        // Another explicit turn already claimed body yaw this tick: do not write a second direction in travel().
+        if (body.motor().facedThisTick()) return new Running(Math.abs(left), TravelMode.PASS);
         // One that gives way turns to where it steps: its own turn waits, as a walk does.
         if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.yielding()) return new Running(Math.abs(left), TravelMode.PASS, true);
         double step = Math.min(Math.abs(left), turnRate);

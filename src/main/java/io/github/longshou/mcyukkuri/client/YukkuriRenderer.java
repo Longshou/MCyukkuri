@@ -271,7 +271,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 pose.mulPose(Axis.XP.rotationDegrees(contactAngle));
             } else if (!preview && !carried && !hatCarrier) {
                 boolean held = contact.equals("LIFT") || contact.equals("GRIP");
-                float lean = held || !operated ? LookUp.lean(source, held, partialTick) : 0;
+                float maxLean = held ? LookUp.MOST : model.maxLean(entity.hasVisibleAccessory(), entity.visibleHairLoss());
+                float lean = held || !operated ? LookUp.lean(source, held, maxLean, partialTick) : 0;
                 if (lean != 0) {
                     // In the hands it turns about its middle, on the ground over its hind edge.
                     float middle = held ? model.bodyCenterY() : 0;

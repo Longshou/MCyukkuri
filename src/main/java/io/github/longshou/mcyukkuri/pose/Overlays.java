@@ -12,20 +12,42 @@ public final class Overlays {
         return new Matrix4f().rotateZYX(value[2]*Compose.DEGREES,value[1]*Compose.DEGREES,value[0]*Compose.DEGREES)
                 .scale(value[3],value[4],value[5]);
     }
+    private static float minRotatedY(float[] vertices, int stride, int[] ranges, float c, float s) {
+        float minimum = Float.MAX_VALUE;
+        for (int r = 0; r < ranges.length; r += 2) {
+            int start = ranges[r], end = start + ranges[r + 1];
+            for (int v = start; v < end; v++) {
+                minimum = Math.min(minimum, vertices[v * stride + 1] * c - vertices[v * stride + 2] * s);
+            }
+        }
+        return minimum;
+    }
     /** Ground a standing body's skin vertices (flat {@code [start, count]} pairs) under {@code rotateX(degrees)}. */
     public static float standingPitchLift(float[] vertices, int stride, int[] skinRanges, float degrees) {
         if (skinRanges.length == 0 || degrees == 0f) return 0f;
         float c = (float) Math.cos(degrees * Compose.DEGREES), s = (float) Math.sin(degrees * Compose.DEGREES);
-        float restMin = Float.MAX_VALUE, rotatedMin = Float.MAX_VALUE;
-        for (int r = 0; r < skinRanges.length; r += 2) {
-            int start = skinRanges[r], end = start + skinRanges[r + 1];
-            for (int v = start; v < end; v++) {
-                float y = vertices[v * stride + 1], z = vertices[v * stride + 2];
-                restMin = Math.min(restMin, y);
-                rotatedMin = Math.min(rotatedMin, y * c - z * s);
-            }
-        }
+        float restMin = minRotatedY(vertices, stride, skinRanges, 1f, 0f);
+        float rotatedMin = minRotatedY(vertices, stride, skinRanges, c, s);
         return restMin == Float.MAX_VALUE ? 0f : (restMin - rotatedMin) / 16f;
+    }
+    /**
+     * Greatest lean-back angle (degrees in {@code [0, limit]}) at which body skin rests on the ground and no visible worn
+     * or attached part sinks below it. Computed purely from geometry (no species list).
+     */
+    public static float maxStandingPitch(float[] vertices, int stride, int[] skinRanges, int[] visibleRanges, float limit) {
+        if (skinRanges.length == 0 || visibleRanges.length == 0 || limit <= 0f) return 0f;
+        float restMin = minRotatedY(vertices, stride, skinRanges, 1f, 0f);
+        if (restMin == Float.MAX_VALUE) return 0f;
+        float floor = restMin - 0.01f; // 0.01 model units = 0.000625 blocks for coplanar seams
+        float best = 0f;
+        for (float deg = 0.25f; deg <= limit + 1e-4f; deg += 0.25f) {
+            float angle = Math.min(deg, limit);
+            float c = (float) Math.cos(angle * Compose.DEGREES), s = (float) Math.sin(angle * Compose.DEGREES);
+            float lift = restMin - minRotatedY(vertices, stride, skinRanges, c, s);
+            if (minRotatedY(vertices, stride, visibleRanges, c, s) + lift >= floor) best = angle;
+            else break;
+        }
+        return best;
     }
     /** Ground a standing body's skin vertices under a full adult-state presentation transform. */
     public static float standingPresentationLift(float[] vertices, int stride, int[] skinRanges, float[] value) {

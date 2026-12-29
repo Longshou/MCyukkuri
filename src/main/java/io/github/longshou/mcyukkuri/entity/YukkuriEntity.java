@@ -1608,7 +1608,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         Entity target = resolveAddressTarget(server);
         if (FaceRules.lookOwner(!canFaceAddressee(false), activeLookOverride(), target != null) != FaceRules.LookOwner.ADDRESS) return;
         getLookControl().setLookAt(target, 30, 30);
-        if (!canFaceAddressee(true)) return;
+        if (!canFaceAddressee(true) || motor.goalTurnedRecently()) return;
         float yaw = SurfaceApproach.yaw(position(), target.position());
         if (Math.abs(Mth.wrapDegrees(yaw - yBodyRot)) <= Face.FACE_ARRIVED) return;
         if (motor.current() instanceof Face existing && motor.owner() == addressFace

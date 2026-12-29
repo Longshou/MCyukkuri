@@ -53,6 +53,25 @@ class StandingGroundLiftTest {
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
 
+    private static int[] visibleRanges(JsonObject model, String id, boolean accessory) {
+        var living = readJson("/assets/mcyukkuri/yukkuri_presentation/living.json").getAsJsonObject("variants");
+        var sub = readJson("/assets/mcyukkuri/yukkuri_presentation/subspecies.json");
+        var variant = living.has(id) ? living.getAsJsonObject(id) : sub.getAsJsonObject(id);
+        var prefixes = new ArrayList<String>();
+        for (var p : variant.getAsJsonArray("accessory_prefixes")) prefixes.add(p.getAsString());
+        var out = new ArrayList<Integer>();
+        for (var raw : model.getAsJsonArray("parts")) {
+            var part = raw.getAsJsonObject();
+            String name = part.get("name").getAsString();
+            String anatomy = part.has("anatomy") ? part.get("anatomy").getAsString() : "";
+            if (!anatomy.isEmpty() || name.contains("puff") || name.startsWith("face_")) continue;
+            if (!accessory && prefixes.stream().anyMatch(name::startsWith)) continue;
+            out.add(part.get("start").getAsInt());
+            out.add(part.get("count").getAsInt());
+        }
+        return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+
     private static float minTransformedY(float[] vertices, int[] ranges, Matrix4f transform) {
         float min = Float.MAX_VALUE;
         var p = new Vector3f();
@@ -101,6 +120,37 @@ class StandingGroundLiftTest {
             assertEquals(0f, minTransformedY(verts, skin, m), 1e-4f, id + " skin should touch ground at 26 deg");
             assertEquals(0.112f, lift26, 0.005f, id + " lift at 26 deg must match rounded body skin, not quilt/tail/shell/hair");
         }
+    }
+
+    @Test void maxStandingPitchKeepsBodyAndWornPartsAboveGroundForAllModels() {
+        for (String id : allModelIds()) {
+            var model = readJson("/assets/mcyukkuri/yukkuri/" + id + ".json");
+            float[] verts = vertices(model);
+            int[] skin = skinRanges(model);
+            for (boolean accessory : new boolean[]{false, true}) {
+                int[] visible = visibleRanges(model, id, accessory);
+                float maxLean = Overlays.maxStandingPitch(verts, 8, skin, visible, 26f);
+                assertTrue(maxLean >= 0f && maxLean <= 26f, id + " acc=" + accessory);
+                float lift = Overlays.standingPitchLift(verts, 8, skin, maxLean);
+                var m = new Matrix4f().translate(0f, lift, 0f).rotateX((float) Math.toRadians(maxLean));
+                assertEquals(0f, minTransformedY(verts, skin, m), 1e-4f, id + " skin grounded at maxLean=" + maxLean);
+                assertTrue(minTransformedY(verts, visible, m) >= -0.01f / 16f - 1e-4f,
+                        () -> id + " acc=" + accessory + " sank at maxLean=" + maxLean);
+            }
+        }
+        // Specific geometric sanity checks (no species list in production code).
+        assertEquals(2.0f, maxLeanFor("marisa_kotatsu", true), 0.5f, "Kotatsu quilt limits lean while worn");
+        assertEquals(26.0f, maxLeanFor("marisa_kotatsu", false), 0.01f, "Tableless kotatsu Marisa leans normally");
+        assertEquals(10.0f, maxLeanFor("chen_longtail", true), 0.5f, "Long tail hits ground around 10 deg");
+        assertEquals(18.5f, maxLeanFor("chen", true), 0.5f, "Standard tail hits ground around 18.5 deg");
+        assertEquals(20.25f, maxLeanFor("patchouli", true), 0.5f, "Long back hair hits ground around 20.25 deg");
+        assertEquals(26.0f, maxLeanFor("reimu", true), 0.01f);
+        assertEquals(26.0f, maxLeanFor("marisa", true), 0.01f);
+    }
+
+    private static float maxLeanFor(String id, boolean accessory) {
+        var model = readJson("/assets/mcyukkuri/yukkuri/" + id + ".json");
+        return Overlays.maxStandingPitch(vertices(model), 8, skinRanges(model), visibleRanges(model, id, accessory), 26f);
     }
 
     @Test void presentationLiftGroundsBodySkinAcrossAllAdultStateKeyframes() {

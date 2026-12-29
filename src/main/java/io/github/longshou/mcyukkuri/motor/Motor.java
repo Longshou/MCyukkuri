@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Launch;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
@@ -354,8 +355,14 @@ public final class Motor {
         body.motor().planned = true;
     }
 
-    /** Turns the whole body softly toward {@code yaw}: a free body that looks somewhere. */
+    /** Turns the whole body softly toward {@code yaw}: a free body that looks somewhere (yields to a non-yielding Face, cancels a yielding one). */
     public static void swing(YukkuriEntity body, float yaw) {
+        var motor = body.motor();
+        if (motor.current() instanceof Face && motor.owner() != null) {
+            if (!motor.owner().yields()) return;
+            motor.cancel(motor.owner(), "goal_turn");
+        }
+        motor.goalTurnedAt = body.tickCount;
         applyFacing(body, swingYaw(body, yaw));
     }
 
@@ -392,7 +399,7 @@ public final class Motor {
             if (body.motor().steppedAt == body.tickCount || !body.onGround() && dx * dx + dz * dz > MoveControl.MIN_SPEED_SQR) {
                 body.setYBodyRot(turnYaw(body, body.getYRot()));
                 body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
-            } else if (body.motor().facedAt != body.tickCount) {
+            } else if (body.motor().facedAt != body.tickCount && !(body.motor().current() instanceof Face)) {
                 body.setYBodyRot(swingYaw(body, body.getYHeadRot()));
             }
         }

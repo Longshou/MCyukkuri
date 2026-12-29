@@ -2629,6 +2629,16 @@ public final class YukkuriModel {
     float leanLift(float degrees){
         return Overlays.standingPitchLift(restVertices, 8, skinRanges(), degrees);
     }
+    /** Greatest lean-back angle (degrees) allowed by this model's geometry and visible worn/attached parts without sinking below ground. */
+    float maxLean(boolean accessory, int loss) {
+        return maxLeans.computeIfAbsent(loss * 2 + (accessory ? 1 : 0), key -> {
+            int[] visible = ranges(part -> part.anatomy.isEmpty() && !part.name.contains("puff")
+                    && !part.name.startsWith("face_") && !hairHidden(part, loss)
+                    && (accessory || !accessoryPart(part)));
+            return Overlays.maxStandingPitch(restVertices, 8, skinRanges(), visible, LookUp.MOST);
+        });
+    }
+    private final Map<Integer, Float> maxLeans = new HashMap<>();
     /**
      * Exact lowest-vertex ground clearance (blocks) under an arbitrary axis-aligned forward roll
      * {@code Y(-relYaw) * X(-forwardAngle) * Y(+relYaw)}. Smoothly reaches zero at upright 360° multiples.
