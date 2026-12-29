@@ -381,36 +381,14 @@ public final class PlayerHandPoseClient {
         poseStack.translate(arm.pivot.x, arm.pivot.y, arm.pivot.z);
         poseStack.mulPose(arm.turn);
         var m = poseStack.last().pose();
-        // Wet ragged translucent-rimmed patch on the top wrist cap where the mouth stream lands.
-        float rx = Math.min(halfX * 0.90f, 0.088f * s);
-        float rz = Math.min(halfZ * 0.90f, 0.088f * s);
+        // Soft translucent wet stain on the upper wrist cap where the stream lands (remove edge-on side bar).
+        float rx = Math.min(halfX * 0.90f, 0.092f * s);
+        float rz = Math.min(halfZ * 0.90f, 0.092f * s);
         float yTop = tipY + 0.002f;
         out.addVertex(m, -rx, yTop, -rz * 0.4f).setColor(cr, cg, cb, alpha).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
         out.addVertex(m, rx, yTop, -rz * 0.4f).setColor(cr, cg, cb, alpha).setUv(1f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
-        out.addVertex(m, rx, yTop, halfZ + 0.001f).setColor(dr, dg, db, alpha).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
-        out.addVertex(m, -rx, yTop, halfZ + 0.001f).setColor(dr, dg, db, alpha).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
-        // One soft ragged splash just spilling over the viewer-facing upper edge (no straight bars).
-        var b = goal.basis();
-        float dotX = b != null ? b.x().z() : 0f;
-        float dotZ = b != null ? b.z().z() : 1f;
-        int dripA = Math.round(alpha * 0.85f);
-        if (Math.abs(dotX) > Math.abs(dotZ)) {
-            float sx = dotX >= 0f ? halfX + 0.003f : -halfX - 0.003f;
-            float nx = dotX >= 0f ? 1f : -1f;
-            float rw = 0.068f * s, rh = 0.095f * s;
-            out.addVertex(m, sx, tipY + 0.001f, -rw).setColor(cr, cg, cb, dripA).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, 0, 0);
-            out.addVertex(m, sx, tipY + 0.001f, rw).setColor(cr, cg, cb, dripA).setUv(1f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, 0, 0);
-            out.addVertex(m, sx, tipY - rh, rw * 0.85f).setColor(dr, dg, db, dripA).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, 0, 0);
-            out.addVertex(m, sx, tipY - rh, -rw * 0.85f).setColor(dr, dg, db, dripA).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, 0, 0);
-        } else {
-            float zF = dotZ >= 0f ? halfZ + 0.003f : -halfZ - 0.003f;
-            float nz = dotZ >= 0f ? 1f : -1f;
-            float rw = 0.068f * s, rh = 0.095f * s;
-            out.addVertex(m, -rw, tipY + 0.001f, zF).setColor(cr, cg, cb, dripA).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, nz);
-            out.addVertex(m, rw, tipY + 0.001f, zF).setColor(cr, cg, cb, dripA).setUv(1f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, nz);
-            out.addVertex(m, rw * 0.85f, tipY - rh, zF).setColor(dr, dg, db, dripA).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, nz);
-            out.addVertex(m, -rw * 0.85f, tipY - rh, zF).setColor(dr, dg, db, dripA).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, nz);
-        }
+        out.addVertex(m, rx, yTop, halfZ + 0.002f).setColor(dr, dg, db, alpha).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
+        out.addVertex(m, -rx, yTop, halfZ + 0.002f).setColor(dr, dg, db, alpha).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
         poseStack.popPose();
         buffers.endBatch(layer);
     }

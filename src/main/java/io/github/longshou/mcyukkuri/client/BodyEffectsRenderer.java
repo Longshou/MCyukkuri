@@ -69,10 +69,11 @@ public final class BodyEffectsRenderer {
         final int airTicks;
         final boolean vomit;
         final float maxTrace;
+        long lastTick;
         int age;
-        Fragment(Vec3 position, Vec velocity, float size, String look, int tint, int airTicks, boolean vomit, float maxTrace) {
+        Fragment(Vec3 position, Vec velocity, float size, String look, int tint, int airTicks, boolean vomit, float maxTrace, long bornTick) {
             this.position = position; this.velocity = velocity; this.size = size; this.look = look; this.tint = tint;
-            this.airTicks = airTicks; this.vomit = vomit; this.maxTrace = maxTrace;
+            this.airTicks = airTicks; this.vomit = vomit; this.maxTrace = maxTrace; this.lastTick = bornTick;
         }
     }
     private static final class GushStream {
@@ -80,12 +81,12 @@ public final class BodyEffectsRenderer {
         final Vec3 origin, forward;
         final float scale, width;
         final boolean small;
+        final long born;
         final int maxAge, deepRgb, baseRgb, glossRgb;
-        int age;
         GushStream(int sourceId, Vec3 origin, Vec3 forward, float scale, float width, boolean small,
-                   int maxAge, int deepRgb, int baseRgb, int glossRgb) {
+                   long born, int maxAge, int deepRgb, int baseRgb, int glossRgb) {
             this.sourceId = sourceId; this.origin = origin; this.forward = forward; this.scale = scale;
-            this.width = width; this.small = small; this.maxAge = maxAge;
+            this.width = width; this.small = small; this.born = born; this.maxAge = maxAge;
             this.deepRgb = deepRgb; this.baseRgb = baseRgb; this.glossRgb = glossRgb;
         }
     }
@@ -197,9 +198,10 @@ public final class BodyEffectsRenderer {
         int air = BodyEffectLook.airTicks(payload.reason());
         float maxTrace = BodyEffectLook.maxTraceSize(payload.reason());
         var origin = new Vec3(payload.x(), payload.y(), payload.z());
+        long nowTick = mc.level.getGameTime();
         for (var shard : BodyEffectLook.shards(payload.sourceId(), payload.startTick(), payload.reason(),
                 payload.amount(), payload.scale(), direction, 64 - FRAGMENTS.size()))
-            FRAGMENTS.addLast(new Fragment(origin, shard.velocity(), shard.size(), look, tint, air, vomit, maxTrace));
+            FRAGMENTS.addLast(new Fragment(origin, shard.velocity(), shard.size(), look, tint, air, vomit, maxTrace, nowTick));
         if (vomit) {
             var core = HairWoundAssets.coreColourFor(asset);
             var deep = HairWoundAssets.deepFillingFor(asset);
@@ -217,7 +219,7 @@ public final class BodyEffectsRenderer {
             // Baby stream starts right at her mouth and is mouth-wide in blocks (~0.024 half-width at scale 0.25).
             float streamW = small ? Math.clamp(payload.scale() * 0.095f, 0.018f, 0.036f) : (fatal ? 0.11f : 0.08f);
             int streamAge = fatal ? 34 : 24;
-            STREAMS.addLast(new GushStream(payload.sourceId(), streamOrigin, fwd, gScale, streamW, small, streamAge, deepRgb, baseRgb, glossRgb));
+            STREAMS.addLast(new GushStream(payload.sourceId(), streamOrigin, fwd, gScale, streamW, small, nowTick, streamAge, deepRgb, baseRgb, glossRgb));
             if (fatal) {
                 var ground = grounded(mc, origin, Kind.FILLING);
                 if (ground != null) addTrace(Kind.FILLING, tint, ground.add(fwd.scale(0.18)), 0.72f, 0, payload.startTick(), 1.15f);
@@ -232,6 +234,8 @@ public final class BodyEffectsRenderer {
         long now = mc.level.getGameTime();
         for (Iterator<Fragment> it = FRAGMENTS.iterator(); it.hasNext();) {
             var fragment = it.next();
+            if (now <= fragment.lastTick) continue;
+            fragment.lastTick = now;
             var velocity = fragment.velocity;
             Vec3 next = fragment.position.add(velocity.x(), velocity.y(), velocity.z());
             HitResult hit = mc.player == null ? null : mc.level.clip(new ClipContext(fragment.position, next,
@@ -252,7 +256,7 @@ public final class BodyEffectsRenderer {
                 it.remove();
             }
         }
-        STREAMS.removeIf(s -> ++s.age >= s.maxAge);
+        STREAMS.removeIf(s -> now - s.born >= s.maxAge);
         TRACES.removeIf(trace -> now - trace.born >= trace.kind.lifetime);
         PUDDLES.values().removeIf(p -> (p.lifeLeft -= p.drainRate) <= 0f);
         for (Iterator<DissolvePuff> it = DISSOLVES.iterator(); it.hasNext();) {
@@ -409,13 +413,15 @@ public final class BodyEffectsRenderer {
     private static void renderStreams(ClientLevel level, PoseStack pose, Vec3 camera, MultiBufferSource buffers) {
         var out = buffers.getBuffer(STREAM_LAYER);
         var mat = pose.last().pose();
+        long now = level.getGameTime();
         for (var s : STREAMS) {
+            int sAge = (int) Math.max(0L, now - s.born);
             if (s.small) {
-                renderBabyStream(level, s, mat, camera, out);
+                renderBabyStream(level, s, sAge, mat, camera, out);
                 continue;
             }
-            float life = 1f - (float) s.age / s.maxAge;
-            float reach = Math.min(1f, (s.age + 2f) / 6f) * (0.58f + 0.46f * s.scale);
+            float life = 1f - (float) sAge / s.maxAge;
+            float reach = Math.min(1f, (sAge + 2f) / 6f) * (0.58f + 0.46f * s.scale);
             float drop = reach * (0.62f + 0.65f * (1f - life));
             var right = new Vec3(-s.forward.z, 0, s.forward.x);
             int light = LevelRenderer.getLightColor(level, BlockPos.containing(s.origin));
@@ -449,22 +455,26 @@ public final class BodyEffectsRenderer {
      * Baby mouth stream in true block scale: anchored live at the mouth, never moves nearer to the eye than the hand,
      * swells -> flows -> thins to a string -> drips over the front edge of the hand across ~1.2s with deep/base/gloss shading.
      */
-    private static void renderBabyStream(ClientLevel level, GushStream s, Matrix4f mat, Vec3 camera, VertexConsumer out) {
+    private static void renderBabyStream(ClientLevel level, GushStream s, int sAge, Matrix4f mat, Vec3 camera, VertexConsumer out) {
         Vec3 mouth = s.origin;
         if (level.getEntity(s.sourceId) instanceof YukkuriEntity y && y.isAlive()) {
-            mouth = io.github.longshou.mcyukkuri.body.MouthPlacement.position(y).add(0, 0.09 * s.scale, 0);
+            // Sit right on the outer warped lip (GRIP lifts mouth ~0.13*scale and bulges front slightly).
+            mouth = io.github.longshou.mcyukkuri.body.MouthPlacement.position(y)
+                    .add(0, 0.13 * s.scale, 0)
+                    .add(s.forward.scale(0.09 * s.scale));
         }
-        float t = Math.clamp((float) s.age / s.maxAge, 0f, 1f);
+        float t = Math.clamp((float) sAge / s.maxAge, 0f, 1f);
         float widthCurve = t < 0.20f ? (0.65f + 0.60f * (t / 0.20f))
-                : t < 0.58f ? (1.25f - 0.30f * ((t - 0.20f) / 0.38f) + 0.08f * (float) Math.sin(s.age * 1.4f))
+                : t < 0.58f ? (1.25f - 0.30f * ((t - 0.20f) / 0.38f) + 0.08f * (float) Math.sin(sAge * 1.4f))
                 : t < 0.85f ? (0.95f - 0.67f * ((t - 0.58f) / 0.27f))
                 : Math.max(0f, 0.28f * (1f - (t - 0.85f) / 0.15f));
-        float pour = Math.min(1f, (s.age + 1f) / 6f);
+        float pour = Math.min(1f, (sAge + 1f) / 6f);
         float drop = (0.44f + 0.26f * t) * pour;
         var toEye = camera.subtract(mouth);
         double eyeHoriz = Math.hypot(toEye.x, toEye.z);
         double fwdDotEye = eyeHoriz < 1e-4 ? 0.0 : (s.forward.x * toEye.x + s.forward.z * toEye.z) / eyeHoriz;
-        float maxFwd = fwdDotEye > 0.25 ? 0.0f : 0.045f;
+        // Clear the front corner of the supporting wrist slightly while staying well beyond the eye near-clip.
+        float maxFwd = fwdDotEye > 0.25 ? 0.015f : 0.055f;
         var right = new Vec3(-s.forward.z, 0, s.forward.x);
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(mouth));
         if (widthCurve > 0.02f) {
