@@ -97,4 +97,17 @@ class LoadSenseTest {
         var clever = new LoadSense.Read(.95, .95 * (1 - LoadSense.sigma(90)), LoadSense.sigma(90), cleverLimit - WARNING, WARNING);
         assertFalse(clever.accepts());
     }
+
+    @Test void survivedNearMissesShrinkRiskMarginForABoldAttachedParent() {
+        // PD #1781 (int=68, boldness=84, attachment=90): constant 0.30 margin accepted 1.099 even after 10 near misses.
+        assertEquals(.30, LoadSense.margin(68, 84, 90, 0), 1e-12);
+        assertEquals(.15, LoadSense.margin(68, 84, 90, 1), 1e-12);
+        assertEquals(.075, LoadSense.margin(68, 84, 90, 2), 1e-12);
+        var before = LoadSense.read(1.126, WARNING, 68, 84, 90, 0, LoadSense.seed(new UUID(1, 2), 0, List.of()));
+        var afterOne = new LoadSense.Read(1.126, 1.099, LoadSense.sigma(68, 1), LoadSense.margin(68, 84, 90, 1), WARNING);
+        var afterTwo = new LoadSense.Read(1.126, 1.099, LoadSense.sigma(68, 2), LoadSense.margin(68, 84, 90, 2), WARNING);
+        assertTrue(before.margin() == .30);
+        assertFalse(afterOne.accepts(), "limit drops to 1.000 after first near miss, rejecting 1.099");
+        assertFalse(afterTwo.accepts(), "limit drops to 0.925 after second near miss");
+    }
 }

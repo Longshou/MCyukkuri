@@ -56,6 +56,11 @@ public final class LoadSense {
         return intelligence >= CLEVER ? Math.min(margin, CLEVER_MARGIN) : margin;
     }
 
+    /** How much past the warning line she accepts after {@code misses} survived overload draws (halved each time, matching {@link #sigma(int, int)}). */
+    public static double margin(int intelligence, int boldness, int attachment, int misses) {
+        return margin(intelligence, boldness, attachment) / (1 << Math.min(Math.max(misses, 0), 16));
+    }
+
     /** A fixed number in [-1, 1] from a seed (SplitMix64's finaliser). */
     public static double unit(long seed) {
         long z = seed + 0x9E3779B97F4A7C15L;
@@ -78,7 +83,7 @@ public final class LoadSense {
     /** One read: {@code real * (1 + e * sigma)}, e fixed by the seed; the warning line and her margin decide whether she accepts it. */
     public static Read read(double real, double warning, int intelligence, int boldness, int attachment, int misses, long seed) {
         double sigma = sigma(intelligence, misses);
-        return new Read(real, real * (1 + unit(seed) * sigma), sigma, margin(intelligence, boldness, attachment), warning);
+        return new Read(real, real * (1 + unit(seed) * sigma), sigma, margin(intelligence, boldness, attachment, misses), warning);
     }
 
     private static double ramp(double value) { return Math.clamp((value - 20) / 60, 0, 1); }

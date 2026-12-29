@@ -230,4 +230,45 @@ class WaterHomeTest {
         assertEquals(WaterHome.RainRefuge.NONE,
                 WaterHome.chooseRainRefuge(false, false, false, 0.0, false, false, 0.0, 15.0, speed, cost));
     }
+
+    @Test void reclaimLosesWeightOnRepeatedStallsAndStarvationWhileKeepingCloseFedWish() {
+        // Close or well-fed with no stalled streak keeps full reclaim desire.
+        assertEquals(85, WaterHome.reclaimWant(85, 0, 80, 20, false), 1e-9);
+        assertEquals(85, WaterHome.reclaimWant(85, 0, 10, 3, false), 1e-9);
+        // Repeated interrupted/failed attempts without progress decay reclaim smoothly (RB #1451).
+        double once = WaterHome.reclaimWant(85, 1, 80, 20, false);
+        double twice = WaterHome.reclaimWant(85, 2, 80, 20, false);
+        double thrice = WaterHome.reclaimWant(85, 3, 80, 20, false);
+        assertTrue(once < 85 && twice < once && thrice < twice);
+        // Starving far from hat drops reclaim below floor / urgent forage (34..36) so foraging and shelter win.
+        assertTrue(WaterHome.reclaimWant(85, 0, 0, 20, true) <= 20);
+        assertTrue(WaterHome.reclaimWant(85, 1, 0, 3, true) <= 20);
+        assertTrue(WaterHome.reclaimWant(85, 3, 0, 20, true) < 20);
+    }
+
+    @Test void loneSailingYoungEscalatesShoreReturnWithHungerWithoutBoatFood() {
+        assertEquals(60, WaterHome.youngAfloatShoreWant(60, 0, false, true), 1e-9);
+        assertEquals(60, WaterHome.youngAfloatShoreWant(60, 165, true, true), 1e-9);
+        double hungryNoSpot = WaterHome.youngAfloatShoreWant(60, 100, false, false);
+        double hungrySpot = WaterHome.youngAfloatShoreWant(60, 100, false, true);
+        assertTrue(hungryNoSpot >= 60 + 15, "must climb past DriveMath.LAPSE_RISE (15) to reopen refused landing");
+        assertTrue(hungrySpot > hungryNoSpot);
+        assertEquals(100, WaterHome.youngAfloatShoreWant(60, 165, false, true), 1e-9);
+    }
+
+    @Test void kindActiveParentBracesHeadAndSpentBrimRidersAgainstRockingOnly() {
+        // PD #1781 (friendliness=84, attachment=90, int=68) holds head baby #1783 and spent brim juv #1784 during ROCKING.
+        assertFalse(WaterHome.rockThrowsRider(true, true, 84, 90, 68, 67, 67));
+        assertFalse(WaterHome.rockThrowsRider(false, true, 84, 90, 68, 0, 67));
+        assertFalse(WaterHome.rockThrowsRider(false, true, 84, 90, 68, 15, 67));
+        // Strong brim riders can still fall on hard rock.
+        assertTrue(WaterHome.rockThrowsRider(false, true, 84, 90, 68, 50, 67));
+        // Simple-kind parent (int<=25, friend>=75) holds too.
+        assertFalse(WaterHome.rockThrowsRider(false, true, 80, 20, 20, 0, 40));
+        // Cold/detached, absent, or spent parent still sheds honestly.
+        assertTrue(WaterHome.rockThrowsRider(true, true, 20, 20, 60, 0, 67));
+        assertTrue(WaterHome.rockThrowsRider(false, true, 20, 20, 60, 0, 67));
+        assertTrue(WaterHome.rockThrowsRider(true, false, 84, 90, 68, 0, 0));
+        assertTrue(WaterHome.rockThrowsRider(true, true, 84, 90, 68, 0, 0));
+    }
 }
