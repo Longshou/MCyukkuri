@@ -633,7 +633,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 : 0;
         if (passengerRain && coverWant < floor(num("cruise_want", 30) + 10)) coverWant = num("cruise_want", 30) + 10;
         boolean urgent = thunder || coverWant > 0
-                && RainShelter.coverUrgent(wet, tol, body.body().healthRatio(), storm, life.nutrition());
+                && RainShelter.coverUrgent(wet, tol, body.body().healthRatio(), storm, life.nutrition(), body.family().adult());
         // Thunder adds to the rain, never cancels it: a soaked body keeps its wet pull through a clap.
         double draw = Math.max(thunder ? ThunderFear.ashoreNeed(num("thunder_need", 60), personality.boldness()) : 0, coverWant);
         return new Wet(soaked, urgent, passengerRain, draw);

@@ -105,4 +105,12 @@ class ExpeditionRecruitTest {
         assertTrue(reluctantStale < 12 * 1.15 + 5, "a reluctant stale listener need not outbid roam:companion (12)");
         assertTrue(boredClose > eagerFresh && boredClose <= 80, "boredom and closeness raise join want within range");
     }
+
+    @Test
+    void chilledOrUrgentlyWarmingBodyNeverStartsOrContinuesOuting() {
+        assertTrue(ExpeditionDrive.temperatureAllowsOuting(false, false));
+        assertFalse(ExpeditionDrive.temperatureAllowsOuting(true, false));
+        assertFalse(ExpeditionDrive.temperatureAllowsOuting(false, true));
+        assertFalse(ExpeditionDrive.temperatureAllowsOuting(true, true));
+    }
 }

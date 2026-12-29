@@ -88,6 +88,9 @@ public final class ForageGoal extends DriveGoal {
     private boolean attendingHolder;
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
+    /** Plants that failed pathing recently, rotated out so starving scans work through later candidates instead of the same first eight. */
+    private static final int UNREACHABLE_TTL = 600, UNREACHABLE_MAX = 64;
+    private final java.util.LinkedHashMap<BlockPos, Long> unreachablePlants = new java.util.LinkedHashMap<>();
     private final HungerFace.Hold faceHold = new HungerFace.Hold();
     private final GoTo.Travel targetWalk = new GoTo.Travel(), holderWalk = new GoTo.Travel();
     private boolean holderWalking;
@@ -112,7 +115,17 @@ public final class ForageGoal extends DriveGoal {
     /** Pure read of whether this body remembers an empty search on its current ground. */
     public boolean fruitlessSearch() { return fruitless.held(); }
     /** Forget an empty-search memory once the body itself altered the ground around it. */
-    public void forgetFruitless() { fruitless.forget(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
+    public void forgetFruitless() { fruitless.forget(); unreachablePlants.clear(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
+    private void markUnreachable(BlockPos pos, long now) {
+        var key = pos.immutable();
+        unreachablePlants.remove(key);
+        unreachablePlants.put(key, now + UNREACHABLE_TTL);
+        while (unreachablePlants.size() > UNREACHABLE_MAX) {
+            var it = unreachablePlants.iterator();
+            it.next();
+            it.remove();
+        }
+    }
     /** Held staged face for the active food search (at least {@link HungerFace#MIN_HOLD} ticks per gradual stage). */
     public String heldFace(HungerFace.State state, long tick) { return faceHold.update(state, tick); }
 
@@ -526,12 +539,15 @@ public final class ForageGoal extends DriveGoal {
             }));
         }
         var failed = new ArrayList<BlockPos>();
-        int skippedCold = 0;
+        long nowTick = level.getGameTime();
+        unreachablePlants.values().removeIf(until -> nowTick >= until);
+        int skippedCold = 0, skippedUnreachable = 0;
         BlockPos dashPos = null, dashStand = null;
         for (int idx = 0; idx < ordered.size(); idx++) {
             var pos = ordered.get(idx);
             // If we already found a reachable short dash inside a dry-roof candidate, finish checking dry candidates first.
             if (raining && idx >= dryCount && dashPos != null) break;
+            if (unreachablePlants.containsKey(pos)) { skippedUnreachable++; continue; }
             var at = diet().stand(entity, pos);
             // A crop grows on farmland, which is a sixteenth short of a full block: it is ground to stand on all the same.
             if (at == null || !level.isPositionEntityTicking(at) || !WeatherReaction.allowsStep(entity,at)
@@ -545,7 +561,7 @@ public final class ForageGoal extends DriveGoal {
             if (++tests > HungerDrive.sweepAttempts(entity.life().nutrition())) break;
             if (raining) {
                 var route = entity.life().path(at, false);
-                if (route == null) { failed.add(pos); continue; }
+                if (route == null) { failed.add(pos); markUnreachable(pos, nowTick); continue; }
                 boolean wetWay = idx >= dryCount || crossesRain(route);
                 if (wetWay) {
                     if (allowDash && centre.distSqr(at) <= dashRange * dashRange && dashPos == null) {
@@ -558,11 +574,13 @@ public final class ForageGoal extends DriveGoal {
             }
             if (entity.life().reachable(at, false)) { target = pos; stand = at; break; }
             failed.add(pos);
+            markUnreachable(pos, nowTick);
         }
         if (target == null && dashPos != null) { target = dashPos; stand = dashStand; }
-        int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear, coldSkipped = skippedCold;
-        GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} ordered={} tested={} skippedCold={} skippedNear={} reach={}",
-                () -> new Object[]{found.size(), ordered.size(), testedCount, coldSkipped, skipped, reach});
+        if (target == null && tests == 0 && skippedUnreachable > 0) unreachablePlants.clear();
+        int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear, coldSkipped = skippedCold, unreachSkipped = skippedUnreachable;
+        GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} ordered={} tested={} skippedCold={} skippedNear={} skippedUnreach={} reach={}",
+                () -> new Object[]{found.size(), ordered.size(), testedCount, coldSkipped, skipped, unreachSkipped, reach});
         if (diet() == Diet.ORDINARY && !entity.family().keepsToParent()) {
             var pilfer = entity.forageTrip().pilfer();
             var spot = pilfer.recall(ForageChoice.FAR, this::allowedKnown);
@@ -769,6 +787,7 @@ public final class ForageGoal extends DriveGoal {
             var move = targetWalk.tick("forage_plant", entity, foot, searchSpeed(), () -> entity.distanceToSqr(foot) < 1);
             if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) {
                 GameplayLog.limited(entity, "forage", "blocked_food", 200, "food path blocked target={} stalled={}", target, move);
+                markUnreachable(target, level().getGameTime());
                 target = null;
                 targetWalk.stop();
                 scanAfter = level().getGameTime();

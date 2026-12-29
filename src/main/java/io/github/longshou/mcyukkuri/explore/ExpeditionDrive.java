@@ -165,6 +165,11 @@ public final class ExpeditionDrive extends DriveGoal {
 
     private boolean free() { return busyReason() == null; }
 
+    /** Pure gate: a chilled body or one urgently seeking warmth never starts, joins, or continues an outing. */
+    static boolean temperatureAllowsOuting(boolean cold, boolean seekingUrgentWarmth) {
+        return !cold && !seekingUrgentWarmth;
+    }
+
     /** What keeps this body from an expedition's walk right now, or null when it is free. */
     private String busyReason() {
         if (!Senses.awake(body)) return "asleep";
@@ -175,6 +180,7 @@ public final class ExpeditionDrive extends DriveGoal {
         if (body.settlement().underway()) return "settlement";
         if (body.family().carryingOrLifting()) return "carrying_young";
         if (body.life().hasUrgentNeed()) return "urgent_need";
+        if (!temperatureAllowsOuting(body.life().temperature().cold(), body.life().temperature().seekingUrgentWarmth())) return "cold";
         if (body.life().mealTicks() != 0) return "eating";
         if (body.family().active() && !body.family().errand()) return "family_task";
         if (body.operations().active()) return "operation";
@@ -205,7 +211,8 @@ public final class ExpeditionDrive extends DriveGoal {
 
     @Override protected boolean eligible() {
         if (active()) return free();
-        if (heardCall() != null || sendOff() != null) return true;
+        if (heardCall() != null || sendOff() != null)
+            return temperatureAllowsOuting(body.life().temperature().cold(), body.life().temperature().seekingUrgentWarmth());
         return now() >= nextCheck && ready() && daylight() && traits().is(Gate.EXPLORER)
                 && body.life().nutrition() >= 50 && body.life().energy() >= 60;
     }

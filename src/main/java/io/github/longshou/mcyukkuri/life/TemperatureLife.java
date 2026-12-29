@@ -124,11 +124,21 @@ public final class TemperatureLife {
     public boolean freezing() { return freezing(current.felt()); }
     public boolean coldAt(BlockPos pos) { return pos != null && level().hasChunkAt(pos) && tooCold(sample(pos).felt()); }
     public boolean freezingAt(BlockPos pos) { return pos != null && level().hasChunkAt(pos) && freezing(sample(pos).felt()); }
-    private BlockPos homeShelterBed() {
+    private List<BlockPos> homeRefugeCandidates() {
         var shelter = entity.habitat().shelter();
-        if (shelter == null || !shelter.owns(entity.getUUID()) || !shelter.usable(entity)) return null;
+        if (shelter == null || !shelter.owns(entity.getUUID()) || !shelter.usable(entity)) return List.of();
+        var out = new ArrayList<BlockPos>(3);
         var bed = shelter.bed(entity.getUUID());
-        return bed != null && level().hasChunkAt(bed) ? bed : null;
+        if (bed != null && level().hasChunkAt(bed)) out.add(bed.immutable());
+        var root = shelter.getBlockPos();
+        if (root != null && level().hasChunkAt(root) && !out.contains(root)) out.add(root.immutable());
+        var door = shelter.entrance();
+        if (door != null && level().hasChunkAt(door) && !out.contains(door)) out.add(door.immutable());
+        return out;
+    }
+    private boolean isOwnHome(BlockPos pos) {
+        if (pos == null) return false;
+        return homeRefugeCandidates().contains(pos);
     }
     /** Character-shifted margin (ticks) before stiffening: cautious/timid turn sooner, bold cut closer. */
     public double coldMargin() {
@@ -168,6 +178,10 @@ public final class TemperatureLife {
         double ticksLeft = weakestColdTicksLeft(current.felt());
         return ThermalComfort.mustBreakOffForWarmth(ticksLeft, distBackToWarmth(entity.blockPosition()),
                 coldMargin(), entity.life().starveTicksLeft());
+    }
+    private BlockPos homeShelterBed() {
+        var list = homeRefugeCandidates();
+        return list.isEmpty() ? null : list.getFirst();
     }
     /** True when an active food-gathering trip or visible target should finish unless cold breaks it off. */
     boolean activeFoodTrip() {
@@ -786,22 +800,28 @@ public final class TemperatureLife {
             }
             candidates.add(new Refuge(pos.immutable(), score, at, shieldBaby));
         }
-        BlockPos homeBed = seekingWarmth ? homeShelterBed() : null;
-        if (homeBed != null && homeBed.distSqr(center) > reach * reach && safeStand(homeBed) && mayUse(homeBed, urgent)) {
-            var at = sample(homeBed, heatSources(homeBed, 0, 0), false);
+        var homePositions = seekingWarmth ? homeRefugeCandidates() : List.<BlockPos>of();
+        for (var homePos : homePositions) {
+            if (homePos.distSqr(center) <= reach * reach) continue;
+            if (!safeStand(homePos) || !mayUse(homePos, urgent)) {
+                if (urgent) GameplayLog.limited(entity, "temperature", "refuge.home_skip", 600,
+                        "home refuge skipped pos={} safe={} mayUse={}", homePos.toShortString(), safeStand(homePos), mayUse(homePos, urgent));
+                continue;
+            }
+            var at = sample(homePos, heatSources(homePos, 0, 0), false);
             if (refuge(at) && ThermalComfort.refugeAllowed(requireHeatOrNest, true, at.warmth(), at.insulated(), false)) {
-                double score = ThermalComfort.refugeScore(Math.sqrt(homeBed.distSqr(center)), departureFelt, at.felt(),
+                double score = ThermalComfort.refugeScore(Math.sqrt(homePos.distSqr(center)), departureFelt, at.felt(),
                         coldLimit(), freezeLimit(), at.insulated(), at.warmth() > 0, false);
-                candidates.add(new Refuge(homeBed.immutable(), score, at, false));
+                candidates.add(new Refuge(homePos, score, at, false));
             }
         }
         candidates.sort(Comparator.comparingDouble(Refuge::score));
         for (int i = 0; i < Math.min(16, candidates.size()); i++) {
             var candidate = candidates.get(i);
             var standVec = Vec3.atBottomCenterOf(candidate.pos());
+            boolean ownHome = homePositions.contains(candidate.pos());
             if (walk.refusedOrFailed(entity, standVec)
-                    || candidate.at().fire() == null && walk.failedNear(entity, standVec, 4.0)) continue;
-            boolean ownHome = homeBed != null && candidate.pos().equals(homeBed);
+                    || !ownHome && candidate.at().fire() == null && walk.failedNear(entity, standVec, 4.0)) continue;
             boolean farHome = ownHome && candidate.pos().distSqr(center) > reach * reach;
             if (farHome) {
                 if (!walk.admits(entity, standVec)) continue;
@@ -1032,10 +1052,14 @@ public final class TemperatureLife {
         }
         restTicks = 0;
         if (!target.equals(checkedTarget)) {
-            boolean farHome = target.equals(homeShelterBed()) && target.distSqr(entity.blockPosition()) > 12 * 12;
+            boolean ownHome = isOwnHome(target);
+            boolean farHome = ownHome && target.distSqr(entity.blockPosition()) > 12 * 12;
             if (!farHome) {
-                if (safePath(target) == null) { stop(); return false; }
-                checkedTarget = target;
+                if (safePath(target) == null) {
+                    if (!ownHome || !walk.admits(entity, Vec3.atBottomCenterOf(target))) { stop(); return false; }
+                } else {
+                    checkedTarget = target;
+                }
             }
         }
         // A nest refuge admits only a whole footprint inside it: the last two blocks go onto the place its claim assigned.
