@@ -123,4 +123,13 @@ class DangerMathTest {
         assertTrue(DangerMath.recordsWitnessHarm(DangerMath.WitnessKind.HURT, true));
         assertFalse(DangerMath.recordsWitnessHarm(DangerMath.WitnessKind.HURT, false));
     }
+
+    @Test void liveDangerPullWeighsPredatorsAboveModerateStenchAndRegroup() {
+        double nearPred = DangerMath.liveDangerPull(true, 40, 4.0);
+        double farPredZeroFear = DangerMath.liveDangerPull(true, 0, 24.0);
+        double mildPeer = DangerMath.liveDangerPull(false, 20, 10.0);
+        assertTrue(nearPred > farPredZeroFear);
+        assertTrue(farPredZeroFear >= 82.0);
+        assertEquals(60.0, mildPeer, 1e-9);
+    }
 }

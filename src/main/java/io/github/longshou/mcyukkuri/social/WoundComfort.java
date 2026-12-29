@@ -475,6 +475,9 @@ public final class WoundComfort implements CareGoal.Work {
      * here: the session waits it out ({@link #tickGoal}), and its other doings are judged again once it settles.
      */
     private static String busyReason(YukkuriEntity e, boolean hurtOne) {
+        return busyReason(e, hurtOne, false);
+    }
+    private static String busyReason(YukkuriEntity e, boolean hurtOne, boolean relaxedNeed) {
         var s = Participation.snapshot(e);
         if (!s.alive() || s.removed()) return "dead";
         if (s.inert()) return "noai";
@@ -491,7 +494,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.operating()) return "operation";
         if (e.predator().active()) return "predator";
         if (e.pet().lessons().directed()) return "social_hold";
-        if (seesThrough(e) ? s.nutrition() < 15 || s.energy() < 15
+        if (seesThrough(e) || relaxedNeed ? s.nutrition() < 15 || s.energy() < 15
                 : s.urgentNeed()) return "urgent_need";
         if (!s.awake()) return "sleeping";
         if (e.life().mealTicks() != 0) return "meal";
@@ -517,15 +520,17 @@ public final class WoundComfort implements CareGoal.Work {
     /** One in the middle of a comforting, or a young that has its lost parent before it, is not turned away by a hunger or a tiredness it can bear. */
     private static boolean seesThrough(YukkuriEntity e) { return e.woundComfort().active() || e.family().regained() != null; }
 
-    /** A kin that is itself hurt, hungry or tired needs care before it can give any. */
-    private static String unableReason(YukkuriEntity licker) {
-        var busy = busyReason(licker, false);
+    /** A kin that is itself hurt, hungry or tired needs care before it can give any; an actively leaking kin lifts the margin (docs: care checks only urgent need). */
+    private static String unableReason(YukkuriEntity licker) { return unableReason(licker, false); }
+    private static String unableReason(YukkuriEntity licker, boolean urgentVictim) {
+        var busy = busyReason(licker, false, urgentVictim);
         if (busy != null) return "licker_" + busy;
         if (!MouthGates.allowsLick(licker.component(YukkuriComponents.MOUTH).freeForExternalWork())) return "licker_mouth_busy";
         var s = Participation.snapshot(licker);
-        boolean continuing = seesThrough(licker);
+        boolean continuing = seesThrough(licker) || urgentVictim;
         if (!Participation.hasReserve(s, continuing)) return s.nutrition() < (continuing ? 15 : 40) ? "licker_hungry" : "licker_tired";
-        if (!licker.body().condition().readyToLick()) return "licker_hurt";
+        if (urgentVictim ? s.weak() || s.dying() || licker.body().condition().painSeverity() > 2 : !licker.body().condition().readyToLick())
+            return "licker_hurt";
         if (licker.life().spicyTicks() != 0) return "licker_spicy";
         if (!(licker.family().adult() || licker.family().stage() != FamilyLife.Stage.BABY && licker.childhood().canJump())) return "licker_too_young";
         return null;
@@ -603,7 +608,7 @@ public final class WoundComfort implements CareGoal.Work {
     /** {@code noticing}: found by looking round, so it must be in sight and calm; a reunion already knows where its young is. */
     private String whyNot(YukkuriEntity victim, boolean noticing) {
         if (victim == entity) return "self";
-        var unable = unableReason(entity);
+        var unable = unableReason(entity, victim.body().hasLeakingWound());
         if (unable != null) return unable;
         var v = victimReason(victim, noticing);
         if (v != null) return v;
@@ -622,12 +627,16 @@ public final class WoundComfort implements CareGoal.Work {
     public boolean kinToComfort() {
         if (entity.level().isClientSide || active() || cooldown > 0) return false;
         // Everything that would keep this body from licking, except the return home the comfort is yielding (a bed, an errand).
-        String unable = unableReason(entity);
+        String unable = unableReason(entity, true);
         if (unable != null && !unable.equals("licker_life_" + Behaviors.RETURN_HOME)) return false;
         return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
                         other -> other != entity && needReason(other) != null && !"chastened".equals(needReason(other)))
-                .stream().anyMatch(other -> victimReason(other, true) == null && kinReason(other) == null
-                        && other.life().personality().fear(entity.getUUID()) < 60 && entity.hasLineOfSight(other));
+                .stream().anyMatch(other -> {
+                    String forOther = unableReason(entity, other.body().hasLeakingWound());
+                    return (forOther == null || forOther.equals("licker_life_" + Behaviors.RETURN_HOME))
+                            && victimReason(other, true) == null && kinReason(other) == null
+                            && other.life().personality().fear(entity.getUUID()) < 60 && entity.hasLineOfSight(other);
+                });
     }
 
     /** An errand has just yielded to a hurt kin in sight: the next planning tick makes the decision. */
@@ -651,11 +660,11 @@ public final class WoundComfort implements CareGoal.Work {
         // The parent it had lost is before it: no looking round, no hesitation.
         var regained = entity.family().regained();
         if (regained != null && whyNotRunTo(regained) == null) return List.of(offer(regained));
-        if (cooldown > 0 || unableReason(entity) != null) return List.of();
+        if (cooldown > 0 || unableReason(entity, true) != null) return List.of();
         var found = scan.nearby(entity, NOTICE_RANGE, SCAN_TICKS + Math.floorMod(entity.getId(), 20),
                 other -> other != entity && needReason(other) != null && whyNot(other) == null && !hesitates(other))
                 .stream().map(this::offer).toList();
-        var unseen = unseenParent();
+        var unseen = unableReason(entity, false) == null ? unseenParent() : null;
         if (unseen == null) return found;
         var all = new ArrayList<>(found);
         var at = remembered(unseen.getUUID());
@@ -789,7 +798,7 @@ public final class WoundComfort implements CareGoal.Work {
 
     private Desire offer(YukkuriEntity victim) {
         if (active() ? session.reunion : "reunited".equals(needReason(victim))) return CareGoal.offer(entity, victim, "reunion", 90, true);
-        boolean urgent = victim.body().dying() || victim.body().healthRatio() < .35f;
+        boolean urgent = victim.body().dying() || victim.body().healthRatio() < .35f || victim.body().hasLeakingWound();
         double pressure = Math.max(1 - victim.body().healthRatio(), entity.life().personality().helpProbability(true, urgent));
         // It has it before its eyes: like any thing at a known place it draws the body away from a lesser errand at once.
         return CareGoal.offer(entity, victim, "comfort", 100 * pressure, urgent).aside(Math.min(1, entity.distanceTo(victim) / NOTICE_RANGE));
@@ -934,7 +943,7 @@ public final class WoundComfort implements CareGoal.Work {
         // Sight comes and goes on the way (a wall, a corner): the walk and the watch go to where it sees the hurt one, and the lick
         // itself needs the mouths to meet.
         // The lick only continues while the same wound is still there to worry about.
-        var able = unableReason(licker);
+        var able = unableReason(licker, victim.body().hasLeakingWound());
         if (able != null) return able;
         var busy = busyReason(victim, true);
         if (busy != null) return "victim_" + busy;

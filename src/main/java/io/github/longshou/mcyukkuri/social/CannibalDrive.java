@@ -382,10 +382,17 @@ record CannibalDrive(double score, double threshold) {
 
     /** Hunger dampens disgust step by step when starving (and strongly when the corpse lies beside the only food store). */
     static double avoidStrength(double stenchDesire, float nutrition, boolean soleFood) {
+        return avoidStrength(stenchDesire, nutrition, soleFood, 0.0);
+    }
+
+    /** A living danger in sight pulls harder than dead-kin stench so avoiding a corpse never interrupts flight from a live threat. */
+    static double avoidStrength(double stenchDesire, float nutrition, boolean soleFood, double liveDangerPull) {
         double base = avoidStrength(stenchDesire);
-        if (nutrition >= 30f) return base;
-        double h = Math.clamp(nutrition / 30.0, 0.0, 1.0);
-        double floor = soleFood ? 0.15 : 0.45;
-        return Math.clamp(base * (floor + (1.0 - floor) * h), 6.0, 90.0);
+        if (nutrition < 30f) {
+            double h = Math.clamp(nutrition / 30.0, 0.0, 1.0);
+            double floor = soleFood ? 0.15 : 0.45;
+            base = Math.clamp(base * (floor + (1.0 - floor) * h), 6.0, 90.0);
+        }
+        return liveDangerPull <= 0.0 ? base : Math.max(0.0, base - liveDangerPull);
     }
 }

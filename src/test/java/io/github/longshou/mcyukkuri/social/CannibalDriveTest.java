@@ -257,6 +257,12 @@ class CannibalDriveTest {
         assertTrue(CannibalDrive.avoidStrength(.8, 10f, false) < CannibalDrive.avoidStrength(.8, 40f, false));
         assertTrue(CannibalDrive.avoidStrength(.8, 5f, true) < CannibalDrive.avoidStrength(.8, 5f, false));
         assertTrue(CannibalDrive.avoidStrength(.8, 0f, true) < 20.0);
+        // A perceived living danger outweighs even maximum rotting-corpse stench numerically.
+        double predatorPull = io.github.longshou.mcyukkuri.perception.DangerMath.liveDangerPull(true, 40, 6.0);
+        double suppressed = CannibalDrive.avoidStrength(1.0, 35f, false, predatorPull);
+        assertTrue(suppressed < predatorPull, "avoid=" + suppressed + " must stay below predator=" + predatorPull);
+        assertEquals(0.0, CannibalDrive.avoidStrength(.4, 35f, false, predatorPull), 1e-9);
+        assertEquals(CannibalDrive.avoidStrength(.8, 35f, false), CannibalDrive.avoidStrength(.8, 35f, false, 0.0), 1e-9);
     }
 
     @Test

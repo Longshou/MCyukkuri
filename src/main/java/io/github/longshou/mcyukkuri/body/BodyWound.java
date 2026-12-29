@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.body;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /** Rest-surface triangle and barycentric coordinates survive movement and save/reload. */
 public record BodyWound(UUID id, WoundKind kind, int triangle, float u, float v, int severity, float size,
@@ -52,4 +54,16 @@ public record BodyWound(UUID id, WoundKind kind, int triangle, float u, float v,
         return new BodyWound(id,kind,triangle,u,v,s,size,emitted,lastRelease,peakSeverity,shape,Math.max(p,minPoints(s)));}
     public BodyWound heal(){return withSeverity(severity-1);}
     public BodyWound released(long tick){return new BodyWound(id,kind,triangle,u,v,severity,size,emitted+1,tick,peakSeverity,shape,points);}
+    /** Selects the next eligible wound to mend: highest actively leaking loss first, then earliest (oldest) entry. */
+    public static int nextHealIndex(List<BodyWound> wounds, Predicate<BodyWound> eligible) {
+        int best = -1;
+        float bestLeak = -1f;
+        for (int i = 0; i < wounds.size(); i++) {
+            var w = wounds.get(i);
+            if (!eligible.test(w)) continue;
+            float leak = w.leakLoss();
+            if (best < 0 || leak > bestLeak) { best = i; bestLeak = leak; }
+        }
+        return best;
+    }
 }

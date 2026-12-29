@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.perception.DangerMath;
 import java.util.Locale;
 
 /**
@@ -314,6 +315,28 @@ final class MigrationBalance {
         double w = Math.clamp(leanWeight, 0.0, 1.0);
         double delta = candidateDist - hereDist;
         return delta * w + (rememberedBare ? BARE_SWEEP_PENALTY : 0.0);
+    }
+
+    /**
+     * Regroup pull reduced by any living danger perceived in sight or remembered along the way / near the regroup point.
+     * Guarantees a perceived living danger outweighs regrouping numerically as well as by tier.
+     */
+    static double regroupWant(double base, boolean hasDanger, boolean perceived, boolean onWay,
+                              double dangerDistToBody, double dangerDistToDest, boolean predator, int fear) {
+        if (!hasDanger) return base;
+        double penalty = 0.0;
+        double livePull = perceived ? DangerMath.liveDangerPull(predator, fear, dangerDistToBody) : 0.0;
+        if (onWay || dangerDistToDest <= 14.0) {
+            double destFactor = Math.clamp(1.0 - Math.max(0.0, dangerDistToDest - 6.0) / 14.0, 0.35, 1.0);
+            penalty += predator ? 85.0 * Math.max(0.85, destFactor)
+                    : Math.clamp(45.0 + Math.clamp(fear, 0, 100) * 0.45, 45.0, 90.0) * destFactor;
+        }
+        if (perceived) {
+            penalty = Math.max(penalty, Math.max(0.0, base - (livePull - 1.0)));
+            double prox = Math.clamp(1.0 - Math.max(0.0, dangerDistToBody - 4.0) / 20.0, 0.0, 1.0);
+            penalty += (predator ? 40.0 : 20.0) * prox;
+        }
+        return Math.max(0.0, base - penalty);
     }
 
     private MigrationBalance() {}

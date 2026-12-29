@@ -208,4 +208,11 @@ public final class DangerMath {
     public static boolean recordsWitnessHarm(WitnessKind kind, boolean isHuman) {
         return isHuman && kind == WitnessKind.HURT;
     }
+
+    /** Strength (0..100) with which a perceived living danger outweighs competing avoidance or regroup pulls. */
+    public static double liveDangerPull(boolean predator, int fear, double distance) {
+        double f = Math.clamp(fear, 0, 100);
+        if (predator) return Math.clamp(82.0 + 18.0 * (1.0 - Math.clamp(distance, 0.0, 24.0) / 24.0) + f * 0.15, 82.0, 100.0);
+        return Math.clamp(50.0 + f * 0.5, 50.0, 100.0);
+    }
 }
