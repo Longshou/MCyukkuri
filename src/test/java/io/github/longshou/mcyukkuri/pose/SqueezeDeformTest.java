@@ -83,9 +83,10 @@ final class SqueezeDeformTest {
         }
         List<Path> files;
         try (Stream<Path> s = Files.list(dir)) {
-            files = s.filter(p -> p.toString().endsWith(".json")).sorted().toList();
+            files = s.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().equals("badge_mounts.json"))
+                    .sorted().toList();
         }
-        assertEquals(24, files.size(), "expected all 24 yukkuri/*.json models");
+        assertEquals(24, files.size(), "expected all 24 yukkuri model json files");
 
         float[] steps = {-0.3f, 0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.08f};
         for (Path file : files) {
