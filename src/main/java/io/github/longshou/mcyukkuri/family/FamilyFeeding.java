@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 
-import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -27,6 +26,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.Diet;
 import io.github.longshou.mcyukkuri.settlement.ForageThreat;
+import io.github.longshou.mcyukkuri.settlement.WildFood;
 import io.github.longshou.mcyukkuri.world.SearchBudget;
 import java.util.ArrayList;
 import io.github.longshou.mcyukkuri.settlement.PileContact;
@@ -245,16 +245,13 @@ final class FamilyFeeding {
                 &&travel.admits(o.entity(),pile.standPoint(o.entity()))?home:null;
     }
 
-    /** Owner of the refusal turn: it only lasts as long as that Face, which ends at its own 3 degree arrival. */
-    private static MotorOwner refusalTurn(YukkuriEntity body,Face turn){
-        return new MotorOwner(){
-            @Override public String ownerId(){return "feed_refusal";}
-            @Override public boolean active(){return body.motor().current()==turn;}
-        };
-    }
-
     /** The never-fed newborn's first meal is as urgent as starvation. */
     private boolean urgent(YukkuriEntity child) { return child.life().nutrition()<30||!child.childhood().firstMealDone(); }
+
+    /** Whether this parent is free of active pain or spice so care acts may play cheerful joy cues. */
+    private boolean calmForJoy() {
+        return !o.entity().body().condition().needsPainExpression() && o.entity().life().spicyTicks() <= 0;
+    }
 
     /** A parent chooses once per viable child-care opportunity; attachment never enters this choice. */
     private boolean acceptsCare(YukkuriEntity child) {
@@ -265,15 +262,13 @@ final class FamilyFeeding {
         // The turn-away is the refusal and the child's glad face the answer: neither borrows a mood or cling line.
         // A young that does not see the choice (the parent is out of its view, or it sleeps) has no answer to it.
         boolean seen=Senses.sees(child,o.entity());
-        if (accepted) { Performances.play(o.entity(), "joy.care_accept", Facts.of("parent_accept_care")); if (seen) Performances.play(child, "joy.care_accept_answer", Facts.of("")); }
+        if (accepted) {
+            if (calmForJoy()) { Performances.play(o.entity(), "joy.care_accept", Facts.of("parent_accept_care")); if (seen) Performances.play(child, "joy.care_accept_answer", Facts.of("")); }
+        }
         else { Performances.play(o.entity(), "anger.care_refused", Facts.of("")); if (seen) Performances.play(child, "sad.food_refused", Facts.of("hungry")); }
         BirthStaging.caption(o.entity(),accepted?"回应赤油求食，去找食物":"拒绝赤油求食，转身离开");
         // The refusal is a whole visible turn away at the body's own turn rate (a Face action), not one bounded step.
-        if(!accepted){
-            var turn=new Face(o.entity().getYRot()+180);
-            // A refused turn is skipped: the parent just stays facing the child and the choice stands.
-            o.entity().motor().run(refusalTurn(o.entity(),turn),turn);
-        }
+        if(!accepted) Face.turnAway(o.entity(), child, 180f, "feed_refusal");
         return accepted;
     }
 
@@ -313,7 +308,7 @@ final class FamilyFeeding {
             if (portion.isEmpty()) { o.target(null); return false; }
             store(portion);careChewTicks=0;
         }
-        o.task(Task.FEED_CHILD);o.taskTicks(0);Performances.play(o.entity(), "joy.kin_feed", Facts.of("parent_feed_care"));
+        o.task(Task.FEED_CHILD);o.taskTicks(0);if (calmForJoy()) Performances.play(o.entity(), "joy.kin_feed", Facts.of("parent_feed_care"));
         GameplayLog.limited(o.entity(),"family","care.start",200,"feed started child={} carrying={} source={} store={}",
                 o.target().getUUID(),carrying(),foodSource==null?null:foodSource.getUUID(),foodStore);
         BirthStaging.caption(o.entity(),"亲油接受求食，开始寻找真实食物；取得后嚼糜喂食");
@@ -404,7 +399,10 @@ final class FamilyFeeding {
             var food=diet.yield(o.level().getBlockState(pos));
             if(!food.isEmpty()&&o.entity().life().acceptsFood(food)&&o.target().life().canReceiveCareFood(food))candidates.add(pos.immutable());
         }
-        for(var sites=ForageThreat.plantSites(o.entity(),candidates).limit(3).iterator();sites.hasNext();){
+        var finds=ForageThreat.plantSites(o.entity(),candidates).toList();
+        // What grows on land is weighed as on any outing: the better finds first, somebody's field by her own lights.
+        if(diet==Diet.ORDINARY) { var pilfer=o.entity().forageTrip().pilfer(); var ranked=pilfer.rank(finds,16,true); finds=ranked.finds(); pilfer.ask(ranked.ask()); }
+        for(var sites=finds.stream().limit(3).iterator();sites.hasNext();){
             var pos=sites.next();
             var stand=diet.stand(o.entity(),pos);
             if(stand==null||!travel.admits(o.entity(),Vec3.atBottomCenterOf(stand)))continue;
@@ -574,7 +572,7 @@ final class FamilyFeeding {
             if(plantSource!=null){
                 var diet=o.entity().profile().diet();
                 if(!EventHooks.canEntityGrief(o.level(),o.entity())||ForageThreat.threatZone(o.entity(),plantSource)
-                        ||!diet.edible(o.level().getBlockState(plantSource))){travel.stop();clearPlant();return;}
+                        ||!diet.grows(o.level(),plantSource)){travel.stop();clearPlant();return;}
                 var at=Vec3.atCenterOf(plantSource);
                 var plant=plantSource;
                 var stand=plantStand;
@@ -582,7 +580,9 @@ final class FamilyFeeding {
                 o.entity().getNavigation().stop();o.entity().getLookControl().setLookAt(at.x,at.y,at.z);
                 if(++plantContact>=20){
                     var food=diet.yield(o.level().getBlockState(plantSource));
-                    if(o.target().life().canReceiveCareFood(food)&&diet.harvest(o.level(),plantSource)){
+                    var kind=WildFood.kind(o.level().getBlockState(plantSource));
+                    if(o.target().life().canReceiveCareFood(food)&&diet.harvest(o.level(),plantSource,o.entity())){
+                        if(diet==Diet.ORDINARY&&kind!=null)o.entity().forageTrip().pilfer().took(plantSource,kind,food);
                         store(food);careChewTicks=0;
                         GameplayLog.event(o.entity(),"family","feed plant harvested child={} source={} item={}",o.target().getUUID(),plantSource,carrying());
                     }
@@ -658,7 +658,7 @@ final class FamilyFeeding {
         GameplayLog.event(o.entity(),"family","feed handed to meal child={} item={} mealTicks={} nutrition={}",
                 child.getUUID(),carrying(),child.life().mealTicks(),child.life().nutrition());
         o.careDecisions().complete(child,CareDecisionLedger.Need.FEED);
-        store(ItemStack.EMPTY);careChewTicks=0;Performances.play(o.entity(), "joy.family_share", Facts.of("share"));
+        store(ItemStack.EMPTY);careChewTicks=0;if (calmForJoy()) Performances.play(o.entity(), "joy.family_share", Facts.of("share"));
         return true;
     }
     private void endCare(String reason) {

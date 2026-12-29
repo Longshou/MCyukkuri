@@ -44,6 +44,11 @@ public final class FamilyDutyMath {
     }
 
     public static double searchSpread(int intelligence) { return 20 + .4 * intelligence; }
+    /** Expanding search radius as a parent misses a child longer: grows continuously from {@code baseRadius} to {@code 3 * baseRadius}. */
+    public static double searchRadius(double baseRadius, int worryTicks, int limitTicks, double exploreMultiplier) {
+        double progress = limitTicks <= 0 ? 1.0 : Math.clamp((double) worryTicks / limitTicks, 0.0, 1.0);
+        return Math.max(baseRadius, baseRadius * (1.0 + 2.0 * progress)) * Math.max(0.5, exploreMultiplier);
+    }
     public static int beckonPatience(int attachment, int selfControl) { return 200 + 3 * attachment + 2 * selfControl; }
 
     static double[][] patrolOffsets(double radius, boolean hasMouth) {
@@ -69,6 +74,16 @@ public final class FamilyDutyMath {
         if (place == fan) return null;
         double heading = Math.toRadians(yaw + 90 + TURN * round);
         return searchSweep(AHEAD * Math.cos(heading), AHEAD * Math.sin(heading), 0, radius, fan, spread)[place];
+    }
+
+    /** Desire score (0..74) for a relative hearing a trapped kin's help call, weighed against own hunger, energy, danger and bond. */
+    public static double helpCallDesire(float nutrition, double energy, boolean endangered, boolean caregiverOrMate,
+                                        boolean canMoveIndependently, double distance) {
+        if (!canMoveIndependently || endangered || nutrition < 15f || energy < 15.0 || distance <= 3.0) return 0.0;
+        double base = caregiverOrMate ? 72.0 : 52.0;
+        double nutEase = Math.clamp((nutrition - 15.0) / 25.0, 0.0, 1.0);
+        double energyEase = Math.clamp((energy - 15.0) / 25.0, 0.0, 1.0);
+        return base * (0.45 + 0.55 * nutEase) * (0.55 + 0.45 * energyEase);
     }
 
     /** Headings and fan angles use the horizontal +X axis as zero. */

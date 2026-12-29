@@ -109,4 +109,22 @@ class YieldRuleTest {
         assertFalse(YieldRule.shouldWaitNestExitOrder(true, -1, 100, true));
         assertFalse(YieldRule.shouldWaitNestExitOrder(false, -1, 100, false));
     }
+
+    @Test void urgent_nest_exit_squeezes_and_retries_wake_only_when_needed_and_never_during_birth() {
+        // Never squeeze or force-retry without urgent need, during birth, or against an awake blocker.
+        assertFalse(YieldRule.shouldSqueezeBedExit(false, 500, false, true));
+        assertFalse(YieldRule.shouldSqueezeBedExit(true, 500, true, true));
+        assertFalse(YieldRule.shouldSqueezeBedExit(true, 500, false, false));
+        assertFalse(YieldRule.shouldSqueezeBedExit(true, YieldRule.BED_SQUEEZE_WAIT - 1, false, true));
+        assertTrue(YieldRule.shouldSqueezeBedExit(true, YieldRule.BED_SQUEEZE_WAIT, false, true));
+
+        // Wake retry: never during birth or when unwakeable; urgent retries after BED_RETRY_WAKE_WAIT, non-urgent waits ordinary RETRY.
+        assertFalse(YieldRule.shouldRetryBedWake(true, true, true, 10_000, 6000));
+        assertFalse(YieldRule.shouldRetryBedWake(true, false, false, 10_000, 6000));
+        assertTrue(YieldRule.shouldRetryBedWake(true, false, true, Long.MAX_VALUE, 6000));
+        assertFalse(YieldRule.shouldRetryBedWake(true, false, true, YieldRule.BED_RETRY_WAKE_WAIT - 1, 6000));
+        assertTrue(YieldRule.shouldRetryBedWake(true, false, true, YieldRule.BED_RETRY_WAKE_WAIT, 6000));
+        assertFalse(YieldRule.shouldRetryBedWake(false, false, true, YieldRule.BED_RETRY_WAKE_WAIT, 6000));
+        assertTrue(YieldRule.shouldRetryBedWake(false, false, true, 6000, 6000));
+    }
 }

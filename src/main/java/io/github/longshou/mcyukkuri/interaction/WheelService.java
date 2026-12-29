@@ -107,6 +107,7 @@ public final class WheelService {
             case "take_accessory" -> !target.operations().takingAccessory()
                     && (target.life().hasAccessory() || target.headwear().reassembling() || target.life().custody().junk() != null);
             case "unwrap" -> own && target.pet().care().swaddled() || target.leafSwaddle().worn();
+            case "remove_raincoat" -> own && target.pet().care().raincoated();
             case "allow_eat" -> own && target.life().waitingForServing();
             case "ask_good", "question" -> own;
             case "adopt" -> target.status().identity().free();

@@ -143,4 +143,24 @@ class NonYukkuriCourseTest {
         assertEquals(0, NonYukkuriCourse.stepBreakingTicks(500, true, 100f, 88f, false, 2f));
         assertEquals(0, NonYukkuriCourse.stepBreakingTicks(500, false, 87.9f, 88f, false, 2f));
     }
+
+    @Test void frenzyHealsFasterWithComfortAndKinWhileStrangerAloneStaysSlowAndHurtResets() {
+        int attachedImpulsive = NonYukkuriCourse.frenzyRecoveryGoal(100, 0);
+        int detachedControlled = NonYukkuriCourse.frenzyRecoveryGoal(0, 100);
+        assertEquals(800 * 4, attachedImpulsive);
+        assertEquals(2000 * 4, detachedControlled);
+        assertTrue(NonYukkuriCourse.frenzyRecoveryGoal(50, 0) > attachedImpulsive);
+        // Active comfort is 3x standing kin, kin is 4x peaceful peer, solitude decays, hurt resets to 0.
+        assertEquals(12, NonYukkuriCourse.stepFrenzyRecovery(0, false, true, true, false));
+        assertEquals(4, NonYukkuriCourse.stepFrenzyRecovery(0, false, false, true, false));
+        assertEquals(1, NonYukkuriCourse.stepFrenzyRecovery(0, false, false, false, true));
+        assertEquals(0, NonYukkuriCourse.stepFrenzyRecovery(1, false, false, false, false));
+        assertEquals(0, NonYukkuriCourse.stepFrenzyRecovery(0, false, false, false, false));
+        assertEquals(0, NonYukkuriCourse.stepFrenzyRecovery(2500, true, true, true, true));
+        // non_yukkuri_course: attachment=50, selfControl=0 -> goal=4000; 1700 post-hit ticks of a fence stranger stays well below recovery.
+        int sceneGoal = NonYukkuriCourse.frenzyRecoveryGoal(50, 0);
+        int afterHit = 0;
+        for (int t = 0; t < 1700; t++) afterHit = NonYukkuriCourse.stepFrenzyRecovery(afterHit, false, false, false, true);
+        assertTrue(afterHit < sceneGoal, "post-hit stranger alone must not snap recovery in non_yukkuri_course: " + afterHit + " >= " + sceneGoal);
+    }
 }

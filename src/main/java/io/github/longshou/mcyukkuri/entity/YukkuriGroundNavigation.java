@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
+import io.github.longshou.mcyukkuri.settlement.EgressPolicy;
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -112,6 +113,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private long bedBlockerTick = -1000, bedExitOrderSince = -1000, bedExitOrderTick = -1000;
     private Vec3 bedExitOrderAt = Vec3.ZERO;
     private boolean bedExitOrderWait;
+    private int bedSqueezePeer = -1;
+    private long bedSqueezeTick = -1000;
     /** Since when this one has asked to leave its bed without getting anywhere, from where, and the last tick it asked. */
     private long bedHeldSince, bedHeldTick = -1000;
     private Vec3 bedHeldAt = Vec3.ZERO;
@@ -513,17 +516,23 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 || crossesObstacle(from, to, walkingQuery.obstacle()) || blocksLevelStep(from, to, 0.12) || !SurfaceApproach.clearWay(walker, from, to)) return false;
         boolean home = TravelRange.keepBabyHome(walker), dry = WeatherReaction.keepDry(walker);
         var pit = GroupPits.avoidedCells(walker);
-        if (GroupPits.inCells(pit, walker.blockPosition())) pit = List.of();
+        if (GroupPits.inCells(pit, walker.blockPosition()) || EgressPolicy.crossPit(walker.life().nutrition(), walker.forage().fruitlessSearch())) pit = List.of();
         var puddles = UrinePuddles.seenCells(walker);
         var seen = new LongOpenHashSet();
         int samples = Math.max(1, Mth.ceil(from.distanceTo(to) / .5));
         for (int i = 0; i <= samples; i++) {
             var body = walker.getBoundingBox().move(from.lerp(to, (double) i / samples).subtract(walker.position())).deflate(.005);
             for (var cell : BlockPos.betweenClosed(Mth.floor(body.minX), walker.getBlockY(), Mth.floor(body.minZ),
-                    Mth.floor(body.maxX), walker.getBlockY(), Mth.floor(body.maxZ)))
-                if (seen.add(cell.asLong()) && (walker.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(walker, cell)) != 0
+                    Mth.floor(body.maxX), walker.getBlockY(), Mth.floor(body.maxZ))) {
+                if (!seen.add(cell.asLong())) continue;
+                var type = WalkNodeEvaluator.getPathTypeStatic(walker, cell);
+                // Level shortcuts must never step across empty air over a drop (PathType.OPEN has malus 0 in vanilla).
+                if (type == PathType.OPEN
+                        || walker.getPathfindingMalus(type) != 0
+                        && !walker.level().getBlockState(cell).is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
                         || home && !TravelRange.babyDestination(walker, cell) || dry && WeatherReaction.rainAt(walker, cell)
-                        || GroupPits.inCells(pit, cell) || GroupPits.inCells(puddles, cell))) return false;
+                        || GroupPits.inCells(pit, cell) || GroupPits.inCells(puddles, cell)) return false;
+            }
         }
         return true;
     }
@@ -562,7 +571,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     @Override protected PathFinder createPathFinder(int nodes) {
         nodeEvaluator = new WalkNodeEvaluator() {
-            private boolean keepDry, keepHome;
+            private boolean keepDry, keepHome, pitAsDanger;
             private List<BlockPos> avoidedPit, avoidedPuddles;
             private final Long2ObjectOpenHashMap<PathType> pathTypes = new Long2ObjectOpenHashMap<>();
             @Override public void prepare(PathNavigationRegion region, Mob mob) {
@@ -574,6 +583,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && (planGoal == null || !TravelRange.toBed(animal, planGoal));
                 setCanPassDoors(!(mob instanceof YukkuriEntity animal && TravelRange.staysBehindDoors(animal)));
                 avoidedPit = mob instanceof YukkuriEntity animal ? GroupPits.avoidedCells(animal) : List.of();
+                pitAsDanger = mob instanceof YukkuriEntity animal && EgressPolicy.crossPit(animal.life().nutrition(), animal.forage().fruitlessSearch());
                 avoidedPuddles = mob instanceof YukkuriEntity animal ? UrinePuddles.seenCells(animal) : List.of();
             }
             @Override public void done() {
@@ -627,9 +637,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 if (type == PathType.DOOR_OPEN && GroundDoorway.at(mob, x, y, z) == null) return PathType.BLOCKED;
                 var cell = new BlockPos(x, y, z);
                 var cellState = mob.level().getBlockState(cell);
-                if ((cellState.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
-                        || cellState.is(net.minecraft.world.level.block.Blocks.CACTUS))
+                if (cellState.is(net.minecraft.world.level.block.Blocks.CACTUS)
                         && !cell.equals(mob.blockPosition())) return PathType.BLOCKED;
+                // A berry bush neither hurts nor holds a yukkuri: it is ground to walk on, and to eat from.
+                if (type == PathType.DAMAGE_OTHER && cellState.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) type = PathType.WALKABLE;
                 var feet=new Vec3(x+entityWidth*.5,y,z+entityDepth*.5);
                 if(mob instanceof YukkuriEntity actor&&NestDoorway.blocksLine(actor,feet,feet))return PathType.FENCE;
                 if(planningObstacle!=null&&mob.getDimensions(mob.getPose()).makeBoundingBox(
@@ -651,16 +662,31 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && WeatherReaction.rainAt(animal, new BlockPos(x, y, z))) return PathType.BLOCKED;
                 if (!avoidedPuddles.isEmpty() && GroupPits.inCells(avoidedPuddles, cell)
                         && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
+                if (pitAsDanger && !avoidedPit.isEmpty() && GroupPits.inCells(avoidedPit, cell)
+                        && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
                 return type;
+            }
+            private boolean deepDrop(BlockPos cell, int maxDrop) {
+                if (!level.getBlockState(cell).getCollisionShape(level, cell).isEmpty() || !level.getFluidState(cell).isEmpty()) return false;
+                for (int d = 1; d <= maxDrop; d++) {
+                    var below = cell.below(d);
+                    if (!level.hasChunkAt(below)) return false;
+                    if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty() || !level.getFluidState(below).isEmpty()) return false;
+                }
+                return true;
             }
             @Override public int getNeighbors(Node[] neighbors,Node node){
                 int count=super.getNeighbors(neighbors,node);
                 var from=new Vec3(node.x+entityWidth*.5,node.y,node.z+entityDepth*.5);
-                // An actor already in the dip can walk across its floor to an exit; a route outside cannot enter.
-                boolean outsidePit = !avoidedPit.isEmpty() && !GroupPits.inCells(avoidedPit, BlockPos.containing(from));
+                // An actor already in the dip (or desperate for food) can walk across its floor to an exit; otherwise a route outside cannot enter.
+                boolean outsidePit = !pitAsDanger && !avoidedPit.isEmpty() && !GroupPits.inCells(avoidedPit, BlockPos.containing(from));
+                int maxDrop = Math.max(1, mob.getMaxFallDistance());
                 int kept=0;
                 for(int i=0;i<count;i++){
                     var next=neighbors[i];
+                    if (next.x != node.x && next.z != node.z
+                            && (deepDrop(new BlockPos(next.x, node.y, node.z), maxDrop)
+                                    || deepDrop(new BlockPos(node.x, node.y, next.z), maxDrop))) continue;
                     var to=new Vec3(next.x+entityWidth*.5,next.y,next.z+entityDepth*.5);
                     if((!outsidePit || !GroupPits.inCells(avoidedPit, BlockPos.containing(to)))
                             &&!crossesObstacle(from,to,planningObstacle)
@@ -743,24 +769,48 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         long now = level.getGameTime();
         if (bedWake != null) { bedWakeAskTick = now; return tickBedWake(actor); }
         var bed=NestDoorway.leaving(actor);
-        if(bed==null){bedBlocker=null;bedExitOrderSince=bedExitOrderTick=-1000;bedExitOrderWait=false;return false;}
+        if(bed==null){bedBlocker=null;bedExitOrderSince=bedExitOrderTick=-1000;bedExitOrderWait=false;bedSqueezePeer=-1;bedSqueezeTick=-1000;return false;}
         var doors=NestDoorway.stands(actor,bed,actor.position());
-        if(doors.isEmpty()){stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
+        if(doors.isEmpty()){bedSqueezePeer=-1;bedSqueezeTick=-1000;stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
         // Where it stands tells, not the route: a way round that the bodies leave no room to walk holds it just as well.
-        if(now-bedHeldTick>BED_HELD_PATIENCE||actor.position().distanceToSqr(bedHeldAt)>.25){bedHeldSince=now;bedHeldAt=actor.position();}
+        boolean squeezing = bedSqueezePeer >= 0 && now - bedSqueezeTick <= 2;
+        if(!squeezing && (now-bedHeldTick>BED_HELD_PATIENCE||actor.position().distanceToSqr(bedHeldAt)>.25)){bedHeldSince=now;bedHeldAt=actor.position();}
         bedHeldTick=now;
-        if(now-bedHeldSince>=BED_HELD_PATIENCE&&urgentNestExit(actor)&&!birthInNest(actor,bed)){
+        boolean urgentHeld=urgentNestExit(actor);
+        boolean birthHeld=birthInNest(actor,bed);
+        long held=now-bedHeldSince;
+        if(held>=BED_HELD_PATIENCE&&urgentHeld&&!birthHeld){
             for(var door:doors){
                 var doorBlockers=bedBlockers(actor,bed,door);
-                if(hopOut(actor,door,doorBlockers))return true;
+                if(hopOut(actor,door,doorBlockers)){bedSqueezePeer=-1;bedSqueezeTick=-1000;return true;}
             }
-            GameplayLog.limited(actor,"home","exit_hop_failed",400,
-                    "nest exit stalled held={} at={} doors={} nest={}",now-bedHeldSince,GameplayLog.at(actor.position()),doors.size(),bed.getBlockPos());
+            var squeezeDoor=doors.getFirst();
+            var squeezeBlockers=bedBlockers(actor,bed,squeezeDoor);
+            if(!squeezeBlockers.isEmpty()){
+                var first=squeezeBlockers.getFirst();
+                boolean wakeRetryReady=YieldRule.shouldRetryBedWake(urgentHeld,birthHeld,canWakeForNestExit(first,urgentHeld),
+                        wakeTriedAgo(first),WakeMath.RETRY);
+                if(!wakeRetryReady&&YieldRule.shouldSqueezeBedExit(urgentHeld,held,birthHeld,first.life().isSleeping())){
+                    bedSqueezePeer=first.getId();
+                    bedSqueezeTick=now;
+                    GameplayLog.limited(actor,"home","exit_squeeze",200,
+                            "nest exit squeezing past blocker=#{} held={} sleeping={} wakeable={} nest={}",
+                            first.getId(),held,first.life().isSleeping(),canWakeForNestExit(first,urgentHeld),bed.getBlockPos());
+                    if(SurfaceApproach.at(actor,squeezeDoor))return false;
+                    Motor.step(actor,squeezeDoor,speed);
+                    return true;
+                }
+            }
+            if(!squeezeBlockers.isEmpty()&&!canWakeForNestExit(squeezeBlockers.getFirst(),urgentHeld))
+                GameplayLog.limited(actor,"home","exit_hop_failed",400,
+                        "nest exit stalled held={} at={} doors={} nest={}",held,GameplayLog.at(actor.position()),doors.size(),bed.getBlockPos());
         }
         var rim=NestDoorway.rim(actor,bed);
         for(var door:doors){
             if(aim(door,false,rim)!=null){
                 bedBlocker=null;
+                bedSqueezePeer=-1;
+                bedSqueezeTick=-1000;
                 if(SurfaceApproach.at(actor,door))return false;
                 bedStep(rim,door,speed);
                 return true;
@@ -807,11 +857,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                     }
                 }
             }
-            if(!birthInNest(actor,bed)){
-                boolean urgentExit=urgentNestExit(actor);
+            if(!birthHeld){
                 for(var blocker:candidates){
-                    if(!canWakeForNestExit(blocker,urgentExit)||triedWakeRecently(blocker))continue;
-                    boolean overrideNone=urgentExit||!blocker.life().inSleepTime()&&actor.life().nutrition()<40;
+                    boolean wakeable=canWakeForNestExit(blocker,urgentHeld);
+                    if(!YieldRule.shouldRetryBedWake(urgentHeld,birthHeld,wakeable,wakeTriedAgo(blocker),WakeMath.RETRY))continue;
+                    boolean overrideNone=urgentHeld||!blocker.life().inSleepTime()&&actor.life().nutrition()<40;
                     if(overrideNone||!declinedWakeRecently(blocker)){
                         var style=PeerWake.choose(actor,blocker);
                         if(style==WakeMath.Style.NONE&&overrideNone){
@@ -871,7 +921,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Urgent reasons to leave a blocked nest (excludes low energy so a tired, fed body does not disturb night rest). */
     private static boolean urgentNestExit(YukkuriEntity actor) {
         var life = actor.life();
-        return life.nutrition() < HungerDrive.URGENT || actor.isPanicking() || actor.isOnFire() || actor.isInWaterOrBubble()
+        return life.nutrition() < HungerDrive.URGENT || actor.isPanicking() || actor.isOnFire() || actor.inHostileWater()
                 || life.toiletPressure() >= 90 || life.wetness() > 40 || actor.family().stemFoodUrgent();
     }
 
@@ -883,10 +933,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && (y.family().laboring() || y.family().birthDuty() || y.family().awaitingLanding())).isEmpty();
     }
 
-    /** Sleepers that may be woken to clear a blocked nest doorway: never newborns, the ill, birth participants, or night rest for a fed body. */
+    /** True while an urgent nest-exit squeeze is actively slipping past {@code peer} (lets BodyContact glide past without bouncing back). */
+    public boolean squeezingPast(Entity peer) {
+        return peer != null && peer.getId() == bedSqueezePeer && level.getGameTime() - bedSqueezeTick <= 2
+                && mob instanceof YukkuriEntity actor && urgentNestExit(actor) && NestDoorway.leaving(actor) != null;
+    }
+
+    /** Sleepers that may be woken to clear a blocked nest doorway: never babies still needing newborn care, the ill, birth participants, or night rest for a fed body. */
     private static boolean canWakeForNestExit(YukkuriEntity blocker, boolean urgentExit) {
         return blocker.life().isSleeping() && blocker.life().wakeableByVoice() && !blocker.coldStiff()
-                && !blocker.childhood().isNewborn() && !blocker.newbornStage()
+                && !blocker.childhood().needsNewbornCare() && !blocker.newbornStage()
                 && !blocker.body().dying() && !blocker.body().weak() && !blocker.body().sick() && blocker.body().mold() == 0
                 && !blocker.family().laboring() && !blocker.family().birthDuty() && !blocker.family().awaitingLanding()
                 && (!blocker.life().inSleepTime() || urgentExit);
@@ -1107,12 +1163,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private final Map<UUID, Long> wakeTried = new HashMap<>();
     private UUID wakeDeclined;
     private long wakeDeclinedAt = -1000;
-    boolean triedWakeRecently(Entity sleeper) {
+    private long wakeTriedAgo(Entity sleeper) {
         long now = level.getGameTime();
         Long at = wakeTried.get(sleeper.getUUID());
-        if (at == null) return false;
-        if (now - at >= WakeMath.RETRY) { wakeTried.remove(sleeper.getUUID()); return false; }
-        return true;
+        if (at == null) return Long.MAX_VALUE;
+        if (now - at >= WakeMath.RETRY) { wakeTried.remove(sleeper.getUUID()); return Long.MAX_VALUE; }
+        return now - at;
+    }
+    boolean triedWakeRecently(Entity sleeper) {
+        return wakeTriedAgo(sleeper) < WakeMath.RETRY;
     }
     void triedWake(Entity sleeper) {
         long now = level.getGameTime();

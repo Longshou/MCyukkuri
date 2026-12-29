@@ -258,15 +258,24 @@ class MigrationBalanceTest {
         assertTrue(starvingCloser < unsearchedAway);
         assertTrue(unsearchedAway < bareCloser);
 
-        var memory = new io.github.longshou.mcyukkuri.life.HungerDrive.BareSpots();
-        memory.remember(10, 20, 1000L);
-        assertTrue(memory.bare(15, 20, 1100L));
-        assertFalse(memory.bare(20, 20, 1100L));
-        assertFalse(memory.bare(15, 20, 3500L));
-        for (int i = 0; i < 20; i++) memory.remember(i * 10.0, 0.0, 4000L);
-        assertFalse(memory.bare(0, 0, 4000L));
-        assertTrue(memory.bare(190, 0, 4000L));
-        memory.forget();
-        assertFalse(memory.bare(190, 0, 4000L));
+        var memory = new FoodPlaces();
+        memory.noteBare(10, 20, 1000L);
+        assertTrue(memory.isBare(15, 20, 1100L));
+        assertFalse(memory.isBare(20, 20, 1100L));
+        assertFalse(memory.isBare(15, 20, 3500L));
+        for (int i = 0; i < 20; i++) memory.noteBare(i * 10.0, 0.0, 4000L);
+        assertFalse(memory.isBare(0, 0, 4000L));
+        assertTrue(memory.isBare(190, 0, 4000L));
+        // Good food clears an overlapping bare mark; forgetBare keeps good spots intact.
+        memory.noteGood(190, 64, 0, 0, true, 0.7, 4050L);
+        assertFalse(memory.isBare(190, 0, 4050L));
+        assertTrue(memory.recall(188, 64, 0, 32, 0.2, 4050L, p -> true) != null);
+        memory.noteBare(50, 50, 4100L);
+        memory.forgetBare();
+        assertFalse(memory.isBare(50, 50, 4100L));
+        assertTrue(memory.recall(188, 64, 0, 32, 0.2, 4100L, p -> true) != null);
+        memory.visited(190, 64, 0, false, 4100L);
+        assertTrue(memory.recall(188, 64, 0, 32, 0.2, 4200L, p -> true) == null);
+        assertTrue(memory.recall(188, 64, 0, 32, 0.2, 4100L + FoodPlaces.NO_WAY_WAIT, p -> true) != null);
     }
 }

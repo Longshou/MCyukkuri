@@ -18,7 +18,7 @@
       "art/source/placement-fit/swatches/marisa.png": "7af6ed1f5e6ac77508cb148089f10cb4bf7b9d76",
       "art/source/placement-fit/swatches/marisa_bean.png": "90774e993c32b102aad52ac224d683bf8bfff492",
       "art/source/placement-fit/swatches/marisa_face.png": "e65e79bb4cfb34d1f83c67024ace37b262e8dc4e",
-      "art/source/placement-fit/swatches/marisa_kotatsu.png": "b2b6b33b001fe86b6d8ef36cc2e378967c1e8fe2",
+      "art/source/placement-fit/swatches/marisa_kotatsu.png": "59dae4a9afaa28d9014f986f06703ad2d28a0f06",
       "art/source/placement-fit/swatches/marisa_sparse.png": "946a148289da6ec5216e47194c538c3d84caba23",
       "art/source/placement-fit/swatches/marisa_tsumuri.png": "91cbd22ce57975ad61e7d515b38db655285fcb0a",
       "art/source/placement-fit/swatches/myon.png": "3415bc2fc37d6f56f08eb060d35ee45e2916c2a0",
@@ -135,11 +135,11 @@
       "standards/yukkuri-library/drafts/rapem-alice/variant/state_recover.png": "d2a1d8b336ec3b57923339d9435678a0295e1f23",
       "standards/yukkuri-library/expressions/presets/open_drool.json": "fedb3ff9d2a568ca4ac234c62ddb3d78e479aaca",
       "standards/yukkuri-library/expressions/presets/squeezed_cry_tears.json": "544e7428ed4a47c8a970fd0fcce5d0ac52da4be9",
-      "standards/yukkuri-library/provenance/standard-expressions.json": "b68d807cd8d418e431e090989f5ffd2d03e1e54d"
+      "standards/yukkuri-library/provenance/standard-expressions.json": "4660b8c7aebb97df890b3f74393938fdd3a2933e"
     }
   },
   "listed": {},
   "producers": {
-    "placement-fit": "f06739e812fbcece"
+    "placement-fit": "92056054a7b16513"
   }
 }

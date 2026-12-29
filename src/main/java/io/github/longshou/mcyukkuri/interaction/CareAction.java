@@ -28,7 +28,9 @@ public enum CareAction {
     /** Finger pointing at the crosshair's place (pet/PetCommands): requires sight to begin, never heard through walls. */
     CMD_POINT(60,0),
     /** Site-specific shears cuts replacing the old single sterilize action: forehead stalk root and navel birth opening. */
-    STERILIZE_STALK(61,CareAction.SHEARS), STERILIZE_BELLY(62,CareAction.SHEARS);
+    STERILIZE_STALK(61,CareAction.SHEARS), STERILIZE_BELLY(62,CareAction.SHEARS),
+    /** Takes a worn raincoat off the owner's pet and returns the item. */
+    REMOVE_RAINCOAT(63,0);
 
     /** The care wheel's actions are group 0; the shop card's are group SHOP. */
     public static final int SHOP = 3;

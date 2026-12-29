@@ -20,11 +20,24 @@ public final class HomesteadScore {
 
     /** Higher is better; returns {@link Double#NEGATIVE_INFINITY} for wet or open-sky meadow sites. */
     public static double score(Site site) {
+        return score(site, false);
+    }
+
+    /** Same dry-roof requirement, with {@code waterEdge} favouring homes right beside water (amphibious species). */
+    public static double score(Site site, boolean waterEdge) {
         if (!acceptableHome(site)) return Double.NEGATIVE_INFINITY;
         double roofScore = site.roof() == Roof.SOLID ? 40.0 : 15.0;
         double windScore = Math.min(4, Math.max(0, site.windBanks())) * 6.0;
-        double waterScore = site.waterDist() <= 1 ? -15.0 : site.waterDist() == 2 ? -6.0 : 0.0;
-        if (site.drinkWaterNear()) waterScore += 5.0;
+        double waterScore = waterEdge
+                ? switch (Math.max(0, site.waterDist())) {
+                    case 0, 1 -> 22.0;
+                    case 2 -> 16.0;
+                    case 3 -> 10.0;
+                    case 4 -> 4.0;
+                    default -> -12.0;
+                }
+                : site.waterDist() <= 1 ? -15.0 : site.waterDist() == 2 ? -6.0 : 0.0;
+        if (!waterEdge && site.drinkWaterNear()) waterScore += 5.0;
         double foodScore = Math.min(16.0, Math.max(0, site.foodNear()) * 2.0);
         double spacingScore = site.otherFamilyDist() < 12.0 ? -40.0 : site.otherFamilyDist() < 18.0 ? -10.0 : 8.0;
         return roofScore + windScore + waterScore + foodScore + spacingScore - 0.4 * Math.max(0.0, site.travelDist());

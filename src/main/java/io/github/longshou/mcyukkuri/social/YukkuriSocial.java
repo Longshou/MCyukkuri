@@ -330,6 +330,8 @@ public final class YukkuriSocial implements MotorOwner {
     public static void quarrelled(YukkuriEntity a, YukkuriEntity b) {
         a.social().rememberQuarrel(b);
         b.social().rememberQuarrel(a);
+        a.independence().notedQuarrel(b);
+        b.independence().notedQuarrel(a);
     }
     private void rememberQuarrel(YukkuriEntity peer) {
         quarrelPeer = peer.getUUID();
@@ -1651,7 +1653,7 @@ public final class YukkuriSocial implements MotorOwner {
             relations.relate(entity.getUUID(), peer.getUUID(), 1);
     }
     private boolean urgent() {
-        return entity.life().nutrition() < 15 || entity.life().energy() < 15 || entity.isInWaterOrBubble()&&!ownsBodyInWater()
+        return entity.life().nutrition() < 15 || entity.life().energy() < 15 || entity.inHostileWater()&&!ownsBodyInWater()
                 || entity.isOnFire() || entity.mind().nonYukkuri();
     }
     private boolean contactReady(Entity other) {

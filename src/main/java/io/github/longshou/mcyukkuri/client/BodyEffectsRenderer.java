@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.life.UrinePuddleMath;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
@@ -208,6 +210,33 @@ public final class BodyEffectsRenderer {
                 int puff = burst.age / DISSOLVE_STEP;
                 if (puff < DISSOLVE_PUFFS) emitDissolvePuff(mc.level, burst, puff);
                 if (puff >= DISSOLVE_PUFFS - 1) it.remove();
+            }
+        }
+        emitUnderwaterBubbles(mc.level, now);
+    }
+
+    /** Soft rising bubbles for amphibious bodies living underwater (faster bursts while speaking muffled lines). */
+    private static void emitUnderwaterBubbles(ClientLevel level, long now) {
+        var rng = level.random;
+        for (var entity : level.entitiesForRendering()) {
+            if (!(entity instanceof YukkuriEntity y) || !y.isAlive() || y.isPassenger()
+                    || !y.profile().amphibious() || !y.isInWaterOrBubble()) continue;
+            boolean speaking = now >= y.speechStart() && now < y.speechEnd();
+            boolean sleeping = Behaviors.SLEEP.equals(y.getBehaviorId());
+            int period = speaking ? 6 : sleeping ? 36 : 18;
+            if ((now + y.getId()) % period != 0) continue;
+            int count = speaking ? 2 : 1;
+            double rad = Math.toRadians(y.getYRot());
+            double front = Math.max(.18, y.getBbWidth() * .38);
+            double bx = y.getX() - Math.sin(rad) * front;
+            double bz = y.getZ() + Math.cos(rad) * front;
+            double by = y.getY() + Math.max(.16, y.getBbHeight() * .55);
+            for (int i = 0; i < count; i++) {
+                level.addParticle(ParticleTypes.BUBBLE,
+                        bx + (rng.nextDouble() - .5) * .16,
+                        by + (rng.nextDouble() - .5) * .08,
+                        bz + (rng.nextDouble() - .5) * .16,
+                        0, .035, 0);
             }
         }
     }

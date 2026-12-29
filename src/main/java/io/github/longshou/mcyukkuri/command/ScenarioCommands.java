@@ -283,7 +283,12 @@ public final class ScenarioCommands {
                         .then(Commands.argument("father", EntityArgument.entity()).executes(c -> pending(c, null))
                                 .then(Commands.argument("childStand", Vec3Argument.vec3()).executes(c -> pending(c, Vec3Argument.getVec3(c, "childStand")))))))
                 .then(Commands.literal("tool_click").then(Commands.argument("target", EntityArgument.entity())
-                        .then(Commands.argument("action", StringArgumentType.word()).executes(ScenarioCommands::toolClick))))
+                        .then(Commands.argument("action", StringArgumentType.word())
+                                .executes(c -> toolClick(c, null))
+                                .then(Commands.argument("offhand", StringArgumentType.word())
+                                        .executes(c -> toolClick(c, StringArgumentType.getString(c, "offhand")))))))
+                .then(Commands.literal("stem_supply_near").then(Commands.argument("item", StringArgumentType.word())
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 16)).executes(ScenarioCommands::stemSupplyNear))))
                 .then(Commands.literal("staff_tool").then(Commands.argument("staff", EntityArgument.entity())
                         .then(Commands.literal("use").then(Commands.argument("target", EntityArgument.entity())
                                 .executes(c -> staffTool(c, "use"))))
@@ -320,6 +325,8 @@ public final class ScenarioCommands {
                         .then(Commands.literal("away").executes(c -> ownerAt(c, 30)))
                         // in front of the pet, facing it from twelve blocks: a call to come has to carry across the yard
                         .then(Commands.literal("far").executes(c -> ownerAt(c, 12)))))
+                .then(Commands.literal("observer_at").then(Commands.argument("target", EntityArgument.entity())
+                        .then(Commands.literal("watch").executes(c -> observerAt(c, 2.2, 0, true, false)))))
                 .then(Commands.literal("hold").then(Commands.argument("targets", EntityArgument.entities())
                         .then(Commands.literal("on").executes(c -> hold(c, true)))
                         .then(Commands.literal("off").executes(c -> hold(c, false)))))
@@ -1067,7 +1074,27 @@ public final class ScenarioCommands {
         return 1;
     }
 
-    private static int toolClick(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+    private static int stemSupplyNear(CommandContext<CommandSourceStack> c) {
+        String name = StringArgumentType.getString(c, "item");
+        int count = IntegerArgumentType.getInteger(c, "count");
+        var stack = switch (name) {
+            case "sugar" -> new ItemStack(Items.SUGAR);
+            case "orange_juice" -> new ItemStack(ModItems.ORANGE_JUICE.get());
+            default -> ItemStack.EMPTY;
+        };
+        if (stack.isEmpty()) return 0;
+        var level = c.getSource().getLevel();
+        var center = BlockPos.containing(c.getSource().getPosition());
+        for (var pos : BlockPos.betweenClosed(center.offset(-4, -2, -4), center.offset(4, 2, 4))) {
+            if (level.getBlockEntity(pos) instanceof io.github.longshou.mcyukkuri.family.DetachedStemBlockEntity stem && stem.bottled()) {
+                int added = 0;
+                for (int i = 0; i < count; i++) if (stem.supply(stack)) added++;
+                return added;
+            }
+        }
+        return 0;
+    }
+    private static int toolClick(CommandContext<CommandSourceStack> c, String offhandName) throws CommandSyntaxException {
         var target = yukkuri(c, "target");
         String key = StringArgumentType.getString(c, "action");
         var action = Arrays.stream(CareAction.values()).filter(value -> value.key().equals(key)).findFirst().orElse(null);
@@ -1085,9 +1112,18 @@ public final class ScenarioCommands {
             player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         }
         var previous = player.getMainHandItem();
+        var previousOff = player.getOffhandItem();
         try {
             var tool = new ItemStack(action.shears() ? Items.SHEARS : action.tool.item());
             player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+            if (offhandName != null) {
+                var offhand = switch (offhandName) {
+                    case "water" -> net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER);
+                    case "orange_juice" -> new ItemStack(ModItems.ORANGE_JUICE.get());
+                    default -> ItemStack.EMPTY;
+                };
+                player.setItemInHand(InteractionHand.OFF_HAND, offhand);
+            }
             if (action.shears()) {
                 var site = action.sterilizes() ? SterilizationTarget.pick(player, target) : SterilizationSite.Site.NONE;
                 var menu = new CareMenu(0, player.getInventory(), target.getId(), true, false, false, null, site);
@@ -1101,6 +1137,7 @@ public final class ScenarioCommands {
             return tool.interactLivingEntity(player, target, InteractionHand.MAIN_HAND).consumesAction() ? 1 : 0;
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, previous);
+            if (offhandName != null) player.setItemInHand(InteractionHand.OFF_HAND, previousOff);
             if (OperatorHands.firstPerson() && present instanceof ServerPlayer operator) {
                 operator.setPos(prevPos);
                 operator.setYRot(prevYaw);
@@ -1320,6 +1357,12 @@ public final class ScenarioCommands {
             case "premium_grain" -> new ItemStack(ModItems.GRAIN_PREMIUM.get());
             case "orange_juice" -> new ItemStack(ModItems.ORANGE_JUICE.get());
             case "sweet_candy" -> new ItemStack(ModItems.SWEET_CANDY.get());
+            case "custard_pudding" -> new ItemStack(ModItems.CUSTARD_PUDDING.get());
+            case "spicy_grain" -> new ItemStack(Consumables.ITEMS.get(Consumables.Kind.SPICY).get());
+            case "short_grass" -> new ItemStack(Items.SHORT_GRASS);
+            case "apple" -> new ItemStack(Items.APPLE);
+            case "sweet_berries" -> new ItemStack(Items.SWEET_BERRIES);
+            case "brown_mushroom" -> new ItemStack(Items.BROWN_MUSHROOM);
             case "yogurt_drink" -> new ItemStack(Consumables.ITEMS.get(Consumables.Kind.YOGURT).get());
             default -> null;
         };

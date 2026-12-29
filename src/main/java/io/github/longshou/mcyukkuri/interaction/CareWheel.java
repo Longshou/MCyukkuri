@@ -56,7 +56,7 @@ public final class CareWheel {
             new Group("warm", List.of("rub", "lift", "praise")),
             new Group("talk", List.of("ask", "ask_good", "question", "decline_event")),
             new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_point", "cmd_nest", "allow_eat")),
-            new Group("wear", List.of("unwrap", "take_accessory", "remove_badge")),
+            new Group("wear", List.of("unwrap", "remove_raincoat", "take_accessory", "remove_badge")),
             new Group("discipline", List.of("cold", "flick", "dislike", "lay_down")),
             new Group("play", List.of("sing", "exercise", "lie_command", "show_rump")));
     private static final List<Group> FREE = single("lift", "rub", "sing", "adopt", "decline_event", WheelService.PROFILE,
@@ -66,7 +66,7 @@ public final class CareWheel {
     private static final List<Group> SUSPECTED = single("question", "cold", "flick", "rub", FULL_WHEEL);
     private static final List<Group> SERVING = single("allow_eat", "cold", "flick", FULL_WHEEL);
     private static final List<Group> BOUND = single("release", "cold", "flick", "take_accessory");
-    private static final List<Group> CARRIED = single("praise", WheelService.PROFILE, "unwrap", "take_accessory", "flick", "cold");
+    private static final List<Group> CARRIED = single("praise", WheelService.PROFILE, "unwrap", "remove_raincoat", "take_accessory", "flick", "cold");
     private static final List<Group> DISTANT = single("cmd_come", "cmd_follow", "cmd_nest", "cold", "cmd_stay", "question", WheelService.PROFILE);
     private static final List<Group> YARD = single(WheelService.HAIL, "cmd_come", "cmd_follow", "cmd_nest", "cmd_stay");
 

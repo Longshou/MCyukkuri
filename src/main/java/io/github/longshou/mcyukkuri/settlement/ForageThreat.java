@@ -34,7 +34,7 @@ public final class ForageThreat {
 
     private static boolean threatZone(YukkuriEntity forager, BlockPos site, BlockPos sighting, int strength, long ageTicks, long fadeTicks) {
         if (sighting == null || !PlantSites.excludes(strength, site.getX() - sighting.getX(), site.getZ() - sighting.getZ(),
-                forager.life().nutrition(), HungerDrive.URGENT, ageTicks, fadeTicks)) return false;
+                forager.life().nutrition(), HungerDrive.URGENT, ageTicks, fadeTicks, forager.life().personality().boldness())) return false;
         // One throttle bucket per forager (not per grass block) so scanning a meadow never floods the log.
         int suppressed = GameplayLog.admit(forager, "forage", "threat_zone", 200);
         if (suppressed >= 0) GameplayLog.limitedEvent(forager, "forage", suppressed,

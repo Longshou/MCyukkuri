@@ -150,12 +150,23 @@ final class Ashore implements Intent {
     /** The landing she makes for a bank she has in mind (the food she is hungry for across the water, the child she left on the far
      *  bank): the edge nearest {@code toward}, not the nearest to the hull. */
     static Ashore come(YukkuriEntity owner, BlockPos toward) {
+        return come(owner, toward, false);
+    }
+
+    /** As {@link #come(YukkuriEntity, BlockPos)}; when {@code leaveBare} is true, stepping ashore marks the left water cell bare. */
+    static Ashore come(YukkuriEntity owner, BlockPos toward, boolean leaveBare) {
         var out = new Ashore(owner, Purpose.COME);
         out.toward = toward;
+        if (leaveBare) {
+            var hat = AquaticLife.hat(owner);
+            if (hat != null) out.leftCell = hat.blockPosition();
+        }
         return out;
     }
     /** The bank she means to land on, or null for the nearest. */
     private BlockPos toward;
+    /** Water cell she leaves behind because no food was found there; marked bare once she actually steps ashore. */
+    private BlockPos leftCell;
     static Ashore reclaim(YukkuriEntity owner) { return new Ashore(owner, Purpose.RECLAIM); }
 
     /** Paddled in against the bank her young is on, she stays aboard and calls it: it comes aboard by itself (its own boarding checks
@@ -174,6 +185,8 @@ final class Ashore implements Intent {
     private boolean reclaim() { return purpose == Purpose.RECLAIM; }
     /** She calls a young aboard from the hull she lies in, rather than landing on the bank. */
     boolean calling() { return purpose == Purpose.CALL; }
+    /** She is carrying out a landing ashore (not a reclaim or a call from the water). */
+    boolean landing() { return purpose == Purpose.COME; }
 
     /** An unsailed young only asks for its hat when it can do something from a reachable stand. */
     static boolean canReclaim(YukkuriEntity body, PlacedHatEntity hat) {
@@ -538,7 +551,7 @@ final class Ashore implements Intent {
                 boolean first = setDown.add(putBack.getUUID());
                 GameplayLog.limited(owner, "aquatic", "land.carry_refused", WAIT, "land hop with held child refused child={} first={} reason={}",
                         putBack.getUUID(), first, owner.motor().last());
-                if (first) {
+                if (first && hat.restSpot(putBack) != null && Release.counted(putBack, hat).check(owner).ok()) {
                     attemptedReleases.add(putBack.getUUID());
                     return List.of(() -> new Step.Do(Release.counted(putBack, hat)));
                 }
@@ -776,6 +789,13 @@ final class Ashore implements Intent {
         if (!tried.add(edge.stand())) { landing = null; return paddle(hat); }
         var dock = dockPoint(hat, edge);
         if (sameMove(dock)) { landing = null; return paddle(hat); }
+        // Already lying at this dock: never issue a zero-tick paddle back onto it.
+        if (dock.subtract(hat.position()).horizontalDistance() <= DOCKED) {
+            if (!Waters.moored(hat) && settledAt.add(edge.stand()))
+                return List.of(() -> new Step.Wait(() -> Waters.moored(hat), WAIT, Behaviors.BOAT_DRIFT));
+            landing = null;
+            return paddle(hat);
+        }
         recordMove(dock);
         var paddle = dockPaddle(hat, dock);
         return List.of(() -> new Step.Do(paddle));
@@ -1015,6 +1035,11 @@ final class Ashore implements Intent {
     }
 
     @Override public void ended(IntentRunner.Result result) {
+        if (leftCell != null && AquaticLife.ashore(owner)) {
+            owner.forageTrip().pilfer().noteBare(leftCell, owner.level().getGameTime());
+            GameplayLog.event(owner, "aquatic", "left bare water at={}", leftCell.toShortString());
+            leftCell = null;
+        }
         if (result == IntentRunner.Result.DONE) {
             boolean seeking = owner.family().headcount().seekingAny() || owner.kinWitness().seekingKin();
             owner.family().headcount().look();

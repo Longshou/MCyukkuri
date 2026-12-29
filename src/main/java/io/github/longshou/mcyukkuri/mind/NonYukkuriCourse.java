@@ -72,6 +72,27 @@ public final class NonYukkuriCourse {
     }
 
     /**
+     * Recovery goal (in quarter-tick points) to heal out of {@code Course.FRENZY} with company or kin comfort.
+     * Ranges 800..2000 ticks (40..100 s) with standing kin, ~3x faster under active comfort, ~4x slower with only a peaceful peer.
+     */
+    public static int frenzyRecoveryGoal(int attachment, int selfControl) {
+        float t = .6f * unit(selfControl) + .4f * (1f - unit(attachment));
+        return Math.round(lerp(800, 2000, t)) * 4;
+    }
+
+    /**
+     * Advances {@code Course.FRENZY} recovery by one tick: hurt resets progress, active comfort heals 3x faster than standing kin,
+     * a peaceful peer/kind human heals gently, and solitude decays slowly.
+     */
+    public static int stepFrenzyRecovery(int current, boolean hurt, boolean comforted, boolean hasKin, boolean hasPeaceful) {
+        if (hurt) return 0;
+        if (comforted) return current + 12;
+        if (hasKin) return current + 4;
+        if (hasPeaceful) return current + 1;
+        return Math.max(0, current - 1);
+    }
+
+    /**
      * Advances the pre-onset breakdown clock by one tick.
      *
      * <p>An acute blow (or standing pressure) at or above {@code breakpoint} advances toward onset even when only

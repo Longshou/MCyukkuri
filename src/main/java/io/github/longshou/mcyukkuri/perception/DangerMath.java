@@ -168,19 +168,34 @@ public final class DangerMath {
         return Math.max(1_200L, Math.round(base * nerve));
     }
 
-    /** Whether a remembered danger place still keeps this body away given its current hunger. */
+    /** Small remainder kept on the exclusion radius for a very fresh sighting (first 10% of fadeTicks), stronger for timid bodies. */
+    public static double freshFloor(long ageTicks, long fadeTicks, int boldness) {
+        if (fadeTicks <= 0L) return 0.0;
+        long window = Math.max(1L, fadeTicks / 10L);
+        long age = Math.max(0L, ageTicks);
+        if (age >= window) return 0.0;
+        double bold = Math.clamp(boldness, 0, 100) / 100.0;
+        return (0.25 - 0.12 * bold) * (1.0 - (double) age / window);
+    }
+
+    /** Whether a remembered danger place still keeps this body away given its current hunger and boldness. */
     public static boolean placeExcludes(float intensity, double dx, double dz, float nutrition, float urgentNutrition,
-                                        long ageTicks, long fadeTicks) {
+                                        long ageTicks, long fadeTicks, int boldness) {
         if (intensity <= ACTIVE_FLOOR || fadeTicks <= 0L) return false;
-        double hungerNerve = urgentNutrition <= 0 ? 1.0 : Math.clamp(nutrition / urgentNutrition, 0.0, 1.0);
+        double hungerNerve = hungerRelief(nutrition, urgentNutrition, boldness);
         double ageWeight = Math.clamp(1.0 - (double) Math.max(0L, ageTicks) / fadeTicks, 0.0, 1.0);
-        double radius = (8.0 + 8.0 * Math.clamp(intensity, 0f, 1f)) * hungerNerve * ageWeight;
+        double fresh = nutrition <= 2.0f ? 0.0 : freshFloor(ageTicks, fadeTicks, boldness);
+        double nerve = Math.max(hungerNerve * ageWeight, fresh);
+        double radius = (8.0 + 8.0 * Math.clamp(intensity, 0f, 1f)) * nerve;
         return radius > 0.5 && dx * dx + dz * dz <= radius * radius;
     }
 
-    /** Factor (0..1) scaling how much danger suppresses hunger-driven eating/foraging: starving overrides old fear. */
-    public static double hungerRelief(float nutrition, float urgentNutrition) {
-        return ramp(nutrition, 10.0, Math.max(12.0, urgentNutrition));
+    /** Factor (0..1) scaling how much danger suppresses hunger-driven eating/foraging, shifted by boldness (timid dares later, yet before starving death). */
+    public static double hungerRelief(float nutrition, float urgentNutrition, int boldness) {
+        double bold = Math.clamp(boldness, 0, 100) / 100.0;
+        double low = 3.0 + 10.0 * bold;
+        double high = Math.max(low + 4.0, Math.max(12.0, urgentNutrition) - 8.0 + 14.0 * bold);
+        return ramp(nutrition, low, high);
     }
 
     /** How much laid-down food eaten while the giver keeps distance reduces remembered strength. */

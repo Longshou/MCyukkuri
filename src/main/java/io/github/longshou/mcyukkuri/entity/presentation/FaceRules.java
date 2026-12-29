@@ -164,8 +164,99 @@ public final class FaceRules {
         public int tail() { return tail; }
     }
 
+    /** Maximum ticks an ordinary activity waits for a running performance row to finish its clip. */
+    public static final int WAIT_FINISH_MAX = 40;
+    /** Maximum ticks a non-reflex urgent need or danger waits for a clip seam before taking over. */
+    public static final int SEAM_MAX_WAIT = 20;
+    /** Short leaving face shown when a non-reflex urgent takeover ends a running performance at a seam. */
+    public static final int LEAVE_FACE_TICKS = MIN_HOLD[0];
+    /** Minimum ticks before a non-override background change may flip straight back to the previous face. */
+    public static final int SETTLE_TICKS = MIN_HOLD[2];
+
+    /** How a newcomer may take a body from a running non-decorative performance. */
+    public enum Takeover { IMMEDIATE, AT_SEAM, WAIT }
+
+    /**
+     * Weighs who may take a body from a running performance: physical reflexes cut immediately, non-reflex urgent needs or danger
+     * take over at a clip seam with a short leaving face, and ordinary work waits out the second or two left in the clip.
+     */
+    public static Takeover preempts(boolean physicalOrReflex, boolean urgentOrDanger, boolean runningPerformance,
+                                    boolean decorative, long remainingTicks) {
+        if (!runningPerformance || decorative || physicalOrReflex) return Takeover.IMMEDIATE;
+        if (urgentOrDanger) return Takeover.AT_SEAM;
+        return remainingTicks > 0 && remainingTicks <= WAIT_FINISH_MAX ? Takeover.WAIT : Takeover.IMMEDIATE;
+    }
+
+    /** Whether a running clip has reached a seam (or waited out its short seam cap) for a non-reflex urgent takeover. */
+    public static boolean seamReady(long elapsedTicks, int clipTicks, long remainingTicks, long waitedTicks) {
+        return remainingTicks <= MIN_HOLD[0] || waitedTicks >= SEAM_MAX_WAIT
+                || clipTicks > 0 && elapsedTicks >= MIN_HOLD[0] && elapsedTicks % clipTicks <= 2;
+    }
+
+    /** Short neutral or worry leaving face when a non-reflex urgent takeover ends a running performance. */
+    public static String leaveFace(String fromFace) {
+        Mood mood = Mood.of(fromFace);
+        return mood == Mood.JOY || mood == Mood.NEUTRAL ? BRIDGE : "confused_small";
+    }
+
+    /**
+     * Whether a performance row may begin right now: a row that cannot show on this body or whose non-urgent line cannot be spoken
+     * now is not begun (its line is not spoken).
+     */
+    public static boolean canBeginRow(boolean forced, boolean urgent, boolean ownerReply, boolean bodyLocked,
+                                      boolean sleeping, boolean activeEating, boolean mouthObstructed,
+                                      boolean hasLine, boolean midSentence, boolean blockedQueue, boolean muted) {
+        if (forced) return true;
+        if (bodyLocked || sleeping && !urgent || activeEating && !urgent) return false;
+        if (!hasLine || urgent) return true;
+        if (muted || mouthObstructed || blockedQueue) return false;
+        return ownerReply || !midSentence;
+    }
+
+    /** Whether {@code a} and {@code b} belong to the same registry face family (true when either is unclassified). */
+    public static boolean sameFamily(String a, String b) {
+        if (a == null || b == null || a.equals(b)) return true;
+        String fa = family(a), fb = family(b);
+        return fa.isEmpty() || fb.isEmpty() || fa.equals(fb);
+    }
+
+    /** Whether a newcomer beat opening on {@code incoming} respects the 10-tick reading floor of {@code shown} (same-family steps pass). */
+    public static boolean beatFloorServed(boolean urgent, String shown, String incoming, long held) {
+        return urgent || shown == null || shown.isEmpty() || sameFamily(shown, incoming) || held >= MIN_HOLD[0];
+    }
+
+    /**
+     * Whether a body addressing {@code listener} should turn/hold facing toward it (skipping flight/panic, holds, purposeful sulk or
+     * shame turn-aways, and side-pressed nuzzles).
+     */
+    public static boolean shouldFaceAddressee(boolean physicalLock, boolean fleeingOrPanicking, boolean purposefulTurnAway,
+                                              boolean sidePressed, boolean canTurnBody, boolean movingOrRunning,
+                                              boolean motorFree, boolean wantBodyTurn) {
+        if (physicalLock || fleeingOrPanicking || purposefulTurnAway || sidePressed) return false;
+        return !wantBodyTurn || canTurnBody && !movingOrRunning && motorFree;
+    }
+
     /** A newcomer replaces the running hold only when its tier is not lower (urgent and bound ones are decided by the caller). */
     public static boolean replaces(Tier running, Tier incoming) { return incoming.compareTo(running) >= 0; }
+
+    /**
+     * Prevents a non-urgent reaction or performance row from jumping straight to the opposite emotional pole
+     * (positive &lt;-&gt; negative) before the running face has read out its anti-flicker {@code minHold}.
+     */
+    public static boolean blocksCrossPolarityUnderHold(boolean urgent, boolean open, boolean bound,
+                                                       long held, int minHold, String runningFace, String incomingFace) {
+        if (urgent || open || bound || held >= minHold) return false;
+        String from = pole(runningFace), to = pole(incomingFace);
+        return ("positive".equals(from) && "negative".equals(to))
+                || ("negative".equals(from) && "positive".equals(to));
+    }
+
+    /** A body actively in pain (not fighting on or pressing a hunt) or suffering spice never wears a non-reflex joy reaction or linger. */
+    public static boolean blocksJoyOnDiscomfort(boolean reflex, boolean spicy, boolean pain,
+                                                boolean fightsOn, boolean pressingHunt, String face) {
+        if (reflex || Mood.of(face) != Mood.JOY) return false;
+        return spicy || pain && !fightsOn && !pressingHunt;
+    }
 
     /**
      * Rule 4 admission of a reaction: an urgent event or an open slot takes it; while the face's own line is still sounding a plain
@@ -380,8 +471,8 @@ public final class FaceRules {
      * nothing waiting is kept: the next beat is admitted against this record before it starts ({@link FaceRules#lead}).
      */
     public static final class Gate {
-        private String last;
-        private long since;
+        private String last, prev, lastFamily = "";
+        private long since, familySince;
         private String polar;
         private long polarSeen, calmSince = -1;
         /** The authored clip or moment timeline whose face is showing (null: none): its later faces are not judged again. */
@@ -392,6 +483,11 @@ public final class FaceRules {
 
         /** Whether the face shown last has read out its floor, so that {@code face} would show at once. */
         public boolean floorServed(String face, long now) { return last == null || face.equals(last) || now - since >= MIN_HOLD[0]; }
+
+        /** Whether a non-urgent beat opening on {@code incoming} respects the 10-tick reading floor of the current face family shown before it. */
+        public boolean beatFloorServed(String face, long now) {
+            return FaceRules.beatFloorServed(false, last, face, now - familySince);
+        }
 
         /**
          * The family of the face a change to {@code face} would cross from now (null: none): the last face of a side whose exit pair leads
@@ -450,6 +546,7 @@ public final class FaceRules {
             long held = now - since;
             int min = MIN_HOLD[shown.family().equals(wanted.family()) ? 0 : shown.intensity()];
             if (held < MIN_HOLD[0]) return MIN_HOLD[0];
+            if (!fresh && face.equals(prev) && !shown.family().equals(wanted.family()) && held < SETTLE_TICKS) return SETTLE_TICKS;
             return !fresh && held >= HOLD_FROM && held < min ? min : 0;
         }
 
@@ -476,7 +573,14 @@ public final class FaceRules {
         }
 
         private void seen(String face, long now) {
-            if (!face.equals(last)) { last = face; since = now; }
+            if (!face.equals(last)) {
+                String fam = family(face);
+                if (last == null || fam.isEmpty() || !fam.equals(lastFamily)) {
+                    lastFamily = fam;
+                    familySince = now;
+                }
+                prev = last; last = face; since = now;
+            }
             String pole = pole(face);
             if (pole.equals("positive") || pole.equals("negative") || pole.equals("vacant")) {
                 polar = face;

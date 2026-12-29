@@ -247,6 +247,7 @@ final class ScenarioSetup {
         for (var cell : plan.cells()) level.destroyBlock(cell, false);
         var core = Homes.recognise(level, plan.doorway(), plan.facing());
         if (core == null) return "挖出后没能识别为洞穴住所：" + plan.doorway().toShortString();
+        core.initializeEncounter(Math.max(1, Math.min(4, core.beds().size() / 2)));
         GameplayLog.world(level, "scenario", "burrow mouth={} dir={} want={} cells={} doorway={} facing={} beds={}",
                 mouth.toShortString(), dir.getName(), want, plan.cells().size(), plan.doorway().toShortString(),
                 plan.facing().getName(), core.beds().size());

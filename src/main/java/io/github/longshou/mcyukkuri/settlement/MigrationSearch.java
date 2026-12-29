@@ -26,7 +26,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class MigrationSearch {
     static final int SEARCH_TICKS = 1200;
     private static final int COLUMNS = 24, BEARINGS = 12;
-    private static final Cost SITE_SLICE = new Cost(2048, 0, 1);
+    // Covers worst-case Homes.nestable (Burrowing.faces r=6 + 13x3x13 probes) + hasCover (Burrowing.hasFace r=8) + route check.
+    private static final Cost SITE_SLICE = new Cost(6144, 0, 2);
 
     private final WeakReference<YukkuriEntity> owner;
     private final WeakReference<ServerLevel> world;
@@ -254,7 +255,7 @@ final class MigrationSearch {
 
     static boolean hasCover(ServerLevel level, BlockPos at, int radius) {
         if (!Homes.loadedWithin(level, at.offset(-radius, -3, -radius), at.offset(radius, 3, radius)).isEmpty()) return true;
-        if (!Burrowing.faces(level, at, Math.min(8, radius)).isEmpty()) return true;
+        if (Burrowing.hasFace(level, at, Math.min(8, radius))) return true;
         for (int dx = -radius; dx <= radius; dx += 4) {
             for (int dz = -radius; dz <= radius; dz += 4) {
                 var col = at.offset(dx, 0, dz);

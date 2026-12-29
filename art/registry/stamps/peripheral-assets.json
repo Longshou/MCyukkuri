@@ -33,15 +33,15 @@
   },
   "listed": {},
   "producers": {
-    "accessories": "fddba0f1765678df",
+    "accessories": "9ab7fc29d685df98",
     "source:standards/yukkuri-library/drafts/care-props/build.py": "d2be15d55ad63abf",
     "source:standards/yukkuri-library/drafts/item-icons/draw.py": "0e80a1179cc0c538"
   },
   "ledger": {
     "path": "art/props/runtime-peripheral/provenance.json",
     "kind": "provenance",
-    "blob": "5a9d1226847b5baef146965c88dd9230458dbafb",
-    "inputs_digest": "69f1fad395d03df1e2bfe98808cefd93ff82a877da4d10b0f87495d2f3d52314",
-    "outputs_digest": "f86caffe74695a9395bdf6a09eb3436f6c42d7a22f2bdd05e55bc2c5ebb510e3"
+    "blob": "8a8b90383b1ada52a7574907b7e259f66b74d5bb",
+    "inputs_digest": "2a8217f902643456c85f3077d273e5194aa2ef1f4743051cae79a734490880a2",
+    "outputs_digest": "6e200eeb6582e21142a8ff9d0570cff558e0726591d91d07d24494994be637e6"
   }
 }

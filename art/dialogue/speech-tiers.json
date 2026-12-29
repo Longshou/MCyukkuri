@@ -620476,7 +620476,7 @@
       "english": "Step back, shit slave! Take it easy... touch the little ones and you're done nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_angry",
-      "variant": "cocky"
+      "variant": "with_young"
     },
     {
       "id": "remilia.juvenile.gf_greet_angry_3",
@@ -620989,7 +620989,7 @@
       "english": "Step back, shit slave! Take it easy... touch the little ones and you'll pay, da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_angry",
-      "variant": "cocky"
+      "variant": "with_young"
     },
     {
       "id": "remilia.adult.gf_greet_angry_3",
@@ -634392,6 +634392,398 @@
       "variant": "cocky"
     },
     {
+      "id": "marisa.baby.want_water_home_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ…… おみず の うえ の おうち、かえりたい にぇ……",
+      "chinese": "油……想回水上的家家惹捏……",
+      "english": "Yu... wanna go back to my water home, nye...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.baby.want_water_home_2",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "timid",
+      "japanese": "ゆぅ…… ゆらゆら が ない と こわい にぇ……",
+      "chinese": "呜油……没有摇摇的，好怕怕捏……",
+      "english": "Yuu... scary without the rocking, nye...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.baby.want_water_home_3",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "cocky",
+      "japanese": "まりちゃ は おみず の うえ が いい の じぇ！",
+      "chinese": "魔理沙就要待在水上惹杰！",
+      "english": "Marisha wants to be on the water, je!",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.baby.want_water_home_4",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "pet",
+      "japanese": "かいぬしさん、おみず に かえりたい にぇ……",
+      "chinese": "饲主先森，人家想回水上惹捏……",
+      "english": "Mr. Owner, wanna go back to the water, nye...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.juvenile.want_water_home_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "plain",
+      "japanese": "おみず の うえ に かえりたい の じぇ……",
+      "chinese": "好想回水上惹杰……",
+      "english": "I wanna get back on the water, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.juvenile.want_water_home_2",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "timid",
+      "japanese": "おか の うえ は おちつかない じぇ……",
+      "chinese": "岸上一点都安不下心杰……",
+      "english": "Cannot settle down on land, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.juvenile.want_water_home_3",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "cocky",
+      "japanese": "まりさ の ふね を はやく うかべる じぇ！",
+      "chinese": "快把魔理沙的船放到水上杰！",
+      "english": "Get my boat on the water, quick, je!",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.juvenile.want_water_home_4",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "pet",
+      "japanese": "かいぬしさん、おみず の ところ へ つれてって じぇ……",
+      "chinese": "饲主先森，带我去有水的地方吧杰……",
+      "english": "Mr. Owner, please take me to the water, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.young.want_water_home_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "plain",
+      "japanese": "そろそろ おみず に かえりたい じぇ……",
+      "chinese": "该回水上去了杰……",
+      "english": "Time to get back to the water, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.young.want_water_home_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "timid",
+      "japanese": "ふね の ゆらゆら が こいしい じぇ……",
+      "chinese": "好想念船上摇啊摇的感觉杰……",
+      "english": "I miss the rocking of my boat, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.young.want_water_home_3",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "cocky",
+      "japanese": "みずうみ の まりさ は おか に よう は ない じぇ！",
+      "chinese": "水上的魔理沙在岸上可没什么事杰！",
+      "english": "A water Marisa has no business ashore, je!",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.young.want_water_home_4",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "pet",
+      "japanese": "かいぬしさん、まりさ は おみず の うえ で くらしたい じぇ……",
+      "chinese": "饲主先森，魔理沙想在水上过日子杰……",
+      "english": "Mr. Owner, I want to live on the water, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.want_water_home_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "plain",
+      "japanese": "おみず の うえ が まりさ の おうち だ ぜ。かえりたい ぜ……",
+      "chinese": "水上才是魔理沙的家贼。想回去了贼……",
+      "english": "The water is my home, ze. I want to go back...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.want_water_home_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "timid",
+      "japanese": "ゆれない じめん じゃ ねむれない ぜ……",
+      "chinese": "不会晃的地面，根本睡不踏实贼……",
+      "english": "Cannot sleep on ground that does not rock, ze...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.want_water_home_3",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "cocky",
+      "japanese": "まりささま を おか に とじこめる な ぜ！",
+      "chinese": "别想把魔理沙大人困在岸上贼！",
+      "english": "Do not keep the great Marisa stuck ashore, ze!",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.want_water_home_4",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "pet",
+      "japanese": "かいぬしさん、おみず の うえ に かえして ほしい ぜ……",
+      "chinese": "饲主先森，让我回水上去吧贼……",
+      "english": "Mr. Owner, please let me back on the water, ze...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "plain",
+      "japanese": "ぶくっ…… おみず の なか、 おちつく ぜ……",
+      "chinese": "咕嘟……水里真舒坦贼……",
+      "english": "Blub... feels calm down in the water, ze...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "plain",
+      "japanese": "ごぼごぼ…… ゆっくり あるく ぜ……",
+      "chinese": "咕噜噜……慢悠悠地走贼……",
+      "english": "Gurgle... walking nice and slow, ze...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_3",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "warm",
+      "japanese": "ぽこっ…… ここは ずっと ゆっくり できる ぜ……",
+      "chinese": "啵……这儿能一直慢慢来贼……",
+      "english": "Pop... it is easy to take it slow here, ze...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_4",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "warm",
+      "japanese": "ぶくぶく…… みんな と あう の も たのしみ だ ぜ。",
+      "chinese": "咕嘟咕嘟……等会儿去岸上找大家玩贼。",
+      "english": "Blub-blub... looking forward to meeting everyone ashore, ze.",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_5",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "proud",
+      "japanese": "むふっ…… ぶくぶく の おみず は まりさ の おうち だ ぜ！",
+      "chinese": "唔呼……这咕噜噜的水里就是魔理沙的家贼！",
+      "english": "Mmf... this bubbly water is Marisa's home, ze!",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_6",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "timid",
+      "japanese": "ごぼっ…… しずか で あんしん する ぜ……",
+      "chinese": "咕嘟……安安静静的，真放心贼……",
+      "english": "Glub... quiet and safe down here, ze...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_7",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "cocky",
+      "japanese": "ぶくっ…… おみず の なか も まりささま の もの だ ぜ！",
+      "chinese": "咕嘟……水里也是魔理沙大人的地盘贼！",
+      "english": "Blub... underwater belongs to the great Marisa too, ze!",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_8",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "polite",
+      "japanese": "ぽこっ…… すずしくて、 とっても おちつく ぜ。",
+      "chinese": "啵……凉丝丝的，特别踏实贼。",
+      "english": "Pop... cool and very calming down here, ze.",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.young.shell_underwater_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "plain",
+      "japanese": "ぶくっ…… おみず、 いいきもち れじぇ……",
+      "chinese": "咕嘟……水里好舒服惹杰……",
+      "english": "Blub... the water feels nice, je...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.young.shell_underwater_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "warm",
+      "japanese": "ごぼごぼ…… みずくさ、 おいしそう れじぇ！",
+      "chinese": "咕噜噜……水草看起来好好吃惹杰！",
+      "english": "Gurgle... the water weeds look yummy, je!",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.young.shell_underwater_3",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "proud",
+      "japanese": "ぽこっ…… おみず の なか でも げんき れじぇ！",
+      "chinese": "啵……在水里也精神满满惹杰！",
+      "english": "Pop... full of pep underwater too, je!",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.young.shell_underwater_4",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "timid",
+      "japanese": "むぐっ…… しずか で ゆっくり できる れじぇ……",
+      "chinese": "唔咕……安安静静的，能慢慢来惹杰……",
+      "english": "Mmph... nice and quiet to take it slow, je...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
       "id": "reimu.adult.s_wrap_ask_timid",
       "species": "reimu",
       "age": "adult",
@@ -635926,6 +636318,390 @@
       "english": "My tummy hurts! Undo it fast!",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_raincoat_birth_ask_timid",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "あの……あかちゃんが もう くる の……れいんこーと ぬがせて ほしい よ……",
+      "chinese": "那个……小宝宝快要来了……请帮灵梦把雨衣脱下来哟……",
+      "english": "Um... the baby is coming soon... please take the raincoat off Reimu...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_raincoat_birth_ask_plain",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "あかちゃん が うまれそう だよ！ れいんこーと ぬがせて ね！",
+      "chinese": "小宝宝快要出生了哟！快帮灵梦把雨衣脱下来呐！",
+      "english": "The baby is about to be born! Please take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_raincoat_birth_ask_polite",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、もうすぐ うまれます の……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，马上就要生了哟……请帮灵梦把雨衣脱下来……",
+      "english": "Owner, the baby is coming very soon... please take off this raincoat...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_raincoat_birth_ask_timid",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "あ、あのな……ちびちゃん が きそう だぜ……これ、ぬがせて くれ……",
+      "chinese": "那、那个……小宝宝要来了啦……帮魔理沙把这个脱掉……",
+      "english": "U-um... the little one is coming... please take this off me...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_raincoat_birth_ask_plain",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もうすぐ うまれそう だぜ！ れいんこーと はやく ぬがせて くれよな！",
+      "chinese": "马上就要生了啦！快点帮魔理沙把雨衣脱下来呀！",
+      "english": "I am about to give birth, da ze! Hurry and take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_raincoat_birth_ask_polite",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、おねがい だぜ……あかちゃん つぶれちゃう、ぬがせて くれ……",
+      "chinese": "饲主先生，拜托了啦……会压到小宝宝的，快帮魔理沙脱下来……",
+      "english": "Owner, please... it will crush the baby, take it off for me...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_raincoat_birth_ask_timid",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "あの……あかちゃん が くる の……この かっぱ、ぬがせて ほしい わ……",
+      "chinese": "那个……小宝宝要来了……请帮爱丽丝把这件雨衣脱下来吧……",
+      "english": "Um... the baby is coming... please take this raincoat off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_raincoat_birth_ask_plain",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もう うまれそう なの！ あかちゃん が あぶない から、ぬがせて ちょうだい！",
+      "chinese": "快要出生了！会伤到小宝宝的，快帮爱丽丝脱下来！",
+      "english": "I am about to give birth! It is dangerous for the baby, take it off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_raincoat_birth_ask_polite",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、もうすぐ うまれます わ……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，马上就要生了……请帮爱丽丝把雨衣脱下来……",
+      "english": "Owner, the birth is near... please remove the raincoat for Alice...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_raincoat_birth_ask_timid",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "みゃ、みゃあ……あかちゃん きそう……これ、ぬがせて ほしい の……",
+      "chinese": "喵、喵啊……小宝宝好像要来了……请帮橙脱下来……",
+      "english": "Mya... the baby is coming... please take this off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_raincoat_birth_ask_plain",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もうすぐ うまれそう だよー！ れいんこーと ぬがせて！",
+      "chinese": "马上就要出生了哟——！快帮橙把雨衣脱下来！",
+      "english": "It is almost time to give birth, yo! Take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_raincoat_birth_ask_polite",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、おねがい です……あかちゃん の ために ぬがせて ください……",
+      "chinese": "饲主先生，拜托了……为了小宝宝，请帮橙脱下来……",
+      "english": "Owner, please... take it off for the baby...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_raincoat_birth_ask_timid",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "むきゅ……もう うまれそう なの……れいんこーと、ぬがせて ほしい わ……",
+      "chinese": "姆Q……好像快要生了……能帮帕秋莉把雨衣脱下来吗……",
+      "english": "Mukyu... birth is near... please take the raincoat off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_raincoat_birth_ask_plain",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅっ、このまま じゃ おされちゃう……はやく れいんこーと を ぬがせて……",
+      "chinese": "姆Q，这样穿着会压到孩子的……快点把雨衣脱下来……",
+      "english": "Mukyu, the baby will be crushed like this... take the raincoat off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_raincoat_birth_ask_polite",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、もうすぐ です の……どうか れいんこーと を おねがい します……",
+      "chinese": "饲主先生，马上就要生了……请务必帮帕秋莉把雨衣脱下来……",
+      "english": "Owner, it is almost time... please take off the raincoat...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_raincoat_birth_ask_timid",
+      "species": "myon",
+      "quirk": "miyo",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "みょ……あかちゃん が くる の……これ、ぬがせて ください……",
+      "chinese": "咪呦……小宝宝快要来了……请帮妖梦脱下来……",
+      "english": "Myo... the baby is coming... please take this off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_raincoat_birth_ask_plain",
+      "species": "myon",
+      "quirk": "miyo",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もう うまれそう です！ れいんこーと ぬがせて ください！",
+      "chinese": "马上就要出生了！请帮妖梦把雨衣脱下来！",
+      "english": "The baby is coming now! Please take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_raincoat_birth_ask_polite",
+      "species": "myon",
+      "quirk": "miyo",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、おねがい です……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，拜托了……请帮妖梦把雨衣脱下来……",
+      "english": "Owner, please... remove the raincoat for Myon...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_raincoat_birth_ask_timid",
+      "species": "myon",
+      "quirk": "kinbao",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "き、きんぽう……あかちゃん きそう……これ、ぬがせて……",
+      "chinese": "金、金宝……小宝宝要来了……帮我脱下来……",
+      "english": "K-kinpou... baby is coming... please take this off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_raincoat_birth_ask_plain",
+      "species": "myon",
+      "quirk": "kinbao",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "もう うまれそう だよ！ はやく ぬがせて よ！",
+      "chinese": "快要出生了哟！快点脱下来哟！",
+      "english": "About to give birth! Take it off quick!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_raincoat_birth_ask_polite",
+      "species": "myon",
+      "quirk": "kinbao",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、あかちゃん が あぶない よ……ぬがせて……",
+      "chinese": "饲主先生，会伤到小宝宝的……快帮我脱下来……",
+      "english": "Owner, the baby is in danger... please take it off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_raincoat_birth_ask_timid",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "うー……もう うまれそう なの……れいんこーと、ぬがせて ほしい……",
+      "chinese": "呜——……好像要生了……帮蕾米莉亚脱下来……",
+      "english": "Uu... birth is close... please take the raincoat off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_raincoat_birth_ask_plain",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ あかちゃん が つぶれちゃう の！ はやく ぬがせて！",
+      "chinese": "呜——！会压到小宝宝的！快点脱下来！",
+      "english": "Uu! The baby will be crushed! Take it off quickly!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_raincoat_birth_ask_polite",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、もうすぐ なの……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，马上就要生了……请帮蕾米莉亚把雨衣脱下来……",
+      "english": "Owner, it is almost time... please take off the raincoat...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_raincoat_birth_ask_timid",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "timid",
+      "japanese": "うー……ちいさいこ が くる の……これ、ぬがせて……",
+      "chinese": "呜——……小宝宝要来了……帮芙兰脱下来……",
+      "english": "Uu... the little one is coming... take this off...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_raincoat_birth_ask_plain",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ もう うまれそう だよ！ れいんこーと ぬがせて！",
+      "chinese": "呜——！马上就要出生了哟！快把雨衣脱下来！",
+      "english": "Uu! About to give birth! Take the raincoat off!",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_raincoat_birth_ask_polite",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "raincoat_birth_ask"
+      ],
+      "variant": "polite",
+      "japanese": "かいぬしさん、あかちゃん の ため に……れいんこーと を ぬがせて ください……",
+      "chinese": "饲主先生，为了小宝宝……请帮芙兰把雨衣脱下来……",
+      "english": "Owner, for the baby... please take off the raincoat...",
+      "origin": "project-original",
+      "basis": "wp-raincoat-1228 pregnant pet wearing raincoat asks owner to take it off before birth; project-original wording, voiced"
     }
   ]
 }

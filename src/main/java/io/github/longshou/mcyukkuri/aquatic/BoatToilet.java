@@ -84,6 +84,14 @@ final class BoatToilet implements Intent {
         // A young does not go out over the rim of a hull being paddled: it would come down ahead of the moving hull (the captain in turn
         // does not set off while it is out there, overboard).
         if (!adult && hat.owner() != null && hat.owner().motor().current() instanceof Paddle) return;
+        // Check open water and usable release beyond the rim before offering/starting boat_toilet (cached 20t per pose/cell).
+        boolean onBrim = "brim".equals(place);
+        var cacheKey = WatersKeys.key(body.level().dimension(), "toilet_ok", hat.getUUID(), hat.blockPosition(),
+                body.getUUID(), place, kind, Math.round(body.yBodyRot / 15f));
+        boolean allowed = Waters.cached(body.level(), cacheKey, 20, () -> WatersKeys.boatToiletAllowed(adult, onBrim,
+                (adult || onBrim) && outward(body, hat, kind) != null,
+                !adult && !onBrim && brimHop(body, hat, kind) != null));
+        if (!allowed) return;
         double want = AquaticGoal.num("toilet_want", 40) + Math.max(0, pressure - from) * AquaticGoal.num("toilet_slope", 2);
         var desire = Desire.of(AquaticGoal.DOMAIN, "boat_toilet", want,
                 () -> List.of(hat.getUUID(), Objects.requireNonNullElse(PlayAboard.place(body, hat), "none"),
@@ -123,13 +131,17 @@ final class BoatToilet implements Intent {
 
     /** A brim place with open water beyond it that its own hop out of the hollow reaches. */
     private HostMove brimHop() {
+        return brimHop(body, hat, body.life().urinating() ? ToiletNeeds.Kind.URINE : ToiletNeeds.Kind.STOOL);
+    }
+
+    private static HostMove brimHop(YukkuriEntity body, PlacedHatEntity hat, ToiletNeeds.Kind kind) {
         return HostMove.firstHop(body, hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream().filter(place -> {
-            var level = levelDir(place);
-            return level != null && open(level);
+            var level = levelDir(hat, place);
+            return level != null && open(hat, level) && plan(body, hat, level, releaseYaw(kind, level), kind) != null;
         }).toList());
     }
 
-    private Vec3 levelDir(SeatTarget place) {
+    private static Vec3 levelDir(PlacedHatEntity hat, SeatTarget place) {
         var away = place.world().subtract(hat.position()).multiply(1, 0, 1);
         return away.lengthSqr() < 1e-8 ? null : away.normalize();
     }
@@ -236,19 +248,23 @@ final class BoatToilet implements Intent {
      * can give does. The choice of the rear side (outward) and the release itself (drop) both ask this.
      */
     private Throw plan(Vec3 out, float yaw) {
+        return plan(body, hat, out, yaw, body.life().urinating() ? ToiletNeeds.Kind.URINE : ToiletNeeds.Kind.STOOL);
+    }
+
+    private static Throw plan(YukkuriEntity body, PlacedHatEntity hat, Vec3 out, float yaw, ToiletNeeds.Kind kind) {
         ToiletContact.Release release;
-        if (body.life().urinating()) {
+        if (kind == ToiletNeeds.Kind.URINE) {
             var relative = ToiletContact.urineOutlet(body).subtract(body.position());
             var at = body.position().add(relative.yRot((float) Math.toRadians(body.yBodyRot - yaw)));
             release = new ToiletContact.Release(at, out.add(0, .45, 0).normalize(), 0);
         } else release = ToiletContact.release(body, Behaviors.BOAT_TOILET, yaw);
         var middle = hat.position();
-        double rim = rim(), water = HullAfloat.surface(body.level(), middle.x + out.x * rim, middle.y - 2, middle.z + out.z * rim);
+        double rim = rim(hat), water = HullAfloat.surface(body.level(), middle.x + out.x * rim, middle.y - 2, middle.z + out.z * rim);
         if (release == null || Double.isNaN(water)) return null;
         var at = release.at();
         double half = release.length() / 2, drop = water - at.y;
         var dir = new Vec(release.direction().x, release.direction().y, release.direction().z);
-        var push = Ballistic.itemPush(dir, drop, points -> clears(at, points, half, rim));
+        var push = Ballistic.itemPush(dir, drop, points -> clears(hat, at, points, half, rim));
         if (push == null) return null;
         var path = Ballistic.itemPath(push, drop);
         var last = path.getLast();
@@ -256,13 +272,13 @@ final class BoatToilet implements Intent {
     }
 
     /** The path from {@code at} (each tick's chord in quarters; a falling curve lies above its chords) clears the hull and ends on open water past the rim. */
-    private boolean clears(Vec3 at, List<Vec> points, double half, double rim) {
+    private static boolean clears(PlacedHatEntity hat, Vec3 at, List<Vec> points, double half, double rim) {
         for (int i = 1; i < points.size(); i++) {
             var a = points.get(i - 1);
             var b = points.get(i);
             for (int quarter = 0; quarter < 4; quarter++) {
                 double q = quarter / 4.0;
-                if (!aboveHull(at.add(a.x() + (b.x() - a.x()) * q, a.y() + (b.y() - a.y()) * q, a.z() + (b.z() - a.z()) * q), half)) return false;
+                if (!aboveHull(hat, at.add(a.x() + (b.x() - a.x()) * q, a.y() + (b.y() - a.y()) * q, a.z() + (b.z() - a.z()) * q), half)) return false;
             }
         }
         var end = at.add(points.getLast().x(), points.getLast().y(), points.getLast().z());
@@ -271,7 +287,7 @@ final class BoatToilet implements Intent {
     }
 
     /** A point (the stool's bottom) is above the hull's own surface across its half length either way; past the rim there is no hull. */
-    private boolean aboveHull(Vec3 world, double half) {
+    private static boolean aboveHull(PlacedHatEntity hat, Vec3 world, double half) {
         var local = hat.toLocal(world);
         double scale = hat.hullScale() / HullBounds.SCALE, radius = Math.hypot(local.x, local.z) * HullBounds.UNIT, height = local.y * HullBounds.UNIT;
         for (double r : new double[]{Math.max(0, radius - half / scale), radius, radius + half / scale}) {
@@ -296,29 +312,38 @@ final class BoatToilet implements Intent {
     }
 
     /** The hull's outer rim (blocks) at this hat's size. */
-    private double rim() { return HullBounds.RADIUS * hat.hullScale() / HullBounds.SCALE; }
+    private double rim() { return rim(hat); }
+    private static double rim(PlacedHatEntity hat) { return HullBounds.RADIUS * hat.hullScale() / HullBounds.SCALE; }
 
     /** The level direction from the hull's middle toward water this body's rear can face and its stool can reach, or null. */
     private Vec3 outward() {
+        return outward(body, hat, body.life().urinating() ? ToiletNeeds.Kind.URINE : ToiletNeeds.Kind.STOOL);
+    }
+
+    private static Vec3 outward(YukkuriEntity body, PlacedHatEntity hat, ToiletNeeds.Kind kind) {
         if ("brim".equals(PlayAboard.place(body, hat))) {
             var away = body.position().subtract(hat.position()).multiply(1, 0, 1);
-            return away.lengthSqr() < 1e-8 || !usable(away.normalize()) ? null : away.normalize();
+            return away.lengthSqr() < 1e-8 || !usable(body, hat, away.normalize(), kind) ? null : away.normalize();
         }
         // The owner turns least: the water sides in the order of her turn, the first whose stool clears the rim.
         return IntStream.range(0, 16).mapToObj(k -> new Vec3(Math.cos(k * Math.PI / 8), 0, Math.sin(k * Math.PI / 8)))
-                .sorted(Comparator.comparingDouble(dir -> Math.abs(Mth.wrapDegrees(releaseYaw(dir) - body.yBodyRot))))
-                .filter(this::usable).findFirst().orElse(null);
+                .sorted(Comparator.comparingDouble(dir -> Math.abs(Mth.wrapDegrees(releaseYaw(kind, dir) - body.yBodyRot))))
+                .filter(dir -> usable(body, hat, dir, kind)).findFirst().orElse(null);
     }
 
     /** Open water beyond the rim on that side, and a stool released with the rear turned there comes down in it. */
-    private boolean usable(Vec3 dir) { return open(dir) && plan(dir, releaseYaw(dir)) != null; }
+    private static boolean usable(YukkuriEntity body, PlacedHatEntity hat, Vec3 dir, ToiletNeeds.Kind kind) {
+        return open(hat, dir) && plan(body, hat, dir, releaseYaw(kind, dir), kind) != null;
+    }
 
     /** Water at the level of the hull's own surface just beyond the rim. */
-    private boolean open(Vec3 dir) {
+    private boolean open(Vec3 dir) { return open(hat, dir); }
+    private static boolean open(PlacedHatEntity hat, Vec3 dir) {
         return Waters.openBeyondRim(hat, dir, CLEAR);
     }
 
-    private float releaseYaw(Vec3 dir) { return yawToward(body.life().urinating() ? dir : dir.reverse()); }
+    private float releaseYaw(Vec3 dir) { return releaseYaw(body.life().urinating() ? ToiletNeeds.Kind.URINE : ToiletNeeds.Kind.STOOL, dir); }
+    private static float releaseYaw(ToiletNeeds.Kind kind, Vec3 dir) { return yawToward(kind == ToiletNeeds.Kind.URINE ? dir : dir.reverse()); }
 
     private static float yawToward(Vec3 dir) { return (float) (Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90); }
 

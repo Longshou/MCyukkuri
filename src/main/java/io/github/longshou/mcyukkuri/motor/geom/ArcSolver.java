@@ -97,6 +97,12 @@ public final class ArcSolver {
         return clearance.clear(Ballistic.samples(new Vec(vh*dir.x(),vy,vh*dir.z()),n))?new Plan(vy,vh,dir,n,apex):null;
     }
 
+    /** True when the displacement from {@code from} to {@code to} fits inside the standing hop budget plus {@code margin}. */
+    public static boolean withinBudget(Vec from,Vec to,double hopHeight,double hopReach,double margin){
+        Vec d=to.sub(from);
+        return d.hlen()<=hopReach+margin&&d.y()<=hopHeight;
+    }
+
     /** Smallest upward speed whose discrete trajectory peaks at {@code apex}, bisected on {@link Ballistic#peak}, so a one-impulse gesture reads the same arc model as a solved hop. */
     public static double vyFor(double apex){
         if(apex<=0)return 0;

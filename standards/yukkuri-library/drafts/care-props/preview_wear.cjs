@@ -13,6 +13,8 @@ const raster = {}; vm.runInNewContext(fs.readFileSync(path.join(root, 'standards
 const assets = path.join(root, 'src/main/resources/assets/mcyukkuri');
 const motions = JSON.parse(fs.readFileSync(path.join(assets, 'yukkuri_presentation/motion_corrections.json'), 'utf8')).models;
 const fits = JSON.parse(fs.readFileSync(path.join(assets, 'yukkuri_presentation/placement_fit.json'), 'utf8')).models;
+const presentation = name => JSON.parse(fs.readFileSync(path.join(assets, 'yukkuri_presentation', name), 'utf8'));
+const living = {...presentation('living.json').variants, ...presentation('subspecies.json')};
 const tasks = JSON.parse(fs.readFileSync(process.argv[process.argv.indexOf('--tasks') + 1], 'utf8'));
 
 // ---- CareWearRenderer constants -------------------------------------------------------------------------------------
@@ -452,12 +454,17 @@ function actorVertices(actor) {
   pose.expression(actor.face || 'neutral');
   // YukkuriModel.setWear: the retention swelling (wear bits 9-12) is skinned into the body (Skin.deformRetention)
   pose.retention = actor.swell || 0;
-  const raw = pose.frame(actor.action, duration * (actor.phase ?? 0)).slice(), model = pose.model;
-  pose.retention = 0;
+  // the raincoat comes from the shared Java shell (pose/RaincoatShell) with the pose itself, the hair already lifted over it
+  pose.raincoat = actor.wear === 'raincoat' ? {accessories: living[actor.model].accessory_prefixes, bare: !!actor.hatless,
+    ...(actor.clock != null ? {clock: actor.clock, travel: actor.travel || [0, 0, 0], yaw: actor.heading || 0, hangs: !!actor.hangs} : {})} : null;
+  if (actor.belly) pose.belly = {amount: actor.belly, contraction: 0};
+  const raw = pose.frame(actor.action, actor.seconds != null ? actor.seconds % duration : duration * (actor.phase ?? 0)).slice(), model = pose.model, coat = pose.raincoatMesh, bellySkin = pose.skin;
+  pose.retention = 0; pose.raincoat = null; pose.belly = null;
+  if (actor.hatless) for (const part of model.parts) if (living[actor.model].accessory_prefixes.some(p => part.name.startsWith(p))) raw.fill(0, part.start * 8, (part.start + part.count) * 8);
   const pts = [];
   for (const part of model.parts) if (BODY(part.name)) for (let i = part.start; i < part.start + part.count; i++)
     pts.push(raw[i * 8] / 16, raw[i * 8 + 1] / 16, raw[i * 8 + 2] / 16);
-  const P = actor.wear ? profileOf(pts) : null, style = actor.wear === 'cloth' ? STYLES[STYLE_IDS.indexOf(actor.style || 'knit')] : null;
+  const P = actor.wear && !coat ? profileOf(pts) : null, style = actor.wear === 'cloth' ? STYLES[STYLE_IDS.indexOf(actor.style || 'knit')] : null;
   // YukkuriModel.skin: with a wrap on, the hair is lifted over it before the body is drawn
   if (actor.wear === 'cloth' || actor.wear === 'leaf') { const around = skinTable(P); if (around) clearHair(P, around, style, raw, model); }
   const scale = actor.scale ?? 1, at = actor.at || [0, 0, 0], yaw = (actor.yaw || 0) * Math.PI / 180, c = Math.cos(yaw), s = Math.sin(yaw);
@@ -468,7 +475,25 @@ function actorVertices(actor) {
     out.push((x * c + z * s) * scale + at[0], raw[i + 1] * scale + at[1], (-x * s + z * c) * scale + at[2],
       (skin.x0 + raw[i + 3] * skin.w) / ATLAS, (skin.y0 + raw[i + 4] * skin.hgt) / ATLAS, nx * c + nz * s, raw[i + 6], -nx * s + nz * c);
   }
-  if (actor.wear) {
+  // the pregnant skin comes apart from the model's own triangles
+  for (const [mesh, plain] of [[bellySkin, skin], [coat, coat && region('raincoat', WHITE, false)]]) if (mesh) {
+    for (let i = 0; i < mesh.length; i += 24) {
+      // the coat's triangles carry the shade of their folds as the length of their normals
+      let r = plain;
+      if (mesh === coat) {
+        let tone = 0;
+        for (let k = 0; k < 3; k++) { const l = Math.hypot(mesh[i + k * 8 + 5], mesh[i + k * 8 + 6], mesh[i + k * 8 + 7]) || 1; tone += l / 3; for (let c = 5; c < 8; c++) mesh[i + k * 8 + c] /= l; }
+        const level = Math.round(Math.min(1, tone) * 32) * 8 - 1;
+        r = region('raincoat', [level, level, level], false);
+      }
+      for (const [order, sign] of [[[0, 1, 2], 1], [[0, 2, 1], -1]]) for (const k of order) {
+      const v = mesh.slice(i + k * 8, i + k * 8 + 8);
+      out.push((v[0] * c + v[2] * s) * scale + at[0], v[1] * scale + at[1], (-v[0] * s + v[2] * c) * scale + at[2],
+        (r.x0 + v[3] * r.w) / ATLAS, (r.y0 + v[4] * r.hgt) / ATLAS, (v[5] * c + v[7] * s) * sign, v[6] * sign, (-v[5] * s + v[7] * c) * sign);
+    }
+    }
+  }
+  if (actor.wear && !coat) {
     const quads = actor.wear === 'cloth' ? swaddle(P, style, initial(actor.model))
       : actor.wear === 'open' ? groundLeaf(P) : leafWrap(P, actor.soil || 0, actor.stage || 0);
     for (const q of quads) emitQuad(out, q, scale, at, yaw);

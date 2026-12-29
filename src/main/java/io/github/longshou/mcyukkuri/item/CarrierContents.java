@@ -133,6 +133,7 @@ public final class CarrierContents {
         var pet = snapshot.getCompound("YukkuriPet");
         entry.putInt("Badge", pet.getInt("Grade"));
         entry.putBoolean("BadgeWorn", pet.getBoolean("Worn"));
+        entry.putBoolean("Raincoat", pet.getBoolean("Raincoat"));
         if (snapshot.contains("CustomName", Tag.TAG_STRING)) entry.putString("Name", snapshot.getString("CustomName"));
         var life = snapshot.getCompound("YukkuriLife");
         entry.putBoolean("Hungry", life.getFloat("Nutrition") < 30);

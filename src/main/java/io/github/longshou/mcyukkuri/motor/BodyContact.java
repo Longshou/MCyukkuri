@@ -2,9 +2,11 @@ package io.github.longshou.mcyukkuri.motor;
 
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
+import io.github.longshou.mcyukkuri.motor.action.HopPick;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.geom.ContactScan;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
@@ -49,7 +51,7 @@ public final class BodyContact {
     boolean free() {
         var action = body.motor().current();
         return body.nudgeable() && !body.noPhysics && !body.pairedContact() && body.carePartnerId() < 0
-                && !(action instanceof Grab || action instanceof Pin || action instanceof Pin.Held)
+                && !(action instanceof Grab || action instanceof Pin || action instanceof Pin.Held || action instanceof HopPick up && up.launched())
                 && !body.woundComfort().inContact() && !body.operations().active();
     }
 
@@ -59,7 +61,9 @@ public final class BodyContact {
                 || peer.carePartnerId() == body.getId() || body.careApproach().cooperatingWith(peer)
                 || body.family().courting(peer) || peer.family().courting(body)
                 || peer.motor().current() instanceof Grab grip && grip.target() == body
-                || peer.woundComfort().helping(body) || body.woundComfort().helping(peer);
+                || peer.woundComfort().helping(body) || body.woundComfort().helping(peer)
+                || body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.squeezingPast(peer)
+                || peer.getNavigation() instanceof YukkuriGroundNavigation pnav && pnav.squeezingPast(body);
     }
 
     private double share(Entity peer) {

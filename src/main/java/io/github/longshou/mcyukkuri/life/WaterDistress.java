@@ -100,7 +100,7 @@ public final class WaterDistress {
     public void plunge(){plunge(YukkuriAction.WATER_PLUNGE);}
     /** Called where a body is thrown or falls in with a specific authored impact clip (e.g. {@link YukkuriAction#BOAT_THROWN}). */
     public void plunge(YukkuriAction clip){
-        if(entity.level().isClientSide)return;
+        if(entity.level().isClientSide||entity.profile().amphibious())return;
         impactClip=clip==null?YukkuriAction.WATER_PLUNGE:clip;
         impactLogged=false;
         pendingPlunge=impactLength();
@@ -164,6 +164,13 @@ public final class WaterDistress {
     /** Entity-owned server clock, including disabled AI. YukkuriLife alone applies immersion damage. */
     public void tick(){
         if(entity.level().isClientSide||!entity.isAlive())return;
+        if(entity.profile().amphibious()){
+            if(phase!=Phase.IDLE||immersionTicks!=0||pendingPlunge!=0||wading||startled){
+                phase=Phase.IDLE;phaseTicks=immersionTicks=pendingPlunge=drySupportTicks=0;wading=startled=tailFlail=false;
+                impactClip=YukkuriAction.WATER_PLUNGE;impactLogged=false;
+            }
+            return;
+        }
         var current=level();long now=current.getGameTime();
         if(lastLevel==current&&lastTick==now)return;lastLevel=current;lastTick=now;
         boolean sameTick=enteredTick==now;
@@ -179,7 +186,7 @@ public final class WaterDistress {
             if(phase==Phase.IMPACT&&phaseTicks>=impactLength())set(Phase.STRUGGLE);
             if(phase!=Phase.IMPACT&&worn())set(Phase.EXHAUSTED);
             if(!entity.inert()&&!entity.isCommandPlaying()&&!entity.operations().active()
-                    &&callWait==0&&phase!=Phase.IMPACT&&(!entity.profile().aquatic()&&!wading||phase==Phase.EXHAUSTED)){entity.speak("water_help");callWait=phase==Phase.EXHAUSTED?90:55;}
+                    &&callWait==0&&phase!=Phase.IMPACT&&(!entity.profile().aquatic()&&!wading||phase==Phase.EXHAUSTED||entity.family().stemChoicePending())){entity.speak("water_help");callWait=phase==Phase.EXHAUSTED?90:55;}
             return;
         }
         if(wading&&immersionTicks>0)wading=false;
@@ -226,14 +233,14 @@ public final class WaterDistress {
      * carrier or host moves it). Updates the phases first.
      */
     public boolean struggles(){
-        if(entity.level().isClientSide||!(escaping()||climbing())||entity.isPassenger()||entity.inert()||entity.isCommandPlaying()
+        if(entity.level().isClientSide||entity.profile().amphibious()||!(escaping()||climbing())||entity.isPassenger()||entity.inert()||entity.isCommandPlaying()
                 ||entity.operations().active()||entity.predatorFlying()||entity.family().flying())return false;
         tick();
         return phase!=Phase.IMPACT||!entity.isInWaterOrBubble();
     }
     /** A grounded body still over the bank lip has one land step left in the same escape. */
-    public boolean escaping(){return entity.isInWaterOrBubble()||!entity.isPassenger()
-            &&(phase==Phase.IMPACT||phase==Phase.STRUGGLE||phase==Phase.EXHAUSTED)&&bankFooting()==BankFooting.EDGE;}
+    public boolean escaping(){return !entity.profile().amphibious()&&(entity.isInWaterOrBubble()||!entity.isPassenger()
+            &&(phase==Phase.IMPACT||phase==Phase.STRUGGLE||phase==Phase.EXHAUSTED)&&bankFooting()==BankFooting.EDGE);}
     /** Mid-climb out of the water: lifting the body clear of it does not end the escape, the climb does. */
     public boolean climbing(){return entity.motor().current() instanceof Climb;}
     private boolean realThreat(){

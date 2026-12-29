@@ -38,11 +38,13 @@ public enum Cue {
     WATER_SPLASH(THREAT_ALARM.loudness, null, true),
     /** A young that has fallen out of its tree and lies on the ground calls for its parent. */
     NESTLING_CRY(12, null, false),
-    /** A young that has lost its parent cries out for her: heard nearby even by a sleeping parent beside it (scaled down when asleep). */
-    LOST_CRY(12, null, true),
-    FAMILY_CALL(24, null, false),
+    /** A young that has lost its parent cries out for her: carries far in open air and wakes a sleeping parent beside it (scaled down when asleep). */
+    LOST_CRY(32, null, true),
+    FAMILY_CALL(32, null, false),
     TETHER_CALL(FAMILY_CALL.loudness, null, false),
     COLD_CRY(24, null, false),
+    /** A hungry trapped body calling for kin or a caring person to come and help. */
+    HELP_CALL(16, null, false),
     /** A wrapped young calling out to be unwrapped: volume scales with temper and constipation; heard by kin who care for it. */
     WRAP_CALL(12, null, false),
     /** A young squeezed hard in a hand wails: its parent turns to it whether or not it was looking (family/KinWitness). */

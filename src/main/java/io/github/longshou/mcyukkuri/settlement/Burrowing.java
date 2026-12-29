@@ -87,6 +87,13 @@ public final class Burrowing {
         return NaturalShelter.stand(level, pos) && !NaturalShelter.roof(level, pos) && ShelterBlock.shelter(level, pos) == null;
     }
 
+    /** True when digging {@code pos} would break into a shelter/home or remove its 1- or 2-block-tall earth roof/lintel. */
+    public static boolean protectsShelter(Level level, BlockPos pos) {
+        return ShelterBlock.shelter(level, pos) != null
+                || ShelterBlock.shelter(level, pos.below()) != null
+                || ShelterBlock.shelter(level, pos.below(2)) != null;
+    }
+
     /** The cells a hollow of {@code want} cells would have at {@code mouth}, or null if the ground does not allow at least {@link #MIN_CELLS}. */
     public static Plan plan(Level level, BlockPos mouth, Direction dig, int want) {
         if (!openAir(level, mouth)) return null;
@@ -192,6 +199,16 @@ public final class Burrowing {
             }
         }
         return result;
+    }
+    /** True when at least one open-air standing cell near {@code origin} faces soft earth (stops at the first hit). */
+    public static boolean hasFace(Level level, BlockPos origin, int radius) {
+        for (var pos : BlockPos.betweenClosed(origin.offset(-radius, -2, -radius), origin.offset(radius, 2, radius))) {
+            if (!level.hasChunkAt(pos) || !openAir(level, pos)) continue;
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                if (soft(level, pos.relative(dir))) return true;
+            }
+        }
+        return false;
     }
     private Burrowing() {}
 }

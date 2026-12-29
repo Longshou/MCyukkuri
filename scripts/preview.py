@@ -774,7 +774,7 @@ def render_strip(args, stage, times, before=False, unyielded=False):
     return raster(source_root, actors, textures, times, stage, args.size, args.view, args.node, fields, keep_camera=not before)
 
 
-def raster(source_root, actors, textures, times, stage, size, view, node, fields, keep_camera=False):
+def raster(source_root, actors, textures, times, stage, size, view, node, fields, keep_camera=False, runner=None):
     """Pack the textures and draw every frame of these actors through render_preview_strip.cjs; with `views` in the fields, a list of
     frames per camera."""
     loaded = []
@@ -809,7 +809,10 @@ def raster(source_root, actors, textures, times, stage, size, view, node, fields
         write_json(work/'job.json', dict(root=str(source_root), actors=actors, times=times, slots=slots, textureSize=side,
                    texture=str(texture), width=size[0], height=size[1], work=str(work),
                    az=math.radians(view[0]), el=math.radians(view[1]), **fields))
-        subprocess.run([node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
+        if runner is not None:
+            runner(work/'job.json')
+        else:
+            subprocess.run([node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
         if keep_camera:
             shutil.copy2(work/'camera.json', stage/'camera.json')
         def frames(prefix=''):

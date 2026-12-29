@@ -1760,8 +1760,8 @@ def clip_shy(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
     d = c['duration']
     # Bashful turn-away and gentle downward tuck with a small fidget, one quick bashful peek toward viewer, then flustered look-away.
-    yaw = keyed(t, [(0, c['turn']*.55), (.35, c['turn']), (.90, c['turn']),
-                    (1.12, c['peek_yaw']), (1.34, c['peek_yaw']), (1.65, c['turn']*1.05), (d, c['turn']*.55)])
+    yaw = keyed(t, [(0, 0.), (.35, c['turn']), (.90, c['turn']),
+                    (1.12, c['peek_yaw']), (1.34, c['peek_yaw']), (1.65, c['turn']*1.05), (d, 0.)])
     pitch = keyed(t, [(0, -2.0), (.35, -4.2), (.90, -4.5), (1.12, -0.8), (1.34, -1.0), (1.65, -4.0), (d, -2.0)])
     fidget = math.sin(2*math.pi*t/d)
     roll = c['sway']*keyed(t, [(0, .4), (.4, 1.0), (.75, .5), (.95, .85), (1.20, -.4), (1.50, .75), (d, .4)])

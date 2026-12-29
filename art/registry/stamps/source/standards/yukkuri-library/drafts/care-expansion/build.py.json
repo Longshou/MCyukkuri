@@ -12,16 +12,18 @@
     "standards/yukkuri-library/drafts/care-props/shapes.py": "84db367e89b2904ef6482fd2f18a6902a7529ba1",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
     "standards/yukkuri-library/drafts/care-props/toys.py": "8d4b66e822e001e8b02f52559757b89bc861e033",
-    "standards/yukkuri-library/drafts/item-icons/draw.py": "20d4ed788987bc38382dc6a9a27e04200278a0a3",
+    "standards/yukkuri-library/drafts/item-icons/compass.py": "4e136740223e20c309e5540d7a33a2eebdc488c7",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "e38275ba232f9937659e58c47d530ca2259afe3b",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
   "inputs": {
     "buckets": {
       "art/props/": "3ce4a5e72a68ded7adab96d5e541e6ddb201033acfbc0d1c92b3651a44215788",
-      "art/props/item-icons/": "68492418e465b7652e0933618220c417c17fd7ba7af0fe29009935acd624f011",
+      "art/props/item-icons/": "a4937d3138cf3e0cddbb4ba81bbe1f8ca5b84a0f5bca913fb574411f64ac93ad",
+      "art/props/item-icons/compass/": "d42b4c72c5fad641f5a80c1899fffd9bd014099dadaf1932bb4074088984789a",
       "standards/yukkuri-library/drafts/block-props/": "7e9165f47e1b38d33cd507a000b1a1ce51ab68b8a9d82df68a54c34cdc2f758e",
       "standards/yukkuri-library/drafts/care-expansion/": "7b66dcfecabd416a01ff2a032d02fdaa38cb8f857e83d71b9f1a3693c0605aec",
-      "standards/yukkuri-library/drafts/care-props/": "d3c702f8fb40cbc185bf21ddb7d26dcd43234e23c6749e7a45d2fa9d0890cdd4",
+      "standards/yukkuri-library/drafts/care-props/": "a40d01dee94353a22df5e37276f01fecad7ae422a5529347dbe3cd3ae0663655",
       "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
     }
   },
@@ -36,19 +38,19 @@
   "reads": {
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "39f5909da87b1e7ecc78d68b4de8e826dd51fd9f",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "ee4d64c915d3b46bd419f8935a39a3359eebef5b"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "ed9453545595572960f8e546ffd595653ecea4b9",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "6c1ef77e77da9fcd1fbd814ebc355044116b97fa"
     }
   },
   "listed": {},
   "producers": {
-    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "316d9d1747415031"
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "0e80a1179cc0c538"
   },
   "ledger": {
     "path": "art/props/care-expansion/manifest.json",
     "kind": "manifest_files",
-    "blob": "adb9a58c82fbcac2c33bed6ed8cf2ddead71a1db",
-    "inputs_digest": "7827dbf3f0cda30379d571386a39f1cad6729c2d3346b27ad431c762d5ad578b",
+    "blob": "deaf1f1c21172b4a58fb971bb3afb4900ed505a6",
+    "inputs_digest": "d41c396ace96ca4c2415cf022e87556adbb5352fee6038e928f5d38d506ccad7",
     "outputs_digest": "c97f53ef1cf7b15dd0e049abf040b47f732aa82a2758dcedc12cbc11d91299c3"
   }
 }

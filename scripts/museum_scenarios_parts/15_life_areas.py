@@ -200,10 +200,31 @@ def _abs_toy(kind, rx, ry, rz, depth=1, facing='south', juice=False):
 
 
 # ---------------------------------------------------------------------------------------------------- 1. 林地 (WL-01, mcylab:wild)
+# What such a wood bears, sparse and where it falls, not laid out for anybody: a few sweet berry bushes, a handful of flowers, brown
+# mushrooms on patches of podzol, one bee nest low enough for a mouth (a natural one on a trunk hangs out of its reach).
+_WOOD_PLANTS = [
+    *[(x, z, 'minecraft:sweet_berry_bush[age=3]') for x, z in (
+        (-20, -70), (-19, -70), (-20, -69), (-40, -96), (-41, -96), (34, -74), (35, -74), (12, -56), (13, -57))],
+    *[(x, z, 'minecraft:poppy') for x, z in ((-36, -72), (-16, -92), (10, -74), (38, -58), (-2, -90), (-46, -80))],
+    *[(x, z, 'minecraft:dandelion') for x, z in ((-34, -71), (-14, -94), (12, -76), (40, -57), (0, -92), (22, -90))],
+    *[(x, z, 'minecraft:brown_mushroom') for x, z in ((-30, -72), (-31, -73), (-8, -88), (16, -68), (30, -84), (31, -84), (-24, -100))],
+    (-14, -80, 'minecraft:bee_nest[facing=south,honey_level=5]{bees:[{entity_data:{id:"minecraft:bee"},min_ticks_in_hive:600,ticks_in_hive:0},{entity_data:{id:"minecraft:bee"},min_ticks_in_hive:600,ticks_in_hive:0}]}'),
+]
+
+
+def _wood_plant(x, z, block):
+    here = f'execute positioned {x} 0 {z} positioned over motion_blocking_no_leaves if block ~ ~-1 ~ minecraft:grass_block if block ~ ~ ~ #minecraft:replaceable run '
+    soil = [here.replace('run ', 'run setblock ~ ~-1 ~ minecraft:podzol')] if 'mushroom' in block else []
+    if soil:
+        here = here.replace('minecraft:grass_block', 'minecraft:podzol')
+    return [*soil, f'{here}setblock ~ ~ ~ {block}']
+
+
 def _woodland_terrain():
     # Generated settlement (band) and separate family use the mod's own generator commands;
     # only the predator's canopy aerie and the arrival board remain scene setup.
     return [
+        *[command for plant in _WOOD_PLANTS for command in _wood_plant(*plant)],
         # Predator canopy aerie on east fancy oak (28,66,-88).
         'fill 25 73 -93 28 74 -90 minecraft:air replace minecraft:oak_leaves',
         *_abs_large_nest(26, 73, -92, 'mcyukkuri:predator_nest'),

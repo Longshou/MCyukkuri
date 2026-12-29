@@ -404,12 +404,12 @@ public final class PetCommandGoal extends DriveGoal {
             if (now < lookingUntil) { pet.getLookControl().setLookAt(owner, 30, 30); return; }
             if (lookbacks < LOOK_BACKS) return;
             facingWall = true;
-            SurfaceApproach.face(pet, SurfaceApproach.yaw(owner.position(), pet.position()));
+            io.github.longshou.mcyukkuri.motor.action.Face.turnAway(pet, owner, 180f, "nest_sulk");
             GameplayLog.event(pet, "command", "nest sulk lookback={} facing=wall after={} course={}", lookbacks, inNest,
                     pet.mind().feeling().describe());
         }
         // Its back stays to the owner: the sulk is shown to the wall.
-        if (inNest % SULK_PERIOD == 0) PetScenes.act(pet, YukkuriAction.SULK, "pursed", "cmd_nest_sulk", BEAT_TICKS);
+        if (inNest % SULK_PERIOD == 0) PetScenes.act(pet, YukkuriAction.SULK, "pursed", "cmd_nest_sulk", BEAT_TICKS, owner);
     }
 
     @Override public void end(String reason) {

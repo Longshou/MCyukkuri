@@ -27,7 +27,7 @@ final class CarrierPresentation {
     /** Basket meshes are authored in 1/16-block units; the occupant mesh is drawn in blocks. */
     private static final float UNITS = 16;
 
-    private record Look(String model, int form, boolean accessory, int headwear, int hair, int medal, boolean asleep) {}
+    private record Look(String model, int form, boolean accessory, int headwear, int hair, int medal, boolean asleep, boolean raincoat) {}
     private record Seat(Mesh mesh, float x, float y, float z, float scale) {}
     private static final Seat[] EMPTY = new Seat[0];
 
@@ -66,7 +66,8 @@ final class CarrierPresentation {
             if (!entry.contains("Model")) continue; // An older stack can arrive before the ledger has upgraded it.
             var look = new Look(entry.getString("Model"), entry.getInt("Form"), entry.getBoolean("Accessory"),
                     entry.getInt("Headwear"), entry.getInt("HairLoss"),
-                    entry.getBoolean("BadgeWorn") ? entry.getInt("Badge") : 0, entry.getBoolean("Asleep"));
+                    entry.getBoolean("BadgeWorn") ? entry.getInt("Badge") : 0, entry.getBoolean("Asleep"),
+                    entry.getBoolean("Raincoat"));
             meshes[count] = MESHES.computeIfAbsent(look, Mesh::new);
             scales[count++] = entry.getFloat("RenderScale");
         }
@@ -97,7 +98,7 @@ final class CarrierPresentation {
             // The runtime body faces -Z. The displayed item's front (including a frame's visible side) faces +Z.
             pose.mulPose(Axis.YP.rotationDegrees(180));
             YukkuriModel.get(look.model).renderBasketOccupant(look.form, look.accessory, look.headwear, look.hair,
-                    look.medal, look.asleep, pose, type -> parts.computeIfAbsent(type, Batch::new));
+                    look.medal, look.asleep, look.raincoat, pose, type -> parts.computeIfAbsent(type, Batch::new));
             batches = parts.values().toArray(Batch[]::new);
             for (var batch : batches) {
                 batch.vertices = Arrays.copyOf(batch.vertices, batch.length);

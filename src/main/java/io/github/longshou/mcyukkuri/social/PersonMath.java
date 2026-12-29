@@ -241,6 +241,29 @@ public final class PersonMath {
     /** True while a known harmer has not yet settled into calm presence. */
     public static boolean activeHarm(boolean knowsHarmer, double quiet) { return knowsHarmer && quiet < 1; }
 
+    /** Advances a neighbor's peaceful home-ground familiarity while seen, cooling first across any gap since last sighting. */
+    public static long advanceNeighborQuiet(long quietTicks, long lastAt, long now, long lookStep, int settling) {
+        if (lastAt < 0 || quietTicks <= 0) return advanceQuiet(0, lookStep, true, settling);
+        long gap = Math.max(0L, now - lastAt);
+        if (gap > lookStep * 2) {
+            long cooled = advanceQuiet(quietTicks, gap - lookStep, false, settling);
+            return advanceQuiet(cooled, lookStep, true, settling);
+        }
+        return advanceQuiet(quietTicks, Math.clamp(gap, 1L, lookStep), true, settling);
+    }
+
+    /** An unharmed passer-by already watched calmly past habituation stops sounding a fresh intruder alarm in the home. */
+    public static boolean homeIntruderAlarm(double quiet, boolean knowsHarm) {
+        return knowsHarm || quiet < 0.6;
+    }
+
+    /** Continuous protective weight for a cared-for young near the person: full within {@code inner}, fading smoothly to 0 at {@code outer}. */
+    public static double wardKeep(double distance, double inner, double outer) {
+        if (!Double.isFinite(distance) || distance >= outer) return 0;
+        if (distance <= inner) return 1;
+        return 1 - Temperament.ramp(distance, inner, outer);
+    }
+
     /** Whether a body's current attitude and felt wariness toward a person amount to fear (blocks play and contests). */
     public static boolean afraid(Attitude attitude, double wary, double quiet, double press) {
         return attitude == Attitude.KEEP_OFF

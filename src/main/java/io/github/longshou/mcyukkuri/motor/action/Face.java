@@ -2,13 +2,16 @@ package io.github.longshou.mcyukkuri.motor.action;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.AttachState;
 import io.github.longshou.mcyukkuri.motor.MotionPose;
+import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
@@ -25,6 +28,26 @@ public final class Face implements Action {
     public static final String ID = "face";
     /** The remaining angle that counts as arrived (degrees); a caller re-aiming must use the same threshold. */
     public static final double FACE_ARRIVED = 3;
+    private static final float AWAY_SETTLED = 25f;
+
+    /** Shared body turn away from {@code from} (or {@code degrees} off the current facing when null), at this body's turn rate. */
+    public static boolean turnAway(YukkuriEntity body, Entity from, float degrees, String ownerId) {
+        int side = (body.getUUID().hashCode() & 1) == 0 ? 1 : -1;
+        float target;
+        if (from != null && from.distanceToSqr(body) > 1e-4) {
+            float straightAway = SurfaceApproach.yaw(from.position(), body.position());
+            float offset = Math.max(0f, 180f - Math.abs(degrees));
+            target = straightAway + side * offset;
+            if (Math.abs(Mth.wrapDegrees(target - body.yBodyRot)) < AWAY_SETTLED) return false;
+        } else {
+            target = body.yBodyRot + side * degrees;
+        }
+        var turn = new Face(target);
+        return body.motor().run(new MotorOwner() {
+            @Override public String ownerId() { return ownerId; }
+            @Override public boolean active() { return body.motor().current() == turn; }
+        }, turn);
+    }
 
     private float yaw;
     private final double tolerance;

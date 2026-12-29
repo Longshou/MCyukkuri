@@ -139,8 +139,11 @@ public final class SurfaceApproach {
     /** The last destination found to have no stand clear of a hat, and until when that answer holds. */
     private Vec3 noStand;
     private long noStandUntil;
-    /** A contact-stand request that found no stand: the peer and reach it was asked for, the peer's body and this body's cell then. */
-    private record NoContact(UUID peer, AABB body, BlockPos cell, double distance, double maxHeight, double maxDistance, long until, int refusals) {
+    /** Refused contact-stand backoff for a peer floating in water with no dry stand around it: stays refused across bobbing. */
+    private static final int AFLOAT_CONTACT_RETRY = 1200;
+    /** A contact-stand request that found no stand: the peer and reach it was asked for, the peer's body/cell and this body's cell then. */
+    private record NoContact(UUID peer, AABB body, BlockPos peerCell, BlockPos cell, double distance, double maxHeight,
+                             double maxDistance, long until, int refusals, boolean afloatAllWater) {
         boolean sameAsk(Entity other, double distance, double maxHeight, double maxDistance) {
             return peer.equals(other.getUUID())
                     && Math.abs(this.distance - distance) < .02
@@ -148,9 +151,13 @@ public final class SurfaceApproach {
                     && (this.maxDistance == maxDistance || Math.abs(this.maxDistance - maxDistance) < .02);
         }
         boolean unchanged(YukkuriEntity actor, Entity other) {
-            return sameBody(body, other.getBoundingBox()) && cell.equals(actor.blockPosition());
+            return ContactStandSearch.noContactUnchanged(afloatAllWater, cell.equals(actor.blockPosition()),
+                    peerCell.equals(other.blockPosition()), sameBody(body, other.getBoundingBox()));
         }
     }
+    /** Cached nearest dry bank stand toward a floating peer, keyed by actor cell, peer cell and range. */
+    private record BankStandMemo(BlockPos actorCell, BlockPos peerCell, int range, long tick, Vec3 stand) {}
+    private BankStandMemo bankMemo;
     /** How many refused contact-stand asks a body remembers (a caller walking outward through rings asks several at once). */
     private static final int REFUSED_ASKS = 8;
     /** The refused contact-stand asks: the same ask answers the same until its hold ends, which grows with each refusal. */
@@ -368,7 +375,8 @@ public final class SurfaceApproach {
     private static boolean supported(LevelReader level, Entity actor, double width, AABB body, Vec3 feet, boolean planning) {
         if (!level.hasChunkAt(BlockPos.containing(feet))) return false;
         AABB clearance = body.deflate(.005);
-        return StandFace.supports(feet.x, feet.z, supportRadius(width), wetArea(level, body, feet),
+        double wet = actor instanceof YukkuriEntity y && y.profile().amphibious() ? 0 : wetArea(level, body, feet);
+        return StandFace.supports(feet.x, feet.z, supportRadius(width), wet,
                 () -> planning ? !level.getBlockCollisions(actor, clearance).iterator().hasNext() : level.noCollision(actor, clearance),
                 (x, z) -> soleSupported(level, actor, x, feet.y, z));
     }
@@ -480,6 +488,7 @@ public final class SurfaceApproach {
     }
 
     private static Vec3 dryAim(YukkuriEntity actor, Vec3 from, Vec3 to) {
+        if (actor.profile().amphibious()) return to;
         double start = wetArea(actor, from, true);
         int samples = Math.max(1, (int)Math.ceil(from.distanceTo(to) / .1));
         for (int i = 1; i <= samples; i++) {
@@ -556,8 +565,9 @@ public final class SurfaceApproach {
         var minCell = BlockPos.containing(hull.minX, minY - .005, hull.minZ);
         var maxCell = BlockPos.containing(hull.maxX - .005, maxY, hull.maxZ - .005);
         boolean hullLoaded = level.hasChunksAt(minCell, maxCell);
-        boolean fluidInHull = !hullLoaded;
-        if (hullLoaded) {
+        if (!hullLoaded) return false;
+        boolean fluidInHull = false;
+        if (!actor.profile().amphibious()) {
             for (var cell : BlockPos.betweenClosed(minCell, maxCell)) {
                 if (!level.getFluidState(cell).isEmpty()) { fluidInHull = true; break; }
             }
@@ -589,7 +599,7 @@ public final class SurfaceApproach {
         var blockPos = BlockPos.containing(feet);
         if (!WeatherReaction.allowsStep(actor, blockPos)) return false;
         if (!level.hasChunkAt(blockPos)) return false;
-        if (checkFluid && wetArea(actor, feet, false) > wet + 1.0E-8) return false;
+        if (checkFluid && !actor.profile().amphibious() && wetArea(actor, feet, false) > wet + 1.0E-8) return false;
         AABB body = actor.getBoundingBox().move(feet.subtract(actor.position()));
         if (!hullClear && !level.noCollision(actor, body.deflate(.005))) return false;
         // Match the physical feet: vanilla can land while only part of the bounding box touches
@@ -1009,10 +1019,16 @@ public final class SurfaceApproach {
         if(unchanged&&now<refused.until)return null;
         var candidates=new ArrayList<Vec3>();
         var why=new StringBuilder();
+        boolean allWetOrNoTop=true;
         for(var direction:bearings(actor,other.position())){
             var near=other.position().add(direction.scale(distance));
             var at=floor(actor,near);
-            if(at==null){why.append(" ").append(noFloor(actor,near)).append("@").append(GameplayLog.at(near));continue;}
+            if(at==null){
+                String miss=noFloor(actor,near);
+                if(!"notop".equals(miss)&&!"wet".equals(miss))allWetOrNoTop=false;
+                why.append(" ").append(miss).append("@").append(GameplayLog.at(near));continue;
+            }
+            allWetOrNoTop=false;
             if(Math.abs(at.y-other.getY())>maxHeight){why.append(" height@").append(GameplayLog.at(at));continue;}
             if(Double.isFinite(maxDistance)){
                 double flat=Math.min(distance,Math.sqrt(Math.max(0,maxDistance*maxDistance-Math.pow(at.y-other.getY(),2)))-.025);
@@ -1029,14 +1045,69 @@ public final class SurfaceApproach {
         var stand=nearestReachable(actor,candidates,other.getBoundingBox());
         self.noContact.remove(refused);
         if(stand!=null)return stand;
+        boolean afloatAllWater=allWetOrNoTop&&overWater(other);
         int refusals=unchanged?refused.refusals+1:1;
+        long hold=afloatAllWater?AFLOAT_CONTACT_RETRY:((long)RETRY<<Math.min(refusals-1,CONTACT_HOLD_DOUBLINGS));
         if(self.noContact.size()==REFUSED_ASKS)self.noContact.removeFirst();
-        self.noContact.add(new NoContact(other.getUUID(),other.getBoundingBox(),actor.blockPosition(),distance,maxHeight,maxDistance,
-                now+((long)RETRY<<Math.min(refusals-1,CONTACT_HOLD_DOUBLINGS)),refusals));
+        self.noContact.add(new NoContact(other.getUUID(),other.getBoundingBox(),other.blockPosition(),actor.blockPosition(),
+                distance,maxHeight,maxDistance,now+hold,refusals,afloatAllWater));
         for(var at:candidates)why.append(" noroute@").append(GameplayLog.at(at));
         GameplayLog.limited(actor,"approach","stand",200,"contact stand unavailable peer={} at={} box={} distance={} maxHeight={} rejected:{}",
                 other.getUUID(),GameplayLog.at(other.position()),other.getBoundingBox(),distance,maxHeight,why);
         return null;
+    }
+
+    /** True when {@code other} is in water or rides a vehicle whose hull lies over water (no dry ground directly beneath it). */
+    public static boolean overWater(Entity other) {
+        if (other.isInWaterOrBubble()) return true;
+        var root = other.getRootVehicle();
+        if (root == other) return false;
+        if (root.isInWaterOrBubble()) return true;
+        var level = other.level();
+        var at = BlockPos.containing(root.getX(), root.getY() - .2, root.getZ());
+        return level.hasChunkAt(at) && level.getFluidState(at).is(FluidTags.WATER)
+                || level.hasChunkAt(at.below()) && level.getFluidState(at.below()).is(FluidTags.WATER)
+                        && level.getBlockState(at).getCollisionShape(level, at).isEmpty();
+    }
+
+    /** Nearest reachable dry bank stand adjacent to water facing {@code point} within {@code range}, or null. Cached per actor/peer cell. */
+    public static Vec3 bankStandToward(YukkuriEntity actor, Vec3 point, int range) {
+        var self = controller(actor);
+        var actorCell = actor.blockPosition();
+        var peerCell = BlockPos.containing(point);
+        long now = actor.level().getGameTime();
+        var memo = self.bankMemo;
+        if (memo != null && memo.range() == range && memo.actorCell().equals(actorCell) && memo.peerCell().equals(peerCell)
+                && now >= memo.tick() && now - memo.tick() < SAMPLE_TICKS) return memo.stand();
+        var level = actor.level();
+        var candidates = new ArrayList<Vec3>();
+        for (var p : BlockPos.betweenClosed(peerCell.offset(-range, -2, -range), peerCell.offset(range, 2, range))) {
+            if (!level.hasChunkAt(p) || !actor.life().dryStand(p)) continue;
+            Vec3 waterDir = null;
+            for (var d : Direction.Plane.HORIZONTAL) {
+                var front = p.relative(d);
+                if (!level.hasChunkAt(front)) continue;
+                var wet = level.getFluidState(front).is(FluidTags.WATER) ? front
+                        : level.hasChunkAt(front.below()) && level.getFluidState(front.below()).is(FluidTags.WATER) ? front.below() : null;
+                if (wet != null && level.getBlockState(front).getCollisionShape(level, front).isEmpty()) {
+                    waterDir = new Vec3(d.getStepX(), 0, d.getStepZ());
+                    break;
+                }
+            }
+            if (waterDir == null) continue;
+            double inset = actor.getBbWidth() / 2 + .05;
+            var edge = Vec3.atBottomCenterOf(p).add(waterDir.scale(.5 - inset));
+            if (supported(actor, edge)) candidates.add(edge);
+        }
+        candidates.sort(Comparator.comparingDouble(at -> at.distanceToSqr(point)));
+        Vec3 best = null;
+        int checked = 0;
+        for (var at : candidates) {
+            if (checked++ >= 6) break;
+            if (arrived(actor, at) || canApproach(actor, at)) { best = at; break; }
+        }
+        self.bankMemo = new BankStandMemo(actorCell, peerCell, range, now, best);
+        return best;
     }
 
     // ==== floor queries ====
@@ -1057,7 +1128,7 @@ public final class SurfaceApproach {
         if(at==null)return "notop";
         if(!WeatherReaction.allowsStep(actor,BlockPos.containing(at)))return "weather";
         var body=actor.getBoundingBox().move(at.subtract(actor.position()));
-        if(wetArea(actor.level(),body,at)>0)return "wet";
+        if(!actor.profile().amphibious() && wetArea(actor.level(),body,at)>0)return "wet";
         if(!actor.level().noCollision(actor,body.deflate(.005)))return "blocked";
         return "sole";
     }

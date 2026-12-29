@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.social.TreasureUrge;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -114,6 +115,8 @@ public final class MindLife {
     private long preventionUntil;
     private Course course = Course.NONE;
     /** In the motionless lock-up (true) or the tremble bout (false) of the course, and the ticks left of it. Transient: a reload starts a fresh bout. */
+    private int frenzyRecovery;
+    private Loneliness.Company frenzyCompany = Loneliness.Company.NONE;
     private boolean rigid;
     private String heldAction = "";
     private int heldTicks;
@@ -170,6 +173,10 @@ public final class MindLife {
         return e == null ? "" : e.zh() + "/" + e.ja() + "/" + e.en();
     }
     public boolean nonYukkuri() { return course != Course.NONE; }
+    public boolean inFrenzy() { return course == Course.FRENZY; }
+    public boolean rigid() { return rigid; }
+    /** Stage-1 lonely young may stagger toward remembered kin, home or company between rigid bouts; WITHERING and adult cases stay rooted. */
+    public boolean seeksInFrenzy() { return inFrenzy() && !rigid && seekingCompany(); }
     public long preventionRemaining() { return Math.max(0, preventionUntil - entity.level().getGameTime()); }
     public Stage stage() {
         if (course != Course.NONE) return Stage.NON_YUKKURI;
@@ -713,10 +720,11 @@ public final class MindLife {
         if (threat != ThreatReaction.Stage.NONE) put("threat", 1.5f);
         if (life.temperature().cold()) put("cold", 1);
         if (life.wetness() >= 60) put("soaked", 1);
-        // Weather presses only on a body exposed to it (outdoors, partial floor, leaf gap, or leaking home).
-        if (life.rainOnBody()) {
-            var sky = Sky.open(entity.level(), entity.blockPosition());
-            if (sky.wet()) put(sky == Sky.STORM ? "thunder" : "rain", sky == Sky.STORM ? 5 : 2.5f);
+        // Rain wetting presses only when water reaches skin; thunder frightens outdoors regardless of a raincoat.
+        var openSky = Sky.open(entity.level(), entity.blockPosition());
+        if (Sky.rainOn(entity) && openSky == Sky.STORM) put("thunder", 5);
+        else if (life.rainOnBody()) {
+            if (openSky.wet()) put("rain", 2.5f);
             else if (entity.habitat().leaking()) put("rain", 2.5f);
         }
         if (entity.habitat().vagrant()) put("homeless", .3f);
@@ -739,14 +747,17 @@ public final class MindLife {
                 && !pitPressure) put("shunned", 1);
         surroundings(identity);
         alone();
+        float longing = DomainHooks.longing(entity);
+        if (longing > 0) put("away_from_home", longing);
         // reliefs
         put("ease", -1);
         if (life.isSleeping() && !lonelySleepHold) put("sleep", -1);
         // Its graded bed (life/NestComfort): softness and relief against hurt pride or feeling unworthy of it.
         if (life.isSleeping() && !lonelySleepHold && life.bedRead() != null) put("bed", life.bedRead().unease());
-        if (atHome(identity) && !lonely && !lonelySleepHold) put("home", -1);
+        // a house's comfort gives way little by little as the longing for another home grows
+        if (atHome(identity) && !lonely && !lonelySleepHold && longing < 1) put("home", longing - 1);
         if (lonelySleepHold) put("lonely_sleep", 1);
-        if (!life.rainOnBody() && Sky.open(entity.level(), entity.blockPosition()).wet() && hasKinNearby(6))
+        if (!Sky.rainOn(entity) && Sky.open(entity.level(), entity.blockPosition()).wet() && hasKinNearby(6))
             put("family_shelter", -1.5f);
         if (comforted()) put("comfort", -6);
         float rate = 0, comfort = soothed;
@@ -885,7 +896,7 @@ public final class MindLife {
         if (aloneCallClock > 0) { aloneCallClock -= SAMPLE; return; }
         if (nonYukkuri() || entity.body().dying() || entity.isPassenger() || entity.life().hasUrgentNeed() || !calm()) return;
         aloneCallClock = Loneliness.callInterval(temp, aloneness);
-        Headcount.cry(entity);
+        if (!entity.family().isLost()) Headcount.cry(entity);
         boolean played;
         if (entity.family().disowned())
             played = Performances.play(entity, "fear.lost_parent", Facts.of("disowned_alone"));
@@ -937,14 +948,18 @@ public final class MindLife {
                 && Senses.hears(entity, y.getEyePosition(), null, Cue.FAMILY_CALL);
     }
 
-    /** Strongest company seen, heard speaking right now, or briefly remembered in {@code CompanionMemory}. */
+    /** Strongest company seen, heard speaking right now, briefly remembered in {@code CompanionMemory}, or near in line of sight while rigid. */
     private Loneliness.Company company() {
         if (!(entity.level() instanceof ServerLevel level)) return Loneliness.Company.NONE;
         var best = Loneliness.Company.NONE;
         double scan = Math.max(Loneliness.SIGHT, Cue.FAMILY_CALL.loudness);
+        boolean rigidCheck = inFrenzy();
         for (Entity other : level.getEntities(entity, entity.getBoundingBox().inflate(scan))) {
             var kind = companyKind(other);
-            if (kind == Loneliness.Company.NONE || !perceivesCompany(other)) continue;
+            if (kind == Loneliness.Company.NONE) continue;
+            boolean perceived = perceivesCompany(other)
+                    || rigidCheck && other.distanceToSqr(entity) <= 64 && entity.hasLineOfSight(other);
+            if (!perceived) continue;
             if (kind == Loneliness.Company.KIN) return kind;
             best = kind;
         }
@@ -997,7 +1012,8 @@ public final class MindLife {
      * before the body roots. It starts in a tremble bout and screams at once.
      */
     private void begin() {
-        course = Course.FRENZY; courseTicks = 0; breakingTicks = 0; shoutClock = 0; witherClock = 0; rigid = false;
+        course = Course.FRENZY; courseTicks = 0; breakingTicks = 0; shoutClock = 0; witherClock = 0; frenzyRecovery = 0;
+        frenzyCompany = Loneliness.Company.NONE; rigid = false;
         poseTicks = boutTicks(false);
         GameplayLog.event(entity, "mind", "non-yukkuri onset unease={} B={} sweetness={} causes={}",
                 round(unease), round(breakpoint()), round(sweetness), causesText());
@@ -1014,6 +1030,26 @@ public final class MindLife {
         courseTicks++;
         var personality = entity.life().personality();
         float jitter = NonYukkuriCourse.jitter(entity.getUUID());
+        if (course == Course.FRENZY) {
+            if (entity.tickCount % SAMPLE == 0) frenzyCompany = company();
+            boolean carriedByKin = entity.getVehicle() instanceof YukkuriEntity carrier && companyKind(carrier) == Loneliness.Company.KIN;
+            boolean hasKin = carriedByKin || frenzyCompany == Loneliness.Company.KIN;
+            boolean hasPeaceful = frenzyCompany == Loneliness.Company.PEACEFUL;
+            frenzyRecovery = NonYukkuriCourse.stepFrenzyRecovery(frenzyRecovery, entity.hurtTime > 0, comforted(), hasKin, hasPeaceful);
+            int goal = NonYukkuriCourse.frenzyRecoveryGoal(personality.attachment(), personality.selfControl());
+            if (frenzyRecovery >= goal) {
+                int lasted = courseTicks;
+                course = Course.NONE; courseTicks = 0; breakingTicks = 0; frenzyRecovery = 0;
+                frenzyCompany = Loneliness.Company.NONE; rigid = false; poseTicks = 0;
+                unease = Math.min(unease, RECOVERED);
+                aloneTicks /= 2;
+                lonely = false;
+                GameplayLog.event(entity, "mind", "non-yukkuri recovered from frenzy ticks={} unease={} company={} comforted={}",
+                        lasted, round(unease), hasKin ? "kin" : hasPeaceful ? "peaceful" : "comfort", comforted());
+                if (hasKin) Performances.play(entity, "joy.kin_return", Facts.of("reunion_brief"));
+                return;
+            }
+        }
         if (course == Course.FRENZY && NonYukkuriCourse.withering(courseTicks, frenzyTicks(), entity.body().healthRatio())) {
             course = Course.WITHERING; witherClock = 0;
             GameplayLog.event(entity, "mind", "non-yukkuri withering (no way back) ticks={} health={}", courseTicks, round(entity.body().healthRatio()));
@@ -1043,8 +1079,11 @@ public final class MindLife {
     /** The scream is heard by whoever perceives it (8 blocks of carry, halved through walls); it unsettles a calm listener, see {@link #heard}. */
     private void hearing() {
         if (!(entity.level() instanceof ServerLevel level)) return;
-        for (var witness : Senses.witnesses(level, entity.getEyePosition(), null, Cue.NON_YUKKURI_SCREAM, entity))
-            if (!witness.body().mind().nonYukkuri()) witness.body().mind().heard();
+        for (var witness : Senses.witnesses(level, entity.getEyePosition(), null, Cue.NON_YUKKURI_SCREAM, entity)) {
+            if (witness.body().mind().nonYukkuri()) continue;
+            witness.body().mind().heard();
+            if (inFrenzy() && Bonds.comfortFamily(witness.body(), entity)) witness.body().woundComfort().noticeNow();
+        }
     }
     /**
      * A scream lifts a listener's unease by up to 1.5 (once per 200 ticks) but never above {@link #UNEASY}: a scream alone unsettles a
@@ -1117,7 +1156,9 @@ public final class MindLife {
         private boolean allowed() {
             return y.mind().active() && !y.isPassenger() && !y.isInWaterOrBubble() && !y.operations().active() && !y.body().dying()
                     && !y.family().laboring() && !y.pet().busy() && !y.isCommandPlaying() && y.life().mealTicks() == 0
-                    && !y.family().carry().setDownDue() && !y.predatorFlying();
+                    && !y.family().carry().setDownDue() && !y.predatorFlying()
+                    && !y.status().reactions().weather().urgentShelterInFrenzy()
+                    && !y.mind().seeksInFrenzy();
         }
         @Override public boolean canUse() { return allowed(); }
         @Override public boolean canContinueToUse() { return allowed(); }

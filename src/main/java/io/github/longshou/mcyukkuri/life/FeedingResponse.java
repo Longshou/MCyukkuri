@@ -39,7 +39,7 @@ public final class FeedingResponse {
 
     /** Chosen visible answer for a serving handed, thrown, or laid before this individual. */
     public static Answer answer(Context ctx, Temperament traits) {
-        if (ctx.hungryYoungNear() && !ctx.starving() && !ctx.harmful() && ctx.nutrition() >= 50f && traits.caring() >= 0.48) {
+        if (ctx.hungryYoungNear() && !ctx.harmful() && givesToChild(ctx.nutrition(), 25f, traits)) {
             return Answer.TAKE_HOME;
         }
         if (ctx.harmful()) return Answer.SNIFF;
@@ -56,6 +56,18 @@ public final class FeedingResponse {
             return Answer.BOW;
         }
         return traits.timid() >= 0.55 ? Answer.SNIFF : Answer.GRAB;
+    }
+
+    /**
+     * Continuous parent decision on handing a received serving to a hungry child beside it:
+     * weighs parent reserve, child hunger, care, and greed (self-centeredness).
+     */
+    public static boolean givesToChild(float parentNutrition, float childNutrition, Temperament traits) {
+        if (parentNutrition < 28f || childNutrition >= 75f) return false;
+        double reserve = clamp01((parentNutrition - 28.0) / 42.0);
+        double childNeed = 1.0 - clamp01((childNutrition - 10.0) / 60.0);
+        double score = 0.55 * traits.caring() + 0.35 * reserve + 0.30 * childNeed - 0.55 * traits.selfish();
+        return score >= 0.38;
     }
 
     /** Reaction of a parent watching a person feed its young. */

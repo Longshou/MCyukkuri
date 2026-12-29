@@ -253,7 +253,8 @@ public final class NativeDialogue {
                     "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne",
                     "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                     "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
-                    "renamed_protest", "renamed_despair", "renamed_broken" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
+                    "renamed_protest", "renamed_despair", "renamed_broken",
+                    "raincoat_birth_ask" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
             // Seeing newborns unexpectedly after missing the birth, and the play-equipment too-big opening beats.
             case "late_birth_surprise" -> 3;
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
@@ -355,6 +356,8 @@ public final class NativeDialogue {
                  "disowned_alone", "alone_call", "courtship_refused", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
                  "pee_leak_joy", "pee_leak_ashamed", "pee_leak_shrug", "pee_puddle_disgust",
                  "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt",
+                 "stem_call_mother", "stem_foster_accept", "stem_foster_refuse",
+                 "stem_owner_imprint", "stem_refused_stray", "stem_alone",
                  "shelter_contest_puff", "gulp_sick",
                  "person_stranger_near", "person_curious_watch",
                  "person_known_near", "person_keeps_following", "person_young_beside",

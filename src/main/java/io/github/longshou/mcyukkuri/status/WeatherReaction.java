@@ -29,6 +29,7 @@ import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.SideContact;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.RaincoatRules;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.SearchBudget;
@@ -96,8 +97,14 @@ public final class WeatherReaction {
     /** Random search destinations that failed under their world signature: skipped until facts change or rain ends. */
     private final Map<BlockPos, WorldSignature> failedSearch = new HashMap<>();
     private long searchAfter, shakeAfter, huddleAfter, partnerScanAfter, startled = Long.MIN_VALUE / 2;
+    private int recentClaps;
+    private long lastClapAt = Long.MIN_VALUE / 2, seekParentUntil = Long.MIN_VALUE / 2;
     private long rainStartedAt = -1, lastWetOpenAt = Long.MIN_VALUE / 2;
+    private static final int FLOOD_AVOID_TICKS = 400;
+    private static final int FULL_COVER_TICKS = 400;
     private final FloodProgress floodProgress = new FloodProgress();
+    private final java.util.Map<BlockPos, Long> floodAvoidedWater = new java.util.HashMap<>();
+    private final java.util.Map<BlockPos, Long> fullCoverUntil = new java.util.HashMap<>();
     private BlockPos floodRefusedOrigin, floodRefusedWater;
     private int floodRefusedCount;
     int ticks;
@@ -163,11 +170,15 @@ public final class WeatherReaction {
             floodRefusedOrigin = floodRefusedWater = null;
             floodRefusedCount = 0;
         }
+        floodAvoidedWater.values().removeIf(until -> now >= until);
+        fullCoverUntil.values().removeIf(until -> now >= until);
+        if (now - lastClapAt >= ThunderFear.HABITUATION_RESET_TICKS) recentClaps = 0;
         if (sky == Sky.CLEAR && stage == Stage.NONE && !y.level().isRaining() && !y.habitat().leaking()) {
             spoke = false;
             if (y.life().wetness() <= 0 && !y.life().temperature().cold()) chilledThisSpell = false;
             resetShelterAttempts();
             blockedCoverFrom.clear();
+            fullCoverUntil.clear();
         }
     }
     public static boolean rainAt(YukkuriEntity animal, BlockPos pos) {
@@ -177,6 +188,7 @@ public final class WeatherReaction {
     static final float DRY_NUTRITION = RainShelter.DRY_NUTRITION;
     public static boolean keepDry(YukkuriEntity animal) {
         if (!Reactions.prey(animal) || !animal.level().isRaining() || Sky.rainOn(animal)
+                || animal.pet().care().raincoated()
                 || animal.status().reactions().weather().running()) return false;
         if (BehaviorContinuity.emergency(animal) || animal.family().birthDuty()
                 || animal.life().leavingFoundShelter() || animal.social().fetchingOwnHat()
@@ -192,8 +204,10 @@ public final class WeatherReaction {
         if (sky == Sky.SNOW) return y.life().temperature().cold();
         if (!sky.wet()) return false;
         boolean darkening = y.level().getRainLevel(1.0f) >= 0.35f || sky == Sky.STORM;
-        return y.life().wetPastTolerance()
-                || RainShelter.darkeningEarlyCover(darkening, sky == Sky.STORM, y.life().personality().intelligence(), y.family().adult());
+        var p = y.life().personality();
+        float tol = RainShelter.tolerance(p.boldness(), p.intelligence());
+        return RaincoatRules.fleesRain(y.pet().care().raincoated(), y.life().wetness(), tol,
+                RainShelter.darkeningEarlyCover(darkening, sky == Sky.STORM, p.intelligence(), y.family().adult()));
     }
     private double coverDesireNow() {
         var p = y.life().personality();
@@ -209,11 +223,23 @@ public final class WeatherReaction {
         return RainShelter.coverDesire(y.life().wetness(), tol, y.body().healthRatio(), storm,
                 RainShelter.DRY_NUTRITION, rainRunTicks(), p.intelligence(), y.family().adult());
     }
+    private static final float FRENZY_WET_TRIGGER = 20f;
     private boolean coverUrgentNow() {
         var p = y.life().personality();
         float tol = RainShelter.tolerance(p.boldness(), p.intelligence());
         boolean storm = sky == Sky.STORM || y.level().isThundering();
         return RainShelter.coverUrgent(y.life().wetness(), tol, y.body().healthRatio(), storm, y.life().nutrition());
+    }
+    /** True when stepping out into falling rain or a leak would immediately trigger urgent shelter and pull the body back in. */
+    public boolean urgentCoverBlocksExit() {
+        return (y.level().isRaining() && y.life().rainWetGain() > 0f || y.habitat().leaking()) && coverUrgentNow();
+    }
+    /** During stage-1 frenzy, soaking rain or thunder takes shelter first; once dry or sheltered, frenzy/company resumes. */
+    public boolean urgentShelterInFrenzy() {
+        if (!y.mind().inFrenzy()) return false;
+        if (stage == Stage.RUN || stage == Stage.SEARCH || stage == Stage.FLOOD || stage == Stage.SHAKE) return true;
+        boolean wetHazard = (y.level().isRaining() || y.habitat().leaking()) && Sky.rainOn(y);
+        return wetHazard && (y.level().isThundering() || y.life().wetness() >= FRENZY_WET_TRIGGER);
     }
     /** Body needs are the life goal's business, and one out in the rain for its own hat went there on purpose ({@link #keepDry}): this
      *  goal neither holds a hungry individual under a roof nor turns back one fetching its hat. */
@@ -250,11 +276,12 @@ public final class WeatherReaction {
         if (e.leafSwaddle().active()) return "swaddle";
         return e.woundComfort().active() ? "comfort" : null;
     }
-    /** Cold, or more uneasy than its boldness and age bear, or a timid one in a thunderstorm. */
+    private boolean seekingParent() { return y.level().getGameTime() < seekParentUntil; }
+    /** Cold, or more uneasy than its boldness and age bear, or a timid one in a thunderstorm, or a young one seeking its parent after thunder. */
     private boolean shaken() {
         var personality = y.life().personality();
         float bearable = MindLife.UNEASY * (.5f + personality.boldness() / 100f) * (y.family().adult() ? 1 : .75f);
-        return y.life().temperature().cold() || y.mind().unease() >= bearable
+        return y.life().temperature().cold() || y.mind().unease() >= bearable || seekingParent()
                 || Sky.open(y.level(), y.blockPosition()) == Sky.STORM && personality.temperament().is(Gate.TIMID);
     }
     /** Pure: what it would do now (NONE when nothing; RUN stands for any shelter run, whether or not a cover is known yet). Commits nothing. */
@@ -271,7 +298,7 @@ public final class WeatherReaction {
         if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter && !y.duty().claimed()) return Stage.SHAKE;
         if (y.profile().dangerToYukkuri()) return Stage.NONE;
         if (!pressing() && !y.duty().claimed() && y.level().isRaining() && Sky.sheltered(y) && suitor() != null) return Stage.HUDDLE;
-        if (now < huddleAfter || pressing() || !Sky.sheltered(y) || !shaken() || busy(y) != null) return Stage.NONE;
+        if (now < huddleAfter && !seekingParent() || pressing() || !Sky.sheltered(y) || !shaken() || busy(y) != null) return Stage.NONE;
         return Stage.HUDDLE;
     }
     /** The executor won the choice: plan the stage (a shelter run spends the search budget and picks its cover). False when it cannot be planned now. */
@@ -295,7 +322,8 @@ public final class WeatherReaction {
         if (!Reactions.freeForWeather(y) || y.isPanicking()) return false;
         if (stage == Stage.FLOOD) return true;
         if (stage == Stage.RUN || stage == Stage.SEARCH)
-            return (y.level().isRaining() || y.habitat().leaking()) && !y.social().fetchingOwnHat();
+            return (y.level().isRaining() || y.habitat().leaking()) && !y.social().fetchingOwnHat()
+                    && (!y.pet().care().raincoated() || y.life().wetPastTolerance());
         // Let a wet body finish shaking off lethal water before pressing needs pull it back toward forage.
         if (stage == Stage.SHAKE) return true;
         if (pressing()) return false;
@@ -379,7 +407,28 @@ public final class WeatherReaction {
     private boolean coverAllowed(BlockPos pos) {
         var failedFrom = blockedCoverFrom.get(pos);
         if (failedFrom != null && y.blockPosition().distSqr(failedFrom) < 9) return false;
+        Long fullUntil = fullCoverUntil.get(pos);
+        if (fullUntil != null && y.level().getGameTime() < fullUntil) return false;
         return !shelterAttempts.excluded(coverKey(pos), coverSignature(pos));
+    }
+
+    /** True while this cell or an adjacent cell was just fled from rising flood water (read-only). */
+    public boolean avoidsFloodWater(BlockPos pos) {
+        if (pos == null || floodAvoidedWater.isEmpty()) return false;
+        long now = y.level().getGameTime();
+        for (var entry : floodAvoidedWater.entrySet()) {
+            if (now < entry.getValue() && pos.distSqr(entry.getKey()) <= 2.0) return true;
+        }
+        return false;
+    }
+
+    private void rememberFloodCell(BlockPos water) {
+        long until = y.level().getGameTime() + FLOOD_AVOID_TICKS;
+        if (floodAvoidedWater.size() >= 16) floodAvoidedWater.values().removeIf(t -> y.level().getGameTime() >= t);
+        if (floodAvoidedWater.size() < 16) {
+            floodAvoidedWater.put(water.immutable(), until);
+            floodAvoidedWater.put(y.blockPosition().immutable(), until);
+        }
     }
 
     private void resetShelterAttempts() {
@@ -406,6 +455,7 @@ public final class WeatherReaction {
     private void recordShelterFailure(BlockPos cell, Reason reason) {
         if (cell == null) return;
         if (reason == Reason.NO_PATH) blockedCoverFrom.put(cell.immutable(), y.blockPosition().immutable());
+        else if (reason == Reason.NO_ROOM) fullCoverUntil.put(cell.immutable(), y.level().getGameTime() + FULL_COVER_TICKS);
         String key = coverKey(cell);
         var sig = coverSignature(cell);
         if (!shelterAttempts.excluded(key, sig)) shelterAttempts.fail(key, reason, 0, sig);
@@ -535,6 +585,7 @@ public final class WeatherReaction {
         return best;
     }
     private void giveUpFlood(BlockPos water, String reason) {
+        rememberFloodCell(water);
         floodRefusedOrigin = y.blockPosition();
         floodRefusedWater = water;
         floodRefusedCount++;
@@ -573,6 +624,7 @@ public final class WeatherReaction {
                     end();
                     return;
                 }
+                rememberFloodCell(water);
                 floodProgress.step(y.position().distanceToSqr(Vec3.atCenterOf(water)), y.getY());
                 if (floodProgress.stalled()) {
                     giveUpFlood(water, "no_progress");
@@ -726,12 +778,13 @@ public final class WeatherReaction {
         for (var other : y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(HUDDLE_SIGHT, 2, HUDDLE_SIGHT),
                 o -> o != y && o != unreachable && y.hasLineOfSight(o))) {
             boolean kin = Reactions.kin(y, other);
-            var refusal = !kin && !company ? "no_company" : refusal(other, y);
+            boolean parent = seekingParent() && other.family().careParentOf(y);
+            var refusal = !kin && !parent && !company ? "no_company" : refusal(other, y);
             if (refusal != null) {
                 if (y.distanceToSqr(other) < nearestDistance) { nearestDistance = y.distanceToSqr(other); nearest = other.getUUID() + ":" + refusal; }
                 continue;
             }
-            int score = (kin ? 1000 : 0) + y.life().personality().trust(other.getUUID()) - (int) y.distanceTo(other);
+            int score = (parent ? 2000 : 0) + (kin ? 1000 : 0) + y.life().personality().trust(other.getUUID()) - (int) y.distanceTo(other);
             if (score > bestScore) { bestScore = score; best = other; }
         }
         return new Seek(best, nearest);
@@ -902,24 +955,40 @@ public final class WeatherReaction {
     public boolean thunderFrightened(long now) {
         return ThunderFear.active(now, startled, y.level().isThundering(), y.life().personality().boldness());
     }
-    /** A thunder clap it perceived through the shared perception layer: it flinches; a pressed pair, startled together, nestles in again after it. */
-    void clap(long now, double distance, Senses.Via via) {
+    /** A thunder clap it perceived through the shared perception layer: distance-, courage-, age-, habituation-, and wall-muffle-scaled;
+     *  young seek their parents, and bodies in a run/search/huddle flinch in place. */
+    void clap(long now, double distance, Senses.Via via, boolean muffled, String source) {
         if (!Reactions.thunderListener(y) || y.isInWaterOrBubble()) return;
+        int boldness = y.life().personality().boldness();
+        boolean young = !y.family().adult();
+        if (now - lastClapAt >= ThunderFear.HABITUATION_RESET_TICKS) recentClaps = 0;
+        recentClaps++;
+        lastClapAt = now;
+        float loudness = ThunderFear.clapLoudness(distance, io.github.longshou.mcyukkuri.perception.Cue.THUNDER.loudness,
+                boldness, young, recentClaps, muffled);
         boolean woke = false;
         if (y.life().inSleepTask()) {
-            if (!y.life().wakeableByVoice()
-                    || !SleepWakeMath.thunderWakes(y.life().sleepDepth(), distance, y.life().personality().boldness(), !y.family().adult())) {
+            if (!y.life().wakeableByVoice() || loudness < 0.30f
+                    || !SleepWakeMath.thunderWakes(y.life().sleepDepth(), distance, boldness, young)) {
                 return;
             }
             woke = y.life().wakeForAlarm(null, "thunder");
         }
-        startled = now;
-        float loudness = Math.clamp(1f - (float) (distance / 96.0), 0.35f, 0.95f);
+        if (loudness >= 0.25f) startled = now;
+        if (ThunderFear.seeksParent(loudness, boldness, young) && y.childhood().shouldStayWithParents() && !y.isPassenger()) {
+            seekParentUntil = now + ThunderFear.clapHold(boldness);
+            huddleAfter = 0;
+        }
         y.mind().feltWithStimulus(EmotionEvent.FRIGHTENED, loudness, 0.95f, false, "thunder", null);
-        if (pressedAt >= 0) pressedAt = now + STARTLE_TICKS;
-        if (!woke && stage == Stage.NONE && (!y.isPassenger() || Reactions.freeInHat(y)) && !y.life().dazed()) Performances.play(y, "fear.thunder_clap", Facts.of("thunder"));
-        GameplayLog.limited(y, "weather", "thunder", 600, "thunder clap heard distance={} via={} stage={} partner={}", () -> new Object[]{
-                    Math.round(distance), via, stage, partner == null ? null : partner.getUUID()});
+        if (pressedAt >= 0 && loudness >= 0.25f) pressedAt = now + STARTLE_TICKS;
+        if (!woke && loudness >= 0.25f
+                && (stage == Stage.NONE || stage == Stage.RUN || stage == Stage.SEARCH || stage == Stage.HUDDLE)
+                && (!y.isPassenger() || Reactions.freeInHat(y)) && !y.life().dazed())
+            Performances.play(y, "fear.thunder_clap", Facts.of("thunder"));
+        GameplayLog.limited(y, "weather", "thunder", 600,
+                "thunder clap heard source={} distance={} via={} muffled={} claps={} loudness={} stage={} partner={}",
+                () -> new Object[]{source, Math.round(distance), via, muffled, recentClaps,
+                        String.format(Locale.ROOT, "%.2f", loudness), stage, partner == null ? null : partner.getUUID()});
     }
 
     /** Search on foot, reach dry ground, then release routine movement: an urgent offer for rain and rising water, an ordinary one for shaking off and huddling. */

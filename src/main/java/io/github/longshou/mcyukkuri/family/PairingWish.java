@@ -18,6 +18,15 @@ public final class PairingWish {
     public static final double BASE_COURT_DESIRE = 45.0;
     /** Refusal pause bounds in loaded ticks: 2 to 4 game days, shifted by character. */
     public static final long REFUSAL_MIN_TICKS = 48_000L, REFUSAL_MAX_TICKS = 96_000L;
+    /** Distaste level at which a clean or picky adult turns down a filthy courtship partner. */
+    public static final double DIRT_REFUSE_FLOOR = 0.45;
+    /** Hygiene below which a single adult seeking a mate considers itself dirty enough to wash first. */
+    public static final float WASH_FIRST_HYGIENE = 60.0f;
+
+    /** Two-sided inputs for how much {@code own} minds {@code peer}'s dirt/smell when considering courtship. */
+    public record DirtInputs(float ownHygiene, int ownDirt, float peerHygiene, int peerDirt,
+                             boolean houseBody, boolean pet, long singleTicks, boolean inHeat,
+                             float pentUp, Temperament temperament, int affinity) {}
 
     private PairingWish() {}
 
@@ -29,12 +38,12 @@ public final class PairingWish {
     }
 
     /**
-     * Weight in FamilyLife's existing courtship offer: stays 45 for paired adults; rises to 54..67 for a single adult
-     * meeting a suitable, house-rule-permitted other without dependent young. A widowed/caring parent with dependent
-     * young stays strictly under care offers (<= 39, below wait_child=40 and watch_child=50).
+     * Weight in FamilyLife's existing courtship offer: rises to 54..67 for a single adult without dependent young;
+     * for paired adults who are calm, fed, housed, in season, and not tending young, rises to 54 so ordinary 50-score
+     * errands do not crowd out family renewal forever (crowding/shelter/hunger gates still bound population).
      */
     public static double courtDesire(boolean single, boolean hasDependentYoung, boolean inHeat, float pentUp, Temperament t, int affinity) {
-        if (!single) return BASE_COURT_DESIRE;
+        if (!single) return hasDependentYoung ? BASE_COURT_DESIRE : Math.min(58.0, 54.0 + (inHeat ? 4.0 : 0.0) * (0.5 + 0.5 * lean(t, pentUp)));
         if (hasDependentYoung) return Math.min(39.0, 30.0 + 9.0 * lean(t, pentUp) + (inHeat ? 2.0 : 0.0));
         double liking = Temperament.ramp(affinity, 12, 60);
         return Math.min(67.0, 54.0 + 7.0 * lean(t, pentUp) + 3.0 * liking + (inHeat ? 3.5 : 0.0));
@@ -99,5 +108,48 @@ public final class PairingWish {
     /** Brief sadness strength (for EmotionCourse.courtshipRefused) after being turned down. */
     public static float refusalSorrow(Temperament t) {
         return .26f + .22f * (float) (.6 * t.attached() + .4 * (1 - t.patient()));
+    }
+
+    /**
+     * Continuous courtship distaste in [0, 1.2] weighing both sides: how much the peer smells (low hygiene and dirt marks),
+     * how much this individual minds dirt (house/pet kind, self-control, pride, timidity, low friendliness, and its own
+     * cleanliness), softened by loneliness over days single, heat, pent-up drive, and existing liking.
+     */
+    public static double hygieneDistaste(DirtInputs in) {
+        double peerSmell = Math.clamp(Temperament.ramp(70.0 - in.peerHygiene(), 0.0, 60.0)
+                + 0.10 * Math.clamp(in.peerDirt(), 0, 3), 0.0, 1.0);
+        if (peerSmell <= 0.0) return 0.0;
+        var t = in.temperament();
+        double picky = 0.55 + (in.houseBody() ? 0.25 : 0.0) + (in.pet() ? 0.20 : 0.0)
+                + 0.25 * (Temperament.ramp(t.selfControl(), 35, 90) + t.cocky()) * 0.5
+                + 0.15 * t.timid()
+                - 0.25 * Temperament.ramp(t.friendliness(), 45, 95);
+        double ownGap = in.ownHygiene() >= 50.0
+                ? 0.25 * Temperament.ramp(in.ownHygiene() - 50.0, 0.0, 40.0)
+                : -0.45 * Temperament.ramp(50.0 - in.ownHygiene(), 0.0, 40.0);
+        ownGap -= 0.15 * Temperament.ramp(in.ownDirt(), 0, 3);
+        double sensitivity = Math.clamp(picky + ownGap, 0.05, 1.20);
+        double daysSingle = Math.clamp(in.singleTicks() / 24_000.0, 0.0, 5.0);
+        double relief = 0.07 * daysSingle + (in.inHeat() ? 0.12 : 0.0)
+                + 0.16 * Math.clamp(in.pentUp() / 100.0, 0.0, 1.0)
+                + 0.16 * Temperament.ramp(in.affinity(), 15, 60);
+        return Math.max(0.0, sensitivity * peerSmell - relief);
+    }
+
+    /** True when courtship distaste is strong enough to turn down the partner with a visible face. */
+    public static boolean refusesDirty(double distaste) {
+        return distaste >= DIRT_REFUSE_FLOOR;
+    }
+
+    /** Gentle desirability deduction on courtship offers so cleaner partners are favored when choices exist. */
+    public static double cleanPenalty(double distaste) {
+        return 16.0 * Math.clamp(distaste, 0.0, 1.0);
+    }
+
+    /** Extra drive weight for washing/grooming first when a dirty adult wants to pair or was just refused for dirt. */
+    public static double washFirstBoost(boolean wantsToPair, float ownHygiene, boolean recentlyRefusedDirty, boolean waterNear) {
+        if (!recentlyRefusedDirty && (!wantsToPair || ownHygiene >= WASH_FIRST_HYGIENE)) return 0.0;
+        double need = 14.0 + 10.0 * Temperament.ramp(WASH_FIRST_HYGIENE - ownHygiene, 0.0, 50.0);
+        return need + (recentlyRefusedDirty ? 14.0 : 0.0) + (waterNear ? 8.0 : 0.0);
     }
 }

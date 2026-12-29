@@ -133,4 +133,13 @@ class CarryPauseTest {
         assertTrue(seat.stillHolds(with(base(200), 4.1, 2.1, true, 0, 80, false, false, false, false, false, false, false, false, false, false, false, false)));
         assertFalse(seat.stillHolds(with(base(200), 6.0, 2.1, true, 0, 80, false, false, false, false, false, false, false, false, false, false, false, false)));
     }
+
+    @Test void carryDoesNotRestartWhileSetDownIsAlreadyRequested() {
+        assertTrue(CarryPause.shouldBeginCarry(true, false, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, false, true));
+        assertFalse(CarryPause.shouldBeginCarry(false, false, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, true, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, false, true, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, true, false));
+    }
 }

@@ -272,12 +272,29 @@ public final class Senses {
         return Hearing.audible(Hearing.radius(cue.loudness, 50, false, listener.isSleeping(), false, layers), distance) ? Via.HEARD : null;
     }
 
-    /** Solid cells (full blocks other than leaves, glass, shut doors) on the straight line from the source to the listener's ear. */
+    /** Walls a sound passes on its way to this body's ear. */
+    public static int wallLayers(Level level, Vec3 at, BlockPos accept, LivingEntity body) {
+        return layers(level, at, accept, body);
+    }
+
+    /** Solid cells (full blocks other than leaves, glass, shut doors) between source and ear; open-sky pits also carry sound up through their mouth. */
     private static int layers(Level level, Vec3 at, BlockPos accept, LivingEntity body) {
+        var earPos = body.getEyePosition();
         var source = BlockPos.containing(at);
-        var ear = BlockPos.containing(body.getEyePosition());
+        var ear = BlockPos.containing(earPos);
+        int direct = rayWalls(level, at, earPos, source, accept, ear);
+        if (direct <= 0 || Math.abs(earPos.y - at.y) < 3.0) return direct;
+        Vec3 lower = at.y < earPos.y ? at : earPos;
+        Vec3 upper = at.y < earPos.y ? earPos : at;
+        Vec3 mouth = new Vec3(lower.x, upper.y, lower.z);
+        int up = rayWalls(level, lower, mouth, source, accept, ear);
+        int across = rayWalls(level, mouth, upper, source, accept, ear);
+        return Hearing.shaftLayers(direct, up, across);
+    }
+
+    private static int rayWalls(Level level, Vec3 from, Vec3 to, BlockPos source, BlockPos accept, BlockPos ear) {
         int[] walls = {0};
-        BlockGetter.traverseBlocks(at, body.getEyePosition(), level, (world, pos) -> {
+        BlockGetter.traverseBlocks(from, to, level, (world, pos) -> {
             if (!pos.equals(source) && !pos.equals(accept) && !pos.equals(ear) && wall(world, pos)) walls[0]++;
             return null;
         }, world -> null);

@@ -35,7 +35,31 @@ public final class DomainHooks {
 
     private static final List<Predicate<YukkuriEntity>> ESCAPES = new CopyOnWriteArrayList<>();
 
+    /** A body with a home of its own kind that is not a bed: whether it is away from it, has been for long, and what that weighs on it. */
+    public interface Homing {
+        /** Away from where it rests at ease: it sleeps only lightly, when spent. */
+        boolean away(YukkuriEntity body);
+        /** Away long enough to tell a keeper. */
+        boolean longAway(YukkuriEntity body);
+        /** Unease per minute being unable to get back presses on it; 0 for most of the time. */
+        float longing(YukkuriEntity body);
+    }
+
+    private static final List<Homing> HOMING = new CopyOnWriteArrayList<>();
+
     private DomainHooks() {}
+
+    public static void homing(Homing home) { HOMING.add(home); }
+
+    public static boolean away(YukkuriEntity body) { return HOMING.stream().anyMatch(home -> home.away(body)); }
+
+    public static boolean longAway(YukkuriEntity body) { return HOMING.stream().anyMatch(home -> home.longAway(body)); }
+
+    public static float longing(YukkuriEntity body) {
+        float most = 0;
+        for (var home : HOMING) most = Math.max(most, home.longing(body));
+        return most;
+    }
 
     /** Where an add-on takes a frightened body off by its own means (the captain paddles her hull away). */
     public static void escape(Predicate<YukkuriEntity> seat) { ESCAPES.add(seat); }

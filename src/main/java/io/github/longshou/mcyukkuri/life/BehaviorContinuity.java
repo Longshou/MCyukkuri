@@ -49,7 +49,7 @@ public final class BehaviorContinuity {
      */
     public static boolean hazard(YukkuriEntity entity, UUID except) {
         if (!entity.isAlive() || entity.isRemoved() || entity.isOnFire()
-                || entity.isInWaterOrBubble() || entity.waterDistress().active() && entity.waterDistress().phase() != WaterDistress.Phase.RECOVER
+                || entity.inHostileWater() || entity.waterDistress().active() && entity.waterDistress().phase() != WaterDistress.Phase.RECOVER
                 || entity.body().dying() || entity.mind().nonYukkuri()
                 || entity.life().hotFloor().active() || entity.life().nutrition() < 15 || entity.life().energy() < 15) return true;
         var threat = entity.status().reactions().threat().perceived();

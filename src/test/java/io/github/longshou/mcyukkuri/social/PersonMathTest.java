@@ -267,4 +267,32 @@ class PersonMathTest {
         assertEquals(1, PersonAttack.blows(70));
         assertEquals(2, PersonAttack.blows(92));
     }
+
+    @Test void habituatedNeighborStopsTriggeringHomeIntruderAlarmUnlessHarmfulAndCoolsWhenAway() {
+        assertTrue(homeIntruderAlarm(0.0, false));
+        assertTrue(homeIntruderAlarm(0.59, false));
+        assertFalse(homeIntruderAlarm(0.60, false));
+        assertFalse(homeIntruderAlarm(1.0, false));
+        assertTrue(homeIntruderAlarm(1.0, true));
+        int settle = settling(.5);
+        long t1 = advanceNeighborQuiet(0, -1, 100, 20, settle);
+        assertEquals(20, t1);
+        long t2 = advanceNeighborQuiet(200, 100, 120, 20, settle);
+        assertEquals(220, t2);
+        long cooled = advanceNeighborQuiet(200, 100, 260, 20, settle);
+        assertTrue(cooled < 200, "long absence cools neighbor familiarity back toward zero");
+        long reset = advanceNeighborQuiet(200, 100, 500, 20, settle);
+        assertEquals(20, reset);
+    }
+
+    @Test void wardKeepTapersSmoothlyWithoutBoundaryCliff() {
+        assertEquals(1.0, wardKeep(4.0, 8.0, 12.0), 1e-9);
+        assertEquals(1.0, wardKeep(8.0, 8.0, 12.0), 1e-9);
+        double justOutside = wardKeep(8.1, 8.0, 12.0);
+        double mid = wardKeep(10.0, 8.0, 12.0);
+        assertTrue(justOutside > 0.95 && justOutside < 1.0);
+        assertEquals(0.5, mid, 1e-9);
+        assertEquals(0.0, wardKeep(12.0, 8.0, 12.0), 1e-9);
+        assertEquals(0.0, wardKeep(Double.POSITIVE_INFINITY, 8.0, 12.0), 1e-9);
+    }
 }
