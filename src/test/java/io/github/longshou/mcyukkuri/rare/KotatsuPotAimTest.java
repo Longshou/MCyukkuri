@@ -1,5 +1,10 @@
 package io.github.longshou.mcyukkuri.rare;
 
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -43,9 +48,9 @@ class KotatsuPotAimTest {
         assertFalse(Double.isFinite(castAtModelPoint(m, fullBroth, 0f, 5.0f, pz)));
         assertFalse(Double.isFinite(castAtModelPoint(m, fullBroth, 6.0f, 8.0f, pz)));
 
-        // Just past handle tip and above stew top miss.
+        // Just past handle tip and above pot rim (flat stew now sits inside the rim) miss.
         assertFalse(Double.isFinite(castAtModelPoint(m, fullBroth, KotatsuPotAim.HANDLE_HALF_X + KotatsuPotAim.MARGIN + 0.1f, py + 1.9f, pz)));
-        assertFalse(Double.isFinite(castAtModelPoint(m, fullBroth, 0f, py + KotatsuPotAim.STEW_MAX_Y + KotatsuPotAim.MARGIN + 0.1f, pz)));
+        assertFalse(Double.isFinite(castAtModelPoint(m, fullBroth, 0f, py + Math.max(KotatsuPotAim.POT_TOP, KotatsuPotAim.STEW_MAX_Y) + KotatsuPotAim.MARGIN + 0.1f, pz)));
 
         // Front rim of the board well ahead of the pot misses.
         var frontBoardEye = new Vector3f(0f, 2f, (pz - KotatsuPotAim.POT_RADIUS - KotatsuPotAim.MARGIN - 0.2f) / 16f);
@@ -64,11 +69,11 @@ class KotatsuPotAimTest {
         // Hidden pot never hits.
         assertFalse(Double.isFinite(castAtModelPoint(table(YAW_FRONT_NORTH, 1f, 1f, 1f, 0f), 0f, 0f, py + 1f, pz)));
 
-        // Empty pot hits the dish but misses the empty air where the mushrooms stood.
+        // Empty pot hits the dish but misses the empty air above the rim (and where the old mushrooms stood).
         var empty = table(YAW_FRONT_NORTH, 1f, 1f, 1f, KotatsuPotAim.size(KotatsuRules.POT_EMPTY));
         float emptyBroth = KotatsuPotAim.broth(KotatsuRules.POT_EMPTY);
         assertTrue(Double.isFinite(castAtModelPoint(empty, emptyBroth, 0f, py + 1.2f, pz)));
-        assertFalse(Double.isFinite(castAtModelPoint(empty, emptyBroth, 0f, py + 3.6f, pz)));
+        assertFalse(Double.isFinite(castAtModelPoint(empty, emptyBroth, 0f, py + KotatsuPotAim.POT_TOP + KotatsuPotAim.MARGIN + 0.1f, pz)));
 
         // Stage 1 (half size) hits its own center and misses where only a full pot reaches.
         var smallPot = table(YAW_FRONT_NORTH, 1f, 1f, 1f, KotatsuPotAim.size(1));
@@ -129,5 +134,34 @@ class KotatsuPotAimTest {
         double dist = KotatsuPotAim.hitDistance(m, KotatsuPotAim.broth(KotatsuRules.POT_FULL), eye, new Vector3f(0f, 0f, 2f));
         double expected = (2.0 + KotatsuPotAim.POT_Z / 16.0) - (KotatsuPotAim.POT_RADIUS + KotatsuPotAim.MARGIN) * 0.9 / 16.0;
         assertEquals(expected, dist, 1e-4);
+    }
+
+    @Test void stewBoundsMatchExportedFlatPotMesh() {
+        try (var stream = KotatsuPotAimTest.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_props/kotatsu_stew_pot.json")) {
+            assertNotNull(stream);
+            var mesh = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            var verts = mesh.getAsJsonArray("vertices");
+            float stewMinY = Float.MAX_VALUE, stewMaxY = -Float.MAX_VALUE;
+            float potMaxY = -Float.MAX_VALUE;
+            for (var raw : mesh.getAsJsonArray("parts")) {
+                var part = raw.getAsJsonObject();
+                int start = part.get("start").getAsInt(), end = start + part.get("count").getAsInt();
+                for (int v = start; v < end; v++) {
+                    float y = verts.get(v * 8 + 1).getAsFloat();
+                    if ("stew".equals(part.get("name").getAsString())) {
+                        stewMinY = Math.min(stewMinY, y);
+                        stewMaxY = Math.max(stewMaxY, y);
+                    } else {
+                        potMaxY = Math.max(potMaxY, y);
+                    }
+                }
+            }
+            assertEquals(stewMinY, KotatsuPotAim.STEW_MIN_Y, 1e-3f);
+            assertEquals(stewMaxY, KotatsuPotAim.STEW_MAX_Y, 1e-3f);
+            assertEquals(potMaxY, KotatsuPotAim.POT_TOP, 1e-3f);
+            assertTrue(stewMaxY < potMaxY, "Flat mushroom soup must sit inside the pot rim with no upright mushrooms");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

@@ -275,7 +275,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 if (lean != 0) {
                     // In the hands it turns about its middle, on the ground over its hind edge.
                     float middle = held ? model.bodyCenterY() : 0;
-                    pose.translate(0, held ? middle : model.leanLift(lean, entity.hasVisibleAccessory(), entity.visibleHairLoss()), 0);
+                    pose.translate(0, held ? middle : model.leanLift(lean), 0);
                     pose.mulPose(Axis.XP.rotationDegrees(lean));
                     pose.translate(0, -middle, 0);
                 }

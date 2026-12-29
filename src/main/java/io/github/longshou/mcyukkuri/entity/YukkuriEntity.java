@@ -1577,21 +1577,36 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 BodyAbility.of(this).turnRate() > 0, moving, motorFree, wantBodyTurn);
     }
 
-    /** Turns/holds look (and body when standing free) toward whoever this body is speaking to, reacting to, or acknowledging. */
-    private void addressTurn() {
-        if (!(level() instanceof ServerLevel server)) return;
+    private boolean activeLookOverride() {
+        return danger().nearbyDangerSpot(10.0) != null || Behaviors.THREAT_WATCH.equals(getBehaviorId());
+    }
+
+    private Entity resolveAddressTarget(ServerLevel server) {
         long now = level().getGameTime();
         if (now >= speechEnd()) speechListenerId = null;
         if (now >= addressLookUntil) addressLookTarget = null;
         UUID targetId = now < speechEnd() && speechListenerId != null ? speechListenerId
                 : reactionTicks > 0 && reactionListenerId != null ? reactionListenerId
                 : addressLookTarget;
-        if (targetId == null) return;
+        if (targetId == null) return null;
         Entity target = server.getEntity(targetId);
-        if (target == null || !target.isAlive() || target == this) return;
+        if (target == null || !target.isAlive() || target == this) return null;
         double distSq = distanceToSqr(target);
-        if (distSq <= 0.04 || distSq > 24.0 * 24.0) return;
-        if (!canFaceAddressee(false)) return;
+        return distSq > 0.04 && distSq <= 24.0 * 24.0 ? target : null;
+    }
+
+    /** Whether {@link #addressTurn} owns head look this tick; idle look goals must yield so two writers never alternate. */
+    public boolean holdingAddressLook() {
+        return level() instanceof ServerLevel server
+                && FaceRules.lookOwner(!canFaceAddressee(false), activeLookOverride(), resolveAddressTarget(server) != null)
+                == FaceRules.LookOwner.ADDRESS;
+    }
+
+    /** Turns/holds look (and body when standing free) toward whoever this body is speaking to, reacting to, or acknowledging. */
+    private void addressTurn() {
+        if (!(level() instanceof ServerLevel server)) return;
+        Entity target = resolveAddressTarget(server);
+        if (FaceRules.lookOwner(!canFaceAddressee(false), activeLookOverride(), target != null) != FaceRules.LookOwner.ADDRESS) return;
         getLookControl().setLookAt(target, 30, 30);
         if (!canFaceAddressee(true)) return;
         float yaw = SurfaceApproach.yaw(position(), target.position());
@@ -1607,7 +1622,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (fighting() || predator().pressingHunt() || grieving() || life.mealTicks() > 0 || reactionTicks > 0 || faceHeld() || speaking()) return;
         addressLookTarget = speaker.getUUID();
         addressLookUntil = level().getGameTime() + 40;
-        getLookControl().setLookAt(speaker, 30, 30);
+        if (!activeLookOverride()) getLookControl().setLookAt(speaker, 30, 30);
         GameplayLog.limited(this, "social", "addressed_look:" + speaker.getUUID(), 100,
                 "looked at speaker from={} dist={}", speaker.getUUID(), Math.round(distanceTo(speaker) * 10) / 10.0);
     }
@@ -1957,7 +1972,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 float yaw = SurfaceApproach.yaw(position(), listener.position());
                 double err = Math.abs(Mth.wrapDegrees(yaw - yBodyRot));
                 if (err > 45.0) {
-                    getLookControl().setLookAt(listener, 30, 30);
+                    if (!activeLookOverride()) getLookControl().setLookAt(listener, 30, 30);
                     double rate = Math.max(1.0, BodyAbility.of(this).turnRate());
                     delay = Math.max(delay, (int) Math.min(12, Math.ceil((err - 25.0) / rate)));
                 }

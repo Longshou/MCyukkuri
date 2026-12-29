@@ -12,6 +12,36 @@ public final class Overlays {
         return new Matrix4f().rotateZYX(value[2]*Compose.DEGREES,value[1]*Compose.DEGREES,value[0]*Compose.DEGREES)
                 .scale(value[3],value[4],value[5]);
     }
+    /** Ground a standing body's skin vertices (flat {@code [start, count]} pairs) under {@code rotateX(degrees)}. */
+    public static float standingPitchLift(float[] vertices, int stride, int[] skinRanges, float degrees) {
+        if (skinRanges.length == 0 || degrees == 0f) return 0f;
+        float c = (float) Math.cos(degrees * Compose.DEGREES), s = (float) Math.sin(degrees * Compose.DEGREES);
+        float restMin = Float.MAX_VALUE, rotatedMin = Float.MAX_VALUE;
+        for (int r = 0; r < skinRanges.length; r += 2) {
+            int start = skinRanges[r], end = start + skinRanges[r + 1];
+            for (int v = start; v < end; v++) {
+                float y = vertices[v * stride + 1], z = vertices[v * stride + 2];
+                restMin = Math.min(restMin, y);
+                rotatedMin = Math.min(rotatedMin, y * c - z * s);
+            }
+        }
+        return restMin == Float.MAX_VALUE ? 0f : (restMin - rotatedMin) / 16f;
+    }
+    /** Ground a standing body's skin vertices under a full adult-state presentation transform. */
+    public static float standingPresentationLift(float[] vertices, int stride, int[] skinRanges, float[] value) {
+        if (skinRanges.length == 0) return 0f;
+        var transform = presentation(value);
+        var point = new Vector3f();
+        float minimum = Float.MAX_VALUE;
+        for (int r = 0; r < skinRanges.length; r += 2) {
+            int start = skinRanges[r], end = start + skinRanges[r + 1];
+            for (int v = start; v < end; v++) {
+                point.set(vertices[v * stride], vertices[v * stride + 1], vertices[v * stride + 2]);
+                minimum = Math.min(minimum, transform.transformPosition(point).y / 16f);
+            }
+        }
+        return minimum == Float.MAX_VALUE ? 0f : Math.max(0f, ReproductionPose.GROUND_MARGIN - minimum);
+    }
     public interface Contact {
         void compose();
         float minimumY();

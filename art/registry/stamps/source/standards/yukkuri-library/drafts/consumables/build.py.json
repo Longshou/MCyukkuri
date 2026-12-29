@@ -10,7 +10,7 @@
     "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
     "standards/yukkuri-library/drafts/care-props/small.py": "2cda2a276fb95f2fd05259b64cc568901c5d7ddd",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/consumables/build.py": "95f3beec5056cda4947bd6153d83ce7fbb8f5236",
+    "standards/yukkuri-library/drafts/consumables/build.py": "907c5a64983f28cd4af92099593f824e3ded6268",
     "standards/yukkuri-library/drafts/item-icons/compass.py": "4e136740223e20c309e5540d7a33a2eebdc488c7",
     "standards/yukkuri-library/drafts/item-icons/draw.py": "e38275ba232f9937659e58c47d530ca2259afe3b",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
@@ -21,7 +21,7 @@
       "art/props/item-icons/": "b2696d4873d1b1ca121cf95a9c7ae52d1c97593e39d995ec2fadb5ebe3f4b91c",
       "art/props/item-icons/compass/": "d42b4c72c5fad641f5a80c1899fffd9bd014099dadaf1932bb4074088984789a",
       "standards/yukkuri-library/drafts/block-props/": "7e9165f47e1b38d33cd507a000b1a1ce51ab68b8a9d82df68a54c34cdc2f758e",
-      "standards/yukkuri-library/drafts/care-props/": "f5ed04bbaf473c8ec592e563e0cbe663c8ff53269058f849df9d572e2c16833e",
+      "standards/yukkuri-library/drafts/care-props/": "26062f0fed5738955e2a7311eca505a5fe47f6b081153aba2991ccd319127cef",
       "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
     }
   },
@@ -36,8 +36,8 @@
   "reads": {
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "1e4b2742e72c97c24cb49a11fead5741dabc2f38",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "c77388de1580ea097a0f0d36de7393625ea3b6ae"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "c45f54a0ccbdf569c2f854d8e1e235852ccc643b",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "9c02ba51fbf20ee03a8c7933a9551073981092ae"
     }
   },
   "listed": {},
@@ -47,8 +47,8 @@
   "ledger": {
     "path": "art/props/consumables/manifest.json",
     "kind": "manifest_files",
-    "blob": "378ca0151a1cee8cd930a5fec5289e42d1d07832",
-    "inputs_digest": "82f0b58a31a7ef076200514785f315c2695ade44d5662b63dff59e61d02ce938",
-    "outputs_digest": "9d9f84e3d0940211cebcfa587a092c71f0acf9d7430b0660e088a67a63ee4247"
+    "blob": "77a8c919f1e7479d1f8a8937681c868acaa8675a",
+    "inputs_digest": "a8cb680e135ba2eadae38f13f15a454c9733cae02332feaa884388bf58cd39e7",
+    "outputs_digest": "7172606576a0a216079daea78369f2157016d23de83d7cee5b2f07d4e59e17e1"
   }
 }

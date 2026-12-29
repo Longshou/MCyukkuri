@@ -588,7 +588,8 @@ public final class RoamingGoal extends Goal {
     private void hesitate() {
         double pressure = Math.max(animal.dailyLife().boredom() / 100.0, animal.life().personality().temperament().curious());
         animal.pet().conscience().showHold(HouseRule.NO_LEAVING_YARD, pressure, null);
-        animal.getLookControl().setLookAt(yard.getX() + .5, animal.getEyeY(), yard.getZ() + .5);
+        if (!animal.holdingAddressLook())
+            animal.getLookControl().setLookAt(yard.getX() + .5, animal.getEyeY(), yard.getZ() + .5);
     }
     @Override public boolean canContinueToUse() {
         if (!active || !available() || !outsideFoundShelter(destination) || detour != null && !outsideFoundShelter(detour)

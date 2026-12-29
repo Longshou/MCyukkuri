@@ -225,6 +225,17 @@ public final class FaceRules {
         return urgent || shown == null || shown.isEmpty() || sameFamily(shown, incoming) || held >= MIN_HOLD[0];
     }
 
+    /** Single owner of head look direction on a tick (highest priority wins; no smoothing across writers). */
+    public enum LookOwner { LOCKED, ACTIVE_LOOK, ADDRESS, IDLE }
+
+    /** Picks which system may write {@code LookControl} on a tick so two writers never alternate. */
+    public static LookOwner lookOwner(boolean physicalOrFleeLocked, boolean activeLookOverride, boolean holdingAddress) {
+        if (physicalOrFleeLocked) return LookOwner.LOCKED;
+        if (activeLookOverride) return LookOwner.ACTIVE_LOOK;
+        if (holdingAddress) return LookOwner.ADDRESS;
+        return LookOwner.IDLE;
+    }
+
     /**
      * Whether a body addressing {@code listener} should turn/hold facing toward it (skipping flight/panic, holds, purposeful sulk or
      * shame turn-aways, and side-pressed nuzzles).

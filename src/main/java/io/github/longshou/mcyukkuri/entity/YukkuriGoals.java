@@ -397,16 +397,21 @@ final class YukkuriGoals {
         }
     }
 
-    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed or under a claimed duty. */
+    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed, under a claimed duty, or holding an addressee look. */
     private Goal idleGoal(Goal delegate) {
         boolean walks = delegate.getFlags().contains(Goal.Flag.MOVE);
+        boolean lookOnly = !walks && delegate.getFlags().contains(Goal.Flag.LOOK);
         return new Goal() {
             { setFlags(delegate.getFlags()); }
             @Override public boolean canUse() {
-                return !(walks && owner.pet().care().walk().towed()) && basicFree(false) && delegate.canUse();
+                return !(walks && owner.pet().care().walk().towed())
+                        && !(lookOnly && owner.holdingAddressLook())
+                        && basicFree(false) && delegate.canUse();
             }
             @Override public boolean canContinueToUse() {
-                return !(walks && owner.pet().care().walk().towed()) && delegate.canContinueToUse();
+                return !(walks && owner.pet().care().walk().towed())
+                        && !(lookOnly && owner.holdingAddressLook())
+                        && delegate.canContinueToUse();
             }
             @Override public boolean isInterruptable() { return delegate.isInterruptable(); }
             @Override public boolean requiresUpdateEveryTick() { return delegate.requiresUpdateEveryTick(); }
