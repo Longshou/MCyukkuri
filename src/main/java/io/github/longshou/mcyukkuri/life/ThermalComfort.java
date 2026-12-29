@@ -90,6 +90,21 @@ public final class ThermalComfort {
         return true;
     }
 
+    /**
+     * On a march, going on is itself a way out of the cold when the destination (or warmer ground) is nearer in time
+     * than turning back to a reachable refuge and still fits inside the remaining cold margin.
+     */
+    static boolean marchBeatsRefuge(double ticksToStiffen, double distToGoal, double distToRefuge,
+                                    double hereAmbient, double goalAmbient, boolean hasReachableRefuge) {
+        if (!Double.isFinite(distToGoal) || distToGoal < 0.0 || ticksToStiffen <= 0.0) return false;
+        double goalTicks = Math.max(0.0, distToGoal) * 25.0 + 120.0;
+        if (goalTicks > ticksToStiffen) return false;
+        if (!hasReachableRefuge || !Double.isFinite(distToRefuge)) return true;
+        double refugeTicks = Math.max(0.0, distToRefuge) * 25.0 + 200.0;
+        if (goalAmbient >= hereAmbient + 0.15 && goalTicks <= refugeTicks) return true;
+        return distToGoal <= Math.min(18.0, distToRefuge + 4.0);
+    }
+
     /** Scores warmth refuges linearly by distance so a far insulated burrow beats a nearby freezing sunbeam. */
     static double refugeScore(double dist, double hereFelt, double targetFelt, double coldLimit, double freezeLimit,
                               boolean insulated, boolean hasHeat, boolean sunBask) {

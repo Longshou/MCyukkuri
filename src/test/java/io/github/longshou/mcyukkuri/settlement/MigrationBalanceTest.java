@@ -139,6 +139,23 @@ class MigrationBalanceTest {
         assertTrue(boldEarly.leave(), boldEarly.text());
         assertFalse(timidLate.leave(), timidLate.text());
 
+        // Clever/bold household leaves on Day 1 with ~0.9 days of rations still in the pile when cold lasts;
+        // timid/attached waits longer, and well-stocked warm den (above) still winters in.
+        var cleverDayOneRations = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0f, 0.45f, 0f, 0.8f, 1.5f, 0f, false, 0f, 4, false, false,
+                0.9f, true, false, true, false, 0, 4, false, false, false, 75, 80, 35, 0.3), 0);
+        var timidDayOneRations = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0f, 0.45f, 0f, 0.8f, 1.5f, 0f, false, 0f, 4, false, false,
+                0.9f, true, false, true, false, 0, 4, false, false, false, 20, 30, 80, 0.3), 0);
+        assertTrue(cleverDayOneRations.leave(), cleverDayOneRations.text());
+        assertFalse(timidDayOneRations.leave(), timidDayOneRations.text());
+
+        // Well-stocked warm snow den stays even after chilly nights/outing exposure.
+        var stockedChilly = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0f, 0f, 0f, 0.8f, 0f, 0f, false, 0f, 4, false, false,
+                2.5f, true, false, true, false, 0, 4, false, false, false, 50, 50, 50, 1.0), 0);
+        assertFalse(stockedChilly.leave(), stockedChilly.text());
+
         // Non-urgent cold departures wait for daylight; deaths/predators do not.
         assertTrue(MigrationBalance.waitsForDaylight("cold", true));
         assertFalse(MigrationBalance.waitsForDaylight("cold", false));
@@ -279,6 +296,13 @@ class MigrationBalanceTest {
         assertTrue(Math.cos(awayFromEastThreat) < -0.9);
         double awayFromNorthCold = MigrationBalance.escapeAngle(0, 0, null, null, null, null, 0.0, -25.0, 0.0);
         assertTrue(Math.sin(awayFromNorthCold) > 0.9);
+
+        // Cold site as chilly as origin with sparse grass scores much worse than warmer ground or food-rich ground.
+        double sameColdSparse = MigrationBalance.siteScore(5, false, true, 50, 40, false, true, true, 0.0);
+        double sameColdRich = MigrationBalance.siteScore(14, false, true, 50, 40, false, true, true, 0.0);
+        double warmerSparse = MigrationBalance.siteScore(5, false, true, 50, 40, false, true, false, 0.8);
+        assertTrue(sameColdSparse < sameColdRich);
+        assertTrue(sameColdSparse < warmerSparse);
     }
 
     @Test void migrationForageLeansTowardDestinationAndAvoidsBareMemory() {

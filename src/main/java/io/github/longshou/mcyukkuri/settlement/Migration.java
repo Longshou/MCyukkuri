@@ -281,8 +281,14 @@ final class Migration {
         double hunger01 = Math.clamp((60.0 - caller.life().nutrition()) / 60.0, 0.0, 1.0);
         int households = Homes.migrationHouseholds(members, group);
         if (!Homes.nestable(level, here, null, households, caller)) return;
+        if (group.commons.isBadSite(here, now)) return;
         int grass = MigrationSearch.countGrass(level, here, 10);
-        boolean warmer = ambientAt(level, here) >= ambientAt(level, group.center) + 0.35;
+        double originAmb = ambientAt(level, group.center);
+        double hereAmb = ambientAt(level, here);
+        double tempDelta = hereAmb - originAmb;
+        boolean siteCold = hereAmb < caller.life().temperature().coldThreshold();
+        boolean warmer = tempDelta >= 0.35;
+        if (siteCold && tempDelta <= 0.1 && grass < 10) return;
         double score = MigrationSearch.assessGround(level, here, group.center, threatPos, false, true);
         if (!(warmer && grass >= MigrationBalance.MIN_SITE_GRASS)
                 && score < MigrationBalance.acceptThreshold(walked, hunger01)) return;
@@ -301,15 +307,19 @@ final class Migration {
         if (totalWalked >= 160.0 || caller.life().nutrition() < 15f) return false;
         var threatPos = threatPos(group, members);
         int grass = MigrationSearch.countGrass(level, group.migrateTo, 10);
-        boolean warmer = ambientAt(level, group.migrateTo) >= ambientAt(level, group.center) + 0.35;
+        double originAmb = ambientAt(level, group.center);
+        double siteAmb = ambientAt(level, group.migrateTo);
+        double tempDelta = siteAmb - originAmb;
+        boolean siteCold = siteAmb < caller.life().temperature().coldThreshold();
+        boolean warmer = tempDelta >= 0.35;
         double score = MigrationSearch.assessGround(level, group.migrateTo, group.center, threatPos, false, true);
-        if (warmer && grass >= MigrationBalance.MIN_SITE_GRASS
-                || MigrationBalance.viableHouseholdSite(grass, score)
-                && score >= MigrationBalance.acceptThreshold(totalWalked, Math.clamp((60.0 - caller.life().nutrition()) / 60.0, 0.0, 1.0))) {
-            return false;
-        }
+        boolean enoughHere = warmer && grass >= MigrationBalance.MIN_SITE_GRASS
+                || (!siteCold || tempDelta > 0.1 || grass >= 10)
+                && MigrationBalance.viableHouseholdSite(grass, score)
+                && score >= MigrationBalance.acceptThreshold(totalWalked, Math.clamp((60.0 - caller.life().nutrition()) / 60.0, 0.0, 1.0));
+        if (enoughHere) return false;
         double heading = Math.atan2(group.migrateTo.getZ() - group.center.getZ(), group.migrateTo.getX() - group.center.getX());
-        BlockPos next = MigrationSearch.scoutWaypoint(level, caller, group.migrateTo, threatPos, heading);
+        BlockPos next = MigrationSearch.scoutWaypoint(level, caller, group.migrateTo, threatPos, group.commons, heading);
         if (next == null || next.distSqr(group.center) <= group.migrateTo.distSqr(group.center) + 16 * 16) return false;
         group.migrateTo = next;
         group.migrateLegAt = now;
@@ -321,7 +331,7 @@ final class Migration {
     }
 
     /** Ambient biome+season temperature without shelter insulation so warm burrows never disguise cold terrain. */
-    private static double ambientAt(ServerLevel level, BlockPos pos) {
+    static double ambientAt(ServerLevel level, BlockPos pos) {
         if (!level.hasChunkAt(pos)) return 0.8;
         return SeasonClimate.ambient(level.getBiome(pos).value().getBaseTemperature(),
                 SeasonClimate.offset(level, pos), level.dimensionType().hasSkyLight(), false, false, false);
@@ -352,7 +362,7 @@ final class Migration {
             double deficit = Math.max(0.0, temp.coldThreshold() - temp.feltReading());
             float memberCold = temp.stiff() ? 2.5f
                     : temp.shivering() ? (float) Math.max(1.2, deficit)
-                    : deficit > ThermalComfort.EPS ? (float) Math.min(1.5, deficit) : 0f;
+                    : deficit > ThermalComfort.EPS ? (float) Math.max(0.6, Math.min(1.5, deficit)) : 0f;
             coldSum += memberCold;
             coldMax = Math.max(coldMax, memberCold);
             counted++;
@@ -378,7 +388,7 @@ final class Migration {
         else c.hungryDays = MigrationBalance.decayCounter(c.hungryDays, dt, 0.8f);
         float coldRate = counted == 0 ? 0f : 0.5f * (coldSum / counted + coldMax);
         if (coldRate > 0f) c.coldDays = Math.min(4f, c.coldDays + (dt / 24000f) * coldRate);
-        else c.coldDays = MigrationBalance.decayCounter(c.coldDays, dt, 0.5f);
+        else c.coldDays = MigrationBalance.decayCounter(c.coldDays, dt, 0.35f);
         if (leaking) c.leakingDays = Math.min(4f, c.leakingDays + dt / 24000f);
         else c.leakingDays = MigrationBalance.decayCounter(c.leakingDays, dt, 1.0f);
         SettlementData.get(level).setDirty();
@@ -766,6 +776,7 @@ final class Migration {
         var data = SettlementData.get(level);
         if (!reserveTarget(data, group, site)) return Result.NOT_FOUND;
         var c = group.commons;
+        c.rememberBadSite(group.center, now, ambientAt(level, group.center));
         group.migrateTo = site; group.migrateSince = now; group.migrateMarchAt = 0;
         group.migrateVanguard = null;
         group.migrateFirstSite = site;

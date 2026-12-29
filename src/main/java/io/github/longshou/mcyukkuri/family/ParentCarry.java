@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
@@ -1684,7 +1685,12 @@ public final class ParentCarry {
         return rescueColdAllowed(child) && capable(child) && !blocked(child);
     }
     private boolean rescueColdAllowed(YukkuriEntity child) {
-        if (!child.coldStiff() || !carrier.family().adult() || !carrier.family().caresFor(child)) return false;
+        if (!child.coldStiff() || !carrier.family().adult()) return false;
+        boolean sameMarchMate = carrier.settlement().migrating()
+                && carrier.settlement().groupId() != null
+                && carrier.settlement().groupId().equals(child.settlement().groupId())
+                && WeatherReaction.welcomesColdHuddle(carrier, child, true, true);
+        if (!carrier.family().caresFor(child) && !sameMarchMate) return false;
         if (!carrier.life().canRecognize(child) || !Senses.sees(carrier, child)) return false;
         if (!WinterPolicy.kinRescuesStiff(true, true, carrier.distanceTo(child), TravelRange.NURSE_RADIUS, true,
                 carrier.life().temperature().exposureShare())) return false;

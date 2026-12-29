@@ -85,11 +85,13 @@ final class MigrationSearch {
 
     private static List<BlockPos> preferredSites(ServerLevel level, SettlementData.Group group, BlockPos threatPos, Set<BlockPos> known) {
         var result = new ArrayList<BlockPos>();
+        long now = level.getGameTime();
         if (Migration.isSettlement(group)) {
             for (var site : SettlementData.get(level).sites()) {
                 if (!site.vacant() || site.id.equals(group.siteId)) continue;
                 var plaza = SiteLife.anchor(site, SiteSlot.Kind.PLAZA);
-                if (plaza != null && plaza.distSqr(group.center) >= 24 * 24 && plaza.distSqr(group.center) <= 80 * 80)
+                if (plaza != null && plaza.distSqr(group.center) >= 24 * 24 && plaza.distSqr(group.center) <= 80 * 80
+                        && !group.commons.isBadSite(plaza, now))
                     result.add(plaza);
             }
             result.sort(Comparator.comparingDouble(group.center::distSqr));
@@ -99,6 +101,7 @@ final class MigrationSearch {
         for (var site : group.commons.goodSites) {
             double distSqr = site.distSqr(group.center);
             if (distSqr < 24 * 24 || distSqr > 112 * 112) continue;
+            if (group.commons.isBadSite(site, now)) continue;
             if (threatPos != null && site.distSqr(threatPos) < MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP) continue;
             if (level.hasChunkAt(site)) {
                 known.add(site);
@@ -132,7 +135,7 @@ final class MigrationSearch {
         if (now >= Math.min(deadline, horizon) || siteIndex >= sites.size() && (nearby || columns >= COLUMNS)) {
             if (candidate != null) return Result.FOUND;
             if (!nearby) {
-                var waypoint = scoutWaypoint(level, walker, from, threatPos, baseAngle);
+                var waypoint = scoutWaypoint(level, walker, from, threatPos, group.commons, baseAngle);
                 if (waypoint != null) {
                     candidate = waypoint;
                     scouting = true;
@@ -155,6 +158,7 @@ final class MigrationSearch {
             if (!nearby && threatPos != null
                     && next.distSqr(threatPos) < MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP)
                 return Result.DEFERRED;
+            if (!nearby && group.commons.isBadSite(next, now)) return Result.DEFERRED;
             var site = SiteLife.bySpot(SettlementData.get(level), next);
             if (site != null && (!site.vacant() || !SiteBuilder.loaded(level, site.plan()))) return Result.DEFERRED;
             if (!Homes.nestable(level, next, site, households, walker) || !existingShelterAccessible(level, next, walker)) {
@@ -176,7 +180,11 @@ final class MigrationSearch {
             double hunger01 = Math.clamp((60.0 - owner.life().nutrition()) / 60.0, 0.0, 1.0);
             double threatDist = threatPos != null ? Math.sqrt(next.distSqr(threatPos)) : Double.POSITIVE_INFINITY;
             double originDist = Math.sqrt(next.distSqr(from));
-            double score = MigrationBalance.siteScore(grass, hasWater(level, next, 14), hasCover(level, next, 12), threatDist, originDist, known, true);
+            double originAmb = Migration.ambientAt(level, from);
+            double siteAmb = Migration.ambientAt(level, next);
+            boolean siteCold = siteAmb < owner.life().temperature().coldThreshold();
+            double score = MigrationBalance.siteScore(grass, hasWater(level, next, 14), hasCover(level, next, 12),
+                    threatDist, originDist, known, true, siteCold, siteAmb - originAmb);
             if (!MigrationBalance.viableHouseholdSite(grass, score)) {
                 failure = "no_food_ground";
                 return Result.DEFERRED;
@@ -277,9 +285,11 @@ final class MigrationSearch {
      * When no viable site is known or found within the survey, picks the nearest loaded dry-routable waypoint along
      * the escape/non-cold bearing so travellers set out and look as they go instead of sitting at home.
      */
-    static BlockPos scoutWaypoint(ServerLevel level, YukkuriEntity walker, BlockPos origin, BlockPos threatPos, double baseAngle) {
+    static BlockPos scoutWaypoint(ServerLevel level, YukkuriEntity walker, BlockPos origin, BlockPos threatPos,
+                                  Commons commons, double baseAngle) {
         var start = centreStand(walker, origin);
         if (start == null) return null;
+        long now = level.getGameTime();
         double minGapSq = MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP;
         double minLegSq = MigrationBalance.MIN_SCOUT_LEG * MigrationBalance.MIN_SCOUT_LEG;
         double[] dists = {44.0, 36.0, 28.0, 22.0};
@@ -291,6 +301,7 @@ final class MigrationSearch {
                 if (!level.hasChunkAt(col)) continue;
                 var spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col);
                 if (spot.distSqr(origin) < minLegSq) continue;
+                if (commons != null && commons.isBadSite(spot, now)) continue;
                 if (threatPos != null && spot.distSqr(threatPos) < minGapSq) continue;
                 var targets = Migration.approaches(walker, spot, false);
                 if (targets.isEmpty()) continue;

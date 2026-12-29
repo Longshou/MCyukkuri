@@ -86,7 +86,12 @@ public final class Commons {
     public long settledAt;
     /** Transient sampling clock so experience never catches up offline. */
     public long lastSampleAt;
-    /** Remembered good meadows (up to 4) seen during foraging trips and walks. */
+    /** Transient memory of spent or cold places left behind so travellers do not return right away (not saved). */
+    public record BadSite(BlockPos pos, long until, double ambient) {}
+    public final Deque<BadSite> badSites = new ArrayDeque<>();
+    private static final int MAX_BAD_SITES = 6;
+    public static final long BAD_SITE_TTL = 72000L;
+    private static final double BAD_SITE_RADIUS = 36.0;
     public final Deque<BlockPos> goodSites = new ArrayDeque<>();
     private static final int MAX_GOOD_SITES = 4;
 
@@ -247,13 +252,27 @@ public final class Commons {
         goodSites.addLast(immutable);
         while (goodSites.size() > MAX_GOOD_SITES) goodSites.removeFirst();
     }
+    public void rememberBadSite(BlockPos pos, long now, double ambient) {
+        if (pos == null) return;
+        BlockPos immutable = pos.immutable();
+        badSites.removeIf(b -> now >= b.until() || b.pos().closerThan(immutable, 16));
+        badSites.addLast(new BadSite(immutable, now + BAD_SITE_TTL, ambient));
+        while (badSites.size() > MAX_BAD_SITES) badSites.removeFirst();
+        goodSites.removeIf(site -> site.closerThan(immutable, 48));
+    }
+    public boolean isBadSite(BlockPos pos, long now) {
+        if (pos == null) return false;
+        badSites.removeIf(b -> now >= b.until());
+        for (var b : badSites) if (b.pos().closerThan(pos, BAD_SITE_RADIUS)) return true;
+        return false;
+    }
     public void clearHouseholdExperience(BlockPos oldCenter) {
         emptyTrips = hungryDays = bareGround = leakingDays = coldDays = coldTrips = 0f;
         coldPos = null;
         peakStore = 0;
         peakStoreAt = 0L;
         lastSampleAt = 0;
-        if (oldCenter != null) goodSites.removeIf(site -> site.closerThan(oldCenter, 24));
+        if (oldCenter != null) goodSites.removeIf(site -> site.closerThan(oldCenter, 48));
     }
 
     public CompoundTag save() {

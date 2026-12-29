@@ -142,9 +142,9 @@ final class MigrationBalance {
         float foodShort = Math.max(hunger, famine);
         float storeLoss = 0.35f * Math.clamp(in.storeShrunk(), 0f, 1f);
         float bareGround = Math.min(0.60f, Math.clamp(in.bareGround(), 0f, 1f) * (0.45f + 0.20f * cleverNorm));
-        float cold = Math.min(0.95f,
-                Math.max(0f, in.coldDays()) * (0.45f + 0.15f * cleverNorm)
-                + Math.max(0f, in.coldTrips()) * (0.20f + 0.06f * cleverNorm));
+        float cold = Math.min(1.15f,
+                Math.max(0f, in.coldDays()) * (0.65f + 0.30f * cleverNorm)
+                + Math.max(0f, in.coldTrips()) * (0.26f + 0.08f * cleverNorm));
         float predators = 0.75f * Math.clamp(in.homeDanger(), 0f, 1f);
         if (in.patchouliLeader()) predators *= 1.3f;
         float leaking = in.denLeaking() ? 0.35f : 0f;
@@ -161,9 +161,9 @@ final class MigrationBalance {
         float hungerRelief = Math.clamp(1f - hunger / 0.35f, 0f, 1f);
         float storeHold = Math.min(0.55f, Math.max(0f, in.storeDays()) * 0.22f)
                 * (knownRichEscape ? 0.35f : 1f) * hungerRelief;
-        // A warm den only helps hold out against cold if there is real food stored to wait on.
+        // A warm den only helps hold out against lasting cold when stores exceed roughly a day's surplus.
         float warmDenHold = in.warmDen() && in.winter()
-                ? 0.25f * Math.clamp(in.storeDays(), 0f, 1f) * hungerRelief : 0f;
+                ? 0.25f * Math.clamp((in.storeDays() - 0.7f) / 1.0f, 0f, 1f) * hungerRelief : 0f;
         // Only a winter that will really pass earns the "wait for spring" hold; permanent cold ground does not.
         float winterHold = in.winter() && in.winterPasses() ? 0.55f : 0f;
         float newbornHold = in.hasNewbornOrEgg() ? 0.35f : 0f;
@@ -232,14 +232,21 @@ final class MigrationBalance {
     /** Higher is better for picking a migration destination; returns -Infinity when the ground cannot shelter the household. */
     static double siteScore(int grassCount, boolean hasWater, boolean hasCover, double threatDist,
                             double originDist, boolean known, boolean nestable) {
+        return siteScore(grassCount, hasWater, hasCover, threatDist, originDist, known, nestable, false, 0.0);
+    }
+
+    /** Scores destination quality including felt warmth relative to the origin (no far-biome peeking). */
+    static double siteScore(int grassCount, boolean hasWater, boolean hasCover, double threatDist,
+                            double originDist, boolean known, boolean nestable, boolean siteCold, double tempDelta) {
         if (!nestable) return Double.NEGATIVE_INFINITY;
         double grass = Math.min(50.0, Math.max(0, grassCount) * 3.0);
         double water = hasWater ? 10.0 : 0.0;
         double cover = hasCover ? 20.0 : 0.0;
         double memory = known ? 25.0 : 0.0;
         double safety = Double.isFinite(threatDist) ? (threatDist < MIN_THREAT_GAP ? -40.0 : threatDist >= 40.0 ? 10.0 : 0.0) : 0.0;
+        double warmth = tempDelta >= 0.35 ? 20.0 : (siteCold && tempDelta <= 0.1 && grassCount < 10 ? -25.0 : 0.0);
         double travel = -0.15 * Math.max(0.0, originDist);
-        return grass + water + cover + memory + safety + travel;
+        return grass + water + cover + memory + safety + warmth + travel;
     }
 
     /**

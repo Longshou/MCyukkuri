@@ -431,9 +431,9 @@ public final class SettlementLife {
         double deficit = Math.max(0.0, temp.coldThreshold() - temp.feltReading());
         float coldRate = temp.stiff() ? 2.5f
                 : temp.shivering() ? (float) Math.max(1.2, deficit)
-                : deficit > ThermalComfort.EPS ? (float) Math.min(1.5, deficit) : 0f;
+                : deficit > ThermalComfort.EPS ? (float) Math.max(0.6, Math.min(1.5, deficit)) : 0f;
         if (coldRate > 0f) soloColdDays = Math.min(4f, soloColdDays + (dt / 24000f) * coldRate);
-        else soloColdDays = MigrationBalance.decayCounter(soloColdDays, dt, 0.5f);
+        else soloColdDays = MigrationBalance.decayCounter(soloColdDays, dt, 0.35f);
         var shelter = entity.habitat().shelter();
         int food = shelter == null ? 0 : shelter.food();
         if (food >= soloPeakStore) {

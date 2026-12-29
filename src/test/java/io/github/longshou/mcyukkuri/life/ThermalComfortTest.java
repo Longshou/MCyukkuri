@@ -117,6 +117,20 @@ final class ThermalComfortTest {
     }
 
     @Test
+    void marchBeatsRefugeWhenGoalOrWarmerGroundIsCloserInTime() {
+        // 15 blocks to goal (~495t) with 750t left beats turning back 14 blocks to a refuge.
+        assertTrue(ThermalComfort.marchBeatsRefuge(750, 15, 14, -0.8, -0.8, true));
+        // Warmer goal 20 blocks away beats turning back to a refuge 25 blocks away.
+        assertTrue(ThermalComfort.marchBeatsRefuge(900, 20, 25, -0.8, 0.2, true));
+        // Not enough time left to reach the goal -> do not push on blindly.
+        assertFalse(ThermalComfort.marchBeatsRefuge(300, 15, 4, -0.8, 0.2, true));
+        // Refuge right beside the body (3 blocks) beats walking 20 blocks in the same cold.
+        assertFalse(ThermalComfort.marchBeatsRefuge(800, 20, 3, -0.8, -0.8, true));
+        // No reachable refuge at all, and goal fits inside margin -> keep going.
+        assertTrue(ThermalComfort.marchBeatsRefuge(700, 15, Double.POSITIVE_INFINITY, -0.8, -0.8, false));
+    }
+
+    @Test
     void refugeScorePrefersFarInsulatedBurrowOverFreezingSunbeam() {
         double burrowDay = ThermalComfort.refugeScore(30, -0.8, 0.2, 0.2, 0.0, true, false, false);
         double burrowNight = ThermalComfort.refugeScore(30, -0.8, 0.05, 0.2, 0.0, true, false, false);
