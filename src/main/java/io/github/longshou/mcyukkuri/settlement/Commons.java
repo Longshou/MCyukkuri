@@ -77,8 +77,10 @@ public final class Commons {
     public String migrateCause = "";
     /** No new migration and no pressure from before the move until then (settling in). */
     public long settledUntil;
-    /** Household experience counters for small groups, families, lone ones and strays (shared with MigrationBalance). */
-    public float emptyTrips, hungryDays, bareGround, leakingDays;
+    /** Household experience counters shared across all non-bandit groups (families, bands, villages, lone ones, strays). */
+    public float emptyTrips, hungryDays, bareGround, leakingDays, coldDays, coldTrips;
+    /** Transient direction of the last harsh cold turnback so scouting heads away from the cold side (not saved). */
+    public BlockPos coldPos;
     public int peakStore;
     public long peakStoreAt;
     public long settledAt;
@@ -222,6 +224,10 @@ public final class Commons {
         bareGround = Math.max(0f, bareGround - 0.5f);
     }
     public void recordBareGround(float amount) { bareGround = Math.min(1f, bareGround + Math.max(0f, amount)); }
+    public void recordColdTrip(float weight, BlockPos at) {
+        coldTrips = Math.min(6f, coldTrips + Math.max(0f, weight));
+        if (at != null) coldPos = at.immutable();
+    }
     public void updatePeakStore(int currentFood, long now) {
         if (currentFood >= peakStore) {
             peakStore = currentFood;
@@ -242,7 +248,8 @@ public final class Commons {
         while (goodSites.size() > MAX_GOOD_SITES) goodSites.removeFirst();
     }
     public void clearHouseholdExperience(BlockPos oldCenter) {
-        emptyTrips = hungryDays = bareGround = leakingDays = 0f;
+        emptyTrips = hungryDays = bareGround = leakingDays = coldDays = coldTrips = 0f;
+        coldPos = null;
         peakStore = 0;
         peakStoreAt = 0L;
         lastSampleAt = 0;
@@ -280,6 +287,8 @@ public final class Commons {
         if (hungryDays > 0f) tag.putFloat("HungryDays", hungryDays);
         if (bareGround > 0f) tag.putFloat("BareGround", bareGround);
         if (leakingDays > 0f) tag.putFloat("LeakingDays", leakingDays);
+        if (coldDays > 0f) tag.putFloat("ColdDays", coldDays);
+        if (coldTrips > 0f) tag.putFloat("ColdTrips", coldTrips);
         if (peakStore > 0) tag.putInt("PeakStore", peakStore);
         if (peakStoreAt > 0L) tag.putLong("PeakStoreAt", peakStoreAt);
         if (settledAt > 0L) tag.putLong("SettledAt", settledAt);
@@ -346,6 +355,9 @@ public final class Commons {
         hungryDays = Math.max(0f, tag.getFloat("HungryDays"));
         bareGround = Math.clamp(tag.getFloat("BareGround"), 0f, 1f);
         leakingDays = Math.max(0f, tag.getFloat("LeakingDays"));
+        coldDays = Math.max(0f, tag.getFloat("ColdDays"));
+        coldTrips = Math.max(0f, tag.getFloat("ColdTrips"));
+        coldPos = null;
         peakStore = Math.max(0, tag.getInt("PeakStore"));
         peakStoreAt = Math.max(0L, tag.getLong("PeakStoreAt"));
         settledAt = Math.max(0L, tag.getLong("SettledAt"));

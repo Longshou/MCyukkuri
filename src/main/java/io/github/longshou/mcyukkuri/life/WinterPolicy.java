@@ -21,9 +21,9 @@ public final class WinterPolicy {
     /** Whether an active foraging trip must turn back for warmth before exposure stiffens the body. */
     public static boolean shouldRecallForCold(boolean freezing, boolean mustReturn, boolean urgentCold,
                                               long dayTimeMod24000, double exposureShare, int carried) {
-        if (mustReturn || (urgentCold && exposureShare >= 0.35)) return true;
+        if (mustReturn || (urgentCold && freezing && exposureShare >= 0.65)) return true;
         if (freezing && dayTimeMod24000 >= FREEZING_DUSK_RECALL) return true;
-        return freezing && carried > 0 && exposureShare >= 0.20;
+        return freezing && carried > 0 && exposureShare >= 0.55;
     }
 
     /** Blocks safely walkable out and back (plus bite/detour allowance) before cold exposure runs out. */

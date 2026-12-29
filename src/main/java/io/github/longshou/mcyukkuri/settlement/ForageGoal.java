@@ -268,8 +268,9 @@ public final class ForageGoal extends DriveGoal {
         if (entity.life().nutrition() >= seek) { fruitless.forget(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
         if (searchedOut()) return false;
         scanFood();
-        // A body that is not starving still goes some way for what it likes and knows of.
-        if (target == null && (entity.family().keepsToParent() || known == null && entity.life().nutrition() >= seek)) return false;
+        // A body that is not starving still goes some way for what it likes and knows of; starving juveniles sweep instead of waiting.
+        if (target == null && (entity.life().nutrition() >= HungerDrive.URGENT && entity.family().keepsToParent()
+                || known == null && entity.life().nutrition() >= seek)) return false;
         elapsed = 0; searchSpot = null; parked = 0;
         return true;
     }
@@ -506,12 +507,9 @@ public final class ForageGoal extends DriveGoal {
         } else {
             ordered.addAll(finds);
         }
-        // In cold weather, rank reachable food by nearness against liking and drop out-of-margin targets before spending sweep checks.
+        // In cold weather, rank reachable food cheaply by nearness against liking; check cold margin per candidate inside the loop
+        // so a warm den reading never drops candidate #0 after breaking out without trying the remaining candidates.
         if (entity.life().temperature().cold()) {
-            ordered.removeIf(pos -> {
-                var standPos = diet().stand(entity, pos);
-                return standPos == null || tooColdToGraze(standPos);
-            });
             ordered.sort(java.util.Comparator.comparingDouble(pos -> {
                 double dist = Math.sqrt(centre.distSqr(pos));
                 var st = level.getBlockState(pos);
@@ -521,6 +519,7 @@ public final class ForageGoal extends DriveGoal {
             }));
         }
         var failed = new ArrayList<BlockPos>();
+        int skippedCold = 0;
         BlockPos dashPos = null, dashStand = null;
         for (int idx = 0; idx < ordered.size(); idx++) {
             var pos = ordered.get(idx);
@@ -531,6 +530,7 @@ public final class ForageGoal extends DriveGoal {
             if (at == null || !level.isPositionEntityTicking(at) || !WeatherReaction.allowsStep(entity,at)
                     || !entity.life().foothold(at) && !level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
+            if (tooColdToGraze(at)) { skippedCold++; continue; }
             var standVec = Vec3.atBottomCenterOf(at);
             if (targetWalk.refusedOrFailed(entity, standVec) || targetWalk.failedNear(entity, standVec, 5.0)) { skippedNear++; continue; }
             // A failed route rules out its neighbours, so each test samples another pocket instead of the same cliff.
@@ -553,10 +553,9 @@ public final class ForageGoal extends DriveGoal {
             failed.add(pos);
         }
         if (target == null && dashPos != null) { target = dashPos; stand = dashStand; }
-        int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear;
-        GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} tested={} skippedNear={} reach={}",
-                () -> new Object[]{found.size(), testedCount, skipped, reach});
-        if (target != null && tooColdToGraze(stand)) target = null;
+        int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear, coldSkipped = skippedCold;
+        GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} ordered={} tested={} skippedCold={} skippedNear={} reach={}",
+                () -> new Object[]{found.size(), ordered.size(), testedCount, coldSkipped, skipped, reach});
         if (diet() == Diet.ORDINARY && !entity.family().keepsToParent()) {
             var pilfer = entity.forageTrip().pilfer();
             var spot = pilfer.recall(ForageChoice.FAR, this::allowedKnown);

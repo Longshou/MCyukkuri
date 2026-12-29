@@ -134,7 +134,21 @@ public final class TemperatureLife {
         return ThermalComfort.mustReturnForWarmth(current.felt(), coldLimit(), freezeLimit(),
                 coldExposure, YukkuriConfig.COLD_EXPOSURE_TICKS.get(), ageRate(), dist);
     }
-    public boolean urgentWarmthTier() { return shouldHeadHomeForWarmth() || exposureShare() >= 0.35; }
+    /** True when an active food-gathering trip or visible target should finish unless cold is genuinely dangerous. */
+    boolean activeFoodTrip() {
+        return entity.forage().perceivedFood() || entity.life().mouthHasFood() || entity.forageTrip().outing();
+    }
+    /** True when remaining cold exposure margin beats starvation and demands breaking off to seek warmth. */
+    public boolean urgentWarmthTier() {
+        if (!cold()) return false;
+        var bed = homeShelterBed();
+        double dist = bed == null ? 0.0 : Math.sqrt(entity.blockPosition().distSqr(bed));
+        var life = entity.life();
+        return ThermalComfort.coldUrgentAgainstHunger(current.felt(), coldLimit(), freezeLimit(),
+                coldExposure, YukkuriConfig.COLD_EXPOSURE_TICKS.get(), ageRate(), dist,
+                life.nutrition(), entity.getHealth(), life.nutritionDemand(), YukkuriConfig.HUNGER_INTERVAL.get(),
+                activeFoodTrip());
+    }
     /** Pure read-only lookup for a warm stand within {@code reach} of a stiffened baby (own insulated bed first, then heat/shelter). */
     public BlockPos warmRescueStand(BlockPos childPos, int reach) {
         if (childPos == null || !level().hasChunkAt(childPos)) return null;
@@ -348,6 +362,7 @@ public final class TemperatureLife {
         GameplayLog.event(entity, "temperature", "stiff begin felt={} deficit={} exposure={} window={} share={} ageRate={} nutrition={} health={}",
                 current.felt(), deficit, coldExposure(), stiffLeft, share, ageRate(), entity.life().nutrition(), entity.getHealth());
         entity.beat("stiff_enter", "");
+        entity.settlement().noteFrostbite();
     }
 
     /** The window drains in the cold, refills in the warm; fire thaws at once. Nothing else of the body advances. */
@@ -640,7 +655,8 @@ public final class TemperatureLife {
                 && !entity.family().active() && !entity.family().awaitingLanding()
                 && (brood == null || brood.cancelled || brood.complete() || brood.progress() < .9f)
                 && life.mealTicks() == 0 && life.drugSleep() == 0 && life.sprayDelay() == 0
-                && ThermalComfort.warmthAvailable(life.nutrition(), urgentWarmthTier(), life.mouthHasFood())
+                && ThermalComfort.warmthAvailable(life.nutrition(), urgentWarmthTier(),
+                        life.mouthHasFood() || entity.forage().perceivedFood())
                 && life.toiletPressure() < (urgentWarmthTier() ? 95 : 70);
     }
     public boolean plan() { return plan(false); }

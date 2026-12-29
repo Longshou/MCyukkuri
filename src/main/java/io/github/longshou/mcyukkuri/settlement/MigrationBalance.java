@@ -4,34 +4,35 @@ import io.github.longshou.mcyukkuri.perception.DangerMath;
 import java.util.Locale;
 
 /**
- * Pure household migration balance and destination-scoring rules shared by families, lone individuals, strays and
- * settlements (zero Minecraft imports).
+ * Pure migration balance and destination-scoring rules shared by every size of household — families, lone individuals,
+ * strays, bands and led villages alike (zero Minecraft imports).
  */
 final class MigrationBalance {
-    /** A baby younger than this (half a quarter-day: 5 minutes) counts as a newborn holding the family in place. */
+    /** A baby younger than this (half a quarter-day: 5 minutes) counts as a newborn holding the household in place. */
     static final long NEWBORN_TICKS = 6000;
-    /** Minimum walking reserves to voluntarily start a journey; weaker bodies are too weak to migrate safely. */
-    static final float MIN_START_NUTRITION = 8f, MIN_START_ENERGY = 10f, MIN_START_HEALTH_RATIO = 0.2f;
     /** Minimum horizontal gap from a remembered hunter or abandoned bare site when picking a new home. */
     static final double MIN_THREAT_GAP = 24.0;
-    /** Below this distance walked on scouting legs, families keep higher standards before settling on unknown ground. */
     /** Minimum horizontal distance from {@code migrateTo} before a hungry migrant's sweep leans toward it. */
     static final double FORAGE_LEAN_RADIUS = 8.0;
     /** Penalty added to sweep candidates inside ground this body already scanned and found empty. */
     private static final double BARE_SWEEP_PENALTY = 128.0;
 
+    /** Below this distance walked on scouting legs, travellers keep higher standards before settling on unknown ground. */
     static final double SCOUT_MIN_SETTLE_DIST = 24.0;
-    /** Minimum habitat quality and edible plants required before a household voluntarily settles on a searched site. */
+    /** Minimum distance a heading-out scouting leg moves from its start when no good site was found within the search. */
+    static final double MIN_SCOUT_LEG = 20.0;
+    /** Minimum habitat quality and edible plants required before voluntarily settling on a searched site. */
     static final double MIN_SITE_SCORE = 10.0;
     static final int MIN_SITE_GRASS = 2;
 
     record Inputs(
-            boolean settlementRules,
             // Push factors (lived experience)
             float emptyTrips,
             float hungryDays,
             float storeShrunk,
             float bareGround,
+            float coldDays,
+            float coldTrips,
             float homeDanger,
             boolean patchouliLeader,
             float weightedDeaths,
@@ -44,44 +45,48 @@ final class MigrationBalance {
             int failDays,
             boolean denLeaking,
             boolean denDestroyed,
-            // Hold factors (against leaving)
+            // Hold factors (real means to endure, never a permanent biome label)
             float storeDays,
+            boolean warmDen,
             boolean hasNewbornOrEgg,
             boolean winter,
+            boolean winterPasses,
             int sickOrHurtCount,
             int householdSize,
             boolean stray,
             boolean settledCooldown,
-            boolean tooWeakToWalk,
             boolean knowsGoodSite,
-            // Decision-maker character (0..100) and tenure at the current den
+            // Decision-maker character (0..100) and tenure at the current home
             int boldness,
             int intelligence,
             int attachment,
             double tenureDays
     ) {
-        static Inputs settlement(float weightedDeaths, int populationWithRecent, int famineDays, int shortDays, int failDays,
-                                 float homeDanger, boolean patchouliLeader, float homelessShare, int huntFails,
-                                 boolean crowded, boolean hasNewbornOrEgg, boolean winter, int sickOrHurtCount,
-                                 int householdSize, boolean settledCooldown, boolean tooWeakToWalk,
-                                 int boldness, int intelligence, int attachment, double tenureDays) {
-            return new Inputs(true, 0, 0, 0, 0, homeDanger, patchouliLeader, weightedDeaths, populationWithRecent,
-                    homelessShare, huntFails, crowded, famineDays, shortDays, failDays, false, false,
-                    0, hasNewbornOrEgg, winter, sickOrHurtCount, householdSize, false, settledCooldown, tooWeakToWalk, false,
-                    boldness, intelligence, attachment, tenureDays);
+        static Inputs of(float emptyTrips, float hungryDays, float storeShrunk, float bareGround,
+                         float coldDays, float coldTrips, float homeDanger, boolean patchouliLeader,
+                         float weightedDeaths, int populationWithRecent, float homelessShare, int huntFails,
+                         boolean crowded, int famineDays, int shortDays, int failDays,
+                         boolean denLeaking, boolean denDestroyed,
+                         float storeDays, boolean warmDen, boolean hasNewbornOrEgg, boolean winter, boolean winterPasses,
+                         int sickOrHurtCount, int householdSize, boolean stray, boolean settledCooldown,
+                         boolean knowsGoodSite, int boldness, int intelligence, int attachment, double tenureDays) {
+            return new Inputs(emptyTrips, hungryDays, storeShrunk, bareGround, coldDays, coldTrips,
+                    homeDanger, patchouliLeader, weightedDeaths, populationWithRecent, homelessShare, huntFails,
+                    crowded, famineDays, shortDays, failDays, denLeaking, denDestroyed,
+                    storeDays, warmDen, hasNewbornOrEgg, winter, winterPasses, sickOrHurtCount, householdSize,
+                    stray, settledCooldown, knowsGoodSite, boldness, intelligence, attachment, tenureDays);
         }
 
         static Inputs household(float emptyTrips, float hungryDays, float storeShrunk, float bareGround,
-                                float homeDanger, boolean patchouliLeader, float weightedDeaths,
-                                int populationWithRecent, boolean denLeaking, boolean denDestroyed,
-                                float storeDays, boolean hasNewbornOrEgg, boolean winter, int sickOrHurtCount,
-                                int householdSize, boolean stray, boolean settledCooldown, boolean tooWeakToWalk,
-                                boolean knowsGoodSite,
-                                int boldness, int intelligence, int attachment, double tenureDays) {
-            return new Inputs(false, emptyTrips, hungryDays, storeShrunk, bareGround, homeDanger, patchouliLeader,
-                    weightedDeaths, populationWithRecent, 0, 0, false, 0, 0, 0, denLeaking, denDestroyed,
-                    storeDays, hasNewbornOrEgg, winter, sickOrHurtCount, householdSize, stray, settledCooldown,
-                    tooWeakToWalk, knowsGoodSite, boldness, intelligence, attachment, tenureDays);
+                                float coldDays, float coldTrips, float homeDanger, boolean patchouliLeader,
+                                float weightedDeaths, int populationWithRecent, boolean denLeaking, boolean denDestroyed,
+                                float storeDays, boolean warmDen, boolean hasNewbornOrEgg, boolean winter, boolean winterPasses,
+                                int sickOrHurtCount, int householdSize, boolean stray, boolean settledCooldown,
+                                boolean knowsGoodSite, int boldness, int intelligence, int attachment, double tenureDays) {
+            return of(emptyTrips, hungryDays, storeShrunk, bareGround, coldDays, coldTrips, homeDanger, patchouliLeader,
+                    weightedDeaths, populationWithRecent, 0f, 0, false, 0, 0, 0, denLeaking, denDestroyed,
+                    storeDays, warmDen, hasNewbornOrEgg, winter, winterPasses, sickOrHurtCount, householdSize, stray,
+                    settledCooldown, knowsGoodSite, boldness, intelligence, attachment, tenureDays);
         }
     }
 
@@ -96,6 +101,7 @@ final class MigrationBalance {
             float hunger,
             float storeLoss,
             float bareGround,
+            float cold,
             float leaking,
             float hold,
             float threshold,
@@ -103,18 +109,18 @@ final class MigrationBalance {
             boolean leave,
             String blockedReason,
             int recentDeaths,
-            String main
+            String main,
+            float storeDays,
+            boolean warmDen,
+            boolean winter,
+            boolean winterPasses
     ) {
         String text() {
-            if (emptyTrips > 0 || hunger > 0 || storeLoss > 0 || bareGround > 0 || leaking > 0) {
-                return String.format(Locale.ROOT,
-                        "total %.2f/%.2f (hold %.2f) empty %.2f hunger %.2f store %.2f bare %.2f predators %.2f deaths %.2f (%d) leaking %.2f homeless %.2f%s",
-                        total, threshold, hold, emptyTrips, hunger, storeLoss, bareGround, predators, deaths, recentDeaths, leaking, homeless,
-                        blockedReason.isEmpty() ? "" : " blocked=" + blockedReason);
-            }
             return String.format(Locale.ROOT,
-                    "total %.2f/%.2f deaths %.2f (%d) famine %.2f predators %.2f homeless %.2f worn_out %.2f crowded %.2f",
-                    total, threshold, deaths, recentDeaths, famine, predators, homeless, wornOut, crowded);
+                    "total %.2f/%.2f (hold %.2f) empty %.2f hunger %.2f famine %.2f store %.2f bare %.2f cold %.2f predators %.2f deaths %.2f (%d) leaking %.2f homeless %.2f worn_out %.2f crowded %.2f store_days=%.2f warm=%s winter=%s passes=%s%s",
+                    total, threshold, hold, emptyTrips, hunger, famine, storeLoss, bareGround, cold, predators, deaths,
+                    recentDeaths, leaking, homeless, wornOut, crowded, storeDays, warmDen, winter, winterPasses,
+                    blockedReason.isEmpty() ? "" : " blocked=" + blockedReason);
         }
     }
 
@@ -126,79 +132,63 @@ final class MigrationBalance {
         float attachNorm = attach / 100f;
         float sickShare = in.householdSize() <= 0 ? 0f : Math.min(1f, Math.max(0, in.sickOrHurtCount()) / (float) in.householdSize());
 
-        float deaths;
-        float famine = 0f;
-        float predators;
-        float homeless;
-        float wornOut = 0f;
-        float crowded = 0f;
-        float emptyTrips = 0f;
-        float hunger = 0f;
-        float storeLoss = 0f;
-        float bareGround = 0f;
-        float leaking = 0f;
-        float hold;
-        float threshold;
-        String blocked = "";
+        float deaths = Math.min(1.2f, Math.max(0f, in.weightedDeaths()) / Math.max(1.5f, 0.35f * Math.max(1, in.populationWithRecent())));
+        float famine = (in.famineDays() >= 2 || in.famineDays() >= 1 && in.failDays() >= 2) ? 1.0f
+                : in.famineDays() == 1 ? 0.5f
+                : in.shortDays() >= 3 ? 0.3f : 0f;
+        float emptyTrips = Math.min(0.65f, Math.max(0f, in.emptyTrips()) * (0.14f + 0.06f * cleverNorm));
+        float hunger = Math.min(0.70f, Math.max(0f, in.hungryDays()) * 0.45f);
+        // Combine lived hunger and daily famine checks without double counting.
+        float foodShort = Math.max(hunger, famine);
+        float storeLoss = 0.35f * Math.clamp(in.storeShrunk(), 0f, 1f);
+        float bareGround = Math.min(0.60f, Math.clamp(in.bareGround(), 0f, 1f) * (0.45f + 0.20f * cleverNorm));
+        float cold = Math.min(0.95f,
+                Math.max(0f, in.coldDays()) * (0.45f + 0.15f * cleverNorm)
+                + Math.max(0f, in.coldTrips()) * (0.20f + 0.06f * cleverNorm));
+        float predators = 0.75f * Math.clamp(in.homeDanger(), 0f, 1f);
+        if (in.patchouliLeader()) predators *= 1.3f;
+        float leaking = in.denLeaking() ? 0.35f : 0f;
+        float homeless = in.settledCooldown() ? 0f
+                : in.denDestroyed() ? 0.45f
+                : 0.40f * Math.clamp((in.homelessShare() - 0.25f) / 0.5f, 0f, 1f);
+        float wornOut = in.huntFails() >= 3 ? 0.4f : in.huntFails() == 2 ? 0.2f : 0f;
+        float crowded = in.crowded() ? 0.2f : 0f;
 
-        if (in.settlementRules()) {
-            deaths = Math.min(1.2f, Math.max(0f, in.weightedDeaths()) / Math.max(3f, 0.3f * Math.max(1, in.populationWithRecent())));
-            if (in.famineDays() >= 2 || in.famineDays() >= 1 && in.failDays() >= 2) famine = 1f;
-            else if (in.famineDays() == 1) famine = 0.5f;
-            else if (in.shortDays() >= 3) famine = 0.3f;
-            predators = 0.7f * Math.clamp(in.homeDanger(), 0f, 1f);
-            if (in.patchouliLeader()) predators *= 1.5f;
-            homeless = in.settledCooldown() ? 0f : 0.4f * Math.clamp((in.homelessShare() - 0.25f) / 0.5f, 0f, 1f);
-            wornOut = in.huntFails() >= 3 ? 0.4f : in.huntFails() == 2 ? 0.2f : 0f;
-            crowded = in.crowded() ? 0.2f : 0f;
-            // Settlements keep main's exact rule: push >= 1.0 + (boldness - 50) / 250, no holds, no too_weak block.
-            hold = 0f;
-            threshold = 1.0f + (boldness - 50) / 250f;
-            if (in.settledCooldown()) blocked = "settled";
-            else if (in.winter()) blocked = "winter";
-        } else {
-            emptyTrips = Math.min(0.65f, Math.max(0f, in.emptyTrips()) * (0.14f + 0.06f * cleverNorm));
-            hunger = Math.min(0.70f, Math.max(0f, in.hungryDays()) * 0.45f);
-            storeLoss = 0.35f * Math.clamp(in.storeShrunk(), 0f, 1f);
-            bareGround = Math.min(0.60f, Math.clamp(in.bareGround(), 0f, 1f) * (0.45f + 0.20f * cleverNorm));
-            predators = 0.75f * Math.clamp(in.homeDanger(), 0f, 1f);
-            if (in.patchouliLeader()) predators *= 1.3f;
-            deaths = Math.min(1.2f, Math.max(0f, in.weightedDeaths()) / Math.max(1.5f, 0.5f * Math.max(1, in.populationWithRecent())));
-            leaking = in.denLeaking() ? 0.35f : 0f;
-            homeless = in.denDestroyed() ? 0.45f : 0f;
-            famine = in.famineDays() >= 2 ? 0.5f : 0f;
+        // When home ground is bare or bitingly cold and a richer/warmer spot is remembered, stored food becomes travel
+        // rations and moving is no longer a leap into the dark.
+        boolean knownRichEscape = in.knowsGoodSite() && (in.bareGround() >= 0.45f || in.coldDays() >= 0.35f);
+        float storeHold = Math.min(0.55f, Math.max(0f, in.storeDays()) * 0.22f) * (knownRichEscape ? 0.35f : 1f);
+        // A warm den only helps hold out against cold if there is real food stored to wait on.
+        float warmDenHold = in.warmDen() && in.winter() ? 0.25f * Math.clamp(in.storeDays(), 0f, 1f) : 0f;
+        // Only a winter that will really pass earns the "wait for spring" hold; permanent cold ground does not.
+        float winterHold = in.winter() && in.winterPasses() ? 0.55f : 0f;
+        float newbornHold = in.hasNewbornOrEgg() ? 0.35f : 0f;
+        float sickHold = 0.30f * sickShare;
+        float attachHold = in.stray() ? 0f : 0.10f + 0.22f * attachNorm + 0.05f * (float) Math.min(3.0, Math.max(0.0, in.tenureDays()));
+        float hold = storeHold + warmDenHold + winterHold + newbornHold + sickHold + attachHold;
 
-            // When home ground is already known bare and a richer meadow is remembered, stored food becomes travel
-            // rations and moving is no longer a leap into the dark.
-            boolean knownRichEscape = in.knowsGoodSite() && in.bareGround() >= 0.45f;
-            float storeHold = Math.min(0.55f, Math.max(0f, in.storeDays()) * 0.22f) * (knownRichEscape ? 0.35f : 1f);
-            float newbornHold = in.hasNewbornOrEgg() ? 0.35f : 0f;
-            float winterHold = in.winter() ? 0.55f : 0f;
-            float sickHold = 0.30f * sickShare;
-            float attachHold = in.stray() ? 0f : 0.10f + 0.22f * attachNorm + 0.05f * (float) Math.min(3.0, Math.max(0.0, in.tenureDays()));
-            hold = storeHold + newbornHold + winterHold + sickHold + attachHold;
+        // Clever and bold leave earlier; attached and timid stay later.
+        float base = (in.stray() ? 0.78f : 1.0f) - (knownRichEscape ? 0.18f : 0f);
+        float threshold = Math.clamp(base - (boldness - 50) / 250f - (intel - 50) / 400f
+                + (in.stray() ? 0f : (attach - 50) / 333f), 0.55f, 1.55f);
+        String blocked = in.settledCooldown() ? "settled" : "";
 
-            float base = (in.stray() ? 0.78f : 1.0f) - (knownRichEscape ? 0.18f : 0f);
-            threshold = Math.clamp(base - (boldness - 50) / 250f - (intel - 50) / 400f
-                    + (in.stray() ? 0f : (attach - 50) / 333f), 0.55f, 1.55f);
-            if (in.settledCooldown()) blocked = "settled";
-            else if (in.tooWeakToWalk()) blocked = "too_weak";
-        }
-
-        float push = deaths + famine + predators + homeless + wornOut + crowded + emptyTrips + hunger + storeLoss + bareGround + leaking;
+        float push = deaths + emptyTrips + foodShort + storeLoss + bareGround + cold + predators + leaking + homeless + wornOut + crowded;
         float total = Math.max(0f, push - hold);
         boolean leave = blocked.isEmpty() && total >= threshold;
-        String main = mainReason(deaths, famine, predators, homeless, wornOut, crowded, emptyTrips, hunger, storeLoss, bareGround, leaking);
-        return new Score(deaths, famine, predators, homeless, wornOut, crowded, emptyTrips, hunger, storeLoss, bareGround, leaking,
-                hold, threshold, total, leave, blocked, recentDeaths, main);
+        String main = mainReason(deaths, famine, predators, homeless, wornOut, crowded, emptyTrips, hunger, storeLoss, bareGround, cold, leaking);
+        return new Score(deaths, famine, predators, homeless, wornOut, crowded, emptyTrips, hunger, storeLoss, bareGround, cold, leaking,
+                hold, threshold, total, leave, blocked, recentDeaths, main,
+                in.storeDays(), in.warmDen(), in.winter(), in.winterPasses());
     }
 
     private static String mainReason(float deaths, float famine, float predators, float homeless, float wornOut, float crowded,
-                                     float emptyTrips, float hunger, float storeLoss, float bareGround, float leaking) {
+                                     float emptyTrips, float hunger, float storeLoss, float bareGround, float cold, float leaking) {
         String best = "deaths";
         float value = deaths;
         if (famine > value) { best = "famine"; value = famine; }
         if (predators > value) { best = "predators"; value = predators; }
+        if (cold > value) { best = "cold"; value = cold; }
         if (emptyTrips > value) { best = "empty_trips"; value = emptyTrips; }
         if (bareGround > value) { best = "bare_ground"; value = bareGround; }
         if (hunger > value) { best = "hunger"; value = hunger; }
@@ -216,9 +206,9 @@ final class MigrationBalance {
         return "deaths".equals(why) || "predators".equals(why);
     }
 
-    /** True when the body is still able to begin a walk (not dying or completely spent). */
-    static boolean fitToStart(float nutrition, float energy, float healthRatio) {
-        return nutrition >= MIN_START_NUTRITION && energy >= MIN_START_ENERGY && healthRatio >= MIN_START_HEALTH_RATIO;
+    /** Non-urgent departures (cold, scarcity, bare ground) wait for daylight before setting out. */
+    static boolean waitsForDaylight(String cause, boolean night) {
+        return night && !nightUrgentCause(cause, "");
     }
 
     /**
@@ -259,11 +249,11 @@ final class MigrationBalance {
     }
 
     /**
-     * Heading away from a hunter and/or grazed-bare origin. If both exist, weights escape from the hunter stronger
-     * while still steering away from bare ground.
+     * Heading away from a hunter, grazed-bare origin, and/or harsh cold turnback direction.
+     * Weights escape from the hunter strongest while steering away from cold and bare ground.
      */
     static double escapeAngle(double fromX, double fromZ, Double threatX, Double threatZ,
-                              Double bareX, Double bareZ, double fallbackAngle) {
+                              Double bareX, Double bareZ, Double coldX, Double coldZ, double fallbackAngle) {
         double vx = 0, vz = 0;
         if (threatX != null && threatZ != null) {
             double dx = fromX - threatX, dz = fromZ - threatZ;
@@ -281,7 +271,20 @@ final class MigrationBalance {
                 vz += dz / len;
             }
         }
+        if (coldX != null && coldZ != null) {
+            double dx = fromX - coldX, dz = fromZ - coldZ;
+            double len = Math.hypot(dx, dz);
+            if (len > 1e-4) {
+                vx += (dx / len) * 1.1;
+                vz += (dz / len) * 1.1;
+            }
+        }
         return Math.hypot(vx, vz) > 1e-4 ? Math.atan2(vz, vx) : fallbackAngle;
+    }
+
+    static double escapeAngle(double fromX, double fromZ, Double threatX, Double threatZ,
+                              Double bareX, Double bareZ, double fallbackAngle) {
+        return escapeAngle(fromX, fromZ, threatX, threatZ, bareX, bareZ, null, null, fallbackAngle);
     }
 
     /**

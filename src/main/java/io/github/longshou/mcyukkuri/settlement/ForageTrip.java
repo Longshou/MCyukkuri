@@ -197,6 +197,7 @@ public final class ForageTrip extends DriveGoal {
         if (outing() && phase != Phase.BACK) {
             GameplayLog.event(entity,"forage","phase={} -> BACK reason={} gathered={} carried={} home={}",phase,why,gathered,carried(),home);
             if (("no_route".equals(why) || "threat_zone".equals(why)) && dest != null) pilfer.visited(dest, false);
+            if ("cold".equals(why)) entity.settlement().noteColdTrip(entity.blockPosition());
             phase = Phase.BACK; reason = why; ticks = 0; failures = doorWait = 0; plants.stop(); pileTravel.stop(); travelWalk.stop();
             if (hunting && role == Role.CHIEF) CommonHunt.chiefRecall(entity, why);
         }
