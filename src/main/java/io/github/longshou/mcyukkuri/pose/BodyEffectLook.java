@@ -59,6 +59,17 @@ public final class BodyEffectLook {
                 var horiz = normal(new Vec(forward.x(), 0, forward.z()));
                 if (lengthSquared(horiz) < 1e-4) horiz = new Vec(0, 0, 1);
                 var right = new Vec(-horiz.z(), 0, horiz.x());
+                if (scale < 0.45f) {
+                    // Baby lumps stay <= 1/5th of her body and spill gently down over the hand edge (never into the eye).
+                    double spread = (random.nextDouble() - .5) * (squeezeDeath ? 0.032 : 0.020);
+                    double spd = (squeezeDeath ? 0.032 : 0.016) + random.nextDouble() * 0.016;
+                    double vy = -0.008 - random.nextDouble() * 0.022;
+                    var velocity = horiz.scale(spd).add(right.scale(spread)).add(new Vec(0, vy, 0));
+                    float maxSz = scale * 0.16f;
+                    float sz = Math.min(maxSz, Math.max(0.018f, scale * 0.13f * (0.78f + 0.40f * random.nextFloat())));
+                    shards.add(new Shard(velocity, sz));
+                    continue;
+                }
                 double spread = (random.nextDouble() - .5) * (squeezeDeath ? 0.095 : 0.06);
                 double spd = (squeezeDeath ? 0.095 : 0.072) + random.nextDouble() * (squeezeDeath ? 0.085 : 0.058);
                 double vy = (squeezeDeath ? 0.028 : 0.012) - random.nextDouble() * 0.036;

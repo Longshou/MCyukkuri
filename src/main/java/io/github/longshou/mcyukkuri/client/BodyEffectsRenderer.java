@@ -76,12 +76,16 @@ public final class BodyEffectsRenderer {
         }
     }
     private static final class GushStream {
+        final int sourceId;
         final Vec3 origin, forward;
         final float scale, width;
+        final boolean small;
         final int maxAge, deepRgb, baseRgb, glossRgb;
         int age;
-        GushStream(Vec3 origin, Vec3 forward, float scale, float width, int maxAge, int deepRgb, int baseRgb, int glossRgb) {
-            this.origin = origin; this.forward = forward; this.scale = scale; this.width = width; this.maxAge = maxAge;
+        GushStream(int sourceId, Vec3 origin, Vec3 forward, float scale, float width, boolean small,
+                   int maxAge, int deepRgb, int baseRgb, int glossRgb) {
+            this.sourceId = sourceId; this.origin = origin; this.forward = forward; this.scale = scale;
+            this.width = width; this.small = small; this.maxAge = maxAge;
             this.deepRgb = deepRgb; this.baseRgb = baseRgb; this.glossRgb = glossRgb;
         }
     }
@@ -208,11 +212,12 @@ public final class BodyEffectsRenderer {
             var fwd = new Vec3(payload.directionX(), 0, payload.directionZ());
             if (fwd.lengthSqr() < 1e-6) fwd = new Vec3(0, 0, 1); else fwd = fwd.normalize();
             boolean small = payload.scale() < 0.45f;
-            float gScale = Math.max(0.55f, Math.min(1.4f, payload.scale()));
-            Vec3 streamOrigin = origin.add(0, 0.09 * gScale, 0).add(small ? fwd.scale(0.08) : Vec3.ZERO);
-            float streamW = small ? (fatal ? 0.135f : 0.115f) : (fatal ? 0.11f : 0.08f);
-            int streamAge = fatal ? 34 : (small ? 30 : 24);
-            STREAMS.addLast(new GushStream(streamOrigin, fwd, gScale, streamW, streamAge, deepRgb, baseRgb, glossRgb));
+            float gScale = small ? payload.scale() : Math.max(0.55f, Math.min(1.4f, payload.scale()));
+            Vec3 streamOrigin = small ? origin : origin.add(0, 0.09 * gScale, 0);
+            // Baby stream starts right at her mouth and is mouth-wide in blocks (~0.024 half-width at scale 0.25).
+            float streamW = small ? Math.clamp(payload.scale() * 0.095f, 0.018f, 0.036f) : (fatal ? 0.11f : 0.08f);
+            int streamAge = fatal ? 34 : 24;
+            STREAMS.addLast(new GushStream(payload.sourceId(), streamOrigin, fwd, gScale, streamW, small, streamAge, deepRgb, baseRgb, glossRgb));
             if (fatal) {
                 var ground = grounded(mc, origin, Kind.FILLING);
                 if (ground != null) addTrace(Kind.FILLING, tint, ground.add(fwd.scale(0.18)), 0.72f, 0, payload.startTick(), 1.15f);
@@ -405,6 +410,10 @@ public final class BodyEffectsRenderer {
         var out = buffers.getBuffer(STREAM_LAYER);
         var mat = pose.last().pose();
         for (var s : STREAMS) {
+            if (s.small) {
+                renderBabyStream(level, s, mat, camera, out);
+                continue;
+            }
             float life = 1f - (float) s.age / s.maxAge;
             float reach = Math.min(1f, (s.age + 2f) / 6f) * (0.58f + 0.46f * s.scale);
             float drop = reach * (0.62f + 0.65f * (1f - life));
@@ -432,6 +441,70 @@ public final class BodyEffectsRenderer {
                 vertex(mat, out, (float) d0.x, (float) d0.y, (float) d0.z, .5f, .5f, rgb2, 255, light);
                 vertex(mat, out, (float) d1.x, (float) d1.y, (float) d1.z, .5f, .5f, rgb2, 255, light);
                 vertex(mat, out, (float) c1.x, (float) c1.y, (float) c1.z, .5f, .5f, rgb2, 255, light);
+            }
+        }
+    }
+
+    /**
+     * Baby mouth stream in true block scale: anchored live at the mouth, never moves nearer to the eye than the hand,
+     * swells -> flows -> thins to a string -> drips over the front edge of the hand across ~1.2s with deep/base/gloss shading.
+     */
+    private static void renderBabyStream(ClientLevel level, GushStream s, Matrix4f mat, Vec3 camera, VertexConsumer out) {
+        Vec3 mouth = s.origin;
+        if (level.getEntity(s.sourceId) instanceof YukkuriEntity y && y.isAlive()) {
+            mouth = io.github.longshou.mcyukkuri.body.MouthPlacement.position(y).add(0, 0.09 * s.scale, 0);
+        }
+        float t = Math.clamp((float) s.age / s.maxAge, 0f, 1f);
+        float widthCurve = t < 0.20f ? (0.65f + 0.60f * (t / 0.20f))
+                : t < 0.58f ? (1.25f - 0.30f * ((t - 0.20f) / 0.38f) + 0.08f * (float) Math.sin(s.age * 1.4f))
+                : t < 0.85f ? (0.95f - 0.67f * ((t - 0.58f) / 0.27f))
+                : Math.max(0f, 0.28f * (1f - (t - 0.85f) / 0.15f));
+        float pour = Math.min(1f, (s.age + 1f) / 6f);
+        float drop = (0.44f + 0.26f * t) * pour;
+        var toEye = camera.subtract(mouth);
+        double eyeHoriz = Math.hypot(toEye.x, toEye.z);
+        double fwdDotEye = eyeHoriz < 1e-4 ? 0.0 : (s.forward.x * toEye.x + s.forward.z * toEye.z) / eyeHoriz;
+        float maxFwd = fwdDotEye > 0.25 ? 0.0f : 0.045f;
+        var right = new Vec3(-s.forward.z, 0, s.forward.x);
+        int light = LevelRenderer.getLightColor(level, BlockPos.containing(mouth));
+        if (widthCurve > 0.02f) {
+            int segs = 8;
+            for (int i = 0; i < segs; i++) {
+                float u0 = (float) i / segs, u1 = (float) (i + 1) / segs;
+                float taper0 = i == 0 ? 0.85f : (0.92f + 0.20f * (float) Math.sin(u0 * Math.PI) - 0.25f * u0);
+                float taper1 = 0.92f + 0.20f * (float) Math.sin(u1 * Math.PI) - 0.25f * u1;
+                float w0 = s.width * widthCurve * Math.max(0.25f, taper0);
+                float w1 = s.width * widthCurve * Math.max(0.25f, taper1);
+                var p0 = mouth.add(s.forward.scale(maxFwd * Math.min(1f, u0 * 2.5f))).add(0, -drop * Math.pow(u0, 1.15), 0).subtract(camera);
+                var p1 = mouth.add(s.forward.scale(maxFwd * Math.min(1f, u1 * 2.5f))).add(0, -drop * Math.pow(u1, 1.15), 0).subtract(camera);
+                int rgb = (i & 1) == 0 ? s.baseRgb : s.deepRgb;
+                var a0 = p0.add(right.scale(-w0)); var b0 = p0.add(right.scale(w0));
+                var a1 = p1.add(right.scale(-w1)); var b1 = p1.add(right.scale(w1));
+                vertex(mat, out, (float) a0.x, (float) a0.y, (float) a0.z, .5f, .5f, s.deepRgb, 255, light);
+                vertex(mat, out, (float) b0.x, (float) b0.y, (float) b0.z, .5f, .5f, rgb, 255, light);
+                vertex(mat, out, (float) b1.x, (float) b1.y, (float) b1.z, .5f, .5f, rgb, 255, light);
+                vertex(mat, out, (float) a1.x, (float) a1.y, (float) a1.z, .5f, .5f, s.deepRgb, 255, light);
+                float gw0 = w0 * 0.45f, gw1 = w1 * 0.45f;
+                int rgb2 = i < 3 ? s.glossRgb : s.baseRgb;
+                var c0 = p0.add(s.forward.scale(0.002)).add(right.scale(-gw0)); var d0 = p0.add(s.forward.scale(0.002)).add(right.scale(gw0));
+                var c1 = p1.add(s.forward.scale(0.002)).add(right.scale(-gw1)); var d1 = p1.add(s.forward.scale(0.002)).add(right.scale(gw1));
+                vertex(mat, out, (float) c0.x, (float) c0.y, (float) c0.z, .5f, .5f, rgb2, 255, light);
+                vertex(mat, out, (float) d0.x, (float) d0.y, (float) d0.z, .5f, .5f, rgb2, 255, light);
+                vertex(mat, out, (float) d1.x, (float) d1.y, (float) d1.z, .5f, .5f, rgb2, 255, light);
+                vertex(mat, out, (float) c1.x, (float) c1.y, (float) c1.z, .5f, .5f, rgb2, 255, light);
+            }
+        }
+        if (t >= 0.58f) {
+            float dt = (t - 0.58f) / 0.42f;
+            for (int k = 0; k < 2; k++) {
+                float u = Math.min(1f, 0.25f + dt * (0.75f + 0.15f * k) - k * 0.18f);
+                float r = s.width * (0.55f - 0.20f * k) * (1f - dt * 0.4f);
+                var pc = mouth.add(s.forward.scale(maxFwd * Math.min(1f, u * 2.5f))).add(0, -drop * Math.pow(u, 1.15), 0).subtract(camera);
+                var l = pc.add(right.scale(-r)); var ri = pc.add(right.scale(r));
+                vertex(mat, out, (float) l.x, (float) (pc.y + r * 1.2f), (float) l.z, .5f, .5f, s.glossRgb, 255, light);
+                vertex(mat, out, (float) ri.x, (float) (pc.y + r * 1.2f), (float) ri.z, .5f, .5f, s.baseRgb, 255, light);
+                vertex(mat, out, (float) ri.x, (float) (pc.y - r * 1.2f), (float) ri.z, .5f, .5f, s.deepRgb, 255, light);
+                vertex(mat, out, (float) l.x, (float) (pc.y - r * 1.2f), (float) l.z, .5f, .5f, s.deepRgb, 255, light);
             }
         }
     }
