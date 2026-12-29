@@ -134,12 +134,65 @@ class CarryPauseTest {
         assertFalse(seat.stillHolds(with(base(200), 6.0, 2.1, true, 0, 80, false, false, false, false, false, false, false, false, false, false, false, false)));
     }
 
-    @Test void carryDoesNotRestartWhileSetDownIsAlreadyRequested() {
-        assertTrue(CarryPause.shouldBeginCarry(true, false, false, false, false));
-        assertFalse(CarryPause.shouldBeginCarry(true, false, false, false, true));
-        assertFalse(CarryPause.shouldBeginCarry(false, false, false, false, false));
-        assertFalse(CarryPause.shouldBeginCarry(true, true, false, false, false));
-        assertFalse(CarryPause.shouldBeginCarry(true, false, true, false, false));
-        assertFalse(CarryPause.shouldBeginCarry(true, false, false, true, false));
+    @Test void carryDoesNotRestartWhileSetDownIsRequestedOrCarrierUnavailable() {
+        assertTrue(CarryPause.shouldBeginCarry(true, false, false, false, false, false, false, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, false, true, false, false, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(false, false, false, false, false, false, false, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, true, false, false, false, false, false, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, false, true, false, false, false, false, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, true, false, false, false, false, false, false));
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, false, false, true, false, false, false, false), "urgent need");
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, false, false, false, true, false, false, false), "sleeping");
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, false, false, false, false, true, false, false), "command playing");
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, false, false, false, false, false, true, false), "eating");
+        assertFalse(CarryPause.shouldBeginCarry(true, false, false, false, false, false, false, false, false, true), "set-down blocked");
+    }
+
+    @Test void refusedOnceFreedLaterWithoutTickParityTrap() {
+        // No prior failed outcome or new target reopens immediately.
+        assertTrue(CarryPause.shouldRetryRelease(false, true, 0, 0, false, 20, true, 100));
+        assertTrue(CarryPause.shouldRetryRelease(true, false, 0, 0, false, 20, false, 100));
+        // Before recheck interval, wait.
+        assertFalse(CarryPause.shouldRetryRelease(true, true, 19, 19, true, 20, true, 100));
+        // At 20 ticks (or 21 on an odd-parity goal tick), changed world frees retry immediately.
+        assertTrue(CarryPause.shouldRetryRelease(true, true, 20, 20, true, 20, false, 100));
+        assertTrue(CarryPause.shouldRetryRelease(true, true, 21, 21, true, 20, false, 100));
+        // Unchanged world waits until backoff expires when allowed (never permanent for ordinary family put-downs).
+        assertFalse(CarryPause.shouldRetryRelease(true, true, 20, 60, false, 20, true, 100));
+        assertTrue(CarryPause.shouldRetryRelease(true, true, 20, 100, false, 20, true, 100));
+        assertFalse(CarryPause.shouldRetryRelease(true, true, 20, 500, false, 20, false, 100));
+    }
+
+    @Test void refusedEverywhereAllowsSafeBesideFallbackOnly() {
+        // At home, walking child is allowed beside carrier if safe and clear.
+        assertTrue(CarryPause.allowsBesideFallback(true, true, false, false, false, false, false, false));
+        // Baby requires warm enough spot as well.
+        assertFalse(CarryPause.allowsBesideFallback(true, false, false, false, false, false, false, false));
+        assertTrue(CarryPause.allowsBesideFallback(true, false, false, false, true, false, false, false));
+        assertTrue(CarryPause.allowsBesideFallback(false, false, false, false, true, false, false, false));
+        // Hazards (water/pit/hunter), open snow cold, body overlaps, and walls always refuse.
+        assertFalse(CarryPause.allowsBesideFallback(true, true, true, false, true, false, false, false), "hazard");
+        assertFalse(CarryPause.allowsBesideFallback(true, true, false, true, true, false, false, false), "snow cold");
+        assertFalse(CarryPause.allowsBesideFallback(true, true, false, false, true, true, false, false), "occupied");
+        assertFalse(CarryPause.allowsBesideFallback(true, true, false, false, true, false, true, false), "carrier body");
+        assertFalse(CarryPause.allowsBesideFallback(true, true, false, false, true, false, false, true), "wall between");
+    }
+
+    @Test void carrierNeedCountsHungerBeforeDamageEvenWhenLiftedHungryOrMarching() {
+        // Ordinary carry ends at urgent hunger (30).
+        assertTrue(CarryPause.carrierNeedDue(false, false, 26f, 60f, 0, false, false, 30f, 15f));
+        assertFalse(CarryPause.carrierNeedDue(false, false, 35f, 60f, 0, false, false, 30f, 15f));
+        // Hungry-at-lift still carries mildly hungry (15..29) to avoid lift-drop loops, then stops at starving (15).
+        assertFalse(CarryPause.carrierNeedDue(false, true, 20f, 60f, 0, false, false, 30f, 15f));
+        assertTrue(CarryPause.carrierNeedDue(false, true, 14f, 60f, 0, false, false, 30f, 15f));
+        assertTrue(CarryPause.carrierNeedDue(false, true, 25f, 20f, 0, true, false, 30f, 15f));
+        // Tired-only march still stops at starvation.
+        assertFalse(CarryPause.carrierNeedDue(false, false, 20f, 20f, 0, true, true, 30f, 15f));
+        assertTrue(CarryPause.carrierNeedDue(false, false, 14f, 20f, 0, true, true, 30f, 15f));
+        // Cold rescue stops at starving, critical cold exposure, or critical energy.
+        assertFalse(CarryPause.carrierNeedDue(true, false, 20f, 20f, 0.5, true, false, 30f, 15f));
+        assertTrue(CarryPause.carrierNeedDue(true, false, 14f, 20f, 0.5, false, false, 30f, 15f));
+        assertTrue(CarryPause.carrierNeedDue(true, false, 50f, 9f, 0.5, false, false, 30f, 15f));
+        assertTrue(CarryPause.carrierNeedDue(true, false, 50f, 50f, 0.9, false, false, 30f, 15f));
     }
 }
