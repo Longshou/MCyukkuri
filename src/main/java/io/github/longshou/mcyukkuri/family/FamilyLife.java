@@ -3024,7 +3024,7 @@ public final class FamilyLife {
         boolean dangerKnown = call.hearsColdCry(id)
                 || entry != null && FamilySearchPolicy.freshCry(entry.cry(), entry.lastTick(), level().getGameTime())
                 || episode != null && episode.danger
-                || child != null && FamilySeparation.inDanger(child);
+                || child != null && (FamilySeparation.inDanger(child) || child.coldStiff());
         boolean clear = a.sight() == Sight.Line.CLEAR;
         boolean visiblePickupOrReunion = clear && (carry.pickupWanted(child) || carry.needsReunion(child));
         boolean bedtimeOrMigration = pickupOnly || bedtimeGather(id, a) || migrationGather(id, a);
@@ -3133,7 +3133,7 @@ public final class FamilyLife {
         if (!headcount().memory().current(id)) return !carry.carrying();
         var child = visibleChild(id);
         if (child == null) return false;
-        return ordinaryLandFree(child) && carry.canSearchWhileCarrying(child) && escortsMigratingChild(child)
+        return (ordinaryLandFree(child) || carry.rescueColdCandidate(child)) && carry.canSearchWhileCarrying(child) && escortsMigratingChild(child)
                 && !safeInSharedHome(child);
     }
     /** Another living care-parent this body sees calmly right beside where the child was last seen (and not missing/seeking it itself):
@@ -3426,7 +3426,7 @@ public final class FamilyLife {
         if(task==Task.CARRY)return carry.carrying()&&taskTicks<2400;
         if(searchingChild())return ordinaryLandFree(entity)
                 &&((carry.lifting()||target!=null&&target.getUUID().equals(searchChild)&&target.getVehicle()==entity)&&target!=null&&target.level()==entity.level()&&target.isAlive()&&caresFor(target)&&target.childhood().shouldStayWithParents()
-                &&(ordinaryLandFree(target)||target.getVehicle()==entity)
+                &&(ordinaryLandFree(target)||target.getVehicle()==entity||carry.rescueColdCandidate(target))
                 ||canSearchForChild(searchChild)&&(glass.active()||separation.lastSeen(searchChild)!=null||separation.looksOn(searchChild)));
         if(task==Task.SEARCH&&call.waitingAtGlass())return true;
         // Her other family errands are weighed only between stretches of a wait; the next stretch is the same wait (its matter stays open).

@@ -37,6 +37,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import net.minecraft.world.entity.LivingEntity;
+import io.github.longshou.mcyukkuri.life.WinterPolicy;
+import io.github.longshou.mcyukkuri.rare.RareForms;
 import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import net.minecraft.core.BlockPos;
@@ -261,12 +263,14 @@ public final class ForageTrip extends DriveGoal {
     private boolean fair() {
         var level = level();
         long time = level.getDayTime() % 24000;
-        return time < 11500 && !level.isRaining() && !level.isThundering();
+        boolean wet = Sky.open(level, entity.blockPosition()).wet();
+        return time < 11500 && !wet && !level.isThundering();
     }
     private boolean recoveringNeeds;
     private boolean urgent() {
         return entity.life().nutrition() < 15 || entity.life().energy() < 15 || entity.isOnFire()
-                || entity.isInWaterOrBubble() || entity.life().wetness() > 40;
+                || entity.isInWaterOrBubble() || entity.life().wetness() > 40
+                || entity.life().temperature().shouldHeadHomeForWarmth();
     }
 
     private boolean shortStore(ShelterBlockEntity home, boolean covered) {
@@ -285,7 +289,13 @@ public final class ForageTrip extends DriveGoal {
     }
 
     private boolean familyConditions() {
-        return fitToProvision() && fair() && !SettlementSeasons.confined(entity) && !urgent() && canCarryForage();
+        var temp = entity.life().temperature();
+        var home = shelter();
+        boolean hasStoreFood = home != null && home.hasFoodFor(entity);
+        boolean coldOk = WinterPolicy.worthColdTrip(RareForms.winterActive(entity), temp.cold(),
+                temp.exposureShare() * temp.stiffensAt(), temp.stiffensAt(), temp.feltReading(),
+                temp.coldThreshold(), temp.chillAgeRate(), entity.life().nutrition(), hasStoreFood, 6.0);
+        return fitToProvision() && fair() && coldOk && !SettlementSeasons.confined(entity) && !urgent() && canCarryForage();
     }
 
     private boolean canCarryForage() {
@@ -306,8 +316,11 @@ public final class ForageTrip extends DriveGoal {
     private int radiusFor(int shortage) {
         float hunger = Math.clamp((70 - entity.life().nutrition()) / 70f, 0f, 1f);
         float want = Math.clamp(shortage / 3f * .75f + hunger * .5f, 0f, 1f);
-        return Math.min(MAX_RADIUS, Math.round((BASE_RADIUS + (MAX_RADIUS - BASE_RADIUS) * want)
+        int base = Math.min(MAX_RADIUS, Math.round((BASE_RADIUS + (MAX_RADIUS - BASE_RADIUS) * want)
                 * entity.life().personality().exploreMultiplier()));
+        var temp = entity.life().temperature();
+        return WinterPolicy.coldForageRadius(base, temp.cold(), temp.exposureShare() * temp.stiffensAt(),
+                temp.stiffensAt(), temp.feltReading(), temp.coldThreshold(), temp.chillAgeRate(), entity.life().nutrition());
     }
 
     /** A gathering ground: where to stand, and how well it likes the best it saw there (0 for grass only). */
@@ -808,8 +821,13 @@ public final class ForageTrip extends DriveGoal {
             if (phase == Phase.MUSTER) { muster(hunt); return; }
         }
         if (phase != Phase.BACK) {
-            String why = now >= deadline ? "late" : level.getDayTime() % 24000 >= 12000 ? "dusk" : level.isRaining() ? "rain"
-                    : entity.life().nutrition() < 30 ? "hungry" : null;
+            var temp = entity.life().temperature();
+            long dayTime = level.getDayTime() % 24000L;
+            boolean wet = Sky.open(level, entity.blockPosition()).wet();
+            boolean coldRecall = WinterPolicy.shouldRecallForCold(temp.freezing(), temp.shouldHeadHomeForWarmth(),
+                    temp.urgentColdNow(), dayTime, temp.exposureShare(), carried());
+            String why = now >= deadline ? "late" : dayTime >= 12000 ? "dusk" : wet ? "rain"
+                    : coldRecall ? "cold" : entity.life().nutrition() < 30 ? "hungry" : null;
             if (why != null) { recall(why); }
         }
         if (phase == Phase.GATHER || phase == Phase.BACK) mindTheOwner();

@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.life.Sighting;
+import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -77,13 +78,20 @@ public final class WinteringLife {
     }
     private boolean comfortable() { return !entity.life().temperature().unsafeSleep(); }
     private boolean stayReady() {
+        var temp = entity.life().temperature();
+        boolean thermalOk = comfortable() || (temp.cold() && !temp.hot());
         return ready() && !entity.life().hasUrgentNeed() && !entity.life().needsFood()
                 && entity.life().dryness() < 40 && entity.life().toiletPressure() < 70 && entity.life().spicyTicks() == 0
                 && !entity.independence().householdOuting() && entity.habitat().carrying().isEmpty()
-                && entity.settlement().duties().carrying().isEmpty() && comfortable();
+                && entity.settlement().duties().carrying().isEmpty() && thermalOk;
     }
     private boolean warmHome(ShelterBlockEntity home) {
-        return home != null && home.insulated() && entity.life().temperature().comfortableAt(home.bed(entity.getUUID()));
+        if (home == null || !home.insulated()) return false;
+        var bed = home.bed(entity.getUUID());
+        var temp = entity.life().temperature();
+        return temp.comfortableAt(bed)
+                || (temp.cold() && bed != null && entity.level().hasChunkAt(bed)
+                        && temp.sample(bed).felt() >= temp.sample(entity.blockPosition()).felt() + 0.15);
     }
     /** Staying in a warm, stocked home: offered only once its bed is known to be reachable (refreshed by {@link #look()}). */
     public List<Desire> offers() {
@@ -93,7 +101,13 @@ public final class WinteringLife {
         return probed == null ? List.of() : List.of(offer(probed));
     }
     private Desire offer(BlockPos bed) {
-        return Desire.offer("winter", "stay", bed, 40, 0, Tier.ORDINARY, () -> List.of(entity.blockPosition(), bed), () -> "bed=" + bed);
+        var temp = entity.life().temperature();
+        double strength = running ? Math.max(40.0, WinterPolicy.winterStayWant(false, temp.cold(), true,
+                temp.exposureShare(), entity.life().nutrition() >= 65f))
+                : WinterPolicy.winterStayWant(RareForms.winterActive(entity), temp.cold(), warmHome(stockedHome()),
+                        temp.exposureShare(), entity.life().nutrition() >= 65f);
+        if (strength <= 0) strength = 40.0;
+        return Desire.offer("winter", "stay", bed, strength, 0, Tier.ORDINARY, () -> List.of(entity.blockPosition(), bed), () -> "bed=" + bed);
     }
     private BlockPos probe() {
         var home = stockedHome();

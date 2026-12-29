@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SleepWakeMath;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.MindLife;
@@ -201,7 +202,7 @@ public final class WeatherReaction {
         return !keepDry(animal) || !rainAt(animal, destination);
     }
     private boolean bothered() {
-        if (sky == Sky.SNOW) return y.life().temperature().cold();
+        if (sky == Sky.SNOW) return false;
         if (!sky.wet()) return false;
         boolean darkening = y.level().getRainLevel(1.0f) >= 0.35f || sky == Sky.STORM;
         var p = y.life().personality();
@@ -232,7 +233,7 @@ public final class WeatherReaction {
     }
     /** True when stepping out into falling rain or a leak would immediately trigger urgent shelter and pull the body back in. */
     public boolean urgentCoverBlocksExit() {
-        return (y.level().isRaining() && y.life().rainWetGain() > 0f || y.habitat().leaking()) && coverUrgentNow();
+        return (Sky.open(y.level(), y.blockPosition()).wet() && y.life().rainWetGain() > 0f || y.habitat().leaking()) && coverUrgentNow();
     }
     /** During stage-1 frenzy, soaking rain or thunder takes shelter first; once dry or sheltered, frenzy/company resumes. */
     public boolean urgentShelterInFrenzy() {
@@ -284,6 +285,18 @@ public final class WeatherReaction {
         return y.life().temperature().cold() || y.mind().unease() >= bearable || seekingParent()
                 || Sky.open(y.level(), y.blockPosition()) == Sky.STORM && personality.temperament().is(Gate.TIMID);
     }
+    private boolean coldSheltered() { return coldSheltered(y); }
+    private static boolean coldSheltered(YukkuriEntity e) {
+        return Sky.sheltered(e) || (e.life().temperature().cold() && Sky.bodyCovered(e));
+    }
+    private boolean coldShelteredStand(BlockPos pos) {
+        return Sky.shelteredStand(y, pos) || (y.life().temperature().cold() && Sky.standCovered(y, pos));
+    }
+    public static boolean welcomesColdHuddle(YukkuriEntity self, YukkuriEntity other, boolean cold, boolean freezing) {
+        var p = self.life().personality();
+        return WinterPolicy.welcomesColdHuddle(Reactions.kin(self, other), p.trust(other.getUUID()),
+                p.fear(other.getUUID()), cold, freezing, p.friendliness(), p.attachment(), p.boldness());
+    }
     /** Pure: what it would do now (NONE when nothing; RUN stands for any shelter run, whether or not a cover is known yet). Commits nothing. */
     Stage wouldStart() {
         long now = y.level().getGameTime();
@@ -297,8 +310,9 @@ public final class WeatherReaction {
         if (BehaviorContinuity.emergency(y) || y.life().isSleeping() || !y.onGround()) return Stage.NONE;
         if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter && !y.duty().claimed()) return Stage.SHAKE;
         if (y.profile().dangerToYukkuri()) return Stage.NONE;
-        if (!pressing() && !y.duty().claimed() && y.level().isRaining() && Sky.sheltered(y) && suitor() != null) return Stage.HUDDLE;
-        if (now < huddleAfter && !seekingParent() || pressing() || !Sky.sheltered(y) || !shaken() || busy(y) != null) return Stage.NONE;
+        if (!pressing() && !y.duty().claimed() && (y.level().isRaining() || y.life().temperature().cold()) && coldSheltered() && suitor() != null)
+            return Stage.HUDDLE;
+        if (now < huddleAfter && !seekingParent() || pressing() || !coldSheltered() || !shaken() || busy(y) != null) return Stage.NONE;
         return Stage.HUDDLE;
     }
     /** The executor won the choice: plan the stage (a shelter run spends the search budget and picks its cover). False when it cannot be planned now. */
@@ -770,7 +784,8 @@ public final class WeatherReaction {
     /** Kin first, then the most trusted friend in sight under the same rain. Kin are always sought; a friend only when it
      *  feels like company this time (attachment, as for any outing together). Not the one it could not reach this time. */
     private Seek seekPartner() {
-        boolean company = !y.family().adult() || y.getRandom().nextFloat() < y.life().personality().companionshipProbability();
+        boolean company = y.life().temperature().cold() || !y.family().adult()
+                || y.getRandom().nextFloat() < y.life().personality().companionshipProbability();
         YukkuriEntity best = null;
         int bestScore = Integer.MIN_VALUE;
         String nearest = "none";
@@ -797,11 +812,14 @@ public final class WeatherReaction {
         var busy = busy(other);
         if (busy != null) return "busy_" + busy;
         if (theirs.stage != Stage.NONE && (theirs.stage != Stage.HUDDLE || theirs.partner != null)) return "weather_" + theirs.stage;
-        if (!Sky.sheltered(other)) return "not_sheltered";
+        if (!coldSheltered(other)) return "not_sheltered";
         if (!other.life().canRecognize(asker) || !asker.life().canRecognize(other)) return "unrecognized";
+        boolean cold = other.life().temperature().cold() || asker.life().temperature().cold();
+        boolean freezing = other.life().temperature().freezing() || asker.life().temperature().freezing();
         if (other.life().personality().fear(asker.getUUID()) >= HUDDLE_FEAR || asker.life().personality().fear(other.getUUID()) >= HUDDLE_FEAR)
             return "afraid";
-        return Reactions.kin(other, asker) || other.life().personality().trust(asker.getUUID()) > 0 ? null : "stranger";
+        if (welcomesColdHuddle(other, asker, cold, freezing) && welcomesColdHuddle(asker, other, cold, freezing)) return null;
+        return Reactions.kin(other, asker) || other.life().personality().trust(asker.getUUID()) > 0 ? "afraid" : "stranger";
     }
     /** A body in sight that has set out to press beside this one and that this one would have (its own choice). */
     private YukkuriEntity suitor() {
@@ -855,7 +873,7 @@ public final class WeatherReaction {
     }
     private void huddle(ServerLevel level) {
         long now = level.getGameTime();
-        if (!level.isRaining()) {
+        if (!level.isRaining() && !y.life().temperature().cold()) {
             // The rain is over: a wet body shakes it off, a dry one goes about its day.
             if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter) {
                 GameplayLog.limited(y, "weather", "huddle.end", 600, "huddle ended partner={} pressed={} ticks={} reason=rain_stopped",
@@ -930,7 +948,7 @@ public final class WeatherReaction {
         Vec3 best = null;
         for (boolean right : new boolean[] {true, false}) {
             var at = SurfaceApproach.floor(y, SideContact.beside(y, partner, facing, right));
-            if (at == null || Math.abs(at.y - partner.getY()) > .5 || !Sky.shelteredStand(y, BlockPos.containing(at)) || occupied(level, at)) continue;
+            if (at == null || Math.abs(at.y - partner.getY()) > .5 || !coldShelteredStand(BlockPos.containing(at)) || occupied(level, at)) continue;
             if (best == null || y.distanceToSqr(at) < y.distanceToSqr(best)) { best = at; onRight = right; }
         }
         return best;
