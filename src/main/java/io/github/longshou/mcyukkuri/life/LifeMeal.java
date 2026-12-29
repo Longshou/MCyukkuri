@@ -1013,11 +1013,12 @@ final class LifeMeal {
                         var den = o.raidDen();
                         boolean gloatNormal = line.equals("food_delight_bandit")
                                 && eater.subspecies().congenital() == io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital.NORMAL;
-                        var facts = Facts.of(line).state(swallowState)
-                                .whenSpoken(spoken -> {
-                                    if (spoken && gloatNormal) PileTheft.gloated(eater, den);
-                                });
+                        var facts = Facts.of("").state(swallowState);
                         shown = Performances.play(eater, semantic, facts);
+                        if (shown && !line.isEmpty()) {
+                            if (gloatNormal) eater.speakCueThen(line, null, () -> PileTheft.gloated(eater, den));
+                            else eater.speakCue(line, line.equals("fed") ? "plain" : null);
+                        }
                     } else {
                         shown = eater.showAmbient(face, "", 100);
                     }
