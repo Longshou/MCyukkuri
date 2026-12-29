@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
+import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
 import io.github.longshou.mcyukkuri.body.WoundKind;
 import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
@@ -1012,6 +1013,32 @@ public final class OperationLife {
                 }
             }
             if (skyLeft == 0 && !entity.life().groggy() && !entity.life().isSleeping()) weighHold(actor);
+            // Additive struggle motion driven by fear, pain, temperament, strength and energy (fades out before death).
+            {
+                var p = entity.life().personality();
+                boolean own = entity.pet().ownedBy(actor.getUUID()) && entity.pet().isPet();
+                float fear = own ? (float) SocialDisposition.ownerDread(entity, actor.getUUID()) : p.fear(actor.getUUID()) / 100f;
+                float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
+                float energyRatio = entity.life().energy() / 100f;
+                float pain = Math.clamp((1f - healthRatio) + (pose == Pose.GRIP ? SqueezeMarks.pressForce(squeezeTicks) * 0.55f : 0f), 0f, 1f);
+                var sm = SqueezeStruggle.compute(new SqueezeStruggle.Inputs(
+                        true, pose == Pose.GRIP, entity.isAlive(), entity.body().dying(),
+                        entity.life().isSleeping(), entity.coldStiff(),
+                        fear, pain, p.boldness(), p.selfControl(), healthRatio, energyRatio));
+                entity.body().setSqueezeStruggle(sm.intensity(), SqueezeStruggle.styleFlags(sm));
+                if (pose == Pose.GRIP && entity.isAlive() && !entity.body().dying()) {
+                    if (gushFaceTicks == 0 && SqueezeMarks.cheekFillFor(vomitBuildup) < 0.35f && sm.active() && squeezeTicks % 16 == 0) {
+                        entity.showReaction(sm.gritTeeth() ? "squeezed_frown" : "squeezed_sob", "", FaceRules.Tier.SHORT, actor);
+                    }
+                    if (squeezeTicks >= 12 && squeezeTicks % 48 == 0 && !entity.hasDelayedLine()
+                            && entity.level().getGameTime() >= entity.nextSpeech(0)) {
+                        String gasp = healthRatio <= 0.35f ? "held_spent"
+                                : entity.body().wounds().stream().anyMatch(w -> w.kind() == WoundKind.TEAR) ? "wounded"
+                                : own ? "plea_spare" : "gripped_stranger_hold";
+                        entity.speakCue(gasp);
+                    }
+                }
+            }
             if (pose == Pose.GRIP) {
                 squeezeTicks++;
                 if (gripSites.isEmpty()) resolveGripSites(actor);
@@ -1458,6 +1485,7 @@ public final class OperationLife {
                 operator,pose,elapsed,remaining,reason);
         pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;rubFollow=null;liftWarmed=false;squeezed=false;gripSites=List.of();gripPending=new boolean[0];setDown=null;
         entity.body().setSqueezeCheekFill(0f);
+        entity.body().setSqueezeStruggle(0f,0);
         entity.body().syncSqueezeMarksNow();
         rollAction=null;rollStarted=false;
         if (wasRolling) {

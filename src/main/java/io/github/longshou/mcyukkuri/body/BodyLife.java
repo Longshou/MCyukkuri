@@ -63,7 +63,8 @@ public final class BodyLife {
     private int burns,hairLoss;
     private final ArrayList<BodyWound> wounds=new ArrayList<>();
     private List<SqueezeMarks.Mark> squeezeMarks=List.of(),sentSqueezeMarks=List.of();
-    private float keptGrip,keptClamp,sentKeptGrip,sentKeptClamp,squeezeCheekFill,sentCheekFill;
+    private float keptGrip,keptClamp,sentKeptGrip,sentKeptClamp,squeezeCheekFill,sentCheekFill,squeezeStruggle,sentStruggle;
+    private int squeezeStruggleFlags,sentStruggleFlags;
     private int releaseCursor;
     private boolean settled;
     private float deathFood = -1;
@@ -195,12 +196,23 @@ public final class BodyLife {
     public float keptGrip(){return keptGrip;}
     public float keptClamp(){return keptClamp;}
     public float squeezeCheekFill(){return squeezeCheekFill;}
+    public float squeezeStruggle(){return squeezeStruggle;}
+    public int squeezeStruggleFlags(){return squeezeStruggleFlags;}
     public void setSqueezeCheekFill(float fill){
         float next=Float.isFinite(fill)?Math.clamp(fill,0f,1f):0f;
         if(SqueezeMarks.cheekFillBucket(next)!=SqueezeMarks.cheekFillBucket(squeezeCheekFill)){
             squeezeCheekFill=next;
             syncSqueezeMarksNow();
         }else squeezeCheekFill=next;
+    }
+    public void setSqueezeStruggle(float intensity,int flags){
+        float next=Float.isFinite(intensity)?Math.clamp(intensity,0f,1f):0f;
+        int nextFlags=next>0.02f?flags:0;
+        if(io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(next)!=io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(squeezeStruggle)
+                ||nextFlags!=squeezeStruggleFlags){
+            squeezeStruggle=next;squeezeStruggleFlags=nextFlags;
+            syncSqueezeMarksNow();
+        }else{squeezeStruggle=next;squeezeStruggleFlags=nextFlags;}
     }
     public float keptDeformTotal(){return Math.min(SqueezeMarks.MAX_KEPT,keptGrip+keptClamp);}
     /** Adds kept squeeze deformation along {@code mode}, strictly bounded by active {@code DENT/BLUNT} wounds. */
@@ -222,10 +234,13 @@ public final class BodyLife {
         boolean marksChanged=SqueezeMarks.visualChanged(squeezeMarks,sentSqueezeMarks);
         boolean keptChanged=SqueezeMarks.keptVisualChanged(keptGrip,keptClamp,sentKeptGrip,sentKeptClamp);
         boolean cheekChanged=SqueezeMarks.cheekFillBucket(squeezeCheekFill)!=SqueezeMarks.cheekFillBucket(sentCheekFill);
-        if(!marksChanged&&!keptChanged&&!cheekChanged)return;
-        entity.syncSqueezeMarks(SqueezeMarksTags.write(squeezeMarks,keptGrip,keptClamp,squeezeCheekFill));
+        boolean struggleChanged=io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(squeezeStruggle)
+                !=io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(sentStruggle)||squeezeStruggleFlags!=sentStruggleFlags;
+        if(!marksChanged&&!keptChanged&&!cheekChanged&&!struggleChanged)return;
+        entity.syncSqueezeMarks(SqueezeMarksTags.write(squeezeMarks,keptGrip,keptClamp,squeezeCheekFill,squeezeStruggle,squeezeStruggleFlags));
         sentSqueezeMarks=List.copyOf(squeezeMarks);
         sentKeptGrip=keptGrip;sentKeptClamp=keptClamp;sentCheekFill=squeezeCheekFill;
+        sentStruggle=squeezeStruggle;sentStruggleFlags=squeezeStruggleFlags;
         if(keptChanged)entity.refreshDimensions();
     }
     /** Applies one tick of hand pressure at {@code site}; returns whether cumulative strain triggered a {@code DENT/BLUNT} bruise. */
@@ -345,7 +360,7 @@ public final class BodyLife {
         for(var healed:List.copyOf(wounds))if(juiceTreats(healed))entity.status().marks().healed(healed);
         wounds.removeIf(BodyLife::juiceTreats);
         cleared-=wounds.size();
-        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;squeezeCheekFill=0f;syncSqueezeMarksNow();
+        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;syncSqueezeMarksNow();
         entity.setHealth(entity.getMaxHealth());mendFoot();refreshWounds();
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",

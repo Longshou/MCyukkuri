@@ -103,7 +103,8 @@ final class YukkuriSync {
     private List<BodyWound> marksCache=List.of();
     private static final EntityDataAccessor<CompoundTag> SQUEEZE_MARKS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private List<SqueezeMarks.Mark> squeezeMarksCache=List.of();
-    private float keptGripCache,keptClampCache,cheekFillCache;
+    private float keptGripCache,keptClampCache,cheekFillCache,struggleCache;
+    private int struggleFlagsCache;
     private static final EntityDataAccessor<Integer> WOUND=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> WOUNDS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> BODY_SIGNS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
@@ -279,6 +280,8 @@ final class YukkuriSync {
     float keptGrip(){return keptGripCache;}
     float keptClamp(){return keptClampCache;}
     float squeezeCheekFill(){return cheekFillCache;}
+    float squeezeStruggle(){return struggleCache;}
+    int squeezeStruggleFlags(){return struggleFlagsCache;}
     void syncSqueezeMarks(CompoundTag marks){
         if(owner.level().isClientSide)return;
         owner.getEntityData().set(SQUEEZE_MARKS,marks);
@@ -286,6 +289,8 @@ final class YukkuriSync {
         keptGripCache=SqueezeMarksTags.readKeptGrip(marks);
         keptClampCache=SqueezeMarksTags.readKeptClamp(marks);
         cheekFillCache=SqueezeMarksTags.readCheekFill(marks);
+        struggleCache=SqueezeMarksTags.readStruggle(marks);
+        struggleFlagsCache=SqueezeMarksTags.readStruggleFlags(marks);
     }
     String contactPose(){return owner.getEntityData().get(CONTACT_POSE);}
     float contactTurn(){return owner.getEntityData().get(CONTACT_TURN);}
@@ -694,6 +699,7 @@ final class YukkuriSync {
             float ng=SqueezeMarksTags.readKeptGrip(tag),nc=SqueezeMarksTags.readKeptClamp(tag);
             boolean keptChanged=SqueezeMarks.keptVisualChanged(keptGripCache,keptClampCache,ng,nc);
             keptGripCache=ng;keptClampCache=nc;cheekFillCache=SqueezeMarksTags.readCheekFill(tag);
+            struggleCache=SqueezeMarksTags.readStruggle(tag);struggleFlagsCache=SqueezeMarksTags.readStruggleFlags(tag);
             if(keptChanged)owner.refreshDimensions();
         }
         else if (HELD_PLACE.equals(key)) heldSnapshot = Held.read(owner.getEntityData().get(HELD_PLACE));

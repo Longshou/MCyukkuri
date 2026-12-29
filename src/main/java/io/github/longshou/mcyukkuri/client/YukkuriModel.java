@@ -40,6 +40,7 @@ import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.pose.Rig.Bone;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
+import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.pose.SkinGap;
 import io.github.longshou.mcyukkuri.pose.SkinLight;
@@ -726,6 +727,9 @@ public final class YukkuriModel {
     private int wear;
     private SqueezeDeform.State squeezeState = SqueezeDeform.State.NONE;
     private SqueezeDeform.Frame squeezeFrame;
+    private record StruggleBone(int index, int kind, int side, int depth) {}
+    private StruggleBone[] struggleBones;
+    private int struggleBodyBone = -2;
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
     void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
     void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; }
@@ -1674,6 +1678,7 @@ public final class YukkuriModel {
         }
         var says=entity==null?null:bodyMotion(entity,partial);
         if(says!=null)bodyLanguage.lay(says,pose);
+        if(entity!=null)applyStruggleLayer(entity,partial);
         composeWorld();
         bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
         if(care!=null&&care.mouth!=null&&trunk==null&&drawn.pair.approach()!=null){
@@ -2231,13 +2236,91 @@ public final class YukkuriModel {
                 :ChenBodyLanguage.feeling(sampledClip,face.family(),face.tags(),face.intensity(),nature);
         if(entity.visibleStiff()){bodyLanguage.hold(motion,now,feeling);return motion;}
         String contact=entity.contactPose();
-        boolean free=wear==0&&(contact.equals("NONE")||contact.equals("SLIDE"))&&!clipsWithTails.computeIfAbsent(sampledClip,this::movesTails);
+        boolean free=wear==0&&(contact.equals("NONE")||contact.equals("SLIDE")||entity.squeezeStruggle()>0.02f)&&!clipsWithTails.computeIfAbsent(sampledClip,this::movesTails);
         bodyLanguage.step(motion,now,feeling,free&&carryCurlLeft==0,free&&carryCurlRight==0);
         return motion;
     }
     private boolean movesTails(String clip){
         return ChenBodyLanguage.keepsTails(clip)||clips.get(clip).tracks.stream().anyMatch(track->track.offset==3&&bodyLanguage.tailBone(track.bone)
                 &&Arrays.stream(track.keys).anyMatch(key->Math.abs(key[1])+Math.abs(key[2])+Math.abs(key[3])>1));
+    }
+
+    /** Lazily classifies bones driven by the additive struggle layer (no hard-coded species list). */
+    private void initStruggleBones() {
+        if (struggleBones != null) return;
+        struggleBodyBone = rootBone();
+        var list = new ArrayList<StruggleBone>();
+        for (int i = 0; i < bones.length; i++) {
+            String n = bones[i].name;
+            if (n.equals("body_motion")) struggleBodyBone = i;
+            else if (n.startsWith("hand_left") || n.startsWith("hand_right")) {
+                if (n.contains("contact")) continue;
+                int side = n.startsWith("hand_left") ? -1 : 1;
+                int depth = n.contains("tip") ? 6 : trailingNumber(n, 0);
+                list.add(new StruggleBone(i, 0, side, depth));
+            } else if (n.startsWith("predator_wing_left") || n.startsWith("predator_wing_right")) {
+                list.add(new StruggleBone(i, 1, n.contains("left") ? -1 : 1, 0));
+            } else if (n.startsWith("chen_ear_left") || n.startsWith("chen_ear_right")) {
+                if (n.endsWith("_rim")) continue;
+                int depth = n.contains("tip") ? 3 : trailingNumber(n, 0);
+                list.add(new StruggleBone(i, 2, n.contains("left") ? -1 : 1, depth));
+            } else if (n.startsWith("chen_tail_left") || n.startsWith("chen_tail_right")) {
+                int depth = n.contains("tip") ? 6 : trailingNumber(n, 0);
+                list.add(new StruggleBone(i, 3, n.contains("left") ? -1 : 1, depth));
+            }
+        }
+        struggleBones = list.toArray(StruggleBone[]::new);
+    }
+
+    private static int trailingNumber(String name, int fallback) {
+        int end = name.length(), start = end;
+        while (start > 0 && Character.isDigit(name.charAt(start - 1))) start--;
+        if (start == end) return fallback;
+        int val = 0;
+        for (int i = start; i < end; i++) val = val * 10 + (name.charAt(i) - '0');
+        return val;
+    }
+
+    /** Additive struggle layer over the squeeze pose: body wriggle + thumb push-back + appendage thrashing. */
+    private void applyStruggleLayer(YukkuriView entity, float partial) {
+        if (entity.isDeadOrDying()) return;
+        float strength = entity.squeezeStruggle();
+        if (strength <= 0.02f) return;
+        var motion = SqueezeStruggle.fromSync(strength, entity.squeezeStruggleFlags());
+        if (!motion.active()) return;
+        initStruggleBones();
+        float seconds = (float) ((entity.level().getGameTime() + partial) / 20.0) + (entity.getId() & 15) * 0.37f;
+        if (struggleBodyBone >= 0) {
+            pose[struggleBodyBone][3] += SqueezeStruggle.bodyPitchDeg(seconds, motion);
+            pose[struggleBodyBone][4] += SqueezeStruggle.bodyYawDeg(seconds, motion);
+            pose[struggleBodyBone][5] += SqueezeStruggle.bodyRollDeg(seconds, motion);
+        }
+        for (var sb : struggleBones) {
+            int bi = sb.index;
+            switch (sb.kind) {
+                case 0 -> { // braids, side locks, cheek hair
+                    float amp = sb.depth == 0 ? 18f : 11f;
+                    float w = SqueezeStruggle.appendageWaveDeg(seconds, motion, sb.side, sb.depth, amp);
+                    pose[bi][3] += w * 0.45f;
+                    pose[bi][5] += w;
+                }
+                case 1 -> { // wings
+                    float w = SqueezeStruggle.appendageWaveDeg(seconds, motion, sb.side, 0, 32f);
+                    pose[bi][4] += w * 1.15f;
+                    pose[bi][5] += w * 0.55f;
+                }
+                case 2 -> { // ears
+                    if (motion.stiffen() && sb.depth == 0) pose[bi][3] += 18f * motion.intensity();
+                    float w = SqueezeStruggle.appendageWaveDeg(seconds, motion, sb.side, sb.depth, sb.depth == 0 ? 14f : 8f);
+                    pose[bi][5] += w;
+                }
+                case 3 -> { // tails
+                    float w = SqueezeStruggle.appendageWaveDeg(seconds, motion, sb.side, sb.depth, sb.depth == 0 ? 22f : 12f);
+                    pose[bi][4] += w * 0.9f;
+                    pose[bi][5] += w * 0.45f;
+                }
+            }
+        }
     }
 
     private void simulateHair(YukkuriView entity,PoseStack stack,float partial){

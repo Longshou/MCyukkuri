@@ -34,6 +34,11 @@ public final class SqueezeMarksTags {
     }
 
     public static CompoundTag write(List<SqueezeMarks.Mark> marks, float keptGrip, float keptClamp, float cheekFill) {
+        return write(marks, keptGrip, keptClamp, cheekFill, 0f, 0);
+    }
+
+    public static CompoundTag write(List<SqueezeMarks.Mark> marks, float keptGrip, float keptClamp, float cheekFill,
+                                    float struggle, int struggleFlags) {
         var t = new CompoundTag();
         var list = new ListTag();
         for (var m : marks) if (!m.expired()) list.add(save(m));
@@ -41,12 +46,23 @@ public final class SqueezeMarksTags {
         if (keptGrip > 0.001f) t.putFloat("KeptGrip", Math.clamp(keptGrip, 0f, SqueezeMarks.MAX_KEPT));
         if (keptClamp > 0.001f) t.putFloat("KeptClamp", Math.clamp(keptClamp, 0f, SqueezeMarks.MAX_KEPT));
         if (cheekFill > 0.01f) t.putFloat("CheekFill", Math.clamp(cheekFill, 0f, 1f));
+        if (struggle > 0.01f) t.putFloat("Struggle", Math.clamp(struggle, 0f, 1f));
+        if (struggleFlags != 0) t.putByte("StruggleFlags", (byte) struggleFlags);
         return t;
     }
 
     public static float readCheekFill(CompoundTag tag) {
         return tag != null && tag.contains("CheekFill") && Float.isFinite(tag.getFloat("CheekFill"))
                 ? Math.clamp(tag.getFloat("CheekFill"), 0f, 1f) : 0f;
+    }
+
+    public static float readStruggle(CompoundTag tag) {
+        return tag != null && tag.contains("Struggle") && Float.isFinite(tag.getFloat("Struggle"))
+                ? Math.clamp(tag.getFloat("Struggle"), 0f, 1f) : 0f;
+    }
+
+    public static int readStruggleFlags(CompoundTag tag) {
+        return tag != null && tag.contains("StruggleFlags") ? tag.getByte("StruggleFlags") & 0xFF : 0;
     }
 
     public static float readKeptGrip(CompoundTag tag) {

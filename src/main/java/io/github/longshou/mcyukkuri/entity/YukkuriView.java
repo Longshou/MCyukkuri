@@ -194,6 +194,8 @@ public interface YukkuriView {
     default float keptGrip() { return 0f; }
     default float keptClamp() { return 0f; }
     default float squeezeCheekFill() { return 0f; }
+    default float squeezeStruggle() { return 0f; }
+    default int squeezeStruggleFlags() { return 0; }
     String contactPose();
     /** True when an empty hand may reach for her kotatsu stew pot (not pinned, on a table, carried, or frozen stiff). */
     default boolean kotatsuPotAccessible() {
