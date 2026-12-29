@@ -11705,7 +11705,6 @@
     "joy.play_content": {"name": ["喜悦：玩乐满足", "「玩乐满足」：露出满足闭眼，按个体停留"], "family": "joy", "cause": "rest", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_satisfied_short"}]},
     "joy.seal_heard": {"name": ["喜悦：听见封洞", "「听见封洞」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.worry_to_joy": {"name": ["喜悦：转忧为喜", "「转忧为喜」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "play", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_rump_dance_open_smile_medium_t96"}]},
-    "joy.heart_content": {"name": ["喜悦：心满意足", "「心满意足」：露出满足闭眼，按个体停留"], "family": "joy", "cause": "achievement", "tag": "content", "intensity": 2, "rows": [{"row": "joy_proud_satisfied_medium_t80"}]},
     "joy.exam_greeting": {"name": ["喜悦：考试问好", "「考试问好」：露出不安小嘴或闭口微笑，按个体停留"], "family": "joy", "cause": "greeting", "tag": "glad", "intensity": 1, "rows": [{"when": {"band": "shy"}, "row": "fear_idle_confused_small_short"}, {"row": "joy_bow_closed_smile_short"}]},
     "joy.explore_spark": {"name": ["起意探险", "向远处张望，好奇心旺的还会兴奋地跳起来"], "family": "joy", "cause": "play", "tag": "eager", "intensity": 3, "rows": [{"when": {"band": "high"}, "row": "joy_explore_spark_high"}, {"row": "joy_explore_spark"}]},
     "joy.explore_rally": {"name": ["招呼队友", "大胆的先挺胸，随后笑着招呼身边的魔理沙"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 3, "rows": [{"when": {"band": "proud"}, "row": "joy_explore_rally_proud"}, {"when": {"band": "beaming"}, "row": "joy_explore_rally_beaming"}, {"row": "joy_explore_rally"}]},
