@@ -102,6 +102,13 @@ class MigrationBalanceTest {
                 2.5f, true, false, true, false, 0, 4, false, false, false, 50, 50, 50, 1.0), 0);
         assertFalse(stockedWarmSnow.leave(), stockedWarmSnow.text());
 
+        // Nominal stored pile nobody is eating while actively starving does not pin a freezing household in place.
+        var unreachableStoreStarving = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 1.2f, 0.1f, 0f, 0.6f, 2f, 0f, false, 0f, 4, false, false,
+                2.5f, true, false, true, false, 0, 4, false, false, false, 50, 50, 50, 1.0), 0);
+        assertTrue(unreachableStoreStarving.hold() < stockedWarmSnow.hold(), unreachableStoreStarving.text());
+        assertTrue(unreachableStoreStarving.leave(), unreachableStoreStarving.text());
+
         // Even after a cold outing, deep real stores in a warm den still hold.
         var stockedAfterOuting = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
                 0f, 0f, 0f, 0f, 0.5f, 1f, 0f, false, 0f, 4, false, false,

@@ -18,7 +18,7 @@ final class MigrationBalance {
     private static final double BARE_SWEEP_PENALTY = 128.0;
 
     /** Below this distance walked on scouting legs, travellers keep higher standards before settling on unknown ground. */
-    static final double SCOUT_MIN_SETTLE_DIST = 24.0;
+    static final double SCOUT_MIN_SETTLE_DIST = 36.0;
     /** Minimum distance a heading-out scouting leg moves from its start when no good site was found within the search. */
     static final double MIN_SCOUT_LEG = 20.0;
     /** Minimum habitat quality and edible plants required before voluntarily settling on a searched site. */
@@ -155,11 +155,15 @@ final class MigrationBalance {
         float crowded = in.crowded() ? 0.2f : 0f;
 
         // When home ground is bare or bitingly cold and a richer/warmer spot is remembered, stored food becomes travel
-        // rations and moving is no longer a leap into the dark.
+        // rations and moving is no longer a leap into the dark. Unreachable piles while members are actively starving
+        // lose hold proportionally so a full granary nobody can eat from never pins a starving household in place.
         boolean knownRichEscape = in.knowsGoodSite() && (in.bareGround() >= 0.45f || in.coldDays() >= 0.35f);
-        float storeHold = Math.min(0.55f, Math.max(0f, in.storeDays()) * 0.22f) * (knownRichEscape ? 0.35f : 1f);
+        float hungerRelief = Math.clamp(1f - hunger / 0.35f, 0f, 1f);
+        float storeHold = Math.min(0.55f, Math.max(0f, in.storeDays()) * 0.22f)
+                * (knownRichEscape ? 0.35f : 1f) * hungerRelief;
         // A warm den only helps hold out against cold if there is real food stored to wait on.
-        float warmDenHold = in.warmDen() && in.winter() ? 0.25f * Math.clamp(in.storeDays(), 0f, 1f) : 0f;
+        float warmDenHold = in.warmDen() && in.winter()
+                ? 0.25f * Math.clamp(in.storeDays(), 0f, 1f) * hungerRelief : 0f;
         // Only a winter that will really pass earns the "wait for spring" hold; permanent cold ground does not.
         float winterHold = in.winter() && in.winterPasses() ? 0.55f : 0f;
         float newbornHold = in.hasNewbornOrEgg() ? 0.35f : 0f;

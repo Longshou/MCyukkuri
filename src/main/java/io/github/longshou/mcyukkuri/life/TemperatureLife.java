@@ -852,7 +852,7 @@ public final class TemperatureLife {
             if (at.warmth() <= 0 && !at.insulated() && !at.sun() && tooCold(at.felt())) return "unwarmed";
         }
         if (taskTicks % 20 == 0) {
-            if (waterTakesPriority()) return "lost_refuge";
+            if (!urgentWarmth && waterTakesPriority()) return "lost_refuge";
             var at = sample(target, basking);
             if (!refuge(at) || targetFire != null && !targetFire.equals(at.fire())) return "lost_refuge";
         }

@@ -472,7 +472,7 @@ public final class SettlementLife {
             }
         }
         boolean hasPile = shelter != null && shelter.pile() != null;
-        float storeDays = food / Math.max(1f, mouthWeight * Rations.PER_MOUTH);
+        float storeDays = food / Math.max(1f, mouthWeight * Migration.REAL_PORTIONS_PER_MOUTH_DAY);
         float storeShrunk = soloPeakStore > 0 ? Math.clamp((soloPeakStore - food) / (float) soloPeakStore, 0f, 1f)
                 : (hasPile && food == 0 && soloEmptyTrips >= 1f ? 0.7f : 0f);
         int sick = (entity.getHealth() < entity.getMaxHealth() * 0.6f || entity.body().condition().needsExtraRation()) ? 1 : 0;

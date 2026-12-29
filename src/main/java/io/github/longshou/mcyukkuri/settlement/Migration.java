@@ -70,6 +70,7 @@ final class Migration {
     private static final int SIGHT_RANGE = 12, OMEN_REPEAT = 12000, ATTACK_REPEAT = 200, ARRIVE_RANGE = 8; // [original] pacing
     /** The leader reviews the pressure once a minute (families review every 20 seconds); a failed site search waits two minutes. */
     private static final int REVIEW_TICKS = 1200, FAMILY_REVIEW_TICKS = 400, NO_SITE_TICKS = 2400;
+    static final float REAL_PORTIONS_PER_MOUTH_DAY = 6f;
     static final int DISCUSS_TICKS = 600, PREPARE_TICKS = 600, FAMILY_PREPARE_TICKS = 400, SETTLE_TICKS = 48000;
     /** The others leave the old centre this long after the march begins, so the scout is really ahead. */
     static final int VANGUARD_HEAD_START = 160;
@@ -606,7 +607,8 @@ final class Migration {
         double tenureDays = c.settledAt > 0L ? Math.max(0.0, (now - c.settledAt) / 24000.0) : 0.0;
         float homelessShare = adults == 0 ? 0f : homeless / (float) adults;
         boolean crowded = isSettlement(group) && !homes.isEmpty() && members.size() > homes.size() * 4;
-        float needPerDay = Math.max(1f, mouthWeight * Rations.PER_MOUTH);
+        // Adults burn ~200 nutrition/day (~6-10 real portions/mouth/day); Rations.PER_MOUTH (2) is only relief sizing.
+        float needPerDay = Math.max(1f, mouthWeight * REAL_PORTIONS_PER_MOUTH_DAY);
         float storeDays = food / needPerDay;
         float storeShrunk = c.peakStore > 0 ? Math.clamp((c.peakStore - food) / (float) c.peakStore, 0f, 1f)
                 : (hasPile && food == 0 && c.emptyTrips >= 1f ? 0.7f : 0f);
