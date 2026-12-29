@@ -25,7 +25,7 @@
       "art/dialogue/README.md": "4e1621fad795d6685334e3ceb8bab16b251ec5ae",
       "art/dialogue/corpus/README.md": "f38ebf9662354998b8966c46f6aa802fa289e1ae",
       "art/dialogue/corpus/common.json": "3d6983d7fc3f5d58dcf140603d05ca8d8d2a7a6a",
-      "art/dialogue/corpus/situation.json": "89b57025d2dc5edf40b7784a7608f39d8867caad",
+      "art/dialogue/corpus/situation.json": "06b7dc2afc29cf23659683fd0906625d7bc25e1a",
       "art/dialogue/corpus/special.json": "03bc9e4ebacde4e850be5deaef276c4067808c53",
       "art/dialogue/corpus/species/alice.json": "5c1a57d6216752132c94b388dd5a2aed2554a4ac",
       "art/dialogue/corpus/species/chen.json": "e2dc5d6d6dc5e1ed6fa148bd5e084262bc17e071",
@@ -87,7 +87,7 @@
       "art/audio/aquestalk/clips/remilia.json": "cf2f227ce9eff36a289fe864374e6eca84b7b554",
       "art/audio/aquestalk/manifest.json": "f4602a4c54f88b81b104987cf540dccfe20ed3a0",
       "art/audio/aquestalk/recipe.json": "0dcfb7a50035dc9946a0f080645e7377736932d7",
-      "art/dialogue/corpus/situation.json": "89b57025d2dc5edf40b7784a7608f39d8867caad",
+      "art/dialogue/corpus/situation.json": "06b7dc2afc29cf23659683fd0906625d7bc25e1a",
       "art/dialogue/exam-interface.json": "c1e0d48c0e5712c70f4ffeabf920e3f4de5ea504",
       "art/dialogue/legacy-zh-cn.json": "7206f40149325206b249b8f952da67e9e71274e5",
       "art/dialogue/runtime-lines.json": "cf308e0cc4ff4e3e152bccdbe154601f59a7c0d3",
@@ -100,7 +100,7 @@
   "listed": {},
   "producers": {},
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "711ada8fbfba760d6265ce563a5935a6d9fad95332a2ace4ef0726a103027dd9",
+    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "69e9d9db601d2d001a03cae87cbdd6896b949eb33814c152aea6448488dc08de",
     "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "850b7397b5cee25e753b21591f9d9aceae247da578ba338a94e899e7f62a9e97",
     "src/main/resources/assets/mcyukkuri/lang/en_us.json": "c00a2acc8420e8035e739e2ee365a123a2671e9e9f0f14f2fb23d7cdad316167",
     "src/main/resources/assets/mcyukkuri/sounds.json": "7d71d332db00b50a356f348dcdde7c87919e6a086f9b756980157912a040a6de"

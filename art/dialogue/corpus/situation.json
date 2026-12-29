@@ -3081,7 +3081,7 @@
     {"id":"sc_house_pickup_3","event":"house_pickup","zh":"嘿咻、嘿咻！好重！","ja":"よいしょ、 よいしょ！ おもい！","en":"Heave-ho! Heavy!","basis":["nov_ch107_L0145_1"],"status":"ready","shared_runtime":true},
     {"id":"sc_house_deposit_1","event":"house_deposit","zh":"放稳了，这里安全。","ja":"よし、 ここ なら あんしん。","en":"Set down safe and sound.","basis":["nov_ch217_L0065_1"],"status":"ready","shared_runtime":true},
     {"id":"sc_house_deposit_proud_1","event":"house_deposit","zh":"嘿嘿，谁都找不到这宝贝！","ja":"えへへ、 だれにも みつからない！","en":"Hehe, nobody will find this treasure!","basis":["nov_ch215_L0279_1"],"status":"ready","shared_runtime":true,"variant":"proud"},
-    {"id":"sc_house_deposit_2","event":"house_deposit","zh":"放好惹！好能干！","ja":"おけた よ！ えらい！","en":"All put away! Good job!","basis":["nov_ch107_L0145_1"],"status":"ready","shared_runtime":true},
+    {"id":"sc_house_deposit_2","event":"house_deposit","zh":"放好了！好能干！","ja":"おけた よ！ えらい！","en":"All put away! Good job!","basis":["nov_ch107_L0145_1"],"status":"ready","shared_runtime":true},
     {"id":"sc_laid_eggs_1","event":"laid_eggs","zh":"哈呼……蛋蛋，快暖暖。","ja":"はふぅ…… たまごちゃん、 あったまって。","en":"Phew... stay warm, little eggs.","basis":["eh34_p009_b06"],"status":"ready","shared_runtime":true},
     {"id":"sc_laid_eggs_warm_1","event":"laid_eggs","zh":"呼……都是{self}的宝贝。","ja":"ふぅ…… みんな たからもの。","en":"Phew... all {self}'s treasures.","basis":["eh06_p005_b01"],"status":"ready","shared_runtime":true,"variant":"warm"},
     {"id":"sc_laid_eggs_2","event":"laid_eggs","zh":"好累……蛋蛋好好睡哟。","ja":"つかれた…… たまご、 おやすみ。","en":"Tired... sleep tight, eggies.","basis":["eh34_p009_b06"],"status":"ready","shared_runtime":true},
