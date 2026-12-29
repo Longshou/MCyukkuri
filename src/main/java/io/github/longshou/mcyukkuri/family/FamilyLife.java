@@ -2858,7 +2858,7 @@ public final class FamilyLife {
                 &&(Bonds.careKin(entity,other)||relations.affinity(entity.getUUID(),other.getUUID())>=10))
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
-    private YukkuriEntity closestParent() {
+    public YukkuriEntity closestParent() {
         if(familyTravelling())return migrationEscort();
         var parent = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(12),other->other.isAlive()
                 &&(other.getUUID().equals(mother)||other.getUUID().equals(father))&&expectsCare(other.getUUID())&&entity.life().canRecognize(other)

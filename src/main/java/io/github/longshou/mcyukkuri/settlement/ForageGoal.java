@@ -121,7 +121,7 @@ public final class ForageGoal extends DriveGoal {
         unreachablePlants.remove(key);
         unreachablePlants.put(key, now + UNREACHABLE_TTL);
         while (unreachablePlants.size() > UNREACHABLE_MAX) {
-            var it = unreachablePlants.iterator();
+            var it = unreachablePlants.keySet().iterator();
             it.next();
             it.remove();
         }

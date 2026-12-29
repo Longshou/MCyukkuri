@@ -108,9 +108,9 @@ class ExpeditionRecruitTest {
 
     @Test
     void chilledOrUrgentlyWarmingBodyNeverStartsOrContinuesOuting() {
-        assertTrue(ExpeditionDrive.temperatureAllowsOuting(false, false));
-        assertFalse(ExpeditionDrive.temperatureAllowsOuting(true, false));
-        assertFalse(ExpeditionDrive.temperatureAllowsOuting(false, true));
-        assertFalse(ExpeditionDrive.temperatureAllowsOuting(true, true));
+        assertTrue(ExpeditionRecruit.temperatureAllowsOuting(false, false));
+        assertFalse(ExpeditionRecruit.temperatureAllowsOuting(true, false));
+        assertFalse(ExpeditionRecruit.temperatureAllowsOuting(false, true));
+        assertFalse(ExpeditionRecruit.temperatureAllowsOuting(true, true));
     }
 }

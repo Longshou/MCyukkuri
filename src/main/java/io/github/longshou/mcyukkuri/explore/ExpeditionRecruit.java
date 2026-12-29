@@ -59,6 +59,11 @@ final class ExpeditionRecruit {
         return !self && alive && marisa && juvenile && recognized && closeness > BondLevels.AFFINITY_HOSTILE;
     }
 
+    /** A chilled body or one urgently seeking warmth never starts, joins, or continues an outing. */
+    static boolean temperatureAllowsOuting(boolean cold, boolean seekingUrgentWarmth) {
+        return !cold && !seekingUrgentWarmth;
+    }
+
     /** The companion to rally: the one she chose at the opening first, then one already in earshot, else the nearest recent sighting. */
     static Sighting choose(List<Sighting> sightings) {
         return sightings.stream()
