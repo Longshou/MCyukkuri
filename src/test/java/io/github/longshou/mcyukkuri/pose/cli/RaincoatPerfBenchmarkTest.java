@@ -20,8 +20,11 @@ import java.util.List;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 /** Deterministic parity checks and a print-only drawing-cost benchmark for {@link RaincoatShell} (no time limit in assertions). */
+/** Measures, proves nothing: thirty whole models at once are too much for the build's two gigabytes. Run it with {@code -Dmcy.bench=true}. */
+@EnabledIfSystemProperty(named = "mcy.bench", matches = "true")
 class RaincoatPerfBenchmarkTest {
     private static final String[] MODELS = {"reimu", "marisa", "alice", "chen", "remilia"};
     private static final int BODIES = 30, FRAMES = 20, ITERS = 200;
