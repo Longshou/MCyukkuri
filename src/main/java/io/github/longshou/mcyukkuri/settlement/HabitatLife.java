@@ -972,7 +972,7 @@ public final class HabitatLife {
                 SurfaceApproach.face(entity,(work/20%4)*90);
                 if(value.workOnNest(entity)){
                     GameplayLog.event(entity,"habitat","nest complete home={} bed={} usedPortions={}",value.getBlockPos(),targetBlock,portions);
-                    nestHome=null;entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.neighbor_peace", Facts.of("gentle"));stop();
+                    nestHome=null;entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.neighbor_peace", Facts.of(""));stop();
                 }
             }
         } else if(task==Task.PICKUP) {

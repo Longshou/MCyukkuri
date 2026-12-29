@@ -2014,7 +2014,7 @@ public final class YukkuriLife {
             Performances.play(entity, "sad.wash_refused_guarded", Facts.of(""));
         } else if (response == SocialDisposition.Response.DEFIANT) {
             washStreak = 0;
-            Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse"));
+            Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse").to(actor));
         } else {
             long now = level().getGameTime();
             washStreak = now - lastWashAt <= WashProgression.SESSION_WINDOW ? washStreak + 1 : 1;
@@ -2033,9 +2033,9 @@ public final class YukkuriLife {
             if (beat.stage() != WashProgression.Stage.FLINCH) entity.mind().soothe(cleanNow ? 2 : 1, "wash");
             if (cleanNow) entity.dailyLife().comfort(12);
             boolean shown = cleanNow && response == SocialDisposition.Response.GRATEFUL
-                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks"))
+                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks").to(actor))
                     : cleanNow && !beat.bigCheer() && !beat.accessorySway()
-                    ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()))
+                    ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()).to(actor))
                     : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
             if (shown) entity.beat("wash_" + beat.stage().id(),
                     cleanNow && response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : beat.line());

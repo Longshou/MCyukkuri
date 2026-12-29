@@ -223,7 +223,7 @@ public final class IndependenceLife extends DriveGoal {
                     && Senses.perceives(entity, child.getEyePosition(), null, Cue.COMPANION_CALL) != null) {
                 answeredBusy = true;
                 entity.mind().felt(EmotionEvent.COMFORTED);
-                Performances.play(entity, "joy.farewell_comfort", Facts.of("gentle"));
+                Performances.play(entity, "joy.farewell_comfort", Facts.of(""));
             }
             if (child == null || !child.isAlive()
                     || (attached() ? level().getGameTime() > seeUntil || child.independence().beat() == -2 : !remembersLeaver(child)))

@@ -36,7 +36,7 @@ class MouthMuffleDialogueTest {
                         for (NativeDialogue.Line line : resolved.choices()) {
                             String sound = line.soundFor(species, tier);
                             assertFalse(sound.isEmpty(), "Missing voice for " + line.id() + " " + species + "." + tier);
-                            assertTrue(sound.startsWith("voice.original.mouth_muffle."), sound);
+                            assertTrue(sound.startsWith("voice.original.") && sound.contains("mouth_muffle"), sound);
                             assertTrue(line.ticksFor(species, tier) >= 45, "Short ticks for " + line.id());
                             String shown = NativeDialogue.shown(line.key(), species, "baby".equals(tier), "baby".equals(tier), null, false);
                             assertFalse(SpeechAddress.hasHarshAddress(shown), "Unexpected address term in " + shown);

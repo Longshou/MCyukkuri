@@ -130,8 +130,10 @@ def prune_orphans(manifest_path: Path, orphan_ids: list[str], dry_run: bool = Fa
 
 def synth_part(part_idx: int, ids: list[str], player: Path, work_dir: Path,
                manifest_in: dict, tmp_dir: Path) -> Path:
-    ids_file = tmp_dir / f'ids_{part_idx}.json'
-    shard_manifest = tmp_dir / f'manifest_{part_idx}.json'
+    shard_dir = tmp_dir / f'p{part_idx}'
+    shard_dir.mkdir(parents=True, exist_ok=True)
+    ids_file = shard_dir / 'ids.json'
+    shard_manifest = shard_dir / 'manifest.json'
     ids_file.write_text(json.dumps(ids, ensure_ascii=False), encoding='utf-8')
     # Start shard manifest with only metadata (no existing clips needed; builder appends new clips)
     meta = {k: v for k, v in manifest_in.items() if k != 'clips'}

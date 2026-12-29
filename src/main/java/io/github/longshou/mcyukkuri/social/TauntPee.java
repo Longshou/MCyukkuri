@@ -79,7 +79,7 @@ public final class TauntPee {
                 rival.life().changeHygiene(-8);
                 rival.mind().add(4f, "taunt_pee");
                 rival.life().personality().relationshipChanged(actor.getUUID(), -8, 2);
-                Performances.play(rival, "disgust.puddle_step", Facts.of("pee_puddle_disgust").to(actor));
+                Performances.play(rival, "disgust.puddle_step", Facts.of("pee_sprayed").to(actor));
             }
             if (actor.pet().isPet() && rival.pet().isPet() && rival.pet().ownedBy(actor.pet().owner()))
                 actor.pet().conscience().breach(HouseRule.NO_BULLYING);
