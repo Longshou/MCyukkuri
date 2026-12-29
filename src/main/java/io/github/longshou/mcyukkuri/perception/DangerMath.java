@@ -208,4 +208,9 @@ public final class DangerMath {
     public static boolean recordsWitnessHarm(WitnessKind kind, boolean isHuman) {
         return isHuman && kind == WitnessKind.HURT;
     }
+
+    /** Remembered human harm that warrants emergency ThreatReaction flight (self, kin, or friend); peers/known stay in PersonGoal wariness. */
+    public static boolean warrantsThreatFlight(String victimKind) {
+        return harmRank(victimKind) >= harmRank("struck_friend");
+    }
 }

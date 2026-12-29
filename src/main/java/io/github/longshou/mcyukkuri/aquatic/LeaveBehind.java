@@ -221,7 +221,7 @@ final class LeaveBehind implements Intent {
                 && (parent.distanceTo(child) > SIGHT || !Senses.sees(parent, child))) return;
         if (memo.ordered) {
             if (child.drivenOut().phase() == DrivenOut.Phase.NONE || child.isInWaterOrBubble() || child.species().catchingBreath()) return;
-            out.add(Desire.of(AquaticGoal.DOMAIN, "watch_leave", AquaticGoal.num("leave_want", 100), () -> List.of(memo.child, memo.tries),
+            out.add(Desire.urgent(AquaticGoal.DOMAIN, "watch_leave", AquaticGoal.num("leave_want", 100), () -> List.of(memo.child, memo.tries),
                     () -> "child=" + memo.child, () -> new Watch(parent, child, memo)).on(memo.child));
             return;
         }

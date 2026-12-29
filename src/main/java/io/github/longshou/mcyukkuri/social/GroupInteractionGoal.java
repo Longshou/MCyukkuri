@@ -142,7 +142,7 @@ public final class GroupInteractionGoal {
                 && e.life().mealTicks()==0
                 && !e.dailyLife().active()&&!e.playLife().active()&&!e.family().active()&&!e.house().active()
                 && !e.independence().active()&&!e.forageTrip().outing()&&!e.settlement().active()&&!e.settlement().duties().active()
-                && !e.moldExile().active();
+                && !e.moldExile().active()&&!e.expedition().active();
     }
     private static boolean available(YukkuriEntity e) {
         return free(e) && e.body().condition().readyForGroupPlay()

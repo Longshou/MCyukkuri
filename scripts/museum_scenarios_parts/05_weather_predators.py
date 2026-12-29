@@ -1348,17 +1348,17 @@ add('pred_family_night', 'grove', '傍晚转雨：全家分头飞回，共眠巢
         box(-3, 6, -1, -3, 8, 1, 'minecraft:air'),
         box(-3, 5, -1, -3, 5, 1, 'minecraft:oak_leaves[persistent=true]', 'keep'),
         block(-3, 5, 0, 'minecraft:oak_log[axis=x]'),  # the branch mother perches on before flying home
-        yk('remilia', -3, 0, 'mother', dy=6, yaw=90, nutrition=95, energy=70, boldness=55, lead=True,
+        yk('remilia', -3, 0, 'mother', dy=6, yaw=90, nutrition=95, energy=50, boldness=55, lead=True,
            uuid=uid('pred_family_night', 'mother'), friendliness=90, attachment=90,
            kin=kin_of(Partner=uid('pred_family_night', 'father'))),
-        yk('flandre', 3, 2, 'father', dy=0, yaw=-135, nutrition=95, energy=70, boldness=55,
+        yk('flandre', 3, 2, 'father', dy=0, yaw=-135, nutrition=95, energy=50, boldness=55,
            uuid=uid('pred_family_night', 'father'), kin=kin_of(Partner=uid('pred_family_night', 'mother'))),
         # The young are already resting in the aerie (0.40-width red share=0, docs/features), offset from its true centre
         # (the shared corner, one block in from the nest origin) the same way _tree_family spreads them.
-        yk('remilia', .5 - .22, .5 - .22, 'young_a', dy=6 + 3.0 / 16, stage='baby', share=0, nutrition=70, energy=90,
+        yk('remilia', .5 - .22, .5 - .22, 'young_a', dy=6 + 3.0 / 16, stage='baby', share=0, nutrition=70, energy=75,
            uuid=uid('pred_family_night', 'young_a'),
            kin=kin_of(Mother=uid('pred_family_night', 'mother'), Father=uid('pred_family_night', 'father'))),
-        yk('remilia', .5 + .22, .5 + .22, 'young_b', dy=6 + 3.0 / 16, stage='baby', share=0, nutrition=70, energy=90,
+        yk('remilia', .5 + .22, .5 + .22, 'young_b', dy=6 + 3.0 / 16, stage='baby', share=0, nutrition=70, energy=75,
            uuid=uid('pred_family_night', 'young_b'),
            kin=kin_of(Mother=uid('pred_family_night', 'mother'), Father=uid('pred_family_night', 'father'))),
     ],
@@ -1368,7 +1368,7 @@ add('pred_family_night', 'grove', '傍晚转雨：全家分头飞回，共眠巢
     late=[Retry('weather rain 1000000', sel('mother'), tries=1, first=1000)],
     env={'time': 'dusk'}, spot='spawn', vantage=(7, 8, 150, 4),
     reads=[('读母亲', f'yukkuri status {sel("mother")} raw'), ('读父亲', f'yukkuri status {sel("father")} raw')],
-    smoke=dict(ticks=2200,
+    smoke=dict(ticks=2600,
                expect=[rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* assigned kind=care' for role in ('mother', 'father', 'young_a', 'young_b')]
                       + [rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* aerie sleep facing seat=' for role in ('mother', 'father', 'young_a', 'young_b')],
                forbid=[r'\[sleep\][^\n]* woken by danger reason=environment'],

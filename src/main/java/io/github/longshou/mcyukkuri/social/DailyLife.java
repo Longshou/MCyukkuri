@@ -286,7 +286,7 @@ public final class DailyLife {
                 && !e.playLife().active() && !e.pet().busy()
                 && !e.family().active() && !e.house().active() && !e.habitat().active()
                 && !e.independence().active() && !e.forageTrip().outing() && !e.settlement().active() && !e.settlement().duties().active()
-                && !SettlementSeasons.confined(e);
+                && !e.expedition().active() && !SettlementSeasons.confined(e);
     }
     /**
      * The one "well and free" gate for leisure: a weak or distressed body rests, and a calm mind with nothing pressing
@@ -928,6 +928,7 @@ public final class DailyLife {
             arrived = s.turnFailed = true;
         }
         if (arrived) s.turnWait = 0;
+        if (!s.presenting && arrived && !done && !RumpDancer.smileReady(entity)) return false;
         s.presenting = arrived && !done;
         return arrived;
     }

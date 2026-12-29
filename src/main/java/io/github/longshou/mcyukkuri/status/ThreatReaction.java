@@ -240,7 +240,7 @@ public final class ThreatReaction {
     private boolean hostileHuman(LivingEntity person) {
         if (!PunishmentReaction.isHuman(person) || y.pet().ownedBy(person.getUUID())
                 || person.isSpectator() || person.isInvisible()) return false;
-        if (!y.danger().isHostile(person.getUUID())) return false;
+        if (!y.danger().isHostileThreat(person.getUUID())) return false;
         double speed = 20 * person.getKnownMovement().horizontalDistance();
         return Senses.sees(y, person) || !person.isShiftKeyDown() && speed > .63
                 && Senses.hears(y, Senses.soundPoint(person), null, Cue.OWNER_STEP, 2.0);
@@ -322,7 +322,7 @@ public final class ThreatReaction {
         // A known danger still in sight stays known: one that never leaves is announced once, not again and again.
         if (!fresh(best, now)) knownAt = now;
         boolean hunting = best instanceof YukkuriEntity predator && predator.predator().huntingNow();
-        boolean hostileHuman = PunishmentReaction.isHuman(best) && y.danger().isHostile(best.getUUID());
+        boolean hostileHuman = PunishmentReaction.isHuman(best) && y.danger().isHostileThreat(best.getUUID());
         double effectiveAlarm = hostileHuman ? Math.max(12, alarmRange()) : alarmRange();
         if ((d <= effectiveAlarm || hunting && d <= Math.max(14, sightRange)) && now >= alarmUntil && !y.isPanicking() && Reactions.alarmable(y)) {
             alarmUntil = now + (hostileHuman ? 40 : 120);
@@ -334,7 +334,7 @@ public final class ThreatReaction {
                 // One that stands up to the predator warns its kin of it, without the fright and the flight it will not take.
                 boolean stands = standsUpTo(best);
                 boolean standHome = !stands && standsAtHomeAgainst(best);
-                if (PunishmentReaction.isHuman(best) && y.danger().isHostile(best.getUUID())) {
+                if (PunishmentReaction.isHuman(best) && y.danger().isHostileThreat(best.getUUID())) {
                     commitStandDecision(best, standHome);
                     if (standHome) y.homeTerritory().noticeStand();
                 }
@@ -856,7 +856,9 @@ public final class ThreatReaction {
         var s = evidence();
         // A body struck still by a death in its sight (the bereaved shock, deep bonds only: YukkuriEntity#bereave) grieves first and
         // only then turns to the danger by its numbers (P2); a blow on it still answers through the struck stance.
-        if (s == null || !Reactions.free(y) || s.human() && (y.isLeashed() || y.pet().ownedBy(s.id())) || y.grief().protecting()
+        if (s == null || !Reactions.free(y) || s.human() && (y.isLeashed() || y.pet().ownedBy(s.id())
+                || !y.danger().isHostileThreat(s.id()) && !s.id().equals(heardId)
+                        && !(s.live() instanceof HumanNpc npc && npc.streetThreatTo(y))) || y.grief().protecting()
                 || y.cannibalism().holdsGroundFrom(s.live()) || s.predator() && y.myon().brave() || standsAtHomeAgainst(s)
                 || y.groupInteraction().defense().active() || y.myon().fighting() || y.isPanicking()
                 || y.bereaving() || y.kinWitness().engaged()
@@ -870,7 +872,7 @@ public final class ThreatReaction {
             releasedForRainPeer = false;
         }
         return stage != Stage.NONE || s.distanceSqr(y) <= alarmRangeSq() || s.id().equals(heardId)
-                || y.danger().isHostile(s.id());
+                || y.danger().isHostileThreat(s.id());
     }
     /** The squared distance within which a seen danger is worth answering: today's 16 blocks, or the body's own
      *  (possibly vigilance-widened) sight range if wider. */
@@ -879,7 +881,10 @@ public final class ThreatReaction {
         if (stage == Stage.STRUCK || holdingStance()) return Reactions.freeToReact(y) && !y.isPanicking();
         // A death seen mid-flight stops the flight for the shock too (P2, see wants); the flight starts again after it.
         var s = evidence();
-        return stage != Stage.NONE && Reactions.free(y) && !y.bereaving() && !y.kinWitness().engaged() && !(s != null && s.human() && (y.isLeashed() || y.pet().ownedBy(s.id()))) && !y.grief().protecting()
+        return stage != Stage.NONE && Reactions.free(y) && !y.bereaving() && !y.kinWitness().engaged()
+            && !(s != null && s.human() && (y.isLeashed() || y.pet().ownedBy(s.id())
+                || !y.danger().isHostileThreat(s.id()) && !s.id().equals(heardId)
+                        && !(s.live() instanceof HumanNpc npc && npc.streetThreatTo(y)))) && !y.grief().protecting()
             && !y.cannibalism().holdsGroundFrom(s == null ? null : s.live()) && !(s != null && s.predator() && y.myon().brave())
             && !standsAtHomeAgainst(s)
             && !y.groupInteraction().defense().active() && !y.myon().fighting()
@@ -890,7 +895,7 @@ public final class ThreatReaction {
         var fix = evidence();
         var danger = fix == null ? null : fix.live();
         seal.reset();
-        if (danger != null && PunishmentReaction.isHuman(danger) && y.danger().isHostile(danger.getUUID())) {
+        if (danger != null && PunishmentReaction.isHuman(danger) && y.danger().isHostileThreat(danger.getUUID())) {
             boolean standHome = standsAtHomeAgainst(danger);
             commitStandDecision(danger, standHome);
             if (standHome) { y.homeTerritory().noticeStand(); return; }
@@ -963,7 +968,7 @@ public final class ThreatReaction {
                 if (s == null) { end(20); return; }
                 if (ticks >= 25) {
                     stage = Stage.RETREAT; ticks = 0;
-                    if ((s.predator() || s.human() && y.danger().isHostile(s.id())) && !y.myon().brave() && !y.family().carry().bound())
+                    if ((s.predator() || s.human() && y.danger().isHostileThreat(s.id())) && !y.myon().brave() && !y.family().carry().bound())
                         y.family().carry().startFlight(s.predator() ? "predator" : "threat", s);
                     if (s.perceived()) y.mind().feeling().fledFrom(s.live());
                 }
@@ -999,7 +1004,7 @@ public final class ThreatReaction {
                 // 4-block hysteresis band (RETREAT hides at >16, HIDE re-retreats at <=12) prevents ping-pong.
                 if (s != null && s.perceived() && s.distanceSqr(y) <= 144 && !safeAt(s)) {
                     if (hideStep == HideStep.PEEP || s.distanceSqr(y) <= 100 || !cornered) {
-                        if ((s.predator() || s.human() && y.danger().isHostile(s.id())) && !y.myon().brave() && !y.family().carry().bound())
+                        if ((s.predator() || s.human() && y.danger().isHostileThreat(s.id())) && !y.myon().brave() && !y.family().carry().bound())
                             y.family().carry().startFlight(s.predator() ? "predator" : "threat", s);
                         if (flight.flee(s)) { stage = Stage.RETREAT; ticks = 0; hideStep = HideStep.QUIET; return; }
                     }

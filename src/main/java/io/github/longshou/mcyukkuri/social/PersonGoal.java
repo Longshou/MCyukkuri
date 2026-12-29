@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.KinProtection;
 import io.github.longshou.mcyukkuri.intent.Chooser;
@@ -121,7 +122,7 @@ public final class PersonGoal extends DriveGoal {
     @Override protected boolean eligible() {
         return (Reactions.free(body) || Reactions.freeInHat(body)) && !body.isPanicking() && !body.isLeashed() && !body.life().isSleeping()
                 && !body.status().reactions().threat().responding() && !body.kinWitness().engaged()
-                && !body.predator().hunting();
+                && !body.predator().hunting() && !HomeClaim.retreating(body);
     }
 
     @Override protected List<Desire> wants() {

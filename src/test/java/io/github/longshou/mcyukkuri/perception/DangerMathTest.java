@@ -123,4 +123,14 @@ class DangerMathTest {
         assertTrue(DangerMath.recordsWitnessHarm(DangerMath.WitnessKind.HURT, true));
         assertFalse(DangerMath.recordsWitnessHarm(DangerMath.WitnessKind.HURT, false));
     }
+
+    @Test void onlySelfKinAndFriendHarmTriggersEmergencyThreatFlight() {
+        assertTrue(DangerMath.warrantsThreatFlight("killed_kin"));
+        assertTrue(DangerMath.warrantsThreatFlight("struck_me"));
+        assertTrue(DangerMath.warrantsThreatFlight("struck_kin"));
+        assertTrue(DangerMath.warrantsThreatFlight("struck_friend"));
+        assertFalse(DangerMath.warrantsThreatFlight("struck_known"));
+        assertFalse(DangerMath.warrantsThreatFlight("struck_peer"));
+        assertFalse(DangerMath.warrantsThreatFlight(""));
+    }
 }

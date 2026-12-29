@@ -154,6 +154,12 @@ public final class DangerMemory {
 
     public boolean isHostile(UUID actor) { return ledger.offenseOf(actor).active(); }
 
+    /** True only when an active remembered harm warrants emergency threat flight (self, kin, or close friend). */
+    public boolean isHostileThreat(UUID actor) {
+        var o = ledger.offenseOf(actor);
+        return o.active() && DangerMath.warrantsThreatFlight(o.victimKind());
+    }
+
     public boolean isHeardOnly(UUID actor) { return ledger.isHeardOnly(actor); }
 
     public void dropLive(UUID actor) { if (actor != null) liveRefs.remove(actor); }

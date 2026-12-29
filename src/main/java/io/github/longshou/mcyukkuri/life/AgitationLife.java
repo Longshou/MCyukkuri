@@ -296,7 +296,9 @@ public final class AgitationLife {
         if (entity.pet().busy()) return "pet_busy";
         if (entity.isInWaterOrBubble()) return "water";
         if (entity.isOnFire()) return "fire";
-        if (!acting && requireGround && !grounded()) return "airborne";
+        // Alice's own active pounce jump (Pin) is part of the chase, never an external airborne interruption.
+        boolean pouncing = hunting && pin != null && pin.result() == null && entity.motor().current() == pin;
+        if (!acting && !pouncing && requireGround && !grounded()) return "airborne";
         if (entity.waterDistress().active()) return "water_distress";
         if (!acting && entity.status().reactions().active()) return "reaction";
         if (!acting && entity.getHealth() < entity.getMaxHealth() * .8) return "health";

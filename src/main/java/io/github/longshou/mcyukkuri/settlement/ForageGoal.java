@@ -195,7 +195,8 @@ public final class ForageGoal extends DriveGoal {
                 && grazes() && entity.life().canEat()
                 && (nutrition < HungerDrive.URGENT || seeksPlants() && !entity.family().keepsToParent())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !yieldsToMarch()
-                && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst();
+                && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst()
+                && !entity.mind().feeling().holdsBereavement();
     }
 
     @Override public Commitment commitment() {
@@ -252,7 +253,8 @@ public final class ForageGoal extends DriveGoal {
                 || entity.life().raidDen() != null || entity.settlement().duties().pit().penned()
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
         if (!entity.life().canEat()) return false;
-        if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
+        if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()
+                || entity.mind().feeling().holdsBereavement()) return false;
         float seek = seekThreshold();
         if (entity.life().nutrition() >= seek) { fruitless.forget(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
         if (searchedOut()) return false;
@@ -558,7 +560,8 @@ public final class ForageGoal extends DriveGoal {
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
-        if (yieldsToMarch() || yieldsToBadgeBeg() || entity.groupInteraction().active() || entity.life().raidDen() != null) return false;
+        if (yieldsToMarch() || yieldsToBadgeBeg() || entity.groupInteraction().active() || entity.life().raidDen() != null
+                || entity.mind().feeling().holdsBereavement()) return false;
         return running && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.family().awaitingLanding() && entity.life().canEat()
                 && (target != null || known != null || entity.life().nutrition() < seekThreshold() && !searchedOut())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !entity.forageTrip().provisioningFirst()

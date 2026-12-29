@@ -2504,6 +2504,9 @@ public final class ParentCarry {
 
     private void breakOff(String why) { end(why); }
 
+    /** Releases an empty-handed bound threat flight when the parent turns to protect an endangered child instead. */
+    public void yieldForProtection() { if (leg != null && !carrying() && !lifting()) breakOff("protect"); }
+
     /** Ends a bound threat flight on a terminal death path that reaches {@code terminalKill} directly. */
     public void onTerminalDeath() {
         if (leg != null) end("dying");

@@ -292,7 +292,7 @@ public final class ExpeditionDrive extends DriveGoal {
                 peer -> peer != body && peer.isAlive() && peer.getVariant().dialogueSpecies().equals("marisa")
                         && body.distanceToSqr(peer) <= 100 && Senses.sees(body, peer) && body.life().canRecognize(peer))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).map(YukkuriEntity::getUUID).orElse(null);
-        if (!Performances.play(body, "joy.explore_spark", Facts.of("")))
+        if (!Performances.play(body, "joy.explore_spark", Facts.of("")) && !Performances.canDefer(body, "joy.explore_spark"))
             finish("distracted");
     }
 
@@ -568,7 +568,8 @@ public final class ExpeditionDrive extends DriveGoal {
 
     private void rally() {
         opening = Opening.CALL;
-        if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").priority(CALL_PRIORITY).whenSpoken(this::recruit)))
+        if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").priority(CALL_PRIORITY).whenSpoken(this::recruit))
+                && !Performances.canDefer(body, "joy.explore_rally"))
             finish("interrupted_call");
     }
 
@@ -768,6 +769,8 @@ public final class ExpeditionDrive extends DriveGoal {
             } else if (opening != Opening.CALL) {
                 if (!startApproach()) rally();
             } else {
+                // Wait for a deferred rally beat to fire recruit() before judging who answered.
+                if (rallyAt < 0) return;
                 // The hearers answer from their own goals: she waits while one who would answer has not yet started (the call's own
                 // window bounds that), then her company is whoever set out with her.
                 var near = level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(JOIN_REACH), c -> c != body && c.isAlive());

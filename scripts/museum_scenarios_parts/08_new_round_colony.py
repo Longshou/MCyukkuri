@@ -375,8 +375,8 @@ _carrion_late = []
 _carrion_allow = []
 _carrion_shared_mother = uid('carrion', 'low_mother')
 for _label, _partner_slot, _mate_slot, _eater_slot, _x, _z, _friend, _control, _bold, _attach, _nut, _aff_delta, _mate_label in (
-        ('guard', 'partner_guard', 'mate_guard', 'starving_guard', -18, 0, 95, 95, 95, 75, 2, 0, '高亲密·大胆'),
-        ('refuse', 'partner_refuse', 'mate_refuse', 'starving_refuse', 0, -20, 95, 95, 10, 75, 2, 0, '高亲密·胆小'),
+        ('guard', 'partner_guard', 'mate_guard', 'starving_guard', -18, 0, 95, 95, 95, 75, 15, 0, '高亲密·大胆'),
+        ('refuse', 'partner_refuse', 'mate_refuse', 'starving_refuse', 0, -20, 95, 95, 10, 75, 15, 0, '高亲密·胆小'),
         ('low', 'partner_low', 'mate_brief', 'starving_eat', 18, 0, 20, 40, 25, 55, 60, -20, '低亲密伴侣')):
     _partner, _mate = uid('carrion', _partner_slot), uid('carrion', _mate_slot)
     _partner_kin = kin_of(Partner=_mate, Mother=_carrion_shared_mother) if _label == 'low' else kin_of(Partner=_mate)
