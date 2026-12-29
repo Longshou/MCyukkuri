@@ -5005,6 +5005,8 @@ add('squeeze_roll', 'meadow', '挤压挣扎、裂口吐馅、致死与推滚：�
         *own('sr_baby'), *own('sr_grown'), *own('sr_die')],
     env=DAY, vantage=(18.9, 2.8, 180, 10, 1.45),
     smoke=dict(ticks=1275, commands=_sr_cmds, verify=_squeeze_roll_check,
+               allow_fate=[dict(kind='death', who=f'uuid={_sr_die} ',
+                                why='bay 3 squeezes baby reimu until state-driven squeeze death burst and puts down the single crushed remains')],
                expect=[r'\[interaction\][^\n]*squeeze started;',
                        rf'\[interaction\][^\n]*uuid={_sr_grown} [^\n]*squeeze tear;',
                        rf'\[body\][^\n]*uuid={_sr_grown} [^\n]*squeeze_vomit ',
