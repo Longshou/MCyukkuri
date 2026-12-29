@@ -1712,7 +1712,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // REASK_TICKS, so one pass gets one sidestep and no walker can repeat an ask another walker already made.
         if (nav.passage != null && !nav.passage.done) return nav.passage.walker.equals(walker.getUUID());
         boolean defer = !person && walker instanceof YukkuriEntity p && Encounter.parentOnErrand(p, blocker)
-                && blocker.motor().current() == null && !blocker.careApproach().waiting();
+                && blocker.motor().current() == null && !blocker.careApproach().hasIncoming();
         if (!canGiveWay(blocker) || !defer && !idleForPassage(blocker)
                 || nav.passage != null && blocker.level().getGameTime() - nav.passage.began < REASK_TICKS) return false;
         var side = right(heading);
