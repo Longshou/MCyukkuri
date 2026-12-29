@@ -94,12 +94,13 @@ CAUSE_EVENT_RE = re.compile(
     re.I,
 )
 PARTNER_KV_RE = re.compile(
-    r'\b(target|partner|child|mother|father|victim|attacker|prey|from|peer|subject|who|by|owner|person|host|mate|other|accuser|bumped|touched)=([0-9a-f-]{36})',
+    r'\b(target|partner|child|mother|father|victim|attacker|prey|from|to|peer|subject|who|by|owner|person|host|mate|other|accuser|bumped|touched)=([0-9a-f-]{36})',
     re.I,
 )
-DRIVE_EVAL_RE = re.compile(r'drive evaluated\b[^\n]*?\bfrom=(\S+)\s+to=(\S+)(?:\s+top=\[(.*?)\])?')
-DRIVE_END_RE = re.compile(r'drive ended\b[^\n]*?\bkey=(\S+)\s+reason=(\S+)\s+held=(\d+)')
-DRIVE_DECLINED_RE = re.compile(r'drive declined\b[^\n]*?\bkey=(\S+)\s+refused=(\S+)')
+_KEY_TOK = r'(?:[^\s{]|\{[^}]*\})+'
+DRIVE_EVAL_RE = re.compile(rf'drive evaluated\b[^\n]*?\bfrom=({_KEY_TOK})\s+to=({_KEY_TOK})(?:\s+top=\[(.*?)\])?')
+DRIVE_END_RE = re.compile(rf'drive ended\b[^\n]*?\bkey=({_KEY_TOK})\s+reason=(\S+)\s+held=(\d+)')
+DRIVE_DECLINED_RE = re.compile(rf'drive declined\b[^\n]*?\bkey=({_KEY_TOK})\s+refused=(\S+)')
 SPEECH_LINE_RE = re.compile(
     r'\bline\s+event=(\S+)\s+line=(\S+)\s+key=(\S+)\s+until=(\d+)(?:\s+voiceTier=(\S+))?(?:\s+shown=(.*))?$'
 )
@@ -123,11 +124,41 @@ CONTACT_REACH_SLACK = 1.2
 CONTACT_REACH_MIN, CONTACT_REACH_MAX = 1.5, 3.2
 TAIL_GRACE_TICKS = 100
 DRIVE_HORIZON_TICKS = 600
+DRIVE_SLICE_MAX_TICKS = 4800
 PAIR_HORIZON_SHORT = 160
 PAIR_HORIZON_LONG = 600
 ROW_HORIZON_MIN, ROW_HORIZON_MAX = 60, 260
 BROKEN_OUTCOMES = frozenset({'FAILED', 'REFUSED', 'INTERRUPTED', 'BLOCKED', 'NO_PATH', 'NO_PROGRESS', 'EXHAUSTED', 'NO_ROOM', 'CANCELLED', 'TIMEOUT'})
+HARD_FAIL_REASONS = frozenset({
+    'FAILED', 'REFUSED', 'BLOCKED', 'NO_PATH', 'NO_PROGRESS', 'EXHAUSTED',
+    'NO_ROOM', 'CANCELLED', 'TIMEOUT', 'TOO_FAR', 'NO_NEARER',
+})
+BENIGN_STOP_PREFIXES = (
+    'done', 'switched', 'drive_switch', 'goal_stop', 'social_stop', 'daily_stop',
+    'groom_ended', 'tether_ended', 'set_down_stopped', 'family_call_ended',
+    'parent_done', 'flight_departing', 'replaced', 'reached', 'owner_inactive',
+    'owner_active', 'owner_dropped', 'ineligible', 'approach_ended', 'urgent',
+    'danger', 'hurt', 'flee', 'death', 'long_running', 'cleared', 'declined',
+)
+RESTART_LOOP_WINDOW = 300
+RESTART_LOOP_MIN = 3
 SEVERE_WEIGHT = {'high': 3.0, 'med': 1.5, 'low': 0.5, 'hint': 0.0}
+
+
+def _reason_head(reason: str) -> str:
+    return (reason or '').strip().split('@', 1)[0].split(':', 1)[0].upper()
+
+
+def _is_hard_fail(reason: str) -> bool:
+    return _reason_head(reason) in HARD_FAIL_REASONS
+
+
+def _is_benign_stop(reason: str) -> bool:
+    r = (reason or '').strip().lower()
+    if not r:
+        return False
+    base = r.split('@', 1)[0].split(':', 1)[0]
+    return base in BENIGN_STOP_PREFIXES
 
 # Setting-card polarity clues for line_mismatch (compact semantic tags, not scene names).
 JOY_LINE_RE = re.compile(r'(?:^|_)(?:glad|happy|joy|love|thanks|thank|grateful|play|fun|won|win|proud|delight|welcome|praise|sukkiri|cheer)(?:_|$)')
@@ -1527,7 +1558,8 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
         ))
 
     # 2. Drives (`drive:<domain:intent>`).
-    drive_starts_by_u: dict[str, list[tuple[int, str, str, str]]] = defaultdict(list)
+    drive_starts_by_u: dict[str, list[tuple[int, str, str, str, str]]] = defaultdict(list)
+    drive_clears_by_u: dict[str, list[tuple[int, str]]] = defaultdict(list)
     drive_ends_by_u: dict[str, list[tuple[int, str, str, int]]] = defaultdict(list)
     drive_declines_by_u: dict[str, list[tuple[int, str, str]]] = defaultdict(list)
     for ev in run['events']:
@@ -1535,10 +1567,13 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
         if 'drive evaluated ' in msg:
             m = DRIVE_EVAL_RE.search(msg)
             if m:
+                from_k = _clean_key(m[1])
                 to_k = _clean_key(m[2])
-                if to_k and to_k != 'null':
+                if to_k == 'null' and from_k and from_k != 'null':
+                    drive_clears_by_u[ev['u']].append((ev['t'], from_k))
+                elif to_k and to_k != 'null':
                     wm = DRIVE_WHY_RE.search(msg)
-                    drive_starts_by_u[ev['u']].append((ev['t'], to_k, wm[1] if wm else (m[3] or '')[:80], msg[:120]))
+                    drive_starts_by_u[ev['u']].append((ev['t'], to_k, wm[1] if wm else (m[3] or '')[:80], msg[:120], from_k))
         elif 'drive ended ' in msg:
             m = DRIVE_END_RE.search(msg)
             if m:
@@ -1552,10 +1587,17 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
         starts.sort(key=lambda x: x[0])
         ends = sorted(drive_ends_by_u.get(u, ()), key=lambda x: x[0])
         end_ts = [e[0] for e in ends]
+        clears = sorted(drive_clears_by_u.get(u, ()), key=lambda x: x[0])
+        clear_ts = [c[0] for c in clears]
+        declines = sorted(drive_declines_by_u.get(u, ()), key=lambda x: x[0])
+        decl_ts = [d[0] for d in declines]
         actor = run['actors'].get(u) or {}
-        for i, (t, key, why, raw_msg) in enumerate(starts):
+        # Track recent non-done starts per drive key to detect rapid restart loops.
+        recent_starts: dict[str, list[tuple[int, bool]]] = defaultdict(list)
+        for i, (t, key, why, raw_msg, _from_k) in enumerate(starts):
             next_start = starts[i + 1][0] if i + 1 < len(starts) else run_end
-            horizon = min(run_end, next_start, t + DRIVE_HORIZON_TICKS)
+            next_from = starts[i + 1][4] if i + 1 < len(starts) else ''
+            horizon = min(run_end, next_start, t + DRIVE_SLICE_MAX_TICKS)
             end_t, end_reason, explicit = horizon, '', False
             j = bisect_left(end_ts, t)
             while j < len(ends) and ends[j][0] <= horizon:
@@ -1563,25 +1605,64 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
                     end_t, end_reason, explicit = ends[j][0], ends[j][2], True
                     break
                 j += 1
-            if not explicit and next_start <= t + DRIVE_HORIZON_TICKS and i + 1 < len(starts):
+            if not explicit:
+                jc = bisect_left(clear_ts, t)
+                while jc < len(clears) and clears[jc][0] <= horizon:
+                    if clears[jc][1] == key:
+                        end_t, end_reason, explicit = clears[jc][0], 'cleared', True
+                        break
+                    jc += 1
+            if not explicit:
+                jd = bisect_left(decl_ts, t)
+                while jd < len(declines) and declines[jd][0] <= min(horizon, t + 10):
+                    if declines[jd][1] == key:
+                        end_t, end_reason, explicit = declines[jd][0], 'declined', True
+                        break
+                    jd += 1
+            if not explicit and i + 1 < len(starts) and next_start <= t + DRIVE_SLICE_MAX_TICKS and next_from == key:
                 end_t, end_reason, explicit = next_start, 'switched', True
-            # Collect intent/action failures inside this drive slice.
+            elif not explicit and horizon == t + DRIVE_SLICE_MAX_TICKS and horizon < run_end:
+                end_t, end_reason, explicit = horizon, 'long_running', True
+            # Collect ONLY real hard failures belonging to this drive slice (skip normal preemption / approach_ended,
+            # and skip events on the boundary tick `end_t` belonging to the next drive that just replaced this one).
             fail_why = ''
-            for ev in idx.evs(u, t, end_t):
-                if ev['cat'] == 'intent' and ev['msg'].startswith('end '):
+            made_progress = end_reason.lower() == 'done'
+            slice_hi = end_t - 1 if (end_t > t and end_reason.startswith(('drive_invalid', 'switched', 'cleared', 'drive_switch'))) else end_t
+            for ev in idx.evs(u, t, slice_hi):
+                if ev['cat'] == 'meal' and ev['msg'].startswith(('swallowed ', 'received ', 'full ')):
+                    made_progress = True
+                elif ev['cat'] == 'family' and ev['msg'].startswith(('feed mash ', 'feed handed ', 'housed by ')):
+                    made_progress = True
+                elif ev['cat'] == 'intent' and ev['msg'].startswith('end '):
                     res = _parse_kv(ev['msg'], 'result') or ''
-                    if res in BROKEN_OUTCOMES:
+                    if _is_hard_fail(res):
                         rs = re.search(r'reasons=\[([^\]]*)\]', ev['msg'])
-                        fail_why = rs[1].split(',')[0].strip() if rs and rs[1].strip() else res
-                elif ev['cat'] == 'action' and (ev['msg'].startswith('refused ') or (ev['msg'].startswith('end ') and (_parse_kv(ev['msg'], 'outcome') or '') in BROKEN_OUTCOMES)):
+                        cand = rs[1].split(',')[0].strip() if rs and rs[1].strip() else res
+                        if not _is_benign_stop(cand):
+                            fail_why = cand
+                elif ev['cat'] == 'action' and (
+                    ev['msg'].startswith('refused ')
+                    or (ev['msg'].startswith('end ') and _is_hard_fail(_parse_kv(ev['msg'], 'outcome') or ''))
+                ):
                     r = _parse_kv(ev['msg'], 'reason') or _parse_kv(ev['msg'], 'why') or _parse_kv(ev['msg'], 'outcome') or ''
-                    if not fail_why and r:
+                    if r and _is_hard_fail(r) and not _is_benign_stop(r) and not fail_why:
                         fail_why = r
+            # A graze/feed step often finishes via `goal_stop` right before `life:resume` swallows the grass.
+            if not made_progress and end_reason.lower() == 'goal_stop' and key.startswith(('forage:', 'habitat:')):
+                if any(e['cat'] == 'meal' and e['msg'].startswith('swallowed ') for e in idx.evs(u, end_t, end_t + 60)):
+                    made_progress = True
+            hist = [h for h in recent_starts[key] if t - h[0] <= RESTART_LOOP_WINDOW]
+            completed = made_progress
+            hist.append((t, completed))
+            recent_starts[key] = hist
+            non_done_restarts = sum(1 for _, ok in hist if not ok)
             if actor.get('died') is not None and t <= actor['died'] <= end_t:
                 broken_reason = 'actor_died'
-            elif end_reason.upper() in BROKEN_OUTCOMES:
+            elif _is_hard_fail(end_reason):
                 broken_reason = end_reason
-            elif fail_why and end_reason not in ('done', 'urgent', 'danger', 'hurt', 'flee'):
+            elif non_done_restarts >= RESTART_LOOP_MIN and not completed:
+                broken_reason = 'restart_loop'
+            elif fail_why and not _is_benign_stop(end_reason):
                 broken_reason = fail_why
             elif not explicit and (run_end - t) > TAIL_GRACE_TICKS:
                 broken_reason = 'missing_end'
@@ -1617,7 +1698,12 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
         watch_evs = sorted((e for wu in [u] + partners for e in idx.evs(wu, t + 1, end_t)), key=lambda e: e['t'])
         for later in watch_evs:
             lm = later['msg']
-            if pkind == 'pair:greet' and 'greet answer' in lm:
+            if pkind == 'pair:greet' and (
+                'greet answer' in lm
+                or ('greet reflex' in lm and u in lm)
+                or (f'drive ended key=social:answer@{u}' in lm and 'reason=done' in lm)
+                or (later['u'] == u and 'greeted=true' in lm)
+            ):
                 end_t, explicit, end_txt = later['t'], True, 'greet_answered'
                 break
             if pkind.startswith('pair:bout:') and ('sumo completed' in lm or 'bout ended' in lm or 'contest end' in lm):
@@ -1827,8 +1913,57 @@ def _item_to_prop(hold: dict | None) -> str | None:
     return None
 
 
+class _StripServer:
+    """Persistent `render_preview_strip.cjs --serve` child keeping the warm Java pose worker alive across all strips."""
+
+    def __init__(self, node: str):
+        self.node = node
+        self.proc: subprocess.Popen | None = None
+
+    def __enter__(self) -> '_StripServer':
+        return self
+
+    def _ensure(self):
+        if self.proc is not None and self.proc.poll() is None:
+            return
+        self.proc = subprocess.Popen(
+            [self.node, str(ROOT / 'scripts/render_preview_strip.cjs'), '--serve'],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding='utf-8', bufsize=1,
+        )
+
+    def __call__(self, job_path: Path):
+        self._ensure()
+        assert self.proc is not None and self.proc.stdin is not None and self.proc.stdout is not None
+        self.proc.stdin.write(str(job_path) + '\n')
+        self.proc.stdin.flush()
+        reply = self.proc.stdout.readline()
+        if not reply:
+            err = self.proc.stderr.read() if self.proc.stderr else ''
+            raise RuntimeError(f'render_preview_strip --serve exited unexpectedly: {err[:400]}')
+        data = json.loads(reply)
+        if not data.get('ok'):
+            raise RuntimeError(data.get('error') or 'render_preview_strip --serve failed')
+
+    def __exit__(self, *_exc):
+        if self.proc is None:
+            return
+        try:
+            if self.proc.stdin:
+                self.proc.stdin.close()
+            self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+        finally:
+            self.proc = None
+
+
 def render_occurrence_strip(idx: _RunIndex, occ: dict[str, Any], out_png: Path, work_root: Path,
-                            node: str, known_models: set[str]) -> bool:
+                            node: str, known_models: set[str], runner=None) -> bool:
     """Render an offline 4-8 frame strip via preview.raster + render_preview_strip.cjs (no game, no film)."""
     run = idx.run
     ticks = _pick_frame_ticks(occ, idx)
@@ -1957,22 +2092,27 @@ def render_occurrence_strip(idx: _RunIndex, occ: dict[str, Any], out_png: Path, 
     half_y = (ys[-1] - ys[0]) / 2.0 + 10.0 if ys else 12.0
     half_z = (zs[-1] - zs[0]) / 2.0 + 10.0 if zs else 14.0
     radius = max(14.0, min(68.0, math.hypot(half_x, half_y, half_z)))
-    # If actors walked apart across the scene, anchor camera on the primary actor so faces stay legible.
+    # If actors walked apart across the scene, frame the primary actor's own path so faces stay legible and inside every frame.
     if actors_spec and math.hypot(half_x, half_z) > 60.0:
         mpts = actors_spec[0]['track']
-        cx = sum(p[0] for p in mpts) / len(mpts)
-        cy = sum(p[1] for p in mpts) / len(mpts) + 6.0
-        cz = sum(p[2] for p in mpts) / len(mpts)
-        radius = 22.0
+        mxs = sorted(p[0] for p in mpts)
+        mys = sorted(p[1] for p in mpts)
+        mzs = sorted(p[2] for p in mpts)
+        cx = (mxs[0] + mxs[-1]) / 2.0
+        cy = (mys[0] + mys[-1]) / 2.0 + 6.0
+        cz = (mzs[0] + mzs[-1]) / 2.0
+        radius = max(18.0, min(68.0, math.hypot((mxs[-1] - mxs[0]) / 2.0 + 10.0, (mys[-1] - mys[0]) / 2.0 + 10.0, (mzs[-1] - mzs[0]) / 2.0 + 10.0)))
     floor = [math.floor((cx - 32) / 16) * 16, math.ceil((cx + 32) / 16) * 16,
              math.floor((cz - 32) / 16) * 16, math.ceil((cz + 32) / 16) * 16]
+    floor_y = round((ys[0] - 0.02) if ys else -0.02, 2)
     size = (240, 190)
     try:
         with tempfile.TemporaryDirectory(dir=work_root) as stage_s:
             stage = Path(stage_s)
             imgs = preview.raster(ROOT, actors_spec, textures, [float(i) for i in range(len(ticks))],
                                   stage, size, (az_deg, el_deg), node,
-                                  dict(floor=floor, camera=dict(center=[cx, cy, cz], radius=radius)))
+                                  dict(floor=floor, floorY=floor_y, camera=dict(center=[cx, cy, cz], radius=radius)),
+                                  runner=runner)
         rgb_imgs = []
         for im in imgs:
             bg = Image.new('RGB', size, preview.REVIEW_BG)
@@ -2055,8 +2195,211 @@ def pick_three(occs: list[dict[str, Any]]) -> list[tuple[str, dict[str, Any]]]:
     return chosen
 
 
+_JAVA_SITES_CACHE: dict[str, list[str]] | None = None
+_SEASON_NEVER_RE = re.compile(r'(?:winter|snow|frost|freeze|thaw|ice|blizzard|hibernat|autumn|summer|heat|sunstroke|sakura|solstice)', re.I)
+_RARE_SP_NEVER_RE = re.compile(r'(?:flandre|kotatsu|scarlet|dos_)', re.I)
+_WORLD_MISS_RE = re.compile(
+    r'(?:point_|cards_|hook_|spray_|dose_|doll_|toy_|jewel_|old_jewel|shard|junk_|garbage_|carton|bin_|bowl|ration|medicine|paper_cover|glass_)',
+    re.I,
+)
+_PARTNER_NEVER_RE = re.compile(
+    r'(?:corpse_guard|farewell|comfort_child|comfort_nuzzle|family_nuzzle|care_answer|care_nuzzle|greet_newborn|'
+    r'newborn_jealous|jealous_gave_up|puff_answer|migrant_hello|mood_answer|name_intro|match_intro|pairing_decline|'
+    r'quarrel_bystander|pile_call_others|pile_friend_took|pee_sibling|bystander|lead_relief|lead_taunt|seal_heard|'
+    r'kin_died_cold|dying_last_words|late_birth_sorry)',
+    re.I,
+)
+
+
+def _index_java_play_sites(root: Path = ROOT) -> dict[str, list[str]]:
+    global _JAVA_SITES_CACHE
+    if _JAVA_SITES_CACHE is not None and root == ROOT:
+        return _JAVA_SITES_CACHE
+    sites: dict[str, list[str]] = defaultdict(list)
+    play_re = re.compile(r'Performances\.play(?:Noticed)?\s*\([^;]{0,120}?"([a-z]+\.[a-z0-9_]+)"')
+    jroot = root / 'src/main/java'
+    if jroot.is_dir():
+        for jp in sorted(jroot.rglob('*.java')):
+            rel = jp.relative_to(root).as_posix()
+            txt = jp.read_text(encoding='utf-8', errors='replace')
+            for i, ln in enumerate(txt.splitlines(), 1):
+                for m in play_re.finditer(ln):
+                    sites[m[1]].append(f'{rel}:{i}')
+    out = dict(sites)
+    if root == ROOT:
+        _JAVA_SITES_CACHE = out
+    return out
+
+
+def _classify_never_sem(sem: str, meta: dict[str, Any], sites: list[str],
+                        shown_false: Counter, ev_counts: Counter) -> tuple[str, str]:
+    """Classify one never-shown performance semantic into excluded:* or one of the 5 survival reasons."""
+    paths_s = ' '.join(sites).lower()
+    if shown_false.get(sem, 0) > 0:
+        return 'true but always beaten by another wish', f'shown=false x{shown_false[sem]}, shown=true x0'
+    if sem in lr.PERF_EXCLUDED_ITEMS:
+        return 'excluded:player_or_prop', f'life_record.PERF_EXCLUDED_ITEMS ({lr.PERF_EXCLUDED_ITEMS[sem]})'
+    if lr.PERF_TOWN_PAT.search(sem) or any(k in paths_s for k in ('/shop/', '/town/', '/badge/', '/pit/', '/sanction/', '/park/')):
+        return 'excluded:shop_or_town', 'town/shop/badge/park caller'
+    if (lr.PERF_PLAYER_PAT.search(sem) or meta.get('cause') in ('praise', 'scolded', 'rule')
+            or any(k in paths_s for k in ('/pet/', '/house/', '/command/', '/training/', 'homeclaim.java', 'persongoal.java'))):
+        return 'excluded:player_or_house', 'player/pet/house caller'
+    if _RARE_SP_NEVER_RE.search(sem + ' ' + paths_s):
+        return 'excluded:absent_rare_species', 'rare species/prop absent from wild runs'
+    if _SEASON_NEVER_RE.search(sem) or '/winter/' in paths_s:
+        return 'excluded:other_season', 'seasonal condition not reached'
+    if _WORLD_MISS_RE.search(sem) or any(k in paths_s for k in ('groupcards.java', 'kotatsulife.java', 'medicine', 'doses', 'spray', 'rollingtoy', 'placeddoll')):
+        return 'no such thing in the world', 'required world prop/item absent in wild areas'
+    if _PARTNER_NEVER_RE.search(sem):
+        return 'no partner', 'requires eligible kin/mate/peer/bystander interaction'
+    # Empirical check: only label "begun and broken off" when the prerequisite event actually occurred in the logs.
+    prereq_hits = 0
+    if 'wrap_soiled' in sem or 'wrap_overflow' in sem:
+        prereq_hits = ev_counts.get('wrap_soiled', 0)
+    elif 'food_spit' in sem:
+        prereq_hits = ev_counts.get('food_spit', 0)
+    elif 'mold_' in sem:
+        prereq_hits = ev_counts.get('body_mold', 0)
+    elif 'den_raid' in sem:
+        prereq_hits = ev_counts.get('pile_theft', 0)
+    elif 'dying_last_words' in sem or 'corpse_guard' in sem:
+        prereq_hits = ev_counts.get('death_settled', 0)
+    elif 'meal_swallow' in sem or 'bitter_swallow' in sem:
+        prereq_hits = ev_counts.get('swallowed', 0)
+    elif 'carrion_' in sem:
+        prereq_hits = ev_counts.get('death_settled', 0)
+    elif 'contest_' in sem:
+        prereq_hits = ev_counts.get('contest_begin', 0)
+    elif 'thunder' in sem:
+        prereq_hits = ev_counts.get('thunder', 0)
+    if prereq_hits > 0:
+        return 'begun and broken off', f'prerequisite event occurred {prereq_hits}x without performance shown'
+    if not sites:
+        return 'no such thing in the world', 'no live Performances.play caller in src/main/java'
+    return 'condition never true', 'trigger condition never held during run'
+
+
+def analyze_never_reasons(runs: list[dict[str, Any]], cats: dict[str, Any]) -> dict[str, Any]:
+    """Full catalogue totals, exclusions, 5-reason counts, and prioritized top-20 items with Java file:line."""
+    sites_map = _index_java_play_sites(ROOT)
+    seen_sems: set[str] = set()
+    seen_rows: set[str] = set()
+    seen_clips: set[str] = set()
+    seen_drives: set[str] = set()
+    shown_false: Counter = Counter()
+    shown_true: Counter = Counter()
+    play_logged_days = 0.0
+    ev_counts: Counter = Counter()
+    for r in runs:
+        if r.get('perfs'):
+            play_logged_days += float(r.get('days') or 0.0)
+        for pf in r.get('perfs') or ():
+            sem = pf.get('sem') or ''
+            row = pf.get('row') or ''
+            if sem:
+                seen_sems.add(sem)
+                (shown_true if pf.get('shown') else shown_false)[sem] += 1
+            if row:
+                seen_rows.add(row)
+        for rows in (r.get('clips') or {}).values():
+            for c in rows:
+                if c.get('clip'):
+                    seen_clips.add(c['clip'])
+        for ev in r.get('events') or ():
+            msg = ev.get('msg') or ''
+            if 'drive evaluated ' in msg:
+                m = DRIVE_EVAL_RE.search(msg)
+                if m:
+                    tk = _clean_key(m[2])
+                    if tk and tk != 'null':
+                        seen_drives.add(tk)
+            if 'death settled ' in msg:
+                ev_counts['death_settled'] += 1
+            elif 'leaf swaddle soiled ' in msg:
+                ev_counts['wrap_soiled'] += 1
+            elif 'spat item=' in msg:
+                ev_counts['food_spit'] += 1
+            elif 'kanroken acquired' in msg:
+                ev_counts['myon_kanroken'] += 1
+            elif 'mold' in msg and ev.get('cat') == 'body':
+                ev_counts['body_mold'] += 1
+            elif 'pile theft noticed ' in msg:
+                ev_counts['pile_theft'] += 1
+            elif 'contest begin ' in msg:
+                ev_counts['contest_begin'] += 1
+            elif 'thunder' in msg.lower():
+                ev_counts['thunder'] += 1
+            elif 'courtship contact started' in msg:
+                ev_counts['court_start'] += 1
+            elif 'swallowed item=' in msg:
+                ev_counts['swallowed'] += 1
+    excl_counts: Counter = Counter()
+    reason_counts: Counter = Counter()
+    candidates = []
+    # Keep per-item observed counts when we have direct log evidence.
+    obs_by_sem = {
+        'sad.wrap_soiled': f'wrap_soiled={ev_counts["wrap_soiled"]}',
+        'disgust.food_spit': f'food_spit={ev_counts["food_spit"]}',
+        'sad.mold_itch': f'body_mold={ev_counts["body_mold"]}',
+        'fear.own_mold_known': f'body_mold={ev_counts["body_mold"]}',
+        'anger.mold_drive_puff': f'body_mold={ev_counts["body_mold"]}',
+        'anger.mold_scorn': f'body_mold={ev_counts["body_mold"]}',
+        'joy.meal_swallow': f'swallowed={ev_counts["swallowed"]}',
+        'sad.bitter_swallow': f'swallowed={ev_counts["swallowed"]}',
+        'anger.den_raid_defend': f'pile_theft={ev_counts["pile_theft"]}',
+        'fear.den_raided': f'pile_theft={ev_counts["pile_theft"]}',
+        'sad.dying_last_words': f'death_settled={ev_counts["death_settled"]}',
+        'anger.corpse_guard_seen': f'death_settled={ev_counts["death_settled"]}',
+        'fear.thunder_clap': f'thunder={ev_counts["thunder"]}',
+        'anger.contest_puff_raid_size': f'contest_begin={ev_counts["contest_begin"]}',
+    }
+    for sem, meta in sorted(cats['performances'].items()):
+        if sem in seen_sems and shown_true[sem] > 0:
+            continue
+        sites = sites_map.get(sem) or []
+        bucket, note = _classify_never_sem(sem, meta, sites, shown_false, ev_counts)
+        if bucket.startswith('excluded:'):
+            excl_counts[bucket[9:]] += 1
+            continue
+        reason_counts[bucket] += 1
+        # Prioritize player-visible everyday survival beats first (beaten/broken > partner > core causes).
+        cause = meta.get('cause') or ''
+        rank = (
+            0 if bucket == 'true but always beaten by another wish' else
+            1 if bucket == 'begun and broken off' else
+            2 if bucket == 'no partner' and cause in ('loss', 'affection', 'birth', 'separation', 'worry_other') else
+            3 if cause in ('meal', 'hunger', 'danger', 'hurt', 'theft', 'bad_food', 'illness', 'storm', 'dying', 'mishap', 'tired') else
+            4
+        )
+        obs = obs_by_sem.get(sem) or (f'shown_false={shown_false[sem]} shown_true=0' if shown_false[sem] else f'play_logged_days={play_logged_days:.1f}d seen=0')
+        candidates.append(dict(
+            id=sem, kind='performance', cause=cause, reason=bucket,
+            site=sites[0] if sites else 'NO_CALLER', note=note, observed=obs, _rank=rank,
+        ))
+    candidates.sort(key=lambda x: (x['_rank'], x['id']))
+    top_20 = [{k: v for k, v in c.items() if k != '_rank'} for c in candidates[:20]]
+    return dict(
+        totals=dict(
+            performances=len(cats['performances']),
+            rows=len(cats['row_clips']),
+            clips=len(cats['clips']),
+            drives=len(cats['drives']),
+            scenes=len(cats['scenes']),
+            seen_performances=len([s for s in seen_sems if shown_true[s] > 0]),
+            seen_rows=len(seen_rows),
+            seen_clips=len(seen_clips),
+            seen_drives=len(seen_drives),
+            play_logged_days=round(play_logged_days, 2),
+        ),
+        excluded_breakdown=dict(excl_counts.most_common()),
+        reason_counts=dict(reason_counts.most_common()),
+        event_counts=dict(ev_counts.most_common()),
+        top_20=top_20,
+    )
+
+
 def aggregate_never(runs: list[dict[str, Any]]) -> dict[str, Any]:
-    """Combine never-happened catalogues across all runs with nearest reasons."""
+    """Combine never-happened catalogues across all runs with exclusions, 5 nearest reasons, and top-20 file:line list."""
     items = []
     excluded_summary: Counter = Counter()
     cats = lr.get_catalogues()
@@ -2098,6 +2441,7 @@ def aggregate_never(runs: list[dict[str, Any]]) -> dict[str, Any]:
     for it in items:
         if it['id'] not in partly_by_id or it['reason'] > partly_by_id[it['id']]['reason']:
             partly_by_id[it['id']] = it
+    deep = analyze_never_reasons(runs, cats)
     return dict(
         drives_count=len(never_drives),
         pres_count=len(never_pres),
@@ -2110,6 +2454,11 @@ def aggregate_never(runs: list[dict[str, Any]]) -> dict[str, Any]:
         scenes_never=never_scenes[:40],
         excluded=dict(excluded_summary.most_common()),
         catalogue_drives=len(cats['drives']),
+        totals=deep['totals'],
+        perf_excluded=deep['excluded_breakdown'],
+        reason_counts=deep['reason_counts'],
+        event_counts=deep['event_counts'],
+        top_20=deep['top_20'],
     )
 
 
@@ -2145,32 +2494,48 @@ def summarize_kinds(runs: list[dict[str, Any]], all_occs: list[tuple[int, dict[s
             rule_counts=dict(rule_counts.most_common(8)),
             samples=picked,
         ))
-    rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
-    return rows
+    # Split performances (`row:*`, `pair:*`) first, drives (`drive:*`) in their own list.
+    perf_rows = [r for r in rows if r['kind'] in ('row', 'pair')]
+    drive_rows = [r for r in rows if r['kind'] == 'drive']
+    perf_rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
+    drive_rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
+    return perf_rows + drive_rows
 
 
 def render_summary_md(report: dict[str, Any]) -> str:
-    """Strictly <= 60 lines concise markdown for a judging model."""
+    """Strictly <= 60 lines concise markdown for a judging model (performances first, drives separate)."""
+    perf_kinds = report.get('performances')
+    drive_kinds = report.get('drives')
+    if perf_kinds is None or drive_kinds is None:
+        perf_kinds = [k for k in report['kinds'] if k['kind'] in ('row', 'pair')]
+        drive_kinds = [k for k in report['kinds'] if k['kind'] == 'drive']
     lines = [
         f'# wild_review summary ({report["elapsed_s"]:.1f}s)',
         f'Runs: {len(report["runs"])} | days={report["total_days"]:.2f} | head_days={report["total_head_days"]:.2f} | tiers={report["tiers"]}',
         f'Occurrences: {report["total_occs"]} (whole={report["whole"]} broken={report["broken"]} suspicious={report["suspicious"]})',
         f'Missing signals across runs: {", ".join(report["missing_signals"]) or "none"}',
-        'Top 10 worst kinds (priority = freq/day x avg_badness):',
+        'Top 10 PERFORMANCES & PAIR ACTS (row/pair first; priority = freq/day x avg_badness):',
         '| # | key | /d | w/b/s | prio | top reason/rules |',
         '|---|---|---|---|---|---|',
     ]
-    for i, k in enumerate(report['kinds'][:10], 1):
+    for i, k in enumerate(perf_kinds[:10], 1):
         rr = ', '.join(f'{a}:{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:3]) or '-'
         lines.append(f'| {i} | `{k["key"]}` | {k["freq_per_day"]} | {k["whole"]}/{k["broken"]}/{k["suspicious"]} | {k["priority"]} | {rr[:54]} |')
+    lines.append('Top 5 DRIVES (separate list):')
+    for i, k in enumerate(drive_kinds[:5], 1):
+        rr = ', '.join(f'{a}:{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:3]) or '-'
+        lines.append(f'- {i}. `{k["key"]}` {k["freq_per_day"]}/d w/b/s={k["whole"]}/{k["broken"]}/{k["suspicious"]} prio={k["priority"]} ({rr[:50]})')
     lines.append('Rule hit totals:')
     top_rules = list(report['rule_totals'].items())[:12]
     lines.append('- ' + (', '.join(f'{r}={c}' for r, c in top_rules) or 'none'))
     nv = report['never']
+    rc = nv.get('reason_counts') or {}
+    if rc:
+        lines.append('Never-perf 5 reasons: ' + ', '.join(f'{k}={v}' for k, v in rc.items())[:130])
     lines.append(f'Never happened: drives={nv["drives_count"]} pres={nv["pres_count"]} clips={nv["clips_count"]} scenes={nv["scenes_never_count"]} partly_scenes={len(nv["partly_scenes"])}')
-    for it in nv['partly_scenes'][:5]:
+    for it in nv['partly_scenes'][:4]:
         lines.append(f'- partly {it["id"]}: {it["reason"][:90]}')
-    for k in report['kinds'][:5]:
+    for k in (perf_kinds[:4] or drive_kinds[:4]):
         s = next((x for x in k['samples'] if x['tag'] != 'typical'), k['samples'][0]) if k['samples'] else None
         if s:
             c = s['card']
@@ -2209,55 +2574,90 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         f'<td>{r["head_days"]:.2f}</td><td>{r["occs"]}</td><td>{E(", ".join(r["missing_signals"]) or "-")}</td></tr>'
         for r in report['runs']
     )
-    cards_html = []
-    for k in report['kinds']:
-        status_tags = []
-        if k['broken']:
-            status_tags.append('broken')
-        if k['suspicious']:
-            status_tags.append('suspicious')
-        if k['whole']:
-            status_tags.append('whole')
-        has_strip = any(s.get('strip') for s in k['samples'])
-        reason_s = ' · '.join(f'{a}×{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:5]) or '无异常'
-        sample_blocks = []
-        for s in k['samples']:
-            c = s['card']
-            st_cls = 'b' if c['status'] == 'broken' else ('s' if c['status'] == 'suspicious' else 'w')
-            strip_html = (f'<img loading="lazy" src="{E(s["strip"], quote=True)}" alt="{E(k["key"])} {E(s["tag"])}">'
-                          if s.get('strip') else '<p class="muted">（未渲染离线序列图）</p>')
-            text_lines = [
-                f'WHO: {c["who"]}',
-                *(f'WITH: {o}' for o in c['others']),
-                f'BEFORE: {c["before"]}',
-                *c['timeline'],
-                f'END: {c["end"]}',
-                *([f'HITS:'] + [f'  {h}' for h in c['hits']] if c['hits'] else ['HITS: none']),
-            ]
-            sample_blocks.append(
-                f'<div class="sample"><div><b>{E(s["tag"])}</b> <span class="pill {st_cls}">{E(c["status"])}</span> '
-                f'<span class="muted">{E(c["run"])} · {E(c["tier"])} · {E(c["span"])} · bad={c["badness"]}</span></div>'
-                f'{strip_html}'
-                f'<pre class="card-pre">{E(chr(10).join(text_lines))}</pre></div>'
+    def _kind_cards_html(items: list[dict[str, Any]], auto_open_n: int) -> str:
+        out = []
+        for idx_k, k in enumerate(items):
+            status_tags = []
+            if k['broken']:
+                status_tags.append('broken')
+            if k['suspicious']:
+                status_tags.append('suspicious')
+            if k['whole']:
+                status_tags.append('whole')
+            has_strip = any(s.get('strip') for s in k['samples'])
+            reason_s = ' · '.join(f'{a}×{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:5]) or '无异常'
+            sample_blocks = []
+            for s in k['samples']:
+                c = s['card']
+                st_cls = 'b' if c['status'] == 'broken' else ('s' if c['status'] == 'suspicious' else 'w')
+                strip_html = (f'<img loading="lazy" src="{E(s["strip"], quote=True)}" alt="{E(k["key"])} {E(s["tag"])}">'
+                              if s.get('strip') else '<p class="muted">（未渲染离线序列图）</p>')
+                text_lines = [
+                    f'WHO: {c["who"]}',
+                    *(f'WITH: {o}' for o in c['others']),
+                    f'BEFORE: {c["before"]}',
+                    *c['timeline'],
+                    f'END: {c["end"]}',
+                    *([f'HITS:'] + [f'  {h}' for h in c['hits']] if c['hits'] else ['HITS: none']),
+                ]
+                sample_blocks.append(
+                    f'<div class="sample"><div><b>{E(s["tag"])}</b> <span class="pill {st_cls}">{E(c["status"])}</span> '
+                    f'<span class="muted">{E(c["run"])} · {E(c["tier"])} · {E(c["span"])} · bad={c["badness"]}</span></div>'
+                    f'{strip_html}'
+                    f'<pre class="card-pre">{E(chr(10).join(text_lines))}</pre></div>'
+                )
+            open_attr = ' open' if idx_k < auto_open_n and (idx_k == 0 or k['broken'] + k['suspicious']) else ''
+            jinfo = k.get('judge')
+            jpill = ''
+            if isinstance(jinfo, dict):
+                jv = jinfo.get('verdict', '')
+                jcls = 'w' if jv == 'whole' else ('b' if jv == 'wrong' else 's')
+                jpill = f' <span class="pill {jcls}">AI:{E(jv)}</span>'
+            out.append(
+                f'<details class="kind" data-status="{E(" ".join(status_tags))}" data-strip="{1 if has_strip else 0}" '
+                f'data-prio="{k["priority"]}" data-freq="{k["freq_per_day"]}" data-bad="{k["avg_badness"]}" '
+                f'data-text="{E((k["key"] + " " + k["label"] + " " + reason_s).lower(), quote=True)}"{open_attr}>'
+                f'<summary class="kind-head"><div><b>{E(k["key"])}</b> <span class="muted">{E(k["label"])}</span></div>'
+                f'<div><span class="pill">prio={k["priority"]}</span> <span class="pill">{k["freq_per_day"]}/天 (n={k["count"]})</span> '
+                f'<span class="pill w">完 {k["whole"]}</span> <span class="pill b">断 {k["broken"]}</span> '
+                f'<span class="pill s">疑 {k["suspicious"]}</span>{jpill}</div></summary>'
+                f'<p class="muted" style="margin:6px 0 0">主要问题：{E(reason_s)}</p>'
+                f'<div class="samples">{"".join(sample_blocks)}</div></details>'
             )
-        open_attr = ' open' if k == report['kinds'][0] or (k['broken'] + k['suspicious'] and report['kinds'].index(k) < 5) else ''
-        cards_html.append(
-            f'<details class="kind" data-status="{E(" ".join(status_tags))}" data-strip="{1 if has_strip else 0}" '
-            f'data-prio="{k["priority"]}" data-freq="{k["freq_per_day"]}" data-bad="{k["avg_badness"]}" '
-            f'data-text="{E((k["key"] + " " + k["label"] + " " + reason_s).lower(), quote=True)}"{open_attr}>'
-            f'<summary class="kind-head"><div><b>{E(k["key"])}</b> <span class="muted">{E(k["label"])}</span></div>'
-            f'<div><span class="pill">prio={k["priority"]}</span> <span class="pill">{k["freq_per_day"]}/天 (n={k["count"]})</span> '
-            f'<span class="pill w">完 {k["whole"]}</span> <span class="pill b">断 {k["broken"]}</span> '
-            f'<span class="pill s">疑 {k["suspicious"]}</span></div></summary>'
-            f'<p class="muted" style="margin:6px 0 0">主要问题：{E(reason_s)}</p>'
-            f'<div class="samples">{"".join(sample_blocks)}</div></details>'
-        )
+        return ''.join(out)
+
+    perf_kinds = report.get('performances')
+    drive_kinds = report.get('drives')
+    if perf_kinds is None or drive_kinds is None:
+        perf_kinds = [k for k in report['kinds'] if k['kind'] in ('row', 'pair')]
+        drive_kinds = [k for k in report['kinds'] if k['kind'] == 'drive']
+    perf_cards_html = _kind_cards_html(perf_kinds, 5)
+    drive_cards_html = _kind_cards_html(drive_kinds, 2)
+    perf_occs = sum(k['count'] for k in perf_kinds)
+    perf_brk = sum(k['broken'] for k in perf_kinds)
+    perf_susp = sum(k['suspicious'] for k in perf_kinds)
+    drv_occs = sum(k['count'] for k in drive_kinds)
+    drv_brk = sum(k['broken'] for k in drive_kinds)
+    drv_susp = sum(k['suspicious'] for k in drive_kinds)
 
     nv = report['never']
     def _nv_list(pairs):
         return ''.join(f'<li><code>{E(a)}</code> <span class="muted">{E(b)}</span></li>' for a, b in pairs[:25]) or '<li class="muted">无</li>'
     partly_li = ''.join(f'<li><b>{E(x["id"])}</b> {E(x["title"])} — <span class="muted">{E(x["reason"])}</span></li>' for x in nv['partly_scenes'][:25]) or '<li class="muted">无</li>'
     excl_li = ''.join(f'<li>{E(k)}（{v}）</li>' for k, v in (nv.get('excluded') or {}).items()) or '<li class="muted">无</li>'
+    rc_li = ''.join(f'<li><b>{E(k)}</b>：{v}</li>' for k, v in (nv.get('reason_counts') or {}).items()) or '<li class="muted">无</li>'
+    pexcl_li = ''.join(f'<li>{E(k)}（{v}）</li>' for k, v in (nv.get('perf_excluded') or {}).items()) or '<li class="muted">无</li>'
+    top20_rows = ''.join(
+        f'<tr><td>{i}</td><td><code>{E(x["id"])}</code></td><td>{E(x["reason"])}</td>'
+        f'<td><code>{E(x["site"])}</code></td><td>{E(x["observed"])}</td></tr>'
+        for i, x in enumerate(nv.get('top_20') or (), 1)
+    )
+    tot = nv.get('totals') or {}
+    tot_line = (f'总目录：演出语义 {tot.get("performances","-")}（实见 {tot.get("seen_performances","-")}）· '
+                f'演出行 {tot.get("rows","-")}（实见 {tot.get("seen_rows","-")}）· '
+                f'动作片段 {tot.get("clips","-")}（实见 {tot.get("seen_clips","-")}）· '
+                f'驱动 {tot.get("drives","-")}（实见 {tot.get("seen_drives","-")}）· '
+                f'含 play 日志天数 {tot.get("play_logged_days","-")}d')
 
     return (
         f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -2286,9 +2686,28 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         f'<select id="sort" class="btn"><option value="prio">按优先级（频次×严重度）</option><option value="freq">按频次/天</option><option value="bad">按单次严重度</option></select>'
         f'<input id="q" class="srch" type="search" placeholder="筛选 key / 规则 / 原因…">'
         f'</div>'
-        f'<div id="kinds">{"".join(cards_html)}</div>'
-        f'<h2>从未自然发生（含最近原因）</h2>'
+        f'<h2>演出与双油互动（row / pair — 优先审校，{len(perf_kinds)} 种 / {perf_occs} 次，断 {perf_brk}，疑 {perf_susp}）</h2>'
+        f'<div id="perf-kinds" class="kind-list">{perf_cards_html}</div>'
+        f'<h2>驱动（drive — 独立列表，{len(drive_kinds)} 种 / {drv_occs} 次，断 {drv_brk}，疑 {drv_susp}）</h2>'
+        f'<div id="drive-kinds" class="kind-list">{drive_cards_html}</div>'
+        + (
+            f'<h2>待拍片（to be filmed — 两级模型仍 unsure，{len(report.get("to_be_filmed") or ())} 项）</h2>'
+            f'<div class="never-box"><ul>'
+            + ''.join(
+                f'<li><code>{E(x.get("key",""))}</code> <span class="muted">{E(x.get("model",""))} · {E(x.get("reason",""))}</span></li>'
+                for x in (report.get('to_be_filmed') or ())
+            )
+            + '</ul></div>'
+            if report.get('to_be_filmed') else ''
+        )
+        + f'<h2>从未自然发生（含总数、排除与 5 类最近原因）</h2>'
+        f'<p class="muted">{E(tot_line)}</p>'
         f'<div class="never-grid">'
+        f'<div class="never-box"><b>生存应出现却未出现的演出（按 5 类原因）</b><ul>{rc_li}</ul></div>'
+        f'<div class="never-box"><b>演出排除项（玩家/商店/屋舍/稀有种/季节）</b><ul>{pexcl_li}</ul></div>'
+        f'</div>'
+        + (f'<table class="sum"><tr><th>#</th><th>未发生演出</th><th>最近原因</th><th>代码位置</th><th>实测数据</th></tr>{top20_rows}</table>' if top20_rows else '')
+        + f'<div class="never-grid">'
         f'<div class="never-box"><b>部分触发的自然场景（{len(nv["partly_scenes"])}）</b><ul>{partly_li}</ul></div>'
         f'<div class="never-box"><b>未触发驱动（{nv["drives_count"]} / {nv["catalogue_drives"]}）</b><ul>{_nv_list(nv["drives"])}</ul></div>'
         f'<div class="never-box"><b>未触发演出（{nv["pres_count"]}）</b><ul>{_nv_list(nv["presentations"])}</ul></div>'
@@ -2297,14 +2716,14 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         f'<div class="never-box"><b>按条件排除的场景类别</b><ul>{excl_li}</ul></div>'
         f'</div>'
         f'<script>'
-        f'const box=document.getElementById("kinds"),q=document.getElementById("q"),sel=document.getElementById("sort");'
+        f'const boxes=[...document.querySelectorAll(".kind-list")],q=document.getElementById("q"),sel=document.getElementById("sort");'
         f'let flt="all";'
         f'function apply(){{const kw=q.value.trim().toLowerCase();'
-        f'const items=[...box.querySelectorAll(".kind")];'
+        f'boxes.forEach(box=>{{const items=[...box.querySelectorAll(".kind")];'
         f'items.sort((a,b)=>parseFloat(b.dataset[sel.value])-parseFloat(a.dataset[sel.value]));'
         f'items.forEach(el=>{{box.appendChild(el);'
         f'const ok=(flt==="all")||(flt==="strip"?el.dataset.strip==="1":el.dataset.status.split(" ").includes(flt));'
-        f'el.hidden=!(ok&&(!kw||el.dataset.text.includes(kw)));}});}}'
+        f'el.hidden=!(ok&&(!kw||el.dataset.text.includes(kw)));}});}});}}'
         f'document.querySelectorAll("[data-flt]").forEach(b=>b.onclick=()=>{{document.querySelectorAll("[data-flt]").forEach(x=>x.classList.remove("on"));b.classList.add("on");flt=b.dataset.flt;apply();}});'
         f'q.oninput=apply;sel.onchange=apply;'
         f'</script></body></html>'
@@ -2389,8 +2808,351 @@ def eval_verdicts(verdicts_path: Path = DEFAULT_VERDICTS, previews_root: Path | 
 
 # ---- CLI -----------------------------------------------------------------------------------------------------------------------
 
+# ---- staircase Gemini judge, verdict cache & benchmark (points 5-7) ------------------------------------------------------------
+
+GEMINI_GRADES = ('gemini-helium-low', 'gemini-helium-medium', 'gemini-4-neon-low')
+DEFAULT_HAKIMI_CMD = 'D:/AntigravityCLI/bin/hakimi.cmd'
+_NON_GEMINI_RE = re.compile(r'(?:claude|sonnet|opus|haiku|gpt|codex|openai|o1|o3|llama|qwen|deepseek)', re.I)
+_JUDGE_LINE_RE = re.compile(r'^\s*(?:\*{0,2})?([A-Za-z0-9_.:-]+)(?:\*{0,2})?\s*[:：]\s*(whole|unsure|wrong\s*[:：]?.+)$', re.I)
+_CLIP_TOK_RE = re.compile(r'\bclip=([A-Za-z0-9_-]+)')
+_FACE_TOK_RE = re.compile(r'\bface=([A-Za-z0-9_+-]+)')
+_LINE_TOK_RE = re.compile(r'line=「([^」]+)」')
+
+
+def validate_judge_model(name: str) -> str:
+    """Enforce Gemini-only judging per wp-wild-review-1229 point 5 (never Claude or other providers)."""
+    n = (name or '').strip()
+    if not n or _NON_GEMINI_RE.search(n) or not n.lower().startswith('gemini'):
+        raise ValueError(f'Only Gemini judge models are allowed (got {name!r}); Claude/other providers refused.')
+    return n
+
+
+def _sha256_file(path: Path) -> str:
+    import hashlib
+    if not path.is_file():
+        return 'missing'
+    h = hashlib.sha256()
+    with path.open('rb') as fh:
+        for chunk in iter(lambda: fh.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+
+def verdict_fingerprint(kind_key: str, samples: list[dict[str, Any]], root: Path = ROOT) -> str:
+    """Fingerprint a kind of act by its rows, clips, faces, lines, and deciding code/data files (point 7)."""
+    import hashlib
+    rows, clips, faces, lines, sems = set(), set(), set(), set(), set()
+    if kind_key.startswith('row:'):
+        rows.add(kind_key[4:])
+    for s in samples:
+        c = s.get('card') if isinstance(s, dict) and 'card' in s else s
+        if not isinstance(c, dict):
+            continue
+        if c.get('sem'):
+            sems.add(c['sem'])
+        if c.get('key', '').startswith('row:'):
+            rows.add(c['key'][4:])
+        for tl in c.get('timeline') or ():
+            clips.update(_CLIP_TOK_RE.findall(tl))
+            faces.update(_FACE_TOK_RE.findall(tl))
+            lines.update(_LINE_TOK_RE.findall(tl))
+    data_files = [
+        root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json',
+        root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
+        root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
+        root / 'scripts/wild_review.py',
+    ]
+    if sems:
+        sites = _index_java_play_sites(root)
+        for sem in sorted(sems):
+            for loc in (sites.get(sem) or ())[:2]:
+                data_files.append(root / loc.split(':', 1)[0])
+    payload = dict(
+        key=kind_key,
+        rows=sorted(rows),
+        clips=sorted(clips),
+        faces=sorted(faces),
+        lines=sorted(lines),
+        files={str(p.relative_to(root)).replace('\\', '/'): _sha256_file(p) for p in sorted(set(data_files)) if p.exists()},
+    )
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()[:16]
+
+
+class VerdictCache:
+    """Persistent verdict cache keyed by act fingerprint so nothing unchanged is judged twice."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.entries: dict[str, dict[str, Any]] = {}
+        if path.is_file():
+            try:
+                raw = json.loads(path.read_text(encoding='utf-8'))
+                if isinstance(raw, dict):
+                    self.entries = raw
+            except (OSError, ValueError):
+                self.entries = {}
+
+    def get(self, fp: str) -> dict[str, Any] | None:
+        return self.entries.get(fp)
+
+    def put(self, fp: str, *, key: str, verdict: str, detail: str, model: str):
+        self.entries[fp] = dict(key=key, verdict=verdict, detail=detail, model=model, ts=int(time.time()))
+
+    def save(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(self.entries, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
+def build_judge_card_text(card: dict[str, Any], item_id: str, *, max_chars: int = 2400, include_hits: bool = True) -> str:
+    """Compact <=~1500-token self-contained text card for the judging model (never a log, never a film)."""
+    parts = [
+        f'[{item_id}] span={card.get("span","")}',
+        f'WHO: {card.get("who","")}',
+        *(f'WITH: {o}' for o in (card.get('others') or ())[:2]),
+        f'BEFORE: {card.get("before","")}',
+        *list(card.get('timeline') or ())[:14],
+        f'END: {card.get("end","")}',
+    ]
+    if include_hits:
+        parts.append('RULE_HITS: ' + ('; '.join(card.get('hits') or ())[:320] or 'none'))
+    text = '\n'.join(parts)
+    return text[:max_chars]
+
+
+def parse_judge_answer(text: str) -> dict[str, dict[str, str]]:
+    """Parse batched short replies (`<id>: whole` / `<id>: wrong: what, second, why` / `<id>: unsure`)."""
+    out: dict[str, dict[str, str]] = {}
+    for line in (text or '').splitlines():
+        m = _JUDGE_LINE_RE.match(line)
+        if not m:
+            continue
+        item_id, body = m[1].strip(), m[2].strip()
+        low = body.lower()
+        if low.startswith('whole'):
+            out[item_id] = dict(verdict='whole', detail='')
+        elif low.startswith('unsure'):
+            out[item_id] = dict(verdict='unsure', detail='')
+        elif low.startswith('wrong'):
+            detail = re.sub(r'^wrong\s*[:：]?\s*', '', body, flags=re.I).strip()
+            out[item_id] = dict(verdict='wrong', detail=detail)
+    return out
+
+
+def _call_hakimi_batch(items: list[dict[str, Any]], model: str, judge_cmd: str) -> tuple[dict[str, dict[str, str]], float, dict[str, Any]]:
+    """Invoke hakimi CLI (Gemini-only) on one small batch of cards+strips."""
+    validate_judge_model(model)
+    lines = [
+        'Judge each MCyukkuri act occurrence from ONLY its text card and strip image (read each PNG path listed).',
+        'MCyukkuri rules: yukkuris never fear heights/falling, are never shy about greeting, must keep line/face/course mood coherent, must face the addressed partner, and must not strike empty air.',
+        'For EVERY item reply on ONE line only: `<id>: whole` or `<id>: wrong: <what>, <second>, <why>` or `<id>: unsure`.',
+        '',
+    ]
+    for it in items:
+        lines.append(it['text'])
+        if it.get('strip_path'):
+            lines.append(f'STRIP: {it["strip_path"]}')
+        lines.append('')
+    prompt = '\n'.join(lines)
+    t0 = time.monotonic()
+    proc = subprocess.run(
+        [judge_cmd, '--model', model, '--dangerously-skip-permissions', '--output-format', 'json', f'-p={prompt}'],
+        capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300,
+    )
+    secs = round(time.monotonic() - t0, 2)
+    usage: dict[str, Any] = {}
+    resp_text = proc.stdout or ''
+    if proc.returncode == 0 and resp_text.strip().startswith('{'):
+        try:
+            doc = json.loads(resp_text)
+            resp_text = doc.get('response') or ''
+            usage = doc.get('usage') or {}
+        except ValueError:
+            pass
+    return parse_judge_answer(resp_text), secs, usage
+
+
+def run_staircase_judge(kinds: list[dict[str, Any]], out_dir: Path, *,
+                        model: str = GEMINI_GRADES[0],
+                        escalate_model: str = GEMINI_GRADES[1],
+                        judge_cmd: str = DEFAULT_HAKIMI_CMD,
+                        cache_path: Path | None = None,
+                        batch_size: int = 5,
+                        external_results: dict[str, dict[str, Any]] | None = None,
+                        include_rule_flagged: bool = True) -> dict[str, Any]:
+    """(a) rules decide hard breaks; (b) cheap Gemini judges remaining/ambiguous cards+strips; (c) unsure escalates 1 grade -> to_be_filmed."""
+    validate_judge_model(model)
+    validate_judge_model(escalate_model)
+    cache = VerdictCache(cache_path or (out_dir / 'verdict_cache.json'))
+    cache_hits = 0
+    to_judge: list[dict[str, Any]] = []
+    verdicts: dict[str, dict[str, Any]] = {}
+    for k in kinds:
+        if not k.get('samples'):
+            continue
+        fp = verdict_fingerprint(k['key'], k['samples'])
+        cached = cache.get(fp)
+        if cached and not external_results:
+            cache_hits += 1
+            verdicts[k['key']] = {**cached, 'cached': True, 'fp': fp}
+            continue
+        # Step (a): hard broken acts (e.g. actor_died / NO_PATH / failed) stay rule-decided without calling a model.
+        has_hard_rule = k.get('broken', 0) > 0 and not include_rule_flagged
+        if has_hard_rule:
+            verdicts[k['key']] = dict(verdict='wrong', detail='rule:broken', model='rules', fp=fp)
+            continue
+        s = next((x for x in k['samples'] if x.get('tag') != 'typical'), k['samples'][0])
+        strip_p = str((out_dir / s['strip']).resolve()) if s.get('strip') else ''
+        item_id = re.sub(r'[^a-zA-Z0-9_.-]+', '_', k['key'])[:48]
+        to_judge.append(dict(
+            item_id=item_id, key=k['key'], fp=fp,
+            text=build_judge_card_text(s['card'], item_id),
+            strip_path=strip_p,
+        ))
+    stats = dict(calls=0, seconds=0.0, tokens=0, cache_hits=cache_hits, judged=0, escalated=0)
+    if external_results is not None:
+        for it in to_judge:
+            res = external_results.get(it['key']) or external_results.get(it['item_id'])
+            if res:
+                v = res.get('verdict', 'unsure')
+                d = res.get('detail', '')
+                m = res.get('model', model)
+                verdicts[it['key']] = dict(verdict=v, detail=d, model=m, fp=it['fp'])
+                cache.put(it['fp'], key=it['key'], verdict=v, detail=d, model=m)
+                stats['judged'] += 1
+    elif to_judge:
+        unsure_items = []
+        for i in range(0, len(to_judge), max(1, batch_size)):
+            chunk = to_judge[i:i + batch_size]
+            ans, secs, usage = _call_hakimi_batch(chunk, model, judge_cmd)
+            stats['calls'] += 1
+            stats['seconds'] += secs
+            stats['tokens'] += int(usage.get('total_tokens') or usage.get('input_tokens') or 0)
+            for it in chunk:
+                res = ans.get(it['item_id']) or dict(verdict='unsure', detail='no_reply')
+                stats['judged'] += 1
+                if res['verdict'] == 'unsure':
+                    unsure_items.append(it)
+                else:
+                    verdicts[it['key']] = dict(verdict=res['verdict'], detail=res['detail'], model=model, fp=it['fp'])
+                    cache.put(it['fp'], key=it['key'], verdict=res['verdict'], detail=res['detail'], model=model)
+        # Step (c): unsure escalates 1 grade up.
+        for i in range(0, len(unsure_items), max(1, batch_size)):
+            chunk = unsure_items[i:i + batch_size]
+            ans, secs, usage = _call_hakimi_batch(chunk, escalate_model, judge_cmd)
+            stats['calls'] += 1
+            stats['seconds'] += secs
+            stats['tokens'] += int(usage.get('total_tokens') or usage.get('input_tokens') or 0)
+            stats['escalated'] += len(chunk)
+            for it in chunk:
+                res = ans.get(it['item_id']) or dict(verdict='unsure', detail='no_reply_after_escalate')
+                verdicts[it['key']] = dict(verdict=res['verdict'], detail=res['detail'], model=escalate_model, fp=it['fp'])
+                cache.put(it['fp'], key=it['key'], verdict=res['verdict'], detail=res['detail'], model=escalate_model)
+    cache.save()
+    to_be_filmed = [
+        dict(key=k, model=v['model'], reason=v.get('detail') or 'still unsure after escalation')
+        for k, v in verdicts.items() if v.get('verdict') == 'unsure'
+    ]
+    return dict(verdicts=verdicts, to_be_filmed=to_be_filmed, stats=stats)
+
+
+def dump_bench_cards(out_dir: Path, verdicts_path: Path = DEFAULT_VERDICTS, previews_root: Path | None = None) -> dict[str, Any]:
+    """Export 20 blinded cards (1 compact text card <=~1500 tok + 1 PNG strip per act) for apples-to-apples grade benchmarking."""
+    proot = previews_root or (SHARED_ROOT / '.local/previews')
+    out_dir.mkdir(parents=True, exist_ok=True)
+    strips_dir = out_dir / 'strips'
+    strips_dir.mkdir(parents=True, exist_ok=True)
+    ambient_rules = {'digest:repeat-clip', 'digest:short-face', 'digest:eye-jump', 'digest:stiff-face'}
+    verdicts = {}
+    if verdicts_path.is_file():
+        for line in verdicts_path.read_text(encoding='utf-8').splitlines():
+            if line.strip():
+                row = json.loads(line)
+                verdicts[row.get('id', '')] = row
+    entries = [(bucket, name) for bucket, names in (('fail', DEFAULT_BENCH_FAIL), ('pass', DEFAULT_BENCH_PASS)) for name in names]
+    # Interleave fail/pass deterministically so item numbers do not reveal labels.
+    interleaved = [entries[i] for i in range(0, len(entries), 2)] + [entries[i] for i in range(1, len(entries), 2)]
+    node = shutil.which('node')
+    known_models = _strip_known_models()
+    tmp_base = ROOT / '.local/tmp'
+    tmp_base.mkdir(parents=True, exist_ok=True)
+    mapping = []
+    cards_md = []
+    with _StripServer(node) if node else tempfile.TemporaryDirectory() as srv:
+        runner = srv if isinstance(srv, _StripServer) else None
+        for idx_n, (bucket, name) in enumerate(interleaved, 1):
+            sub = proot / name / 'subtitles.json'
+            if not sub.is_file():
+                continue
+            item_id = f'act_{idx_n:02d}'
+            run = load_subtitles_run(sub)
+            occs = cut_occurrences(run)
+            if not occs:
+                continue
+            # Pick the worst occurrence (so the known fault shows up in the single card+strip!).
+            actionable_hits = [
+                h for o in occs for h in o['hits']
+                if h.get('tier', 'rule') != 'hint' and h['rule'] not in ambient_rules
+            ]
+            worst = sorted(occs, key=lambda o: (
+                -sum(1 for h in o['hits'] if h.get('tier', 'rule') != 'hint' and h['rule'] not in ambient_rules),
+                -o['badness'], o['start_tick'],
+            ))[0]
+            # Build one compact card centered around the worst occurrence (capped at <=12s so strips stay framed and fast!).
+            whole_occ = dict(worst)
+            span_lo = max(min(o['cause_tick'] for o in occs), worst['cause_tick'] - 40)
+            span_hi = min(max(o['end_tick'] for o in occs), span_lo + 240)
+            whole_occ['cause_tick'] = span_lo
+            whole_occ['start_tick'] = max(span_lo, worst['start_tick'])
+            whole_occ['end_tick'] = max(whole_occ['start_tick'] + 40, span_hi)
+            whole_occ['duration_s'] = round((whole_occ['end_tick'] - whole_occ['start_tick']) / 20.0, 2)
+            all_acts = []
+            for o in occs:
+                if o['actor'] not in all_acts:
+                    all_acts.append(o['actor'])
+                for p in o['partners']:
+                    if p not in all_acts:
+                        all_acts.append(p)
+            whole_occ['partners'] = [u for u in all_acts if u != whole_occ['actor']][:3]
+            ridx = _RunIndex(run)
+            # Collect concise actionable rule hits without revealing demo name.
+            card = build_card(ridx, whole_occ)
+            card['hits'] = [f'[{h["severity"]}] {h["rule"]}: {(h.get("evidence") or [""])[0][:100]}' for h in actionable_hits[:6]]
+            # Also include ALL spoken lines from the demo (concise) so judges catch line/mood mismatches!
+            sp_lines = [
+                f't{sp["t"] / 20.0:.1f}s {ridx.actor_label(sp["u"]).split("#")[0]} {sp["event"]}:「{(sp.get("shown") or "")[:36]}」'
+                for sp in run['speeches'][:12]
+            ]
+            # Blind demo name inside card text.
+            blind_text = build_judge_card_text(card, item_id, max_chars=2100, include_hits=True)
+            blind_text = blind_text.replace(name, item_id)
+            if sp_lines:
+                blind_text += '\nSPEECHES:\n' + '\n'.join(sp_lines[:10])
+            blind_text = blind_text[:2500]
+            strip_png = strips_dir / f'{item_id}.png'
+            ok = False
+            ts = time.monotonic()
+            if runner is not None:
+                ok = render_occurrence_strip(ridx, whole_occ, strip_png, tmp_base, node, known_models, runner=runner)
+            print(f'bench {item_id} ({name}): strip={ok} {time.monotonic()-ts:.1f}s', flush=True)
+            v = verdicts.get(name) or {}
+            mapping.append(dict(
+                item_id=item_id, demo=name, truth=bucket, note=(v.get('note') or '').strip()[:120],
+                rule_actionable=bool(actionable_hits),
+                actionable_rules=dict(Counter(h['rule'] for h in actionable_hits)),
+                strip=str(strip_png.resolve()) if ok else '',
+                chars=len(blind_text),
+            ))
+            cards_md.append(f'{blind_text}\nSTRIP: {strip_png.resolve() if ok else "none"}\n')
+    (out_dir / 'cards_blind.txt').write_text('\n---\n'.join(cards_md), encoding='utf-8')
+    (out_dir / 'mapping_secret.json').write_text(json.dumps(mapping, ensure_ascii=False, indent=1), encoding='utf-8')
+    return dict(count=len(mapping), out_dir=str(out_dir), avg_chars=round(sum(m['chars'] for m in mapping) / max(1, len(mapping))))
+
+
 def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
-               no_strips: bool = False, run_behaviour: bool = True) -> dict[str, Any]:
+               no_strips: bool = False, run_behaviour: bool = True,
+               judge: bool = False, judge_model: str = GEMINI_GRADES[0],
+               judge_escalate: str = GEMINI_GRADES[1], judge_cmd: str = DEFAULT_HAKIMI_CMD,
+               judge_results: Path | None = None, verdict_cache: Path | None = None) -> dict[str, Any]:
     t0 = time.monotonic()
     discovered = discover_inputs(inputs)
     if not discovered:
@@ -2418,21 +3180,36 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
         limit = len(kinds) if max_strip_kinds <= 0 else min(max_strip_kinds, len(kinds))
         tmp_base = ROOT / '.local/tmp'
         tmp_base.mkdir(parents=True, exist_ok=True)
-        for ki, k in enumerate(kinds[:limit]):
-            safe_k = re.sub(r'[^a-zA-Z0-9_-]+', '_', k['key'])[:60]
-            new_samples = []
-            for tag, ri, o in k['samples']:
-                rel = f'strips/{safe_k}-{tag}.png'
-                ok = render_occurrence_strip(idxs[ri], o, out_dir / rel, tmp_base, node, known_models)
-                if ok:
-                    rendered_strips += 1
-                new_samples.append(dict(tag=tag, strip=rel if ok else None, card=o['card']))
-            k['samples'] = new_samples
+        with _StripServer(node) as strip_server:
+            for ki, k in enumerate(kinds[:limit]):
+                safe_k = re.sub(r'[^a-zA-Z0-9_-]+', '_', k['key'])[:60]
+                new_samples = []
+                for tag, ri, o in k['samples']:
+                    rel = f'strips/{safe_k}-{tag}.png'
+                    ok = render_occurrence_strip(idxs[ri], o, out_dir / rel, tmp_base, node, known_models, runner=strip_server)
+                    if ok:
+                        rendered_strips += 1
+                    new_samples.append(dict(tag=tag, strip=rel if ok else None, card=o['card']))
+                k['samples'] = new_samples
         for k in kinds[limit:]:
             k['samples'] = [dict(tag=tag, strip=None, card=o['card']) for tag, _, o in k['samples']]
     else:
         for k in kinds:
             k['samples'] = [dict(tag=tag, strip=None, card=o['card']) for tag, _, o in k['samples']]
+
+    to_be_filmed: list[dict[str, Any]] = []
+    judge_stats: dict[str, Any] | None = None
+    if judge or judge_results is not None:
+        ext = json.loads(judge_results.read_text(encoding='utf-8')) if judge_results and judge_results.is_file() else None
+        jres = run_staircase_judge(
+            kinds, out_dir, model=judge_model, escalate_model=judge_escalate,
+            judge_cmd=judge_cmd, cache_path=verdict_cache, external_results=ext,
+        )
+        for k in kinds:
+            if k['key'] in jres['verdicts']:
+                k['judge'] = jres['verdicts'][k['key']]
+        to_be_filmed = jres['to_be_filmed']
+        judge_stats = jres['stats']
 
     rule_totals = Counter()
     for _, o in all_occs:
@@ -2459,7 +3236,11 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
         strips_rendered=rendered_strips,
         missing_signals=missing_all,
         rule_totals=dict(rule_totals.most_common()),
+        performances=[k for k in kinds if k['kind'] in ('row', 'pair')],
+        drives=[k for k in kinds if k['kind'] == 'drive'],
         kinds=kinds,
+        to_be_filmed=to_be_filmed,
+        judge_stats=judge_stats,
         never=aggregate_never(runs),
     )
     (out_dir / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
@@ -2477,8 +3258,18 @@ def main(argv=None) -> int:
     ap.add_argument('--no-strips', action='store_true', help='Skip offline PNG strip rendering.')
     ap.add_argument('--no-behaviour', action='store_true', help='Skip running behaviour_rules on raw trace logs.')
     ap.add_argument('--eval-verdicts', action='store_true', help='Benchmark detection & false alarms on 10 refused + 10 passed verdicts.')
+    ap.add_argument('--dump-bench-cards', type=Path, default=None, help='Export 20 blinded card+strip bundles for multi-grade Gemini benchmark.')
+    ap.add_argument('--judge', action='store_true', help='Enable staircase Gemini judge (rules -> cheap Gemini -> escalate -> to_be_filmed).')
+    ap.add_argument('--judge-model', default=GEMINI_GRADES[0], help='Cheap Gemini model grade (Gemini only; Claude rejected).')
+    ap.add_argument('--judge-escalate', default=GEMINI_GRADES[1], help='Escalation Gemini grade for `unsure` items.')
+    ap.add_argument('--judge-cmd', default=DEFAULT_HAKIMI_CMD, help='CLI command for hakimi Gemini judge.')
+    ap.add_argument('--judge-results', type=Path, default=None, help='Import pre-computed judge verdict JSON into report & cache.')
+    ap.add_argument('--verdict-cache', type=Path, default=None, help='Path to persistent verdict_cache.json.')
     args = ap.parse_args(argv)
 
+    if args.dump_bench_cards is not None:
+        print(json.dumps(dump_bench_cards(args.dump_bench_cards), ensure_ascii=False, indent=2))
+        return 0
     if args.eval_verdicts:
         res = eval_verdicts()
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -2486,7 +3277,9 @@ def main(argv=None) -> int:
     if not args.inputs:
         ap.error('Provide at least one log or folder (or use --eval-verdicts).')
     rep = run_review(args.inputs, args.out_dir, max_strip_kinds=args.max_strip_kinds,
-                     no_strips=args.no_strips, run_behaviour=not args.no_behaviour)
+                     no_strips=args.no_strips, run_behaviour=not args.no_behaviour,
+                     judge=args.judge, judge_model=args.judge_model, judge_escalate=args.judge_escalate,
+                     judge_cmd=args.judge_cmd, judge_results=args.judge_results, verdict_cache=args.verdict_cache)
     print(f'wild_review: {len(rep["runs"])} run(s) {rep["total_days"]:.1f}d | {rep["total_occs"]} occs '
           f'(whole={rep["whole"]} broken={rep["broken"]} suspicious={rep["suspicious"]}) | '
           f'{len(rep["kinds"])} kinds | {rep["strips_rendered"]} strips | {rep["elapsed_s"]:.1f}s -> {args.out_dir}')

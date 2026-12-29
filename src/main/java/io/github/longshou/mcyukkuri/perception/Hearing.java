@@ -15,6 +15,11 @@ public final class Hearing {
         return footY + Math.max(FLOOR_CLEARANCE, bbHeight * 0.5);
     }
 
+    /** Effective wall layers when comparing a straight ray with a 1-bend open-sky shaft route out of a pit or well. */
+    public static int shaftLayers(int directLayers, int upLayers, int acrossLayers) {
+        return Math.min(Math.max(0, directLayers), Math.max(0, upLayers) + Math.max(0, acrossLayers));
+    }
+
     /** Blocks the sound reaches this listener; {@code layers} is the number of solid cells between source and ear. */
     public static double radius(double loudness, int boldness, boolean salient, boolean asleep, boolean panicking, int layers) {
         double ear = BOLD + (TIMID - BOLD) * (1 - Sight.ramp(boldness, 20, 80));

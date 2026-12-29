@@ -70,7 +70,9 @@ public final class ForageGoal extends DriveGoal {
     private double knownNearest;
     private Vec3 walkStart;
     private boolean running, finished;
-    private int elapsed;
+    /** Ticks elapsed in this search with no food perceived yet, and ticks spent neither moving, eating nor waiting on anything named. */
+    private int elapsed, idleWaitTicks;
+    private Vec3 progressAnchor;
     private long scanAfter, bitePauseUntil;
     /** Ticks spent waiting at a food holder's hand that cannot be asked (counted in the 10-tick attend steps). */
     private int parked;
@@ -160,6 +162,7 @@ public final class ForageGoal extends DriveGoal {
         if (!level().hasChunkAt(spot)) return false;
         var at = diet().stand(entity, spot);
         if (at == null) at = spot;
+        if (!level().isPositionEntityTicking(at)) return false;
         var foot = Vec3.atBottomCenterOf(at);
         return !ForageThreat.threatZone(entity, spot)
                 && !ForageThreat.threatZone(entity, at)
@@ -186,6 +189,7 @@ public final class ForageGoal extends DriveGoal {
         return !entity.pet().care().walk().towed()
                 && (committed() || !entity.duty().claimed())
                 && !entity.isPassenger() && !entity.profile().houseBody() && !entity.family().awaitingLanding()
+                && !entity.mind().nonYukkuri()
                 && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.inHostileWater()
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null
                 && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)
@@ -500,7 +504,7 @@ public final class ForageGoal extends DriveGoal {
             if (raining && idx >= dryCount && dashPos != null) break;
             var at = diet().stand(entity, pos);
             // A crop grows on farmland, which is a sixteenth short of a full block: it is ground to stand on all the same.
-            if (at == null || !WeatherReaction.allowsStep(entity,at)
+            if (at == null || !level.isPositionEntityTicking(at) || !WeatherReaction.allowsStep(entity,at)
                     || !entity.life().foothold(at) && !level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
             var standVec = Vec3.atBottomCenterOf(at);
@@ -551,7 +555,7 @@ public final class ForageGoal extends DriveGoal {
         if (scanMissed && !missedWithoutGrass) entity.forageTrip().pilfer().noteBare(centre, level.getGameTime());
     }
     private void beginPrepared() {
-        running = true; finished = false; parked = 0; emptyReportedAt = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
+        running = true; finished = false; parked = 0; emptyReportedAt = 0; attendingHolder = false; idleWaitTicks = 0; progressAnchor = entity.position(); walkStart = entity.position(); faceHold.reset();
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
@@ -639,6 +643,7 @@ public final class ForageGoal extends DriveGoal {
                             || !WeatherReaction.allowsStep(entity,BlockPos.containing(point))
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
+                    if (!level().isPositionEntityTicking(candidate)) { refused[3]++; continue; }
                     boolean bare = entity.forageTrip().pilfer().isBare(candidate, now);
                     double candidateMigrateDist = leanWeight > 0 ? Vec3.atBottomCenterOf(candidate).distanceTo(migratePull) : 0.0;
                     if (bare && (leanWeight <= 0 || candidateMigrateDist >= hereMigrateDist)) continue;
@@ -693,6 +698,17 @@ public final class ForageGoal extends DriveGoal {
                             reach, attempts, entity.life().nutrition(), tell);
                 }
             }
+            // A search that neither moves, eats nor waits for a holder/target/sweep ends cleanly instead of camping forever.
+            if (progressAnchor == null || entity.position().distanceToSqr(progressAnchor) >= 0.25) {
+                progressAnchor = entity.position();
+                idleWaitTicks = 0;
+            } else if (searchSpot == null && !attendingHolder && known == null && ++idleWaitTicks >= NO_PROGRESS_TICKS) {
+                scanAfter = level().getGameTime() + 200;
+                GameplayLog.limited(entity, "forage", "graze_no_progress", 400,
+                        "graze ended reason=no_progress idle={} nutrition={} rain={}", idleWaitTicks, entity.life().nutrition(), level().isRaining());
+                finished = true;
+                stop();
+            }
             return;
         }
         var foot = Vec3.atBottomCenterOf(stand);
@@ -727,7 +743,7 @@ public final class ForageGoal extends DriveGoal {
             }
         }
     }
-    private static final int ARRIVED = 4;
+    private static final int ARRIVED = 4, NO_PROGRESS_TICKS = 400;
     /** Walks to the remembered place; the scans on the way pick up what is there. No way nearer, and it is left for later. */
     private void goToKnown() {
         var pilfer = entity.forageTrip().pilfer();
@@ -754,7 +770,7 @@ public final class ForageGoal extends DriveGoal {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         targetWalk.stop();
         holderWalk.stop(); holderWalking = false;
-        running = false; finished = false; searchSpot = null; walkStart = null; scanMissed = false; attendingHolder = false; faceHold.reset();
+        running = false; finished = false; searchSpot = null; walkStart = null; progressAnchor = null; idleWaitTicks = 0; scanMissed = false; attendingHolder = false; faceHold.reset();
         bitePauseUntil = 0;
         target = null; stand = null; known = null; entity.getNavigation().stop();
     }

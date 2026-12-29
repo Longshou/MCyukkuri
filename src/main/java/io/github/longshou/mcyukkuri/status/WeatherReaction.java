@@ -220,11 +220,23 @@ public final class WeatherReaction {
         return RainShelter.coverDesire(y.life().wetness(), tol, y.body().healthRatio(), storm,
                 RainShelter.DRY_NUTRITION, rainRunTicks(), p.intelligence(), y.family().adult());
     }
+    private static final float FRENZY_WET_TRIGGER = 20f;
     private boolean coverUrgentNow() {
         var p = y.life().personality();
         float tol = RainShelter.tolerance(p.boldness(), p.intelligence());
         boolean storm = sky == Sky.STORM || y.level().isThundering();
         return RainShelter.coverUrgent(y.life().wetness(), tol, y.body().healthRatio(), storm, y.life().nutrition());
+    }
+    /** True when stepping out into falling rain or a leak would immediately trigger urgent shelter and pull the body back in. */
+    public boolean urgentCoverBlocksExit() {
+        return (y.level().isRaining() && y.life().rainWetGain() > 0f || y.habitat().leaking()) && coverUrgentNow();
+    }
+    /** During stage-1 frenzy, soaking rain or thunder takes shelter first; once dry or sheltered, frenzy/company resumes. */
+    public boolean urgentShelterInFrenzy() {
+        if (!y.mind().inFrenzy()) return false;
+        if (stage == Stage.RUN || stage == Stage.SEARCH || stage == Stage.FLOOD || stage == Stage.SHAKE) return true;
+        boolean wetHazard = (y.level().isRaining() || y.habitat().leaking()) && Sky.rainOn(y);
+        return wetHazard && (y.level().isThundering() || y.life().wetness() >= FRENZY_WET_TRIGGER);
     }
     /** Body needs are the life goal's business, and one out in the rain for its own hat went there on purpose ({@link #keepDry}): this
      *  goal neither holds a hungry individual under a roof nor turns back one fetching its hat. */

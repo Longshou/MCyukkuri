@@ -284,4 +284,15 @@ class PersonMathTest {
         long reset = advanceNeighborQuiet(200, 100, 500, 20, settle);
         assertEquals(20, reset);
     }
+
+    @Test void wardKeepTapersSmoothlyWithoutBoundaryCliff() {
+        assertEquals(1.0, wardKeep(4.0, 8.0, 12.0), 1e-9);
+        assertEquals(1.0, wardKeep(8.0, 8.0, 12.0), 1e-9);
+        double justOutside = wardKeep(8.1, 8.0, 12.0);
+        double mid = wardKeep(10.0, 8.0, 12.0);
+        assertTrue(justOutside > 0.95 && justOutside < 1.0);
+        assertEquals(0.5, mid, 1e-9);
+        assertEquals(0.0, wardKeep(12.0, 8.0, 12.0), 1e-9);
+        assertEquals(0.0, wardKeep(Double.POSITIVE_INFINITY, 8.0, 12.0), 1e-9);
+    }
 }

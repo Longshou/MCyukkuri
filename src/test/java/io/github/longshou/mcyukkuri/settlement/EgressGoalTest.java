@@ -129,4 +129,31 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.wadeShouldTurnBack(false, 10f, 75f));
         assertTrue(EgressPolicy.wadeShouldTurnBack(true, 75f, 75f));
     }
+
+    @Test void persistentAimPrefersUpwardDaylightAndHoldsUntilReachedOrImpossible() {
+        // Upward aim (y=65) beats level (y=63) and downward (y=62) regardless of probe bearing.
+        assertTrue(EgressPolicy.compareAims(81, 63, 46, 87, 65, 46, 81, 62, 52) < 0);
+        assertTrue(EgressPolicy.compareAims(81, 63, 46, 87, 65, 46, 87, 63, 46) < 0);
+        assertTrue(EgressPolicy.compareAims(81, 63, 46, 87, 63, 46, 81, 62, 52) < 0);
+        // Same upward band prefers smaller vertical climb then closer horizontal distance.
+        assertTrue(EgressPolicy.compareAims(81, 63, 46, 87, 65, 46, 85, 66, 42) < 0);
+        assertTrue(EgressPolicy.compareAims(81, 63, 46, 85, 65, 46, 89, 65, 46) < 0);
+        // Reached requires being within 2 blocks horizontally and at/within 1 block of target height.
+        assertFalse(EgressPolicy.aimReached(81, 63, 46, 87, 65, 46));
+        assertFalse(EgressPolicy.aimReached(86, 63, 46, 87, 65, 46));
+        assertTrue(EgressPolicy.aimReached(86, 64, 46, 87, 65, 46));
+        assertTrue(EgressPolicy.aimReached(87, 65, 46, 87, 65, 46));
+        // Persistent aim is kept only while loaded, unreached, and still having a viable option.
+        assertTrue(EgressPolicy.keepPersistentAim(true, true, false, true));
+        assertFalse(EgressPolicy.keepPersistentAim(false, true, false, true));
+        assertFalse(EgressPolicy.keepPersistentAim(true, false, false, true));
+        assertFalse(EgressPolicy.keepPersistentAim(true, true, true, true));
+        assertFalse(EgressPolicy.keepPersistentAim(true, true, false, false));
+        // Wide bodies (e.g. pregnant adult >= 1.0 wide) require wider stair clearance matching WalkNodeEvaluator rounding.
+        assertEquals(1, EgressPolicy.stairSpan(0.576));
+        assertEquals(1, EgressPolicy.stairSpan(0.8));
+        assertEquals(2, EgressPolicy.stairSpan(1.031));
+        assertEquals(2, EgressPolicy.stairSpan(1.097));
+        assertEquals(3, EgressPolicy.stairSpan(2.0));
+    }
 }

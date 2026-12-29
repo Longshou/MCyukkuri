@@ -266,6 +266,7 @@ public final class YukkuriLife {
     private final WrapStrain wrapStrain = new WrapStrain();
     /** Ticks until the wrapped body calls again (for help, or about its stuck belly). */
     private int wrapCallWait;
+    private int wrapUnanswered;
     /** The game tick up to which a helper who unwrapped it is taking it to its place: the ground will do at any real urge. */
     private long takenToToiletUntil;
 
@@ -351,13 +352,26 @@ public final class YukkuriLife {
     public String fatigueDetail() { return "ready="+napReady+" gap="+napCooldown+" ticks="+fatigueTicks+" duration="+fatigueLength+" full="+fullFatigueSleep+" starvation="+starvingTicks; }
     public boolean fatigueActive() { return fatigueTicks > 0; }
     public boolean canFatigueRest() { return canFatigueRest(carrierRest); }
-    /** {@code carrier}: the footing is a seat on whatever bears the body (it rides); otherwise dry ground under its own feet. */
-    private boolean canFatigueRest(boolean carrier) {
-        return entity.isAlive() && !entity.inert() && !entity.mind().nonYukkuri() && (carrier ? entity.isPassenger() : !entity.isPassenger() && entity.onGround())
-                && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.operations().active()
-                && !entity.family().awaitingLanding() && !entity.family().laboring() && !entity.family().birthDuty()
-                && !entity.isOnFire() && !entity.inHostileWater() && !hotFloor.active() && !entity.body().dying()
-                && (!rainOnBody() || SleepWakeMath.carrierRainSleepAllowed(carrier, fatigueActive(), energy)) && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
+    public boolean canFatigueRest(boolean carrier) { return fatigueRestBlock(carrier) == null; }
+    /** First reason fatigue rest is refused right now, or null when allowed ({@code carrier}: on a bearing seat rather than ground). */
+    public String fatigueRestBlock(boolean carrier) {
+        if (!entity.isAlive()) return "dead";
+        if (entity.inert()) return "inert";
+        if (entity.mind().nonYukkuri()) return "non_yukkuri";
+        if (carrier ? !entity.isPassenger() : entity.isPassenger() || !entity.onGround()) return "seat";
+        if (entity.isPanicking()) return "panic";
+        if (entity.isCommandPlaying()) return "command";
+        if (entity.operations().active()) return "operation";
+        if (entity.family().awaitingLanding()) return "landing";
+        if (entity.family().laboring() || entity.family().birthDuty()) return "labor";
+        if (entity.isOnFire()) return "fire";
+        if (entity.inHostileWater()) return "water";
+        if (hotFloor.active()) return "hot_floor";
+        if (entity.body().dying()) return "dying";
+        if (rainOnBody() && !SleepWakeMath.carrierRainSleepAllowed(carrier, fatigueActive(), energy)) return "rain";
+        if (temperature.unsafeSleep() && !SleepWakeMath.carrierTempSleepAllowed(carrier, fatigueActive(), energy, temperature.curlingCold() || temperature.hot())) return "temperature";
+        if (inStorm() && !fatigueActive() && !SleepWakeMath.carrierStormSleepAllowed(carrier, fatigueActive(), energy)) return "storm";
+        return null;
     }
     /** A nap is leisure: a body that really needs food stays awake to eat it; only a full sleep at energy 0 still starts.
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
@@ -400,7 +414,7 @@ public final class YukkuriLife {
         var need = needWakeCause();
         if (need != null && !(skipHunger && "hunger".equals(need))) return "need_" + need;
         if (temperature.active()) return "temperature";
-        return canFatigueRest(true) ? null : "cannot_rest";
+        return fatigueRestBlock(true);
     }
     public void startFatigueRest() {
         interrupt();
@@ -439,10 +453,11 @@ public final class YukkuriLife {
         }
         // A full sleep at energy 0 ends by the same decisions as the ordinary life sleep: a real need ends it at once, and at the
         // body's own sleep time it goes on until that time is over instead of ending at its full length.
-        // A spent carrier rest started in rain wakes as soon as enough strength returns to dash for cover or shore.
-        if (carrierRest && rainOnBody() && energy >= SleepWakeMath.RAIN_ESCAPE_ENERGY) {
-            stopFatigueRest("rain");
-            return;
+        // A spent carrier rest started in rain, storm or mild cold wakes as soon as enough strength returns to paddle for cover or shore.
+        if (carrierRest && energy >= SleepWakeMath.RAIN_ESCAPE_ENERGY) {
+            if (rainOnBody()) { stopFatigueRest("rain"); return; }
+            if (inStorm()) { stopFatigueRest("storm"); return; }
+            if (temperature.unsafeSleep()) { stopFatigueRest("temperature"); return; }
         }
         String need = fatigueTicks % 20 == 0 ? needWakeCause() : null;
         if (carrierRest && "hunger".equals(need) && (carrierRestStranded || sleepStartEnergy <= 0 && energy < SleepWakeMath.RAIN_ESCAPE_ENERGY)) need = null;
@@ -1127,12 +1142,15 @@ public final class YukkuriLife {
         else wrapStrain.open(20);
         if (!before && wrapStrain.stuck())
             GameplayLog.event(entity, "needs", "wrap stuck bowel={} constitution={}", toiletNeeds.bowel, constitution());
+        if (!wrapped) wrapUnanswered = 0;
         if (!wrapped && wrapStrain.stuck()) {
             if (toiletNeeds.bowel < WrapStrain.EMPTY && !dryConstipated() && !entity.leafSwaddle().caringParentActive()) {
                 wrapStrain.released();
+                wrapUnanswered = 0;
                 GameplayLog.event(entity, "needs", "wrap let go bowel={}", toiletNeeds.bowel);
             } else letGo();
         }
+        if (entity.leafSwaddle().caringParentActive()) wrapUnanswered = 0;
         boolean awake = !isSleeping() && !entity.isPanicking();
         if (wrapped && awake && toiletNeeds.urine >= 100) {
             // Nobody came: a full bladder wets the wrap through the shared leak reaction (no ground puddle, no bare flow).
@@ -1154,12 +1172,18 @@ public final class YukkuriLife {
         boolean inCloth = entity.pet().care().swaddled();
         boolean ownerListening = inCloth && entity.pet().care().requests().ownerListening();
         boolean calls = wrapAsking() && !inCloth || wrapStrain.stuck() && !ownerListening;
-        if (!calls || !Performances.play(entity, wrapStrain.stuck() ? "sad.wrap_stuck" : "sad.need_care",
-                Facts.of(wrapStrain.stuck() ? "wrap_stuck" : "wrap_ask"))) return;
-        wrapCallWait = WrapStrain.askEvery(personality.temperament(), wrapStrain.stuck());
-        if (!inCloth) entity.family().wrapCall(wrapStrain.stuck(), WrapStrain.callVolume(personality.temperament(), wrapStrain.stuck()));
-        GameplayLog.event(entity, "needs", "wrap call stuck={} bowel={} urine={} askAt={}", wrapStrain.stuck(),
-                toiletNeeds.bowel, toiletNeeds.urine, WrapStrain.askAt(personality.temperament()));
+        if (!calls) return;
+        if (!Performances.play(entity, wrapStrain.stuck() ? "sad.wrap_stuck" : "sad.need_care",
+                Facts.of(wrapStrain.stuck() ? "wrap_stuck" : "wrap_ask"))) {
+            wrapCallWait = 100;
+            return;
+        }
+        int heard = inCloth ? (ownerListening ? 1 : 0)
+                : entity.family().wrapCall(wrapStrain.stuck(), WrapStrain.callVolume(personality.temperament(), wrapStrain.stuck()));
+        wrapUnanswered = heard > 0 ? 0 : Math.min(6, wrapUnanswered + 1);
+        wrapCallWait = WrapStrain.askEvery(personality.temperament(), wrapStrain.stuck(), wrapUnanswered);
+        GameplayLog.event(entity, "needs", "wrap call stuck={} bowel={} urine={} askAt={} unanswered={}", wrapStrain.stuck(),
+                toiletNeeds.bowel, toiletNeeds.urine, WrapStrain.askAt(personality.temperament()), wrapUnanswered);
     }
     /** Unwrapped and able to: the stool held all that time comes out, and it is well again. */
     private void letGo() {
@@ -1831,7 +1855,8 @@ public final class YukkuriLife {
         if (!entity.isAlive() || entity.inert()) return;
         if(inSleepTask() && (entity.isPanicking() || entity.isOnFire() || entity.inHostileWater()
                 || rainOnBody() && !SleepWakeMath.carrierRainSleepAllowed(carrierRest, fatigueActive(), energy)
-                || temperature.unsafeSleep() && !coldPaperSleepAllowed())) wakeForDanger("environment");
+                || temperature.unsafeSleep() && !coldPaperSleepAllowed()
+                        && !SleepWakeMath.carrierTempSleepAllowed(carrierRest, fatigueActive(), energy, temperature.curlingCold() || temperature.hot()))) wakeForDanger("environment");
         if (entity.isPanicking() || entity.isOnFire() || entity.inHostileWater()) {
             if (sprayDelay() > 0 || drugSleep() > 0) doses.stopSedation();
             if (mealTicks() > 0 || task != Task.NONE || foundCover.active()) interrupt();
@@ -4603,6 +4628,8 @@ public final class YukkuriLife {
     /** Set only while a household moves into a home it has already inspected: the pathfinder's short range must not veto a walk of a few dozen blocks. */
     private boolean trustRoutes;
     public void trustRoutes(boolean value) { trustRoutes = value; }
+    /** Drop cached route answers after this body reshapes terrain beside itself. */
+    public void forgetReach() { reachMemo.clear(); }
     /** Answers of the last {@link #REACH_MEMO} ticks from this block: asking again about an unchanged target costs no new route plan. */
     private static final int REACH_MEMO = 40;
     private final java.util.HashMap<Long, Boolean> reachMemo = new java.util.HashMap<>();

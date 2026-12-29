@@ -251,6 +251,16 @@ public final class SleepWakeMath {
         return carrier && (energy <= 0 || fatigueActive && energy < RAIN_ESCAPE_ENERGY);
     }
 
+    /** Whether a body resting on a carrier may enter or keep sleeping in a storm: only when spent, waking once able to paddle. */
+    public static boolean carrierStormSleepAllowed(boolean carrier, boolean fatigueActive, float energy) {
+        return carrier && (energy <= 0 || fatigueActive && energy < RAIN_ESCAPE_ENERGY);
+    }
+
+    /** Whether a body resting on a carrier may sleep through mild thermal discomfort (never severe/freezing) to recover escape energy. */
+    public static boolean carrierTempSleepAllowed(boolean carrier, boolean fatigueActive, float energy, boolean severe) {
+        return carrier && !severe && (energy <= 0 || fatigueActive && energy < RAIN_ESCAPE_ENERGY);
+    }
+
     /** Whether an environmental wake should grant legacy minimum wake energy (never for a carrier sleeper). */
     public static boolean grantsWakeEnergy(WakeCause cause, boolean carrierRest) {
         return cause == WakeCause.ENVIRONMENT && !carrierRest;

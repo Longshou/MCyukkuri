@@ -193,4 +193,18 @@ final class SleepWakeMathTest {
         assertTrue(SleepWakeMath.grantsWakeEnergy(WakeCause.ENVIRONMENT, false));
         assertFalse(SleepWakeMath.grantsWakeEnergy(WakeCause.DANGER, false));
     }
+
+    @Test
+    void spentCarrierSleepsInStormAndMildColdOnlyUntilEscapeEnergy() {
+        assertTrue(SleepWakeMath.carrierStormSleepAllowed(true, false, 0f));
+        assertTrue(SleepWakeMath.carrierStormSleepAllowed(true, true, 5f));
+        assertFalse(SleepWakeMath.carrierStormSleepAllowed(true, false, 5f));
+        assertFalse(SleepWakeMath.carrierStormSleepAllowed(true, true, (float) SleepWakeMath.RAIN_ESCAPE_ENERGY));
+        assertFalse(SleepWakeMath.carrierStormSleepAllowed(false, false, 0f));
+        assertTrue(SleepWakeMath.carrierTempSleepAllowed(true, false, 0f, false));
+        assertTrue(SleepWakeMath.carrierTempSleepAllowed(true, true, 5f, false));
+        assertFalse(SleepWakeMath.carrierTempSleepAllowed(true, false, 0f, true));
+        assertFalse(SleepWakeMath.carrierTempSleepAllowed(true, true, (float) SleepWakeMath.RAIN_ESCAPE_ENERGY, false));
+        assertFalse(SleepWakeMath.carrierTempSleepAllowed(false, false, 0f, false));
+    }
 }

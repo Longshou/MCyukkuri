@@ -74,6 +74,19 @@ public final class PresentationArbiter {
     private boolean momentFresh;
     /** A performed beat waits at most this long for the face to settle before it is logged with the face shown. */
     private static final int BEAT_WAIT = 60;
+    /** Non-reflex urgent takeover seam tracking and its short leaving face (server only, never saved). */
+    private long seamWaitStart = -1, seamForReaction = -1, leavingUntil = -1;
+    private String leavingFace = "";
+    private boolean activePerformance() {
+        return state.reactionTicks() > 0 && !state.reactionDecorative() && !state.reactionMoment().isEmpty();
+    }
+    /** Whether a physical takeover cleared seam waiting or a leaving face this tick. */
+    private void clearPreemptionState() {
+        seamWaitStart = -1;
+        seamForReaction = -1;
+        leavingUntil = -1;
+        leavingFace = "";
+    }
     /** What picked the face {@link #face} returned: the kind of source and its id (observation only; the trace records it on change). */
     private String whyKind = "", whyId = "";
     private String tracedWhy = "";
@@ -115,6 +128,12 @@ public final class PresentationArbiter {
     /** Whether a beat opening on {@code face} would show it from its first tick: admitted, and the face before it has read. */
     public boolean ready(String face) {
         return admits(face) && gate.floorServed(state.owner().visibleFace(face), state.owner().level().getGameTime());
+    }
+
+    /** Whether a non-urgent beat opening on {@code face} respects the 10-tick reading floor of a different family shown just before it. */
+    public boolean beatFloorServed(String face) {
+        return face == null || face.isEmpty()
+                || gate.beatFloorServed(state.owner().visibleFace(face), state.owner().level().getGameTime());
     }
 
     /** The gladdest face of a glad beat opening on {@code want} that this body admits now ({@link FaceRules#glad}); {@code want} itself when it admits it. */
@@ -428,15 +447,16 @@ public final class PresentationArbiter {
         var e=state.owner();
         exempt=false;overrideNow=false;
         // A stiff body keeps its frost-rimmed closed eyes whatever else paints a face.
-        if(e.coldStiff()){overrideNow=true;return physical("stiff");}
+        if(e.coldStiff()){clearPreemptionState();overrideNow=true;return physical("stiff");}
         // A broken (非油症) mind holds one face from onset to death, over every other source (a hold, a clip, a blow, pain, hunger, dying).
-        if(e.mind().active()){overrideNow=true;return physical("seizure");}
+        if(e.mind().active()){clearPreemptionState();overrideNow=true;return physical("seizure");}
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
                 &&!state.reactionFace().isEmpty())return reaction(state.reactionFace());
         // A pinned body keeps its own pain, fear and sweetness faces through the normal arbiter (no forced closed-eye face).
         if(e.operations().active()&&e.operations().pose()!=OperationLife.Pose.PIN){
+            clearPreemptionState();
             overrideNow=true;
             var pose=e.operations().pose();
             String answer=state.reactionFace();
@@ -452,10 +472,10 @@ public final class PresentationArbiter {
         }
         // Held under a predator's wing, the body cries through the hold on the hold clock; no other face interrupts it.
         String pinnedState=pinnedState(e);
-        if(!pinnedState.isEmpty()){overrideNow=true;return physical(pinnedState);}
+        if(!pinnedState.isEmpty()){clearPreemptionState();overrideNow=true;return physical(pinnedState);}
         // The instant of a hit: its own face over every reaction, effort, activity and state below (E12); stiff, broken, held and pinned bodies, above, keep theirs.
         boolean predatorPress = e.predator().pressingHunt();
-        if(struckNow()&&!e.body().dying()){overrideNow=true;return physical(struckWound&&!struckFierce&&!predatorPress?"struck.wound":"struck.knock");}
+        if(struckNow()&&!e.body().dying()){clearPreemptionState();overrideNow=true;return physical(struckWound&&!struckFierce&&!predatorPress?"struck.wound":"struck.knock");}
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // Tipped out of its upright stance (Action#tipped) the body wears the face of that, whatever it feels, says or suffers meanwhile.
@@ -530,11 +550,16 @@ public final class PresentationArbiter {
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
+        long nowTick = e.level().getGameTime();
+        if (nowTick < leavingUntil && !leavingFace.isEmpty() && !e.body().dying() && !source.equals("panic") && !source.equals("water_distress")) {
+            exempt = true;
+            return from("state", "leaving", leavingFace);
+        }
         String reaction=state.reactionFace();
         boolean reflex=state.reactionReflex();
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction)&&!distressOnHunt(e,reaction)&&!joyOnDiscomfort(e,reaction,reflex))
             return reflex?physicalFace(reaction(reaction)):comfort(e,reaction(reaction));
-        if(e.body().dying()){overrideNow=true;return physical("death");}
+        if(e.body().dying()){clearPreemptionState();overrideNow=true;return physical("death");}
         // Out of breath after an effort (motor Breathe) it pants, whatever it feels about it.
         if(YukkuriAction.CATCH_BREATH.id().equals(clip))return physicalFace(from("clip",clip,Breathe.face(e)));
         String leakFace=e.mind().leakFace();
@@ -672,6 +697,27 @@ public final class PresentationArbiter {
         if (!(FaceRules.Mood.of(face) == FaceRules.Mood.JOY || danger && BodyStateRules.calm(face))) return face;
         String band = exposureBand(e);
         if (band.isEmpty()) return face;
+        // Rain exposure (non-reflex urgent danger) waits briefly for a clip seam before ending a running performance with a short leaving face.
+        if (soaked(e) && !frightened(e) && activePerformance()
+                && FaceRules.preempts(false, true, true, false, state.reactionTicks()) == FaceRules.Takeover.AT_SEAM) {
+            long now = e.level().getGameTime();
+            long started = state.reactionStartedAt();
+            if (seamForReaction != started) {
+                seamForReaction = started;
+                seamWaitStart = now;
+            }
+            int clipTicks = e.reactionAction() != null ? e.reactionAction().durationTicks() : 0;
+            if (!FaceRules.seamReady(Math.max(0, now - started), clipTicks, state.reactionTicks(), Math.max(0, now - seamWaitStart)))
+                return face;
+            seamForReaction = -1;
+            seamWaitStart = -1;
+            leavingFace = FaceRules.leaveFace(face);
+            leavingUntil = now + FaceRules.LEAVE_FACE_TICKS;
+            e.cancelReaction();
+            exempt = true;
+            return from("state", "leaving", leavingFace);
+        }
+        if (danger) clearPreemptionState();
         // The exposure face is the body's danger itself, not a feeling waiting on the mood (rain is deadly): it overrides comfort immediately.
         exempt = true;
         if (danger) overrideNow = true;
@@ -879,7 +925,7 @@ public final class PresentationArbiter {
 
     /** The state of a body in a predator's pin or in its play hold: the closed-eye impact bridges the first half second
      *  (no eye jump from a running cry), then one pin cry is held through the whole repetitive struggle; "" when free. */
-    private static String pinnedState(YukkuriEntity e) {
+    public static String pinnedState(YukkuriEntity e) {
         float held = Pin.heldTicks(e);
         if (held < 0) held = ParentCarry.predatorHeldTicks(e);
         return StateOverrides.pinnedState(held);
@@ -1276,12 +1322,22 @@ public final class PresentationArbiter {
         if (behavior.equals(Behaviors.WILD_LOOK_AROUND) && reaction != null) return reaction;
         // The initial flinch is part of watching the threat. Retreat still owns the running gait.
         if (behavior.equals(Behaviors.THREAT_WATCH) && reaction == YukkuriAction.STARTLE) return reaction;
-        // A semantic performance row owns both its face and its clip while it holds (its face outranks the course's own row): a
-        // running emotion-course behaviour clip does not cut the row's clip short.
-        if (reaction != null && action != YukkuriAction.IDLE && behavior.equals(e.mind().feeling().activity())
-                && !state.reactionMoment().isEmpty() && !state.reactionFace().isEmpty() && e.faceHeld()
-                && !behavior.startsWith(Behaviors.HOUSE_PREFIX) && actions != Actions.PREDATOR && !e.isPassenger())
-            return reaction;
+        // A non-decorative performance row finishing its last second or two keeps its clip against ordinary activities
+        // (eating before active chewing, tidying, avoiding, setting out, roam, look_around, droop) so it plays to its end.
+        boolean ordinaryPreempt = !behavior.startsWith(Behaviors.HOUSE_PREFIX) && actions != Actions.PREDATOR && !e.isPassenger()
+                && !e.life().isSleeping() && !e.life().activeEatingMouth() && !e.body().dying()
+                && !e.operations().active() && !e.coldStiff() && !e.mind().active() && !e.isPanicking() && !e.fleeing()
+                && !e.isInWaterOrBubble() && !e.inHostileWater() && !e.predator().active()
+                && !behavior.equals(Behaviors.TOILET) && !behavior.equals(Behaviors.GROUND_TOILET)
+                && !behavior.equals(Behaviors.TOILET_ACCIDENT) && !behavior.equals(Behaviors.DRINK)
+                && !behavior.equals(Behaviors.LABOR) && !behavior.equals(Behaviors.POSTPARTUM)
+                && !behavior.equals(Behaviors.STRUCK) && !behavior.equals(Behaviors.FLEE)
+                && !behavior.equals(Behaviors.THREAT_HIDE) && !behavior.equals(Behaviors.COVER_HIDE)
+                && !behavior.equals(Behaviors.ESCAPE_WATER);
+        if (!state.reactionDecorative() && !state.reactionMoment().isEmpty() && !state.reactionFace().isEmpty()
+                && ordinaryPreempt
+                && FaceRules.preempts(false, false, true, false, state.reactionTicks()) == FaceRules.Takeover.WAIT)
+            return reaction != null ? reaction : YukkuriAction.IDLE;
         // House behaviors and predator hunts own their body clips on the client.
         if (action != YukkuriAction.IDLE || behavior.startsWith(Behaviors.HOUSE_PREFIX) || actions == Actions.PREDATOR || e.isPassenger()) return action;
         if (reaction != null) return reaction;

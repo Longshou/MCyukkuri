@@ -127,12 +127,49 @@ public final class Loneliness {
     public static double seekHeardScore(boolean kin, Temperament temperament, float aloneness, double distance,
                                         boolean night, double distFromHome, boolean hasSafeHome) {
         double courage = 1 - temperament.timid();
-        double near = 1 - Math.clamp(distance / 24.0, 0, 1);
+        double near = 1 - Math.clamp(distance / 32.0, 0, 1);
         double lonely = Math.clamp(aloneness, 0f, 1f);
         if (kin) return Math.min(50.0, 30.0 + 10.0 * temperament.attached() + 8.0 * lonely + 4.0 * near);
         double pull = 24.0 + 12.0 * courage + 10.0 * lonely + 4.0 * temperament.attached() + 4.0 * near;
         if (courage < .30 && lonely < .20) pull -= 12.0 * (.30 - courage) * (1 - 5 * lonely);
         pull -= strangerCaution(night, distFromHome, hasSafeHome);
         return Math.clamp(pull, 0.0, 50.0);
+    }
+
+    /** Competing score for walking toward where kin was last remembered (always below a live sighting or call). */
+    public static double seekMemoryScore(Temperament temperament, float aloneness, double distance) {
+        double near = 1 - Math.clamp(distance / 32.0, 0, 1);
+        double lonely = Math.clamp(aloneness, 0f, 1f);
+        return Math.clamp(28.0 + 10.0 * temperament.attached() + 7.0 * lonely + 3.0 * near, 0.0, 48.0);
+    }
+
+    /**
+     * Competing score for a separated or lonely young walking home when no kin is seen, heard, or remembered.
+     * Scales with maturity ({@code ageWeight} is higher for young ones needing shelter; very timid or tiny ones rely more on calling
+     * until need rises), courage, and need. Always below live/heard kin.
+     */
+    public static double homeSeekScore(Temperament temperament, float ageWeight, float aloneness, double distance, boolean lost) {
+        double courage = 1 - temperament.timid();
+        double near = 1 - Math.clamp(distance / 32.0, 0, 1);
+        double lonely = Math.clamp(aloneness, 0f, 1f);
+        double age = Math.clamp(ageWeight, 0f, 1f);
+        double need = lost ? 8.0 : 0.0;
+        return Math.clamp(16.0 + 8.0 * courage + 8.0 * lonely + need + 4.0 * age + 3.0 * near, 0.0, 42.0);
+    }
+
+    /**
+     * Competing score for a lonely or lost young approaching a non-hostile stranger person when no kin, call, home or peaceful peer
+     * draws it more strongly. Driven by age, courage, and loneliness need; does not change {@link #kindHuman} for easing loneliness.
+     */
+    public static double strangerPersonScore(Temperament temperament, float ageWeight, float aloneness, double distance,
+                                             boolean night, double distFromHome, boolean hasSafeHome) {
+        double courage = 1 - temperament.timid();
+        double near = 1 - Math.clamp(distance / SIGHT, 0, 1);
+        double lonely = Math.clamp(aloneness, 0f, 1f);
+        double age = Math.clamp(ageWeight, 0f, 1f);
+        double pull = 6.0 + 10.0 * courage + 12.0 * lonely + 4.0 * age + 3.0 * near;
+        if (courage < .35 && lonely < .30) pull -= 12.0 * (.35 - courage) * (1 - 3.3 * lonely);
+        pull -= strangerCaution(night, distFromHome, hasSafeHome);
+        return Math.clamp(pull, 0.0, 34.0);
     }
 }

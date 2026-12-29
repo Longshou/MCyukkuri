@@ -353,9 +353,16 @@ public final class FamilyNest {
         if(peers.isEmpty())return;
         boolean babies=e.family().stage()==FamilyLife.Stage.BABY||peers.stream().anyMatch(other->other.family().stage()==FamilyLife.Stage.BABY);
         e.mind().soothe(babies?.1f:.05f,"shared_nest");
-        if(e.tickCount%(babies?600:1200)==0)for(var peer:peers){
-            YukkuriWorldData.get((ServerLevel)e.level()).relate(e.getUUID(),peer.getUUID(),1);
-            GameplayLog.event(e,"family","shared nest closeness peer={} change=1 babies={}",peer.getUUID(),babies);
+        if(e.tickCount%(babies?600:1200)==0){
+            var data=YukkuriWorldData.get((ServerLevel)e.level());
+            for(var peer:peers){
+                int before=data.relation(e.getUUID(),peer.getUUID()).closeness();
+                if(before>=100)continue;
+                var after=data.interact(e.getUUID(),peer.getUUID(),1,0);
+                if(after.closeness()!=before)
+                    GameplayLog.event(e,"family","shared nest closeness peer={} change={} closeness={} babies={}",
+                            peer.getUUID(),after.closeness()-before,after.closeness(),babies);
+            }
         }
     }
 }

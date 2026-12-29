@@ -934,25 +934,50 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 ? Waters.unbareBank(hat, body, p -> body.forageTrip().pilfer().isBare(p, now)) : null;
         var foodPull = WaterHome.food(foodNeed, fed, !fed, landFood || unbareBank != null);
         double hungerPull = foodPull.seek();
-        double pull = Math.max(Math.max(Math.max(verdictPull, kinPull), thirstPull),
+        var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, nightAshore, landFood, unbareBank != null, headFeed, verdictAshore, kinPull > 0, waterlessThirst, canRow, headcount.summary());
+        boolean thunder = body.status().reactions().weather().thunderFrightened(body.level().getGameTime());
+        var runningShelter = runner != null && runner.intent() instanceof ShelterAfloat sa && !sa.satisfied() ? sa : null;
+        boolean landingAshoreNow = runner != null && runner.intent() instanceof Ashore a && a.landing() && !a.satisfied();
+        var curCell = Waters.cell(hat);
+        BlockPos coverWater = !rain || child != null || thunder ? null
+                : runningShelter != null ? runningShelter.berth()
+                : (soaked || input.weather() > 0 || life.rainOnBody() || input.passengerRain()) ? Waters.rainShelter(hat, body, 14) : null;
+        var shelterWorld = coverWater == null ? null : List.of(region(hat), coverWater, canRow);
+        boolean coverReachable = coverWater != null
+                && (canRow || curCell != null && coverWater.equals(curCell) && Waters.shelteredWater(hat, body, curCell))
+                && (runningShelter != null || !drive().refused(key("shelter_afloat"), shelterWorld));
+        double coverDist = coverReachable
+                ? Waters.surface(body.level(), coverWater).subtract(hat.position()).horizontalDistance()
+                : Double.POSITIVE_INFINITY;
+        boolean dryUnderCover = coverReachable && curCell != null && coverWater.equals(curCell)
+                && !life.rainOnBody() && !input.passengerRain() && Waters.shelteredWater(hat, body, curCell);
+        double bankDist = Waters.nearestBankDist(hat, body, hat.position());
+        double paddlePace = Paddle.pace(body, hat), paddleCost = Paddle.cost(body, hat);
+        boolean shoreFailed = drive().refused(key("come_ashore"), world);
+        boolean canShore = (canRow || shoreHopNow) && !shoreFailed;
+        var refuge = !rain || child != null ? WaterHome.RainRefuge.NONE
+                : runningShelter != null && coverReachable ? WaterHome.RainRefuge.SHELTER_AFLOAT
+                : landingAshoreNow && (canRow || shoreHopNow) ? WaterHome.RainRefuge.COME_ASHORE
+                : WaterHome.chooseRainRefuge(thunder, dryUnderCover, coverReachable, coverDist,
+                        canShore, shoreHopNow, bankDist, life.energy(), paddlePace, paddleCost);
+        boolean weatherToShore = !rain || child != null || refuge == WaterHome.RainRefuge.COME_ASHORE;
+        double nonWeatherPull = Math.max(Math.max(Math.max(verdictPull, kinPull), thirstPull),
                 Math.max(Math.max(Math.max(hungerPull, toHave ? num("stick_need", 50) : 0), heavy ? num("load_need", 70) : 0),
                 Math.max(Math.max(birthWant, headFeed ? num("head_feed_need", 70) : 0),
-                        Math.max(Math.max(weather, breed), Math.max(nightAshore ? num("night_pull", 60) : 0, youngPull)))));
+                        Math.max(breed, Math.max(nightAshore ? num("night_pull", 60) : 0, youngPull)))));
+        double pull = Math.max(nonWeatherPull, weatherToShore ? weather : 0);
         // Which bank she lands on follows what draws her most: food seen on a bank, an unbare bank to search, the child her verdict is for, or the child she left.
         boolean foodLeave = hungerPull > 0 && hungerPull >= pull && foodSpot == null;
         BlockPos toward = hungerPull > 0 && hungerPull >= pull ? (foodSpot != null ? BlockPos.containing(foodSpot) : unbareBank)
                 : verdictPull > 0 && verdictPull >= pull ? LeaveBehind.ashoreAt(body)
                 : kinPull > 0 && kinPull >= pull ? BlockPos.containing(hurtKin)
                 : youngPull > 0 && youngPull >= pull ? fetch : null;
-        // Where she lies is the hull's four-cell region, not its cell: a landing that failed (its dock paddles the hull cell to cell) is not
-        // offered again on the same facts until she has really moved on, and then the next bank is another try.
-        var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, nightAshore, landFood, unbareBank != null, headFeed, verdictAshore, kinPull > 0, waterlessThirst, headcount.summary());
-        Supplier<String> why = () -> String.format(Locale.ROOT, "kin=" + Math.round(kinPull) + " hunger=%.0f food_aboard=%b land_food=%b unbare=%b stick=%b stick_ashore=%b weather=%.0f breed=%.0f birth=%.0f young_ashore=%d ids=%s dusk=%b rain=%b heavy=%b head_feed=%b",
-                hunger, food, landFood, unbareBank != null, stick, toHave, weather, breed, birthWant, ashore, pulling.keySet(), dusk, rain, heavy, headFeed);
+        Supplier<String> why = () -> String.format(Locale.ROOT, "kin=" + Math.round(kinPull) + " hunger=%.0f food_aboard=%b land_food=%b unbare=%b stick=%b stick_ashore=%b weather=%.0f breed=%.0f birth=%.0f young_ashore=%d ids=%s dusk=%b rain=%b heavy=%b head_feed=%b refuge=%s",
+                hunger, food, landFood, unbareBank != null, stick, toHave, weather, breed, birthWant, ashore, pulling.keySet(), dusk, rain, heavy, headFeed, refuge);
         // The weather pull is an urgent retreat like the land goal's shelter run: it starts on the evaluation that notices it, no sustain;
         // labour's shore requirement is urgent unless saving a drowning child (a child held in her mouth is carry_ashore's: that
         // landing keeps its own commitment and is not preempted).
-        boolean weatherPull = weather > 0 && pull == weather && child == null;
+        boolean weatherPull = weatherToShore && weather > 0 && pull == weather && child == null;
         boolean starvingFood = life.nutrition() < HungerDrive.STARVING && hungerPull > 0 && hungerPull >= pull;
         var ashoreDesire = Desire.of(DOMAIN, "come_ashore", floor(pull), world, this::liveAfloatWorld, why, () -> {
             if (heavy) {
@@ -992,31 +1017,24 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                     () -> "child=" + callChild + " at=" + (callAt == null ? "none" : GameplayLog.at(Vec3.atCenterOf(callAt))),
                     () -> Ashore.call(body, callAt, callChild)).on(callChild));
         }
-        var runningShelter = runner != null && runner.intent() instanceof ShelterAfloat sa && !sa.satisfied() ? sa : null;
-        if (rain && child == null && !body.status().reactions().weather().thunderFrightened(body.level().getGameTime())) {
-            var curCell = Waters.cell(hat);
-            BlockPos coverWater = runningShelter != null ? runningShelter.berth()
-                    : (soaked || input.weather() > 0 || life.rainOnBody() || input.passengerRain()) ? Waters.rainShelter(hat, body, 14) : null;
-            if (coverWater != null && (canRow || curCell != null && coverWater.equals(curCell) && Waters.shelteredWater(hat, body, curCell))
-                    && (runningShelter != null || !drive().refused(key("shelter_afloat"), List.of(region(hat), coverWater)))) {
-                double coverStrength = Math.max(input.weather() + 4, floor(num("cruise_want", 30) + 10));
-                out.add(Desire.of(DOMAIN, "shelter_afloat", coverStrength,
-                        () -> List.of(regionOrEmpty(AquaticLife.hat(body)), coverWater),
-                        () -> "cover=" + coverWater.toShortString(),
-                        () -> runningShelter != null ? runningShelter : new ShelterAfloat(body, coverWater))
-                        .as(input.weatherUrgent() ? Tier.URGENT : Tier.ORDINARY));
-            }
+        if (refuge == WaterHome.RainRefuge.SHELTER_AFLOAT && coverReachable) {
+            double coverStrength = Math.max(input.weather(), floor(num("cruise_want", 30) + 10));
+            out.add(Desire.of(DOMAIN, "shelter_afloat", coverStrength, shelterWorld,
+                    () -> { var h = AquaticLife.hat(body); return List.of(regionOrEmpty(h), coverWater, h != null && Paddle.canRow(body, h).ok()); },
+                    () -> "cover=" + coverWater.toShortString() + " dist=" + String.format(Locale.ROOT, "%.1f", coverDist)
+                            + " bank=" + String.format(Locale.ROOT, "%.1f", bankDist) + (dryUnderCover ? " dry" : ""),
+                    () -> runningShelter != null ? runningShelter : new ShelterAfloat(body, coverWater))
+                    .as(input.weatherUrgent() ? Tier.URGENT : Tier.ORDINARY));
         }
         if (canRow || shoreHopNow) out.add(ashoreDesire);
-        double bankDist = Waters.nearestBankDist(hat, body, hat.position());
-        double cruiseReserve = WaterHome.shoreReserve(bankDist, Paddle.pace(body, hat), Paddle.cost(body, hat));
+        double cruiseReserve = WaterHome.shoreReserve(bankDist, paddlePace, paddleCost);
         double cruiseWant = dusk || life.carrierRestOpen() || !canRow ? 0
                 : floor(WaterHome.cruiseWant(num("cruise_want", 30), life.energy(), 0, cruiseReserve));
         out.add(Desire.of(DOMAIN, "cruise", cruiseWant, world, this::liveAfloatWorld, () -> "energy=" + Math.round(life.energy()), () -> new Cruise(body)));
         // The water is where she rests: tired by day (or spent at energy 0 with no way ashore) she lies down on calm or gently drifting water.
-        boolean shoreFailed = drive().refused(key("come_ashore"), world);
-        if ((spentStranded || !dusk && life.drowsy()) && life.mayLieDown() && !life.carrierRestOpen() && Waters.restable(hat)) {
-            boolean stranded = shoreFailed || !shoreHopNow || foodNeed > 0 && !fed && !landFood && unbareBank == null;
+        boolean stranded = shoreFailed || !shoreHopNow || foodNeed > 0 && !fed && !landFood && unbareBank == null;
+        if ((spentStranded || !dusk && life.drowsy()) && life.mayLieDown() && !life.carrierRestOpen() && Waters.restable(hat)
+                && life.readyForCarrierRest(stranded)) {
             boolean restUrgent = spentStranded && !(food && eat > 0);
             double restWant = num("rest_aboard_want", 40);
             double shoreWant = canRow || shoreHopNow ? floor(pull) : 0;
@@ -1029,7 +1047,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         // The night is slept in the hull on still water (R6); she settles once her body is drowsy, after what pulls her ashore (young left
         // there, hunger, load) and the care of the young aboard (feed_want 55) outrank it.
 
-        if (dusk && !nightAshore && life.drowsy() && life.mayLieDown() && !life.carrierRestOpen() && Waters.restable(hat))
+        if (dusk && !nightAshore && life.drowsy() && life.mayLieDown() && !life.carrierRestOpen() && Waters.restable(hat)
+                && life.readyForCarrierRest())
             out.add(Desire.of(DOMAIN, "night_rest", floor(num("night_rest_want", 50)),
                     () -> List.of(regionOrEmpty(AquaticLife.hat(body)), Math.floorDiv(body.level().getDayTime(), 24000L), body.family().headcount().perceivedNow().size()),
                     () -> "dusk energy=" + Math.round(life.energy()) + " young=" + young.size(), () -> new NightRest(body, true)));
@@ -1101,8 +1120,9 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
 
     private static List<Object> afloatFacts(List<Integer> region, boolean stick, int youngCount, long ashore, boolean birth,
                                             boolean heavy, boolean nightAshore, boolean landFood, boolean hasUnbare,
-                                            boolean headFeed, boolean verdictAshore, boolean kinPull, boolean waterlessThirst, Object summary) {
-        return List.of(region, stick, youngCount, ashore, birth, heavy, nightAshore, landFood, hasUnbare, headFeed, verdictAshore, kinPull, waterlessThirst, summary);
+                                            boolean headFeed, boolean verdictAshore, boolean kinPull, boolean waterlessThirst,
+                                            boolean canRow, Object summary) {
+        return List.of(region, stick, youngCount, ashore, birth, heavy, nightAshore, landFood, hasUnbare, headFeed, verdictAshore, kinPull, waterlessThirst, canRow, summary);
     }
 
     /** Pure live fact reader for owner afloat {@code come_ashore}/{@code cruise}, sampled once at refusal independent of offer eligibility. */
@@ -1142,7 +1162,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean verdictAshore = !saving(AquaticLife.splashing(body)) && LeaveBehind.wantsAshore(body);
         boolean kinPull = hat != null && hurtKinAshore(hat) != null;
         return afloatFacts(regionOrEmpty(hat), stick, young.size(), ashore, birth, heavy, nightAshore,
-                landFood, hasUnbare, headFeed, verdictAshore, kinPull, DrinkAboard.waterless(body, hat), headcount.summary());
+                landFood, hasUnbare, headFeed, verdictAshore, kinPull, DrinkAboard.waterless(body, hat), canRow, headcount.summary());
     }
 
     /** A hungry young she has food for (her hull's stores or her mouth) and whose feeding her care decision accepted. A head rider is out of
@@ -1607,7 +1627,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 boolean ownRestUrgent = ownSpentStranded && !(ownHasFood && eat(body) > 0);
                 boolean ownStranded = ownShoreFailed || !ownShoreHop || ownHungry && ownFoodSpot == null && ownUnbare == null;
                 if ((ownSpentStranded || !dusk && body.life().drowsy()) && !body.life().carrierRestOpen() && Waters.restable(own)
-                        && (ownSpentStranded || youngResting || ownShoreFailed || !ownShoreHop)) {
+                        && (ownSpentStranded || youngResting || ownShoreFailed || !ownShoreHop)
+                        && body.life().readyForCarrierRest(ownStranded)) {
                     double restWant = ownRestUrgent ? 105 : num("rest_aboard_want", 40);
                     if (!ownRestUrgent && !ownShoreFailed && shoreWant > 0) restWant = Math.min(restWant, Math.max(0, shoreWant - 1));
                     out.add(Desire.of(DOMAIN, "rest_aboard", ownRestUrgent ? restWant : floor(restWant), () -> List.of(regionOrEmpty(AquaticLife.hat(body))),

@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.motor;
 
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
@@ -60,7 +61,9 @@ public final class BodyContact {
                 || peer.carePartnerId() == body.getId() || body.careApproach().cooperatingWith(peer)
                 || body.family().courting(peer) || peer.family().courting(body)
                 || peer.motor().current() instanceof Grab grip && grip.target() == body
-                || peer.woundComfort().helping(body) || body.woundComfort().helping(peer);
+                || peer.woundComfort().helping(body) || body.woundComfort().helping(peer)
+                || body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.squeezingPast(peer)
+                || peer.getNavigation() instanceof YukkuriGroundNavigation pnav && pnav.squeezingPast(body);
     }
 
     private double share(Entity peer) {

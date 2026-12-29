@@ -50,4 +50,12 @@ class ContactStandSearchTest {
         assertNull(ContactStandSearch.blockingFootprint(List.of(partner), partner, crosses));
         assertSame(bystander, ContactStandSearch.blockingFootprint(List.of(partner, bystander), partner, crosses));
     }
+
+    @Test void afloatRefusalIgnoresSubCellBobbingAndReopensOnCellMove() {
+        assertTrue(ContactStandSearch.noContactUnchanged(true, true, true, false));
+        assertFalse(ContactStandSearch.noContactUnchanged(true, true, false, false));
+        assertFalse(ContactStandSearch.noContactUnchanged(true, false, true, true));
+        assertFalse(ContactStandSearch.noContactUnchanged(false, true, true, false));
+        assertTrue(ContactStandSearch.noContactUnchanged(false, true, false, true));
+    }
 }

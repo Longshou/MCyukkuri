@@ -16,6 +16,10 @@ public final class YieldRule {
     public static final double STAYED = 1.5;
     /** Max ticks one departing nest-mate yields to closer departing nest-mates in total before pushing on. */
     public static final int BED_EXIT_WAIT = 60;
+    /** Ticks an urgent walker waits at a sleeper-blocked nest doorway before squeezing past (matching the hop wait). */
+    public static final int BED_SQUEEZE_WAIT = 200;
+    /** Ticks before an urgently blocked walker retries waking a wakeable sleeper that previously stayed put. */
+    public static final int BED_RETRY_WAKE_WAIT = 400;
 
     private YieldRule() {}
 
@@ -80,5 +84,16 @@ public final class YieldRule {
     /** True while a non-urgent departing nest-mate may wait for a mate ahead under the single shared exit-order cap. */
     public static boolean shouldWaitNestExitOrder(boolean urgent, long waitStarted, long now, boolean ahead) {
         return !urgent && ahead && (waitStarted < 0 || now - waitStarted < BED_EXIT_WAIT);
+    }
+
+    /** True once an urgent departing walker whose hop could not clear a sleeping doorway blocker may squeeze gently past it. */
+    public static boolean shouldSqueezeBedExit(boolean urgent, long heldTicks, boolean birthInNest, boolean blockerSleeping) {
+        return urgent && !birthInNest && blockerSleeping && heldTicks >= BED_SQUEEZE_WAIT;
+    }
+
+    /** True when a departing walker may attempt waking a wakeable doorway sleeper (urgent exits retry after {@link #BED_RETRY_WAKE_WAIT}). */
+    public static boolean shouldRetryBedWake(boolean urgent, boolean birthInNest, boolean wakeable, long ticksSinceLastTry, int ordinaryRetryTicks) {
+        if (birthInNest || !wakeable) return false;
+        return ticksSinceLastTry >= (urgent ? BED_RETRY_WAKE_WAIT : ordinaryRetryTicks);
     }
 }

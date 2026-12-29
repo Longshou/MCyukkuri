@@ -454,9 +454,9 @@ def beats(smoke, window, released, view):
     return found
 
 
-def sprint_chunked(st, ticks, chunk=12000):
+def sprint_chunked(st, ticks, chunk=4000):
     """``server.sprint`` in pieces of at most ``chunk`` ticks: it waits for the end of each sprint for ten minutes at most, and a
-    five-day life-area window is 120000 ticks."""
+    busy day of ``life_pond`` can exceed ten minutes on a single 12000-tick chunk."""
     while ticks > 0:
         server.sprint(st, min(chunk, ticks))
         ticks -= chunk

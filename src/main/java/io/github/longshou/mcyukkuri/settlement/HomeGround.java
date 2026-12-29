@@ -80,10 +80,15 @@ public final class HomeGround {
 
     /** True when {@code person} is known and trusted (or the pet's own owner) with no active harm memory. */
     public static boolean isTrustedVisitor(YukkuriEntity body, LivingEntity person) {
-        if (person == null) return false;
-        if (body.pet().ownedBy(person.getUUID())) return true;
-        if (body.danger().isHostile(person.getUUID())) return false;
-        var rel = body.life().personality().relation(person.getUUID());
+        return person != null && isTrustedVisitor(body, person.getUUID());
+    }
+
+    /** UUID form so remembered home-ground checks stay steady across brief line-of-sight blinks. */
+    public static boolean isTrustedVisitor(YukkuriEntity body, java.util.UUID personId) {
+        if (personId == null) return false;
+        if (body.pet().ownedBy(personId)) return true;
+        if (body.danger().isHostile(personId)) return false;
+        var rel = body.life().personality().relation(personId);
         return rel.closeness() >= BondLevels.TRUST_FAMILIAR && rel.fear() < BondLevels.AFFECTION_FEAR_LIMIT;
     }
 

@@ -748,7 +748,8 @@ public final class SettlementLife {
     }
 
     private boolean standing() {
-        return canMoveWithFamily(group()) && !(staysInFamilyNest() && !Migration.underway(entity)) && !ParentCarry.awaitsCarrier(entity);
+        return !entity.mind().nonYukkuri() && canMoveWithFamily(group())
+                && !(staysInFamilyNest() && !Migration.underway(entity)) && !ParentCarry.awaitsCarrier(entity);
     }
 
     /** The band is off to a new camp: each member looks at once, so that they set out together. */
@@ -1181,7 +1182,7 @@ public final class SettlementLife {
 
     public boolean canContinue() {
         var group = group();
-        if (!canMoveWithFamily(group)) return false;
+        if (entity.mind().nonYukkuri() || !canMoveWithFamily(group)) return false;
         if (running == null) return false;
         var target = running.destination;
         if (meeting()) return target.equals(LeaderSuccession.meetingTarget(entity));
