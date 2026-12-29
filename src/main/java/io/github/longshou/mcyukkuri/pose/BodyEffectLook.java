@@ -55,21 +55,24 @@ public final class BodyEffectLook {
         var forward = lengthSquared(direction) < 1e-6 ? new Vec(0, 0, 1) : normal(direction);
         var shards = new ArrayList<Shard>();
         for (int i = 0; i < count && i < capacity; i++) {
+            if (scale < 0.45f) {
+                // Any baby shard (vomit, leak, tear hit, crumb) stays <= 1/5th of her body and spills gently down, never blasting into the eye.
+                var horiz = normal(new Vec(forward.x(), 0, forward.z()));
+                if (lengthSquared(horiz) < 1e-4) horiz = new Vec(0, 0, 1);
+                var right = new Vec(-horiz.z(), 0, horiz.x());
+                double spread = (random.nextDouble() - .5) * (squeezeDeath ? 0.022 : 0.016);
+                double spd = 0.004 + random.nextDouble() * 0.009;
+                double vy = -0.010 - random.nextDouble() * 0.020;
+                var velocity = horiz.scale(spd).add(right.scale(spread)).add(new Vec(0, vy, 0));
+                float maxSz = scale * 0.12f;
+                float sz = Math.min(maxSz, Math.max(0.016f, scale * 0.095f * (0.78f + 0.35f * random.nextFloat())));
+                shards.add(new Shard(velocity, sz));
+                continue;
+            }
             if (squeezeVomit) {
                 var horiz = normal(new Vec(forward.x(), 0, forward.z()));
                 if (lengthSquared(horiz) < 1e-4) horiz = new Vec(0, 0, 1);
                 var right = new Vec(-horiz.z(), 0, horiz.x());
-                if (scale < 0.45f) {
-                    // Baby lumps stay <= 1/5th of her body and spill gently down over the hand edge (never into the eye).
-                    double spread = (random.nextDouble() - .5) * (squeezeDeath ? 0.032 : 0.020);
-                    double spd = (squeezeDeath ? 0.032 : 0.016) + random.nextDouble() * 0.016;
-                    double vy = -0.008 - random.nextDouble() * 0.022;
-                    var velocity = horiz.scale(spd).add(right.scale(spread)).add(new Vec(0, vy, 0));
-                    float maxSz = scale * 0.16f;
-                    float sz = Math.min(maxSz, Math.max(0.018f, scale * 0.13f * (0.78f + 0.40f * random.nextFloat())));
-                    shards.add(new Shard(velocity, sz));
-                    continue;
-                }
                 double spread = (random.nextDouble() - .5) * (squeezeDeath ? 0.095 : 0.06);
                 double spd = (squeezeDeath ? 0.095 : 0.072) + random.nextDouble() * (squeezeDeath ? 0.085 : 0.058);
                 double vy = (squeezeDeath ? 0.028 : 0.012) - random.nextDouble() * 0.036;
@@ -77,20 +80,6 @@ public final class BodyEffectLook {
                 float sz = Math.max(squeezeDeath ? 0.19f : 0.14f,
                         (squeezeDeath ? 0.30f : 0.22f) * Math.max(0.65f, Math.min(1.5f, scale)))
                         * (0.78f + 0.55f * random.nextFloat());
-                shards.add(new Shard(velocity, sz));
-                continue;
-            }
-            if ("leak".equals(reason) && scale < 0.45f) {
-                // Baby cleft-leak beads stay <= 1/5th of her body and ooze gently down instead of shooting into the eye.
-                var horiz = normal(new Vec(forward.x(), 0, forward.z()));
-                if (lengthSquared(horiz) < 1e-4) horiz = new Vec(0, 0, 1);
-                var right = new Vec(-horiz.z(), 0, horiz.x());
-                double spread = (random.nextDouble() - .5) * 0.018;
-                double spd = 0.008 + random.nextDouble() * 0.012;
-                double vy = -0.012 - random.nextDouble() * 0.020;
-                var velocity = horiz.scale(spd).add(right.scale(spread)).add(new Vec(0, vy, 0));
-                float maxSz = scale * 0.14f;
-                float sz = Math.min(maxSz, Math.max(0.018f, scale * 0.11f * (0.78f + 0.35f * random.nextFloat())));
                 shards.add(new Shard(velocity, sz));
                 continue;
             }

@@ -204,9 +204,21 @@ public final class BodyEffectsRenderer {
         float maxTrace = BodyEffectLook.maxTraceSize(payload.reason());
         var origin = new Vec3(payload.x(), payload.y(), payload.z());
         long nowTick = mc.level.getGameTime();
+        boolean smallGripped = payload.scale() < 0.45f && PlayerHandPoseClient.activeGripArm(payload.sourceId()) != null;
+        Vec3 camPos = smallGripped ? mc.gameRenderer.getMainCamera().getPosition() : Vec3.ZERO;
+        Vec3 toCam = smallGripped ? camPos.subtract(origin) : Vec3.ZERO;
+        double toCamLen = smallGripped ? Math.hypot(toCam.x, toCam.z) : 0.0;
+        double cx = toCamLen > 1e-4 ? toCam.x / toCamLen : 0.0, cz = toCamLen > 1e-4 ? toCam.z / toCamLen : 0.0;
         for (var shard : BodyEffectLook.shards(payload.sourceId(), payload.startTick(), payload.reason(),
-                payload.amount(), payload.scale(), direction, 64 - FRAGMENTS.size()))
-            FRAGMENTS.addLast(new Fragment(origin, shard.velocity(), shard.size(), look, tint, air, vomit, maxTrace, nowTick));
+                payload.amount(), payload.scale(), direction, 64 - FRAGMENTS.size())) {
+            var vel = shard.velocity();
+            if (smallGripped && toCamLen > 1e-4) {
+                // Keep baby lumps at the hand's distance or beyond — never flying toward the camera lens.
+                double toward = vel.x() * cx + vel.z() * cz;
+                if (toward > 0.0) vel = new Vec(vel.x() - cx * toward, vel.y(), vel.z() - cz * toward);
+            }
+            FRAGMENTS.addLast(new Fragment(origin, vel, shard.size(), look, tint, air, vomit, maxTrace, nowTick));
+        }
         if (vomit) {
             var core = HairWoundAssets.coreColourFor(asset);
             var deep = HairWoundAssets.deepFillingFor(asset);
@@ -491,13 +503,21 @@ public final class BodyEffectsRenderer {
         return y.getPosition(partialTick).add(pt.x, pt.y, pt.z);
     }
 
-    /** Sample a world point on the arm-draped baby gush curve (mouth -> over hand top -> over front edge -> straight drop). */
+    /** Smooth Catmull-Rom interpolation along the arm-draped baby gush control points (no sharp piecewise elbows). */
     private static Vec3 samplePath(Vec3[] pts, float u) {
         int n = pts.length - 1;
         float f = Math.clamp(u, 0f, 1f) * n;
         int i = Math.min(n - 1, (int) f);
-        float frac = f - i;
-        return pts[i].lerp(pts[i + 1], frac);
+        float t = f - i;
+        Vec3 p0 = pts[Math.max(0, i - 1)];
+        Vec3 p1 = pts[i];
+        Vec3 p2 = pts[i + 1];
+        Vec3 p3 = pts[Math.min(n, i + 2)];
+        double t2 = t * t, t3 = t2 * t;
+        double x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+        double y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+        double z = 0.5 * ((2 * p1.z) + (-p0.z + p2.z) * t + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3);
+        return new Vec3(x, y, z);
     }
 
     /** Keep a falling point strictly clear of the gripping forearm cross-section along the chosen outward edge axis. */
@@ -588,7 +608,7 @@ public final class BodyEffectsRenderer {
             }
         }
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(mouth));
-        int segs = 12;
+        int segs = 16;
         if (widthCurve > 0.02f) {
             for (int i = 0; i < segs; i++) {
                 float u0 = (float) i / segs * pour, u1 = (float) (i + 1) / segs * pour;
@@ -606,15 +626,15 @@ public final class BodyEffectsRenderer {
                 if (side.lengthSqr() < 1e-8) side = new Vec3(-s.forward.z, 0, s.forward.x);
                 else side = side.normalize();
                 var toward = toCam.lengthSqr() < 1e-8 ? s.forward : toCam.normalize();
-                int rgb = (i & 1) == 0 ? s.baseRgb : s.deepRgb;
+                // Cylindrical shading across the width (deep edges, base mid, gloss highlight) without horizontal zebra bands.
                 var a0 = p0.add(side.scale(-w0)); var b0 = p0.add(side.scale(w0));
                 var a1 = p1.add(side.scale(-w1)); var b1 = p1.add(side.scale(w1));
                 vertex(mat, out, (float) a0.x, (float) a0.y, (float) a0.z, .5f, .5f, s.deepRgb, 255, light);
-                vertex(mat, out, (float) b0.x, (float) b0.y, (float) b0.z, .5f, .5f, rgb, 255, light);
-                vertex(mat, out, (float) b1.x, (float) b1.y, (float) b1.z, .5f, .5f, rgb, 255, light);
+                vertex(mat, out, (float) b0.x, (float) b0.y, (float) b0.z, .5f, .5f, s.baseRgb, 255, light);
+                vertex(mat, out, (float) b1.x, (float) b1.y, (float) b1.z, .5f, .5f, s.baseRgb, 255, light);
                 vertex(mat, out, (float) a1.x, (float) a1.y, (float) a1.z, .5f, .5f, s.deepRgb, 255, light);
-                float gw0 = w0 * 0.45f, gw1 = w1 * 0.45f;
-                int rgb2 = i < 4 ? s.glossRgb : s.baseRgb;
+                float gw0 = w0 * 0.42f, gw1 = w1 * 0.42f;
+                int rgb2 = i < 6 ? s.glossRgb : s.baseRgb;
                 var lift = toward.scale(0.002);
                 var c0 = p0.add(lift).add(side.scale(-gw0)); var d0 = p0.add(lift).add(side.scale(gw0));
                 var c1 = p1.add(lift).add(side.scale(-gw1)); var d1 = p1.add(lift).add(side.scale(gw1));
