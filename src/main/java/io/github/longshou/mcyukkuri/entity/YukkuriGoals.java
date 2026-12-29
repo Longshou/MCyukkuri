@@ -369,10 +369,10 @@ final class YukkuriGoals {
         executor(destination);
         // Plain incidental looks and an undirected stroll stay below all chosen work.
         wildLook = new WildLookAroundGoal(owner);
-        goalSelector.addGoal(9, idleLook = presentationGoals.bind(PresentationGoals.WILD_LOOK_AROUND, idleGoal(wildLook), wildLook));
-        goalSelector.addGoal(9, idleWalk = presentationGoals.bind(PresentationGoals.ROAMING, idleGoal(roaming), roaming));
-        goalSelector.addGoal(10, playerLook = idleGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F)));
-        goalSelector.addGoal(11, randomLook = idleGoal(new RandomLookAroundGoal(owner)));
+        goalSelector.addGoal(9, idleLook = presentationGoals.bind(PresentationGoals.WILD_LOOK_AROUND, idleGoal(wildLook, true), wildLook));
+        goalSelector.addGoal(9, idleWalk = presentationGoals.bind(PresentationGoals.ROAMING, idleGoal(roaming, false), roaming));
+        goalSelector.addGoal(10, playerLook = idleGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F), true));
+        goalSelector.addGoal(11, randomLook = idleGoal(new RandomLookAroundGoal(owner), true));
     }
 
     /** Register every voluntary executor at the one shared priority below fixed reflex/control and above idle wandering/looks. */
@@ -397,20 +397,19 @@ final class YukkuriGoals {
         }
     }
 
-    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed, under a claimed duty, or holding an addressee look. */
-    private Goal idleGoal(Goal delegate) {
+    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed, under a claimed duty, or (for look goals) holding an addressee look. */
+    private Goal idleGoal(Goal delegate, boolean lookGoal) {
         boolean walks = delegate.getFlags().contains(Goal.Flag.MOVE);
-        boolean lookOnly = !walks && delegate.getFlags().contains(Goal.Flag.LOOK);
         return new Goal() {
             { setFlags(delegate.getFlags()); }
             @Override public boolean canUse() {
                 return !(walks && owner.pet().care().walk().towed())
-                        && !(lookOnly && owner.holdingAddressLook())
+                        && !(lookGoal && owner.holdingAddressLook())
                         && basicFree(false) && delegate.canUse();
             }
             @Override public boolean canContinueToUse() {
                 return !(walks && owner.pet().care().walk().towed())
-                        && !(lookOnly && owner.holdingAddressLook())
+                        && !(lookGoal && owner.holdingAddressLook())
                         && delegate.canContinueToUse();
             }
             @Override public boolean isInterruptable() { return delegate.isInterruptable(); }
