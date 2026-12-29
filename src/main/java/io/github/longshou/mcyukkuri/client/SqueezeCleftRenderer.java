@@ -198,7 +198,7 @@ final class SqueezeCleftRenderer {
         var dir = new Vector3f(0f, 0f, 1f);
         var origin = new Vector3f(pt.x, pt.y, -24f);
         var hit = mesh.ray(origin, dir, null, List.of());
-        if (hit != null && mesh.valid(hit)) {
+        if (hit != null && mesh.valid(new BodyWound.Site(hit.triangle(), hit.u(), hit.v()))) {
             pt.set(mesh.anchor(hit));
             norm.set(mesh.normal(hit.triangle()));
             if (norm.lengthSquared() < 1e-6f) norm.set(0f, 0f, -1f);
