@@ -836,7 +836,8 @@ public final class ForageTrip extends DriveGoal {
                 // A hunter keeps behind its leader on the way out.
                 var chief = role == Role.HUNTER ? CommonHunt.chief(entity) : null;
                 if (chief != null && chief.forageTrip() != null && chief.forageTrip().phase() == Phase.OUT && entity.distanceToSqr(chief) > 7 * 7) { travel(chief.blockPosition()); return; }
-                travel(dest, () -> horizontal(dest) < 6);
+                var aim = dest; // the walk is still asked how far it got while the trip is being ended and dest is gone
+                travel(aim, () -> horizontal(aim) < 6);
             }
             case GATHER -> gather(activeDen);
             case BACK -> {
