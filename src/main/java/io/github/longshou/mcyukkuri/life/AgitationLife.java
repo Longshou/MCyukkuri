@@ -294,6 +294,8 @@ public final class AgitationLife {
         if (entity.isCommandPlaying()) return "command";
         if (entity.operations().active()) return "operation";
         if (entity.pet().busy()) return "pet_busy";
+        String wear = FamilyData.mateWearRefusal(entity, null);
+        if (wear != null) return wear;
         if (entity.isInWaterOrBubble()) return "water";
         if (entity.isOnFire()) return "fire";
         if (!acting && requireGround && !grounded()) return "airborne";
@@ -465,7 +467,7 @@ public final class AgitationLife {
         return other != entity && other.isAlive() && other.level() == entity.level() && other.family().adult()
                 && !other.body().dying() && other.body().coreIntact()
                 && !other.profile().dangerToYukkuri() && !other.inert() && !other.isPassenger() && !other.isVehicle()
-                && !other.isCommandPlaying() && !other.operations().active() && !other.pet().busy()
+                && !other.isCommandPlaying() && !other.operations().active() && !other.pet().busy() && FamilyData.mateWearRefusal(entity, other) == null
                 && !other.family().laboring() && !other.family().birthDuty()
                 && !other.life().sedated() && !other.life().isSleeping() && !other.isInWaterOrBubble()
                 && !other.isOnFire() && !other.agitation().agitated() && !other.agitation().held()

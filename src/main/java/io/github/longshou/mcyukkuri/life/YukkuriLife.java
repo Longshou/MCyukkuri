@@ -1652,9 +1652,13 @@ public final class YukkuriLife {
     public boolean wetPastTolerance() {
         return wetness >= RainShelter.tolerance(personality.boldness(), personality.intelligence());
     }
-    /** The one shared question for every body: does rain fall on this body where it stands (whole footprint, hat height, leaking shelter included)? */
+    /** Wetness gained per second from rain reaching the skin (0 while wearing a raincoat). */
+    public float rainWetGain() {
+        return entity.pet().care().raincoated() ? 0f : entity.subspecies().waterGain(3);
+    }
+    /** The one shared question for every body: does rain fall on this body's skin (whole footprint, hat height, leaking shelter; blocked by a raincoat)? */
     public boolean rainOnBody() {
-        return Sky.rainOn(entity);
+        return rainWetGain() > 0f && Sky.rainOn(entity);
     }
 
     ServerLevel level() { return (ServerLevel)entity.level(); }
@@ -1814,7 +1818,7 @@ public final class YukkuriLife {
                 wetness = 0;
             } else {
                 if (entity.isInWaterOrBubble()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(8));
-                else if (rainOnBody()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(3));
+                else if (rainOnBody()) wetness = Math.min(100, wetness + rainWetGain());
                 else wetness = Math.max(0, wetness - io.github.longshou.mcyukkuri.body.MoldContagion.dryRate(hygiene));
                 if (!entity.isInWaterOrBubble() && wetness >= YukkuriConfig.WET_DAMAGE_THRESHOLD.get() && ageTicks % 100 == 0) {
                     float before = entity.getHealth();
@@ -2315,7 +2319,8 @@ public final class YukkuriLife {
         }
         // Getting out of the rain is the status module's weather reaction (WeatherReaction.WeatherGoal); here only the walk back to the own nest.
         if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && !entity.settlement().underway()
-                && !ParentCarry.awaitsCarrier(entity) && !comfortDue()) {
+                && !ParentCarry.awaitsCarrier(entity) && !comfortDue()
+                && (!entity.pet().care().raincoated() || wetPastTolerance())) {
             var nest = homeStand();
             if (nest != null && !fliesHome(nest) && covered(nest)) want(out, Want.RAIN_HOME, "rain", nest, comfortDue(), covered(nest), shutOut(nest));
         }
@@ -3712,7 +3717,7 @@ public final class YukkuriLife {
     /** Reasons to give up the window at once, through {@link #endFoodGlass}: the ordinary life needs and dangers. */
     private boolean foodGlassInterrupted() {
         return BehaviorContinuity.emergency(entity) || hasUrgentNonFoodNeed() || temperature.unsafeSleep()
-                || rainOutside() && !covered(entity.blockPosition());
+                || rainOnBody();
     }
 
     /** At the stand with the pane too high to press: 120 to 400 ticks of looking in, longer when hungry and bold, shorter when afraid. */
@@ -3776,7 +3781,7 @@ public final class YukkuriLife {
                 || hotFloor().active() || nonBegThreat || entity.waterDistress().active()
                 || isSleeping() || mealTicks() > 0
                 || toiletPressure() >= 90 || entity.inHostileWater() || entity.isOnFire() || wetness > 40
-                || temperature.unsafeSleep() || rainOutside() && !covered(entity.blockPosition());
+                || temperature.unsafeSleep() || rainOnBody();
     }
 
     private LivingEntity resolveBegPerson() {

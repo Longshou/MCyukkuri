@@ -321,7 +321,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 int headwear = entity.visibleHeadwear();
                 var shape = new YukkuriModel.RemainsInputs(0, 0, 1f, entity.subspeciesFlags(), entity.hasVisibleAccessory(),
                         Headwear.nativeVisual(headwear), entity.visibleHairLoss(), entity.visibleMedal(),
-                        entity.visibleWear(), Headwear.visualJunk(headwear));
+                        entity.visibleWear() & CareWearRenderer.RAINCOAT, Headwear.visualJunk(headwear));
                 SplitHalfMesh.get(entity.assetId(), offeredLook, shape)
                         .renderHalves(splitLook, u, r, sx, sy, sz, r, sx, sy, sz, 0, pose, buffers, packedLight, overlay);
                 pose.popPose();
@@ -412,8 +412,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             var anatomy=reproduction.anatomy();
             model.setReproductiveAnatomy(anatomy);
             if(!carried)ParentCarryPresentation.configure(entity,model,heldNow,partialTick);
-            // The worn wrap lies under the hair; the model lifts the hair over it as it draws (CareWearRenderer.clearHair).
-            int wear=preview||!hatCarrier&&!carried?entity.visibleWear():0;
+            // The worn wrap lies under the hair; the model lifts the hair over it as it draws (CareWearRenderer.clearHair). A coat stays on in every pose.
+            int wear=preview||!hatCarrier&&!carried?entity.visibleWear():entity.visibleWear()&CareWearRenderer.RAINCOAT;
             model.setWear(wear);
             var wallClearance=preview||operated?null:clearance.nearby(source,model,action,partialTick,start,(wear&CareWearRenderer.PAPER_COVER)!=0);
             boolean adultPose = AgitationPresentation.selected(entity);
@@ -444,6 +444,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             MomentEmote.mark(entity,expression,model,partialTick,pose,buffers,packedLight,overlay);
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
+            if((wear&CareWearRenderer.RAINCOAT)!=0)RaincoatRenderer.render(model.takeRaincoat(),pose,buffers,packedLight,overlay);
             KotatsuTable.render(entity,model,RenderType.eyes(textureAt(entity,expression)),partialTick,pose,buffers,packedLight,overlay);
             // The house body is too small for a rope; its lead still ends at the entity's leash offset.
             if(source.isLeashed()&&!entity.profile().houseBody())LeashLoopRenderer.render(model.leashRing(wear),pose,buffers,packedLight,overlay);

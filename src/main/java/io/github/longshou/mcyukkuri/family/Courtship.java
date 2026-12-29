@@ -313,6 +313,7 @@ final class Courtship {
     private static boolean contactReady(YukkuriEntity body) {
         var s = Participation.snapshot(body);
         return s.physicalBase(s.aboard(), false, false) && !body.isVehicle()
+                && FamilyData.mateWearRefusal(body, null) == null
                 && !body.pet().busy() && body.body().coreIntact()
                 && !body.grieving() && !body.predator().active();
     }
@@ -423,6 +424,7 @@ final class Courtship {
         var s = Participation.snapshot(o.entity());
         boolean fertile = !o.sterile() || allowBellyCutHouseFather && o.entity().profile().houseBody() && !o.entity().subspecies().deficient();
         return o.entity().status().identity().canConceive()&&o.adult()&&fertile&&!o.elder()&&(o.recovery()==0||allowStalkRecovery)
+                &&FamilyData.mateWearRefusal(o.entity(),null)==null
                 &&s.physicalBase(s.aboard(), false, false)&&o.entity().body().coreIntact()
                 &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
                 &&!o.entity().pet().busy()&&!o.entity().grieving()

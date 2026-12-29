@@ -46,6 +46,7 @@ final class PoseNeighbors {
         if (event.getLevel().isClientSide() && event.getEntity() instanceof YukkuriEntity actor) {
             actors.removeIf(peer -> peer == actor);
             projections.remove(actor);
+            YukkuriModel.leave(actor);
             invalidate();
         }
     }

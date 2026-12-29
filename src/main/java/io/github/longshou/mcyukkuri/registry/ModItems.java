@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.item.HouseEggItem;
 import io.github.longshou.mcyukkuri.item.HouseholdSprayItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
 import io.github.longshou.mcyukkuri.interaction.RestraintTableBlock;
+import io.github.longshou.mcyukkuri.item.RaincoatItem;
 import io.github.longshou.mcyukkuri.item.RemainsItem;
 import io.github.longshou.mcyukkuri.item.SupplyItem;
 import io.github.longshou.mcyukkuri.item.SwaddleItem;
@@ -85,6 +86,8 @@ public final class ModItems {
     public static final DeferredItem<RemainsItem> REMAINS=ITEMS.register("yukkuri_remains",()->new RemainsItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<SwaddleItem> SWADDLE_CLOTH = ITEMS.register("swaddle_cloth",
             () -> new SwaddleItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<RaincoatItem> RAINCOAT = ITEMS.register("raincoat",
+            () -> new RaincoatItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<CompanionCordItem> COMPANION_CORD = ITEMS.register("companion_cord",
             () -> new CompanionCordItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> FOOD_BOWL = ITEMS.registerSimpleBlockItem("food_bowl", ModBlocks.FOOD_BOWL);

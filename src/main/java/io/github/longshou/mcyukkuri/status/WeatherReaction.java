@@ -29,6 +29,7 @@ import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.SideContact;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.RaincoatRules;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.SearchBudget;
@@ -187,6 +188,7 @@ public final class WeatherReaction {
     static final float DRY_NUTRITION = RainShelter.DRY_NUTRITION;
     public static boolean keepDry(YukkuriEntity animal) {
         if (!Reactions.prey(animal) || !animal.level().isRaining() || Sky.rainOn(animal)
+                || animal.pet().care().raincoated()
                 || animal.status().reactions().weather().running()) return false;
         if (BehaviorContinuity.emergency(animal) || animal.family().birthDuty()
                 || animal.life().leavingFoundShelter() || animal.social().fetchingOwnHat()
@@ -202,8 +204,10 @@ public final class WeatherReaction {
         if (sky == Sky.SNOW) return y.life().temperature().cold();
         if (!sky.wet()) return false;
         boolean darkening = y.level().getRainLevel(1.0f) >= 0.35f || sky == Sky.STORM;
-        return y.life().wetPastTolerance()
-                || RainShelter.darkeningEarlyCover(darkening, sky == Sky.STORM, y.life().personality().intelligence(), y.family().adult());
+        var p = y.life().personality();
+        float tol = RainShelter.tolerance(p.boldness(), p.intelligence());
+        return RaincoatRules.fleesRain(y.pet().care().raincoated(), y.life().wetness(), tol,
+                RainShelter.darkeningEarlyCover(darkening, sky == Sky.STORM, p.intelligence(), y.family().adult()));
     }
     private double coverDesireNow() {
         var p = y.life().personality();
@@ -306,7 +310,8 @@ public final class WeatherReaction {
         if (!Reactions.freeForWeather(y) || y.isPanicking()) return false;
         if (stage == Stage.FLOOD) return true;
         if (stage == Stage.RUN || stage == Stage.SEARCH)
-            return (y.level().isRaining() || y.habitat().leaking()) && !y.social().fetchingOwnHat();
+            return (y.level().isRaining() || y.habitat().leaking()) && !y.social().fetchingOwnHat()
+                    && (!y.pet().care().raincoated() || y.life().wetPastTolerance());
         // Let a wet body finish shaking off lethal water before pressing needs pull it back toward forage.
         if (stage == Stage.SHAKE) return true;
         if (pressing()) return false;

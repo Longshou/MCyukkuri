@@ -17,6 +17,11 @@ from collections import Counter
 from pathlib import Path
 
 
+# One answer of the server: building a field is a single tick that takes 30 s and more on a loaded cloud machine (12-29: eight runs lost
+# at 30 s before their scene began). A server that hangs is still found, by the scene's own deadline.
+RCON_TIMEOUT_S = 120
+
+
 def git_common_root(worktree):
     return Path(subprocess.check_output(
         ['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], cwd=worktree, text=True).strip()).parent
@@ -212,7 +217,7 @@ def free_port():
 
 
 class Rcon:
-    def __init__(self, port, password, timeout=30):
+    def __init__(self, port, password, timeout=RCON_TIMEOUT_S):
         self.sock = socket.create_connection(('127.0.0.1', port), timeout=timeout)
         self.buf = b''
         try:
@@ -259,7 +264,7 @@ class Rcon:
             out.append(body)
 
 
-def run_cmd(st, cmd, timeout=30):
+def run_cmd(st, cmd, timeout=RCON_TIMEOUT_S):
     # The vanilla listener sometimes drops a fresh connection; never retry a command already sent.
     for attempt in range(6):
         try:

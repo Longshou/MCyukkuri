@@ -78,6 +78,10 @@ final class RenderPose implements Overlays.Contact {
     private final int headBone,hatBone;
     private LeashRing leashRing;
     private final IceShell iceShell = new IceShell();
+    private RaincoatShell raincoat;
+    private RaincoatShell.Swing hem;
+    private float hemClock;
+    private final Matrix4f hemFrame = new Matrix4f();
     private ReviewMarks.Wet wet;
     private ReviewMarks.Scratch scratchMark;
     private JsonObject reviewActor;
@@ -447,6 +451,7 @@ final class RenderPose implements Overlays.Contact {
         List<Float> pBody=wantPaper?new ArrayList<>():null,pMesh=wantPaper?new ArrayList<>():null,pHat=wantPaper?new ArrayList<>():null;
         Matrix4f localToWall=turn!=null?new Matrix4f(turn).scale(1/16f):new Matrix4f().scale(1/16f);
         Matrix4f wallToLocal=new Matrix4f(localToWall).invert();
+        boolean coated=request.has("raincoat")&&!request.get("raincoat").isJsonNull()&&raincoat(request.getAsJsonObject("raincoat"));
         for(int pi=0;pi<data.getAsJsonArray("parts").size();pi++){
             var part=data.getAsJsonArray("parts").get(pi).getAsJsonObject();
             String organ=part.has("anatomy")?part.get("anatomy").getAsString():"";
@@ -464,7 +469,7 @@ final class RenderPose implements Overlays.Contact {
             if (worn != null && replaced.stream().anyMatch(origName::startsWith)) continue;
             // The wall itself hides what the game cuts off a rigid hat (client/WallCut).
             boolean pressed=loose&&!OfflineModel.group(origName).equals("hat");
-            for(int i=start;i<end;i++){var p=belly>0?grown(i):skin(i);if(yield&&wallYield!=null)wallYield.apply(i,p);
+            for(int i=start;i<end;i++){var p=belly>0?grown(i):skin(i);if(coated)raincoat.clear(i,p);if(yield&&wallYield!=null)wallYield.apply(i,p);
                 if(layered&&rear!=null)rear.transformPosition(p);
                 p.mul(scale);
                 if(wantPaper&&!skipTent){
@@ -559,6 +564,20 @@ final class RenderPose implements Overlays.Contact {
             leashRing.build((vertex, point) -> point.set(output[vertex * 8], output[vertex * 8 + 1], output[vertex * 8 + 2]), scale, false);
             out.add("leash_loop", vertexData(Arrays.copyOf(leashRing.vertices(), leashRing.length()), packed));
         }
+        if (coated) {
+            var mesh = Arrays.copyOf(raincoat.vertices(), raincoat.length());
+            var at = new Vector3f();
+            for (int i = 0; i < mesh.length; i += 8) {
+                at.set(mesh[i], mesh[i + 1], mesh[i + 2]).mul(scale);
+                if (turn != null) turn.transformPosition(at);
+                mesh[i] = at.x; mesh[i + 1] = at.y; mesh[i + 2] = at.z;
+                if (turn == null) continue;
+                turn.transformDirection(at.set(mesh[i + 5], mesh[i + 6], mesh[i + 7]));
+                mesh[i + 5] = at.x; mesh[i + 6] = at.y; mesh[i + 7] = at.z;
+            }
+            out.add("raincoat", vertexData(mesh, packed));
+            if (request.getAsJsonObject("raincoat").has("measure")) out.add("raincoat_fit", raincoatFit(request.getAsJsonObject("raincoat")));
+        }
         if (request.has("iceShell") && !request.get("iceShell").isJsonNull()) {
             var spec = request.getAsJsonObject("iceShell");
             float growth = spec.has("growth") ? spec.get("growth").getAsFloat() : 1f;
@@ -575,6 +594,67 @@ final class RenderPose implements Overlays.Contact {
         var bytes = ByteBuffer.allocate(vertices.length * Float.BYTES).order(ByteOrder.LITTLE_ENDIAN);
         bytes.asFloatBuffer().put(vertices);
         return new JsonPrimitive(Base64.getEncoder().encodeToString(bytes.array()));
+    }
+
+    /** The raincoat round this frame's body: "accessories" the worn headwear's part prefixes, "bare" without any of it. */
+    private boolean raincoat(JsonObject spec) {
+        if (raincoat == null) {
+            var parts = new ArrayList<RaincoatShell.Part>();
+            for (var raw : data.getAsJsonArray("parts")) {
+                var part = raw.getAsJsonObject(); String name = part.get("name").getAsString();
+                parts.add(new RaincoatShell.Part(name, start(part), count(part), accessory(spec, name), !organ(part).isEmpty()));
+            }
+            raincoat = new RaincoatShell(rest, 8, parts, bindings);
+        }
+        raincoat.pregnant(shape, belly, contraction);
+        raincoat.bones(world);
+        if (spec.has("clock")) {
+            // the game's hem goes on from frame to frame; "travel" is how far the body has come and "yaw" how far it has turned (degrees) by this clock
+            float clock = spec.get("clock").getAsFloat();
+            var frame = new Matrix4f();
+            if (spec.has("travel")) frame.translate(new Vector3f(Rig.floats(spec.getAsJsonArray("travel"))));
+            if (spec.has("yaw")) frame.rotateY((float) Math.toRadians(spec.get("yaw").getAsFloat()));
+            if (hem == null || clock < hemClock) hem = new RaincoatShell.Swing();
+            float drawScale = spec.has("drawScale") ? spec.get("drawScale").getAsFloat() : 1f;
+            raincoat.swing(hem, new Matrix4f(frame).invert().mul(hemFrame), clock - hemClock, spec.has("hangs") && spec.get("hangs").getAsBoolean(), drawScale);
+            hemClock = clock; hemFrame.set(frame);
+        }
+        return raincoat.build((vertex, out) -> out.set(belly > 0 ? grown(vertex) : skin(vertex)), world[root], raincoatShown(spec), false);
+    }
+    private java.util.function.IntPredicate raincoatShown(JsonObject spec) {
+        boolean bare = spec.has("bare") && spec.get("bare").getAsBoolean();
+        return index -> !bare || !accessory(spec, data.getAsJsonArray("parts").get(index).getAsJsonObject().get("name").getAsString());
+    }
+    private static boolean accessory(JsonObject spec, String name) {
+        for (var prefix : spec.getAsJsonArray("accessories")) if (name.startsWith(prefix.getAsString())) return true;
+        return false;
+    }
+    /** How far the farthest skin or hair point comes out of the cloth, and how deep hair that hangs over the coat sinks into it (standard units). */
+    private JsonObject raincoatFit(JsonObject spec) {
+        float[] worst = {-Float.MAX_VALUE, 0}, place = new float[3]; String[] where = {"", ""};
+        raincoat.covered(raincoatShown(spec), (part, vertex) -> {
+            float out = raincoat.outside(belly > 0 ? grown(vertex) : skin(vertex));
+            if (out > worst[0]) { var at = belly > 0 ? grown(vertex) : skin(vertex); place[0] = at.x; place[1] = at.y; place[2] = at.z; worst[0] = out; where[0] = data.getAsJsonArray("parts").get(part).getAsJsonObject().get("name").getAsString(); }
+        });
+        for (var raw : data.getAsJsonArray("parts")) {
+            var part = raw.getAsJsonObject();
+            for (int i = start(part); i < start(part) + count(part) && i < rest.length / 8; i += 5) if (raincoat.hanging(i)) {
+                var point = skin(i); boolean above = raincoat.offSkin(point); raincoat.clear(i, point);
+                float out = above ? raincoat.outside(point) : Float.NaN;
+                if (out < worst[1]) { worst[1] = out; where[1] = part.get("name").getAsString(); }
+            }
+        }
+        // the belly as it is drawn, rounder than the model's own panes
+        if (belly > 0) for (int i = 0; i < bellySkin.cornerCount(); i++) {
+            var at = new Vector3f(); bellySkin.corner(i, at);
+            float out = raincoat.outside(at);
+            if (out > worst[0]) { place[0] = at.x; place[1] = at.y; place[2] = at.z; worst[0] = out; where[0] = "belly"; }
+        }
+        var fit = new JsonObject();
+        fit.addProperty("openings", raincoat.openings()); fit.addProperty("pockets", raincoat.pockets());
+        fit.addProperty("strays", raincoat.strays((vertex, out) -> out.set(belly > 0 ? grown(vertex) : skin(vertex)), raincoatShown(spec)));
+        fit.addProperty("out", worst[0]); fit.add("out_at", OfflineModel.array(place)); fit.addProperty("out_part", where[0]); fit.addProperty("sunk", worst[1]); fit.addProperty("sunk_part", where[1]);
+        return fit;
     }
 
     private boolean buildIceShell(float[] output, float scale, float growth, int crack) {

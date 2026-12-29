@@ -22,6 +22,9 @@ LeashLoopRenderer draws round a leashed body: a brown ramp rising along the (x +
 eight texels, with a darker shadow line crossing it every seven texels along x (ROPE_PITCH, LEASH_ROPE_SHADOW). Drawn from
 this ramp alone; no vanilla lead pixels.
 
+raincoat_wear.png, 256x256: the hooded raincoat that pose/RaincoatShell wraps round the body, plain cloth and its stitches (raincoat_sheet;
+the rectangles of pose/RaincoatTailor follow it).
+
 Run this file to rewrite the snapshots in art/props/pet-goods/; scripts/export_pet_goods_icons.py ships them to
 textures/misc/. --check is read-only.
 """
@@ -610,9 +613,63 @@ def cold_stiff_ice():
     return sheet
 
 
+OILCLOTH = ['#b8860c', '#dcaa14', '#f0c81e', '#fcdc30', '#ffe95c', '#fff4a4']   # beeswaxed leather, dyed yellow: lemon, not the gold of blond hair
+STITCH, STITCH_LIT = '#a8790a', '#d29f12'                                            # waxed thread, a little darker than the cloth it closes
+COAT_LINING = ['#7a5c14', '#94721c', '#a88424']                                    # the cloth's own inside, in shade
+PEG = ['#3c2414', '#5c3a1e', '#7c5430', '#a0744a']
+# charts of the cloth {x, y, w, h}, as in RaincoatTailor
+WALL, SKIRT, CROWN, FRONT = (0, 0, 216, 48), (0, 48, 244, 24), (0, 72, 88, 60), (88, 72, 92, 28)
+EDGE_ROW = 42                                              # the row of the wall chart at the hood's lower edge
+
+
+def raincoat_sheet():
+    """The raincoat of pose/RaincoatShell and pose/RaincoatTailor, 256x256: plain oilcloth and its stitches, nothing else. The charts are the
+    resting cloth unrolled at six texels a unit: the hood's walls (the middle of the back in the middle, the hood's edge at EDGE_ROW, below
+    it the cape), the sides and back of the skirt down to the hem, the crown seen from above, the front of the skirt. Then the plain cloth,
+    the edge of the hood, the edge and the stitched seam of the openings, the inside, the peg, its cord, the shade in an opening."""
+    sheet = Image.new('RGBA', (256, 256), rgba(OILCLOTH[3]))
+
+    def put(x, y, colour):
+        sheet.putpixel((x, y), rgba(colour))
+
+    def fill(x0, y0, w, h, colour):
+        for y in range(h):
+            for x in range(w):
+                put(x0 + x, y0 + y, colour(x, y))
+
+    def row(x0, y, w):                                     # stitches of two, a gap of two
+        for x in range(w):
+            if x % 4 < 2:
+                put(x0 + x, y, STITCH if x % 4 == 0 else STITCH_LIT)
+
+    def seam(x, y0, h):                                    # two pieces of cloth meet: the fold between them, stitched beside it
+        for y in range(h):
+            put(x, y0 + y, OILCLOTH[2])
+            if y % 4 < 2:
+                put(x + 2, y0 + y, STITCH if y % 4 == 0 else STITCH_LIT)
+    seam(CROWN[0] + CROWN[2] // 2, CROWN[1], CROWN[3])
+    seam(WALL[2] // 2, 0, WALL[3])
+    for x in (SKIRT[2] // 2, SKIRT[2] // 2 - 62, SKIRT[2] // 2 + 62):
+        seam(x, SKIRT[1], SKIRT[3])
+    row(0, WALL[3] - 3, WALL[2])                           # the cape's edge
+    row(0, SKIRT[1] + SKIRT[3] - 4, SKIRT[2]); row(FRONT[0], FRONT[1] + FRONT[3] - 4, FRONT[2])        # the hem
+    for x0, y, w in ((0, WALL[3] - 1, WALL[2]), (0, SKIRT[1] + SKIRT[3] - 1, SKIRT[2]), (FRONT[0], FRONT[1] + FRONT[3] - 1, FRONT[2])):
+        for x in range(w):
+            put(x0 + x, y, OILCLOTH[2])                    # the turned edge
+    fill(0, 134, 192, 6, lambda x, y: OILCLOTH[(2, 3, 3, 3, 3, 2)[y]]); row(0, 136, 192)               # the edge of the hood
+    fill(0, 142, 192, 2, lambda x, y: OILCLOTH[2 - y])                                                 # the turned edge of an opening
+    fill(0, 146, 192, 4, lambda x, y: OILCLOTH[3]); row(0, 147, 192)                                   # the seam round it
+    fill(200, 74, 16, 16, lambda x, y: COAT_LINING[1 if (x * 3 + y * 5) % 11 else 2])
+    fill(200, 92, 8, 8, lambda x, y: PEG[3 if y == 1 else 0 if y in (0, 7) else 1 if x in (2, 5) else 2])
+    fill(212, 92, 8, 8, lambda x, y: PEG[1 if y % 4 else 2])
+    fill(224, 74, 16, 16, lambda x, y: COAT_LINING[0] if (x + 2 * y) % 7 else '#6a4e10')
+    return sheet
+
+
 def outputs():
     out = {SNAPSHOT / 'swaddle_leaf_wear.png': png(leaf_sheet()), SNAPSHOT / 'swaddle_trim.png': png(trim_sheet()),
-           SNAPSHOT / 'leash_rope.png': png(leash_rope()), SNAPSHOT / 'cold_stiff_ice.png': png(cold_stiff_ice())}
+           SNAPSHOT / 'leash_rope.png': png(leash_rope()), SNAPSHOT / 'cold_stiff_ice.png': png(cold_stiff_ice()),
+           SNAPSHOT / 'raincoat_wear.png': png(raincoat_sheet())}
     for name, draw in FABRICS.items():
         out[SNAPSHOT / 'swaddle' / f'{name}.png'] = png(tile(draw))
     return out

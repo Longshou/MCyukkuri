@@ -714,10 +714,11 @@ public final class MindLife {
         if (threat != ThreatReaction.Stage.NONE) put("threat", 1.5f);
         if (life.temperature().cold()) put("cold", 1);
         if (life.wetness() >= 60) put("soaked", 1);
-        // Weather presses only on a body exposed to it (outdoors, partial floor, leaf gap, or leaking home).
-        if (life.rainOnBody()) {
-            var sky = Sky.open(entity.level(), entity.blockPosition());
-            if (sky.wet()) put(sky == Sky.STORM ? "thunder" : "rain", sky == Sky.STORM ? 5 : 2.5f);
+        // Rain wetting presses only when water reaches skin; thunder frightens outdoors regardless of a raincoat.
+        var openSky = Sky.open(entity.level(), entity.blockPosition());
+        if (Sky.rainOn(entity) && openSky == Sky.STORM) put("thunder", 5);
+        else if (life.rainOnBody()) {
+            if (openSky.wet()) put("rain", 2.5f);
             else if (entity.habitat().leaking()) put("rain", 2.5f);
         }
         if (entity.habitat().vagrant()) put("homeless", .3f);
@@ -750,7 +751,7 @@ public final class MindLife {
         // a house's comfort gives way little by little as the longing for another home grows
         if (atHome(identity) && !lonely && !lonelySleepHold && longing < 1) put("home", longing - 1);
         if (lonelySleepHold) put("lonely_sleep", 1);
-        if (!life.rainOnBody() && Sky.open(entity.level(), entity.blockPosition()).wet() && hasKinNearby(6))
+        if (!Sky.rainOn(entity) && Sky.open(entity.level(), entity.blockPosition()).wet() && hasKinNearby(6))
             put("family_shelter", -1.5f);
         if (comforted()) put("comfort", -6);
         float rate = 0, comfort = soothed;
