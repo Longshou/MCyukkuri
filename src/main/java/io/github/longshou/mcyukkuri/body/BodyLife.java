@@ -305,7 +305,7 @@ public final class BodyLife {
         float total=0f;for(var w:open)total+=w.leakLoss();
         if(total<=0f)return 0f;
         float before=entity.getHealth();
-        damage(source!=null?source:entity.damageSources().generic(),Math.min(1.2f,total*Math.max(0.35f,force)),LEAK);
+        damage(source!=null?source:entity.damageSources().generic(),Math.min(0.45f,total*0.45f*Math.max(0.35f,force)),LEAK);
         float loss=Math.max(0f,before-entity.getHealth());
         if(loss>0f){
             for(var cut:open)emitWound("leak",loss*cut.leakLoss()/total,cut);

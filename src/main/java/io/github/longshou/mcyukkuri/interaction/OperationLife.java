@@ -1121,7 +1121,7 @@ public final class OperationLife {
                                 }
                             }
                         }
-                        if (!limpInHand && squeezeTicks % 18 == 0 && entity.isAlive()) {
+                        if (!limpInHand && squeezeTicks % 32 == 0 && entity.isAlive()) {
                             entity.body().emitSqueezeLeak(force, attack(actor));
                         }
                     }
