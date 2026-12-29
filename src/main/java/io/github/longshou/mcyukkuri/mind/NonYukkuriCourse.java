@@ -93,6 +93,23 @@ public final class NonYukkuriCourse {
     }
 
     /**
+     * Probability that a peaceful non-kin adult approaches to comfort a screaming stage-1 frenzy case.
+     * Driven continuously by warmth, composure, courage, whether the victim is young, affinity and fear;
+     * cold, harsh, very timid, fearful or hostile adults return 0 (and kin always use their own comfort path).
+     */
+    public static double strangerComfortChance(int friendliness, int attachment, int boldness, int selfControl,
+                                               boolean youngVictim, int affinity, int fearOfVictim) {
+        if (affinity < 0 || fearOfVictim >= 40) return 0.0;
+        double warm = 0.55 * unit(friendliness) + 0.25 * unit(attachment) + 0.20 * unit(selfControl);
+        double brave = unit(boldness);
+        double agePull = youngVictim ? 0.12 : 0.0;
+        double bond = 0.18 * Math.clamp(affinity / 40.0, 0.0, 1.0) - 0.35 * Math.clamp(fearOfVictim / 40.0, 0.0, 1.0);
+        double score = 0.65 * warm + 0.35 * brave + agePull + bond;
+        if (score < 0.58) return 0.0;
+        return Math.clamp((score - 0.58) / 0.42 * 0.70, 0.0, 0.70);
+    }
+
+    /**
      * Advances the pre-onset breakdown clock by one tick.
      *
      * <p>An acute blow (or standing pressure) at or above {@code breakpoint} advances toward onset even when only

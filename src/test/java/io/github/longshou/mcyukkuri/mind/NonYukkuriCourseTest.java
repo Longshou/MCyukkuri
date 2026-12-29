@@ -163,4 +163,20 @@ class NonYukkuriCourseTest {
         for (int t = 0; t < 1700; t++) afterHit = NonYukkuriCourse.stepFrenzyRecovery(afterHit, false, false, false, true);
         assertTrue(afterHit < sceneGoal, "post-hit stranger alone must not snap recovery in non_yukkuri_course: " + afterHit + " >= " + sceneGoal);
     }
+
+    @Test void peacefulStrangerComfortsFrenzyByTemperNeverWhenHarshFearfulOrDisliked() {
+        double warmYoung = NonYukkuriCourse.strangerComfortChance(80, 70, 65, 70, true, 0, 0);
+        double warmAdult = NonYukkuriCourse.strangerComfortChance(80, 70, 65, 70, false, 0, 0);
+        double warmLiked = NonYukkuriCourse.strangerComfortChance(80, 70, 65, 70, true, 20, 0);
+        double timid = NonYukkuriCourse.strangerComfortChance(80, 70, 10, 50, true, 0, 0);
+        assertTrue(warmYoung > 0.3 && warmYoung <= 0.70, "warmYoung=" + warmYoung);
+        assertTrue(warmAdult > 0.0 && warmAdult < warmYoung, "warmAdult=" + warmAdult + " warmYoung=" + warmYoung);
+        assertTrue(warmLiked > warmYoung, "warmLiked=" + warmLiked);
+        assertTrue(timid < warmYoung, "timid=" + timid);
+        // Harsh/selfish, disliked, and fearful strangers stay away.
+        assertEquals(0.0, NonYukkuriCourse.strangerComfortChance(15, 20, 70, 30, true, 0, 0));
+        assertEquals(0.0, NonYukkuriCourse.strangerComfortChance(80, 70, 65, 70, true, -1, 0));
+        assertEquals(0.0, NonYukkuriCourse.strangerComfortChance(80, 70, 65, 70, true, 0, 40));
+        assertEquals(0.0, NonYukkuriCourse.strangerComfortChance(80, 70, 65, 70, true, 0, 30));
+    }
 }

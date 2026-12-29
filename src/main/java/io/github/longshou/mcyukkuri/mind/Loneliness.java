@@ -35,6 +35,16 @@ public final class Loneliness {
     /** How much faster company heals accumulated alone ticks (relative to elapsed sample time). */
     public static final int HEAL_PEACEFUL = 2, HEAL_KIN = 4;
 
+    /** True when the resolved arrival stand still lies farther than {@code keep} so seeking will not complete on tick 0. */
+    public static boolean shouldSeekResolved(double distToCheckSq, double keep) {
+        return distToCheckSq > keep * keep;
+    }
+
+    /** Loneliness timer carried out of stage-1 frenzy recovery: halves debt and grants at least half a grace interval before relapsing. */
+    public static int afterFrenzyRecovery(int aloneTicks, int grace) {
+        return Math.min(Math.max(0, aloneTicks) / 2, Math.max(0, grace / 2));
+    }
+
     private Loneliness() {}
 
     /** Continuous need for company in [0, 1] from attachment and timidity. */

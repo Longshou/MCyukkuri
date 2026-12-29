@@ -79,10 +79,29 @@ public final class EgressPolicy {
         return Long.compare(distA, distB);
     }
 
+    /** Orders reachable open-sky exits from under cover: higher ground first (preferring a pit rim over its floor), then closer distance. */
+    public static int compareExitAims(int hereX, int hereY, int hereZ, int ax, int ay, int az, int bx, int by, int bz) {
+        int bandA = ay > hereY ? 0 : ay == hereY ? 1 : 2;
+        int bandB = by > hereY ? 0 : by == hereY ? 1 : 2;
+        if (bandA != bandB) return Integer.compare(bandA, bandB);
+        if (bandA == 0 && ay != by) return Integer.compare(by, ay);
+        long distA = (long) (ax - hereX) * (ax - hereX) + (long) (az - hereZ) * (az - hereZ);
+        long distB = (long) (bx - hereX) * (bx - hereX) + (long) (bz - hereZ) * (bz - hereZ);
+        return Long.compare(distA, distB);
+    }
+
     /** True once the body has reached close enough to {@code aim} (within 2 blocks horizontally and at or within 1 block of its height). */
     public static boolean aimReached(int hereX, int hereY, int hereZ, int aimX, int aimY, int aimZ) {
         long dx = hereX - aimX, dz = hereZ - aimZ;
         return dx * dx + dz * dz <= 4 && hereY >= aimY - 1;
+    }
+
+    /** True only once the body has landed on (or rests across the edge of) the upper step, not mid-jump over the lower cell. */
+    public static boolean stepReached(boolean onGround, double hereX, double hereY, double hereZ,
+                                      int stepX, int stepY, int stepZ) {
+        if (!onGround || hereY < stepY - 1e-3) return false;
+        double dx = hereX - (stepX + 0.5), dz = hereZ - (stepZ + 0.5);
+        return dx * dx + dz * dz <= 0.65 * 0.65;
     }
 
     /** Keeps the current egress aim until it is reached, unloaded, or has no viable step left (preventing aim spinning across probes). */

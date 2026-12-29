@@ -494,8 +494,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.operating()) return "operation";
         if (e.predator().active()) return "predator";
         if (e.pet().lessons().directed()) return "social_hold";
-        if (seesThrough(e) || relaxedNeed ? s.nutrition() < 15 || s.energy() < 15
-                : s.urgentNeed()) return "urgent_need";
+        if (!(hurtOne && e.mind().inFrenzy())
+                && (seesThrough(e) || relaxedNeed ? s.nutrition() < 15 || s.energy() < 15 : s.urgentNeed())) return "urgent_need";
         if (!s.awake()) return "sleeping";
         if (e.life().mealTicks() != 0) return "meal";
         if (!e.life().activity().equals(Behaviors.IDLE)) return "life_" + e.life().activity();
@@ -600,6 +600,29 @@ public final class WoundComfort implements CareGoal.Work {
         return null;
     }
 
+    private double strangerFrenzyChance(YukkuriEntity victim) {
+        if (!victim.mind().inFrenzy() || !entity.family().adult() || entity.profile().dangerToYukkuri()
+                || !entity.life().canRecognize(victim) || MoldExile.avoids(entity, victim)
+                || entity.danger().isHostile(victim.getUUID())) return 0.0;
+        var p = entity.life().personality();
+        int affinity = YukkuriWorldData.get(level()).affinity(entity.getUUID(), victim.getUUID());
+        return io.github.longshou.mcyukkuri.mind.NonYukkuriCourse.strangerComfortChance(
+                p.friendliness(), p.attachment(), p.boldness(), p.selfControl(),
+                !victim.family().adult(), affinity, p.fear(victim.getUUID()));
+    }
+
+    /** Kin always qualify (unchanged); for a screaming stage-1 frenzy case, a peaceful non-kin adult may step in by temper. */
+    private String comforterReason(YukkuriEntity victim) {
+        String why = kinReason(victim);
+        if (why == null) return null;
+        return victim.mind().inFrenzy() && strangerFrenzyChance(victim) > 0.0 ? null : why;
+    }
+
+    /** Whether hearing a stage-1 frenzy scream can prompt this body to scan right away for comforting (kin or temper-willing peaceful adult). */
+    public boolean canNoticeFrenzy(YukkuriEntity victim) {
+        return victim.mind().inFrenzy() && (Bonds.comfortFamily(entity, victim) || strangerFrenzyChance(victim) > 0.0);
+    }
+
     private boolean kin(YukkuriEntity victim) { return kinReason(victim) == null; }
 
     /** Why this one is not licking {@code victim} right now (null: it would start). Diagnostic and plan share it. */
@@ -612,7 +635,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (unable != null) return unable;
         var v = victimReason(victim, noticing);
         if (v != null) return v;
-        var k = kinReason(victim);
+        var k = comforterReason(victim);
         if (k != null) return k;
         if (noticing && !entity.hasLineOfSight(victim)) return "no_line_of_sight";
         if (cooldown > 0) return "cooldown_" + cooldown;
@@ -634,7 +657,7 @@ public final class WoundComfort implements CareGoal.Work {
                 .stream().anyMatch(other -> {
                     String forOther = unableReason(entity, other.body().hasLeakingWound());
                     return (forOther == null || forOther.equals("licker_life_" + Behaviors.RETURN_HOME))
-                            && victimReason(other, true) == null && kinReason(other) == null
+                            && victimReason(other, true) == null && comforterReason(other) == null
                             && other.life().personality().fear(entity.getUUID()) < 60 && entity.hasLineOfSight(other);
                 });
     }
@@ -798,6 +821,10 @@ public final class WoundComfort implements CareGoal.Work {
 
     private Desire offer(YukkuriEntity victim) {
         if (active() ? session.reunion : "reunited".equals(needReason(victim))) return CareGoal.offer(entity, victim, "reunion", 90, true);
+        if (!kin(victim) && victim.mind().inFrenzy()) {
+            double chance = strangerFrenzyChance(victim);
+            return CareGoal.offer(entity, victim, "comfort", 25 + 25 * chance, false).aside(Math.min(1, entity.distanceTo(victim) / NOTICE_RANGE));
+        }
         boolean urgent = victim.body().dying() || victim.body().healthRatio() < .35f || victim.body().hasLeakingWound();
         double pressure = Math.max(1 - victim.body().healthRatio(), entity.life().personality().helpProbability(true, urgent));
         // It has it before its eyes: like any thing at a known place it draws the body away from a lesser errand at once.
@@ -816,7 +843,8 @@ public final class WoundComfort implements CareGoal.Work {
         scan.defer(SCAN_TICKS + entity.getRandom().nextInt(20));
         if ("chastened".equals(needReason(found))) return comeToCowedParent(found);
         float roll=entity.getRandom().nextFloat();
-        double chance=entity.life().personality().helpProbability(true,found.body().healthRatio()<.35f);
+        double chance=!kin(found) && found.mind().inFrenzy() ? strangerFrenzyChance(found)
+                : entity.life().personality().helpProbability(true,found.body().healthRatio()<.35f);
         if (roll >= chance) {
             cooldown = KIN_COOLDOWN;
             entity.life().personality().decided("comfort_declined");
