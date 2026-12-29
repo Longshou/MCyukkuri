@@ -315,6 +315,8 @@ public final class YukkuriLife {
     private boolean carrierRestStrandedAsk, carrierRestStranded;
     /** How long (ticks) an ask for a carrier rest waits for the goal to take it; the awake ticks after a carrier rest that a need, a danger or the rain cut short. */
     private static final int CARRIER_REST_ASK = 40, CARRIER_REST_RETRY = 400;
+    /** Game tick of the last carrier rest ended by cold (transient; not saved). */
+    private long carrierColdWakeAt = Long.MIN_VALUE;
     /** Project design: awake ticks that must pass after a short nap before the next roll; transient, not saved. */
     private int napCooldown;
     private static final int NAP_MIN_GAP = 300;
@@ -479,7 +481,10 @@ public final class YukkuriLife {
         carrierRest = false;
         boolean grew = false;
         if(rested) { restWait = restInterval(); grew = entity.family().woke(); }
-        else if (carried) restWait = Math.max(restWait, CARRIER_REST_RETRY);
+        else if (carried) {
+            restWait = Math.max(restWait, CARRIER_REST_RETRY);
+            if ("temperature".equals(cause) && temperature.cold()) carrierColdWakeAt = level().getGameTime();
+        }
         if (carried) {
             // a rested wake greets the morning (the face and the line the bed sleep gives); a need, a danger or the rain that cut it short says nothing of it
             boolean greeted = "rested".equals(cause) && !grew && Performances.play(entity, "neutral.wake", Facts.of("awake"));
@@ -502,8 +507,15 @@ public final class YukkuriLife {
         return true;
     }
 
+    /** Pure read: true after a spent carrier rest was cut short by cold while still aboard and holding energy to escape ashore. */
+    public boolean coldWakeEscapeActive() {
+        return carrierColdWakeAt != Long.MIN_VALUE && temperature.cold() && entity.isPassenger()
+                && !entity.onGround() && energy > 0;
+    }
+
     public void wakeForDanger(String reason) {
         if (!inSleepTask()) return;
+        if (carrierRest && "environment".equals(reason) && temperature.cold()) carrierColdWakeAt = level().getGameTime();
         var cause = "damage".equals(reason) ? SleepWakeMath.WakeCause.DAMAGE
                 : "environment".equals(reason) || "hot_floor".equals(reason) ? SleepWakeMath.WakeCause.ENVIRONMENT
                 : SleepWakeMath.WakeCause.DANGER;
@@ -1860,6 +1872,8 @@ public final class YukkuriLife {
             }
         }
         temperature.tick();
+        if (carrierColdWakeAt != Long.MIN_VALUE && (!entity.isPassenger() || !temperature.cold()))
+            carrierColdWakeAt = Long.MIN_VALUE;
         if (!entity.isAlive() || entity.inert()) return;
         if(inSleepTask() && (entity.isPanicking() || entity.isOnFire() || entity.inHostileWater()
                 || rainOnBody() && !SleepWakeMath.carrierRainSleepAllowed(carrierRest, fatigueActive(), energy)

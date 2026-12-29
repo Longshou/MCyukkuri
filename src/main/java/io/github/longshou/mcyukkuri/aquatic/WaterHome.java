@@ -90,6 +90,43 @@ public final class WaterHome {
         return (distance / speed) * costPerTick;
     }
 
+    /**
+     * Weighs a boat meal or grazing bite against pressing rain/cold ({@code pressure} on 0..100) and remaining paddle
+     * energy. Calm, warm, rested bodies keep {@code baseDesire}; under rain or cold a nearly-full bite waits completely
+     * while deeper hunger rises smoothly toward starving, and paddling bites respect {@code shoreReserve}.
+     */
+    public static double boatFoodDesire(double baseDesire, float nutrition, boolean costsPaddle,
+                                        double pressure, double energy, double shoreReserve) {
+        if (baseDesire <= 0) return 0;
+        if (costsPaddle && energy <= 0) return 0;
+        if (nutrition < io.github.longshou.mcyukkuri.life.HungerDrive.STARVING) return baseDesire;
+        double want = baseDesire;
+        if (pressure > 0) {
+            double hungerUrge = Math.clamp((55.0 - nutrition) / (55.0 - io.github.longshou.mcyukkuri.life.HungerDrive.STARVING), 0.0, 1.0);
+            if (hungerUrge <= 0) return 0;
+            want = Math.min(baseDesire, 100.0 * hungerUrge - pressure * (1.0 - 0.85 * hungerUrge));
+        }
+        if (costsPaddle && energy < shoreReserve) {
+            if (energy < Math.max(2.0, shoreReserve * 0.5) && nutrition >= io.github.longshou.mcyukkuri.life.HungerDrive.URGENT) return 0;
+            double hungerUrge = Math.clamp((55.0 - nutrition) / (55.0 - io.github.longshou.mcyukkuri.life.HungerDrive.STARVING), 0.0, 1.0);
+            double margin = Math.max(0.0, energy) / Math.max(1.0, shoreReserve);
+            want *= Math.clamp(hungerUrge + 0.5 * margin, 0.0, 1.0);
+        }
+        return Math.max(0.0, want);
+    }
+
+    /**
+     * Whether a cold body on water must head ashore for warmth right now: woken from a spent cold rest, already chilled
+     * past its return fraction, or left with little energy beyond reaching the nearest bank.
+     */
+    public static boolean boatColdReturn(boolean cold, boolean freezing, double exposureShare, double energy,
+                                         double bankDist, double speedPerTick, double costPerTick, boolean wokenByCold) {
+        if (!cold) return false;
+        if (wokenByCold) return true;
+        if (exposureShare >= 0.50 || (freezing && exposureShare >= 0.35)) return true;
+        return energy <= paddleCost(bankDist, speedPerTick, costPerTick) * 1.5 + 4.0;
+    }
+
     /** Reserve kept for getting back to the nearest bank (1.5x the direct stroke cost, at least a short turning allowance). */
     static double shoreReserve(double bankDistance, double speedPerTick, double costPerTick) {
         return Math.max(costPerTick * 40, paddleCost(bankDistance, speedPerTick, costPerTick) * 1.5);

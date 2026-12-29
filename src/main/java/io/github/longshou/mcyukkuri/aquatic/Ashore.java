@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.family.ShoreCare;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
@@ -129,6 +130,7 @@ final class Ashore implements Intent {
     private boolean careDecided, careDone;
     private UUID careChild;
     private long careMin, careMax;
+    private double startDist = -1;
 
     private Ashore(YukkuriEntity owner, Purpose purpose) {
         this(owner, purpose, null);
@@ -207,6 +209,15 @@ final class Ashore implements Intent {
                 || AquaticLife.ashore(owner) && (AquaticLife.carried(owner) != null || !owner.getPassengers().isEmpty() || careDue(hat)))
             return Commitment.HARD;
         return Commitment.SOFT;
+    }
+
+    @Override public double progress() {
+        var hat = AquaticLife.hat(owner);
+        if (hat == null || purpose != Purpose.COME || !AquaticLife.aboard(owner, hat)) return 0;
+        if (docked() || Waters.brimAshore(hat, owner) != null) return 0.9;
+        if (landing == null || startDist <= 0.1) return 0;
+        double dist = Waters.surface(owner.level(), landing.water()).subtract(hat.position()).horizontalDistance();
+        return DriveMath.wayCovered(startDist, dist);
     }
 
     /** Ashore, and all are off the hull: the care beat ({@link #careBeat}) comes before the food she lands for, and she weighs her hunger in it herself. */
@@ -769,7 +780,11 @@ final class Ashore implements Intent {
     /** Aboard and no bank in hop reach: paddle the next leg toward a landing over calm water. */
     private List<Supplier<Step>> paddle(PlacedHatEntity hat) {
         if (landing == null && tried.size() >= LANDINGS) return null;
-        if (landing == null) landing = Waters.landing(hat, owner, tried, toward);
+        if (landing == null) {
+            landing = Waters.landing(hat, owner, tried, toward);
+            if (landing != null && startDist < 0)
+                startDist = Waters.surface(owner.level(), landing.water()).subtract(hat.position()).horizontalDistance();
+        }
         // A stand that has struck out GIVE_UP_AFTER landings running is not tried again until another is tried in between.
         if (landing != null && stuck(owner, landing.stand())) { tried.add(landing.stand()); landing = null; return paddle(hat); }
         var route = landing == null ? List.<Vec3>of() : Waters.route(hat, landing.water());
