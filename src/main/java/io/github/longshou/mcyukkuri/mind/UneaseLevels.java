@@ -63,7 +63,7 @@ public final class UneaseLevels {
             case "crowded", "away_from_home", "hair_cut", "heavy_levy", "migrate_news", "migrate_object",
                  "unfair_ration", "leader_news", "rain", "soaked" -> capped(44f, 6f, 4f, sc, bold);
             case "cold" -> capped(46f, 6f, 4f, sc, bold);
-            case "spicy", "bitter", "flour_withdrawal", "rule_broken", "trampoline_height" -> capped(48f, 6f, 4f, sc, bold);
+            case "spicy", "bitter", "rule_broken", "trampoline_height" -> capped(48f, 6f, 4f, sc, bold);
             case "thunder" -> capped(54f, 6f, 6f, sc, bold);
 
             // Mild social friction and bullying (~48-64).

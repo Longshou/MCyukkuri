@@ -1306,7 +1306,7 @@ public final class YukkuriLife {
         float fatigue = Math.max(0, (25 - energy) / 25);
         float hunger = Math.max(0, (20 - nutrition) / 20);
         float bowel = constipated() ? .35f + .40f * Math.max(0, dryness - 70) / 30 : 0;
-        float drugDistress = (spicyTicks() > 0 ? .40f : 0) + (doses.withdrawing() ? .25f : 0);
+        float drugDistress = spicyTicks() > 0 ? .40f : 0;
         return Math.min(1, injury + fatigue + hunger + bowel + drugDistress);
     }
     public void drink(float relief){ doses.drink(relief); }
@@ -1325,10 +1325,7 @@ public final class YukkuriLife {
      * The chance grows with bowel fullness; {@code force} skips the roll (status tool, scenes).
      */
     public boolean involuntaryRelease(String cause, boolean force){ return doses.involuntaryRelease(cause, force); }
-    public boolean addicted(){ return doses.addicted(); }
-    public int flourDoses(){ return doses.flourDoses(); }
-    public int sinceFlour(){ return doses.sinceFlour(); }
-    /** Wheat flour powder: filling, but a throat-drying habit; three doses close together and the body wants more (komicolle 11518847). */
+    /** Wheat flour powder: filling, but dries the throat. */
     public boolean takeFlour(){ return doses.takeFlour(); }
     private void emotionTick(){ doses.emotionTick(); }
     public boolean spray(){ return doses.spray(); }

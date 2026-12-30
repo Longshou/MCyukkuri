@@ -2957,7 +2957,7 @@ _PLAYER_EXTRA_RE = re.compile(
     r'(?:dish_guard|dish_wait|dish_gave_up|wash_refuse|wash_joy|thank_help|look_beg|serving_wait_drool|bed_yielded|'
     r'study_confused|tool_seen|reconcile_unmade|jealous_gave_up|toy_joy|food_spoilt|food_greedy_full|food_later|'
     r'food_untouched|food_proud|food_dreaded|food_suspicious|boxed_cry|boxed_shock|flick_stunned|rotor_plea|'
-    r'sterilized|await_caress|accessory_cut|cut_too_early|treatment_refused|flour_craving|dose_refuse|fear\.lifted|'
+    r'sterilized|await_caress|accessory_cut|cut_too_early|treatment_refused|dose_refuse|fear\.lifted|'
     r'hook_rescue|glass_farewell)',
     re.I,
 )
