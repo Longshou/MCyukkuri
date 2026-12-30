@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Pure-logic client drawn ring buffer (last 30 s, <= 10 Hz per body) and continuous fault detector.
@@ -130,6 +131,9 @@ final class DrawnLog {
     private long totalNs;
     private long maxNs;
     private long faultCount;
+    private Consumer<String> sink;
+
+    void setSink(Consumer<String> sink) { this.sink = sink; }
 
     boolean shouldSampleBody(String uuid, long nowNs) {
         var track = tracks.get(uuid);
@@ -436,6 +440,7 @@ final class DrawnLog {
             ring.clear();
         }
         ring.addLast(new Entry(tick, line));
+        if (sink != null) sink.accept(line);
         trim(tick);
     }
 

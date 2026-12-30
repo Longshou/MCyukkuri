@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.client.aquatic.HatBoardingMotion;
 import io.github.longshou.mcyukkuri.client.aquatic.HullLarderRenderer;
 import io.github.longshou.mcyukkuri.client.aquatic.HullWaterMask;
 import io.github.longshou.mcyukkuri.client.capture.MuseumCapture;
+import io.github.longshou.mcyukkuri.status.DebugRecord;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -52,6 +53,7 @@ public final class ClientRegistration {
             NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ViewportEvent.ComputeFov.class, MuseumCapture::fov);
         }
         PlaytestMarkClient.hookMonitoring();
+        if (DebugRecord.active()) DebugRecordClient.hook(modBus);
         if (System.getProperty(ViewerTodo.PROPERTY) != null) {
             modBus.addListener(RegisterKeyMappingsEvent.class, ViewerScreen::keys);
             NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ViewerScreen::tick);

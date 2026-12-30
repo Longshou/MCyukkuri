@@ -6,7 +6,7 @@
 
 进入与菜单：
 
-- 根目录 `启动动作博物馆.cmd` 进入石英大厅（`-Fresh` 新世界、`-Resume` 保留已有世界、`-Menu` 进主菜单）。
+- 根目录 `启动动作博物馆.cmd` 进入石英大厅（`-Fresh` 新世界、`-Resume` 保留已有世界、`-Menu` 进主菜单；平时不开调试录像）。需要给代理排查时改用 `启动动作博物馆（调试录像）.cmd`（同脚本传 `-DebugRecord`），进场即在聊天栏与左上角提示，记录落到 `.local/experimental-map/play-museum/debug-sessions/<日期-时间>/`（含 `session.txt`、`stdout.log`、`stderr.log`、`trace.jsonl`、`client.jsonl`、`client.jfr`，总量限 2 GiB 自动清理最旧）。
 - 按 M 打开菜单，再按 M 或 Esc 关闭；菜单开着时场景照常运行。
 - 菜单和大厅木牌只列两类：
   - 「生活区」：林地、池塘、街区公园、河岸混居、族长村庄、雪原越冬六个无脚本生态区。进场即开演，不冻结时间天气，按种子定时交替雨雷（冒烟可用 `--dry` 关闭以便对比旧数），旁有一句话说明牌和「重新开始」按钮。
