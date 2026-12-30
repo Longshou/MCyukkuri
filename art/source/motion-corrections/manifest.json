@@ -158,5 +158,5 @@
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "a859975ac7070d401137594c239d5df534faac7aa5853bf3d0709f3a4e837fbd",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "5cffa15aa120ee376d46f4db0be15345e4c26004ec7d65d72f2012fef3316405"
+  "side_profile_sha256": "ef980c5d9bde231d5b1cafe4bb28c8d2af8d762a66d851146ee08aca62aa3d38"
 }
