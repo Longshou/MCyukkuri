@@ -2241,6 +2241,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         speak(reactionEvent);
         reactionAction = action;
     }
+    /** Same as {@link #forceReaction(YukkuriAction, String, String, FaceRules.Tier)}, addressed to {@code listener}. */
+    public void forceReaction(YukkuriAction action, String expression, String dialogue, FaceRules.Tier tier, Entity listener) {
+        if (level().isClientSide) return;
+        int hold = personalHold(tier, expression);
+        startReaction(expression, dialogue, action.durationTicks(), tier, hold, presentation.lead(expression));
+        reactionListenerId = listener == null ? null : listener.getUUID();
+        sayNow(asked(reactionEvent, null, 0, listener, null));
+        reactionAction = action;
+    }
     /** The same reaction, held for all its ticks: any reaction but pain or danger shown meanwhile is dropped, so the face cannot
      *  flip back and forth. */
     public void holdReaction(String expression, String dialogue, int ticks) {

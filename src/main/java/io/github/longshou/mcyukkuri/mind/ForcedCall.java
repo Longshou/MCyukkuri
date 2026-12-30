@@ -65,9 +65,9 @@ public final class ForcedCall {
     public static final float PEER_BOTHERED_AT = 2.65f;
     public static final float PEER_PLEADING_AT = 4.00f;
     public static final float PEER_BROKEN_AT = 5.60f;
-    /** Strain added per call; unwanted naming cuts deeper into identity than a plain greeting. */
+    /** Strain added per call; unwanted naming cuts deeper into identity than a plain greeting (2-3 rapid renames escalate across tempers). */
     public static final float GREET_WEIGHT = 1.0f;
-    public static final float NAME_WEIGHT = 1.95f;
+    public static final float NAME_WEIGHT = 2.55f;
 
     private static final int MAX_CALLERS = 16;
     private static final float EPS = 0.01f;
