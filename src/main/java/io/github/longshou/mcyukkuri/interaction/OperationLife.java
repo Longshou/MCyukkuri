@@ -1732,7 +1732,7 @@ public final class OperationLife {
     private boolean cutAccessory(Player player){
         if(!entity.headwear().harm(3,"cut",false))return false;
         ItemContact.shearFeedback(entity,player,WoundPlacement.shearContact(entity,0));
-        entity.life().personality().confiscated(player.getUUID());Performances.play(entity, "fear.accessory_cut", Facts.of("lost_accessory"));return true;
+        entity.life().personality().confiscated(player.getUUID());Performances.play(entity, "fear.accessory_cut", Facts.of("accessory_cut"));return true;
     }
     public CompoundTag save(){
         var tag=new CompoundTag();tag.putInt("Version",1);tag.putInt("Cooldown",cooldown);

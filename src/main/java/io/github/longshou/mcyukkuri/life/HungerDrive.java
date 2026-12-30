@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import java.util.HashMap;
 import java.util.UUID;
@@ -29,11 +30,34 @@ public final class HungerDrive {
     public static final float URGENT = 30;
     /** Below this nutrition food-seeking promotes to urgent tier so recurring errands cannot starve the body. */
     public static final float STARVING = 15;
+    /** Reference comfortable adult ground pace (blocks/tick) used to scale proactive foraging for slower bodies. */
+    public static final double REFERENCE_PACE = Gait.travel(Gait.GROUND_ATTRIBUTE, 1.0);
+    /** Minimum and maximum memory (ticks) for a plant that failed pathing; actual memory scales with that body's travel time. */
+    public static final int UNREACHABLE_MIN_TTL = 600, UNREACHABLE_MAX_TTL = 6000;
+
     /** Nutrition below which a body starts actively sweeping for wild plants: earlier than {@link #URGENT} so it feeds while still strong,
      *  higher for clever bodies and those with dependent young. */
     public static float seekThreshold(int intelligence, boolean hasDependentYoung) {
+        return seekThreshold(intelligence, hasDependentYoung, REFERENCE_PACE);
+    }
+
+    /** Same as {@link #seekThreshold(int, boolean)}, raising the threshold further for bodies moving slower than {@link #REFERENCE_PACE}
+     *  so they set out before hunger and fatigue cut their pace even further. */
+    public static float seekThreshold(int intelligence, boolean hasDependentYoung, double realPace) {
         double bonus = 16 * Temperament.ramp(intelligence, 30, 90) + (hasDependentYoung ? 12 : 0);
-        return (float) Math.clamp(32 + bonus, URGENT, 65);
+        double paceBonus = 0;
+        if (Double.isFinite(realPace) && realPace > 0 && realPace < REFERENCE_PACE)
+            paceBonus = 24 * Math.clamp(1.0 - realPace / REFERENCE_PACE, 0.0, 1.0);
+        return (float) Math.clamp(32 + bonus + paceBonus, URGENT, 70);
+    }
+
+    /** Memory duration (ticks) for an unreachable plant: twice the time this body needs to cover {@code distance} at {@code pacePerTick},
+     *  clamped to [{@link #UNREACHABLE_MIN_TTL}, {@link #UNREACHABLE_MAX_TTL}] so slow bodies do not ping-pong between two failed plants. */
+    public static long unreachableTtl(double distance, double pacePerTick) {
+        if (!Double.isFinite(distance) || distance <= 0 || !Double.isFinite(pacePerTick) || pacePerTick <= 1e-6)
+            return UNREACHABLE_MIN_TTL;
+        long travel = Math.round(distance / pacePerTick);
+        return Math.clamp(travel * 2L, UNREACHABLE_MIN_TTL, UNREACHABLE_MAX_TTL);
     }
     /** Timid crop thieves yield almost at once. Bold, selfish eaters risk another second, never a swallow. */
     static int cropYieldTick(Temperament traits, int bite, int swallow) {

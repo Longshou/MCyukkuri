@@ -171,7 +171,7 @@ public final class PetScenes {
             } else {
                 style = "stray_run";
                 reactAction = "droop"; reactFace = "open_cry"; reactLine = "badge_taken"; reactStyle = "cry";
-                endAction = "droop"; endFace = "afraid"; endLine = "afraid";
+                endAction = "droop"; endFace = "afraid"; endLine = "afraid_human";
                 stepAway = true;
             }
         }

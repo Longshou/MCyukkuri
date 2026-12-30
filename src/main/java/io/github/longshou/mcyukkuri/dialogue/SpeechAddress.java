@@ -120,7 +120,7 @@ public final class SpeechAddress {
     public static String ownerEvent(String event) {
         if (event == null) return null;
         return switch (event) {
-            case "afraid" -> "afraid_owner";
+            case "afraid", "afraid_human" -> "afraid_owner";
             case "plea_spare" -> "plea_spare_owner";
             case "tool_appease" -> "tool_appease_owner";
             case "treated" -> "treated_owner";

@@ -30,7 +30,7 @@
 场地与清场：
 
 - 「捕食种林地」用林间空地和两株带侧枝的大橡树演示[捕食种](species-and-body.md#捕食种)的树冠住处，从东南坡上观察。
-- 六个生活区（`WL-01` `life_woodland`、`WL-02` `life_pond`、`WL-03` `life_park`、`WL-04` `life_riverbank`、`WL-05` `life_village`、`WL-06` `life_snow`）全部运行在独立噪声维度 `mcylab:wild`（固定种子 `2026`，开启结构生成以便生成真实村庄，主世界平地保持空结构；关闭原版生物生成并在重开时清空 `mcylab:wild_source` 对应盒内非玩家实体），重开先清场再从只读基准 `mcylab:wild_source` 分片 `clone` 还原；旧平地生活区已删。各区按 `weather_schedule`（由种子与场地名确定，不同日子落在不同时段，每两天至少一次雷暴）自行带来雨雷；`smoke_museum.py --dry`／`colab_smoke.py --dry` 可关闭天气排程。各区住所由模组自身生成器／`Burrowing.plan` 或自然树冠／村庄街景提供，不手工搭棚铺草地：
+- 六个生活区（`WL-01` `life_woodland`、`WL-02` `life_pond`、`WL-03` `life_park`、`WL-04` `life_riverbank`、`WL-05` `life_village`、`WL-06` `life_snow`）全部运行在独立噪声维度 `mcylab:wild`（固定种子 `2026`，开启结构生成以便生成真实村庄，主世界平地保持空结构；关闭原版生物生成并在重开时清空 `mcylab:wild_source` 对应盒内非玩家实体），重开先清场再从只读基准 `mcylab:wild_source` 分片 `clone` 还原；旧平地生活区已删。各区按 `weather_schedule`（由种子与场地名确定，不同日子落在不同时段，每两天至少一次雷暴）自行带来雨雷；`smoke_museum.py --dry`／`colab_smoke.py --dry` 可关闭天气排程。各区住所由模组自身生成器／`Burrowing.plan` 或自然树冠／村庄街景提供，不手工搭棚铺草地；引导牌避开个体常走地面（`life_pond`、`life_park`、`life_riverbank`、`life_village`、`life_snow` 抬离地面留出通行净空）：
   - `WL-01` 林地：`yukkuri settlement spawn band -27 75 -84`（西移避开陡溪），东南坡 `large_wild_nest`（`25,69,-62`）安放一户两成两赤的独住家庭（消除无天然洞穴时的 `No site` 日志），东侧大橡树保留捕食种树冠巢。
   - `WL-02` 池塘（`lake_NE`）：两家水生魔理沙帽船浮于湖湾，北岸浅滩安放一对螺壳魔理沙伴侣（补少量海草、荷叶与浆果丛），西岸由 `yukkuri settlement spawn family` 生成一户陆生家庭。
   - `WL-03` 街区公园（`village_plains`）：沿用自然生成平原村庄（`(-928,-1072)`，春季温和气候）的主街、两座纸箱屋、倾倒垃圾桶（补入余粮与少量掉落），西南侧平草（`y=69`）安放四座新游具（隧道、蹦床、滑梯、果汁池）与滚动玩具，三名路人居民沿街往来。

@@ -1442,6 +1442,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     /** Food of hers lying on dry ground within her meal search (the life meal's own reach and acceptance, which is what feeds her
      *  ashore): what landing, or staying on the bank, can really give her. */
     static Vec3 foodAshore(YukkuriEntity body, boolean walkable) {
+        if (walkable) {
+            var chosen = body.forage().perceivedFoodSpot();
+            if (chosen != null) return chosen;
+        }
         int reach = (int) Math.round(TravelRange.search(body, 8));
         var spots = new ArrayList<Vec3>();
         for (var item : body.level().getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(reach),

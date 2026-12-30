@@ -43,7 +43,7 @@ final class PinBehaviorTest {
         var fearful = PinBehavior.extract(new PinBehavior.Stats(0.9f, 75f, 70f, -10f, 40, 50, false, 200));
         assertEquals(PinBehavior.Kind.WARY, fearful.kind());
         assertEquals("teary_frown", fearful.face());
-        assertEquals("afraid", fearful.line());
+        assertEquals("afraid_human", fearful.line());
         assertEquals("tremble", fearful.clip());
         assertEquals(0f, fearful.relief());
 
