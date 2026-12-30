@@ -19,7 +19,6 @@
 | [荷取种](nitori/README.md) | 无背包成体、可摘绿短檐帽和两侧短束 |
 | [幽幽子种](yuyuko/README.md) | 外翻短卷发与宽褶软帽，另存齐颊发与低帽供对照 |
 | [头饰考据草稿](lore-study/README.md) | 灵梦外展红结与橙软帽／猫耳／深色尾候选草稿（帕秋莉软帽已并入正式细部造型） |
-| [灵梦鬓发](reimu-locks/README.md) | 照用户选的画做的细关节鬓发草稿，第三轮，页面 `reimu-locks-r3`（第一轮三种做法在提交 `8d6af06f11`，第二轮在 `85b11ef868`，都没采用）。`locks.py` 是形状、关节与笔触，`build.py` 在 `.local/tmp/` 造出试看用的资源目录（不改游戏模型），`beside.py` 把模型摆到画旁边同角度对照，`gate.py` 在草稿上跑姿态测试，`check.py` 量露皮、穿插与重合面，`shots.py`／`struggle.py` 出图与挣扎片，`page.py` 出对比页和总览图 |
 | [遗体造型](remains/README.md) | 按死因的遗体形态与水中溶化 |
 | `rounded-standard-body/` | 已推广到[圆润标准体型](../body-standard/README.md)；保留的批准时快照供 `body-standard/verify_sources.py` 比对 |
 

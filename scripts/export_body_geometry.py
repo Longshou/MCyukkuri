@@ -1,4 +1,4 @@
-"""The one table of every body model's shape (body_geometry.json), measured on its runtime mesh.
+"""The one table of every body model's shape (body_geometry.json), measured on its runtime mesh, the locks as the game draws them.
 
 Usage:
     <py> scripts/export_body_geometry.py [--check]
@@ -11,6 +11,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+import placement_fit
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
@@ -32,7 +33,8 @@ def bounds(model):
 def locks(model):
     """The sides on which something hangs from the reaching chain: a lock bound to the body only is none to reach with."""
     side = [found.group(1) if (found := LIMB.match(b['name'])) else None for b in model['bones']]
-    return sorted({side[b if share >= .5 else a] for a, b, share in model['weights']}-{None})
+    drawn = [w for p in model['parts'] for w in model['weights'][p['start']:p['start']+p['count']]]
+    return sorted({side[int(b if share >= .5 else a)] for a, b, share in drawn}-{None})
 
 
 def table():
@@ -40,12 +42,12 @@ def table():
     models = {ident: model for ident, model in models.items() if 'parts' in model}
     site = read(ROOT/'standards/yukkuri-library/body-standard/anatomy.json')['surface_site']
     standard = bounds(models[STANDARD])
-    result = {}
+    result, fits = {}, placement_fit.load()
     for ident, model in models.items():
         box = bounds(model)
         # The same place on another shape: each half of an axis by its own reach from the origin.
         outlet = [v*(box[k][v > 0]/standard[k][v > 0]) if v else v for k, v in enumerate(site)]
-        result[ident] = {'bounds': box, 'height': box[1][1]-box[1][0], 'outlet': outlet, 'locks': locks(model),
+        result[ident] = {'bounds': box, 'height': box[1][1]-box[1][0], 'outlet': outlet, 'locks': locks(placement_fit.splice(model, fits[ident]) if ident in fits else model),
                          'form_scale': model.get('form_scale', 1)}
     return json.dumps({'format': 1, 'variants': result}, ensure_ascii=False, indent=2)+'\n'
 

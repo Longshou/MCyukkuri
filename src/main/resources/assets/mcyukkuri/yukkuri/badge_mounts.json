@@ -550,7 +550,7 @@
       "diameter": 0.1
     },
     "accessory_reimu": {
-      "model_sha256": "0c9072c192d2fafc7d255a0540dc99dadc7f81a0a4cf0e5e75cd24fabde6eb5c",
+      "model_sha256": "baffae75b9780f870f07427acbef18ccf39c01ab341adaee4f556c32a0782b5b",
       "part": "bow_outer_1",
       "triangle": 9960,
       "weights": [
@@ -697,7 +697,7 @@
       "diameter": 0.11875
     },
     "accessory_reimu_deibu": {
-      "model_sha256": "87177d4efa7b4584117c889b0829ef7b0325c380613d4d8bccfafeacd65751af",
+      "model_sha256": "d25bd28550e52c1b1adc32d197cd583f1ca3490ffe157af20ef50be0298cc016",
       "part": "bow_outer_1",
       "triangle": 684,
       "weights": [
@@ -739,7 +739,7 @@
       "diameter": 0.09999999999999999
     },
     "accessory_reimu_bean": {
-      "model_sha256": "772dc9595412e37a9b2716a22e562c25caaa0ac76765ac83f9b1def9950cbb2f",
+      "model_sha256": "5094c2e325302e6d7d73b0d43c0d4e7587fc65de21ad7042025c398329da4644",
       "part": "bow_outer_1",
       "triangle": 2583,
       "weights": [
@@ -865,7 +865,7 @@
       "diameter": 0.11875
     },
     "accessory_reimu_sparse": {
-      "model_sha256": "2811cac40ec94bb3cdf81525b65a9344caa271d0db44c104ac6ab506191ae082",
+      "model_sha256": "ac05da16697fa871eacea4aaeb728f80017b6a3823cf1976098c35e70de9be63",
       "part": "bow_outer_1",
       "triangle": 3228,
       "weights": [
@@ -886,7 +886,7 @@
       "diameter": 0.11875
     },
     "accessory_reimu_face": {
-      "model_sha256": "668aa57c12f59d32de10237a0286a2d901f813916eca43ece688248b62ad6e80",
+      "model_sha256": "31f61210cbaa487d1d96cd4d9c3a4679f9e683d2843e7a854e131c15ff2d7e07",
       "part": "bow_outer_1",
       "triangle": 9960,
       "weights": [
