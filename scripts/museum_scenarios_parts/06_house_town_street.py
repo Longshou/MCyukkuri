@@ -4937,8 +4937,8 @@ _sr_cmds = [
     # Still in bay 2: look at the stained hand, then step into the basin in the corner; the stain comes off in the water.
     (1085, 'execute positioned ~-7.4 ~0.0 ~1.4 run yukkuri scenario tool_operator move'),
     (1087, 'execute positioned ~-8.2 ~-1.0 ~3.0 run yukkuri scenario tool_operator look_pos'),
-    (1130, 'execute positioned ~-8.0 ~-1.0 ~2.0 run yukkuri scenario tool_operator move'),
-    (1132, 'execute positioned ~-8.0 ~-0.4 ~3.5 run yukkuri scenario tool_operator look_pos'),
+    (1130, 'execute positioned ~-8.25 ~-1.0 ~2.75 run yukkuri scenario tool_operator move'),
+    (1132, 'execute positioned ~-8.25 ~-0.5 ~3.7 run yukkuri scenario tool_operator look_pos'),
     # Bay 3: grown Marisa with hat (two hands) -> braid thrash, splits 1-3 on the skin, paste lumps, stained chin, splats, saved alive.
     *_sr_squeeze_phase(1250, 6, 'sr_grown', 2.0, hold_ticks=320),
     # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).

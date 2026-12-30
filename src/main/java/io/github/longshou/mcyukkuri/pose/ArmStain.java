@@ -32,7 +32,7 @@ public record ArmStain(float around, float along, float radius) {
             default -> 4 * box.halfX + 3 * box.halfZ - z;
         };
         float along = touch.y >= box.end - .004f ? box.end + deep[side] : Math.max(0, touch.y);
-        return new ArmStain(around, along, Math.clamp(lump * 1.4f, .045f, .08f));
+        return new ArmStain(around, along, Math.clamp(lump * 1.4f, .04f, .08f));
     }
 
     /** Whether filling at {@code other} runs into this stain. */
@@ -43,9 +43,9 @@ public record ArmStain(float around, float along, float radius) {
         return a * a + (along - other.along) * (along - other.along) < reach * reach;
     }
 
-    /** This stain with another run into it: their areas add up. */
+    /** This stain with another run into it: most of that lies on what is there already. */
     public ArmStain with(ArmStain other) {
-        return new ArmStain(around, along, Math.min(.11f, (float) Math.sqrt(radius * radius + other.radius * other.radius)));
+        return new ArmStain(around, along, Math.min(.11f, (float) Math.sqrt(radius * radius + .3f * other.radius * other.radius)));
     }
 
     /**

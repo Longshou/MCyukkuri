@@ -80,7 +80,7 @@ final class HandStains {
         if (hold == null) return;
         // The mouth of the body as it is held, whatever way it was seen moving when the filling came.
         var body = (YukkuriEntity) level.getEntity(payload.sourceId());
-        var mouth = MouthPlacement.anchor(asset);
+        var mouth = MouthPlacement.anchor(body);
         float scale = body.growthScale() * body.getScale() / 16;
         hold.outlet.set(hold.middle).add(0, mouth.y * scale - YukkuriModel.get(asset).bodyCenterY() * scale * 16, -mouth.z * scale);
         for (var lump : lumps) hold.fall(asset, new Vector3f(lump.side(), 0, lump.push()), lump, lump.born() + Gush.LIP_TICKS);
