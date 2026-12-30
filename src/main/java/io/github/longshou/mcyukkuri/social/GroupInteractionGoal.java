@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sky;
@@ -28,6 +29,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
@@ -607,7 +609,12 @@ public final class GroupInteractionGoal {
     public static void witnessedAttack(YukkuriEntity victim,YukkuriEntity attacker,float loss) {
         if(!(victim.level() instanceof ServerLevel level))return;
         var relations=YukkuriWorldData.get(level);
-        for(var witness:level.getEntitiesOfClass(YukkuriEntity.class,victim.getBoundingBox().inflate(6),e->e!=victim&&e!=attacker)) {
+        for (var seen : Senses.witnesses(level, victim.getEyePosition(), null, Cue.BLOW, victim)) {
+            var witness = seen.body();
+            if (witness == attacker) continue;
+            // A predator watching another predator tease or hunt prey does not cower as a victim; a tumbling victim keeps its own hurt beat.
+            if (witness.profile().dangerToYukkuri() && attacker.profile().dangerToYukkuri()) continue;
+            if (witness.component(YukkuriComponents.BODY_ROLL).tumbling()) continue;
             // Carrying, labouring, and hat-boat parents still witness and fear an attack; only stepping in requires DUTY.
             var s=Participation.snapshot(witness);
             if(!s.physicalBase(s.aboard(),false,false)||!Senses.perceivedHarm(witness,victim,attacker))continue;

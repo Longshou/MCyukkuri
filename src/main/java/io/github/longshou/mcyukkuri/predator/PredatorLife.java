@@ -429,6 +429,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         // no angry stare anywhere in a playful pursuit). A real fight it is drawn into (retaliation) shows the stare.
         if (play.touchedPrey() && !retaliation && prey != null && (task == Task.TAKEOFF || task == Task.CHASE || task == Task.DIVE))
             return StateOverrides.activity("hunt.tease");
+        String stopFace = play.stopFace();
+        if (!stopFace.isEmpty() && !retaliation && (task == Task.CHASE || task == Task.LAND || task == Task.NONE)) return stopFace;
         return switch (task) {
             case TAKEOFF, CHASE -> prey == null ? "" : huntStare();
             case DIVE -> huntStare();
@@ -4193,6 +4195,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 play.endPlay("ended");
                 attemptFailed = true;
                 land();
+                return;
+            }
+            if (play.takeBoredExit()) {
+                GameplayLog.event(animal, "predator", "pursuit ended; prey={} prey_alive={} lost=false retaliation=false reason=bored energy={} nutrition={} health={}",
+                        prey == null ? "none" : prey.getUUID(), prey != null && prey.isAlive(),
+                        animal.life().energy(), animal.life().nutrition(), animal.getHealth());
+                landAvoidingFoe();
                 return;
             }
             boolean lost = prey != null && lostPrey();

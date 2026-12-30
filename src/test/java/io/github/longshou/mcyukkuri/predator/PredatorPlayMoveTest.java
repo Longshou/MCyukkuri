@@ -46,10 +46,9 @@ class PredatorPlayMoveTest {
         // including the kind whose taste favours the other moves.
         for (Flavour flavour : Flavour.values()) {
             // NIP's own corner: the least bold a hunter can be and still hunt (boldness 38, just clear of
-            // Temperament.Gate.TIMID's 35 cutoff), impulsive, warm, close to its own floor. Repeating the
-            // last move (lastPlayMove=NIP) is the handicapped case a second pass faces; pass 1 has no last move
-            // (theNipSceneStagingOpensOnTheNipForBothKinds).
-            assertDominant(Move.NIP, choiceWeights(flavour, Move.NIP, true, true, true, 38, 90, 20, .3), .88);
+            // Temperament.Gate.TIMID's 35 cutoff), impulsive, warm, close to its own floor. Pass 1 has no last move
+            // (strict no-repeat excludes NIP once it was just played).
+            assertDominant(Move.NIP, choiceWeights(flavour, null, true, true, true, 38, 90, 20, .3), .88);
             // SWAT's own corner: bold, impulsive (low self-control); not the last move, so no halving.
             assertDominant(Move.SWAT, choiceWeights(flavour, null, true, true, true, 90, 20, 20, .6), .9);
             // PIN's own corner: bold and self-controlled.
@@ -85,9 +84,15 @@ class PredatorPlayMoveTest {
     private static double[] choiceWeights(Flavour flavour, Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
                                           int boldness, int friendliness, int selfControl, double satiety) {
         double[] weights = new double[Move.values().length];
+        boolean hasAlternative = false;
+        for (Move move : Move.values())
+            if (move != last && (move == Move.NIP || move == Move.SWAT && swatFeasible || move == Move.PIN && pinFeasible || move == Move.LIFT_DROP && liftFeasible)) {
+                hasAlternative = true;
+                break;
+            }
         for (Move move : Move.values()) {
+            if (hasAlternative && move == last) continue;
             double w = weight(move, swatFeasible, pinFeasible, liftFeasible, boldness, friendliness, selfControl, satiety);
-            if (move == last) w *= PredatorPlayMove.REPEAT;
             if (flavour.favours(move)) w *= FAVOURED;
             weights[move.ordinal()] = w;
         }
@@ -107,20 +112,30 @@ class PredatorPlayMoveTest {
         assertTrue(share >= minShare, move + " only holds " + share + " of the total, below " + minShare);
     }
 
-    @Test void aHunterKeepsItsSignatureMoveAcrossRepeats() {
-        // Staged in SWAT's corner and having just swatted, the swat still wins most draws (no forced variety).
-        int swats = 0;
-        for (int i = 0; i < 100; i++) if (choose(Flavour.INNOCENT, Move.SWAT, true, true, true, 90, 20, 20, .6, i / 100.0) == Move.SWAT) swats++;
-        assertTrue(swats >= 80, "swat kept only " + swats + " of 100 draws");
+    @Test void aHunterNeverRepeatsWhenAnotherMoveIsFeasible() {
+        for (Move last : Move.values())
+            for (Flavour flavour : Flavour.values())
+                for (int i = 0; i < 100; i++)
+                    assertNotEquals(last, choose(flavour, last, true, true, true, 90, 20, 20, .6, i / 100.0));
     }
 
-    @Test void aRepeatOfTheLastMoveIsStillPossible() {
-        for (int i = 0; i < 100; i++) {
-            Move move = choose(Flavour.HAUGHTY, Move.SWAT, true, false, false, 90, 14, 0, .5, i / 100.0);
-            assertTrue(move == Move.SWAT || move == Move.NIP);
-        }
+    @Test void aRepeatOfTheLastMoveOnlyHappensAsTheSoleFallback() {
+        for (int i = 0; i < 100; i++)
+            assertEquals(Move.NIP, choose(Flavour.HAUGHTY, Move.SWAT, true, false, false, 90, 14, 0, .5, i / 100.0));
         // With only the nip feasible the repeat check never blocks the fallback.
         assertEquals(Move.NIP, choose(Flavour.HAUGHTY, Move.NIP, false, false, false, 50, 40, 50, .5, .5));
+    }
+
+    @Test void ageAndBoredomShapePlayAndRelease() {
+        assertTrue(agePlaySpan(false, false) > agePlaySpan(true, false));
+        assertTrue(agePlaySpan(true, false) > agePlaySpan(true, true));
+        assertTrue(ageBudgetScale(true, false) > ageBudgetScale(true, true));
+        assertEquals(0, youngClumsyWhiff(true), 1e-9);
+        assertTrue(youngClumsyWhiff(false) > 0);
+        assertTrue(ageMoveBias(Move.NIP, false, false) > ageMoveBias(Move.NIP, true, true));
+        assertTrue(ageMoveBias(Move.PIN, true, true) > ageMoveBias(Move.PIN, false, false));
+        assertFalse(boredLetsGo(.5, 40, 90, 0));
+        assertTrue(boredLetsGo(.95, 40, 90, .05));
     }
 
     @Test void pinHoldStaysInItsIntervalAndGrowsWithPatience() {
@@ -190,8 +205,11 @@ class PredatorPlayMoveTest {
         assertTrue(nipHeight(90) < nipHeight(38));
     }
 
-    @Test void onlyBudgetEndKeepsPlayNipsAndInterruptStopsPlayPursuit() {
+    @Test void budgetAndWoundedFinishKeepPlayNipsAndInterruptStopsPlayPursuit() {
         assertFalse(resetsPlayNips("budget"));
+        assertFalse(resetsPlayNips("wounded_finish"));
+        assertTrue(resetsPlayNips("bored"));
+        assertTrue(resetsPlayNips("hunger"));
         assertTrue(resetsPlayNips("interrupted"));
         assertTrue(resetsPlayNips("stopped"));
         assertTrue(resetsPlayNips("death"));

@@ -24,11 +24,55 @@ public final class PredatorPlayMove {
 
     private PredatorPlayMove() {}
 
-    /** Shared floor every move keeps even deep in another move's own corner (never truly zero while feasible, "区间
-     *  而非阈值"), and how far a move's own signature corner can raise it above that floor. */
+    /** Weight kept only when no alternative move is feasible (strict anti-repetition otherwise). */
     private static final double FLOOR = .2, SIGNATURE = 8;
-    /** Weight kept by a repeat of the last move. */
-    static final double REPEAT = .75;
+    /** Boredom let-go starts above this satiety margin inside the play band. */
+    static final double BORED_SATIETY = .72;
+
+    /** Whether a move is physically feasible under the current ground/space checks. */
+    private static boolean feasible(Move move, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible) {
+        return switch (move) {
+            case NIP -> true;
+            case SWAT -> swatFeasible;
+            case PIN -> pinFeasible;
+            case LIFT_DROP -> liftFeasible;
+        };
+    }
+
+    /** Play-span multiplier by predator age: young practice longer, elders lose patience sooner. */
+    public static double agePlaySpan(boolean adult, boolean elder) { return !adult ? 1.25 : elder ? .65 : 1.0; }
+
+    /** Play-budget multiplier by predator age: young fumble briefly, elders finish sooner. */
+    public static double ageBudgetScale(boolean adult, boolean elder) { return !adult ? .85 : elder ? .75 : 1.0; }
+
+    /** Extra clumsy whiff chance for non-adult predators practising play; adults land cleanly. */
+    public static double youngClumsyWhiff(boolean adult) { return adult ? 0 : .25; }
+
+    /** Slight move preference tilt by age: young favour lighter chasing, elders favour decisive holds. */
+    static double ageMoveBias(Move move, boolean adult, boolean elder) {
+        if (!adult) return switch (move) {
+            case NIP -> 1.2;
+            case SWAT -> 1.1;
+            case PIN, LIFT_DROP -> .85;
+        };
+        if (elder) return switch (move) {
+            case PIN -> 1.2;
+            case SWAT -> 1.1;
+            case NIP -> .8;
+            case LIFT_DROP -> .85;
+        };
+        return 1.0;
+    }
+
+    /** Whether a hunter finishing its play budget gets bored and lets the prey go alive instead of killing it. */
+    public static boolean boredLetsGo(double satiety, int boldness, int friendliness, double roll) {
+        if (satiety < BORED_SATIETY) return false;
+        double margin = Temperament.ramp(satiety, BORED_SATIETY, 1.0);
+        double warm = Temperament.ramp(friendliness, 20, 90);
+        double calm = 1 - .35 * Temperament.ramp(boldness, 40, 95);
+        double chance = Math.clamp((.25 + .45 * margin + .25 * warm) * calm, 0, .85);
+        return roll < chance;
+    }
 
     /**
      * Base weight of one move; an infeasible SWAT/PIN/LIFT_DROP weighs zero. {@code satiety} is the play band
@@ -63,19 +107,30 @@ public final class PredatorPlayMove {
     }
 
     /**
-     * The move the next pass takes: the last move weighs a quarter less, so a hunter mostly keeps its own signature move
-     * (user 12-07: one scene per move, not a mixed bag) but still varies now and then, and its kind's favoured moves weigh
-     * a quarter more; {@code roll} in [0,1) picks. NIP is the universal fallback.
+     * The move the next pass takes: never repeats {@code last} when at least one other move is feasible (so the
+     * predator never runs the same antic twice in a row); its kind's favoured moves weigh a quarter more, tilted
+     * gently by age; {@code roll} in [0,1) picks. NIP is the universal fallback.
      */
     public static Move choose(Flavour flavour, Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
                               int boldness, int friendliness, int selfControl, double satiety, double roll) {
+        return choose(flavour, last, swatFeasible, pinFeasible, liftFeasible, boldness, friendliness, selfControl,
+                satiety, true, false, roll);
+    }
+
+    public static Move choose(Flavour flavour, Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
+                              int boldness, int friendliness, int selfControl, double satiety,
+                              boolean adult, boolean elder, double roll) {
+        boolean hasAlternative = false;
+        for (Move move : Move.values())
+            if (move != last && feasible(move, swatFeasible, pinFeasible, liftFeasible)) { hasAlternative = true; break; }
         double total = 0;
         double[] weights = new double[Move.values().length];
         for (Move move : Move.values()) {
+            if (hasAlternative && move == last) continue;
             double weight = weight(move, swatFeasible, pinFeasible, liftFeasible, boldness, friendliness, selfControl, satiety);
             if (weight <= 0) continue;
-            if (move == last) weight *= REPEAT;
             if (flavour.favours(move)) weight *= FAVOURED;
+            weight *= ageMoveBias(move, adult, elder);
             weights[move.ordinal()] = weight;
             total += weight;
         }
@@ -127,8 +182,10 @@ public final class PredatorPlayMove {
      *  close, never the hunting stoop's climb): a bolder hunter skims lower. */
     public static double nipHeight(int boldness) { return 2.2 - .7 * Temperament.ramp(boldness, 36, 90); }
 
-    /** Only a natural play-budget end keeps the teasing touch count for finishing stoops; interrupts/stops clear it. */
-    public static boolean resetsPlayNips(String reason) { return !"budget".equals(reason); }
+    /** Natural play-budget and wounded-finish ends keep the teasing touch count and smile for finishing stoops; interrupts/stops/boredom clear it. */
+    public static boolean resetsPlayNips(String reason) {
+        return !"budget".equals(reason) && !"wounded_finish".equals(reason);
+    }
 
     /** Interrupting a playful pursuit (or post-budget finishing stoop) ends the pursuit instead of turning it into a lethal hunt. */
     public static boolean stopsOnInterrupt(boolean pursuit, boolean playing, boolean teasing, boolean touchedPrey) {
