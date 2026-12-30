@@ -4888,7 +4888,7 @@ add('pet_touch', 'house', '你的手碰到它：摸、擦、喂、弹', '手碰�
     smoke=dict(ticks=_tp_end + 20, commands=[
         (1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_TP_PETS), *for_operator(20, _TP_BONDS), *_tp_cmds,
         (_tp_end + 5, 'yukkuri scenario tool_operator leave')],
-        expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ', r'\[interaction\][^\n]*rub beat branch=fear_',
+        expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ', r'\[choreo\][^\n]*beat=pet_rub_fear_flinch face=teary_frown ', r'\[choreo\][^\n]*beat=pet_rub_peek face=shy_peek ',
                 r'\[wash\][^\n]*stage=ease ', r'\[meal\][^\n]* swallowed item=mcyukkuri:sweet_candy '],
         forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
 

@@ -158,6 +158,7 @@ public final class OperationLife {
     /** Transient E01 rub state: pending post-warning beat during Pose.RUB, 200t warmed-lift window, and once-per-round melt award. */
     private static final int WARM_LIFT_TICKS = 200;
     private AnswerBeat.RubBeat rubFollow;
+    private static final int WARN_HOLDS = 6;
     /** It drew off from the hand that strokes it now, but not so far gone in fear that it dares not look once the hand has left. */
     private boolean peeksAfter;
     private long warmedUntil;
@@ -783,8 +784,8 @@ public final class OperationLife {
             if (entity.showReaction(beat.face(), beat.line(), FaceRules.Tier.MEDIUM, player))
                 entity.beat("pet_rub_" + beat.branch(), beat.line());
         } else if (beat.hasWarning()) {
-            // +1 tick so reactionTicks stays >0 on the tick Pose.RUB hands over to the follow-up clip with no 1-tick gap.
-            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + 1, FaceRules.Tier.MEDIUM, player)) {
+            // It holds until the answer takes over: a gap between the two would show the plain smile of a stroke.
+            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + WARN_HOLDS, FaceRules.Tier.MEDIUM, player)) {
                 rubFollow = beat;
                 entity.beat("pet_rub_warn_" + beat.branch(), "");
             }
@@ -972,7 +973,7 @@ public final class OperationLife {
         if(remaining!=OperationRules.UNTIL_LET_GO&&--remaining<=0){
             boolean peeks=pose==Pose.RUB&&peeksAfter;
             end("timeout");
-            if(peeks&&entity.showReaction("shy_peek","",FaceRules.Tier.SHORT,actor)){
+            if(peeks&&entity.showReaction("shy_peek","",FaceRules.Tier.MEDIUM,actor)){
                 // The hand is gone: it turns to who that was and risks a look up.
                 entity.pet().conscience().attend(actor,FaceRules.Tier.SHORT.hi);
                 entity.beat("pet_rub_peek","");
@@ -1010,11 +1011,11 @@ public final class OperationLife {
         if(pose==Pose.RUB){
             // The stroke holds within the same hand reach it started at (the operator check above), like every other hand action.
             if(entity.life().hasUrgentNeed()||entity.isPanicking()){end();return;}
-            if(rubFollow!=null&&elapsed==rubFollow.warnTicks()){
-                var follow=rubFollow;
+            // The answer comes once the face before it has been read, which may take a tick or two longer than the warning itself.
+            if(rubFollow!=null&&elapsed>=rubFollow.warnTicks()
+                    &&entity.showReaction(rubFollow.clip(),rubFollow.face(),rubFollow.line(),rubFollow.clipTicks(),FaceRules.Tier.MEDIUM,actor)){
+                entity.beat("pet_rub_"+rubFollow.branch(),rubFollow.line());
                 rubFollow=null;
-                if(entity.showReaction(follow.clip(),follow.face(),follow.line(),follow.clipTicks(),FaceRules.Tier.MEDIUM,actor))
-                    entity.beat("pet_rub_"+follow.branch(),follow.line());
             }
             if(elapsed==30)stroked((Player)actor);
         }
