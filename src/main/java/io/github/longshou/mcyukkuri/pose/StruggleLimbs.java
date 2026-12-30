@@ -124,6 +124,8 @@ public final class StruggleLimbs {
         var used = new HashSet<Integer>();
         for (var organ : StruggleOrgans.of(form)) {
             int[] chain = chain(bones, organ.root());
+            // A puff tail is one piece on its root: the joints behind it carry nothing.
+            while (chain.length > 1 && bounds(chain[chain.length - 1])[0].x == Float.MAX_VALUE) chain = Arrays.copyOf(chain, chain.length - 1);
             for (int bone : chain) used.add(bone);
             var end = new Vector3f[chain.length];
             for (int k = 0; k + 1 < end.length; k++) end[k] = new Vector3f(bones[chain[k + 1]].x, bones[chain[k + 1]].y, bones[chain[k + 1]].z);
