@@ -312,7 +312,7 @@ final class FamilyTether {
         boolean shown;
         if (!line.isEmpty())
             shown = e.showWithDeferredLine(answer.clip(), answer.clip() == null ? 0 : answer.clip().durationTicks(), answer.face(), line,
-                    FaceRules.Tier.MEDIUM, 4, null, parent.speechEnd(), said -> {
+                    FaceRules.Tier.MEDIUM, 2, null, parent.speechEnd(), said -> {
                         if (said.spoken()) o.call().deliverReply(null, Cue.FAMILY_CALL);
                         GameplayLog.event(e, "family", "overload left ashore answer speech tick={} event={} holdEnd={} spoken={}",
                                 said.tick() < 0 ? "none" : said.tick(), line, said.holdEnd(), said.spoken());

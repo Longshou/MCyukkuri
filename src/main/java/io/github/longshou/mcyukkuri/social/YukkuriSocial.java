@@ -1644,7 +1644,7 @@ public final class YukkuriSocial implements MotorOwner {
             GameplayLog.event(entity, "social", "reconcile answered peer={} accepted={} peerAffinity={}", peer.getUUID(), accepted, affinity);
             if (peer.getUUID().equals(quarrelPeer)) quarrelPeer = null;
             if (!accepted) {
-                Performances.play(entity, "neutral.reconcile_unmade", Facts.of(""));
+                Performances.play(entity, "neutral.reconcile_unmade", Facts.of("reconcile_refuse"));
                 return;
             }
             relations.relate(peer.getUUID(), entity.getUUID(), 2);

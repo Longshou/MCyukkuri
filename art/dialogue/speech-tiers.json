@@ -60727,7 +60727,7 @@
         "greet_after_startle"
       ],
       "japanese": "むきゅ。 おくちが かってに。",
-      "chinese": "姆啾。嘴先森自己抢话了。",
+      "chinese": "姆啾。嘴先生自己抢话了。",
       "english": "Mukyu. Mouth jumped ahead.",
       "origin": "project-original",
       "basis": "eh26_p002_b07"
@@ -60767,7 +60767,7 @@
         "greet_after_startle"
       ],
       "japanese": "ちんぽ！ かったに うごいた！",
-      "chinese": "金寶！嘴先森违令了！",
+      "chinese": "金寶！嘴先生违令了！",
       "english": "Kinbao! Mouth disobeyed!",
       "origin": "project-original",
       "basis": "nov_ch025_L0561_1",
@@ -84275,7 +84275,7 @@
         "lead_pet_on"
       ],
       "japanese": "ぼうしさん しっかり おさえてから いくぜ……",
-      "chinese": "帽、帽子先森戴稳了再走贼……",
+      "chinese": "帽、帽子先生戴稳了再走贼……",
       "english": "H-hold on, let hat-san settle, ze...",
       "origin": "project-original",
       "basis": "eh34_p009_b03",
@@ -85140,7 +85140,7 @@
         "lead_struggle"
       ],
       "japanese": "ゆぅ……ひもさん いやだよ！",
-      "chinese": "油呜……讨厌这个绳子先森！",
+      "chinese": "油呜……讨厌这个绳子先生！",
       "english": "Yuu... I hate this rope-san!",
       "origin": "project-original",
       "basis": "eh34_p013_b02",
@@ -112281,7 +112281,7 @@
         "exam_nervous"
       ],
       "japanese": "ゆぅ…… あんよさん、ぶるぶる するよ……",
-      "chinese": "油呜……腿腿先森在发抖……",
+      "chinese": "油呜……腿腿先生在发抖……",
       "english": "Yuu... my legs are shaking...",
       "origin": "project-original",
       "basis": "nov_ch275_L0917_1"
@@ -112336,7 +112336,7 @@
         "exam_nervous"
       ],
       "japanese": "おぼうしさん…… ゆうきを わけて……",
-      "chinese": "帽子先森……借魔理沙一点勇气……",
+      "chinese": "帽子先生……借魔理沙一点勇气……",
       "english": "Mr. Hat... lend Marisa some courage...",
       "origin": "project-original",
       "basis": "nov_ch022_L0377_1"
@@ -112707,7 +112707,7 @@
         "exam_pass"
       ],
       "japanese": "ふん、しけんかんさんも なっとく だぜ！",
-      "chinese": "哼，考官先森也得服气贼！",
+      "chinese": "哼，考官先生也得服气贼！",
       "english": "Hmph, examiner had to admit it ze!",
       "origin": "project-original",
       "basis": "hk_marisa_adult_L5759",
@@ -112997,7 +112997,7 @@
         "exam_fail"
       ],
       "japanese": "おぼうしさん…… ごめんなさい…… おちた……",
-      "chinese": "帽子先森……对不起……没过……",
+      "chinese": "帽子先生……对不起……没过……",
       "english": "Mr. Hat... sorry... did not pass...",
       "origin": "project-original",
       "basis": "hk_marisa_adult_L0648",
@@ -113106,7 +113106,7 @@
         "exam_fail"
       ],
       "japanese": "うぅ…… しけんかんさんが いじめる……",
-      "chinese": "呜呜……考官先森欺负蕾米莉亚……",
+      "chinese": "呜呜……考官先生欺负蕾米莉亚……",
       "english": "Uuu... examiner is bullying Remilia...",
       "origin": "project-original",
       "basis": "nov_ch291_L0271_2"
@@ -113507,7 +113507,7 @@
         "exam_unsure"
       ],
       "japanese": "ちっ、こいつら かぞえにくい ぜ！",
-      "chinese": "啧，这些先森太难数贼！",
+      "chinese": "啧，这些先生太难数贼！",
       "english": "Tch, these guys are hard to count ze!",
       "origin": "project-original",
       "basis": "nov_ch107_L0535_1"
@@ -159254,6 +159254,1683 @@
       "origin": "project-original",
       "basis": "nov_ch251_L0707_1",
       "quirk": "kinbao"
+    },
+    {
+      "id": "reimu.young.sc_food_refused_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "ゆぅ…… まんま、 きゅっ…… おなか ぺこぺこ だよ……",
+      "chinese": "油呜……饭饭、不理灵缪……彭彭饿惹……",
+      "english": "Yuu... no noms... tummy is hungry...",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0097_1"
+    },
+    {
+      "id": "reimu.young.sc_food_refused_2",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "むぅ…… れいみゅ の まんま まだ かな……",
+      "chinese": "姆呜……小气！灵缪也要饭饭哟！",
+      "english": "Muu... stingy, Reimyu wants noms too!",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0101_1"
+    },
+    {
+      "id": "marisa.young.sc_food_refused_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "ぽんぽん からっぽ なのじぇ…… まんまー！",
+      "chinese": "彭彭空空惹……饭饭杰——！",
+      "english": "Tummy's empty-daje... noms!",
+      "origin": "project-original",
+      "basis": "q020"
+    },
+    {
+      "id": "marisa.young.sc_food_refused_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "ふぇ…… まりちゃ にも わけて じぇ……",
+      "chinese": "呜……给麻里恰一口嘛惹杰……",
+      "english": "Uuu... give Maricha a bite-daje...",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0097_1"
+    },
+    {
+      "id": "alice.young.sc_food_refused_1",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "そんな の、 とかいは じゃない わ…… まんま……",
+      "chinese": "一点都不都会派……要饭饭哇……",
+      "english": "That's not city-style... noms...",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0097_1"
+    },
+    {
+      "id": "patchouli.young.sc_food_refused_1",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "むきゅ…… おなか へって うごけない わ……",
+      "chinese": "姆啾……没有饭饭，动不惹……",
+      "english": "Mukyu... can't move without noms...",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0097_1"
+    },
+    {
+      "id": "chen.young.sc_food_refused_1",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "みゃー…… まんま、 くれない みゃ……",
+      "chinese": "喵——……不给饭饭喵……",
+      "english": "Myaa... no noms, mya...",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0097_1"
+    },
+    {
+      "id": "myon.miyo.young.sc_food_refused_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "quirk": "miyo",
+      "japanese": "……おなか すいた みょん。",
+      "chinese": "……彭彭饿惹咪呦。",
+      "english": "...Tummy is hungry, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0097_1"
+    },
+    {
+      "id": "myon.kinbao.young.sc_food_refused_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "quirk": "kinbao",
+      "japanese": "……まんま まち ちーんぽ。",
+      "chinese": "金寶……饭饭呢……",
+      "english": "...Waiting for noms, kinbao.",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0097_1"
+    },
+    {
+      "id": "remilia.young.sc_food_refused_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "うー…… まんま が たりない どぉ……",
+      "chinese": "呜——……饭饭不够咚……",
+      "english": "Uuu... not enough noms-do...",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0101_1"
+    },
+    {
+      "id": "flandre.young.sc_food_refused_1",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "food_refused"
+      ],
+      "japanese": "うー…… まんま くれない の？ つまんない よぉ。",
+      "chinese": "呜——……不给芙兰饭饭？不好玩哦……",
+      "english": "Uuu... no noms? No fun...",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0101_1"
+    },
+    {
+      "id": "reimu.adult.sc_hunt_cancel_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "japanese": "ありゃ…… たりない から あした に しよ。",
+      "chinese": "油呜……都不来，明天再去哟。",
+      "english": "Oh... too few, tomorrow then.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0367_1"
+    },
+    {
+      "id": "marisa.adult.sc_hunt_cancel_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "japanese": "くそっ、 たりない ぜ…… また こんど だぜ！",
+      "chinese": "哼，没油肯来……下次再带你们去贼！",
+      "english": "Hmph, short-handed! Next time-daze!",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2637_1"
+    },
+    {
+      "id": "alice.adult.sc_hunt_cancel_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "japanese": "あつまらない なんて、 ぶざま だわ。 やめ ましょう。",
+      "chinese": "就来这么几只？太不都会派了，回家哇。",
+      "english": "So disorderly. Let's call it off.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0367_1"
+    },
+    {
+      "id": "patchouli.adult.sc_hunt_cancel_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "japanese": "むきゅ…… かず が たりない。 きょう は ちゅうし。",
+      "chinese": "姆啾……才这么几只，今天算了。",
+      "english": "Mukyu... too few. Cancelled today.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0367_1"
+    },
+    {
+      "id": "chen.adult.sc_hunt_cancel_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "japanese": "いない みゃ！ あした ね！",
+      "chinese": "不够喵！不去了，回家睡觉！",
+      "english": "Not enough, mya! Tomorrow!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1409_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_hunt_cancel_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "quirk": "miyo",
+      "japanese": "そろわない。 しゅっぱつ ちゅうし みょん。",
+      "chinese": "大家没来……今天不去了咪呦。",
+      "english": "Short-handed. Called off, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0367_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_hunt_cancel_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "quirk": "kinbao",
+      "japanese": "かず たりず。 つぎ に そなえる ちーんぽ。",
+      "chinese": "金寶……大家没来，下次吧。",
+      "english": "Too few. Next time, kinbao.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0367_1"
+    },
+    {
+      "id": "remilia.adult.sc_hunt_cancel_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "japanese": "うー…… あつまり が わるい どぉ。 きょう は ゆるして やる。",
+      "chinese": "呜——……来得太慢咚，今天先算了。",
+      "english": "Uuu... slow turnout-do. Spared today.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0367_1"
+    },
+    {
+      "id": "flandre.adult.sc_hunt_cancel_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "hunt_cancel"
+      ],
+      "japanese": "みんな こない の？ あそび おあずけ じょー。",
+      "chinese": "都不来哦？游戏先欠着呢——",
+      "english": "Nobody coming? Game postponed!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1409_1"
+    },
+    {
+      "id": "reimu.adult.sc_hunt_empty_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "japanese": "みつからない よ…… ゆぅ、 つかれたぁ。",
+      "chinese": "找不到哟……油呜，白跑一趟捏。",
+      "english": "Found nothing... yuu, tired.",
+      "origin": "project-original",
+      "basis": "nov_ch192_L0727_1"
+    },
+    {
+      "id": "marisa.adult.sc_hunt_empty_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "japanese": "ごはん が かくれて やがる ぜ…… つぎ こそ みつける ぜ！",
+      "chinese": "饭先生躲起来了……下次一定抓到贼！",
+      "english": "Food's hiding-daze... next time for sure!",
+      "origin": "project-original",
+      "basis": "nov_ch192_L0727_1"
+    },
+    {
+      "id": "alice.adult.sc_hunt_empty_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "japanese": "なにも ない なんて、 こんな そと いやだ わ……",
+      "chinese": "什么都没找到……太乡巴佬了哇……",
+      "english": "Nothing at all... so plain.",
+      "origin": "project-original",
+      "basis": "nov_ch205_L0419_1"
+    },
+    {
+      "id": "patchouli.adult.sc_hunt_empty_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "japanese": "むきゅ…… ぜんぶ ほし が たべた の かも。",
+      "chinese": "姆啾……许是被虫先生吃光了。",
+      "english": "Mukyu... bugs probably took it all.",
+      "origin": "project-original",
+      "basis": "nov_ch205_L0419_1"
+    },
+    {
+      "id": "chen.adult.sc_hunt_empty_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "japanese": "ない みゃー。 からっぽ みゃ。",
+      "chinese": "没有喵……嘴巴空空的。",
+      "english": "None, myaa. Empty, mya.",
+      "origin": "project-original",
+      "basis": "nov_ch205_L0419_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_hunt_empty_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "quirk": "miyo",
+      "japanese": "しゅうかく なし。 もどる みょん。",
+      "chinese": "没有找到。先回去了咪呦。",
+      "english": "Nothing found. Returning, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch205_L0419_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_hunt_empty_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "quirk": "kinbao",
+      "japanese": "えもの みえず…… でなおす ちーんぽ。",
+      "chinese": "金寶……饭先生不在，明天再找。",
+      "english": "No food seen... regroup, kinbao.",
+      "origin": "project-original",
+      "basis": "nov_ch205_L0419_1"
+    },
+    {
+      "id": "remilia.adult.sc_hunt_empty_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "japanese": "うー…… けしき が けち だ どぉ。",
+      "chinese": "呜——……外面真小气咚，空空的。",
+      "english": "Uuu... stingy meadow-do. Empty.",
+      "origin": "project-original",
+      "basis": "nov_ch205_L0419_1"
+    },
+    {
+      "id": "flandre.adult.sc_hunt_empty_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "hunt_empty"
+      ],
+      "japanese": "かくれんぼ おいしそう じゃない よー。",
+      "chinese": "饭先生躲得太好了，找不到哦……",
+      "english": "Found nothing at hide-and-seek!",
+      "origin": "project-original",
+      "basis": "nov_ch205_L0419_1"
+    },
+    {
+      "id": "reimu.adult.sc_reconcile_refuse_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "むぅ…… まだ ぷくー してる んだ よ！",
+      "chinese": "姆呜……灵梦还在噗咕哟！",
+      "english": "Muu... Reimu is still mad!",
+      "origin": "project-original",
+      "basis": "q058"
+    },
+    {
+      "id": "reimu.adult.sc_reconcile_refuse_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "あっち いって よ、 まだ ゆるさない ね。",
+      "chinese": "走开哟，才不原谅那只油捏！",
+      "english": "Go away, not forgiving you yet!",
+      "origin": "project-original",
+      "basis": "q058"
+    },
+    {
+      "id": "marisa.adult.sc_reconcile_refuse_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "おそい ぜ！ まだ おこってる ぜ！",
+      "chinese": "太晚了！魔理沙还在生气贼！",
+      "english": "Too late-daze! Still mad-daze!",
+      "origin": "project-original",
+      "basis": "nov_ch016_L0283_1"
+    },
+    {
+      "id": "marisa.adult.sc_reconcile_refuse_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "ふん、 ごめん だけ じゃ ゆるさない のぜ。",
+      "chinese": "哼，一句对不起可不够诺贼！",
+      "english": "Hmph, sorry isn't enough-noze!",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2637_1"
+    },
+    {
+      "id": "alice.adult.sc_reconcile_refuse_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "ふん、 まだ とかいは に は やれない わ！",
+      "chinese": "哼，现在才不理那只油哇！",
+      "english": "Hmph, I won't bother with you yet!",
+      "origin": "project-original",
+      "basis": "nov_ch016_L0283_1"
+    },
+    {
+      "id": "patchouli.adult.sc_reconcile_refuse_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "むきゅ…… まだ き の むく とき じゃ ない わ。",
+      "chinese": "姆啾……帕秋还没消气哇。",
+      "english": "Mukyu... not ready to forgive.",
+      "origin": "project-original",
+      "basis": "nov_ch016_L0283_1"
+    },
+    {
+      "id": "chen.adult.sc_reconcile_refuse_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "ぷい！ まだ いや みゃ！",
+      "chinese": "哼！还讨厌喵！",
+      "english": "Hmph! Still mad, mya!",
+      "origin": "project-original",
+      "basis": "nov_ch016_L0283_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_reconcile_refuse_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "quirk": "miyo",
+      "japanese": "まだ ゆるさない みょん。",
+      "chinese": "现在还不原谅咪呦。",
+      "english": "Not forgiving yet, miyo.",
+      "origin": "project-original",
+      "basis": "q147"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_reconcile_refuse_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "quirk": "kinbao",
+      "japanese": "さがれ、 まだ むり ちーんぽ。",
+      "chinese": "金寶！还没原谅你！",
+      "english": "Step back, not yet, kinbao.",
+      "origin": "project-original",
+      "basis": "q147"
+    },
+    {
+      "id": "remilia.adult.sc_reconcile_refuse_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "うー…… まだ ゆるして やらない どぉ！",
+      "chinese": "呜——……本小姐还没准你和好咚！",
+      "english": "Uuu... you are not forgiven yet-do!",
+      "origin": "project-original",
+      "basis": "nov_ch016_L0283_1"
+    },
+    {
+      "id": "flandre.adult.sc_reconcile_refuse_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "reconcile_refuse"
+      ],
+      "japanese": "いや！ まだ ぷんぷん な の！",
+      "chinese": "不要！芙兰还在生气哦！",
+      "english": "No! Flandre is still grumpy!",
+      "origin": "project-original",
+      "basis": "q169"
+    },
+    {
+      "id": "reimu.adult.sc_rule_excuse_defiant_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "れいむ わるく ない よ！ むぅ！",
+      "chinese": "灵梦才没错哟！姆呜！",
+      "english": "Reimu did nothing wrong! Muu!",
+      "origin": "project-original",
+      "basis": "nov_ch101_L0115_1"
+    },
+    {
+      "id": "reimu.adult.sc_rule_excuse_defiant_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "うるさい よ！ ちょっと だけ なのに ね！",
+      "chinese": "吵死了！明明才一点点捏！",
+      "english": "So loud! It was just a little!",
+      "origin": "project-original",
+      "basis": "nov_ch142_L0553_1"
+    },
+    {
+      "id": "marisa.adult.sc_rule_excuse_defiant_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "まりさ は わるく ない ぜ！ なんで おこる んだぜ！",
+      "chinese": "魔理沙才没错！凭什么生气贼！",
+      "english": "Not my fault-daze! Why get mad-daze!",
+      "origin": "project-original",
+      "basis": "nov_ch175_L0031_1"
+    },
+    {
+      "id": "marisa.adult.sc_rule_excuse_defiant_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "ちがう ぜ！ そっち が かって に きた んだぜ！",
+      "chinese": "不是魔理沙！是它自己凑过来的贼！",
+      "english": "No-daze! It came over itself-daze!",
+      "origin": "project-original",
+      "basis": "nov_ch086_L0691_1"
+    },
+    {
+      "id": "alice.adult.sc_rule_excuse_defiant_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "ふん、 とかいは に こんな しかた ない わ！",
+      "chinese": "哼，都会派的爱丽丝才没有错哇！",
+      "english": "Hmph, that's no rule for a city-style!",
+      "origin": "project-original",
+      "basis": "nov_ch016_L0283_1"
+    },
+    {
+      "id": "patchouli.adult.sc_rule_excuse_defiant_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "むきゅ…… きまり の ほう が まちがい わ。",
+      "chinese": "姆啾……是规矩先生自己弄错了。",
+      "english": "Mukyu... the rule itself is wrong.",
+      "origin": "project-original",
+      "basis": "nov_ch086_L0691_1"
+    },
+    {
+      "id": "chen.adult.sc_rule_excuse_defiant_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "ちぇん じゃない みゃ！",
+      "chinese": "不是橙喵！",
+      "english": "Not Chen, mya!",
+      "origin": "project-original",
+      "basis": "nov_ch086_L0691_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_rule_excuse_defiant_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "quirk": "miyo",
+      "japanese": "みょん は ただ みた だけ みょん！",
+      "chinese": "妖梦只是看一眼咪呦！",
+      "english": "Myon only looked, miyo!",
+      "origin": "project-original",
+      "basis": "nov_ch086_L0691_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_rule_excuse_defiant_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "quirk": "kinbao",
+      "japanese": "わるく ない！ ぜったい ちーんぽ！",
+      "chinese": "金寶！妖梦没有错！",
+      "english": "Not wrong! Never, kinbao!",
+      "origin": "project-original",
+      "basis": "nov_ch086_L0691_1"
+    },
+    {
+      "id": "remilia.adult.sc_rule_excuse_defiant_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "うー！ そっち が じゃま だった どぉ！",
+      "chinese": "呜——！是它自己挡路咚！",
+      "english": "Uuu! It was in the way-do!",
+      "origin": "project-original",
+      "basis": "nov_ch142_L0553_1"
+    },
+    {
+      "id": "flandre.adult.sc_rule_excuse_defiant_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "rule_excuse_defiant"
+      ],
+      "japanese": "あそんで た だけ じょー！ ぷくー！",
+      "chinese": "芙兰只是在玩哦——！噗咕！",
+      "english": "Just playing! Pukuu!",
+      "origin": "project-original",
+      "basis": "q169"
+    },
+    {
+      "id": "reimu.adult.sc_kin_lift_peer_calm_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "japanese": "ふぅ…… ぶじ に もどって よかった よ♪",
+      "chinese": "呼……没事回来就好哟♪",
+      "english": "Phew... glad you're back safe!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0655_1"
+    },
+    {
+      "id": "marisa.adult.sc_kin_lift_peer_calm_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "japanese": "おっ、 ぶじ だった な ぜ！ よかった ぜ！",
+      "chinese": "哦，没事就好贼！",
+      "english": "Oh, you're fine-daze! Good!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0655_1"
+    },
+    {
+      "id": "alice.adult.sc_kin_lift_peer_calm_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "japanese": "ふぅ、 おろして くれて ありがとう わ。",
+      "chinese": "呼，轻轻放下来了，放心了哇。",
+      "english": "Phew, gentle enough. Relieved.",
+      "origin": "project-original",
+      "basis": "q102"
+    },
+    {
+      "id": "patchouli.adult.sc_kin_lift_peer_calm_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "japanese": "むきゅ…… けが なし。 よかった。",
+      "chinese": "姆啾……没受伤，安心了。",
+      "english": "Mukyu... unhurt. Good.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0655_1"
+    },
+    {
+      "id": "chen.adult.sc_kin_lift_peer_calm_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "japanese": "もどった みゃ！ よかった みゃ！",
+      "chinese": "回来了！太好了喵！",
+      "english": "Back, mya! Yay, mya!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0655_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_kin_lift_peer_calm_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "quirk": "miyo",
+      "japanese": "ぶじ で なにより みょん。",
+      "chinese": "没受伤就好咪呦。",
+      "english": "Safe and sound, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0655_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_kin_lift_peer_calm_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "quirk": "kinbao",
+      "japanese": "よし、 おろした な ちーんぽ。",
+      "chinese": "金寶！平安回来了！",
+      "english": "Good, set down, kinbao.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0655_1"
+    },
+    {
+      "id": "remilia.adult.sc_kin_lift_peer_calm_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "japanese": "うー…… ぶじ に もどった どぉ。",
+      "chinese": "呜——……算你放得轻咚。",
+      "english": "Uuu... set down gently-do.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0655_1"
+    },
+    {
+      "id": "flandre.adult.sc_kin_lift_peer_calm_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_calm"
+      ],
+      "japanese": "わぁい、 もどって きた じょー！",
+      "chinese": "哇——，回来陪芙兰玩哦！",
+      "english": "Yay, back to play!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0655_1"
+    },
+    {
+      "id": "reimu.adult.sc_kin_lift_peer_tense_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "japanese": "ゆぅ…… もっと ゆっくり おろして よ。",
+      "chinese": "油呜……放下来要轻一点哟！",
+      "english": "Yuu... set them down gently!",
+      "origin": "project-original",
+      "basis": "nov_ch049_L0315_1"
+    },
+    {
+      "id": "marisa.adult.sc_kin_lift_peer_tense_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "japanese": "おい、 らんぼう に する な よ ぜ！",
+      "chinese": "喂，不准粗鲁贼！",
+      "english": "Hey, easy there-daze!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "alice.adult.sc_kin_lift_peer_tense_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "japanese": "もう、 ていねい に あつかって わ！",
+      "chinese": "这么粗鲁，太不都会派了哇！",
+      "english": "Honestly, be more careful!",
+      "origin": "project-original",
+      "basis": "nov_ch049_L0315_1"
+    },
+    {
+      "id": "patchouli.adult.sc_kin_lift_peer_tense_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "japanese": "むきゅ…… もう さわらない で。",
+      "chinese": "姆啾……不许再乱碰了。",
+      "english": "Mukyu... don't grab carelessly.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "chen.adult.sc_kin_lift_peer_tense_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "japanese": "さわらない で みゃ！",
+      "chinese": "不许碰喵！",
+      "english": "Don't touch, mya!",
+      "origin": "project-original",
+      "basis": "q129"
+    },
+    {
+      "id": "myon.miyo.adult.sc_kin_lift_peer_tense_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "quirk": "miyo",
+      "japanese": "らんぼう は やめて みょん。",
+      "chinese": "轻一点咪呦！会疼的！",
+      "english": "Stop being rough, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_kin_lift_peer_tense_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "quirk": "kinbao",
+      "japanese": "はなれろ、 ちーんぽ！",
+      "chinese": "退开，金寶！",
+      "english": "Back off, kinbao!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "remilia.adult.sc_kin_lift_peer_tense_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "japanese": "うー…… けいかい してる どぉ！",
+      "chinese": "呜——……本小姐盯着你咚！",
+      "english": "Uuu... I'm watching you-do!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "flandre.adult.sc_kin_lift_peer_tense_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "kin_lift_peer_tense"
+      ],
+      "japanese": "こわしちゃ だめ じょー！",
+      "chinese": "弄坏了可不行哦——！",
+      "english": "Don't break them!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "reimu.adult.sc_wash_refused_guarded_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "ひゃっ…… ぬれた の いや だよぅ……",
+      "chinese": "呀……湿湿的灵梦怕哟……",
+      "english": "Hya... Reimu's scared of wet...",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "reimu.adult.sc_wash_refused_guarded_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "ま、 まって…… まだ こわい よぅ……",
+      "chinese": "等、等等……还不想擦哟……",
+      "english": "W-wait... not ready to be wiped...",
+      "origin": "project-original",
+      "basis": "nov_ch059_L0061_1"
+    },
+    {
+      "id": "marisa.adult.sc_wash_refused_guarded_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "ちょ、 ちょっと まて ぜ…… ぬれる の ヤ だぜ……",
+      "chinese": "等、等一下……魔理沙讨厌湿湿的贼……",
+      "english": "H-hold on-daze... don't wet me-daze...",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "marisa.adult.sc_wash_refused_guarded_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "お、 おい…… そっと しといて くれ ぜ……",
+      "chinese": "喂……先别擦魔理沙贼……",
+      "english": "H-hey... leave me dry-daze...",
+      "origin": "project-original",
+      "basis": "nov_ch059_L0061_1"
+    },
+    {
+      "id": "alice.adult.sc_wash_refused_guarded_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "だめ よ、 まだ しんよう して ない わ……",
+      "chinese": "别过来哇，爱丽丝还没放心呢……",
+      "english": "No, I don't trust that yet...",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "patchouli.adult.sc_wash_refused_guarded_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "むきゅ…… みずけ は からだ に わるい わ。",
+      "chinese": "姆啾……湿湿的，帕秋会不舒服……",
+      "english": "Mukyu... dampness is bad for me.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "chen.adult.sc_wash_refused_guarded_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "ぬれる の いや みゃ！",
+      "chinese": "湿湿不要喵！",
+      "english": "No wet, mya!",
+      "origin": "project-original",
+      "basis": "q169"
+    },
+    {
+      "id": "myon.miyo.adult.sc_wash_refused_guarded_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "quirk": "miyo",
+      "japanese": "……まだ まかせて ない みょん。",
+      "chinese": "……还没放心给你擦咪呦。",
+      "english": "...Not ready to be wiped, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_wash_refused_guarded_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "quirk": "kinbao",
+      "japanese": "さがる の だ…… ぬらす な ちーんぽ。",
+      "chinese": "金寶……不要湿湿的……",
+      "english": "Back off... no water, kinbao.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "remilia.adult.sc_wash_refused_guarded_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "うー…… ぬらす の は ゆるさぬ どぉ！",
+      "chinese": "呜——……不准弄湿本小姐咚！",
+      "english": "Uuu... you may not wet me-do!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L0599_1"
+    },
+    {
+      "id": "flandre.adult.sc_wash_refused_guarded_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "wash_refused_guarded"
+      ],
+      "japanese": "つめたい よ…… いや じょー！",
+      "chinese": "凉凉的……不要擦哦——！",
+      "english": "Cold... don't wipe!",
+      "origin": "project-original",
+      "basis": "q169"
+    },
+    {
+      "id": "reimu.adult.sc_eat_corpse_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "japanese": "ごめん ね…… おなか が、 もう むり なの……",
+      "chinese": "对不起……灵梦实在饿坏了……",
+      "english": "Sorry... Reimu is starving...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2055_1"
+    },
+    {
+      "id": "marisa.adult.sc_eat_corpse_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "japanese": "すまない…… いきる ため なんだぜ……",
+      "chinese": "对不起……魔理沙还想活下去贼……",
+      "english": "Sorry... just surviving-daze...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2053_1"
+    },
+    {
+      "id": "alice.adult.sc_eat_corpse_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "japanese": "うぅ…… とかいは じゃ ない けど、 ごめん わ……",
+      "chinese": "呜……一点都不体面，对不起哇……",
+      "english": "Uuu... unseemly, but sorry...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2053_1"
+    },
+    {
+      "id": "patchouli.adult.sc_eat_corpse_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "japanese": "むきゅ…… ゆるして……",
+      "chinese": "姆啾……请原谅帕秋……",
+      "english": "Mukyu... forgive me...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2053_1"
+    },
+    {
+      "id": "chen.adult.sc_eat_corpse_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "japanese": "ごめん…… おなか ぺこぺこ みゃ……",
+      "chinese": "对不起……好饿好饿喵……",
+      "english": "Sorry... so hungry, mya...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2053_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_eat_corpse_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "quirk": "miyo",
+      "japanese": "……すまない。 しつれい する みょん。",
+      "chinese": "……对不起。妖梦太饿了咪呦。",
+      "english": "...Sorry. Forgive me, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2053_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_eat_corpse_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "quirk": "kinbao",
+      "japanese": "……いのち を わけて もらう ちーんぽ。",
+      "chinese": "对不起……妖梦还不想死金寶。",
+      "english": "...Forgive this meal, kinbao.",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2053_1"
+    },
+    {
+      "id": "remilia.adult.sc_eat_corpse_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "japanese": "うぅ…… かたじけない どぉ……",
+      "chinese": "呜……对不起，蕾米太饿了咚……",
+      "english": "Uuu... I owe you this-do...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2053_1"
+    },
+    {
+      "id": "flandre.adult.sc_eat_corpse_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "eat_corpse"
+      ],
+      "japanese": "おいしく ない よ…… ごめん ね。",
+      "chinese": "不好吃哦……对不起呢。",
+      "english": "Not tasty... sorry.",
+      "origin": "project-original",
+      "basis": "nov_ch003_L2053_1"
+    },
+    {
+      "id": "reimu.adult.sc_corpse_guard_flee_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "japanese": "ゆひっ！ こわい よぉ、 にげる よ！",
+      "chinese": "油咿！好可怕，快跑哟！",
+      "english": "Yuhi! Scary, running away!",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1893_1"
+    },
+    {
+      "id": "marisa.adult.sc_corpse_guard_flee_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "japanese": "うわっ、 むり だぜ！ にげる ぜ！",
+      "chinese": "油哇，吓死油了！快溜贼！",
+      "english": "Whoa, too scary-daze! Retreating!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1061_1"
+    },
+    {
+      "id": "alice.adult.sc_corpse_guard_flee_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "japanese": "きゃっ！ こわい わ、 はなれる わ！",
+      "chinese": "呀！太可怕了，先躲开哇！",
+      "english": "Kya! Too scary, backing away!",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1893_1"
+    },
+    {
+      "id": "patchouli.adult.sc_corpse_guard_flee_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "japanese": "むきゅ…… けんじゃ は たいきゃく する わ……",
+      "chinese": "姆啾……贤者先躲一躲……",
+      "english": "Mukyu... wise to retreat...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1893_1"
+    },
+    {
+      "id": "chen.adult.sc_corpse_guard_flee_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "japanese": "こわい みゃー！ にげる みゃ！",
+      "chinese": "好可怕！快逃喵——！",
+      "english": "Scary, myaa! Run, mya!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1061_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_corpse_guard_flee_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "quirk": "miyo",
+      "japanese": "……ひく しか ない みょん！",
+      "chinese": "咪呦！？先、先退开！",
+      "english": "...Must retreat, miyo!",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1893_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_corpse_guard_flee_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "quirk": "kinbao",
+      "japanese": "てったい、 てったい ちーんぽ！",
+      "chinese": "金寶！快跑快跑！",
+      "english": "Fall back, kinbao!",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1893_1"
+    },
+    {
+      "id": "remilia.adult.sc_corpse_guard_flee_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "japanese": "うー…… まずい、 にげる どぉ！",
+      "chinese": "呜——……不好玩了，快跑咚！",
+      "english": "Uuu... bad, retreating-do!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1061_1"
+    },
+    {
+      "id": "flandre.adult.sc_corpse_guard_flee_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "corpse_guard_flee"
+      ],
+      "japanese": "わっ、 びびった じょー！ にげろ！",
+      "chinese": "哇，吓到了哦！快跑呢！",
+      "english": "Whoa, startled! Run!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1061_1"
+    },
+    {
+      "id": "reimu.adult.sc_mold_cured_return_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "japanese": "ただいまぁ！ もう かびかび ない よ♪",
+      "chinese": "灵梦回来啦！再也不发霉咯♪",
+      "english": "I'm back! No more mold♪",
+      "origin": "project-original",
+      "basis": "q070"
+    },
+    {
+      "id": "marisa.adult.sc_mold_cured_return_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "japanese": "ただいま ぜ！ ぴかぴか に もどった ぜ！",
+      "chinese": "魔理沙回来啦！又干干净净贼！",
+      "english": "Back-daze! All clean again-daze!",
+      "origin": "project-original",
+      "basis": "q038"
+    },
+    {
+      "id": "alice.adult.sc_mold_cured_return_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "japanese": "すっかり きれい に なった わ、 ただいま わ。",
+      "chinese": "干干净净回来啦，又很都会派哇。",
+      "english": "All clean and back, city-style.",
+      "origin": "project-original",
+      "basis": "q070"
+    },
+    {
+      "id": "patchouli.adult.sc_mold_cured_return_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "japanese": "むきゅ…… なおった。 もどれた わ。",
+      "chinese": "姆啾……好了。总算能回家了。",
+      "english": "Mukyu... cured. Back home.",
+      "origin": "project-original",
+      "basis": "q070"
+    },
+    {
+      "id": "chen.adult.sc_mold_cured_return_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "japanese": "なおった みゃ！ ただいま みゃ！",
+      "chinese": "好了！橙回来啦喵！",
+      "english": "All better, mya! I'm back!",
+      "origin": "project-original",
+      "basis": "q070"
+    },
+    {
+      "id": "myon.miyo.adult.sc_mold_cured_return_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "quirk": "miyo",
+      "japanese": "すっかり なおった。 もどった みょん。",
+      "chinese": "已经好了。回来了咪呦。",
+      "english": "Fully healed. Returned, miyo.",
+      "origin": "project-original",
+      "basis": "q070"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_mold_cured_return_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "quirk": "kinbao",
+      "japanese": "ぜんかい、 きかん した ちーんぽ！",
+      "chinese": "金寶！全好了，妖梦回来了！",
+      "english": "Cured and returned, kinbao!",
+      "origin": "project-original",
+      "basis": "q070"
+    },
+    {
+      "id": "remilia.adult.sc_mold_cured_return_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "japanese": "うー…… もとの うつくしさ だ どぉ。",
+      "chinese": "呜——……本小姐又干干净净回来了咚。",
+      "english": "Uuu... spotless and back-do.",
+      "origin": "project-original",
+      "basis": "q070"
+    },
+    {
+      "id": "flandre.adult.sc_mold_cured_return_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "mold_cured_return"
+      ],
+      "japanese": "ただいま じょー！ また いっしょ に あそぼ！",
+      "chinese": "回来啦哦——！再一起玩呢！",
+      "english": "I'm back! Let's play again!",
+      "origin": "project-original",
+      "basis": "q070"
+    },
+    {
+      "id": "reimu.adult.sc_mold_return_plea_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "japanese": "おねがい、 もう だいじょうぶ だから もどらせて よぅ……",
+      "chinese": "求求了……让灵梦回来嘛哟……",
+      "english": "Please... let Reimu come back...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1307_1"
+    },
+    {
+      "id": "marisa.adult.sc_mold_return_plea_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "japanese": "たのむ ぜ…… まりさ を また いれて くれ ぜ……",
+      "chinese": "拜托……让魔理沙回来吧贼……",
+      "english": "Please-daze... let Marisa back in-daze...",
+      "origin": "project-original",
+      "basis": "q071"
+    },
+    {
+      "id": "alice.adult.sc_mold_return_plea_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "japanese": "おねがい、 すみっこ で いい から もどらせて わ……",
+      "chinese": "求求了……躲角落就好，让我回来哇……",
+      "english": "Please... just a corner to stay...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1307_1"
+    },
+    {
+      "id": "patchouli.adult.sc_mold_return_plea_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "japanese": "むきゅ…… もう うつさない から…… もどらせて。",
+      "chinese": "姆啾……不会再传给大家了……让帕秋回来。",
+      "english": "Mukyu... won't spread it... let me back.",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1307_1"
+    },
+    {
+      "id": "chen.adult.sc_mold_return_plea_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "japanese": "もどりたい みゃ…… いいこ に する みゃ……",
+      "chinese": "想回来……橙会乖乖的喵……",
+      "english": "Wanna come back, mya... be good, mya...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1307_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_mold_return_plea_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "quirk": "miyo",
+      "japanese": "……また かえらせて ほしい みょん。",
+      "chinese": "……请让妖梦回来咪呦。",
+      "english": "...Please let me return, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1307_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_mold_return_plea_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "quirk": "kinbao",
+      "japanese": "……もどる ゆるし を ちーんぽ。",
+      "chinese": "金寶……让妖梦回去吧……",
+      "english": "...Allow my return, kinbao.",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1307_1"
+    },
+    {
+      "id": "remilia.adult.sc_mold_return_plea_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "japanese": "うぅ…… もどらせて くれ どぉ……",
+      "chinese": "呜……准本小姐回去嘛咚……",
+      "english": "Uuu... let me come back-do...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1307_1"
+    },
+    {
+      "id": "flandre.adult.sc_mold_return_plea_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "mold_return_plea"
+      ],
+      "japanese": "ふらん もどりたい じょー…… ねぇ……",
+      "chinese": "芙兰想回来哦——……好不好呢……",
+      "english": "Flandre wants back in... please...",
+      "origin": "project-original",
+      "basis": "nov_ch003_L1307_1"
+    },
+    {
+      "id": "reimu.adult.sc_food_withdrawn_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "ゆぅ！ いじわる だ よ、 まんま は どこ よ！",
+      "chinese": "油呜！坏心眼！灵梦的饭先生呢！",
+      "english": "Yuu! So mean, where's the food!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1073_1"
+    },
+    {
+      "id": "reimu.adult.sc_food_withdrawn_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "むぅ…… さっき くれた のにぃ……",
+      "chinese": "姆呜……刚才明明要给灵梦的捏……",
+      "english": "Muu... you showed it to Reimu...",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1243_1"
+    },
+    {
+      "id": "marisa.adult.sc_food_withdrawn_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "おいおい、 ひっこめる な ぜ！ だせ ぜ！",
+      "chinese": "喂喂，别收回去！拿出来贼！",
+      "english": "Hey, don't pull it back-daze!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1073_1"
+    },
+    {
+      "id": "marisa.adult.sc_food_withdrawn_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "あーっ、 だました な ぜ！ ぷくー！",
+      "chinese": "啊——！骗魔理沙！噗咕！",
+      "english": "Hey, tricked me-daze! Pukuu!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1243_1"
+    },
+    {
+      "id": "alice.adult.sc_food_withdrawn_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "もぉ、 からかう の は とかいは じゃ ない わ！",
+      "chinese": "真是的，拿饭逗油太不都会派哇！",
+      "english": "Teasing with food isn't city-style!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1073_1"
+    },
+    {
+      "id": "patchouli.adult.sc_food_withdrawn_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "むきゅ…… きえた？ だました の わ。",
+      "chinese": "姆啾……饭先生不见了？骗帕秋的吧。",
+      "english": "Mukyu... vanished? Was I tricked?",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1243_1"
+    },
+    {
+      "id": "chen.adult.sc_food_withdrawn_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "きえた みゃ！ どこ いった みゃ！",
+      "chinese": "不见了！饭先生去哪了喵！",
+      "english": "Gone, mya! Where'd it go, mya!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1073_1"
+    },
+    {
+      "id": "myon.miyo.adult.sc_food_withdrawn_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "quirk": "miyo",
+      "japanese": "……からかう の は よく ない みょん。",
+      "chinese": "……逗妖梦可不好咪呦。",
+      "english": "...Teasing isn't right, miyo.",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1073_1"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_food_withdrawn_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "quirk": "kinbao",
+      "japanese": "かえせ！ みた ぞ ちーんぽ！",
+      "chinese": "金寶！明明看见了，拿出来！",
+      "english": "Bring it back! Saw it, kinbao!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1073_1"
+    },
+    {
+      "id": "remilia.adult.sc_food_withdrawn_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "うー…… もったいぶる な どぉ！",
+      "chinese": "呜——……敢逗本小姐咚！",
+      "english": "Uuu... don't tease me-do!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1073_1"
+    },
+    {
+      "id": "flandre.adult.sc_food_withdrawn_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "food_withdrawn"
+      ],
+      "japanese": "あーっ、 なくなった じょー！ もっかい だして！",
+      "chinese": "啊，变没了！再变出来给芙兰看哦！",
+      "english": "Aww, it vanished! Show it again!",
+      "origin": "project-original",
+      "basis": "nov_ch025_L1073_1"
     }
   ]
 }

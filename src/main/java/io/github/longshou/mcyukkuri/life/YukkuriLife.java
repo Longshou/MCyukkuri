@@ -2011,7 +2011,7 @@ public final class YukkuriLife {
         boolean cleanNow = hygiene >= 99 && marks.grime() == 0;
         if (response == SocialDisposition.Response.GUARDED) {
             washStreak = 0;
-            Performances.play(entity, "sad.wash_refused_guarded", Facts.of(""));
+            Performances.play(entity, "sad.wash_refused_guarded", Facts.of("wash_refused_guarded").to(actor));
         } else if (response == SocialDisposition.Response.DEFIANT) {
             washStreak = 0;
             Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse").to(actor));

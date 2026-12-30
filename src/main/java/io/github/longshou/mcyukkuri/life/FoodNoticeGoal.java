@@ -117,7 +117,7 @@ public final class FoodNoticeGoal extends DriveGoal {
                 && io.github.longshou.mcyukkuri.perception.Senses.sees(owner, holder)) {
             var t = owner.life().personality().temperament();
             String face = t.selfish() >= 0.55 ? "hmph" : t.timid() >= 0.55 ? "teary" : "confused_small";
-            owner.showAmbient(face, "", 40);
+            owner.showAmbient(face, "food_withdrawn", 40);
             GameplayLog.event(owner, "tease", "food_withdrawn player={} ticks={} face={}", holder.getUUID(), waited, face);
         }
         if ((waited >= GIVE_UP || gaveUpPath) && holder != null) {

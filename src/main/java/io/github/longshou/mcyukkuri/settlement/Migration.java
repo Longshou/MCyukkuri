@@ -220,7 +220,6 @@ final class Migration {
                 SurfaceApproach.face(speaker, SurfaceApproach.yaw(speaker.position(), Vec3.atBottomCenterOf(group.migrateTo)));
                 Performances.play(speaker, "sad.migrate_set_out", Facts.of("migrate_set_out"));
             }
-            if (led && decider && phase == Phase.DISCUSS && (now - group.migrateSince) % 300 < 100) Performances.play(caller, "sad.migrate_discuss", Facts.of("migrate_discuss"));
             if (phase == Phase.PREPARE) readyToMarch(group, members(level, group), now);
             if (!onJourney(group, now) || phase == Phase.PICK_SITE) return;
             var members = members(level, group);
@@ -985,8 +984,7 @@ final class Migration {
         c.hunt.calledAt = 0; c.hunt.departAt = 0; c.hunt.deadline = 0; c.hunt.outcome = "";
         c.clearRations();
         data.setDirty();
-        if (hasLeader(group)) Performances.play(caller, "joy.migrant_hello", Facts.of("migrant_hello"));
-        else Performances.play(caller, "joy.migrate_arrive", Facts.of("migrate_arrive"));
+        Performances.play(caller, "joy.migrate_arrive", Facts.of("migrate_arrive"));
         for (YukkuriEntity m : settledMembers) m.mind().add(-4, "migrate_settled");
     }
 
