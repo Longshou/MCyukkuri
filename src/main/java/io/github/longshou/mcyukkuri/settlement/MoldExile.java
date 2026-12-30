@@ -62,10 +62,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class MoldExile extends DriveGoal implements MotorOwner {
     private static final int SIGHT = 6;
-    private static final int UNAWARE_RELIEF = 12; // Spots alone lack the fear of catching it.
     private static final int REACTION = 60;
     /** Pauses after a resident's beats: the start at the sight, the warning before the scorn, the look after an answer. */
     private static final int NOTICE = 30, SCORN_AFTER = 50, WATCH_HOLD = 80;
+    /** Wait after the presentation arbiter refuses a beat so retries follow the 10-tick reading floor instead of firing every tick. */
+    private static final int PLAY_RETRY = 10;
     /** An answered sight rests this long before the resident looks at it again: one it lets stay, one it warned off that is still about. */
     private static final int KEPT_REST = 2400, WARNED_REST = 600;
     /** Blocks it keeps walking beyond the home range after the departure is settled, out of sight of the home. */
@@ -228,17 +229,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         var personality = observer.life().personality();
         int bond = YukkuriWorldData.get((ServerLevel)observer.level()).affinity(observer.getUUID(), subject.getUUID());
         double closeness = Math.max(0, 1 - observer.distanceTo(subject) / SIGHT);
-        int visibleSeverity = switch (BodySigns.moldTier(subject.body().mold())) {
-            case 1 -> 2;
-            case 2 -> 5;
-            case 3 -> 7;
-            case 4 -> 8;
-            default -> 0;
-        };
-        double ties = Bonds.careOrMate(observer, subject) ? 12 + .55 * personality.attachment() : 0;
-        return 9 * visibleSeverity + 12 * closeness + .18 * (100 - personality.friendliness())
-                + .12 * (100 - personality.boldness()) - 38 - .30 * bond - ties
-                - (observer.skills().knows(Ability.MOLD_LORE) ? 0 : UNAWARE_RELIEF);
+        return MoldAversion.score(BodySigns.moldTier(subject.body().mold()), closeness,
+                personality.friendliness(), personality.boldness(), personality.attachment(),
+                bond, Bonds.careOrMate(observer, subject), observer.skills().knows(Ability.MOLD_LORE));
     }
 
     public static boolean avoids(YukkuriEntity observer, YukkuriEntity subject) {
@@ -750,7 +743,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
 
     /** One beat, once the line it is saying is out: it acts at once and speaks in its turn. */
     private void act(BooleanSupplier play, Beat next, int pause) {
-        if (level().getGameTime() < entity.speechEnd() || !play.getAsBoolean()) return;
+        if (level().getGameTime() < entity.speechEnd()) return;
+        if (!play.getAsBoolean()) { hold = PLAY_RETRY; return; }
         current.beat = next;
         hold = pause;
     }
@@ -971,7 +965,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             GameplayLog.event(entity, "settlement", "mold exile appeals group={} den={} stage={}", home.group(), home.den(), entity.body().mold());
         }
         if (exile.stage == Stage.RETURNING) {
-            if (exile.driver == null && (!arrivedAtHome() || goesOnToResident()) || entity.speaking() || !pleadToReturn()) return;
+            if (hold > 0) { hold--; return; }
+            if (exile.driver == null && (!arrivedAtHome() || goesOnToResident()) || entity.speaking()) return;
+            if (!pleadToReturn()) { hold = PLAY_RETRY; return; }
             exile.stage = Stage.AWAITING_REPLY;
             exile.replyTicks = REACTION;
         }
