@@ -6,7 +6,7 @@
 
 - 制作源：`art/dialogue/speech-tiers.json`（分种族／阶段／口癖，**禁覆盖重建**）、`art/dialogue/runtime-lines.json`（八景原版与早期原创）、`art/dialogue/corpus/situation.json`（`events[]` 登记全部事件，`lines[]` 含 `shared_runtime: true` 共享句，支持 `{self}`、`{mister}`）。
 - 维度：`events`、`species`（8 种或 `*`）、`age`（`baby`/`juvenile`/`young`/`adult` 或 `*`）、`quirk`（妖梦 `miyo`/`kinbao`）、`variant`。
-- 回退：`NativeDialogue.choices` 先查 `species/tier/event[/quirk]`；`baby`/`juvenile` ⇄ `young`，再落 `*/*/event`。同 `variant` 本种少于 3 句时补入 `*/*/event` 共享句，达到 3 句不再补；同档都新鲜时本种句权重为共享句 2 倍。`select` 避开 8 格内邻居与自身最近 16 句，再按 `speechStyleOrder` 选 `variant`。
+- 回退：`NativeDialogue.choices` 先查 `species/tier/event[/quirk]`；`baby`/`juvenile` ⇄ `young`，再落 `*/*/event`。同 `variant` 本种少于 3 句时补入 `*/*/event` 共享句，达到 3 句不再补；同档都新鲜时本种句权重为共享句 2 倍。`select` 避开 8 格内邻居与自身最近 16 句，再按 `speechStyleOrder` 选 `variant`；合脾气的句子不足 3 句时，后面的口吻直到通用句一起参选（合脾气的权重为 3 倍），放肆、戒备、敌视的语气、当下处境（`hurt_bad`、`again`、`to_*`）与演出已定拍的句子不混。
 - 优先级（`NativeDialogue.priority`）：`3–4` 伤痛/惊恐/失去（可打断低档；`child_spotted` 可打断 `child_call_tears`）、`2` 演出拍、`1` 日常、`0` 闲聊。每只最多排 1 句待说台词；`LOST=` 统计未说出的句数。
 
 ## 2. 按章节重写与入库

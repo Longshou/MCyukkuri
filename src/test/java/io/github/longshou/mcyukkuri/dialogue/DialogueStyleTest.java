@@ -263,10 +263,45 @@ class DialogueStyleTest {
         assertEquals("sh1", NativeDialogue.selectLine(oneEach, List.of("plain"), List.of("k.own1"), Set.of(), b -> {
             fail("Single fresh line must not roll RNG"); return 0;
         }).id());
-        // When both lines are own, weighting does not change the RNG bound.
+        // Two own lines are equally likely.
         assertEquals("own2", NativeDialogue.selectLine(List.of(own1, own2), List.of("plain"), List.of(), Set.of(), b -> {
-            assertEquals(2, b); return 1;
+            assertEquals(4, b); return 2;
         }).id());
+    }
+
+    @Test void aThinTemperSharesItsTurnWithThePlainLines() {
+        var plain = List.of(line("p1", null), line("p2", null), line("p3", null));
+        var polite = List.of(line("po1", "polite"), line("po2", "polite"), line("po3", "polite"));
+        var order = List.of("pet_polite", "polite", "pet", "plain");
+        var one = new java.util.ArrayList<>(plain);
+        one.add(polite.getFirst());
+        // One polite line weighs as much as the three plain ones together.
+        assertEquals(List.of("po1", "po1", "po1", "p1", "p2", "p3"), picks(one, order, false));
+        // Three lines of its own temper speak for themselves.
+        var three = new java.util.ArrayList<>(plain);
+        three.addAll(polite);
+        assertEquals(Set.of("po1", "po2", "po3"), Set.copyOf(picks(three, order, false)));
+        // A chosen face, the situation of the moment and a settled stance keep to their own lines.
+        assertEquals(Set.of("po1"), Set.copyOf(picks(one, List.of("polite", "plain"), true)));
+        var hurt = List.of(line("p1", null), line("h1", "hurt_bad"));
+        assertEquals(Set.of("h1"), Set.copyOf(picks(hurt, List.of("hurt_bad", "polite", "plain"), false)));
+        var rude = List.of(line("p1", null), line("c1", "cocky"));
+        assertEquals(Set.of("c1"), Set.copyOf(picks(rude, List.of("insolent", "cocky", "plain"), false)));
+        // Lines of another owner's name or an unmatched temper never join.
+        var named = List.of(line("p1", null), line("bro", "owner_bro"), line("sis", "owner_sis"), line("t1", "timid"));
+        assertEquals(Set.of("bro", "p1"), Set.copyOf(picks(named, List.of("owner_bro", "fond", "polite", "plain"), false)));
+    }
+
+    /** What every possible roll picks, one entry per plain own line's weight. */
+    private static List<String> picks(List<NativeDialogue.Line> choices, List<String> order, boolean beat) {
+        int[] bound = {1};
+        var out = new java.util.ArrayList<String>();
+        for (int i = 0; i < bound[0]; i += 2) { // an own line weighs two
+            int roll = i;
+            String id = NativeDialogue.selectLine(choices, order, beat, List.of(), Set.of(), b -> { bound[0] = b; return roll; }).id();
+            out.add(id);
+        }
+        return out;
     }
 
     @Test void shownResolvesChineseDialogueTextAndPlaceholders() {
