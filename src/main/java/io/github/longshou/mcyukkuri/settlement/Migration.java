@@ -90,8 +90,21 @@ final class Migration {
     static int prepareTicks(SettlementData.Group group) { return hasLeader(group) ? PREPARE_TICKS : FAMILY_PREPARE_TICKS; }
     static int vanguardHeadStart(SettlementData.Group group) { return hasLeader(group) ? VANGUARD_HEAD_START : 0; }
     private static int reviewInterval(SettlementData.Group group) { return hasLeader(group) ? REVIEW_TICKS : FAMILY_REVIEW_TICKS; }
+    static double householdEndureTicks(List<YukkuriEntity> members) {
+        double min = Double.POSITIVE_INFINITY;
+        for (var m : members) {
+            var mt = m.life().temperature();
+            min = Math.min(min, Math.min(m.life().starveTicksLeft(), mt.weakestColdTicksLeft(mt.feltReading())));
+        }
+        return min;
+    }
     static boolean nightPause(ServerLevel level, SettlementData.Group group) {
-        return level.isNight() && !MigrationBalance.nightUrgentCause(group.commons.migrateCause, group.commons.migrateReason);
+        if (!level.isNight()) return false;
+        String cause = group.commons.migrateCause != null && !group.commons.migrateCause.isEmpty()
+                ? group.commons.migrateCause : group.commons.migrateReason;
+        if (MigrationBalance.nightUrgentCause(cause, "")) return false;
+        long darkTicks = MigrationBalance.darknessTicks(Math.floorMod(level.getDayTime(), 24000L));
+        return MigrationBalance.waitsForDaylight(cause, true, householdEndureTicks(members(level, group)), darkTicks, 50);
     }
 
     static boolean moving(SettlementData.Group group) { return group != null && group.migrateTo != null; }
@@ -719,7 +732,9 @@ final class Migration {
         group.migrateRetry = now + interval;
         var p = recordPressure(level, group, leader);
         var c = group.commons;
-        boolean waitDaylight = p.leave() && MigrationBalance.waitsForDaylight(p.main(), level.isNight());
+        long darkTicks = MigrationBalance.darknessTicks(Math.floorMod(level.getDayTime(), 24000L));
+        boolean waitDaylight = p.leave() && MigrationBalance.waitsForDaylight(p.main(), level.isNight(),
+                householdEndureTicks(members(level, group)), darkTicks, leader.life().personality().boldness());
         GameplayLog.world(level, "settlement", "migration review group={} kind={} leave={} main={} {}{}",
                 group.id, group.kind, p.leave(), p.main(), p.text(), waitDaylight ? " wait=daylight" : "");
         if (YukkuriConfig.MIGRATE_THRESHOLD.get() <= 0 || !p.leave() || waitDaylight) { cancelSearch(leader, group); return; }

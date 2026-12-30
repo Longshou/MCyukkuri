@@ -64,16 +64,18 @@ public final class RainShelter {
         return urgency >= cost ? cost : Double.POSITIVE_INFINITY;
     }
 
-    /** Whether taking cover is urgent right now: always when fed or wet past dash limit, hurt, or in a storm. */
-    public static boolean coverUrgent(float wetness, float tolerance, float healthRatio, boolean storm, float nutrition) {
+    /** Whether taking cover is urgent right now: fed, hurt, wet past dash ceiling, or in a storm unless dry starving adult. */
+    public static boolean coverUrgent(float wetness, float tolerance, float healthRatio, boolean storm,
+                                      float nutrition, boolean adult) {
         if (nutrition >= DRY_NUTRITION) return true;
-        return storm || healthRatio < 0.5f || wetness >= dashWetLimit(nutrition, healthRatio, storm);
+        if (healthRatio < 0.5f || wetness >= dashWetLimit(nutrition, healthRatio, storm)) return true;
+        return storm && (!adult || wetness > tolerance);
     }
 
     /** Competing shelter desire on 0..95, rising with wetness past tolerance, lost health, storm, perceived spell length and cleverness. */
     public static double coverDesire(float wetness, float tolerance, float healthRatio, boolean storm, float nutrition,
                                      int rainRunTicks, int intelligence, boolean adult) {
-        if (!coverUrgent(wetness, tolerance, healthRatio, storm, nutrition)) {
+        if (!coverUrgent(wetness, tolerance, healthRatio, storm, nutrition, adult)) {
             float limit = Math.max(1f, dashWetLimit(nutrition, healthRatio, storm));
             return Math.clamp(24.0 + 14.0 * Math.clamp(wetness / limit, 0f, 1f), 24.0, 38.0);
         }

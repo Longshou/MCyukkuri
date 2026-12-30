@@ -84,29 +84,29 @@ final class Ashore implements Intent {
     private long callUntil;
     private boolean callingStarted, answered, givingUp;
     private Waters.Edge landing;
-    /** How many times running a landing has failed at the very same stand, across separate come_ashore attempts (an episode
-     *  forgets its own {@link #tried} set, so without this a persistently wedged dock would be retried forever): at this many she
-     *  gives up that stand until something else is tried in between (PD-29, no repeat loops). */
-    private static final int GIVE_UP_AFTER = 3;
-    private record Strike(BlockPos stand, int count) {}
-    private static final Map<YukkuriEntity, Strike> STUCK = new WeakHashMap<>();
+    /** Stands whose previous come_ashore episode ended without reaching shore: retried only after every untried bank (PD-29). */
+    private static final int MAX_FAILED_STANDS = 6;
+    private static final Map<YukkuriEntity, java.util.LinkedHashSet<BlockPos>> FAILED_STANDS = new WeakHashMap<>();
 
-    /** This stand has struck out {@link #GIVE_UP_AFTER} landings running for her: paddle elsewhere, or if none is left, give the
-     *  step up (the intent ends EXHAUSTED and her drive is free to call from the hull or pick something else). */
-    private static boolean stuck(YukkuriEntity owner, BlockPos stand) {
-        var s = STUCK.get(owner);
-        return s != null && s.stand().equals(stand) && s.count() >= GIVE_UP_AFTER;
+    private static Set<BlockPos> failedStands(YukkuriEntity owner) {
+        var set = FAILED_STANDS.get(owner);
+        return set == null ? Set.of() : set;
     }
 
     private static void strike(YukkuriEntity owner, BlockPos stand) {
-        var s = STUCK.get(owner);
-        int count = s != null && s.stand().equals(stand) ? s.count() + 1 : 1;
-        STUCK.put(owner, new Strike(stand, count));
-        if (count >= GIVE_UP_AFTER) GameplayLog.event(owner, "aquatic", "land gives up stand={} after {} tries unchanged",
-                GameplayLog.at(Vec3.atCenterOf(stand)), count);
+        var set = FAILED_STANDS.computeIfAbsent(owner, ignored -> new java.util.LinkedHashSet<>());
+        set.remove(stand);
+        set.add(stand.immutable());
+        while (set.size() > MAX_FAILED_STANDS) {
+            var it = set.iterator();
+            it.next();
+            it.remove();
+        }
+        GameplayLog.event(owner, "aquatic", "land avoids failed stand={} remembered={}",
+                GameplayLog.at(Vec3.atCenterOf(stand)), set.size());
     }
 
-    private static void settled(YukkuriEntity owner) { STUCK.remove(owner); }
+    private static void settled(YukkuriEntity owner) { FAILED_STANDS.remove(owner); }
 
     /** Landings already paddled in against without a hop ashore coming in reach: the next one is another, at most this many. */
     private final Set<BlockPos> tried = new HashSet<>();
@@ -455,6 +455,16 @@ final class Ashore implements Intent {
     /** Pure: another bank landing whose actual first paddle waypoint is both feasible and distinct from every attempted move. */
     private Relocation.PaddleToAnother nextDistinctPaddle(PlacedHatEntity hat) {
         var skip = baseSkip(hat);
+        var failed = failedStands(owner);
+        if (!failed.isEmpty()) {
+            var avoid = new HashSet<BlockPos>(skip);
+            avoid.addAll(failed);
+            var spreadAvoid = spreadSkip(avoid);
+            var found = spreadAvoid == avoid ? null : findDistinctPaddle(hat, spreadAvoid);
+            if (found != null) return found;
+            found = findDistinctPaddle(hat, avoid);
+            if (found != null) return found;
+        }
         var spread = spreadSkip(skip);
         var found = spread == skip ? null : findDistinctPaddle(hat, spread);
         return found != null ? found : findDistinctPaddle(hat, skip);
@@ -463,7 +473,6 @@ final class Ashore implements Intent {
     private Relocation.PaddleToAnother findDistinctPaddle(PlacedHatEntity hat, Set<BlockPos> skip) {
         var found = new Waters.Edge[1];
         return WatersKeys.pickNew(skip, LANDINGS, s -> (found[0] = Waters.landing(hat, owner, s, toward)) == null ? null : found[0].stand(), stand -> {
-            if (stuck(owner, stand)) return null;
             var route = Waters.route(hat, found[0].water());
             if (route.isEmpty()) return null;
             var waypoint = route.size() > 1 ? Waters.leg(hat, route) : dockPoint(hat, found[0]);
@@ -786,14 +795,22 @@ final class Ashore implements Intent {
     private List<Supplier<Step>> paddle(PlacedHatEntity hat) {
         if (landing == null && tried.size() >= LANDINGS) return null;
         if (landing == null) {
-            var spread = spreadSkip(tried);
-            landing = spread == tried ? null : Waters.landing(hat, owner, spread, toward);
-            if (landing == null) landing = Waters.landing(hat, owner, tried, toward);
+            var failed = failedStands(owner);
+            if (!failed.isEmpty()) {
+                var avoid = new HashSet<BlockPos>(tried);
+                avoid.addAll(failed);
+                var spreadAvoid = spreadSkip(avoid);
+                landing = spreadAvoid == avoid ? null : Waters.landing(hat, owner, spreadAvoid, toward);
+                if (landing == null) landing = Waters.landing(hat, owner, avoid, toward);
+            }
+            if (landing == null) {
+                var spread = spreadSkip(tried);
+                landing = spread == tried ? null : Waters.landing(hat, owner, spread, toward);
+                if (landing == null) landing = Waters.landing(hat, owner, tried, toward);
+            }
             if (landing != null && startDist < 0)
                 startDist = Waters.surface(owner.level(), landing.water()).subtract(hat.position()).horizontalDistance();
         }
-        // A stand that has struck out GIVE_UP_AFTER landings running is not tried again until another is tried in between.
-        if (landing != null && stuck(owner, landing.stand())) { tried.add(landing.stand()); landing = null; return paddle(hat); }
         var route = landing == null ? List.<Vec3>of() : Waters.route(hat, landing.water());
         Waters.log(hat, owner, landing == null ? null : landing.water(), route, id());
         if (route.isEmpty()) { landing = null; return null; }
@@ -1088,7 +1105,10 @@ final class Ashore implements Intent {
             owner.speakCue("hat_recovered");
         // A landing that failed at the very stand she chose is one strike against it; the same stand striking out
         // GIVE_UP_AFTER episodes running (nothing else tried between) is given up on until she tries another (PD-29).
-        if (!reclaim() && landing != null) { if (AquaticLife.ashore(owner)) settled(owner); else strike(owner, landing.stand()); }
+        if (!reclaim() && landing != null) {
+            if (AquaticLife.ashore(owner)) settled(owner);
+            else if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) strike(owner, landing.stand());
+        }
         if (!reclaim()) return;
         var hat = AquaticLife.hat(owner);
         if (result == IntentRunner.Result.DONE) {

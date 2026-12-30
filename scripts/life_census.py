@@ -70,6 +70,8 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
         if found is None:
             found = actors[uuid] = Actor(uuid, t)
         found.last = max(found.last, t)
+        if found.out is not None and found.out[1] == 'scope_exit' and t > found.out[0]:
+            found.out = None
         return found
 
     def close_idle(a, t):
@@ -82,7 +84,7 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
     with open(path, encoding='utf-8', errors='replace') as log:
         for line in log:
             if '[trace] ' in line:
-                is_census = '"k":"st"' in line or '"k":"pr"' in line or '"k":"life"' in line
+                is_census = '"k":"st"' in line or '"k":"pr"' in line or '"k":"life"' in line or '"k":"geo"' in line
                 is_obs = observer is not None and (
                     '"k":"pf"' in line or '"k":"fs"' in line
                     or ('"k":"ch"' in line and '"behavior.animation"' in line)
@@ -99,6 +101,21 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
                 if not is_census:
                     observer.on_trace(kind, row, actors.get(who))
                     continue
+                if kind == 'geo':
+                    a = actors.get(who)
+                    if a is None:
+                        continue
+                    start_tick = t if start_tick is None else start_tick
+                    end_tick = t if end_tick is None else max(end_tick, t)
+                    a.last = max(a.last, t)
+                    if a.out is not None and a.out[1] == 'scope_exit' and t > a.out[0]:
+                        a.out = None
+                    box = row.get('box')
+                    if isinstance(box, list) and len(box) == 6:
+                        a.pos = [(box[0] + box[3]) * 0.5, box[1], (box[2] + box[5]) * 0.5]
+                    if observer is not None:
+                        observer.on_trace(kind, row, a)
+                    continue
                 start_tick = t if start_tick is None else start_tick
                 end_tick = t if end_tick is None else max(end_tick, t)
                 a = actor(who, t)
@@ -111,6 +128,8 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
                         a.born = t
                         if row.get('parent'):
                             a.parents.add(row['parent'])
+                    elif row.get('in') == 'scope_enter' and a.out is not None and a.out[1] == 'scope_exit':
+                        a.out = None
                     if 'out' in row:
                         a.out = (t, row['out'])
                         close_idle(a, t)
@@ -249,7 +268,8 @@ def households(actors):
 def alive_at(a, t):
     if a.first > t:
         return False
-    end = a.died if a.died is not None else a.out[0] if a.out else None
+    out_end = None if a.out is None or (a.out[1] == 'scope_exit' and a.last > a.out[0]) else a.out[0]
+    end = a.died if a.died is not None else out_end
     return end is None or end > t
 
 
