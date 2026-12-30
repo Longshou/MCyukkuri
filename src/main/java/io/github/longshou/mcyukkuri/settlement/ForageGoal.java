@@ -90,9 +90,10 @@ public final class ForageGoal extends DriveGoal {
     /** A search that came up empty here: trust drops as hunger deepens until the body retries, moves off or finds a way. */
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
     private int sweepRetry;
-    /** Plants that failed pathing recently, rotated out so starving scans work through later candidates instead of the same first eight. */
+    private record Unreachable(long at, double distance, double fromX, double fromY, double fromZ, boolean canSpring, boolean swims) {}
+    /** Plants that failed pathing recently, rotated out so starving scans work through later candidates and fading as hunger, position or means change. */
     private static final int UNREACHABLE_MAX = 64;
-    private final java.util.LinkedHashMap<BlockPos, Long> unreachablePlants = new java.util.LinkedHashMap<>();
+    private final java.util.LinkedHashMap<BlockPos, Unreachable> unreachablePlants = new java.util.LinkedHashMap<>();
     private final HungerFace.Hold faceHold = new HungerFace.Hold();
     private final GoTo.Travel targetWalk = new GoTo.Travel(), holderWalk = new GoTo.Travel();
     private boolean holderWalking;
@@ -118,10 +119,19 @@ public final class ForageGoal extends DriveGoal {
     public int searchTicks() { return running && target == null && !attendingHolder ? elapsed : 0; }
     /** Pure read of whether this body remembers an empty search on its current ground. */
     public boolean fruitlessSearch() { return fruitless.held(); }
+    private boolean unreachableExpired(Unreachable entry, long now, double pace, float nutrition, boolean canSpring, boolean swims) {
+        if (entry.canSpring() != canSpring || entry.swims() != swims) return true;
+        if (Math.hypot(entity.getX() - entry.fromX(), entity.getZ() - entry.fromZ()) > HungerDrive.REJECT_MOVED
+                || Math.abs(entity.getY() - entry.fromY()) >= 2.0) return true;
+        return now - entry.at() >= HungerDrive.unreachableTtl(entry.distance(), pace, nutrition);
+    }
     /** Pure read of whether a recent food scan already failed to route to {@code pos}. */
     public boolean isUnreachable(BlockPos pos) {
-        Long until = unreachablePlants.get(pos);
-        return until != null && entity.level().getGameTime() < until;
+        var entry = unreachablePlants.get(pos);
+        if (entry == null) return false;
+        return !unreachableExpired(entry, entity.level().getGameTime(),
+                BodyAbility.expectedTravelPace(entity, searchSpeed()),
+                entity.life().nutrition(), !BodyAbility.cannotSpring(entity), BodyAbility.swims(entity));
     }
     /** True once a wild search came up empty (until food is found or nutrition recovers above seek threshold). */
     public boolean desperateForWaste() { return fruitless.everEmpty(); }
@@ -130,9 +140,10 @@ public final class ForageGoal extends DriveGoal {
     private void markUnreachable(BlockPos pos, long now) {
         var key = pos.immutable();
         double dist = Math.sqrt(entity.blockPosition().distSqr(key));
-        long ttl = HungerDrive.unreachableTtl(dist, BodyAbility.expectedTravelPace(entity, searchSpeed()));
+        var entry = new Unreachable(now, dist, entity.getX(), entity.getY(), entity.getZ(),
+                !BodyAbility.cannotSpring(entity), BodyAbility.swims(entity));
         unreachablePlants.remove(key);
-        unreachablePlants.put(key, now + ttl);
+        unreachablePlants.put(key, entry);
         while (unreachablePlants.size() > UNREACHABLE_MAX) {
             var it = unreachablePlants.keySet().iterator();
             it.next();
@@ -555,7 +566,10 @@ public final class ForageGoal extends DriveGoal {
         }
         var failed = new ArrayList<BlockPos>();
         long nowTick = level.getGameTime();
-        unreachablePlants.values().removeIf(until -> nowTick >= until);
+        double pace = BodyAbility.expectedTravelPace(entity, searchSpeed());
+        float nutrition = entity.life().nutrition();
+        boolean canSpring = !BodyAbility.cannotSpring(entity), swims = BodyAbility.swims(entity);
+        unreachablePlants.values().removeIf(entry -> unreachableExpired(entry, nowTick, pace, nutrition, canSpring, swims));
         int skippedCold = 0, skippedUnreachable = 0;
         BlockPos dashPos = null, dashStand = null;
         for (int idx = 0; idx < ordered.size(); idx++) {
@@ -697,9 +711,6 @@ public final class ForageGoal extends DriveGoal {
                 BlockPos pullPos = pull == null ? null : BlockPos.containing(pull);
                 var shelter = raining ? entity.habitat().shelter() : null;
                 double dryCost = 0.15 + 0.55 * Math.clamp((RainShelter.DRY_NUTRITION - entity.life().nutrition()) / RainShelter.DRY_NUTRITION, 0.0, 1.0);
-                boolean starving = entity.life().nutrition() < HungerDrive.STARVING;
-                boolean localBare = entity.forageTrip().pilfer().isBare(here, now);
-                boolean oneWay = starving && localBare;
                 for (int attempt = 0; attempt < attempts; attempt++) {
                     boolean leanAttempt = leanWeight > 0 && MigrationBalance.forageLeanAttempt(attempt, attempts, leanWeight);
                     // Every other try stays close: a body fenced in by water or a ledge it cannot climb still paces the ground it has.
@@ -722,7 +733,7 @@ public final class ForageGoal extends DriveGoal {
                             : Double.POSITIVE_INFINITY) : 0.0;
                     if (wet && !Double.isFinite(wetCost)) { refused[1]++; continue; }
                     if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
-                    boolean routeOk = oneWay ? entity.life().reachable(candidate, false) : entity.life().reachableAndBack(candidate);
+                    boolean routeOk = entity.life().reachableAndBack(candidate);
                     if (wet) {
                         if (wetCost < bestWetCost && routeOk) { bestWet = candidate; bestWetCost = wetCost; }
                         else refused[3]++;
@@ -754,7 +765,7 @@ public final class ForageGoal extends DriveGoal {
                         && entity.life().navigate(bestWet,searchSpeed(),false)) searchSpot = bestWet;
                 if (searchSpot == null && bestDry != null && entity.life().navigate(bestDry,searchSpeed(),false)) searchSpot = bestDry;
                 if (searchSpot == null && scanMissed && refused[2] == 0 && !raining && leanWeight <= 0) {
-                    searchSpot = unseenCompassLeg(here, reach, now, oneWay);
+                    searchSpot = unseenCompassLeg(here, reach, now);
                 }
                 GameplayLog.limited(entity,"forage","search_path",200,
                         "search sweep destination={} moving={} nutrition={} rain={} elapsed={} reach={} refused(noPoint,step,threat,route)={}", () -> new Object[]{searchSpot,
@@ -819,7 +830,7 @@ public final class ForageGoal extends DriveGoal {
     private static final int ARRIVED = 4, NO_PROGRESS_TICKS = 400;
     private static final int[] COMPASS_RADII = {12, 20, 32};
     /** When wide random sweeps all fail routing, probe a rotating ring of reachable non-bare ground so a starving body moves on. */
-    @Nullable private BlockPos unseenCompassLeg(BlockPos here, int reach, long now, boolean oneWay) {
+    @Nullable private BlockPos unseenCompassLeg(BlockPos here, int reach, long now) {
         var level = level();
         var pilfer = entity.forageTrip().pilfer();
         int start = (sweepRetry * 3) & 7;
@@ -837,7 +848,7 @@ public final class ForageGoal extends DriveGoal {
                 var point = Vec3.atBottomCenterOf(candidate);
                 if (!TravelRange.babyDestination(entity, candidate) || !WeatherReaction.allowsStep(entity, candidate)
                         || !entity.family().allowsForageWalk(point) || ForageThreat.threatZone(entity, candidate)) continue;
-                boolean routeOk = oneWay ? entity.life().reachable(candidate, false) : entity.life().reachableAndBack(candidate);
+                boolean routeOk = entity.life().reachableAndBack(candidate);
                 if (routeOk && entity.life().navigate(candidate, searchSpeed(), false)) return candidate;
             }
         }
