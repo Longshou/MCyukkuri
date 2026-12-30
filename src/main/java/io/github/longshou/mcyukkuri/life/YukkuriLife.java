@@ -4757,6 +4757,13 @@ public final class YukkuriLife {
         return dryTravel(navigation.createTravelPath(targets));
     }
 
+    /** Full route allowing water nodes for amphibious bodies. Planning leaves the actor's current movement alone. */
+    public Path travelPath(Set<BlockPos> targets) {
+        var navigation = (YukkuriGroundNavigation)entity.getNavigation();
+        var route = navigation.createTravelPath(targets);
+        return route != null && route.canReach() ? route : null;
+    }
+
     public boolean dryRouteFrom(BlockPos from, Set<BlockPos> targets) {
         var navigation = (YukkuriGroundNavigation)entity.getNavigation();
         return dryStand(from) && dryTravel(navigation.surveyTravelPath(from, targets)) != null;

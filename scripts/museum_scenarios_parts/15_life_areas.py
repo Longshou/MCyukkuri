@@ -268,11 +268,24 @@ add('life_woodland', 'woodland', '林地', '林地生活区',
 # ---------------------------------------------------------------------------------------------------- 2. 池塘 (WL-02, mcylab:wild lake_NE)
 _lp_am, _lp_ad, _lp_ab, _lp_ac, _lp_at = (uid('life_pond', k) for k in ('am', 'ad', 'ab', 'ac', 'at'))
 _lp_be, _lp_bc, _lp_bb = (uid('life_pond', k) for k in ('be', 'bc', 'bb'))
+_lp_sm, _lp_sd = (uid('life_pond', k) for k in ('sm', 'sd'))
+
+_POND_PLANTS = [
+    'setblock 105 62 -109 minecraft:seagrass',
+    'setblock 106 62 -107 minecraft:seagrass',
+    'setblock 107 62 -109 minecraft:seagrass',
+    'setblock 107 62 -108 minecraft:seagrass',
+    'setblock 108 61 -106 minecraft:tall_seagrass[half=lower]',
+    'setblock 108 62 -106 minecraft:tall_seagrass[half=upper]',
+    'setblock 106 63 -109 minecraft:lily_pad',
+    'setblock 102 63 -108 minecraft:sweet_berry_bush[age=3]',
+]
 
 add('life_pond', 'pond_wild', '池塘', '池塘生活区',
-    '林间天然湖湾浮着两家水生魔理沙的帽船，西岸树下由生成器落下一户陆生家庭',
+    '林间天然湖湾浮着两家水生魔理沙的帽船，北岸浅滩住着一对螺壳魔理沙，西岸树下由生成器落下一户陆生家庭',
     '自由逛看（无脚本）', [
-        *_abs_life_board('life_pond', 96, 64, -98, 'east', ['池塘生活区', '两家水生魔理沙', '西岸一户陆生家', '按 M 打开菜单']),
+        *_POND_PLANTS,
+        *_abs_life_board('life_pond', 96, 64, -98, 'east', ['池塘生活区', '水生与螺壳魔理沙', '西岸一户陆生家', '按 M 打开菜单']),
         # Land family on the gentle west bank (under real oak canopy; built by the mod's own spawner).
         'yukkuri settlement spawn family 92 64 -96',
         # Aquatic Family A: bold warm mother + steady father (two hat boats) + baby + child + teen on the shore.
@@ -300,9 +313,16 @@ add('life_pond', 'pond_wild', '池塘', '池塘生活区',
         _abs_afloat_now('lp_am', 110, 62, -94, True, 'lp_ab', food=6, stick=True),
         _abs_afloat_now('lp_ad', 116, 62, -90, True, 'lp_ac', food=6, stick=True),
         _abs_afloat_now('lp_be', 112, 62, -84, True, 'lp_bb', food=6, stick=True),
+        # Shell Marisa pair on the sunny north sandy beach (y=63) beside 1-2 deep seagrass shallows and birch canopy shade.
+        _at(104, 63, -108, yk('marisa', 0, 0, 'lp_sm', uuid=_lp_sm, form='SHELL_MARISA', yaw=-90,
+           boldness=64, friendliness=78, attachment=82, intelligence=62, self_control=70,
+           kin=kin_of(Partner=_lp_sd), nutrition=92, energy=95)),
+        _at(104, 63, -106, yk('marisa', 0, 0, 'lp_sd', uuid=_lp_sd, form='SHELL_MARISA', yaw=-90,
+           boldness=50, friendliness=72, attachment=76, intelligence=58, self_control=66,
+           kin=kin_of(Partner=_lp_sm), nutrition=92, energy=95)),
     ],
     at_spawn=[
-        *_couples(('lp_am', 'lp_ad')),
+        *_couples(('lp_am', 'lp_ad'), ('lp_sm', 'lp_sd')),
     ],
     env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(2, -2, -70, 9, 2), life_area=True, smoke=_life_smoke())
 
@@ -464,11 +484,37 @@ add('life_village', 'village_wild', '族长村庄', '族长村庄生活区',
 
 
 # ---------------------------------------------------------------------------------------------------- 6. 雪原越冬 (WL-06, mcylab:wild snowy_plains_624_-176)
+_ls_km, _ls_kp = (uid('life_snow', k) for k in ('km', 'kp'))
+
+# Sparse wild mushrooms (on podzol so daylight allows them) and sweet berry bushes in the open snowy_plains east of the band.
+_SNOW_PLANTS = [
+    *[f'setblock {x} {y - 1} {z} minecraft:podzol' for x, y, z in (
+        (636, 73, -179), (637, 73, -178), (644, 73, -175), (645, 73, -176), (633, 72, -174), (642, 73, -171),
+        (643, 73, -179), (635, 72, -173))],
+    *[f'setblock {x} {y} {z} minecraft:brown_mushroom' for x, y, z in (
+        (636, 73, -179), (637, 73, -178), (644, 73, -175), (645, 73, -176), (633, 72, -174), (642, 73, -171))],
+    *[f'setblock {x} {y} {z} minecraft:red_mushroom' for x, y, z in (
+        (643, 73, -179), (635, 72, -173))],
+    *[f'setblock {x} {y} {z} minecraft:sweet_berry_bush[age=3]' for x, y, z in (
+        (638, 73, -180), (639, 73, -180), (646, 73, -177), (647, 73, -177), (641, 73, -172), (642, 73, -172))],
+]
+
 add('life_snow', 'snow_wild', '雪原越冬', '雪原越冬生活区',
-    '真实雪原冬季群系里由生成器造出带保暖洞穴与越冬存粮的小群聚落，降水自然化雪',
+    '真实雪原冬季群系里由生成器造出带保暖洞穴与越冬存粮的小群聚落，东侧开阔雪地住着一对被炉魔理沙伴侣，降水自然化雪',
     '自由逛看（无脚本）', [
-        *_abs_life_board('life_snow', 612, 72, -190, 'south', ['雪原越冬生活区', '冬季群系与保暖窝', '降水自动化雪', '按 M 打开菜单']),
+        *_SNOW_PLANTS,
+        *_abs_life_board('life_snow', 612, 72, -190, 'south', ['雪原越冬生活区', '冬季群系与被炉伴侣', '降水自动化雪', '按 M 打开菜单']),
         'yukkuri settlement spawn band 624 73 -176',
+        # Kotatsu Marisa + ordinary Marisa partner in true snowy_plains (y=73) east of the forest edge so winter applies.
+        _at(640, 73, -176, yk('marisa', 0, 0, 'ls_km', uuid=_ls_km, form='KOTATSU_MARISA', yaw=90,
+           boldness=66, friendliness=78, attachment=80, intelligence=62, self_control=70,
+           kin=kin_of(Partner=_ls_kp), nutrition=95, energy=95)),
+        _at(641, 73, -176, yk('marisa', 0, 0, 'ls_kp', uuid=_ls_kp, yaw=90,
+           boldness=54, friendliness=76, attachment=82, intelligence=58, self_control=68,
+           kin=kin_of(Partner=_ls_km), nutrition=95, energy=95)),
+    ],
+    at_spawn=[
+        *_couples(('ls_km', 'ls_kp')),
     ],
     env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(-12, -18, -32, 12, 5), life_area=True, smoke=_life_smoke())
 

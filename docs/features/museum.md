@@ -32,11 +32,11 @@
 - 「捕食种林地」用林间空地和两株带侧枝的大橡树演示[捕食种](species-and-body.md#捕食种)的树冠住处，从东南坡上观察。
 - 六个生活区（`WL-01` `life_woodland`、`WL-02` `life_pond`、`WL-03` `life_park`、`WL-04` `life_riverbank`、`WL-05` `life_village`、`WL-06` `life_snow`）全部运行在独立噪声维度 `mcylab:wild`（固定种子 `2026`，开启结构生成以便生成真实村庄，主世界平地保持空结构；关闭原版生物生成并在重开时清空 `mcylab:wild_source` 对应盒内非玩家实体），重开先清场再从只读基准 `mcylab:wild_source` 分片 `clone` 还原；旧平地生活区已删。各区按 `weather_schedule`（由种子与场地名确定，不同日子落在不同时段，每两天至少一次雷暴）自行带来雨雷；`smoke_museum.py --dry`／`colab_smoke.py --dry` 可关闭天气排程。各区住所由模组自身生成器／`Burrowing.plan` 或自然树冠／村庄街景提供，不手工搭棚铺草地：
   - `WL-01` 林地：`yukkuri settlement spawn band -27 75 -84`（西移避开陡溪），东南坡 `large_wild_nest`（`25,69,-62`）安放一户两成两赤的独住家庭（消除无天然洞穴时的 `No site` 日志），东侧大橡树保留捕食种树冠巢。
-  - `WL-02` 池塘（`lake_NE`）：两家水生魔理沙帽船浮于湖湾，西岸由 `yukkuri settlement spawn family` 生成一户陆生家庭。
+  - `WL-02` 池塘（`lake_NE`）：两家水生魔理沙帽船浮于湖湾，北岸浅滩安放一对螺壳魔理沙伴侣（补少量海草、荷叶与浆果丛），西岸由 `yukkuri settlement spawn family` 生成一户陆生家庭。
   - `WL-03` 街区公园（`village_plains`）：沿用自然生成平原村庄（`(-928,-1072)`，春季温和气候）的主街、两座纸箱屋、倾倒垃圾桶（补入余粮与少量掉落），西南侧平草（`y=69`）安放四座新游具（隧道、蹦床、滑梯、果汁池）与滚动玩具，三名路人居民沿街往来。
   - `WL-04` 河岸混居（`river_bay_SE`）：两处 `yukkuri scenario burrow` 坡洞分住怀孕母油一家与带小幼崽的一家，白桦树荫草窝住老人，对湾浮着水生魔理沙帽船。
   - `WL-05` 族长村庄（`birch_-176_208`）：`yukkuri settlement spawn village_led_babies -176 78 208`（带族长、族规、公仓、嗯嗯坑、狩猎队与四名赤油），东侧树梢（`-146,85,208`）保留捕食种树冠巢。
-  - `WL-06` 雪原越冬（`snowy_plains_624_-176`）：`yukkuri settlement spawn band 624 73 -176`（真实 `snowy_plains` 冬季群系，保暖洞穴与越冬存粮，降水自然化雪）。
+  - `WL-06` 雪原越冬（`snowy_plains_624_-176`）：`yukkuri settlement spawn band 624 73 -176`（真实 `snowy_plains` 冬季群系，保暖洞穴与越冬存粮，降水自然化雪），东侧开阔雪地安放一对被炉魔理沙与普通魔理沙伴侣（补少量灰化土蘑菇与浆果丛）。
 - 群系聚落每块地 63×63，容得下整座村落，互不相连；场景放置的村屋及整地范围须在清场范围内。
 - 清场移除本场地记录的实体（含掉落物、原版道具、离场和卸载个体），复位家族、死亡、收押令牌与冰柜占用、关系、住所、活动、聚落和商店账本，重建地形与群系，恢复正常速度；玩家个人记录和清场范围外的方块保留。重开按场景设定设置天气与时间。
 
