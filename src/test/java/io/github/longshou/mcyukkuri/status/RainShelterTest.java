@@ -33,16 +33,22 @@ class RainShelterTest {
         assertEquals(0, RainShelter.dashMaxRange(0f, 0.4f, true), "hurt body cannot dash in a storm");
         assertEquals(3, RainShelter.dashMaxRange(0f, 1.0f, true), "healthy starving body may still dash briefly in a storm as on main");
 
-        assertFalse(RainShelter.coverUrgent(10f, tol, 1.0f, false, 0f));
-        assertTrue(RainShelter.coverUrgent(0f, tol, 1.0f, true, 0f), "cover stays urgent during a storm");
-        assertTrue(RainShelter.coverUrgent(0f, tol, 0.4f, true, 0f), "hurt body stays under cover in a storm");
-        assertTrue(RainShelter.coverUrgent(3f, tol, 0.1f, false, 0f), "hurt starving body prioritizes cover as on main");
-        assertTrue(RainShelter.coverUrgent(RainShelter.dashWetLimit(0f, 0.1f, false), tol, 0.1f, false, 0f),
+        assertFalse(RainShelter.coverUrgent(10f, tol, 1.0f, false, 0f, true));
+        assertFalse(RainShelter.coverUrgent(0f, tol, 1.0f, true, 0f, true), "dry starving adult may still dash out to graze in a storm");
+        assertTrue(RainShelter.coverUrgent(0f, tol, 1.0f, true, 0f, false), "juvenile stays urgent for cover in a storm");
+        assertTrue(RainShelter.coverUrgent(tol + 0.5f, tol, 1.0f, true, 0f, true), "already wet adult stays urgent for cover in a storm");
+        assertTrue(RainShelter.coverDesire(0f, tol, 1.0f, true, 0f, 600, 50, true) < 34.0,
+                "dry starving adult shelter desire stays below urgent graze (34) in a storm");
+        assertTrue(RainShelter.coverUrgent(RainShelter.dashWetLimit(0f, 1.0f, true), tol, 1.0f, true, 0f, true),
+                "storm turns urgent once the hungry dash wet ceiling is reached");
+        assertTrue(RainShelter.coverUrgent(0f, tol, 0.4f, true, 0f, true), "hurt body stays under cover in a storm");
+        assertTrue(RainShelter.coverUrgent(3f, tol, 0.1f, false, 0f, true), "hurt starving body prioritizes cover as on main");
+        assertTrue(RainShelter.coverUrgent(RainShelter.dashWetLimit(0f, 0.1f, false), tol, 0.1f, false, 0f, true),
                 "hurt starving dash turns urgent once its lowered wet ceiling is reached");
         double dashCover = RainShelter.coverDesire(10f, tol, 1.0f, false, 0f, 0, 50, true);
         assertTrue(dashCover < 38.0, "dry starving dash stays below urgent meal (38..42): " + dashCover);
 
-        assertTrue(RainShelter.coverUrgent(limit, tol, 1.0f, false, 0f));
+        assertTrue(RainShelter.coverUrgent(limit, tol, 1.0f, false, 0f, true));
         double soakedCover = RainShelter.coverDesire(limit, tol, 1.0f, false, 0f, 600, 50, true);
         assertTrue(soakedCover > 55.0, "wet starving body outranks meal before soaking: " + soakedCover);
         assertTrue(RainShelter.coverDesire(80f, tol, 1.0f, false, 0f, 600, 50, true) > soakedCover);

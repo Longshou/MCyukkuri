@@ -59,6 +59,11 @@ final class ExpeditionRecruit {
         return !self && alive && marisa && juvenile && recognized && closeness > BondLevels.AFFINITY_HOSTILE;
     }
 
+    /** A chilled body or one urgently seeking warmth never starts, joins, or continues an outing. */
+    static boolean temperatureAllowsOuting(boolean cold, boolean seekingUrgentWarmth) {
+        return !cold && !seekingUrgentWarmth;
+    }
+
     /** Whether a returning explorer speaks at the home door: always for non-treasure returns, or for treasure only if not already told/waiting. */
     static boolean shouldSpeakReturn(boolean treasure, boolean returnedSpoken, boolean waitingToSpeak) {
         return !treasure || (!returnedSpoken && !waitingToSpeak);

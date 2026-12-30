@@ -633,7 +633,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 : 0;
         if (passengerRain && coverWant < floor(num("cruise_want", 30) + 10)) coverWant = num("cruise_want", 30) + 10;
         boolean urgent = thunder || coverWant > 0
-                && RainShelter.coverUrgent(wet, tol, body.body().healthRatio(), storm, life.nutrition());
+                && RainShelter.coverUrgent(wet, tol, body.body().healthRatio(), storm, life.nutrition(), body.family().adult());
         // Thunder adds to the rain, never cancels it: a soaked body keeps its wet pull through a clap.
         double draw = Math.max(thunder ? ThunderFear.ashoreNeed(num("thunder_need", 60), personality.boldness()) : 0, coverWant);
         return new Wet(soaked, urgent, passengerRain, draw);
@@ -642,6 +642,24 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     /** Perceived cold on this body (and on riders she carries aboard her hull), weighed by the shared warmth curve. */
     private record Cold(boolean cold, boolean freezing, double share, boolean mustReturn, boolean urgent, double draw,
                         boolean wokenEscape) {}
+
+    private int coldBandNow(PlacedHatEntity hat) {
+        var temp = body.life().temperature();
+        boolean cold = temp.cold();
+        boolean freezing = temp.freezing();
+        double share = temp.exposureShare();
+        if (hat != null && hat.owner() == body) {
+            for (var rider : AquaticLife.ridersOn(hat, body)) {
+                var rt = rider.life().temperature();
+                if (rt.cold()) {
+                    cold = true;
+                    freezing |= rt.freezing();
+                    share = Math.max(share, rt.exposureShare());
+                }
+            }
+        }
+        return WaterHome.coldBand(cold, freezing, share);
+    }
 
     private Cold coldNow(PlacedHatEntity hat, double bankDist, double paddlePace, double paddleCost) {
         var life = body.life();
@@ -1016,7 +1034,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 ? Waters.unbareBank(hat, body, p -> body.forageTrip().pilfer().isBare(p, now)) : null;
         var foodPull = WaterHome.food(foodNeed, fed, !fed, landFood || unbareBank != null);
         double hungerPull = foodPull.seek();
-        var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, nightAshore, landFood, unbareBank != null, headFeed, verdictAshore, kinPull > 0, waterlessThirst, canRow, life.temperature().freezing(), headcount.summary());
+        var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, nightAshore, landFood, unbareBank != null, headFeed, verdictAshore, kinPull > 0, waterlessThirst, canRow, coldBandNow(hat), WaterHome.energyBand(life.energy()), headcount.summary());
         boolean thunder = body.status().reactions().weather().thunderFrightened(body.level().getGameTime());
         var runningShelter = runner != null && runner.intent() instanceof ShelterAfloat sa && !sa.satisfied() ? sa : null;
         boolean landingAshoreNow = runner != null && runner.intent() instanceof Ashore a && a.landing() && !a.satisfied();
@@ -1250,8 +1268,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     private static List<Object> afloatFacts(List<Integer> region, boolean stick, int youngCount, long ashore, boolean birth,
                                             boolean heavy, boolean nightAshore, boolean landFood, boolean hasUnbare,
                                             boolean headFeed, boolean verdictAshore, boolean kinPull, boolean waterlessThirst,
-                                            boolean canRow, boolean freezing, Object summary) {
-        return List.of(region, stick, youngCount, ashore, birth, heavy, nightAshore, landFood, hasUnbare, headFeed, verdictAshore, kinPull, waterlessThirst, canRow, freezing, summary);
+                                            boolean canRow, int coldBand, int energyBand, Object summary) {
+        return List.of(region, stick, youngCount, ashore, birth, heavy, nightAshore, landFood, hasUnbare, headFeed, verdictAshore, kinPull, waterlessThirst, canRow, coldBand, energyBand, summary);
     }
 
     /** Pure live fact reader for owner afloat {@code come_ashore}/{@code cruise}, sampled once at refusal independent of offer eligibility. */
@@ -1291,7 +1309,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean verdictAshore = !saving(AquaticLife.splashing(body)) && LeaveBehind.wantsAshore(body);
         boolean kinPull = hat != null && hurtKinAshore(hat) != null;
         return afloatFacts(regionOrEmpty(hat), stick, young.size(), ashore, birth, heavy, nightAshore,
-                landFood, hasUnbare, headFeed, verdictAshore, kinPull, DrinkAboard.waterless(body, hat), canRow, life.temperature().freezing(), headcount.summary());
+                landFood, hasUnbare, headFeed, verdictAshore, kinPull, DrinkAboard.waterless(body, hat), canRow,
+                coldBandNow(hat), WaterHome.energyBand(life.energy()), headcount.summary());
     }
 
     /** A hungry young she has food for (her hull's stores or her mouth) and whose feeding her care decision accepted. A head rider is out of
@@ -1753,7 +1772,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             boolean youngLeaveBare = ownHungry && ownFoodSpot == null && ownUnbare != null;
             double shoreWant = Math.max(WaterHome.youngAfloatShoreWant(num("young_return", 60), ownHunger, ownHasFood, ownFoodSpot != null || ownUnbare != null),
                     ownCold.draw());
-            var ownShoreWorld = List.of(cell(own), body.life().energy() < 30, ownUnbare != null);
+            var ownShoreWorld = List.of(cell(own), WaterHome.energyBand(body.life().energy()),
+                    WaterHome.coldBand(ownCold.cold(), ownCold.freezing(), ownCold.share()), ownUnbare != null);
             boolean ownShoreFailed = drive().refused(key("come_ashore"), ownShoreWorld);
             if (ownHungry && (ownShoreFailed || ownSpentStranded || !ownCanRow && !ownShoreHop))
                 AquaticLife.callForHelp(body);
@@ -1765,9 +1785,14 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             else {
                 boolean youngColdUrgent = ownCold.urgent() && ownCold.draw() >= shoreWant;
                 if (ownCanRow || ownShoreHop) out.add(Desire.of(DOMAIN, "come_ashore", ownStarving || youngColdUrgent ? shoreWant : floor(shoreWant), ownShoreWorld,
-                        () -> List.of(cellOrZero(AquaticLife.hat(body)), body.life().energy() < 30,
-                                ownHungry && ownFoodSpot == null && AquaticLife.hat(body) != null
-                                        && Waters.unbareBank(AquaticLife.hat(body), body, p -> body.forageTrip().pilfer().isBare(p, body.level().getGameTime())) != null),
+                        () -> {
+                            var cur = AquaticLife.hat(body);
+                            var curTemp = body.life().temperature();
+                            return List.of(cellOrZero(cur), WaterHome.energyBand(body.life().energy()),
+                                    WaterHome.coldBand(curTemp.cold(), curTemp.freezing(), curTemp.exposureShare()),
+                                    ownHungry && ownFoodSpot == null && cur != null
+                                            && Waters.unbareBank(cur, body, p -> body.forageTrip().pilfer().isBare(p, body.level().getGameTime())) != null);
+                        },
                         () -> "own_hat=afloat hunger=" + Math.round(ownHunger) + " cold=" + Math.round(ownCold.draw()),
                         () -> Ashore.come(body, youngToward != null ? youngToward : youngColdUrgent ? warmLandTarget() : null, youngLeaveBare))
                         .as(ownStarving || youngColdUrgent ? Tier.URGENT : Tier.ORDINARY));

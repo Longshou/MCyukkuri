@@ -156,11 +156,17 @@ class MigrationBalanceTest {
                 2.5f, true, false, true, false, 0, 4, false, false, false, 50, 50, 50, 1.0), 0);
         assertFalse(stockedChilly.leave(), stockedChilly.text());
 
-        // Non-urgent cold departures wait for daylight; deaths/predators do not.
-        assertTrue(MigrationBalance.waitsForDaylight("cold", true));
-        assertFalse(MigrationBalance.waitsForDaylight("cold", false));
-        assertFalse(MigrationBalance.waitsForDaylight("predators", true));
-        assertFalse(MigrationBalance.waitsForDaylight("deaths", true));
+        // Strong departures wait for daylight; starving, freezing, deaths and predators do not.
+        long nightStart = MigrationBalance.darknessTicks(12500L);
+        assertTrue(MigrationBalance.waitsForDaylight("bare_ground", true, 19200, nightStart, 50));
+        assertFalse(MigrationBalance.waitsForDaylight("bare_ground", false, 19200, nightStart, 50));
+        assertFalse(MigrationBalance.waitsForDaylight("hunger", true, 13400, nightStart, 50));
+        assertFalse(MigrationBalance.waitsForDaylight("cold", true, 2400, nightStart, 50));
+        assertFalse(MigrationBalance.waitsForDaylight("predators", true, 19200, nightStart, 50));
+        assertFalse(MigrationBalance.waitsForDaylight("deaths", true, 19200, nightStart, 50));
+        // Bold leaves earlier before dawn than timid at the same marginal reserve.
+        assertFalse(MigrationBalance.waitsForDaylight("bare_ground", true, 15000, nightStart, 100));
+        assertTrue(MigrationBalance.waitsForDaylight("bare_ground", true, 15000, nightStart, 0));
     }
 
     @Test void strayDriftsMoreEasilyThanSettledFamily() {

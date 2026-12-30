@@ -349,6 +349,10 @@ public final class YukkuriLife {
     public HotFloorEscape hotFloor() { return hotFloor; }
     SurfaceApproach approach() { return approach; }
     public float nutritionDemand() { return HungerDrive.demand(entity.family().stage(), entity.family().subadult(), entity.subspecies().deficient()); }
+    /** Estimated ticks until starvation kills this body from current nutrition, health, demand, and hunger interval. */
+    public double starveTicksLeft() {
+        return ThermalComfort.starveTicksLeft(nutrition, entity.getHealth(), nutritionDemand(), YukkuriConfig.HUNGER_INTERVAL.get());
+    }
     // ==== rest and wake ====
     public int sleepDuration() { return 200 + 4 * personality.boldness(); }
     public String fatigueDetail() { return "ready="+napReady+" gap="+napCooldown+" ticks="+fatigueTicks+" duration="+fatigueLength+" full="+fullFatigueSleep+" starvation="+starvingTicks; }
@@ -2271,10 +2275,11 @@ public final class YukkuriLife {
             case RELIEF -> NeedDesire.relief(toiletPressure());
             case LEAK_CARE -> 35;
             case WARMTH -> {
-                boolean foodFirst = temperature.cold() && !temperature.urgentWarmthTier()
+                boolean recovering = temperature.recoveringWarmth();
+                boolean foodFirst = !recovering && temperature.cold() && !temperature.urgentWarmthTier()
                         && (nutrition < HungerDrive.STARVING || temperature.activeFoodTrip());
                 yield NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
-                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst);
+                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst, recovering);
             }
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();

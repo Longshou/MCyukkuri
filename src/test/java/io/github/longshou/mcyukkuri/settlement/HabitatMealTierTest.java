@@ -18,7 +18,7 @@ class HabitatMealTierTest {
 
         double mildShelter = RainShelter.coverDesire(12f, 1f, 1f, false, 20f, 200, 50, true);
         double hungryMeal = NeedDesire.homeMealWant(NeedDesire.homeWant(false, 80f, true, .5), 20f);
-        assertTrue(RainShelter.coverUrgent(12f, 1f, 1f, false, 20f));
+        assertTrue(RainShelter.coverUrgent(12f, 1f, 1f, false, 20f, true));
         assertTrue(hungryMeal > mildShelter, "hungry meal=" + hungryMeal + " should beat mild shelter=" + mildShelter);
 
         double stormShelter = RainShelter.coverDesire(40f, 1f, .8f, true, 20f, 600, 60, true);
