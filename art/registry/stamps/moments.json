@@ -47,7 +47,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/GeometryJson.java": "787db87b7d5539c3d26177ca4659cdd0448ef116",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/SideProfile.java": "5863b6a089d8ed0c4c49a628fc09b4a1b18dc9d2",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/Vec.java": "932ed4681385a850d27d4ce522b594546ef16d19",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/ArmStain.java": "e455cf0c6247597f2923e6c062a31e1e07352aec",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/ArmStain.java": "3782517c9880fea3fffca7fe62e3607cab12a28b",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Belly.java": "5088b2703039db39b08346b019e246c217318895",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BellyHold.java": "314c62a24501883fabe828ab7f63a98fd84a0e0e",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BellySkin.java": "40b029dc062fd60c5cfb717338ce9f4fbd3e7e46",
