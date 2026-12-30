@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.social.ContestOdds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -149,6 +150,34 @@ public final class ContestPrizes {
                 resolved = true;
                 if (!(body.level() instanceof ServerLevel server) || !(server.getEntity(rival) instanceof YukkuriEntity other)) return;
                 DenTakeover.resolveContest(den, body, other, challenger, challengerIsScoundrel);
+            }
+        };
+    }
+
+    /**
+     * A pet guarding her learned home or master's food bowl against an intruder (stray, wild, or bandit), decided by
+     * puff size alone. The defender holds her ground by duty/closeness; the intruder's backing crew counts as seen.
+     */
+    public static Contest.Prize homeGuard(BlockPos site, int defenderPull, int intruderCrew,
+                                          BiConsumer<YukkuriEntity, Boolean> onSettled) {
+        return new Contest.Prize() {
+            @Override public String kind() { return "home_guard"; }
+            @Override public String where() { return site.toString(); }
+            @Override public boolean present(YukkuriEntity probe) { return true; }
+            @Override public int need(YukkuriEntity body) {
+                return body.pet().isPet() ? Math.clamp(defenderPull, 20, 100) : 100 - Math.round(body.life().nutrition());
+            }
+            @Override public int importance(YukkuriEntity body) {
+                return body.pet().isPet() ? Math.clamp(defenderPull, 30, 100)
+                        : ContestOdds.foodImportance(need(body), 4, true, false);
+            }
+            @Override public String winLine() { return "contest_won_food"; }
+            @Override public boolean puffOnly() { return true; }
+            @Override public int backing(YukkuriEntity body, YukkuriEntity rival) {
+                return body.pet().isPet() ? 0 : Math.clamp(intruderCrew, 0, ContestOdds.CREW_CAP);
+            }
+            @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
+                onSettled.accept(body, won);
             }
         };
     }

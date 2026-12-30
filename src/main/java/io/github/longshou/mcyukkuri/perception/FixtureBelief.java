@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import io.github.longshou.mcyukkuri.pet.PetRequests;
 import net.minecraft.core.BlockPos;
 
@@ -37,8 +38,9 @@ public final class FixtureBelief {
         long decay = Belief.decay(Senses.urgency(body, need));
         if (Senses.sees(body, pos, need)) {
             boolean stocked = stocked(care, body);
-            var before = Belief.state(looks.get(pos), now, decay);
-            looks.put(pos.immutable(), new Belief.Entry(now, stocked));
+            var prev = looks.get(pos);
+            var before = Belief.state(prev, now, decay);
+            looks.put(pos.immutable(), new Belief.Entry(now, stocked, prev == null ? null : prev.filler()));
             // Finding stocked what it did not know or thought empty, while it wants it: a beat about the supply itself.
             if (stocked && before != Belief.State.FULL && Senses.felt(body, need))
                 body.pet().care().requests().found(need == Cue.Need.WATER ? PetRequests.Kind.WATER : PetRequests.Kind.FOOD);
@@ -48,7 +50,42 @@ public final class FixtureBelief {
 
     /** The body saw or heard the fixture being filled. */
     public void noticed(CareBlockEntity care) {
-        looks.put(care.getBlockPos().immutable(), new Belief.Entry(body.level().getGameTime(), stocked(care, body)));
+        noticed(care, null);
+    }
+
+    /** The body saw or heard {@code actor} (nullable) fill the fixture; preserves the prior known filler when {@code actor} is null. */
+    public void noticed(CareBlockEntity care, UUID actor) {
+        var pos = care.getBlockPos().immutable();
+        var prev = looks.get(pos);
+        UUID filler = actor != null ? actor : (prev == null ? null : prev.filler());
+        looks.put(pos, new Belief.Entry(body.level().getGameTime(), stocked(care, body), filler));
+    }
+
+    /** Read-only check: whether this body remembers seeing or hearing {@code actor} stock {@code pos}. */
+    public boolean filledBy(BlockPos pos, UUID actor) {
+        if (actor == null || pos == null) return false;
+        var entry = looks.get(pos);
+        return entry != null && actor.equals(entry.filler());
+    }
+
+    /** Read-only check: the nearest bowl this body has learned of (seen stocked, or seen filled by {@code owner}) within {@code radius} blocks of {@code center}, or null. */
+    public BlockPos learnedBowlNear(BlockPos center, double radius, UUID owner) {
+        if (center == null) return null;
+        double maxSq = radius * radius;
+        BlockPos best = null;
+        double bestSq = Double.MAX_VALUE;
+        for (var e : looks.entrySet()) {
+            var pos = e.getKey();
+            var entry = e.getValue();
+            if (owner != null && !owner.equals(entry.filler()) && !entry.stocked()) continue;
+            double d = pos.distSqr(center);
+            if (d <= maxSq && d < bestSq && body.level().hasChunkAt(pos)
+                    && body.level().getBlockEntity(pos) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.BOWL) {
+                best = pos;
+                bestSq = d;
+            }
+        }
+        return best;
     }
 
     /** Read-only check of whether this body currently remembers the fixture as stocked (no sight scan or side effects). */

@@ -1393,6 +1393,89 @@ add('pet_strays', 'meadow', '宠物嫌弃流浪油：拉开距离、喝开与熟
                        r'\[contempt\][^\n]* stray shun answered [^\n]*reply=retort\b']))
 
 
+def _pet_guard_home_verify(window):
+    bold = _uuid_text('pet_guard_home', 'hg_bold')
+    timid = _uuid_text('pet_guard_home', 'hg_timid')
+    friendly = _uuid_text('pet_guard_home', 'hg_friendly')
+    if not re.search(rf'\[home-guard\][^\n]*uuid={bold}[^\n]* weigh [^\n]*choice=BLOCK_PUFF\b', window):
+        return f'expected bold strict pet {bold} to weigh BLOCK_PUFF'
+    if not re.search(rf'\[home-guard\][^\n]*uuid={timid}[^\n]* weigh [^\n]*choice=(?:CALL_MASTER|HIDE)\b', window):
+        return f'expected timid pet {timid} to weigh CALL_MASTER or HIDE'
+    if not re.search(rf'\[home-guard\][^\n]*uuid={friendly}[^\n]* weigh [^\n]*choice=JOIN_MEAL\b', window):
+        return f'expected hungry friendly lenient pet {friendly} to weigh JOIN_MEAL'
+    if not re.search(rf'\[home-guard\][^\n]* intruder answer=(?:FLEE|PUFF_BACK|BEG)\b', window) and not re.search(
+            r'\[social\][^\n]* contest begin prize=home_guard\b', window):
+        return 'expected either a home_guard puff contest or an intruder answer'
+    return None
+
+
+def _hg_cell(dx):
+    return [
+        *shed(dx, -1, half=2),
+        block(dx, 0, -1, 'minecraft:air'),
+        block(dx - 1, 0, -1, 'mcyukkuri:yukkuri_nest[facing=east]'),
+        block(dx, 0, 1, 'mcyukkuri:food_bowl'),
+        f'item replace block ~{dx} ~ ~1 container.0 with minecraft:apple 4',
+    ]
+
+
+_hg_commands = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    (2, f'data modify entity {sel("hg_bold")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
+    (2, f'data modify entity {sel("hg_timid")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
+    (2, f'data modify entity {sel("hg_friendly")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
+    (3, f'yukkuri scenario relate {sel("hg_bold")} @p[name=MuseumOperator,distance=..32] 40'),
+    (3, f'yukkuri scenario relate {sel("hg_timid")} @p[name=MuseumOperator,distance=..32] 45'),
+    (3, f'yukkuri scenario relate {sel("hg_friendly")} @p[name=MuseumOperator,distance=..32] 10'),
+    (4, 'tp @p[name=MuseumOperator,distance=..32] ~0.5 ~ ~10.5'),
+    (180, f'yukkuri scenario owner_at {sel("hg_bold")} watch'),
+    (181, f'yukkuri scenario care_click {sel("hg_bold")} praise'),
+    (210, f'yukkuri scenario owner_at {sel("hg_friendly")} watch'),
+    (211, f'yukkuri scenario care_click {sel("hg_friendly")} cold'),
+    (260, 'yukkuri scenario tool_operator leave'),
+]
+
+add('pet_guard_home', 'meadow', '在家护窝与护食：三性格面对闯入流浪油', '在家护窝与护食',
+    '从左到右三间窝与食盆：左边勇敢严格管教的妖梦宠物面对闯入流浪油鼓脸拦截比拼；中间胆小依恋的宠物面对两只流浪油喊主人或躲开；右边饥饿友善管教偏宽且与来客有旧交的宠物放下戒备一起吃。',
+    '开场约 10 秒内三组分别权衡；可上前对拦截／喊人的宠物夸奖，或对一起吃的宠物训斥。', [
+        *_hg_cell(-12),
+        *_hg_cell(0),
+        *_hg_cell(12),
+        # West: bold strict Myon pet + stray
+        yk('myon', -11.5, 0, 'hg_bold', uuid=uid('pet_guard_home', 'hg_bold'), yaw=0, label='勇敢护家妖梦', lead=True,
+           grade=1, boldness=92, friendliness=30, self_control=70, intelligence=55, attachment=55, nutrition=85, energy=90,
+           extra='YukkuriPet:{Obedience:25}'),
+        *own('hg_bold'),
+        yk('marisa', -12, 2.5, 'hg_stray_bold', uuid=uid('pet_guard_home', 'hg_stray_bold'), yaw=180, label='闯入流浪油',
+           identity='STRAY', boldness=55, friendliness=40, self_control=45, intelligence=50, attachment=30, nutrition=75, energy=85),
+        # Center: timid attached pet + two strays
+        yk('reimu', 0.5, 0, 'hg_timid', uuid=uid('pet_guard_home', 'hg_timid'), yaw=0, label='胆小依恋宠物', lead=True,
+           grade=1, boldness=20, friendliness=65, self_control=60, intelligence=55, attachment=92, nutrition=80, energy=85),
+        *own('hg_timid'),
+        yk('marisa', -0.8, 2.5, 'hg_stray_mid_1', uuid=uid('pet_guard_home', 'hg_stray_mid_1'), yaw=180, label='闯入流浪油一',
+           identity='STRAY', boldness=55, friendliness=40, self_control=45, intelligence=50, attachment=30, nutrition=60, energy=85),
+        yk('marisa', 0.8, 2.5, 'hg_stray_mid_2', uuid=uid('pet_guard_home', 'hg_stray_mid_2'), yaw=180, label='闯入流浪油二',
+           identity='STRAY', boldness=50, friendliness=40, self_control=45, intelligence=50, attachment=30, nutrition=60, energy=85),
+        # East: hungry friendly lenient pet + former stray friend
+        yk('reimu', 12.5, 0, 'hg_friendly', uuid=uid('pet_guard_home', 'hg_friendly'), yaw=0, label='饥饿友善宠物', lead=True,
+           grade=1, boldness=45, friendliness=90, self_control=25, intelligence=50, attachment=30, nutrition=35, energy=85,
+           extra='YukkuriPet:{Obedience:-25}'),
+        *own('hg_friendly'),
+        yk('marisa', 12, 2.5, 'hg_stray_friend', uuid=uid('pet_guard_home', 'hg_stray_friend'), yaw=180, label='旧交流浪油',
+           identity='STRAY', boldness=45, friendliness=75, self_control=50, intelligence=50, attachment=40, nutrition=35, energy=85),
+        f'yukkuri scenario relate {sel("hg_friendly")} {sel("hg_stray_friend")} 25',
+        f'yukkuri scenario relate {sel("hg_stray_friend")} {sel("hg_friendly")} 25',
+    ], at_spawn=[home('hg_bold', -13, -1), home('hg_timid', -1, -1), home('hg_friendly', 11, -1)],
+    env=DAY, vantage=(0, 14),
+    reads=[('读勇敢妖梦', f'yukkuri status {sel("hg_bold")} raw'),
+           ('读胆小宠物', f'yukkuri status {sel("hg_timid")} raw'),
+           ('读友善宠物', f'yukkuri status {sel("hg_friendly")} raw')],
+    smoke=dict(ticks=320, forbid=[], verify=_pet_guard_home_verify, commands=_hg_commands,
+               expect=[r'\[home-guard\][^\n]* weigh [^\n]*choice=BLOCK_PUFF\b',
+                       r'\[home-guard\][^\n]* weigh [^\n]*choice=(?:CALL_MASTER|HIDE)\b',
+                       r'\[home-guard\][^\n]* weigh [^\n]*choice=JOIN_MEAL\b']))
+
+
 _CONF = 'badge_confiscate'
 _CONF_ACTORS = [
     ('conf_proud', 'reimu', 3, -2, 2, False, '骄傲的自家宠物', dict(boldness=85, friendliness=60, attachment=25, self_control=20)),
