@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -61,6 +62,9 @@ public final class BodyLife {
     private int mold,moldExposure,moldContact,noticedMoldTier;
     private int burns,hairLoss;
     private final ArrayList<BodyWound> wounds=new ArrayList<>();
+    private List<SqueezeMarks.Mark> squeezeMarks=List.of(),sentSqueezeMarks=List.of();
+    private float keptGrip,keptClamp,sentKeptGrip,sentKeptClamp,squeezeCheekFill,sentCheekFill,squeezeStruggle,sentStruggle,squeezeMouthSmear,sentMouthSmear;
+    private int squeezeStruggleFlags,sentStruggleFlags;
     private int releaseCursor;
     private boolean settled;
     private float deathFood = -1;
@@ -79,6 +83,12 @@ public final class BodyLife {
     private String dyingCause="";
     /** Internal cause of the death in progress (old age, mould damage ...): read once by the remains snapshot, never saved. */
     private static final String LEAK="leak";
+    private static final int FLASH_COOLDOWN_TICKS=30;
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> INTERNAL_LOSS=
+            net.minecraft.resources.ResourceKey.create(Registries.DAMAGE_TYPE,MCYukkuri.id("internal_loss"));
+    /** Continuous internal losses (leak, squeeze vomit, mold, burn, throttled squeeze) take health without hurt flash or sound. */
+    public static boolean isSilentLoss(DamageSource source){return source.typeHolder().is(INTERNAL_LOSS);}
+    private long lastHurtFlashTick=Long.MIN_VALUE/4;
     private String terminalCause="",internalDamageCause="";
     private DamageSource dyingSource;
     private String lastCoreImpact = "none";
@@ -188,11 +198,138 @@ public final class BodyLife {
         return severity;
     }
     public List<BodyWound> wounds(){return List.copyOf(wounds);}
+    public List<SqueezeMarks.Mark> squeezeMarks(){return squeezeMarks;}
+    public float keptGrip(){return keptGrip;}
+    public float keptClamp(){return keptClamp;}
+    public float squeezeCheekFill(){return squeezeCheekFill;}
+    public float squeezeStruggle(){return squeezeStruggle;}
+    public int squeezeStruggleFlags(){return squeezeStruggleFlags;}
+    public float squeezeMouthSmear(){return squeezeMouthSmear;}
+    public void setSqueezeCheekFill(float fill){
+        float next=Float.isFinite(fill)?Math.clamp(fill,0f,1f):0f;
+        if(SqueezeMarks.cheekFillBucket(next)!=SqueezeMarks.cheekFillBucket(squeezeCheekFill)){
+            squeezeCheekFill=next;
+            syncSqueezeMarksNow();
+        }else squeezeCheekFill=next;
+    }
+    public void setSqueezeStruggle(float intensity,int flags){
+        float next=Float.isFinite(intensity)?Math.clamp(intensity,0f,1f):0f;
+        int nextFlags=next>0.02f?flags:0;
+        if(io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(next)!=io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(squeezeStruggle)
+                ||nextFlags!=squeezeStruggleFlags){
+            squeezeStruggle=next;squeezeStruggleFlags=nextFlags;
+            syncSqueezeMarksNow();
+        }else{squeezeStruggle=next;squeezeStruggleFlags=nextFlags;}
+    }
+    public float keptDeformTotal(){return Math.min(SqueezeMarks.MAX_KEPT,keptGrip+keptClamp);}
+    /** Adds kept squeeze deformation along {@code mode}, strictly bounded by active {@code DENT/BLUNT} wounds. */
+    public void addKeptSqueeze(SqueezeDeform.Mode mode,float delta){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||delta<=0f)return;
+        if(mode==SqueezeDeform.Mode.GRIP)keptGrip=Math.min(SqueezeMarks.MAX_KEPT,keptGrip+delta);
+        else keptClamp=Math.min(SqueezeMarks.MAX_KEPT,keptClamp+delta);
+        enforceKeptWoundBound();
+        updateMobility();
+    }
+    private void enforceKeptWoundBound(){
+        if(dying>0&&"squeeze".equals(dyingCause))return;
+        float cap=SqueezeMarks.maxKeptForWounds(wounds);
+        if(cap<=0f){keptGrip=0f;keptClamp=0f;return;}
+        float total=keptGrip+keptClamp;
+        if(total>cap){float scale=cap/total;keptGrip*=scale;keptClamp*=scale;}
+    }
+    public void syncSqueezeMarksNow(){
+        if(entity.level().isClientSide)return;
+        boolean marksChanged=SqueezeMarks.visualChanged(squeezeMarks,sentSqueezeMarks);
+        boolean keptChanged=SqueezeMarks.keptVisualChanged(keptGrip,keptClamp,sentKeptGrip,sentKeptClamp);
+        boolean cheekChanged=SqueezeMarks.cheekFillBucket(squeezeCheekFill)!=SqueezeMarks.cheekFillBucket(sentCheekFill);
+        boolean struggleChanged=io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(squeezeStruggle)
+                !=io.github.longshou.mcyukkuri.pose.SqueezeStruggle.intensityBucket(sentStruggle)||squeezeStruggleFlags!=sentStruggleFlags;
+        boolean smearChanged=Math.round(squeezeMouthSmear*10f)!=Math.round(sentMouthSmear*10f);
+        if(!marksChanged&&!keptChanged&&!cheekChanged&&!struggleChanged&&!smearChanged)return;
+        entity.syncSqueezeMarks(SqueezeMarksTags.write(squeezeMarks,keptGrip,keptClamp,squeezeCheekFill,squeezeStruggle,squeezeStruggleFlags,squeezeMouthSmear));
+        sentSqueezeMarks=List.copyOf(squeezeMarks);
+        sentKeptGrip=keptGrip;sentKeptClamp=keptClamp;sentCheekFill=squeezeCheekFill;
+        sentStruggle=squeezeStruggle;sentStruggleFlags=squeezeStruggleFlags;sentMouthSmear=squeezeMouthSmear;
+        if(keptChanged)entity.refreshDimensions();
+    }
+    /** Applies one tick of hand pressure at {@code site}; returns whether cumulative strain triggered a {@code DENT/BLUNT} bruise. */
+    public SqueezeMarks.StepResult pressSqueezeSite(BodyWound.Site site,float force,float softness){
+        if(entity.level().isClientSide||!entity.isAlive()||settled)return new SqueezeMarks.StepResult(squeezeMarks,false,site,force);
+        var mesh=WoundSurface.get(entity.subspecies().assetId());
+        boolean covered=false;
+        if(mesh.valid(site))for(var w:wounds){
+            if(w.kind()!=WoundKind.DENT||w.shape()!=WoundShape.BLUNT||!mesh.valid(w))continue;
+            float r=Math.max(SqueezeMarks.WOUND_COVER_RADIUS_SQ,(1.6f*w.size())*(1.6f*w.size()));
+            if(mesh.anchor(w).distanceSquared(mesh.anchor(site.triangle(),site.u(),site.v()))<=r){covered=true;break;}
+        }
+        var result=SqueezeMarks.press(mesh,squeezeMarks,site,force,softness,ModRandom.identity(entity.getRandom()),covered);
+        squeezeMarks=result.marks();
+        return result;
+    }
+    /**
+     * Opens a new grade-1 deformation-derived skin {@code TEAR/CUT} crack at {@code site} (or deepens the nearest squeeze crack
+     * one grade up to 3), deals real {@code loss} damage attributed to {@code source}, and emits species-colour filling when open.
+     */
+    public BodyWound openOrDeepenSqueezeTear(BodyWound.Site site,float crackAngle,float loss,DamageSource source){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||site==null)return null;
+        var mesh=WoundSurface.get(entity.subspecies().assetId());
+        if(!mesh.valid(site))return null;
+        var pos=mesh.anchor(site.triangle(),site.u(),site.v());
+        float matchSq=(2.0f*(SqueezeMarks.frameFor(mesh).halfWidth()/SqueezeDeform.REF_W));
+        matchSq*=matchSq;
+        int match=-1;float best=matchSq;
+        for(int i=0;i<wounds.size();i++){
+            var old=wounds.get(i);
+            if(!old.squeezeCrack()||!mesh.valid(old))continue;
+            float d=mesh.anchor(old).distanceSquared(pos);
+            if(d<best){best=d;match=i;}
+        }
+        BodyWound placed;
+        if(match>=0){
+            var old=wounds.get(match);
+            int nextSev=Math.min(3,old.severity()+1);
+            placed=old.withSeverity(nextSev).withCrackAngle(Float.isFinite(crackAngle)?crackAngle:old.crackAngle());
+            wounds.set(match,placed);
+            refreshWounds();
+        }else{
+            placed=new BodyWound(ModRandom.identity(entity.getRandom()),WoundKind.TEAR,site.triangle(),site.u(),site.v(),
+                    1,entity.profile().portionScale(),0,0,1,WoundShape.CUT,BodyWound.minPoints(1),crackAngle);
+            insertWound(placed);
+            for(var w:wounds)if(w.id().equals(placed.id())){placed=w;break;}
+        }
+        if(loss>0)damage(source!=null?source:entity.damageSources().generic(),loss,"squeeze");
+        if(BodySigns.open(placed))emitWound("hit",Math.max(0.5f,loss),placed);
+        else if(!entity.profile().houseBody())BodyEffects.emit(entity,"crumb",.08f,WoundPlacement.outlet(entity,placed),WoundPlacement.outward(entity,placed));
+        entity.syncBody();
+        return placed;
+    }
+    /** Squeezes filling directly out of any open squeeze {@code TEAR} cracks while hand pressure holds. */
+    public float emitSqueezeLeak(float force,DamageSource source){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||force<=0f)return 0f;
+        var open=wounds.stream().filter(w->w.squeezeCrack()&&BodySigns.open(w)).toList();
+        if(open.isEmpty())return 0f;
+        float total=0f;for(var w:open)total+=w.leakLoss();
+        if(total<=0f)return 0f;
+        float before=entity.getHealth();
+        damage(source!=null?source:entity.damageSources().generic(),Math.min(0.45f,total*0.45f*Math.max(0.35f,force)),LEAK);
+        float loss=Math.max(0f,before-entity.getHealth());
+        if(loss>0f){
+            for(var cut:open)emitWound("leak",loss*cut.leakLoss()/total,cut);
+            GameplayLog.limited(entity,"body","squeeze_leak",60,"squeeze crack leak outlets={} health={} -> {} loss={}",
+                    open.size(),before,entity.getHealth(),loss);
+        }
+        return loss;
+    }
+    private void clearCoveredSqueezeMarks(WoundSurface mesh){
+        if(squeezeMarks.isEmpty())return;
+        var filtered=SqueezeMarks.visibleWithoutWounds(mesh,squeezeMarks,wounds);
+        if(filtered!=squeezeMarks){squeezeMarks=filtered;syncSqueezeMarksNow();}
+    }
     public boolean hasWound(UUID id){return wounds.stream().anyMatch(wound->wound.id().equals(id));}
     public boolean canAnchorTool(){return !dying()&&wounds.size()<MAX_WOUNDS;}
     private void refreshWounds(){wound=Math.min(8,wounds.stream().filter(w->injury(w)&&w.kind()!=WoundKind.SCORCH).mapToInt(BodyWound::severity).sum());burns=
             Math.min(8,wounds.stream().filter(w->w.kind()==WoundKind.SCORCH).mapToInt(BodyWound::severity).sum());
-        entity.syncBody();}
+        enforceKeptWoundBound();syncSqueezeMarksNow();entity.syncBody();}
     public boolean cutHair(int parts,Player player){
         int cut=(parts&7)&~hairLoss;
         if(!shaveBy(parts,"player"))return false;
@@ -232,6 +369,7 @@ public final class BodyLife {
         for(var healed:List.copyOf(wounds))if(juiceTreats(healed))entity.status().marks().healed(healed);
         wounds.removeIf(BodyLife::juiceTreats);
         cleared-=wounds.size();
+        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;squeezeMouthSmear=0f;syncSqueezeMarksNow();
         entity.setHealth(entity.getMaxHealth());mendFoot();refreshWounds();
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",
@@ -316,6 +454,28 @@ public final class BodyLife {
         return true;
     }
     /**
+     * Forces filling out of the mouth under pressure: spends energy, deducts real health/filling units, and emits the matching
+     * conserved mouth filling gush (species palette + ground trace) along the entity's look direction.
+     */
+    public float vomit(float fillingLoss,DamageSource source,String reason){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||fillingLoss<=0f)return 0f;
+        float energyBefore=entity.life().energy();
+        entity.life().spendEnergy(Math.min(2,entity.life().energy()));
+        float before=entity.getHealth();
+        damage(source!=null?source:entity.damageSources().generic(),fillingLoss,reason==null?"vomit":reason);
+        float lost=Math.max(0f,before-entity.getHealth());
+        if(lost>0f){
+            String effectReason="squeeze_vomit".equals(reason)?"squeeze_vomit":"vomit";
+            if("squeeze_vomit".equals(reason))squeezeMouthSmear=1f;
+            BodyEffects.emit(entity,effectReason,lost,MouthPlacement.position(entity),entity.getLookAngle());
+            witnessInjury(false,source==null?null:source.getEntity(),lost);
+            syncSqueezeMarksNow();
+            GameplayLog.event(entity,"body","squeeze_vomit loss={} health={} -> {} energy={} -> {} reason={}",
+                    lost,before,entity.getHealth(),energyBefore,entity.life().energy(),reason);
+        }
+        return lost;
+    }
+    /**
      * The centre filling is hurt: fatal after a short dying state ({@link #DYING_TICKS}). Poison, terminal mould, the non-yukkuri
      * syndrome and a blow that reaches the middle all end here. Repeated calls while dying do nothing.
      */
@@ -334,6 +494,76 @@ public final class BodyLife {
         // Last words to kin (or an offering) replace the plain "want to stay a little longer" line instead of cutting it short.
         for(var listener:DYING_LISTENERS){try{listener.dying(entity,cause,DYING_TICKS);}catch(RuntimeException ex){MCYukkuri.LOGGER.warn("Dying listener failed",ex);}}
         if(!entity.reactingTo("dying_kin")&&!entity.reactingTo("offer_give"))Performances.play(entity, "sad.dying", Facts.of("dying"));
+    }
+    /**
+     * Lethal squeeze burst: freezes the killing shape, splits free-end skin cracks open, expels one final conserved gush of
+     * filling from the mouth, enters {@link #startDying} for last words/kin grief, and leaves the body limp in hand until put down.
+     */
+    public void startSqueezeDeath(DamageSource source,SqueezeDeform.Mode mode,float force){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||dying>0)return;
+        float targetKept=Math.min(SqueezeMarks.MAX_KEPT,Math.max(0.28f,Math.max(0f,force)*SqueezeMarks.MAX_KEPT));
+        if(mode==SqueezeDeform.Mode.GRIP)keptGrip=Math.max(keptGrip,targetKept);
+        else keptClamp=Math.max(keptClamp,targetKept);
+        var mesh=WoundSurface.get(entity.subspecies().assetId());
+        var frame=SqueezeMarks.frameFor(mesh);
+        var liveState=new SqueezeDeform.State(mode,Math.max(0.75f,force),keptGrip,keptClamp);
+        var freeSites=SqueezeMarks.pickTearSites(mesh,liveState,frame,true,2);
+        float matchSq=2.0f*(frame.halfWidth()/SqueezeDeform.REF_W);
+        matchSq*=matchSq;
+        // Burst ALL existing squeeze clefts straight to grade 3 (widest) and split 2 visible cheek/chin edges open too.
+        for(int i=0;i<wounds.size();i++){
+            var old=wounds.get(i);
+            if(!old.squeezeCrack())continue;
+            var wide=old.withSeverity(3);
+            wounds.set(i,wide);
+            if(!entity.profile().houseBody())BodyEffects.emit(entity,"leak",0.45f,WoundPlacement.outlet(entity,wide),WoundPlacement.outward(entity,wide));
+        }
+        for(var ts:freeSites){
+            if(!mesh.valid(ts.site()))continue;
+            var pos=mesh.anchor(ts.site().triangle(),ts.site().u(),ts.site().v());
+            int match=-1;float best=matchSq;
+            for(int i=0;i<wounds.size();i++){
+                var old=wounds.get(i);
+                if(!old.squeezeCrack()||!mesh.valid(old))continue;
+                float d=mesh.anchor(old).distanceSquared(pos);
+                if(d<best){best=d;match=i;}
+            }
+            BodyWound placed;
+            if(match>=0){
+                var old=wounds.get(match);
+                placed=old.withSeverity(3).withCrackAngle(Float.isFinite(ts.crackAngle())?ts.crackAngle():old.crackAngle());
+                wounds.set(match,placed);
+            }else{
+                placed=new BodyWound(ModRandom.identity(entity.getRandom()),WoundKind.TEAR,ts.site().triangle(),ts.site().u(),ts.site().v(),
+                        3,entity.profile().portionScale(),0,0,3,WoundShape.CUT,BodyWound.minPoints(3),ts.crackAngle());
+                if(wounds.size()<MAX_WOUNDS)wounds.add(placed);
+                else wounds.set(wounds.size()-1,placed);
+            }
+            if(!entity.profile().houseBody())BodyEffects.emit(entity,"leak",0.5f,WoundPlacement.outlet(entity,placed),WoundPlacement.outward(entity,placed));
+        }
+        float avail=Math.max(0f,entity.getHealth()-0.02f);
+        float gush=Math.min(avail,Math.max(0.25f,entity.getMaxHealth()*0.08f));
+        if(gush>0f){
+            entity.setHealth(Math.max(0.02f,entity.getHealth()-gush));
+        }
+        squeezeMouthSmear=1f;
+        if(!entity.profile().houseBody())BodyEffects.emit(entity,"squeeze_death_vomit",Math.max(0.35f,gush),MouthPlacement.position(entity),entity.getLookAngle());
+        squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;
+        float frozenGrip=keptGrip,frozenClamp=keptClamp;
+        refreshWounds();
+        keptGrip=frozenGrip;keptClamp=frozenClamp;
+        startDying(source!=null?source:entity.damageSources().generic(),"squeeze");
+        keptGrip=frozenGrip;keptClamp=frozenClamp;
+        syncSqueezeMarksNow();
+        entity.refreshDimensions();
+        entity.operations().onSqueezeDeathBurst();
+        GameplayLog.event(entity,"body","squeeze death burst; mode={} freeCracks={} gush={} kept=({},{}) health={}/{}",
+                mode,freeSites.size(),gush,keptGrip,keptClamp,entity.getHealth(),entity.getMaxHealth());
+    }
+    /** Completes a deferred squeeze death once the player puts the limp body down (or the hold ends). */
+    public void finishSqueezeDeath(){
+        if(entity.level().isClientSide||!entity.isAlive()||settled||dying<=0||!"squeeze".equals(dyingCause))return;
+        finishDying();
     }
     private void finishDying(){
         terminalKill(dyingSource!=null?dyingSource:entity.damageSources().generic(),true,false,dyingCause);
@@ -398,6 +628,7 @@ public final class BodyLife {
                 if(old.kind()!=strike.kind()||old.shape()!=strike.shape()||!mesh.valid(old))continue;
                 if(!strike.shape().thermal()&&BodyPart.of(mesh,old)!=strike.part())continue;
                 float d=mesh.anchor(old).distanceSquared(point);
+                if(strike.kind()==WoundKind.DENT&&strike.shape()==WoundShape.BLUNT&&d>SqueezeMarks.WOUND_COVER_RADIUS_SQ*2f)continue;
                 if(d<distance){distance=d;closest=i;}
             }
             BodyWound placed;
@@ -412,6 +643,7 @@ public final class BodyLife {
                 for(var wound:wounds)if(wound.id().equals(placed.id())){placed=wound;break;}
             }
             if(wounds.contains(placed))committed=placed;
+            if(strike.kind()==WoundKind.DENT&&strike.shape()==WoundShape.BLUNT)clearCoveredSqueezeMarks(mesh);
             BodyWound actual=placed;String change="retained";float pointsBefore=0;
             for(var current:wounds){
                 var previous=beforeWounds.stream().filter(w->w.id().equals(current.id())).findFirst().orElse(null);
@@ -524,7 +756,7 @@ public final class BodyLife {
         }
     }
     /** Share of its walk this body keeps: none dying, 0.3 with a baked sole, 0.6 weak. A crawling body already crawls at its own pace and divides this out (YukkuriEntity.crawlScale). */
-    public double mobility(){return dying>0?0:(footBurned?.3:1)*(weak()?.6:1);}
+    public double mobility(){return dying>0?0:(footBurned?.3:1)*(weak()?.6:1)*SqueezeMarks.mobilityFactor(keptGrip,keptClamp);}
     private void updateMobility(){
         var speed=entity.getAttribute(Attributes.MOVEMENT_SPEED);if(speed==null)return;
         boolean currentWeak=weak();
@@ -547,7 +779,22 @@ public final class BodyLife {
     }
     public void tick(){
         if(entity.level().isClientSide||!entity.isAlive())return;
-        if(dying>0){entity.getNavigation().stop();if(--dying==0)finishDying();else if(dying%20==0)entity.syncBody();return;}
+        if(dying>0){
+            entity.getNavigation().stop();
+            if(entity.operations().limpInHand()){
+                if(dying>1){
+                    dying--;
+                    if(dying==40)entity.showReaction("dying_closed","",io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Tier.LONG);
+                    if(dying%20==0||dying==1)entity.syncBody();
+                }
+                return;
+            }
+            if(--dying==0)finishDying();else if(dying%20==0)entity.syncBody();return;
+        }
+        if(squeezeMouthSmear>0f&&dying==0){
+            squeezeMouthSmear=Math.max(0f,squeezeMouthSmear-1f/260f);
+            if(ticks%20==0||squeezeMouthSmear==0f)syncSqueezeMarksNow();
+        }
         if(entity.inert())return;if(ticks++%200==0)WoundSurface.warm(entity.subspecies().assetId());
         int previousToxin=toxin;
         var life=entity.life();
@@ -562,7 +809,27 @@ public final class BodyLife {
             if(ticks%400==0){if(mold>=MOLD_TERMINAL){damageCore("mold");return;}if(mold>=3)damage(.25f+mold*.1f,"mold");}
         }
         if(toxin>0&&ticks%400==0)toxin--;
-        if(ticks%20==0)updateMobility();
+        if(ticks%20==0){
+            updateMobility();
+            if(!squeezeMarks.isEmpty()){
+                var mesh=WoundSurface.get(entity.subspecies().assetId());
+                var decayed=new ArrayList<SqueezeMarks.Mark>(squeezeMarks.size());
+                for(var m:squeezeMarks){
+                    var next=m.decay(20);
+                    if(!next.expired()&&!SqueezeMarks.coveredByDent(mesh,next,wounds))decayed.add(next);
+                }
+                squeezeMarks=List.copyOf(decayed);
+            }
+            if(keptGrip>0f||keptClamp>0f){
+                float cap=SqueezeMarks.maxKeptForWounds(wounds);
+                int maxSev=SqueezeMarks.maxDentSeverity(wounds);
+                float mult=(life.isSleeping()?2f:1f)*(life.nutrition()>=50&&life.hygiene()>=50?1.5f:1f);
+                keptGrip=SqueezeMarks.recoverKept(keptGrip,cap,20,mult,maxSev);
+                keptClamp=SqueezeMarks.recoverKept(keptClamp,cap,20,mult,maxSev);
+                enforceKeptWoundBound();
+            }
+            syncSqueezeMarksNow();
+        }
         boolean open=wounds.stream().anyMatch(BodySigns::open);
         if(burns>0&&ticks%400==0){if(life.hygiene()>=40&&life.nutrition()>=30){if(entity.getRandom().nextFloat()<entity.conditions().effects().heal()&&healBurn())life.spendNutrition(1);}else if(burns>=4)damage(.5f,"burn");}
         if(wound>0&&ticks%200==0){
@@ -580,8 +847,8 @@ public final class BodyLife {
                 if(!entity.isAlive())return;
             }
         }
-        // Severe wounds do not heal naturally; orange juice treats all grades.
-        if(wound>0&&ticks%400==0&&life.nutrition()>=30&&life.hygiene()>=30&&entity.getRandom().nextFloat()<entity.conditions().effects().heal())healMild();
+        // Severe wounds do not heal naturally; orange juice treats all grades. Never close wounds while actively crushed in GRIP.
+        if(wound>0&&ticks%400==0&&!"GRIP".equals(entity.contactPose())&&life.nutrition()>=30&&life.hygiene()>=30&&entity.getRandom().nextFloat()<entity.conditions().effects().heal())healMild();
         if(!open&&mold<3&&!sick()&&ticks%600==0&&life.nutrition()>50&&entity.getHealth()<entity.getMaxHealth()
                 &&entity.getRandom().nextFloat()<entity.conditions().effects().regen()){
             if(life.spendNutrition(4))entity.heal(1);
@@ -667,9 +934,32 @@ public final class BodyLife {
     public boolean stemDepleting(){return internalDamageCause.equals(STEM_DEPLETION);}
     /** Internal attrition; the cause is kept only for a death this very hit causes. */
     private void damage(float amount,String cause){damage(entity.damageSources().generic(),amount,cause);}
+    private DamageSource silentSource(DamageSource base){
+        var holder=entity.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(INTERNAL_LOSS);
+        return base==null?new DamageSource(holder):new DamageSource(holder,base.getDirectEntity(),base.getEntity());
+    }
     private void damage(DamageSource source,float amount,String cause){
+        boolean continuousLoss=LEAK.equals(cause)||"squeeze_vomit".equals(cause)||"mold".equals(cause)||"burn".equals(cause);
+        boolean throttledSqueeze="squeeze".equals(cause);
+        long now=entity.level().getGameTime();
+        boolean mute=continuousLoss||(throttledSqueeze&&now-lastHurtFlashTick<FLASH_COOLDOWN_TICKS);
+        if(dying==0&&!settled&&entity.operations().squeezing()
+                &&("squeeze".equals(cause)||"squeeze_vomit".equals(cause)||LEAK.equals(cause))
+                &&amount>=entity.getHealth()-0.05f){
+            float safe=Math.max(0f,entity.getHealth()-0.05f);
+            if(safe>0f){
+                boolean flashDeath=now-lastHurtFlashTick>=FLASH_COOLDOWN_TICKS;
+                if(flashDeath)lastHurtFlashTick=now;
+                String previous=internalDamageCause;internalDamageCause=cause;
+                try{entity.hurtInternal(flashDeath?source:silentSource(source),safe);}finally{internalDamageCause=previous;}
+            }
+            startSqueezeDeath(source,SqueezeDeform.modeFor(entity.growthScale()*entity.getScale()),1f);
+            return;
+        }
+        if(!mute&&(throttledSqueeze||"squeeze_death_vomit".equals(cause)))lastHurtFlashTick=now;
+        DamageSource actual=mute?silentSource(source):source;
         String previous=internalDamageCause;internalDamageCause=cause;
-        try{entity.hurtInternal(source,amount);}finally{internalDamageCause=previous;}
+        try{entity.hurtInternal(actual,amount);}finally{internalDamageCause=previous;}
     }
     /** The internal cause behind the death being settled: an explicit terminal cause, internal attrition, then the dying cause. */
     private String internalDeathCause(){
@@ -803,7 +1093,11 @@ public final class BodyLife {
         tag.putInt("MoldContact",moldContact);
         tag.putInt("NoticedMoldTier",noticedMoldTier);
                 tag.putBoolean("FootBurned",footBurned);tag.putInt("FootScorch",footScorch);tag.putInt("Toxin",toxin);tag.putInt("MoldSpread",moldSpread);tag.putInt("HairLoss",hairLoss);
-        tag.putInt("Dying",dying);tag.putString("DyingCause",dyingCause);return tag;}
+        tag.putInt("Dying",dying);tag.putString("DyingCause",dyingCause);
+        if(!squeezeMarks.isEmpty())tag.put("SqueezeMarks",SqueezeMarksTags.write(squeezeMarks).getList("SqueezeMarks",10));
+        if(keptGrip>0.001f)tag.putFloat("KeptGrip",keptGrip);
+        if(keptClamp>0.001f)tag.putFloat("KeptClamp",keptClamp);
+        return tag;}
     public void remapSurface(String previous){
         if(wounds.isEmpty()||previous.equals(entity.subspecies().assetId()))return;
         var old=WoundSurface.get(previous);var current=WoundSurface.get(entity.subspecies().assetId());
@@ -829,6 +1123,11 @@ public final class BodyLife {
         if(!savedWounds.isEmpty()){var mesh=WoundSurface.get(entity.subspecies().assetId());for(var wound:savedWounds){var restored=
                 WoundMigration.restore(entity.subspecies().assetId(),mesh,tag,wound);if(restored!=null&&mesh.valid(restored))wounds.add(restored);}}
         refreshWounds();
+        squeezeMarks=SqueezeMarksTags.read(tag);
+        keptGrip=SqueezeMarksTags.readKeptGrip(tag);keptClamp=SqueezeMarksTags.readKeptClamp(tag);
+        enforceKeptWoundBound();
+        sentSqueezeMarks=List.of();sentKeptGrip=-1f;sentKeptClamp=-1f;
+        syncSqueezeMarksNow();
         entryFood=tag.contains("EntryFood")&&Float.isFinite(tag.getFloat("EntryFood"))?Math.max(0,tag.getFloat("EntryFood")):-1;
         deathFood=tag.contains("PendingFood")&&Float.isFinite(tag.getFloat("PendingFood"))?Math.max(0,tag.getFloat("PendingFood")):-1;
         if(dying>0&&deathFood<0)freezeFood();

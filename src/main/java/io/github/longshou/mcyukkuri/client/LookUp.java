@@ -40,6 +40,12 @@ final class LookUp {
         return Mth.clamp((float) Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())), 0, HELD);
     }
 
+    /** Current rendered backward lean angle (degrees) for this body, or 0 when upright. */
+    static float currentLean(YukkuriEntity body) {
+        var lean = LEANS.get(body);
+        return lean == null ? 0f : lean.degrees;
+    }
+
     /** Degrees this body leans back now, capped by its geometry and visible worn things ({@code maxLean}). */
     static float lean(YukkuriEntity body, boolean held, float maxLean, float partial) {
         float goal = 0;

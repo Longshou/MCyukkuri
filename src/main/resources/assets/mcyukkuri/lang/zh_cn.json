@@ -151,6 +151,8 @@
   "hand.mcyukkuri.end.aim": "对准它按%s",
   "hand.mcyukkuri.held": "%s 在你手里",
   "hand.mcyukkuri.held.end": "放下",
+  "hand.mcyukkuri.held_dead": "%s（已死）在你手里",
+  "hand.mcyukkuri.held_dead.end": "放下",
   "hand.mcyukkuri.pressed": "%s 被你按着",
   "hand.mcyukkuri.pressed.end": "松手",
   "hand.mcyukkuri.come": "%s 正在过来",

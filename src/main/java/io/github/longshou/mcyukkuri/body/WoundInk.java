@@ -19,19 +19,56 @@ public final class WoundInk {
     public static class Plane {
         public final Vector3f anchor,n,u,v,center;
         public final float radiusU,radiusV,scale,vertical;
+        /** How squarely a triangle must face the picture to carry it. */
+        private final float least;
         private final float[][] box;
 
         public Plane(WoundSurface mesh,BodyWound wound,Vector3f fitScale,Vector3f fitOffset,
                      float profileU,float profileV,float[] coreRadius){
-            anchor=mesh.anchor(wound);n=mesh.normal(wound.triangle());u=WoundSurface.tangent(n);v=new Vector3f(n).cross(u);
+            least=.3f;
+            anchor=mesh.anchor(wound);n=mesh.normal(wound.triangle());
+            Vector3f baseU=WoundSurface.tangent(n),baseV=new Vector3f(n).cross(baseU);
+            if(Float.isFinite(wound.crackAngle())){
+                float c=(float)Math.cos(wound.crackAngle()),s=(float)Math.sin(wound.crackAngle());
+                u=new Vector3f(baseU).mul(c).fma(s,baseV).normalize();
+                v=new Vector3f(n).cross(u).normalize();
+            }else{u=baseU;v=baseV;}
             center=new Vector3f(0,4.5f,.5f).mul(fitScale).add(fitOffset);
             float size=decalSize(wound);
             float openingScale=wound.shape()==WoundShape.BLUNT?.76f:1;
+            float crackWidthScale=wound.squeezeCrack()?(wound.severity()==1?.5f:wound.severity()==2?.85f:1.15f):1f;
             vertical=WoundProfiles.verticalScale(mesh.assetId,n);
             scale=new Vector3f(n).mul(fitScale).length();
             radiusU=coreRadius==null?profileU*size*new Vector3f(u).mul(fitScale).length():coreRadius[0]/openingScale;
-            radiusV=coreRadius==null?profileV*size*new Vector3f(v).mul(fitScale).length()*vertical:coreRadius[1]/openingScale;
+            radiusV=coreRadius==null?profileV*size*crackWidthScale*new Vector3f(v).mul(fitScale).length()*vertical:coreRadius[1]/openingScale;
             box=new float[][]{{-radiusU,-radiusV},{radiusU,-radiusV},{radiusU,radiusV},{-radiusU,radiusV}};
+        }
+
+        /** An upright picture of {@code radiusU} by {@code radiusV} laid on the skin at {@code site}, rolled by {@code roll} radians. */
+        public Plane(WoundSurface mesh,BodyWound.Site site,float roll,float radiusU,float radiusV){
+            anchor=mesh.anchor(site.triangle(),site.u(),site.v());n=around(mesh,site.triangle(),anchor,Math.max(radiusU,radiusV));least=.12f;
+            var up=new Vector3f(0,1,0).fma(-n.y,n).normalize();
+            var side=new Vector3f(up).cross(n);
+            float c=(float)Math.cos(roll),s=(float)Math.sin(roll);
+            u=new Vector3f(side).mul(c).fma(s,up);
+            v=new Vector3f(n).cross(u).normalize();
+            var fit=WoundProfiles.fit(mesh.assetId);
+            center=new Vector3f(fit.center());
+            scale=new Vector3f(n).mul(fit.scale()).length();vertical=1;
+            this.radiusU=radiusU;this.radiusV=radiusV;
+            box=new float[][]{{-radiusU,-radiusV},{radiusU,-radiusV},{radiusU,radiusV},{-radiusU,radiusV}};
+        }
+
+        /** The way the skin faces under a picture of this size, so that a picture over a rounding is not drawn out on its far side. */
+        private static Vector3f around(WoundSurface mesh,int triangle,Vector3f anchor,float reach){
+            var own=mesh.normal(triangle);var sum=new Vector3f(own).mul(.1f);
+            for(int i=0;i<mesh.skinCount;i+=3){
+                var a=mesh.rest(i);var b=mesh.rest(i+1);var c=mesh.rest(i+2);
+                float near=1-new Vector3f(a).add(b).add(c).div(3).distance(anchor)/reach;
+                var area=b.sub(a).cross(c.sub(a));
+                if(near>0&&area.dot(own)>0)sum.fma(near,area);
+            }
+            return sum.normalize();
         }
 
         private static float project(Vector3f point,Vector3f origin,Vector3f axis){
@@ -44,7 +81,7 @@ public final class WoundInk {
         public boolean front(Vector3f point){return project(point,center,n)>.15f*scale;}
         public boolean facing(Vector3f a,Vector3f b,Vector3f c){
             var normal=new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a));
-            return !(normal.lengthSquared()<1e-12||normal.normalize().dot(n)<.3f);
+            return !(normal.lengthSquared()<1e-12||normal.normalize().dot(n)<least);
         }
         public boolean bounds(Vector3f a,Vector3f b,Vector3f c,float extra,boolean coreTunnel){
             float ax=x(a),bx=x(b),cx=x(c),ay=y(a),by=y(b),cy=y(c);

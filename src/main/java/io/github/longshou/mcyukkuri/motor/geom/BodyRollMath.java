@@ -49,10 +49,27 @@ public final class BodyRollMath {
         return wrapDegrees(headingYaw - bodyYaw);
     }
 
+    /** Effective rolling diameter (blocks) from horizontal width and body height, avoiding under-rotation of flattened buns. */
+    public static float effectiveDiameter(double bbWidth, double bbHeight) {
+        return (float) Math.max(0.15, (Math.max(0.0, bbWidth) + Math.max(0.0, bbHeight)) * 0.5);
+    }
+
+    /** Slope arc distance (blocks) preserving the travel sign along the roll heading; large drops/teleports keep horizontal distance only. */
+    public static float slopeArcDistance(double signedHoriz, double dy) {
+        if (Math.abs(signedHoriz) < 1e-6) return 0f;
+        if (Math.abs(dy) >= 0.6) return (float) signedHoriz;
+        return (float) Math.copySign(Math.hypot(signedHoriz, dy), signedHoriz);
+    }
+
+    /** Signed no-slip ground rolling increment (degrees) along the roll heading so rolling backward turns negative cleanly. */
+    public static float signedGroundRollDelta(double signedMovedBlocks, double bodyDiameter) {
+        double d = Math.max(0.15, bodyDiameter);
+        return (float) (signedMovedBlocks * 360.0 / (Math.PI * d));
+    }
+
     /** No-slip ground rolling increment (degrees) for horizontal travel {@code movedBlocks} and body diameter. */
     public static float groundRollDelta(double movedBlocks, double bodyDiameter) {
-        double d = Math.max(0.15, bodyDiameter);
-        return (float) (Math.max(0.0, movedBlocks) * 360.0 / (Math.PI * d));
+        return signedGroundRollDelta(Math.max(0.0, movedBlocks), bodyDiameter);
     }
 
     /** Mid-air tumble angular rate (degrees/tick) from horizontal toss speed and body diameter. */

@@ -143,6 +143,27 @@ public final class BodyRoll {
         return launch;
     }
 
+    /**
+     * Begin a player-operated roll at an exact starting angle (90° when handed over from {@code SUPINE}, 0° from standing)
+     * so frame 0 matches the prior orientation with zero snap.
+     */
+    public void startOperationRoll(float headingYaw, float startAngle) {
+        if (entity.level().isClientSide) return;
+        if (mode == Mode.SUPINE) entity.releaseKnockdown();
+        mode = Mode.OPERATION;
+        knockOrigin = false;
+        cause = "operation_roll";
+        ticks = 0;
+        bounces = 0;
+        supine = null;
+        heading = headingYaw;
+        angle = prevAngle = startAngle;
+        angularVel = 0f;
+        squash = 1f;
+        squashVel = 0f;
+        sync();
+    }
+
     /** Drive one tick of player-operated rolling ({@code OperationLife.Pose.ROLL}) along world heading {@code headingYaw}. */
     public void driveOperationRoll(float headingYaw, float deltaAngle, boolean onGround) {
         if (entity.level().isClientSide) return;
@@ -189,6 +210,9 @@ public final class BodyRoll {
         if (knockOrigin) {
             GameplayLog.event(entity, "motor", "body tumble settled cause={} reason={} ticks={} turns={} bounces={}",
                     cause, reason, ticks, String.format(Locale.ROOT, "%.2f", Math.abs(angle) / 360f), bounces);
+        } else if ("operation_roll".equals(cause)) {
+            GameplayLog.event(entity, "motor", "operation roll settled reason={} ticks={} angle={} turns={}",
+                    reason, ticks, Math.round(angle), String.format(Locale.ROOT, "%.2f", angle / 360f));
         }
         boolean wasSupine = mode == Mode.SUPINE;
         mode = Mode.NONE;
