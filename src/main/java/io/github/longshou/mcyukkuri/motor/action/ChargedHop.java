@@ -52,7 +52,7 @@ public final class ChargedHop implements Action {
     private float bearing, energyBefore;
     private double rise, spring;
     private int held, full, t, air, settle, recovery;
-    private boolean launched, falling, missed;
+    private boolean launched, falling, weak, missed;
     private long startTick, dismountTick = Long.MIN_VALUE;
 
     /** Springs from {@code stand}, the take-off the arc was verified from, to {@code target}. */
@@ -165,7 +165,7 @@ public final class ChargedHop implements Action {
         } else {
             double vy = ArcSolver.vyFor(spring);
             flight = Ballistic.samples(new Vec(dared.vh() * dared.dir().x(), vy, dared.vh() * dared.dir().z()), Ballistic.airTicks(vy, 0));
-            missed = true;
+            weak = true;
         }
         body.life().spendEnergy(BodyAbility.CHARGE_COST);
         var first = flight.get(1);
@@ -190,11 +190,10 @@ public final class ChargedHop implements Action {
         if (body.position().distanceTo(aim) > TOUCH) {
             // It met the face of the way: from here it slides down it and falls.
             falling = true;
-            missed |= body.position().distanceTo(target) > MADE;
             Motor.velocity(body, new Vec3(0, Math.min(0, delta.y), 0), ID);
         } else if (air == flight.size() - 1) {
-            // A made jump only settles onto its ground; a short one keeps going the way it was thrown.
-            Motor.velocity(body, missed ? delta : new Vec3(0, delta.y, 0), ID);
+            // A full spring only settles onto its ground; a weak one keeps going the way it was thrown.
+            Motor.velocity(body, weak ? delta : new Vec3(0, delta.y, 0), ID);
         }
         return new Running(flight.size() - air, TravelMode.CONSUMED, true);
     }
@@ -202,7 +201,8 @@ public final class ChargedHop implements Action {
     private Progress land(YukkuriEntity body, long now) {
         recovery = Hop.recoveryTicks();
         startTick = now - Hop.landingMarker();
-        missed |= body.position().distanceTo(target) > MADE;
+        // Where she comes down says whether she made it: a weak spring can still catch the lip.
+        missed = body.position().distanceTo(target) > MADE;
         if (missed) {
             body.motor().missedLeap(from, energyBefore);
             Performances.play(body, "sad.leap_missed", Facts.of(""));

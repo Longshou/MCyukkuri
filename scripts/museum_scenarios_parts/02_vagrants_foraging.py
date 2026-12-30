@@ -1372,3 +1372,32 @@ add('egress_wade', 'forage', '受困涉水：饿油沿两格浅水走到对岸�
                        rf'\[egress\][^\n]* uuid={_ew_wader} [^\n]* waded across ',
                        rf'\[meal\][^\n]* uuid={_ew_wader} '],
                verify=_ew_wade_verify))
+
+# Two hungry strays at the bottom of two-block pits with bread well back from the rims: one pit all stone, one with a dirt floor inside
+# stone walls. Proves the way out without digging through a wall: the bold one presses low and springs, the timid one sets a step of earth.
+_eo_leaper = _uuid_text('egress_over', 'leaper')
+_eo_builder = _uuid_text('egress_over', 'builder')
+
+add('egress_over', 'forage', '受困深坑：蓄力跳出石坑，或垒一块土当台阶', '受困深坑：蓄力跳与垒土台阶',
+    '两个两格深的坑，面包放在坑沿后面。左边整坑是石头，胆大的饿灵梦只能伏低蓄力往上弹（没够着会滑下来，歇够或换地方再试）；'
+    '右边石壁泥地，胆小的饿魔理沙不敢跳那么高，从脚边含起一口土垒到壁前当台阶，再一步步走上去。',
+    '约 10–40 秒：左坑伏低发抖后弹上坑沿，右坑含土垒台阶后走上来，上来后去吃面包', [
+        'fill ~-10 ~-4 ~-7 ~10 ~-1 ~7 minecraft:stone',
+        'fill ~-10 ~0 ~-7 ~10 ~4 ~7 minecraft:air',
+        'fill ~-7 ~-2 ~-2 ~-3 ~-1 ~2 minecraft:air',
+        'fill ~3 ~-2 ~-2 ~7 ~-1 ~2 minecraft:air',
+        'fill ~3 ~-3 ~-2 ~7 ~-3 ~2 minecraft:dirt',
+        item('minecraft:bread', 8, 0, 6, lasting=True),
+        yk('reimu', -5, 0, 'leaper', dy=-2, uuid=uid('egress_over', 'leaper'), nutrition=14, energy=95, rest_wait=0, boldness=95,
+           label='胆大灵梦', lead=True),
+        yk('marisa', 5, 0, 'builder', dy=-2, uuid=uid('egress_over', 'builder'), nutrition=14, energy=95, rest_wait=0, boldness=5,
+           label='胆小魔理沙', lead=True),
+    ], env=DAY, spot='street', vantage=(0, 14, 180, 40),
+    note='待验证：新场景，尚未在游戏里实测。',
+    reads=[('读胆大灵梦', f'yukkuri status {sel("leaper")} raw'), ('读胆小魔理沙', f'yukkuri status {sel("builder")} raw')],
+    smoke=dict(ticks=1800,
+               readout=[f'yukkuri status {sel("leaper")} raw', f'yukkuri status {sel("builder")} raw'],
+               forbid=[r'\[body\][^\n]* death settled ', r'\[body\][^\n]* invariant\b'],
+               expect=[rf'\[move\][^\n]* uuid={_eo_leaper} [^\n]* charged jump ',
+                       rf'\[move\][^\n]* uuid={_eo_builder} [^\n]* place earth ',
+                       rf'\[meal\][^\n]* uuid={_eo_leaper} ', rf'\[meal\][^\n]* uuid={_eo_builder} ']))

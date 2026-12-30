@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.motor.geom.WayOver;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,14 +19,17 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
 /** The step kinds beyond walking: the ways a charged jump or a step of carried earth open for this body toward a goal, each as a
- *  stand to walk to and the one action done there. A {@code GoTo} ending at the stand needs an {@code until} on the action's result
- *  to run it with {@code then}: arriving alone would already satisfy it. Empty while walking still leads on. */
+ *  stand to walk to and the one action done there. The one chooser between the two, for every caller: it answers in cost, and
+ *  nothing while walking still leads on. */
 public final class WaysOver {
-    /** {@code cost} is in cells walked, so any ordinary way compares below it. */
-    public record Way(String kind, Vec3 stand, Supplier<Action> action, double cost) {}
+    public static final String LEAP = "leap", EARTH = "earth";
 
-    /** Ways toward {@code goal}, cheapest first. Reads only; the action's own check still has the last word. */
-    public static List<Way> find(YukkuriEntity body, Vec3 goal) {
+    /** {@code target} is where the jump lands or the earth goes; {@code cost} is in cells walked. */
+    public record Way(String kind, Vec3 stand, BlockPos target, Supplier<Action> action, double cost) {}
+
+    /** Ways toward {@code goal}, cheapest first, none to a target in {@code skip}. Reads only; the action's own check still has the
+     *  last word. */
+    public static List<Way> find(YukkuriEntity body, Vec3 goal, Set<BlockPos> skip) {
         var level = body.level();
         var ability = BodyAbility.of(body);
         var charge = BodyAbility.charge(body);
@@ -40,9 +44,9 @@ public final class WaysOver {
         for (var leap : WayOver.leaps(ground, mover, start, aim)) {
             var from = leap.from().equals(start) ? body.position() : floor(body, leap.from());
             var to = floor(body, leap.to());
-            if (from == null || to == null || body.motor().leapSpent(from, body.life().energy())
+            if (from == null || to == null || skip.contains(pos(leap.to())) || body.motor().leapSpent(from, body.life().energy())
                     || !ChargedHop.reaches(body, from, to)) continue;
-            ways.add(new Way("leap", from, () -> new ChargedHop(from, to), leap.cost()));
+            ways.add(new Way(LEAP, from, pos(leap.to()), () -> new ChargedHop(from, to), leap.cost()));
             break;
         }
         var mouth = body.component(YukkuriComponents.MOUTH);
@@ -50,7 +54,8 @@ public final class WaysOver {
         if (EventHooks.canEntityGrief(level, body) && (carrying || mouth.canHold(Purpose.EARTH) && body.life().energy() >= Earth.DIG_ENERGY))
             WayOver.stair(ground, mover, start, aim, carrying).ifPresent(step -> {
                 var stand = step.stand().equals(start) ? body.position() : floor(body, step.stand());
-                if (stand != null) ways.add(new Way("earth", stand, () -> new SetEarth(pos(step.source()), pos(step.cell())), step.cost()));
+                if (stand != null && !skip.contains(pos(step.cell())))
+                    ways.add(new Way(EARTH, stand, pos(step.cell()), () -> new SetEarth(pos(step.source()), pos(step.cell())), step.cost()));
             });
         ways.sort(Comparator.comparingDouble(Way::cost));
         return ways;
