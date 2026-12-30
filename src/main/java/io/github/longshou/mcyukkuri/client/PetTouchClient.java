@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.WashClothItem;
+import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.FoodTable;
 import io.github.longshou.mcyukkuri.network.HandPayload;
 import io.github.longshou.mcyukkuri.pose.HandTouch;
@@ -52,6 +53,7 @@ final class PetTouchClient {
         private double since;
         private float welcome;
         private Runnable act;
+        /** Set out on this player's click, and the server has not said yet how the body takes it. */
         private boolean shown;
         private Place place;
         private HandTouch.From from;
@@ -87,8 +89,11 @@ final class PetTouchClient {
             var at = tip(now);
             return camera.add(at.x, at.y, at.z);
         }
-        /** The bite is in the hand until it is at the lips. */
-        ItemStack held(double now) { return kind == Kind.FEED && at(now) >= kind.reach ? ItemStack.EMPTY : item; }
+        /** The bite is in the hand until the body has taken it at the lips; one it does not want goes back with the hand. */
+        ItemStack held(double now) {
+            boolean given = at(now) >= kind.reach && (kind == Kind.DRESS || kind == Kind.FEED && !shown && welcome > 0);
+            return given ? ItemStack.EMPTY : item;
+        }
     }
 
     private static final Map<Integer, Touch> TOUCHES = new HashMap<>();
@@ -100,6 +105,12 @@ final class PetTouchClient {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, PetTouchClient::tick);
         // After the hand that holds, points or ends a command has taken the click it wants.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, InputEvent.InteractionKeyMappingTriggered.class, PetTouchClient::click);
+    }
+
+    /** This player's hand is on its way to something it will only do when it gets there. */
+    static boolean onItsWay() {
+        var touch = of(Minecraft.getInstance().player);
+        return touch != null && touch.act != null;
     }
 
     static double now(float partial) { return Minecraft.getInstance().level.getGameTime() + (double) partial; }
@@ -138,7 +149,7 @@ final class PetTouchClient {
             float share = last.share(now);
             for (int t = 0; t < kind.reach && HandTouch.share(kind, t) < share; t++) since = now - t;
         }
-        boolean main = kind == Kind.WIPE || kind == Kind.FEED || player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
+        boolean main = !item.isEmpty() || player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
         // In one hand it is held by the main one: the other strokes it.
         var pose = PlayerHandPoseClient.poseOf(player);
         if (pose.bodyId() >= 0 && !HandArmMath.twoHands(pose.mode(), pose.worldScale())) main = false;
@@ -170,8 +181,9 @@ final class PetTouchClient {
 
     private static Kind kindOf(ItemStack stack, YukkuriEntity body) {
         if (stack.getItem() instanceof WashClothItem) return WashClothItem.water(stack) > 0 ? Kind.WIPE : null;
-        if (stack.getItem() instanceof AccessoryItem) return null;
-        return FoodTable.feedableTo(stack, body) ? Kind.FEED : null;
+        // Crouching it is hung up over the body, not set on it.
+        if (stack.getItem() instanceof AccessoryItem) return Minecraft.getInstance().player.isSecondaryUseActive() ? null : Kind.DRESS;
+        return FoodTable.feedableTo(stack, body) || Consumables.oral(stack) ? Kind.FEED : null;
     }
 
     private static void click(InputEvent.InteractionKeyMappingTriggered event) {

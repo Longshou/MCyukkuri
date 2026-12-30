@@ -3,35 +3,35 @@
   "source_hashes": {
     "src/main/java/io/github/longshou/mcyukkuri/interaction/CareAction.java": "ad3a3cd8e3ef3aad",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/CareWheel.java": "6b0ce585885b9a10",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/HandHold.java": "2628bf35fe132ae6",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/HandHold.java": "eeb13c410d304c67",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/WheelService.java": "e3cfda5792d18ff7",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/WheelAnswers.java": "d4d952b81c40b17f",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/AnswerBeat.java": "fa45e6c30da8891d",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/AnswerBeat.java": "54eb6adea67d2ed7",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationRules.java": "bd921d61aa678d30",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "5745b5e70534d6d0",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java": "ca3b48714c986c44",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java": "ec2cba0fb64fd03b",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "93659c52bea33ecf",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java": "c291d0e744b198b1",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java": "10ad71fe3c348f65",
     "src/main/java/io/github/longshou/mcyukkuri/pet/OwnerHandReaction.java": "83cc47be0cd896a7",
-    "src/main/java/io/github/longshou/mcyukkuri/pet/PetRequests.java": "5ff73a558e354f5e",
+    "src/main/java/io/github/longshou/mcyukkuri/pet/PetRequests.java": "bbab477f8e7833a9",
     "src/main/java/io/github/longshou/mcyukkuri/pet/rules/HouseRule.java": "7c905fbb12415794",
     "src/main/java/io/github/longshou/mcyukkuri/pet/rules/Interrogation.java": "158af68221c51581",
     "src/main/java/io/github/longshou/mcyukkuri/pet/rules/RulesMath.java": "fccb98a7f436b32d",
-    "src/main/java/io/github/longshou/mcyukkuri/social/GreetingReflex.java": "b699810ef356a1e3",
+    "src/main/java/io/github/longshou/mcyukkuri/social/GreetingReflex.java": "659b348f7e3c8de1",
     "src/main/java/io/github/longshou/mcyukkuri/social/OwnerFear.java": "621307640baca3fe",
-    "src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechAddress.java": "d7253754d5de14f1",
-    "src/main/resources/assets/mcyukkuri/dialogue/catalog.json": "d6a2ff952b88ed06"
+    "src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechAddress.java": "a2217c68f27a25c4",
+    "src/main/resources/assets/mcyukkuri/dialogue/catalog.json": "46051fe4efaf771b"
   },
   "source_line_counts": {
     "CareAction": 87,
     "CareWheel": 115,
-    "HandHold": 115,
+    "HandHold": 130,
     "WheelService": 397,
     "WheelAnswers": 127,
-    "AnswerBeat": 288,
+    "AnswerBeat": 307,
     "OperationRules": 61,
-    "OperationLife": 1530,
-    "InteractionDispatch": 461,
-    "YukkuriInteractions": 215,
+    "OperationLife": 1786,
+    "InteractionDispatch": 464,
+    "YukkuriInteractions": 235,
     "OwnerHandReaction": 197,
     "PetRequests": 437,
     "HouseRule": 113,
@@ -39,11 +39,11 @@
     "RulesMath": 131,
     "GreetingReflex": 566,
     "OwnerFear": 68,
-    "SpeechAddress": 206
+    "SpeechAddress": 222
   },
   "catalog_summary": {
-    "total_lines": 48176,
-    "unique_events": 844
+    "total_lines": 18397,
+    "unique_events": 1011
   },
   "care_actions": [
     {
@@ -837,7 +837,7 @@
       },
       {
         "after": "WAIL",
-        "event": "greet_after_sob",
+        "event": "greet_after_wail",
         "face": "broken_swim",
         "clip": "COWER"
       },
@@ -927,55 +927,55 @@
     "YukkuriInteractions": [
       {
         "name": "mobInteract",
-        "line": 39,
+        "line": 41,
         "sig": "mobInteract(Player player, InteractionHand hand)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       },
       {
         "name": "declines",
-        "line": 139,
+        "line": 145,
         "sig": "declines(Player giver, ItemStack food)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       },
       {
         "name": "hungryYoungForOffer",
-        "line": 168,
+        "line": 175,
         "sig": "hungryYoungForOffer()",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       },
       {
         "name": "hungryYoungNear",
-        "line": 176,
+        "line": 183,
         "sig": "hungryYoungNear()",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       },
       {
         "name": "notifyParentsOfFeed",
-        "line": 180,
+        "line": 187,
         "sig": "notifyParentsOfFeed(Player feeder, ItemStack food, boolean harmful)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       },
       {
         "name": "canBeLeashed",
-        "line": 205,
+        "line": 225,
         "sig": "canBeLeashed()",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       },
       {
         "name": "getLeashOffset",
-        "line": 206,
+        "line": 226,
         "sig": "getLeashOffset()",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       },
       {
         "name": "shouldStayCloseToLeashHolder",
-        "line": 207,
+        "line": 227,
         "sig": "shouldStayCloseToLeashHolder()",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       },
       {
         "name": "dropLeash",
-        "line": 210,
+        "line": 230,
         "sig": "dropLeash(boolean broadcast, boolean dropItem)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java"
       }
@@ -983,211 +983,211 @@
     "InteractionDispatch": [
       {
         "name": "rangeRefusal",
-        "line": 52,
+        "line": 54,
         "sig": "rangeRefusal(LivingEntity actor,YukkuriEntity target,double range)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "reachRefusal",
-        "line": 56,
+        "line": 58,
         "sig": "reachRefusal(LivingEntity actor,YukkuriEntity target,double range)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "requireReach",
-        "line": 61,
+        "line": 63,
         "sig": "requireReach(Player player,YukkuriEntity target,double range)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "gentleOwnerContact",
-        "line": 68,
+        "line": 70,
         "sig": "gentleOwnerContact(Player player,YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "refuse",
-        "line": 73,
+        "line": 75,
         "sig": "refuse(Player player,YukkuriEntity target,String action,String reason)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "ownsPet",
-        "line": 78,
+        "line": 80,
         "sig": "ownsPet(Player player,YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "takeStew",
-        "line": 82,
+        "line": 84,
         "sig": "takeStew(Player player, YukkuriEntity target, InteractionHand hand, boolean aimedAtPot)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "leashRefusal",
-        "line": 126,
+        "line": 128,
         "sig": "leashRefusal(Player player,YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "fitWear",
-        "line": 133,
+        "line": 135,
         "sig": "fitWear(Player player,YukkuriEntity target,ItemStack stack)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "hangAccessory",
-        "line": 143,
+        "line": 145,
         "sig": "hangAccessory(Player player,YukkuriEntity target,InteractionHand hand)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "allowCapture",
-        "line": 157,
+        "line": 159,
         "sig": "allowCapture(Player player,YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "assist",
-        "line": 165,
+        "line": 167,
         "sig": "assist(Player player,YukkuriEntity target,InteractionHand hand)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "spyglassScoping",
-        "line": 173,
+        "line": 175,
         "sig": "spyglassScoping(PlayerInteractEvent.EntityInteract event)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "tendsStiffBody",
-        "line": 183,
+        "line": 185,
         "sig": "tendsStiffBody(ItemStack stack)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "interact",
-        "line": 187,
+        "line": 189,
         "sig": "interact(PlayerInteractEvent.EntityInteract event)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "chisel",
-        "line": 217,
+        "line": 219,
         "sig": "chisel(AttackEntityEvent event)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "openCare",
-        "line": 228,
+        "line": 230,
         "sig": "openCare(ServerPlayer player,YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "openCutter",
-        "line": 235,
+        "line": 237,
         "sig": "openCutter(ServerPlayer player,YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "openProfileFromAfar",
-        "line": 247,
+        "line": 249,
         "sig": "openProfileFromAfar(ServerPlayer player,YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "open",
-        "line": 250,
+        "line": 252,
         "sig": "open(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop,boolean readonly)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "open",
-        "line": 253,
+        "line": 255,
         "sig": "open(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop,boolean readonly,SterilizationSite.Site site)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "operationRefusal",
-        "line": 265,
+        "line": 267,
         "sig": "operationRefusal(YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "contactRefusal",
-        "line": 269,
+        "line": 271,
         "sig": "contactRefusal(YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "harmContactRefusal",
-        "line": 276,
+        "line": 278,
         "sig": "harmContactRefusal(LivingEntity actor, YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "toolRefusal",
-        "line": 281,
+        "line": 283,
         "sig": "toolRefusal(LivingEntity actor, YukkuriEntity target, CareAction action)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "performTool",
-        "line": 299,
+        "line": 301,
         "sig": "performTool(LivingEntity actor, YukkuriEntity target, CareAction action)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "useHeldTool",
-        "line": 305,
+        "line": 307,
         "sig": "useHeldTool(HumanNpc actor, YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "releaseTool",
-        "line": 314,
+        "line": 316,
         "sig": "releaseTool(HumanNpc actor, YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "staffRefusal",
-        "line": 323,
+        "line": 325,
         "sig": "staffRefusal(HumanNpc actor, YukkuriEntity target, String action, String reason)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "requireHarmContact",
-        "line": 329,
+        "line": 331,
         "sig": "requireHarmContact(Player player, YukkuriEntity target, double range, String action)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "refusal",
-        "line": 347,
+        "line": 349,
         "sig": "refusal(Player player,YukkuriEntity target,CareAction action)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "refusal",
-        "line": 350,
+        "line": 352,
         "sig": "refusal(Player player,YukkuriEntity target,CareAction action,SterilizationSite.Site site)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "stroke",
-        "line": 434,
+        "line": 437,
         "sig": "stroke(Player player,YukkuriEntity target)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "perform",
-        "line": 443,
+        "line": 446,
         "sig": "perform(Player player,YukkuriEntity target,CareAction action)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       },
       {
         "name": "perform",
-        "line": 446,
+        "line": 449,
         "sig": "perform(Player player,YukkuriEntity target,CareAction action,SterilizationSite.Site site)",
         "file": "src/main/java/io/github/longshou/mcyukkuri/interaction/InteractionDispatch.java"
       }
@@ -1427,141 +1427,149 @@
   },
   "referenced_dialogue_events": {
     "CareWheel": {
-      "cmd_come": 203,
-      "cold": 55,
-      "exercise": 18
+      "cmd_come": 72,
+      "cold": 76,
+      "exercise": 35
     },
     "WheelService": {
-      "busy": 18
+      "busy": 33
     },
     "AnswerBeat": {
-      "afraid": 184,
-      "busy": 18,
-      "caregiver": 85,
-      "gentle": 27,
-      "invite_refuse": 369,
-      "nuzzle_done": 27,
-      "pet_praised": 429,
-      "refuse": 81,
-      "shy": 27,
-      "soothe_teary_smile": 216
+      "afraid": 108,
+      "busy": 33,
+      "caregiver": 54,
+      "gentle": 152,
+      "invite_refuse": 24,
+      "nuzzle_done": 12,
+      "pet_praised": 117,
+      "refuse": 11,
+      "shy": 31,
+      "soothe_teary_smile": 21
     },
     "OperationLife": {
-      "afraid": 184,
-      "airborne": 27,
-      "boxed_fear": 18,
-      "busy": 18,
-      "expecting": 28,
-      "gripped_stranger_hold": 49,
-      "held_call": 1,
-      "held_spent": 1,
-      "hurt": 81,
-      "kin_grip_cry": 87,
-      "kin_released_sob": 66,
-      "lifted_known_hold": 124,
-      "lifted_known_start": 124,
-      "lifted_put_down": 154,
-      "lifted_stranger_hold": 161,
-      "lifted_stranger_start": 51,
-      "lost_accessory": 42,
-      "owner_slight": 19,
-      "plea_spare": 81
+      "accessory_cut": 7,
+      "afraid": 108,
+      "airborne": 33,
+      "boxed_fear": 11,
+      "busy": 33,
+      "expecting": 32,
+      "gripped_stranger_hold": 17,
+      "held_call": 10,
+      "held_spent": 9,
+      "hurt": 54,
+      "kin_grip_cry": 16,
+      "kin_released_sob": 7,
+      "lifted_known_hold": 10,
+      "lifted_known_start": 13,
+      "lifted_put_down": 18,
+      "lifted_stranger_hold": 18,
+      "lifted_stranger_start": 19,
+      "owner_slight": 27,
+      "plea_spare": 38,
+      "wounded": 59
     },
     "InteractionDispatch": {
-      "busy": 18
+      "busy": 33
     },
     "YukkuriInteractions": {
-      "food_dreaded": 34,
-      "food_for_child": 3,
-      "food_suspicious": 58,
-      "request_thanks": 18,
-      "scorn_hurt": 81,
-      "snack_refuse": 18
+      "food_dreaded": 17,
+      "food_take_for_child": 3,
+      "parent_feed_angry": 3,
+      "parent_feed_wary": 3,
+      "parent_feed_watch": 4,
+      "request_thanks_child_fed": 11,
+      "snack_refuse": 7
     },
     "OwnerHandReaction": {
-      "afraid": 184,
-      "owner_abandoned": 72,
-      "owner_grip_release": 71,
-      "owner_picked_up": 139,
-      "owner_put_down": 88,
-      "shy": 27
+      "afraid": 108,
+      "owner_abandoned": 17,
+      "owner_grip_release": 21,
+      "owner_picked_up": 105,
+      "owner_put_down": 26,
+      "shy": 31
     },
     "PetRequests": {
-      "ask_food": 72,
-      "ask_play": 72,
-      "ask_snack": 18,
-      "ask_walk": 18,
-      "ask_water": 161,
-      "cold": 55,
-      "food_found": 102,
-      "mood_good": 18,
-      "raincoat_birth_ask": 27,
-      "request_sulk": 18,
-      "request_thanks": 18,
-      "want_nuzzle": 48,
+      "ask_food": 58,
+      "ask_play": 39,
+      "ask_snack": 37,
+      "ask_walk": 32,
+      "ask_water": 39,
+      "cold_ask_warm": 21,
+      "food_found_bowl": 3,
+      "mood_good": 54,
+      "raincoat_birth_ask": 17,
+      "request_sulk": 43,
+      "request_thanks": 36,
+      "want_nuzzle": 44,
       "want_water_home": 16,
-      "wrap_ask": 54,
-      "wrap_stuck": 54
+      "wrap_ask": 35,
+      "wrap_stuck": 37
     },
     "GreetingReflex": {
-      "greet_afraid": 54,
-      "greet_after_resent": 54,
-      "greet_after_sob": 54,
-      "greet_after_startle": 54,
-      "greet_angry": 81,
-      "greet_beaten": 54,
-      "greet_bothered": 108,
-      "greet_broken": 135,
-      "greet_exhausted": 54,
-      "greet_hurt": 54,
-      "greet_mouth_full": 54,
-      "greet_plead": 135,
-      "greet_puzzled": 108,
-      "greet_shy": 54,
-      "greet_sleepy": 54,
-      "hello": 172,
-      "peer_stranger_greet": 157
+      "greet_afraid": 12,
+      "greet_after_resent": 13,
+      "greet_after_sob": 12,
+      "greet_after_startle": 13,
+      "greet_after_wail": 3,
+      "greet_angry": 17,
+      "greet_beaten": 12,
+      "greet_bothered": 16,
+      "greet_broken": 15,
+      "greet_exhausted": 12,
+      "greet_hurt": 12,
+      "greet_mouth_full": 26,
+      "greet_plead": 15,
+      "greet_puzzled": 16,
+      "greet_shy": 17,
+      "greet_sleepy": 26,
+      "hello": 117,
+      "peer_stranger_greet": 44
     },
     "SpeechAddress": {
-      "addr_band_boss": 72,
-      "addr_child": 25,
-      "addr_father": 81,
-      "addr_human_hostile_rude": 36,
-      "addr_human_hostile_wary": 72,
-      "addr_human_kind": 88,
-      "addr_human_owner": 179,
-      "addr_leader": 18,
-      "addr_mother": 81,
-      "addr_partner": 18,
-      "addr_predator_flandre": 18,
-      "addr_predator_remilia": 18,
-      "addr_sibling_elder": 27,
-      "addr_sibling_younger": 42,
-      "afraid": 184,
-      "afraid_owner": 390,
-      "badge_show_kind": 18,
-      "badge_show_kind_owner": 285,
-      "exam_answer_owner": 4,
-      "gentle_owner_flinch": 137,
-      "gentle_owner_torn": 138,
-      "owner_abandoned": 72,
-      "owner_grip_release": 71,
-      "owner_picked_up": 139,
-      "owner_put_down": 88,
-      "owner_slight": 19,
-      "owner_welcome_torn": 140,
-      "pet_report_calm_owner": 285,
-      "pet_report_hurt": 18,
-      "pet_report_hurt_owner": 286,
-      "pet_report_owner": 18,
-      "plea_spare": 81,
-      "plea_spare_owner": 392,
-      "tool_appease": 81,
-      "tool_appease_owner": 391,
-      "treated": 27,
-      "treated_owner": 447,
-      "wounded": 150,
-      "wounded_owner": 392
+      "addr_band_boss": 8,
+      "addr_child": 33,
+      "addr_father": 18,
+      "addr_human_hostile_rude": 12,
+      "addr_human_hostile_wary": 15,
+      "addr_human_kind": 14,
+      "addr_human_owner": 20,
+      "addr_leader": 7,
+      "addr_mother": 19,
+      "addr_partner": 12,
+      "addr_predator_flandre": 5,
+      "addr_predator_remilia": 10,
+      "addr_sibling_elder": 15,
+      "addr_sibling_younger": 14,
+      "afraid": 108,
+      "afraid_human": 9,
+      "afraid_owner": 65,
+      "badge_show_kind": 6,
+      "badge_show_kind_owner": 12,
+      "exam_answer_owner": 9,
+      "gentle_owner_flinch": 32,
+      "gentle_owner_torn": 35,
+      "owner_abandoned": 17,
+      "owner_grip_release": 21,
+      "owner_picked_up": 105,
+      "owner_put_down": 26,
+      "owner_slight": 27,
+      "owner_welcome_aloof": 19,
+      "owner_welcome_calm": 48,
+      "owner_welcome_hang_back": 19,
+      "owner_welcome_leap": 57,
+      "owner_welcome_torn": 19,
+      "pet_report_calm_owner": 24,
+      "pet_report_hurt": 10,
+      "pet_report_hurt_owner": 24,
+      "pet_report_owner": 12,
+      "plea_spare": 38,
+      "plea_spare_owner": 24,
+      "tool_appease": 14,
+      "tool_appease_owner": 18,
+      "treated": 53,
+      "treated_owner": 60,
+      "wounded": 59,
+      "wounded_owner": 26
     }
   }
 }

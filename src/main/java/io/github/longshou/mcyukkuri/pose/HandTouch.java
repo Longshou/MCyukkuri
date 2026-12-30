@@ -23,8 +23,8 @@ public final class HandTouch {
         }
 
         public int total() { return reach + stay + leave; }
-        /** Whether what is asked of the server waits until the hand is there: the food is at the lips, the cloth on the skin, the finger at the brow. */
-        public boolean actsOnContact() { return this == WIPE || this == FEED || this == FLICK; }
+        /** Whether what is asked of the server waits until the hand is there: the food is at the lips, the cloth on the skin, the finger at the brow, the hat in the hand. */
+        public boolean actsOnContact() { return this != STROKE; }
     }
 
     /** Where on the body: the top of the head (or of a flat hat), the cheek below a hat that comes to a point, the lips, the brow, the side of its ornament. */
