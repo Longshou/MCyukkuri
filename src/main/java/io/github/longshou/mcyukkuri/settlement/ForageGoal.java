@@ -86,8 +86,9 @@ public final class ForageGoal extends DriveGoal {
     private int emptyReportedAt;
     /** Currently walking to or waiting at a visible player holding edible food during this search. */
     private boolean attendingHolder;
-    /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
+    /** A search that came up empty here: trust drops as hunger deepens until the body retries, moves off or finds a way. */
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
+    private int sweepRetry;
     /** Plants that failed pathing recently, rotated out so starving scans work through later candidates instead of the same first eight. */
     private static final int UNREACHABLE_TTL = 600, UNREACHABLE_MAX = 64;
     private final java.util.LinkedHashMap<BlockPos, Long> unreachablePlants = new java.util.LinkedHashMap<>();
@@ -114,8 +115,10 @@ public final class ForageGoal extends DriveGoal {
     public int searchTicks() { return running && target == null && !attendingHolder ? elapsed : 0; }
     /** Pure read of whether this body remembers an empty search on its current ground. */
     public boolean fruitlessSearch() { return fruitless.held(); }
+    /** True once a wild search came up empty (until food is found or nutrition recovers above seek threshold). */
+    public boolean desperateForWaste() { return fruitless.everEmpty(); }
     /** Forget an empty-search memory once the body itself altered the ground around it. */
-    public void forgetFruitless() { fruitless.forget(); unreachablePlants.clear(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
+    public void forgetFruitless() { fruitless.forget(); sweepRetry = 0; unreachablePlants.clear(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
     private void markUnreachable(BlockPos pos, long now) {
         var key = pos.immutable();
         unreachablePlants.remove(key);
@@ -285,7 +288,7 @@ public final class ForageGoal extends DriveGoal {
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()
                 || entity.mind().feeling().holdsBereavement()) return false;
         float seek = seekThreshold();
-        if (entity.life().nutrition() >= seek) { fruitless.forget(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
+        if (entity.life().nutrition() >= seek) { fruitless.forget(); sweepRetry = 0; entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
         if (searchedOut()) return false;
         scanFood();
         // A body that is not starving still goes some way for what it likes and knows of; starving juveniles sweep instead of waiting.
@@ -321,7 +324,8 @@ public final class ForageGoal extends DriveGoal {
         if (n >= seekThreshold()) return false;
         if (missedWithoutGrass && entity.forageTrip().pilfer().makeshift(0)) return false;
         return fruitless.stands(entity.getX(), entity.getZ(), sweepReach(), HungerDrive.sweepAttempts(n),
-                HungerDrive.retryWidening(entity.life().personality().boldness()));
+                HungerDrive.retryWidening(entity.life().personality().boldness()),
+                n, level().getGameTime(), entity.life().personality().boldness());
     }
     /**
      * A gate, door or trapdoor swung open, or a block broken out, where a body that searched its ground out sees or hears it: the
@@ -637,6 +641,7 @@ public final class ForageGoal extends DriveGoal {
             scanFood();
             if (target != null) {
                 attendingHolder = false;
+                sweepRetry = 0;
                 emptyReportedAt = elapsed;
                 walkStart = entity.position();
                 GameplayLog.event(entity,"forage","food found target={} elapsed={}",target,elapsed);
@@ -682,6 +687,9 @@ public final class ForageGoal extends DriveGoal {
                 BlockPos pullPos = pull == null ? null : BlockPos.containing(pull);
                 var shelter = raining ? entity.habitat().shelter() : null;
                 double dryCost = 0.15 + 0.55 * Math.clamp((RainShelter.DRY_NUTRITION - entity.life().nutrition()) / RainShelter.DRY_NUTRITION, 0.0, 1.0);
+                boolean starving = entity.life().nutrition() < HungerDrive.STARVING;
+                boolean localBare = entity.forageTrip().pilfer().isBare(here, now);
+                boolean oneWay = starving && localBare;
                 for (int attempt = 0; attempt < attempts; attempt++) {
                     boolean leanAttempt = leanWeight > 0 && MigrationBalance.forageLeanAttempt(attempt, attempts, leanWeight);
                     // Every other try stays close: a body fenced in by water or a ledge it cannot climb still paces the ground it has.
@@ -704,8 +712,9 @@ public final class ForageGoal extends DriveGoal {
                             : Double.POSITIVE_INFINITY) : 0.0;
                     if (wet && !Double.isFinite(wetCost)) { refused[1]++; continue; }
                     if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
+                    boolean routeOk = oneWay ? entity.life().reachable(candidate, false) : entity.life().reachableAndBack(candidate);
                     if (wet) {
-                        if (wetCost < bestWetCost && entity.life().reachableAndBack(candidate)) { bestWet = candidate; bestWetCost = wetCost; }
+                        if (wetCost < bestWetCost && routeOk) { bestWet = candidate; bestWetCost = wetCost; }
                         else refused[3]++;
                         continue;
                     }
@@ -715,33 +724,36 @@ public final class ForageGoal extends DriveGoal {
                                 : (shelter == null || !shelter.contains(candidate) && !shelter.interior().contains(Vec3.atBottomCenterOf(candidate)))
                                 && here.distSqr(candidate) >= 16;
                         if (!nearer) { refused[1]++; continue; }
-                        if (bestDry == null && entity.life().reachableAndBack(candidate)) bestDry = candidate;
+                        if (bestDry == null && routeOk) bestDry = candidate;
                         else refused[3]++;
                         continue;
                     }
                     if (leanWeight > 0) {
                         double cost = MigrationBalance.migrateSweepCost(hereMigrateDist, candidateMigrateDist, bare, leanWeight);
-                        if (cost < bestMigrateCost && entity.life().reachableAndBack(candidate)) {
+                        if (cost < bestMigrateCost && routeOk) {
                             bestMigrate = candidate;
                             bestMigrateCost = cost;
                         } else refused[3]++;
                         continue;
                     }
-                    if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
+                    if (routeOk && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
                 }
                 if (searchSpot == null && bestMigrate != null && entity.life().navigate(bestMigrate,searchSpeed(),false)) searchSpot = bestMigrate;
                 if (searchSpot == null && bestWet != null && (bestDry == null || bestWetCost < dryCost)
                         && entity.life().navigate(bestWet,searchSpeed(),false)) searchSpot = bestWet;
                 if (searchSpot == null && bestDry != null && entity.life().navigate(bestDry,searchSpeed(),false)) searchSpot = bestDry;
+                if (searchSpot == null && scanMissed && refused[2] == 0 && !raining && leanWeight <= 0) {
+                    searchSpot = unseenCompassLeg(here, reach, now, oneWay);
+                }
                 GameplayLog.limited(entity,"forage","search_path",200,
                         "search sweep destination={} moving={} nutrition={} rain={} elapsed={} reach={} refused(noPoint,step,threat,route)={}", () -> new Object[]{searchSpot,
                         !entity.getNavigation().isDone(),entity.life().nutrition(),level().isRainingAt(entity.blockPosition()),elapsed,reach,java.util.Arrays.toString(refused)});
-                // Nothing to eat in reach and nowhere to walk: that is a fact about this ground, not a reason to ask again in ten ticks.
-                // The search ends (canContinueToUse) and stays ended while it would run unchanged. A refusal by a threat zone is no
-                // fact about the ground (the threat passes), so it is not remembered.
+                // Nothing to eat in reach and nowhere to walk: remember it with hunger-fading trust so the body tries egress or waits briefly.
+                // A refusal by a threat zone is no fact about the ground (the threat passes), so it is not remembered.
                 if (searchSpot == null && scanMissed && refused[2] == 0 && !(level().isRaining() && refused[1] > 0)) {
-                    fruitless.remember(entity.getX(), entity.getZ(), reach, attempts);
+                    fruitless.remember(entity.getX(), entity.getZ(), reach, attempts, entity.life().nutrition(), now);
+                    sweepRetry++;
                     if (!missedWithoutGrass) entity.settlement().noteEmptyForage(true);
                     String tell = showHunger();
                     GameplayLog.event(entity, "forage", "search came up empty reach={} attempts={} nutrition={} tell={}",
@@ -795,6 +807,32 @@ public final class ForageGoal extends DriveGoal {
         }
     }
     private static final int ARRIVED = 4, NO_PROGRESS_TICKS = 400;
+    private static final int[] COMPASS_RADII = {12, 20, 32};
+    /** When wide random sweeps all fail routing, probe a rotating ring of reachable non-bare ground so a starving body moves on. */
+    @Nullable private BlockPos unseenCompassLeg(BlockPos here, int reach, long now, boolean oneWay) {
+        var level = level();
+        var pilfer = entity.forageTrip().pilfer();
+        int start = (sweepRetry * 3) & 7;
+        for (int raw : COMPASS_RADII) {
+            int radius = Math.min(reach, raw);
+            if (radius < 6) continue;
+            for (int k = 0; k < 8; k++) {
+                double angle = (((start + k) & 7) * Math.PI) / 4.0;
+                int x = here.getX() + (int) Math.round(Math.cos(angle) * radius);
+                int z = here.getZ() + (int) Math.round(Math.sin(angle) * radius);
+                if (!level.hasChunkAt(x, z)) continue;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                var candidate = new BlockPos(x, y, z);
+                if (!level.isPositionEntityTicking(candidate) || pilfer.isBare(candidate, now)) continue;
+                var point = Vec3.atBottomCenterOf(candidate);
+                if (!TravelRange.babyDestination(entity, candidate) || !WeatherReaction.allowsStep(entity, candidate)
+                        || !entity.family().allowsForageWalk(point) || ForageThreat.threatZone(entity, candidate)) continue;
+                boolean routeOk = oneWay ? entity.life().reachable(candidate, false) : entity.life().reachableAndBack(candidate);
+                if (routeOk && entity.life().navigate(candidate, searchSpeed(), false)) return candidate;
+            }
+        }
+        return null;
+    }
     /** Walks to the remembered place; the scans on the way pick up what is there. No way nearer, and it is left for later. */
     private void goToKnown() {
         var pilfer = entity.forageTrip().pilfer();

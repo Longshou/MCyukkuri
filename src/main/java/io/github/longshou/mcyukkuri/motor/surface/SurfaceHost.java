@@ -105,6 +105,10 @@ public interface SurfaceHost {
     default boolean insideFloor(YukkuriEntity body, Vec3 local) { return insideFloor(local); }
     /** True when {@code local} lies on this body's own fixed seat line so settling never slides a swollen underside off it. */
     default boolean holdsSeat(YukkuriEntity body, Vec3 local) { return false; }
+    /** True when a rider standing in the hollow is raised onto a wall or cannot turn there and should settle back to level floor (or seat). */
+    default boolean needsLevelFloor(YukkuriEntity body, Vec3 local) { return false; }
+    /** Local spot settling moves a rider toward (origin for ordinary hollow floor, captain's seat for the owner of a seated hull). */
+    default Vec3 levelTarget(YukkuriEntity body) { return Vec3.ZERO; }
     default SeatTarget restSpot(YukkuriEntity body) {
         var spots = places(body, 1);
         return spots.isEmpty() ? null : spots.getFirst();

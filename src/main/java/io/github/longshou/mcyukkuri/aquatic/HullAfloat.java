@@ -72,6 +72,7 @@ public final class HullAfloat implements PlacedHatBehavior {
     private double impact;
     private boolean driftNoticed;
     private Vec3 drive = Vec3.ZERO;
+    private Vec3 blockPush = Vec3.ZERO;
     private float turnBy;
     private double rightProgress = -1;
     private YukkuriEntity righter;
@@ -280,7 +281,7 @@ public final class HullAfloat implements PlacedHatBehavior {
         if (turnBy != 0 && turnTraps(roll, pitch, sink, now)) turnBy = 0;
         var frame = frame(hat.level(), hat.position(), hat.hullScale(), hat.getYRot() + turnBy, roll, pitch, sink, now);
         Motor.hostPose(hat, hat.getYRot() + turnBy, frame.rollDeg(), frame.pitchDeg());
-        var motion = drift(hat.getDeltaMovement(), drive).add(0, frame.origin().y - hat.getY(), 0);
+        var motion = drift(hat.getDeltaMovement(), drive.add(blockPush)).add(0, frame.origin().y - hat.getY(), 0);
         var travel = new Contact(motion, motion);
         double reach = HullBounds.RADIUS * scale(hat) + 1;
         var nearby = hat.level().getEntities(hat, hat.getBoundingBox().inflate(reach),
@@ -298,7 +299,7 @@ public final class HullAfloat implements PlacedHatBehavior {
         if (StatusEvents.trace()) GameplayLog.event(hat, "hat",
                 "travel at={} delta={} velocity={} drive={} impact={} riders={}", hat.position(), actual,
                 hat.getDeltaMovement(), drive, impact, hat.getPassengers().size());
-        drive = Vec3.ZERO; turnBy = 0;
+        drive = Vec3.ZERO; blockPush = Vec3.ZERO; turnBy = 0;
         if (triggers.impact(impact)) trigger("impact", impact, false);
     }
 
@@ -531,6 +532,15 @@ public final class HullAfloat implements PlacedHatBehavior {
         return true;
     }
     @Override public boolean drivable(PlacedHatEntity hat) { return (phase == Phase.UPRIGHT || phase == Phase.INVERTED) && rightProgress < 0; }
+    @Override public boolean easeFromBlock(PlacedHatEntity hat, Vec3 away) {
+        if (!drivable(hat) || away.horizontalDistanceSqr() < 1e-8) return false;
+        double maxSpeed = HullPresentation.number("impact_speed") * 0.5;
+        double maxDrive = maxSpeed / (1 - DRAG);
+        double step = Math.min(away.horizontalDistance() + HullBounds.EPSILON, maxSpeed);
+        var combined = blockPush.add(away.multiply(1, 0, 1).normalize().scale(step / (1 - DRAG)));
+        blockPush = combined.horizontalDistanceSqr() > maxDrive * maxDrive ? combined.normalize().scale(maxDrive) : combined;
+        return true;
+    }
     @Override public boolean afloat(PlacedHatEntity hat) { return true; }
     @Override public boolean pushable(PlacedHatEntity hat) { return true; }
     @Override public boolean holds(PlacedHatEntity hat, Item item) { return larder.has(one -> one.is(item)); }

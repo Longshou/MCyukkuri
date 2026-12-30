@@ -68,7 +68,10 @@ public interface PlacedHatBehavior {
     default boolean right(PlacedHatEntity hat, YukkuriEntity by, double progress, String cause) { return false; }
     default void stopRight(PlacedHatEntity hat, YukkuriEntity by) {}
     default boolean thrust(PlacedHatEntity hat, YukkuriEntity by, Vec3 drive, float turn) { return false; }
+    /** Whether a stroke is taken now ({@link #thrust} succeeds): not while it rocks, flips or is being righted. */
     default boolean drivable(PlacedHatEntity hat) { return false; }
+    /** Gently eases a floating host horizontally away from a block pressing against a rider through its ordinary movement. */
+    default boolean easeFromBlock(PlacedHatEntity hat, Vec3 away) { return false; }
     default boolean holds(PlacedHatEntity hat, Item item) { return false; }
 
     /** A brim stop (hull-local) this body keeps empty because another rider's pose holds its place beside the captain. */

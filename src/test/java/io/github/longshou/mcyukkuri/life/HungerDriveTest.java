@@ -91,6 +91,30 @@ class HungerDriveTest {
     }
 
     @Test
+    void fruitlessSearchTrustFadesFasterWhenHungry() {
+        var memory = new HungerDrive.FruitlessSearch();
+        long starvingTrust = HungerDrive.FruitlessSearch.trustTicks(0, 50);
+        long urgentTrust = HungerDrive.FruitlessSearch.trustTicks(HungerDrive.URGENT, 50);
+        assertTrue(starvingTrust < urgentTrust);
+        assertTrue(HungerDrive.FruitlessSearch.trustTicks(15, 90) < HungerDrive.FruitlessSearch.trustTicks(15, 10));
+
+        // Saturated reach=64, attempts=8 at nutrition=0 still expires quickly instead of freezing forever.
+        memory.remember(0, 0, 64, 8, 0f, 1000L);
+        assertTrue(memory.everEmpty());
+        assertTrue(memory.stands(0, 0, 64, 8, 2.5, 0f, 1000L + starvingTrust - 1, 50));
+        assertFalse(memory.stands(0, 0, 64, 8, 2.5, 0f, 1000L + starvingTrust, 50));
+        // Ever-empty stays set while retrying so last-resort food remains eligible until forget().
+        assertTrue(memory.everEmpty());
+        memory.forget();
+        assertFalse(memory.everEmpty());
+
+        // Dropping nutrition after remember also shortens the remaining trust window.
+        memory.remember(0, 0, 64, 8, 28f, 1000L);
+        assertTrue(memory.stands(0, 0, 64, 8, 2.5, 28f, 1000L + starvingTrust, 50));
+        assertFalse(memory.stands(0, 0, 64, 8, 2.5, 0f, 1000L + starvingTrust, 50));
+    }
+
+    @Test
     void boldBodiesRetrySoonerThanTimidOnes() {
         assertEquals(4, HungerDrive.retryWidening(0), 1e-9);
         assertEquals(1, HungerDrive.retryWidening(100), 1e-9);
