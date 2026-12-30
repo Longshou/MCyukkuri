@@ -761,7 +761,7 @@ public final class WeatherReaction {
                         if (now - lastSearchHelpAt >= 200) {
                             lastSearchHelpAt = now;
                             if (!y.family().adult()) y.family().coldCry();
-                            Performances.play(y, "fear.water_help", Facts.of("rain_stuck"));
+                            Performances.play(y, "sad.need_care", Facts.of(""));
                         }
                         if (searchStalls >= 3) {
                             searchFailedAt = y.blockPosition().immutable();
