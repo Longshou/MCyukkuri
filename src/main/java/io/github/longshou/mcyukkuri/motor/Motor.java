@@ -225,6 +225,16 @@ public final class Motor {
         }
     }
 
+    /** A last shuffle onto an exact point (a take-off, the middle of a cell) without turning: how far is still left, 0 once there. */
+    public static double shuffle(YukkuriEntity body, Vec3 to, String cause) {
+        var delta = to.subtract(body.position()).multiply(1, 0, 1);
+        double left = delta.length();
+        // There, she stops dead: what was left of the shuffle would carry her on past the point.
+        var v = left <= .05 ? Vec3.ZERO : delta.scale(Math.min(BodyAbility.of(body).walkSpeed(), left) / left);
+        velocity(body, new Vec3(v.x, body.getDeltaMovement().y, v.z), cause);
+        return left <= .05 ? 0 : left;
+    }
+
     /** A short straight ground step; vanilla still resolves collision, step-up and gravity, as for StepIn. */
     public static boolean step(YukkuriEntity body, Vec3 to, double speed) {
         return step(body, to, speed, true);

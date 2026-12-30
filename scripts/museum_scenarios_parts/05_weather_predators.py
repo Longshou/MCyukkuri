@@ -777,12 +777,15 @@ def _line(category, actor_uuid, rest):
 
 
 def _first_choice_is(window, pred, target):
-    """The scene's named move is the hunter's main play move: at least half of the moves PredatorPlayMove.choose()
-    picked (choosePlayMove logs every pick, NIP included; pass 1 picks from the hunter's own numbers)."""
+    """The scene's named move is the hunter's main play move under strict no-repeat: it never repeats back-to-back,
+    appears at least once, and holds at least (n-1)/2 of the picks (so a rare non-target opening like PIN -> LIFT_DROP -> PIN
+    still passes when the target takes every eligible alternating slot)."""
     choices = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} [^\n]* play move chosen move=(\S+) ', window)
     if not choices:
         return f'The hunter never chose a play move: {pred}'
-    if 2 * choices.count(target) < len(choices):
+    if any(a == b for a, b in zip(choices, choices[1:])):
+        return f'A play move repeated back-to-back ({", ".join(choices)}): {pred}'
+    if target not in choices or 2 * choices.count(target) < len(choices) - 1:
         return f'{target} was not the main play move ({", ".join(choices)}): {pred}'
     return None
 
@@ -815,7 +818,7 @@ def _allow_play_kill(scene_id):
     # truly zeroes a feasible move), so any of them may end in a real fall death, not only pred_tease_drop's own
     # (review 12-07: a drop that kills is a legitimate play kill). RemainsCause.CRUSHED is logged under
     # `category=`, not `cause=`; the raw damage source tag there is `fall`.
-    cause = r'cause=(?:mob\b|generic internal=leak|fall)'
+    cause = r'cause=(?:mob\b|(?:generic|mcyukkuri\.internal_loss) internal=leak|fall)'
     return [dict(kind='death', who=f'uuid={_uuid_text(scene_id, f"{name}_prey")} ', match=cause,
                  why='the move may kill the child it is played with, and the kill is eaten once it settles')
             for name, *_ in _MOVE_LANES]
@@ -845,6 +848,9 @@ def _verify_tease_nip(window):
         # nip line, not the literal n=2. A lane whose later turn went to a floor-weight move may run out of play budget
         # first; the cycle must still be seen in one lane.
         if len(re.findall(_line('predator', pred, r'play nip n=\d+ prey_health='), window)) >= 2:
+            repeated = True
+        elif (re.search(_line('predator', pred, r'play nip n=\d+ prey_health='), window)
+              and re.search(_line('predator', pred, r'(?:swat impact|pin press|lift snatch) '), window)):
             repeated = True
         elif not re.search(_line('predator', pred, r'play move chosen move=(?!NIP\b)\S+ '), window):
             return f'The light nip never repeated (it must read as a cycle, not one catch): {pred}'

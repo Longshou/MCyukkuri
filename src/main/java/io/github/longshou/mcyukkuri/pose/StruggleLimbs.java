@@ -15,7 +15,9 @@ import org.joml.Vector3f;
  * the joints, sag and tip force), on the beats of {@link SqueezeStruggle.Rhythm}:
  * <ul><li>force comes from the tip: in every beat the tip strikes first and the bend runs up the lower part after it, the root hardly turns;</li>
  * <li>a hanging strand then falls back by its weight, the root at rest first and the tip last;</li>
- * <li>where an arm of the holder is in the way, the strand lies over it from its upper joints on and lashes from there.</li></ul>
+ * <li>where an arm of the holder is in the way, the strand lies over it from its upper joints on and lashes from there;</li>
+ * <li>where the form's own headwear hangs beside it ({@link HangingCloth}), the strand leaves below the hem and only curls up outside it, which the arms
+ * do not outweigh.</li></ul>
  * Everything else, side hair and ribbons, only trails after the head. No Minecraft imports.
  */
 public final class StruggleLimbs {
@@ -27,6 +29,7 @@ public final class StruggleLimbs {
     private static final float SETTLE = .12f;
     /** Hair gives where it lies on an arm: the share of its half thickness that stays above it. */
     private static final float SOFT = .9f;
+    private static final float KNEE = .6f;
 
     /** An arm of the holder in model units: from its shoulder end {@code hyMax} along the second axis of {@code basis}, {@code hx} and {@code hz} to either side. */
     public record ArmBox(Vector3f origin, Matrix3f basis, float hx, float hyMax, float hz) {
@@ -91,11 +94,17 @@ public final class StruggleLimbs {
         final Quaternionf[] turned;
         /** The turn of every joint in the pose under the struggle. */
         final float[][] under;
+        /** How far from straight down the piece behind each joint points at rest, and how long it is. */
+        final float[] hang, length;
+        /** What the cloth beside it leaves each joint: how far it may be lifted and swung back, or null with no cloth there; and the cloth read. */
+        float[] most, back;
+        HangingCloth cloth;
         Limb(StruggleOrgans.Kind kind, float side, int[] bones, Vector3f[] end, float thick) {
             this.kind = kind; this.side = side; this.bones = bones; this.end = end; this.thick = thick; lash = lash(kind);
             int n = bones.length;
             out = new float[n]; fore = new float[n]; turned = new Quaternionf[n]; share = new float[n]; under = new float[n][3];
             Arrays.setAll(turned, i -> new Quaternionf());
+            hang = new float[n]; length = new float[n];
             if (lash == null) return;
             float all = 0;
             for (int k = 0; k < n; k++) all += share[k] = lash.share[Math.min(k, lash.share.length - 1)];
@@ -134,7 +143,13 @@ public final class StruggleLimbs {
             for (int k = 0; k + 1 < end.length; k++) end[k] = new Vector3f(bones[chain[k + 1]].x, bones[chain[k + 1]].y, bones[chain[k + 1]].z);
             var last = bounds(chain[chain.length - 1]);
             end[end.length - 1] = new Vector3f((last[0].x + last[1].x) / 2, last[0].y, (last[0].z + last[1].z) / 2);
-            limbs.add(new Limb(organ.kind(), organ.root().endsWith("left") ? -1 : 1, chain, end, (last[1].x - last[0].x) / 2));
+            var limb = new Limb(organ.kind(), organ.root().endsWith("left") ? -1 : 1, chain, end, (last[1].x - last[0].x) / 2);
+            for (int k = 0; k < chain.length; k++) {
+                point.set(end[k]).sub(bones[chain[k]].x, bones[chain[k]].y, bones[chain[k]].z);
+                limb.hang[k] = (float) Math.toDegrees(Math.atan2(limb.side * point.x, -point.y));
+                limb.length[k] = point.length();
+            }
+            limbs.add(limb);
         }
         loose = java.util.stream.IntStream.of(Rig.index(bones, "hand_left"), Rig.index(bones, "hand_right")).filter(b -> b >= 0 && !used.contains(b)).toArray();
         ribbons = java.util.stream.IntStream.of(Rig.index(bones, "bow_left"), Rig.index(bones, "bow_right")).filter(b -> b >= 0).toArray();
@@ -169,14 +184,17 @@ public final class StruggleLimbs {
     /**
      * Lays the struggle over {@code pose}. {@code world} is a buffer for the bones; the caller composes them again afterwards.
      * @param arms the holder's arms in the drawn (squeezed) body's space
+     * @param cloth the drawn headwear, or null without any
      */
-    public void pose(float[][] pose, Matrix4f[] world, Compose composer, Held held, SqueezeDeform.State squeeze, SqueezeDeform.Frame frame, List<ArmBox> arms) {
+    public void pose(float[][] pose, Matrix4f[] world, Compose composer, Held held, SqueezeDeform.State squeeze, SqueezeDeform.Frame frame, List<ArmBox> arms,
+            HangingCloth cloth) {
         var rhythm = held.rhythm;
         if (rhythm.strength() <= 0) return;
         for (var limb : limbs) for (int k = 0; k < limb.bones.length; k++) System.arraycopy(pose[limb.bones[k]], 3, limb.under[k], 0, 3);
         lie(pose, world, composer, held, squeeze, frame, arms);
         var tilt = body(pose[bodyBone], rhythm);
         composer.world(pose, world, -1, 1, null);
+        for (var limb : limbs) if (limb.cloth != cloth) hang(limb, cloth);
         // Within the first strokes an organ comes out of the pose it had, and back into it at the end.
         float share = smooth(rhythm.strength() / .3f);
         for (int i = 0; i < limbs.size(); i++) {
@@ -330,7 +348,48 @@ public final class StruggleLimbs {
         if (root > ROOT) { limb.out[0] *= ROOT / root; limb.fore[0] *= ROOT / root; }
         for (float[] turn : new float[][]{limb.out, limb.fore})
             for (int k = 1; k < limb.bones.length; k++) turn[k] = Math.clamp(turn[k], turn[k - 1] - JOINT, turn[k - 1] + JOINT);
-        for (int k = 0; k < limb.bones.length; k++) joint(limb, k, pose, world, share);
+        for (int k = 0; k < limb.bones.length; k++) {
+            if (limb.most != null) {
+                limb.out[k] = give(limb.out[k], limb.most[k]);
+                if (k > 0) limb.out[k] = Math.min(limb.out[k], limb.out[k - 1] + JOINT);
+                limb.fore[k] = Math.max(limb.fore[k], -limb.back[k]);
+            }
+            joint(limb, k, pose, world, share);
+        }
+    }
+    /**
+     * Reads once what the cloth leaves a strand: joint by joint from the root, each lifted as far as it comes out clear with the joints above it lifted so.
+     * The cloth moves with the head as the root does, so this holds through the whole struggle and nothing in it can jump.
+     */
+    private void hang(Limb limb, HangingCloth cloth) {
+        limb.cloth = cloth;
+        limb.most = limb.back = null;
+        if (cloth == null || !limb.kind.strand()) return;
+        var root = bones[limb.bones[0]];
+        // Cloth that reaches no further than halfway down the first piece is a brim over the root, not something to hang under.
+        var hem = cloth.beside(limb.side, new Vector3f(root.x, root.y, root.z), limb.end[limb.end.length - 1].z, limb.thick, (root.y + limb.end[0].y) / 2);
+        if (hem == null) return;
+        int n = limb.bones.length;
+        limb.most = new float[n];
+        limb.back = new float[n];
+        float x = limb.side * root.x, y = root.y, z = root.z;
+        for (int k = 0; k < n; k++) {
+            // Never further in than it rests: at rest it is clear of the cloth.
+            float most = Math.max(0, hem.lift(x, y, limb.length[k]) - limb.hang[k]);
+            limb.most[k] = k == 0 ? most : Math.min(most, limb.most[k - 1] + JOINT);
+            limb.back[k] = hem.swing(z, limb.length[k]);
+            double angle = Math.toRadians(limb.hang[k] + limb.most[k]);
+            x += limb.length[k] * (float) Math.sin(angle);
+            y -= limb.length[k] * (float) Math.cos(angle);
+            z += limb.length[k] * (float) Math.sin(Math.toRadians(limb.back[k]));
+        }
+    }
+    /** A stroke that would pass {@code most} slows into it from {@link #KNEE} of the way: it never stops flat against the cloth. */
+    private static float give(float lift, float most) {
+        float knee = KNEE * most;
+        if (lift <= knee) return lift;
+        float room = most - knee;
+        return room <= 0 ? most : knee + room * (1 - (float) Math.exp((knee - lift) / room));
     }
     private void joint(Limb limb, int k, float[][] pose, Matrix4f[] world, float share) {
         aim(limb, k);

@@ -8,7 +8,7 @@
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "b5108946b5739b6589993159cd7c2cf84b35c1f9",
-    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "2e039e697350ac86815d0f163b328297ae989ea3",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "6cd785d9043391e80d313e531be693f823f36a2c",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "4de730cf771eead07782d841807419b9f092e0b1",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "c7ef704cb5026f6966eadf0daaa2f1fdf6081f5f",
@@ -99,21 +99,20 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "ecology-expressions": "2e3189bae7504730",
-    "motion-corrections": "4b7f89b10aa5ce20",
+    "motion-corrections": "b472080811671928",
     "placement-fit": "eda0367fa4a5b850",
     "predator-assets": "8cdc23fc46bb9b9c",
     "rare-forms": "794045e65c7ee003",
     "subspecies": "1f34c54fc3824ee3"
   },
   "untraced": [
-    "java",
-    "javac"
+    "java"
   ],
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "1807be34049c099d11bbb15ff9fb65b1673e87a0",
-    "inputs_digest": "6352dc003548d1dfb9db21a0c9e4d817943356992e6bfb15173a65e383ae44ad",
+    "blob": "8d3efd2b2278301f2f9585fd55c84d7b0a94fee4",
+    "inputs_digest": "c7f503200e49ddcfbfa4a88de8e92a26bc42dc0477c3cb8ffbabe48d0f493a27",
     "outputs_digest": "22bb83fa5db51e51742388dbeba2393eb153b7b9a7420cf61033f37debe9bdbd"
   }
 }
