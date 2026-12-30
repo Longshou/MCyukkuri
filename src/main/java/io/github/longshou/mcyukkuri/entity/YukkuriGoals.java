@@ -97,11 +97,13 @@ final class YukkuriGoals {
     private TemptGoal tempt;
     private FoodNoticeGoal foodNotice;
     private HookRescueGoal hookRescue;
+    private io.github.longshou.mcyukkuri.family.ColdRescueGoal coldRescue;
     private LeaveHostGoal leaveHost;
     RoamingGoal roaming() { return roaming; }
     WildLookAroundGoal wildLook() { return wildLook; }
     Kindness kindness() { return kindness; }
     ForageGoal forage() { return forage; }
+    io.github.longshou.mcyukkuri.family.ColdRescueGoal coldRescue() { return coldRescue; }
     HomeTerritoryGoal homeTerritory() { return homeTerritory; }
     HomeClaimGoal homeClaim() { return homeClaim; }
     boolean tempting() { return tempt != null && tempt.isRunning() || foodNotice != null && foodNotice.active(); }
@@ -138,6 +140,8 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.SOCIAL, new AccessoryGoal()));
         var hookRescue = this.hookRescue = new HookRescueGoal(owner);
         executor(hookRescue);
+        var coldRescue = this.coldRescue = new io.github.longshou.mcyukkuri.family.ColdRescueGoal(owner);
+        executor(coldRescue);
         executor(owner.kinProtection());
         // A parent pleading for its young in a hand, going to lick it when let go and huddling home with it.
         executor(presentationGoals.bind(PresentationGoals.KIN, owner.kinWitness()));

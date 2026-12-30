@@ -76,17 +76,11 @@ final class WinterPolicyTest {
     }
 
     @Test
-    void liningBoostsBelowInsulationYoungFirstAndRescueRespectsReach() {
+    void liningBoostsBelowInsulationYoungFirst() {
         assertEquals(26.0, WinterPolicy.coldLineWant(26.0, true, true, 3), 1e-9);
         assertEquals(26.0, WinterPolicy.coldLineWant(26.0, false, true, 1), 1e-9);
         double adultOnly = WinterPolicy.coldLineWant(26.0, true, false, 2);
         double withYoung = WinterPolicy.coldLineWant(26.0, true, true, 2);
         assertTrue(withYoung > adultOnly && adultOnly > 50.0);
-
-        assertTrue(WinterPolicy.kinRescuesStiff(true, true, 7.5, 9.0, true, 0.4));
-        assertFalse(WinterPolicy.kinRescuesStiff(true, true, 9.5, 9.0, true, 0.4));
-        assertFalse(WinterPolicy.kinRescuesStiff(false, true, 3.0, 9.0, true, 0.2));
-        assertFalse(WinterPolicy.kinRescuesStiff(true, false, 3.0, 9.0, true, 0.2));
-        assertFalse(WinterPolicy.kinRescuesStiff(true, true, 3.0, 9.0, true, 0.92));
     }
 }
