@@ -66,7 +66,9 @@ public final class ThreatReaction {
     private UUID heardId;
     /** The point of a harm with no body behind it (a collapse) this body is fleeing from: it retreats at once, there is no one to watch. */
     private UUID pointId;
-    private long alarmUntil, noticeUntil, cooldownUntil, lostSince, calmLostSince;
+    private long alarmUntil, noticeUntil, cooldownUntil, lostSince, calmLostSince, alarmReliefRetryAt;
+    /** Wait after the presentation arbiter refuses {@code bittersweet.alarm_relief} instead of retrying every tick. */
+    private static final int ALARM_RELIEF_RETRY = 10;
     /** Active cornered release so hunger/thirst can eat and drink without restarting hide after 2 s or going blind. */
     private UUID releasedDangerId;
     private boolean releasedForRainPeer;
@@ -526,15 +528,22 @@ public final class ThreatReaction {
             familyAlarmActive = false;
             familyFleeSpoken = false;
             calmLostSince = 0;
+            alarmReliefRetryAt = 0;
             return;
         }
         // Relief comes once the fright has passed its peak (T1/T5): a body still at peak terror cowers on and says it later.
         if (!y.quiet() || y.mind().feeling().untilEased() > 0) return;
-        if (!Performances.play(y, "bittersweet.alarm_relief", Facts.of("family_alarm_calm"))) return;
+        long now = y.level().getGameTime();
+        if (now < alarmReliefRetryAt) return;
+        if (!Performances.play(y, "bittersweet.alarm_relief", Facts.of("family_alarm_calm"))) {
+            alarmReliefRetryAt = now + ALARM_RELIEF_RETRY;
+            return;
+        }
         GameplayLog.event(y, "threat", "family alarm settled role={}", familyAlarmRole());
         familyAlarmActive = false;
         familyFleeSpoken = false;
         calmLostSince = 0;
+        alarmReliefRetryAt = 0;
     }
 
     /**
