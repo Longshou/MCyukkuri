@@ -179,7 +179,7 @@ final class SqueezeMarksTest {
         assertTrue(gripCheek.maxStretch() > 1.2f && Math.abs(gripCheek.maxDir().x) > Math.abs(gripCheek.maxDir().y) * 3f,
                 "GRIP cheek stretch must still run horizontally: " + gripCheek);
 
-        // Tear sites sit on visible bare front skin outside the eyes/mouth and split vertically in BOTH presses (per user direction).
+        // Tear sites sit on visible bare front skin outside the eyes/mouth and split along the stretch: down between two hands, across under one.
         var clampSites = SqueezeMarks.pickTearSites(mesh, clampState, frame, false, SqueezeMarks.MAX_SQUEEZE_TEARS);
         assertFalse(clampSites.isEmpty());
         for (var s : clampSites) {
@@ -198,7 +198,15 @@ final class SqueezeMarksTest {
             var baseU = WoundSurface.tangent(n);
             var baseV = new Vector3f(n).cross(baseU);
             var slit = new Vector3f(baseU).mul((float) Math.cos(s.crackAngle())).fma((float) Math.sin(s.crackAngle()), baseV);
-            assertTrue(Math.abs(slit.y) > Math.abs(slit.x) * 2f, "selected GRIP tear must also align vertically: " + slit);
+            assertTrue(Math.abs(slit.x) > Math.abs(slit.y) * 2f, "selected GRIP tear must run across: " + slit);
+        }
+        for (boolean burst : new boolean[]{false, true}) for (var s : SqueezeMarks.pickTearSites(mesh, gripState, frame, burst, 3)) {
+            var wound = new BodyWound(new UUID(0, 5), WoundKind.TEAR, s.site().triangle(), s.site().u(), s.site().v(), 2, 1f, 0, 0, 2, WoundShape.CUT, 1f, s.crackAngle());
+            assertTrue(Math.abs(SkinInk.crack(mesh, wound).plane().v.y) < .5f, "the drawn split runs across");
+            // Squeezed later from the sides it widens along the split it has.
+            var full = new java.util.ArrayList<BodyWound>();
+            for (int i = 0; i < SqueezeMarks.MAX_SQUEEZE_TEARS; i++) full.add(wound);
+            assertEquals(s.crackAngle(), SqueezeMarks.nextTearTarget(mesh, clampState, frame, full).crackAngle());
         }
 
         assertTrue(SqueezeMarks.tearStrainPerTick(1f, 1.0f) > SqueezeMarks.tearStrainPerTick(0.5f, 1.0f));

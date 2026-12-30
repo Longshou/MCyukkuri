@@ -271,7 +271,7 @@ public final class BodyLife {
     }
     /**
      * Opens a new grade-1 deformation-derived skin {@code TEAR/CUT} crack at {@code site} (or deepens the nearest squeeze crack
-     * one grade up to 3), deals real {@code loss} damage attributed to {@code source}, and emits species-colour filling when open.
+     * one grade up to 3; it keeps the direction it split in), deals real {@code loss} damage attributed to {@code source}, and emits species-colour filling when open.
      */
     public BodyWound openOrDeepenSqueezeTear(BodyWound.Site site,float crackAngle,float loss,DamageSource source){
         if(entity.level().isClientSide||!entity.isAlive()||settled||site==null)return null;
@@ -291,7 +291,7 @@ public final class BodyLife {
         if(match>=0){
             var old=wounds.get(match);
             int nextSev=Math.min(3,old.severity()+1);
-            placed=old.withSeverity(nextSev).withCrackAngle(Float.isFinite(crackAngle)?crackAngle:old.crackAngle());
+            placed=old.withSeverity(nextSev);
             wounds.set(match,placed);
             refreshWounds();
         }else{
@@ -534,7 +534,7 @@ public final class BodyLife {
             BodyWound placed;
             if(match>=0){
                 var old=wounds.get(match);
-                placed=old.withSeverity(3).withCrackAngle(Float.isFinite(ts.crackAngle())?ts.crackAngle():old.crackAngle());
+                placed=old.withSeverity(3);
                 wounds.set(match,placed);
             }else{
                 placed=new BodyWound(ModRandom.identity(entity.getRandom()),WoundKind.TEAR,ts.site().triangle(),ts.site().u(),ts.site().v(),

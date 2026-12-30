@@ -15,10 +15,11 @@ class SkinInkTest {
     private final WoundSurface mesh = WoundSurface.get("reimu");
 
     private SkinInk.Decal crack(int severity) {
-        var site = SqueezeMarks.pickTearSites(mesh, new io.github.longshou.mcyukkuri.pose.SqueezeDeform.State(
-                io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.CLAMP, 1, 0, 0), SqueezeMarks.frameFor(mesh), false, 3).getFirst().site();
+        var tear = SqueezeMarks.pickTearSites(mesh, new io.github.longshou.mcyukkuri.pose.SqueezeDeform.State(
+                io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.CLAMP, 1, 0, 0), SqueezeMarks.frameFor(mesh), false, 3).getFirst();
+        var site = tear.site();
         return SkinInk.crack(mesh, new BodyWound(new UUID(0, 1), WoundKind.TEAR, site.triangle(), site.u(), site.v(), severity, 1, 0, 0, severity,
-                WoundShape.CUT, BodyWound.minPoints(severity), 0));
+                WoundShape.CUT, BodyWound.minPoints(severity), tear.crackAngle()));
     }
 
     @Test void everyGradeOfASplitHasItsPictureAndStandsUpright() {

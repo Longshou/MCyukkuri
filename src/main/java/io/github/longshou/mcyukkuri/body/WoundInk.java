@@ -40,14 +40,11 @@ public final class WoundInk {
             box=new float[][]{{-radiusU,-radiusV},{radiusU,-radiusV},{radiusU,radiusV},{-radiusU,radiusV}};
         }
 
-        /** An upright picture of {@code radiusU} by {@code radiusV} laid on the skin at {@code site}, rolled by {@code roll} radians. */
-        public Plane(WoundSurface mesh,BodyWound.Site site,float roll,float radiusU,float radiusV){
+        /** A picture of {@code radiusU} by {@code radiusV} laid on the skin at {@code site}, its top the way {@code top} points over the skin. */
+        public Plane(WoundSurface mesh,BodyWound.Site site,Vector3f top,float radiusU,float radiusV){
             anchor=mesh.anchor(site.triangle(),site.u(),site.v());n=around(mesh,site.triangle(),anchor,Math.max(radiusU,radiusV));least=.12f;
-            var up=new Vector3f(0,1,0).fma(-n.y,n).normalize();
-            var side=new Vector3f(up).cross(n);
-            float c=(float)Math.cos(roll),s=(float)Math.sin(roll);
-            u=new Vector3f(side).mul(c).fma(s,up);
-            v=new Vector3f(n).cross(u).normalize();
+            v=new Vector3f(top).fma(-n.dot(top),n).normalize();
+            u=new Vector3f(v).cross(n);
             var fit=WoundProfiles.fit(mesh.assetId);
             center=new Vector3f(fit.center());
             scale=new Vector3f(n).mul(fit.scale()).length();vertical=1;

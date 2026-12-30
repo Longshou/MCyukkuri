@@ -33,11 +33,15 @@ public final class SkinInk {
 
     private SkinInk() {}
 
-    /** Skin split by a squeeze: one fine line with an edge of filling, longer and wider with the wound's own severity. */
+    /** Skin split by a squeeze, along {@link BodyWound#crackAngle}: one fine line with an edge of filling, longer and wider with the wound's own severity. */
     public static Decal crack(WoundSurface mesh, BodyWound wound) {
         float size = Math.min(1, wound.size()) * CRACK_TEXEL / 2;
         String picture = "crack_" + Math.clamp(wound.severity(), 1, 3) + ((wound.triangle() / 3 & 1) == 0 ? "a" : "b");
-        return new Decal(new WoundInk.Plane(mesh, wound.origin(), 0, 26 * size, 46 * size), picture, Shows.ALWAYS, 1, LIFT);
+        var n = mesh.normal(wound.triangle());
+        var side = WoundSurface.tangent(n);
+        var along = new Vector3f(side).mul((float) Math.cos(wound.crackAngle())).fma((float) Math.sin(wound.crackAngle()), new Vector3f(n).cross(side));
+        if (along.y < 0) along.negate();
+        return new Decal(new WoundInk.Plane(mesh, wound.origin(), along, 26 * size, 46 * size), picture, Shows.ALWAYS, 1, LIFT);
     }
 
     /** Filling at this mouth: it runs from one corner over the chin, has touched the other corner, and stands in the open mouth. */
@@ -52,7 +56,7 @@ public final class SkinInk {
     private static void add(List<Decal> out, WoundSurface mesh, float x, float y, int wide, int high, String picture, Shows shows, int bands) {
         var hit = mesh.ray(new Vector3f(x, y, -24), new Vector3f(0, 0, 1), null, List.of());
         if (hit == null) return;
-        out.add(new Decal(new WoundInk.Plane(mesh, new BodyWound.Site(hit.triangle(), hit.u(), hit.v()), 0,
+        out.add(new Decal(new WoundInk.Plane(mesh, new BodyWound.Site(hit.triangle(), hit.u(), hit.v()), new Vector3f(0, 1, 0),
                 wide * MOUTH_TEXEL_U / 2, high * MOUTH_TEXEL_V / 2), picture, shows, bands, MOUTH_LIFT));
     }
 

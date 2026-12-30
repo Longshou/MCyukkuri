@@ -164,8 +164,8 @@ public final class SqueezeMarks {
 
     /**
      * Picks up to {@code maxSites} spaced bare-skin front sites for squeeze clefts (cheeks beside the eyes, lower cheek/chin
-     * sides, and forehead beside the fringe). Per the user's direction, clefts split vertically from top to bottom in BOTH
-     * presses ({@code up = (0, 1, 0)} projected onto the local tangent plane). When {@code freeEnds} is true (death burst),
+     * sides, and forehead beside the fringe). The skin splits along its greatest stretch there: across under one hand pressing from
+     * above and below, down between two hands from the sides. When {@code freeEnds} is true (death burst),
      * targets the widest visible outer cheek and lower chin/temple edges so the burst is unmistakable.
      */
     public static List<TearSite> pickTearSites(WoundSurface mesh, SqueezeDeform.State state, SqueezeDeform.Frame frame,
@@ -176,7 +176,7 @@ public final class SqueezeMarks {
         record Cand(int tri, Vector3f pt, Vector3f n, float angle, float stretch, float score) {}
         var primary = new ArrayList<Cand>();
         var fallback = new ArrayList<Cand>();
-        var worldUp = new Vector3f(0f, 1f, 0f);
+
         for (int t = 0; t < mesh.skinCount; t += 3) {
             var p = mesh.anchor(t, 1f / 3f, 1f / 3f);
             var n = mesh.normal(t);
@@ -184,11 +184,7 @@ public final class SqueezeMarks {
             var s = SqueezeDeform.principalStretch(state, frame, p, n);
             var baseU = WoundSurface.tangent(n);
             var baseV = new Vector3f(n).cross(baseU);
-            // Vertical split direction in BOTH presses: world +Y projected onto local tangent plane.
-            var vert = new Vector3f(worldUp).fma(-worldUp.dot(n), n);
-            if (vert.lengthSquared() < 1e-4f) vert.set(baseV);
-            else vert.normalize();
-            float angle = (float) Math.atan2(vert.dot(baseV), vert.dot(baseU));
+            float angle = (float) Math.atan2(s.maxDir().dot(baseV), s.maxDir().dot(baseU));
             float ax = Math.abs(p.x);
             if (freeEnds) {
                 boolean outerCheek = ax >= 0.70f * w && ax <= 0.92f * w && p.y >= 0.16f * h && p.y <= 0.56f * h;
@@ -253,11 +249,7 @@ public final class SqueezeMarks {
         if (shallow != null && mesh.valid(shallow)) {
             var p = mesh.anchor(shallow);
             var n = mesh.normal(shallow.triangle());
-            var baseU = WoundSurface.tangent(n);
-            var baseV = new Vector3f(n).cross(baseU);
-            float angle = Float.isFinite(shallow.crackAngle()) ? shallow.crackAngle()
-                    : SqueezeDeform.crackAngle(state, frame, p, n, baseU, baseV);
-            return new TearSite(shallow.origin(), angle, SqueezeDeform.principalStretch(state, frame, p, n).maxStretch());
+            return new TearSite(shallow.origin(), shallow.crackAngle(), SqueezeDeform.principalStretch(state, frame, p, n).maxStretch());
         }
         return candidates.isEmpty() ? null : candidates.getFirst();
     }

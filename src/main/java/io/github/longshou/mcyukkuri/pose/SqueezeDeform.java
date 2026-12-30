@@ -129,16 +129,6 @@ public final class SqueezeDeform {
         return new Stretch((float) Math.sqrt(lMax), (float) Math.sqrt(lMin), maxDir, minDir);
     }
 
-    /**
-     * Crack slit roll angle (radians in the local {@code (baseU, baseV)} tangent frame) derived from {@link #principalStretch}.
-     * Aligns the tear slit with {@code maxDir} (orthogonal to greatest compression {@code minDir}): vertical under {@code CLAMP},
-     * horizontal under {@code GRIP}, and following the deformed free-end stretch elsewhere.
-     */
-    public static float crackAngle(State state, Frame frame, Vector3f point, Vector3f normal, Vector3f baseU, Vector3f baseV) {
-        var s = principalStretch(state, frame, point, normal);
-        return (float) Math.atan2(s.maxDir.dot(baseV), s.maxDir.dot(baseU));
-    }
-
     public static Mode modeFor(double worldScale) {
         return worldScale >= TWO_HAND_SCALE ? Mode.CLAMP : Mode.GRIP;
     }

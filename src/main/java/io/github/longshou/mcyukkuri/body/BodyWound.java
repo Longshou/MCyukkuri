@@ -54,7 +54,7 @@ public record BodyWound(UUID id, WoundKind kind, int triangle, float u, float v,
     public float leakLoss() { return kind == WoundKind.TEAR && severity >= 2 ? (severity == 2 ? .5f : 1) : 0; }
     /** Setting a grade resets the accumulated points to that grade's minimum, so healing and bumps stay coherent. */
     public BodyWound withSeverity(int value){int s=Math.clamp(value,1,3);return new BodyWound(id,kind,triangle,u,v,s,size,emitted,lastRelease,peakSeverity,shape,minPoints(s),crackAngle);}
-    public BodyWound withCrackAngle(float angle){return new BodyWound(id,kind,triangle,u,v,severity,size,emitted,lastRelease,peakSeverity,shape,points,angle);}
+
     /** A repeat hit merged into this wound: add its loss; grade is the larger of the current one and the points band. */
     public BodyWound struck(float loss,int hitSeverity,boolean bump){float p=points+Math.max(0,loss);int s=Math.min(3,Math.max(Math.max(severity,hitSeverity),gradeOf(p))+(bump?1:0));
         return new BodyWound(id,kind,triangle,u,v,s,size,emitted,lastRelease,peakSeverity,shape,Math.max(p,minPoints(s)),crackAngle);}
