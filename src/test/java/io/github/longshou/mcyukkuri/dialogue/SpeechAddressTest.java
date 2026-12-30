@@ -186,6 +186,21 @@ class SpeechAddressTest {
         var empty = NativeDialogue.resolveFallback("afraid_owner", List.of(),
                 "afraid", List.of(harshShared), l -> true);
         assertTrue(empty.choices().isEmpty());
+
+        // Species with 1 own safe line merges shared lines of the same variant; fallback still strips harsh shared lines.
+        var ownSafe = new NativeDialogue.Line("own_safe", "k.own_safe", "reimu", "adult", List.of("afraid"), 50, "", null, null, null, null);
+        var shSafe = line("sh_safe", "afraid", "plain");
+        var shHarsh = line("sh_harsh", "afraid", "plain");
+        var mergedShared = NativeDialogue.resolveChoices(Map.of(
+                "reimu/adult/afraid", List.of(ownSafe),
+                "*/*/afraid", List.of(shSafe, shHarsh)), "reimu", "adult", null, "afraid");
+        assertEquals(List.of("own_safe", "sh_safe", "sh_harsh"),
+                mergedShared.stream().map(NativeDialogue.Line::id).toList());
+        var safeMerged = NativeDialogue.resolveFallback("afraid_owner", List.of(),
+                "afraid", mergedShared, l -> l.id().equals("sh_harsh"));
+        assertEquals("afraid", safeMerged.event());
+        assertEquals(List.of("own_safe", "sh_safe"),
+                safeMerged.choices().stream().map(NativeDialogue.Line::id).toList());
     }
 
     @Test void selectLineDoesNotFallThroughToArbitraryVariantForAddressEvents() {

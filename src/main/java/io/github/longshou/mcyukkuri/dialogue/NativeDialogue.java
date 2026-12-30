@@ -75,9 +75,9 @@ public final class NativeDialogue {
     /**
      * Baby and juvenile can fall back to young, and young to juvenile. Species lines keep their own quirk first;
      * when a quirked species has only tic-neutral lines for the event, those are used before falling back to shared lines.
-     * Adults keep their own tier. Any variant the species has no row for is filled from the shared {@code * / *}
-     * pool; the species' own lines keep first place for every variant they cover ({@code null} and {@code "plain"}
-     * are treated as the same variant).
+     * Adults keep their own tier. For each variant where the species has fewer than {@link #SHARED_FILL_BELOW} own lines,
+     * lines from the shared {@code * / *} pool join after the species' own lines ({@code null} and {@code "plain"}
+     * are treated as the same variant); with three or more own lines, shared lines of that variant stay out.
      */
     public static List<Line> choices(String species, String tier, String quirk, String event) {
         return resolveChoices(EVENTS, species, tier, quirk, event);
@@ -103,13 +103,16 @@ public final class NativeDialogue {
         };
     }
 
+    /** Shared lines of a variant join unless the kind already has at least this many own lines of that variant. */
+    static final int SHARED_FILL_BELOW = 3;
+
     private static List<Line> mergeWithShared(List<Line> specific, List<Line> shared) {
         if (shared == null || shared.isEmpty()) return specific;
-        Set<String> covered = new HashSet<>();
-        for (Line line : specific) covered.add(variantKey(line.variant()));
+        Map<String, Integer> ownCounts = new HashMap<>();
+        for (Line line : specific) ownCounts.merge(variantKey(line.variant()), 1, Integer::sum);
         List<Line> extra = null;
         for (Line line : shared) {
-            if (!covered.contains(variantKey(line.variant()))) {
+            if (ownCounts.getOrDefault(variantKey(line.variant()), 0) < SHARED_FILL_BELOW) {
                 if (extra == null) extra = new ArrayList<>();
                 extra.add(line);
             }
@@ -154,7 +157,7 @@ public final class NativeDialogue {
         return select(choices, style == null ? List.of("plain") : List.of(style, "plain"), recent, nearby, random);
     }
 
-    /** Prefer a line neighbours haven't just said, then a fresh line matching the ordered style chain, then the least recently spoken. */
+    /** Prefer a line neighbours haven't just said, then a fresh line matching the ordered style chain (own lines weighted 2:1 over shared), then the least recently spoken. */
     public static Line select(List<Line> choices, List<String> styleOrder, List<String> recent, Set<String> nearby, RandomSource random) {
         return selectLine(choices, styleOrder, recent, nearby, random::nextInt);
     }
@@ -193,7 +196,23 @@ public final class NativeDialogue {
             if (addressCarrying) return null;
             pool = fresh;
         }
-        return pool.get(pool.size() == 1 ? 0 : nextInt.applyAsInt(pool.size()));
+        if (pool.size() == 1) return pool.getFirst();
+        boolean hasOwn = false, hasShared = false;
+        int total = 0;
+        for (Line line : pool) {
+            boolean shared = "*".equals(line.species());
+            hasShared |= shared;
+            hasOwn |= !shared;
+            total += shared ? 1 : 2;
+        }
+        if (hasOwn && hasShared) {
+            int pick = nextInt.applyAsInt(total);
+            for (Line line : pool) {
+                pick -= "*".equals(line.species()) ? 1 : 2;
+                if (pick < 0) return line;
+            }
+        }
+        return pool.get(nextInt.applyAsInt(pool.size()));
     }
     /** Whether this exact tier (no fallback) has a line for the event. */
     public static boolean has(String species, String tier, String quirk, String event) { return EVENTS.containsKey(indexKey(species, tier, quirk, event)); }

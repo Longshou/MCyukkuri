@@ -600,7 +600,6 @@ final class LiveBirth extends Choreography {
         if(!SurfaceApproach.supported(m,at))return "mother_support";
         if(!new HatProp(c,false).fits(pose.at(),pose.yaw()).ok())return "hat_support";
         if(!SurfaceApproach.supported(c,stand.at()))return "helper_support";
-        double width=Math.max(pose.profile().brim()[0],pose.profile().brim()[1])*HatGeometry.unit(c);
         float belly=live?LiveBirthGeometry.belly(1,b.children.size()-b.unborn(),b.children.size()):0;
         var body=live?LiveBirthGeometry.bodyDimensions(m,m.growthScale(),belly).scale(m.getScale()).makeBoundingBox(at):m.getBoundingBox().move(at.subtract(m.position()));
         if(!m.level().noCollision(m,body))return "mother_belly_room";
@@ -608,8 +607,7 @@ final class LiveBirth extends Choreography {
         if(at.subtract(stand.at()).horizontalDistance()<foot+Occupancy.foot(c.getBbWidth()))return "parent_bodies_overlap";
         // A stem hat's near lip may lie under her front (stemClearance); a live catch keeps the whole brim off her footprint.
         if(live?HatGeometry.overlaps(pose,HatGeometry.unit(c),at,foot):at.subtract(pose.at()).horizontalDistance()<=HatGeometry.stemClearance(m,c)-.01)return "mother_brim_overlap";
-        var p=pose.at();
-        return m.level().getBlockCollisions(c,new AABB(p.x-width,p.y+.01,p.z-width,p.x+width,p.y+.3,p.z+width)).iterator().hasNext()?"hat_blocked":null;
+        return HatGeometry.landClear(m.level(),c,pose.at(),pose.profile())?null:"hat_blocked";
     }
     /** Turns (and if her spot was too tight for the brim, steps to) the meeting pose before the catcher drops the hat. */
     private Intent turnForPlace(){

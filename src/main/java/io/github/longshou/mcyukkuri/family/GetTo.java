@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.motor.AttachState;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
+import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.surface.HostMove;
@@ -175,14 +176,14 @@ public final class GetTo implements Intent {
             // never in the hollow's landing zone.
             var frame = host.frame();
             var aim = frame.toWorld(exit.get());
-            for (var rim : host.rim().stream().sorted(Comparator.comparingDouble(p -> p.distanceToSqr(aim))).limit(LANDING_TRIES).toList()) {
+            for (var rim : host.rim().stream().sorted(Comparator.comparingDouble(p -> p.distanceToSqr(aim))).toList()) {
                 var local = frame.toLocal(rim);
                 for (double share : EDGE_FRACTIONS) {
                     var inside = new Vec3(local.x * share, 0, local.z * share);
                     var height = host.support(inside, child);
                     if (height.isEmpty() || !edge(child, host, inside, exit.get())) continue;
                     var at = new Vec3(inside.x, height.getAsDouble(), inside.z);
-                    if (!host.room(child, at)) continue;
+                    if (!host.room(child, at) || !Motor.clearAt(child, frame.toWorld(at))) continue;
                     move = HostMove.toward(child, new SeatTarget(host, at));
                     if (move.possible()) { edge = at; return Feasibility.pass(); }
                 }
