@@ -115,6 +115,26 @@ public final class YieldRule {
         return urgent && !birthInNest && sameNest && heldTicks >= BED_SQUEEZE_WAIT;
     }
 
+    /** True once a non-urgent departing walker whose doorway remained blocked past {@link #BED_EXIT_WAIT} may try a careful hop over. */
+    public static boolean shouldHopOrdinaryNestExit(boolean urgent, long heldTicks, boolean birthInNest) {
+        return !urgent && !birthInNest && heldTicks >= BED_EXIT_WAIT;
+    }
+
+    /**
+     * A non-urgent nest exit given up for a doorway blocker reopens when the blocker is gone/dead/moved ({@code baseLifted}),
+     * the actor left that nest ({@code !sameNest}), the actor's need grew urgent, the sleeper woke up, the sleeper became wakeable,
+     * or a busy/newborn blocker became able to give way. Time alone never lifts it.
+     */
+    public static boolean nestExitRefusalLifted(boolean baseLifted, boolean sameNest, boolean urgentNow,
+                                                boolean wasSleeping, boolean sleepingNow,
+                                                boolean wasWakeable, boolean wakeableNow,
+                                                boolean wasAble, boolean ableNow) {
+        return !sameNest || baseLifted || urgentNow
+                || wasSleeping && !sleepingNow
+                || !wasWakeable && wakeableNow
+                || !wasAble && ableNow;
+    }
+
     /** True when a departing walker may attempt waking a wakeable doorway sleeper (urgent exits retry after {@link #BED_RETRY_WAKE_WAIT}). */
     public static boolean shouldRetryBedWake(boolean urgent, boolean birthInNest, boolean wakeable, long ticksSinceLastTry, int ordinaryRetryTicks) {
         if (birthInNest || !wakeable) return false;

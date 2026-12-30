@@ -3208,8 +3208,24 @@ public final class YukkuriLife {
                 // on the supported surface; otherwise the 0.4-block arrival test below could never be met.
                 if (!restingHere && !settled(targetBlock, spot, shared)) {
                     if (leads(spot, 1.15, () -> settled(targetBlock, spot, shared))) return;
-                    // Held up in the bed it lies down where it is; else it looks again for a place to rest, now shut out of the bed.
-                    if (!inBed) { stopGoal(); return; }
+                    // Held up in the bed it lies down where it is; trapped in another nest behind a blocked exit it sleeps beside the blocker when sleepy and safe.
+                    if (!inBed) {
+                        var trapped = NestDoorway.leaving(entity);
+                        if (trapped != null && entity.getNavigation() instanceof YukkuriGroundNavigation g && g.refuses(spot)) {
+                            if (wantsOrdinarySleep() && SurfaceApproach.supportedGround(entity, entity.position())
+                                    && !rainOnBody() && quietSite(entity.blockPosition())) {
+                                walk.stop();
+                                SurfaceApproach.halt(entity);
+                                GameplayLog.event(entity, "home", "nest exit sleep beside nest={} at={} reason=exit_blocked",
+                                        trapped.getBlockPos(), GameplayLog.at(entity.position()));
+                                targetBlock = null; overflowSpot = null; task = Task.SLEEP; resetSleep();
+                                return;
+                            }
+                            walkFailed = true;
+                        }
+                        stopGoal();
+                        return;
+                    }
                 }
                 if (!restingHere && !restable(entity.blockPosition())) { stopGoal(); return; }
                 walk.stop();
