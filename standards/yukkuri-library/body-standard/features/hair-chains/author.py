@@ -283,6 +283,11 @@ def _tuft_binding(tuft, bones, y):
 
 def binding(ident, part_name, hand_bone, y, names, point=None, bones=None):
     """Continuous two-bone skinning with joint-centered smoothstep falloff along a segmented hair/tail chain."""
+    if ident in SIDE_LOCKS and hand_bone in ('hand_left', 'hand_right'):
+        # These cubes only hold the places of the drawn lock. The fit leaves them in the vertex table: on the bones of the lock they would
+        # count as its hair wherever that is measured, so they stay with the head.
+        head = next(b['parent'] for b in bones if b['name'] == hand_bone)
+        return [names[head], names[head], 0.0]
     spec = CHAIN_SPECS.get(ident)
     if spec is None:
         return None

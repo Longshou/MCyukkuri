@@ -242,7 +242,8 @@ def author(ident):
         for cap in hair_contact['forehead_root_caps'](ident, hair_contact_cfg, body.PROFILE, body.mesh):
             cap['uuid'] = str(_cap_uuid.uuid5(_cap_uuid.NAMESPACE_URL, f'rounded-standard-body/{ident}/{cap["name"]}'))
             pairs.append((cap, cap['bone'], True))
-        _runpy.run_path(str(LIB/'body-standard/features/hair-chains/author.py'))['segment'](ident, [], rig, body.mesh, body.vertices, bb['resolution']['width'])
+        hair_chains = _runpy.run_path(str(LIB/'body-standard/features/hair-chains/author.py'))
+        hair_chains['segment'](ident, [], rig, body.mesh, body.vertices, bb['resolution']['width'])
         names = {b['name']: i for i, b in enumerate(rig['bones'])}
     elif ident == 'marisa_face':
         import runpy as _runpy
@@ -280,6 +281,8 @@ def author(ident):
                 # The frozen back hem and locks lie on the body-following back hair (hair-contact body_follow);
                 # held rigid, the walk's rear sway slid it through them. Same geometry, continuous binding.
                 ww = [body.continuous_binding(values[i+1], names) for i in range(0,len(values),8)]
+        if ident == 'reimu_face' and group in ('hand_left', 'hand_right'):
+            ww = [hair_chains['binding'](ident, e['name'], group, 0, names, bones=rig['bones'])]*len(ww)
         parts.append(dict(p,start=len(weights),count=len(ww)))
         flat.extend(round(v,7) for v in values)
         weights.extend(ww)

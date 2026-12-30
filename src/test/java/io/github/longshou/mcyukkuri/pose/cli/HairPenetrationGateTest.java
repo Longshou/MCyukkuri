@@ -32,7 +32,9 @@ class HairPenetrationGateTest {
             new Play("side_bend", null, 4), new Play("hop", "hop", 3.2f), new Play("hop", null, 2), new Play("turn", "turn", 4),
             new Play("turn", null, 2), new Play("idle", "turn", 4));
     /** The measured worst of one play. */
-    record Result(float depth, float time, float y, float rootDepth, float rootMove, float zoneMove) {}
+    record Result(float depth, float time, float y, float rootDepth, float rootMove, float zoneMove, float low) {}
+    /** How far the loose ends of Reimu's brush may stand in the floor before it bends them ({@code HairSim.GIVE}, and a little for the end of a fast drop). */
+    static final float FLOOR_LIMIT = .35f;
     /** Lock vertices above this rest height are the root zone (the hair around the first joints), reported on its own. */
     static final float ROOT_Y = 6.4f;
     /** Lock vertices above this rest height ride the two pinned root joints only (above the blend into the second joint, 6.2-7.05). */
@@ -68,7 +70,7 @@ class HairPenetrationGateTest {
             return model.world;
         };
         int frames = Math.round(play.seconds * 60);
-        float worst = 0, when = 0, height = 0, rootWorst = 0, rootMove = 0, zoneMove = 0;
+        float worst = 0, when = 0, height = 0, rootWorst = 0, rootMove = 0, zoneMove = 0, low = Float.MAX_VALUE;
         var drawn = new java.util.HashMap<Integer, Vector3d>();
         for (int f = 0; f <= frames; f++) {
             float clock = f / 60f;
@@ -88,13 +90,14 @@ class HairPenetrationGateTest {
             for (int v : lockVertices) {
                 var p = point(model, v);
                 double depth = depth(p.x, p.y, p.z, surface);
+                low = Math.min(low, (float) p.y);
                 if (depth > worst) { worst = (float) depth; when = clock; height = (float) p.y; }
                 if (model.vertices[v * 8 + 1] >= ROOT_Y) rootWorst = Math.max(rootWorst, (float) depth);
                 if (model.vertices[v * 8 + 1] >= ROOT_Y) zoneMove = Math.max(zoneMove, (float) p.distance(drawn.get(v)));
                 if (model.vertices[v * 8 + 1] >= MOVE_Y) rootMove = Math.max(rootMove, (float) p.distance(drawn.get(v)));
             }
         }
-        return new Result(worst, when, height, rootWorst, rootMove, zoneMove);
+        return new Result(worst, when, height, rootWorst, rootMove, zoneMove, low);
     }
 
     /** Depth of a point inside the closed surface (nearest distance to it), 0 outside; parity of a ray's crossings decides. Triangles are 9 doubles. */
@@ -224,11 +227,12 @@ class HairPenetrationGateTest {
             for (var play : plays(model)) {
                 var result = measure(model, play, stride);
                 String key = form + " " + play.clip + (play.motion == null ? "" : "+" + play.motion);
-                System.out.printf("HAIRGATE %-28s depth %.3f at t=%.2f y=%.2f root %.3f move %.3f zone %.3f%n", key, result.depth, result.time, result.y, result.rootDepth, result.rootMove, result.zoneMove);
+                System.out.printf("HAIRGATE %-28s depth %.3f at t=%.2f y=%.2f root %.3f move %.3f zone %.3f low %.3f%n", key, result.depth, result.time, result.y, result.rootDepth, result.rootMove, result.zoneMove, result.low);
                 if (result.depth > LIMIT) failures.add(key + " " + result);
                 if (form.startsWith("reimu") && result.rootMove > PINNED_LIMIT) failures.add(key + " root left the authored pose: " + result);
+                if (form.startsWith("reimu") && !play.clip.startsWith("water_") && result.low < -FLOOR_LIMIT) failures.add(key + " stands in the floor: " + result);
             }
         }
-        assertTrue(failures.isEmpty(), "hair into the skin beyond " + LIMIT + " or the pinned root off the authored pose: " + failures);
+        assertTrue(failures.isEmpty(), "hair into the skin beyond " + LIMIT + " the pinned root off the authored pose or the lock in the floor: " + failures);
     }
 }

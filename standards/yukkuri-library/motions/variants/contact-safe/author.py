@@ -521,9 +521,9 @@ def _hair_follow(model, cfg, corrected=None):
                      if 'body_surface' not in p['name'] and not p.get('anatomy') and not p['name'].startswith('face_')
                      for i in range(p['start'], p['start']+p['count'])
                      if int(W[i][0]) in carried]
-            # The floor bends the loose ends of Reimu's brush in the game (pose/HairSim.java): they do not lift the whole lock off it.
-            joints = [i for n, i in names.items() if n.startswith(bone_name+'_strand_')]
-            verts = [i for i in verts if not joints or int(W[i][int(W[i][2] > .5)]) != joints[-1]]
+            # The floor bends the free part of Reimu's brush, on her last two joints, in the game (pose/HairSim.java): it does not lift the lock.
+            loose = [i for n, i in names.items() if n.startswith(bone_name+'_strand_')][-2:]
+            verts = [i for i in verts if int(W[i][int(W[i][2] > .5)]) not in loose]
             if not verts:
                 continue
             _, uniq_idx = np.unique(np.round(V[verts], 3), axis=0, return_index=True)

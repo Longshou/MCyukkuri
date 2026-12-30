@@ -110,6 +110,9 @@ def fine_joints(model, bones):
     return {joint: sum(y >= m for y in turning)-1 for joint, m in zip(joints, middle)}
 
 
+LOOSE = 2  # the last joints of that lock carry the free part of its brush: the game bends it on the floor (pose/HairSim.java), no clip lifts the lock for it
+
+
 def fine_end(model, root):
     """The end of that lock to the clips: its last piece is as long as the one above it (LockJoints.middles). The points of its brush hang lower."""
     above, last = (np.array(model['bones'][b]['pivot'], float) for b in tail_chain(model, root)[-2:])
@@ -331,7 +334,7 @@ def curl_tracks(model, samples, limb, keys, side, head, partner=0., inward=0., r
     fine = fine_joints(model, bones)
     if fine:
         rest = np.vstack([pivots, fine_end(model, root_bone)])
-        fine.popitem()  # the floor bends the loose ends of the brush in the game: the strand does not clear the ground for them
+        fine = dict([*fine.items()][:-LOOSE])
     else:
         own = V[(W[:, 0] == bones[-1]) & (W[:, 2] < .5) | (W[:, 1] == bones[-1]) & (W[:, 2] >= .5)]
         rest = np.vstack([pivots, own[int(np.argmax(np.linalg.norm(own-pivots[-1], axis=1)))]])
@@ -346,7 +349,7 @@ def curl_tracks(model, samples, limb, keys, side, head, partner=0., inward=0., r
         curl.append(np.zeros(n) if name == 'rest' else at(pose['curl'])); front.append(at(pose['front'])-inward*middle*(near in limb.get('round', ())))
     times, curl, front = np.array(times), np.radians(np.array(curl, float)), np.radians(np.array(front, float))
     if (np.diff(times, axis=0) <= 0).any(): raise ValueError(f'{model["id"]}: two curl keys of one segment meet')
-    order = {**{b: i for i, b in enumerate(bones)}, **fine}; hair = np.array([i for i, w in enumerate(W) if int(w[0]) in order and int(w[1]) in order])
+    order = fine or {b: i for i, b in enumerate(bones)}; hair = np.array([i for i, w in enumerate(W) if int(w[0]) in order and int(w[1]) in order])
     first, second = (np.array([order[int(x)] for x in W[hair, k]]) for k in (0, 1)); blend = W[hair, 2:3]
     yields = np.clip((middle-.2)/.5, 0., 1.)  # the share of the links in clearing the ground: none at the root, whole from the middle down
     def laid(angles, further):

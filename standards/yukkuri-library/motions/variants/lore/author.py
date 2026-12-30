@@ -2473,6 +2473,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
     body_check_verts = []
     water_check_verts = []  # wet hair hangs into the water: a front lock (sideburn, cheek lock) is not held above the waterline
     front_lock_verts = []
+    loose_ends = set()  # joints of the free part of Reimu's brush, which the game bends on the floor (HairPenetrationGateTest measures that)
     authored_bones = set()
     root_bones = set()
     distal_bones = set()
@@ -2485,6 +2486,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
         root_bones.add(idx)
         chain = hair_chain_bones(model, bone)
         if chain:
+            loose_ends.update([*BRAID_KEYS['fine_joints'](model, chain)][-BRAID_KEYS['LOOSE']:])
             authored_bones.update(chain)
             distal_bones.update(chain[1:])
         else:
@@ -2504,6 +2506,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
         else:
             water_check_verts.extend(checked)
     app_verts = sorted(set(app_verts))
+    on_floor = np.array([int(model['weights'][i][model['weights'][i][2] > .5]) not in loose_ends for i in app_verts])
     body_check_verts = sorted(set(body_check_verts))
     water_check_verts = sorted(set(water_check_verts))
     front_lock_verts = sorted(set(front_lock_verts))
@@ -2595,7 +2598,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
         by_min, by_max = float(P[body_check_verts, 1].min()), float(P[body_check_verts, 1].max())
         min_y_seen = min(min_y_seen, by_min); max_y_seen = max(max_y_seen, by_max)
         if check_floor:
-            note('app_floor', -float(B[:, 1].min()), t)
+            note('app_floor', -float(B[on_floor, 1].min()), t)
         if water_min_y is not None:
             note('app_water', water_min_y - float(P[water_check_verts, 1].min()), t)
         if front_lock_verts and eye_verts:

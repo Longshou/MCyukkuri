@@ -63,7 +63,7 @@
     "standards\\yukkuri-library\\runtime\\viewer.html": "38a52c60766699fb08d18b2a35644d0d62ecef9a7f77e6ba109643e69ea25b9e",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "1c68ab643ee1576a13c05b11d89f29c4013cbb1400e970ea411e859f97bfca09",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\author.py": "0798873e1870138785229bdc1e70e4ebd6501b8f29783451e7be99333684265f",
-    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "8d549f609dd9085ce293655f4c959c239640d9bfc5b90fc6265d191c699a8c11",
+    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "3ee1126c466c7b378af30969ebf0aeb21fab24a4fe314f3766aa8e64b34d05c8",
     "standards\\yukkuri-library\\body-standard\\features\\chen-ear\\author.py": "bc8256d94e793f66e72f04d4a75ef28cb24ca4b2a52fa5cbd35a4b9908c4ae26",
     "standards\\yukkuri-library\\character_appearance.py": "f6ab3cbe32e15b16ba74e1018ad5b1ff40d59439c37a8df2ebc228c376f9a3ac",
     "standards\\yukkuri-library\\characters\\alice.json": "2e981fbb5f31ef86af2955f463cb064818657267084e39f6b38b89c705ea6ef0",
@@ -81,8 +81,8 @@
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\reimu\\selected-rig.json",
       "source_rig_sha256": "fd474448a295c8594c5857f10b6b390f5b88a6497fddc2091fe5e81da6674dce",
       "model_sha256": "ad48deb2a4df869d83fc184a00f505a6eab98f0ecd0611b8fa0f10e03357a3f3",
-      "rig_sha256": "c27102e85533188b11ff1da7a884564c69dda7815b1e0bc19220b93a35c16a68",
-      "runtime_sha256": "74da79dfbd620edc1f0b31c1d3cc77348dc053256782f185948c91367c03606f",
+      "rig_sha256": "bd3a79760d84858600ddaa85b0445f626d82da748162aad3b25357a16f77c423",
+      "runtime_sha256": "9c42625fff7ce674b0600f25542b85fd6cf27b5969663d2ade0aae3306d1749f",
       "elements": 97,
       "vertices": 19782
     },
@@ -158,8 +158,8 @@
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\reimu_deibu\\animation-rig.json",
       "source_rig_sha256": "8929a95fccc8e9cb322a7de594d72bb5b7fdf99cfaad79cca0080c961043dc11",
       "model_sha256": "ddc36e068298a1c35923a02579878c3566d2dd95988e36826ee959e96f417bcf",
-      "rig_sha256": "958b56a88127e5cf2f9c2912902f699213ca9b987cd1b9a01f529a19fef61779",
-      "runtime_sha256": "c7fdcf060135118155bfef8b685314185ac888c725ea09e9e662040d449f291c",
+      "rig_sha256": "19bb7ef6e7644ccb6ada1d6616d0fe5583cec9b4a29b4b86088219e38bc777c8",
+      "runtime_sha256": "a862f362bef92def053d179e5febc658dac938c53a817ff5d330bfe840a4d477",
       "elements": 217,
       "vertices": 24042
     }

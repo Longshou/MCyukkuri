@@ -2,7 +2,7 @@
   "format": 1,
   "variants": {
     "reimu": {
-      "model_sha256": "c3bad06b7898874f3d7375f080b474583d195ac968890ca4ac80ec8635509a47",
+      "model_sha256": "f8c7ce357abf42cd32a21e2b4f29e2bfc8fbaaa6098725fc46245862812d0f2e",
       "part": "bow_outer_1",
       "triangle": 17658,
       "weights": [
@@ -254,7 +254,7 @@
       "diameter": 0.06875
     },
     "reimu_deibu": {
-      "model_sha256": "cec0b4376575d88f82627f3c0319885240521cd1f5db01c94126871d02422c1f",
+      "model_sha256": "35ab2815a017c3aac4d83bcc59eb098f7784ea3034ad93fc9097e45bac49c1ca",
       "part": "bow_outer_1",
       "triangle": 20790,
       "weights": [
@@ -380,7 +380,7 @@
       "diameter": 0.11875
     },
     "reimu_face": {
-      "model_sha256": "b293c4c26255a088b2ad41ea3181e29516ca0327ec6d59b12bc7de50a7d6c8e6",
+      "model_sha256": "d6ebedc36d72ea962b2144706d179794e73d063cc515655346009125c265256f",
       "part": "bow_outer_1",
       "triangle": 17658,
       "weights": [
@@ -1138,7 +1138,7 @@
       "diameter": 0.1
     },
     "marisa_kotatsu": {
-      "model_sha256": "9644b8348228905ebde7733340ab5f2dccda9cb6b9edb4ebeec023190dcebecf",
+      "model_sha256": "d5c9c332f15df45dfcc47900b7a5edf91435d5d6b5c98f3a32ed8efbe0b7acc8",
       "part": "brim_front",
       "triangle": 315,
       "weights": [
