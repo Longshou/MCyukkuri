@@ -80,5 +80,34 @@ public final class ReactionSpeech {
         return !(t.is(Temperament.Gate.TIMID) && t.patient() >= 0.50);
     }
 
+    /** What a house resident picks up or finds: an egg, bedding lint, or food. */
+    public static String housePickup(boolean egg, boolean lint) {
+        return egg ? "house_pickup_egg" : lint ? "house_pickup_lint" : "house_pickup_food";
+    }
+
+    /** What a house resident stores in its nest: an egg, bedding lint, or food. */
+    public static String houseDeposit(boolean egg, boolean lint) {
+        return egg ? "house_deposit_egg" : lint ? "house_deposit_lint" : "house_deposit_food";
+    }
+
+    /** Recall arrival speech: gladly coming, coming in fear, or the plain/wary middle. */
+    public static String cmdCome(boolean eager, boolean afraid) {
+        return eager ? "cmd_come_eager" : afraid ? "cmd_come_afraid" : "cmd_come";
+    }
+
+    /** Wound-leak severity by remaining health ratio and leak rate per interval. */
+    public static String woundLeak(float healthRatio, float totalLeak) {
+        if (healthRatio <= 0.25f) return "wounded_leak_critical";
+        if (healthRatio <= 0.55f || totalLeak >= 0.5f) return "wounded_leak_heavy";
+        return "wounded_leak";
+    }
+
+    /** Harmful meal cause: spicy sting, toxic sickness, or generic hurt fallback. */
+    public static String harmfulMeal(boolean spicy, boolean toxic) {
+        if (spicy) return "hurt_spicy";
+        if (toxic) return "bitter_poison";
+        return "hurt";
+    }
+
     private ReactionSpeech() {}
 }
