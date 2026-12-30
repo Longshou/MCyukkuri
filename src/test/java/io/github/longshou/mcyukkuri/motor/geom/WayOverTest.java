@@ -53,6 +53,26 @@ class WayOverTest {
     }
 
     @Test
+    void aTallBankWithAnIntermediateLedgeOffersAFirstStageUpward() {
+        // Pit floor at y=1, sheer rim at y=7 (dy=6), intermediate terrace at y=3 (solid through y=2) reachable by a charged jump (rise=2.4)
+        // or a 1-block earth stair even though the 3D distance to the rim shrinks by less than 2 blocks.
+        var pit = new Pit(2, 6, c -> true);
+        for (int x = 3; x <= 4; x++)
+            for (int y = 3; y <= 6; y++) pit.solid.remove(new Cell(x, y, 0));
+        var rim = new Cell(6, 7, 0);
+        assertFalse(walksTo(pit, START, rim));
+        var leaps = WayOver.leaps(pit, mover(2.4), START, rim);
+        assertFalse(leaps.isEmpty(), "expected a first-stage leap onto the y=3 terrace toward the y=7 rim");
+        assertEquals(3, leaps.getFirst().to().y());
+        var stair = WayOver.stair(pit, mover(0), START, rim, false);
+        assertTrue(stair.isPresent(), "expected a first-stage earth stair toward the y=3 terrace");
+        assertEquals(1, stair.get().blocks());
+        // With no terrace (only the flat pit floor at y=1), no flat jump is offered as upward gain.
+        var flat = new Pit(2, 6, c -> true);
+        assertTrue(WayOver.leaps(flat, mover(2.4), START, rim).isEmpty());
+    }
+
+    @Test
     void walkingGroundOffersNothing() {
         var step = new Pit(2, 1, c -> true);
         assertTrue(walksTo(step, START, outside(1)));
