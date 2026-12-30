@@ -92,6 +92,7 @@ final class YukkuriGoals {
     private WildLookAroundGoal wildLook;
     private Kindness kindness;
     private ForageGoal forage;
+    private io.github.longshou.mcyukkuri.settlement.EgressGoal egress;
     private HomeTerritoryGoal homeTerritory;
     private HomeClaimGoal homeClaim;
     private TemptGoal tempt;
@@ -102,6 +103,7 @@ final class YukkuriGoals {
     WildLookAroundGoal wildLook() { return wildLook; }
     Kindness kindness() { return kindness; }
     ForageGoal forage() { return forage; }
+    io.github.longshou.mcyukkuri.settlement.EgressGoal egress() { return egress; }
     HomeTerritoryGoal homeTerritory() { return homeTerritory; }
     HomeClaimGoal homeClaim() { return homeClaim; }
     boolean tempting() { return tempt != null && tempt.isRunning() || foodNotice != null && foodNotice.active(); }
@@ -331,7 +333,8 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.FORAGE_TRIP, owner.forageTrip()));
         forage = new ForageGoal(owner);
         executor(presentationGoals.bind(PresentationGoals.FORAGE, forage));
-        executor(new io.github.longshou.mcyukkuri.settlement.EgressGoal(owner));
+        egress = new io.github.longshou.mcyukkuri.settlement.EgressGoal(owner);
+        executor(egress);
         owner.createTreasure();
         executor(presentationGoals.bind(PresentationGoals.TREASURE, owner.treasure()));
         owner.createCannibalism();

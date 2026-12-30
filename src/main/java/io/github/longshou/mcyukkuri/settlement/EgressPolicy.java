@@ -121,6 +121,29 @@ public final class EgressPolicy {
         return dx * dx + dz * dz >= 9;
     }
 
+    /** A way another goal carries (a hull set down on the water) is taken before scraping, climbing, leaping or wading; only open
+     *  ground this body can simply walk out to comes before it. */
+    public static boolean leaveToOtherWay(boolean otherWayOpen, boolean walkableExit) {
+        return otherWayOpen && !walkableExit;
+    }
+
+    /** Whether walking one cell on, level, is a way at all: only into ground this body opened itself. Walking up to the edge of
+     *  what shuts it in gains nothing. */
+    public static boolean levelStepLeads(boolean openedByDigging) {
+        return openedByDigging;
+    }
+
+    /** Whether this young comes down a drop of {@code drop} blocks on its own feet. */
+    public static boolean followsDown(boolean needsCarry, double youngSafeDrop, int drop) {
+        return !needsCarry && youngSafeDrop >= drop;
+    }
+
+    /** Whether a parent goes by a way some child cannot take and it cannot carry: hunger weighed against staying, the more attached
+     *  holding out longer. With every child coming along nothing holds it. */
+    public static boolean goesFromYoung(boolean anyLeftBehind, float nutrition, int attachment) {
+        return !anyLeftBehind || nutrition < STARVING_FALLBACK * (1.0 - 0.8 * Math.clamp(attachment / 100.0, 0.0, 1.0));
+    }
+
     /** Full weighing of self-help options: exit -> dig -> safe jump down -> shallow wade -> wait for strength -> rare call. */
     public static StepKind chooseAction(boolean canGrief, boolean canDigBody, boolean hasWalkableExit,
                                         boolean hasSoftBlock, boolean hasJumpDown, boolean hasShallowWade,
