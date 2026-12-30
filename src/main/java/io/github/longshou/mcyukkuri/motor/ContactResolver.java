@@ -113,7 +113,7 @@ public final class ContactResolver {
     public static Contact landFree(YukkuriEntity body, SurfaceHost host, Vec3 spot, Vec3 feet) {
         HostFrame frame = host.frame();
         double top = frame.toLocal(feet).y + body.getBbHeight() / Math.max(1E-6, frame.unit());
-        boolean free = host.room(body, spot, top);
+        boolean free = host.room(body, spot, top) && Motor.clearAt(body, frame.toWorld(spot));
         Vec3 aside = free ? null : deflect(body, host, spot, top);
         Vec3 local = aside != null ? aside : spot;
         Vec3 at = frame.toWorld(local);
@@ -143,7 +143,7 @@ public final class ContactResolver {
             OptionalDouble height = host.support(place, body);
             if (height.isEmpty() || host.support(place, 0).isEmpty()) continue;
             Vec3 candidate = new Vec3(place.x, height.getAsDouble(), place.z);
-            if (host.room(body, candidate, top)) return candidate;
+            if (host.room(body, candidate, top) && Motor.clearAt(body, host.frame().toWorld(candidate))) return candidate;
         }
         return null;
     }

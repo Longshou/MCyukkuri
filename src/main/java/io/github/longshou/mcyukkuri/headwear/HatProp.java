@@ -66,6 +66,8 @@ public final class HatProp implements Prop {
         if (!level.getFluidState(spot).isEmpty()) return Feasibility.of(Reason.NO_ROOM, 0, "spot_in_fluid");
         if (!level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), Direction.UP))
             return Feasibility.of(Reason.NO_ROOM, 0, "no_sturdy_floor");
+        if (!HatGeometry.landClear(level, owner, at, HatGeometry.wornForm(owner)))
+            return Feasibility.of(Reason.NO_ROOM, 0, "hat_blocked");
         return Feasibility.pass();
     }
 

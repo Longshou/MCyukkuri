@@ -285,6 +285,9 @@ public final class Walk implements Action {
 
     /** Plans the host route on its walk grid, both ends snapped to a supported cell: no route is {@code NO_PATH} with the straight distance; a replan keeps off other riders. */
     private Feasibility plan(YukkuriEntity body, boolean aroundRiders) {
+        var targetHeight = host.support(local, body);
+        if (targetHeight.isPresent() && !Motor.clearAt(body, host.frame().toWorld(new Vec3(local.x, targetHeight.getAsDouble(), local.z))))
+            return Feasibility.of(Reason.NO_ROOM, 0, "target_blocked");
         var spot = host.riders().local(body.getUUID());
         var path = host.walkRoute(body, local, aroundRiders);
         if (path.isEmpty()) {
@@ -316,6 +319,7 @@ public final class Walk implements Action {
         if (height.isEmpty()) return replan(body, spot) ? new Running(routeLeft(spot), TravelMode.CONSUMED) : Outcome.of(Reason.NO_SUPPORT, 0, "off_surface");
         next = new Vec3(next.x, height.getAsDouble(), next.z);
         if (!host.room(body, next)) return replan(body, spot) ? new Running(routeLeft(spot), TravelMode.CONSUMED) : Outcome.of(Reason.NO_ROOM, 0, "occupied");
+        if (!Motor.clearStep(host, body, next)) return replan(body, spot) ? new Running(routeLeft(spot), TravelMode.CONSUMED) : Outcome.of(Reason.NO_ROOM, 0, "blocked");
         // The body turns toward where it goes, at its own turn rate.
         if (d > 1E-9) Floor.turn(host, body, Mth.wrapDegrees(Mth.approachDegrees(body.getYRot(),
                 SurfaceApproach.yaw(host.frame().toWorld(spot), host.frame().toWorld(next)),
@@ -324,6 +328,7 @@ public final class Walk implements Action {
         if (height.isEmpty()) return Outcome.of(Reason.NO_SUPPORT, 0, "turned_off_surface");
         next = new Vec3(next.x, height.getAsDouble(), next.z);
         if (!host.room(body, next)) return Outcome.of(Reason.NO_ROOM, 0, "turned_occupied");
+        if (!Motor.clearStep(host, body, next)) return Outcome.of(Reason.NO_ROOM, 0, "turned_blocked");
         Motor.spot(host, body, next, host.riders().yaw(body.getUUID()), "walk");
         return new Running(routeLeft(next), TravelMode.CONSUMED);
     }

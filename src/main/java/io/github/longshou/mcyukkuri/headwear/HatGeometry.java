@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -159,6 +160,11 @@ public final class HatGeometry {
     public static boolean overlaps(Pose pose,double unit,Vec3 feet,double radius){
         var local=feet.subtract(pose.at()).yRot((float)-Math.toRadians(180-pose.yaw())).scale(1/unit);
         return pose.profile().clearance(local.x,local.z)<(radius+STAND_MARGIN)/unit;
+    }
+    /** True when a land hat's brim footprint at {@code at} clears world block collisions. */
+    public static boolean landClear(Level level,YukkuriEntity owner,Vec3 at,HullProfile profile){
+        double width=Math.max(profile.brim()[0],profile.brim()[1])*unit(owner);
+        return !level.getBlockCollisions(owner,new AABB(at.x-width,at.y+.01,at.z-width,at.x+width,at.y+.3,at.z+width)).iterator().hasNext();
     }
     /** Blocks per hat unit of this Marisa's own hat (HatScale), as it lies set down. */
     public static double unit(YukkuriEntity owner){return hatScale(owner)*owner.getScale()/16;}
