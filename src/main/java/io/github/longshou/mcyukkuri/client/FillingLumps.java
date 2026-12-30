@@ -195,24 +195,33 @@ final class FillingLumps {
         }
     }
 
-    /** A lump never goes through the hand under the body: it lies on it, slides over its near edge and falls beside it. */
+    /**
+     * A lump never goes through the arm under the body: on a face it can lie on it creeps to the lower (else the nearer) edge and
+     * falls beside it; a steep face only holds it out.
+     */
     private static Vec3 offHand(PlayerHandPoseClient.GripArm hand, Body body, Vec3 next, double r) {
         var back = new Quaternionf(hand.turn).conjugate();
         var at = back.transform(next.subtract(hand.origin).toVector3f());
-        float reachX = hand.halfX + (float) r * .8f, reachZ = hand.halfZ + (float) r * .8f, top = hand.tipY + (float) r * .6f;
-        if (Math.abs(at.x) >= reachX || Math.abs(at.z) >= reachZ || at.y >= top) return next;
+        float margin = (float) r * .7f;
+        var reach = new Vector3f(hand.halfX + margin, hand.tipY + margin, hand.halfZ + margin);
+        if (Math.abs(at.x) >= reach.x || Math.abs(at.z) >= reach.z || at.y >= reach.y || at.y <= 0) return next;
         var was = back.transform(body.at.subtract(hand.origin).toVector3f());
-        var out = back.transform(body.course.mouth.ahead.toVector3f());
-        boolean alongX = Math.abs(out.x) * hand.halfZ > Math.abs(out.z) * hand.halfX;
-        float side = alongX ? Math.signum(out.x) : Math.signum(out.z);
-        if (was.y >= top - .012f) {
-            at.y = top;
-            if (alongX) at.x = was.x + side * (float) SLIDE; else at.z = was.z + side * (float) SLIDE;
+        // The face it came in by: 0 a side, 1 the end of the arm, 2 the front or back.
+        float x = Math.abs(was.x) - reach.x, y = was.y - reach.y, z = Math.abs(was.z) - reach.z;
+        int face = x >= y && x >= z ? 0 : y >= z ? 1 : 2;
+        float side = face == 1 || was.get(face) >= 0 ? 1 : -1;
+        var out = hand.turn.transform(new Vector3f().setComponent(face, side));
+        if (out.y > .3f) {
+            int along = face == 0 ? 2 : 0;
+            float slope = hand.turn.transform(new Vector3f().setComponent(along, 1)).y;
+            float edge = Math.abs(slope) > .1f ? -Math.signum(slope) : was.get(along) >= 0 ? 1 : -1;
+            at.set(was).setComponent(along, was.get(along) + edge * (float) SLIDE);
             body.velocity = Vec3.ZERO;
         } else {
-            if (alongX) at.x = side * reachX; else at.z = side * reachZ;
-            body.velocity = new Vec3(0, body.velocity.y, 0);
+            var into = new Vec3(out);
+            body.velocity = body.velocity.subtract(into.scale(Math.min(0, body.velocity.dot(into))));
         }
+        at.setComponent(face, side * (reach.get(face) + .001f));
         return hand.origin.add(new Vec3(hand.turn.transform(at)));
     }
 

@@ -304,7 +304,9 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             float elapsed = Math.max(0, animationTicks / 20f);
             elapsed = WaterMotionClock.seconds(entity, partialTick, elapsed);
             if (!preview) elapsed = GaitClock.seconds(entity, partialTick, elapsed);
-            int overlay = OverlayTexture.pack(0, entity.hurtTicks() > 0 || entity.deathTicks() > 0);
+            // No red flash covers the filling while it gathers in the cheeks and comes out of the mouth.
+            boolean pressed = !preview && (entity.squeezeCheekFill() >= .35f || FillingLumps.gushing(entity));
+            int overlay = OverlayTexture.pack(0, entity.hurtTicks() > 0 && !pressed || entity.deathTicks() > 0);
             var splitLook = !preview && !operated && !carried && !hatCarrier ? RemainsAssets.split() : null;
             float splitElapsed = splitLook == null ? -1f : SplitHalfMesh.offerSplitElapsed(entity.getAnimationId(), elapsed);
             if (splitLook != null && splitElapsed >= 2.2f) {

@@ -4930,11 +4930,11 @@ _sr_roll_spawn = yk('marisa', 17.2, -0.5, 'sr_roll', dy=1.0625, uuid=uid('squeez
 _sr_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign('sr_baby', 'sr_teen', 'sr_grown'),
-    # Bay 1: baby Reimu (one hand) + mother watching -> clefts 1-3, spitting, burst death collapse, dead hint, put down remains.
+    # Bay 1: baby Reimu (one hand) + mother watching -> splits 1-3, paste lumps, burst death collapse, dead hint, put down remains.
     *_sr_squeeze_phase(20, -18, 'sr_baby', 2.0, hold_ticks=400, put_down_directly=True),
-    # Bay 2: half-grown Reimu (two hands) -> struggle, vertical clefts 1-3, spitting stream/smear/puddle, saved alive.
+    # Bay 2: half-grown Reimu (two hands) -> struggle, splits 1-3 on the skin, paste lumps, stained chin, splats, saved alive.
     *_sr_squeeze_phase(600, -6, 'sr_teen', 2.0, hold_ticks=260),
-    # Bay 3: grown Marisa with hat (two hands) -> braid thrash, vertical clefts 1-3, spitting stream/smear/puddle, saved alive.
+    # Bay 3: grown Marisa with hat (two hands) -> braid thrash, splits 1-3 on the skin, paste lumps, stained chin, splats, saved alive.
     *_sr_squeeze_phase(1000, 6, 'sr_grown', 2.0, hold_ticks=320),
     # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).
     (1490, _sr_roll_spawn),
@@ -4977,9 +4977,9 @@ def _squeeze_roll_check(window):
     return None
 
 
-add('squeeze_roll', 'meadow', '挤压竖向裂口、吐馅、致死塌陷与推滚：幼体、半大与成体', '捏的形变、竖向裂口、吐馅、致死与推滚',
-    '四间互相隔开的测试间（70 视野、平视正常持握距离）：第一间在亲油旁久捏幼体灵梦直至越过致死线，看竖向裂口渗馅聚滴、鼓腮喷馅、爆裂塌陷闭眼瘫软挂在手里、提示已死并放下成单一遗体；'
-    '第二间久捏半大灵梦、第三间久捏戴帽成体魔理沙，看甩辫挣扎、竖向裂口逐级加深渗馅与连续喷馅，放下后仍活着可照料；'
+add('squeeze_roll', 'meadow', '挤压裂痕、吐馅、致死塌陷与推滚：幼体、半大与成体', '捏的形变、裂痕、吐馅、致死与推滚',
+    '四间互相隔开的测试间（70 视野、平视正常持握距离）：第一间在亲油旁久捏幼体灵梦直至越过致死线，看脸皮上的裂痕渗馅、鼓腮后分三下挤出馅块、嘴角到下巴沾馅、爆裂塌陷闭眼瘫软挂在手里、提示已死并放下成单一遗体；'
+    '第二间久捏半大灵梦、第三间久捏戴帽成体魔理沙，看甩辫挣扎、裂痕逐级加深渗馅与一次次挤出馅块，放下后仍活着可照料；'
     '最后转到白地毯独立滚道，放倒另一只魔理沙并推滚过台阶抵墙翻正。',
     '约 78 秒', [
         *_sr_bay(-18), *_sr_bay(-6), *_sr_bay(6),
