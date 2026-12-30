@@ -492,7 +492,10 @@ public final class SurfaceApproach {
         double start = wetArea(actor, from, true);
         int samples = Math.max(1, (int)Math.ceil(from.distanceTo(to) / .1));
         for (int i = 1; i <= samples; i++) {
-            if (wetArea(actor, from.lerp(to, (double)i / samples), true) <= start + 1.0E-8) continue;
+            var sample = from.lerp(to, (double)i / samples);
+            // Match HouseCrawlControl.shoreAim: on an upward step the feet cross at from.y before stepping up, never skipping water at from.y - 1.
+            var check = sample.y > from.y ? new Vec3(sample.x, WaterDistress.BankFooting.dryCheckY(from.y, sample.y), sample.z) : sample;
+            if (wetArea(actor, check, true) <= start + 1.0E-8) continue;
             return i == 1 ? from : from.lerp(to, (double)(i - 1) / samples);
         }
         return to;

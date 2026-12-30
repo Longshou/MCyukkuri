@@ -105,6 +105,11 @@ public final class Loneliness {
         return closeness >= familiarMin && fear < fearMax;
     }
 
+    /** A pet's own owner is kin company only while not dreaded past refuge; a feared owner gives no comfort. */
+    public static Company ownerCompany(double ownerDread, double refugeDread) {
+        return ownerDread >= refugeDread ? Company.NONE : Company.KIN;
+    }
+
     private static double strangerCaution(boolean night, double distFromHome, boolean hasSafeHome) {
         double pull = night ? (hasSafeHome ? 18.0 : 8.0) : 0.0;
         if (hasSafeHome) pull += 18.0 * Math.clamp((distFromHome - 4.0) / 12.0, 0.0, 1.0);

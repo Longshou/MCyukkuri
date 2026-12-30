@@ -447,8 +447,8 @@ def _verify_ny_course(window, trace):
     if sum(own(state) for at, state in rows if at >= onsets['broken'] + 2) < 5:
         return 'Its own FrenzyGoal ran on too few trace rows after the onset'
     walked = 0.0
-    for (at, state), (_, next_state) in zip(rows, rows[1:]):
-        if at < onsets['broken'] + 2 or not (own(state) and own(next_state)) or any(blow <= at <= blow + 60 for blow in blows):
+    for (at, state), (next_at, next_state) in zip(rows, rows[1:]):
+        if at < onsets['broken'] + 2 or not (own(state) and own(next_state)) or any(blow <= next_at <= blow + 60 for blow in blows):
             continue
         walked += math.hypot(next_state['p'][0] - state['p'][0], next_state['p'][2] - state['p'][2])
     if walked > 1.0:

@@ -58,4 +58,11 @@ class WaterEntryTest {
         assertEquals(true, WaterDistress.BankFooting.walkOutAllowed(true, true));
         assertEquals(false, WaterDistress.BankFooting.walkOutAllowed(true, false));
     }
+
+    @Test void upwardDryCheckKeepsDepartureHeightWhileLevelAndDownwardKeepSampleHeight() {
+        assertEquals(63.0, WaterDistress.BankFooting.dryCheckY(63.0, 63.06), 1e-9);
+        assertEquals(63.0, WaterDistress.BankFooting.dryCheckY(63.0, 64.0), 1e-9);
+        assertEquals(63.0, WaterDistress.BankFooting.dryCheckY(63.0, 63.0), 1e-9);
+        assertEquals(63.5, WaterDistress.BankFooting.dryCheckY(64.0, 63.5), 1e-9);
+    }
 }

@@ -49,6 +49,11 @@ public final class WaterDistress {
         static boolean walkOutAllowed(boolean inWater, boolean stillSource) {
             return !inWater || stillSource;
         }
+
+        /** Height sampled for bank-water checks along a step: on an upward step feet still cross at {@code fromY} before rising. */
+        static double dryCheckY(double fromY, double sampleY) {
+            return Math.min(fromY, sampleY);
+        }
     }
     /** A fall in the water that is over within a couple of seconds (a step off a bank edge) leaves no fright; a real struggle starts here. */
     private static final int SHAKEN_FROM=60;

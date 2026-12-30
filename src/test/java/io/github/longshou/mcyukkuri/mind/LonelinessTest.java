@@ -124,6 +124,10 @@ class LonelinessTest {
         assertFalse(Loneliness.kindHuman(9, 0, 10, 25));
         assertFalse(Loneliness.kindHuman(15, 25, 10, 25));
         assertTrue(Loneliness.kindHuman(10, 10, 10, 25));
+        assertEquals(Loneliness.Company.KIN, Loneliness.ownerCompany(0.0, 0.30));
+        assertEquals(Loneliness.Company.KIN, Loneliness.ownerCompany(0.29, 0.30));
+        assertEquals(Loneliness.Company.NONE, Loneliness.ownerCompany(0.30, 0.30));
+        assertEquals(Loneliness.Company.NONE, Loneliness.ownerCompany(0.75, 0.30));
 
         var bold = temperament(50, 90, 50);
         var timid = temperament(50, 10, 50);

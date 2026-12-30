@@ -35,6 +35,8 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
@@ -1058,7 +1060,8 @@ public final class MindLife {
         }
         if (other instanceof Player player) {
             if (player.isSpectator()) return Loneliness.Company.NONE;
-            if (entity.pet().isPet() && player.getUUID().equals(entity.pet().owner())) return Loneliness.Company.KIN;
+            if (entity.pet().isPet() && player.getUUID().equals(entity.pet().owner()))
+                return Loneliness.ownerCompany(SocialDisposition.ownerDread(entity, player.getUUID()), OwnerFear.REFUGE_DREAD);
             if (entity.danger().isHostile(player.getUUID()) || entity.person().shuns(player)) return Loneliness.Company.NONE;
             var rel = p.relation(player.getUUID());
             return Loneliness.kindHuman(rel.closeness(), rel.fear(), BondLevels.TRUST_FAMILIAR, BondLevels.AFFECTION_FEAR_LIMIT)
