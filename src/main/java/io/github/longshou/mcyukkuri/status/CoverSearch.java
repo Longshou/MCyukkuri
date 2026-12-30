@@ -75,6 +75,11 @@ public final class CoverSearch {
     }
 
     private static CoverChoice scanCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied) {
+        var found = scanCover(y, danger, offset, allowed, allowOccupied, 1);
+        return found != null ? found : scanCover(y, danger, offset, allowed, allowOccupied, 6);
+    }
+
+    private static CoverChoice scanCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied, int maxDy) {
         var level = (ServerLevel) y.level();
         var life = y.life();
         double preferred = preferredDepth(y, level);
@@ -89,7 +94,7 @@ public final class CoverSearch {
             int x = origin.getX() + dx, z = origin.getZ() + dz;
             if (!level.hasChunkAt(new BlockPos(x, origin.getY(), z))) continue;
             int roof = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-            for (int ry = origin.getY() + 1; ry >= origin.getY() - 2; ry--) {
+            for (int ry = origin.getY() + maxDy; ry >= origin.getY() - 2; ry--) {
                 if (roof <= ry) continue;                          // open sky at this height
                 var pos = new BlockPos(x, ry, z);
                 if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;

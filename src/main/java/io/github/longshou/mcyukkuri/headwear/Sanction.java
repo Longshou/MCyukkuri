@@ -319,7 +319,7 @@ public final class Sanction {
         }
         if (!declared && seen != null && seen.perceived() && seen.distanceSqr(entity) <= 9) {
             declared = true; declareTicks = 30; closeIn.stop();
-            String declareLine = reason.equals("monster") ? "hatless_monster" : hatlessReason() ? "hatless_sanction" : "settlement_drive";
+            String declareLine = hatlessReason() ? "hatless_sanction" : "settlement_drive";
             var declare = Facts.of(declareLine);
             if (Performances.play(entity, "anger.sanction_declare", declare))
                 entity.beat("sanction_declare", declareLine);

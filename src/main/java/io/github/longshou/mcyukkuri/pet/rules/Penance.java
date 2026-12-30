@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.status.CoverSearch;
@@ -311,7 +312,7 @@ public final class Penance {
 
     /** The mutterer gives its reason, still bracing, and apologises small: it is afraid of the owner's answer even if it will not say so. */
     private void excuse() {
-        enter(Phase.EXCUSE, "excuse", YukkuriAction.BRACE, "down_angry", "rule_excuse", 50);
+        enter(Phase.EXCUSE, "excuse", YukkuriAction.BRACE, "down_angry", "rule_excuse_defiant", 50);
     }
 
     /** The apology goes on: a guilty pet swears never again with its face hidden, a wary one gives its small reason. */
@@ -596,7 +597,7 @@ public final class Penance {
         voiced = false;
         if (line.isEmpty()) return;
         awaited = true;
-        pet.speakCueTo(BadgeSocial.reactionLine(pet, line, owner), null, 2, owner, said -> {
+        pet.speakCueTo(BadgeSocial.reactionLine(pet, line, owner), FaceRules.Mood.lineStyle(face), 2, owner, said -> {
             awaited = false;
             var heard = NativeDialogue.byKey(pet.getDialogueKey());
             voiced = said && heard != null && (heard.events().contains(line)

@@ -31,6 +31,12 @@ public final class Seasons {
 
     public static boolean on(Level level, BlockPos pos, Season season) { return enabled() && at(level, pos) == season; }
 
+    /**
+     * Whether a winter at {@code pos} will pass on its own. Biome-driven seasons stay winter forever in snowy biomes;
+     * a future calendar-based season mod overrides this alongside {@link #at}.
+     */
+    public static boolean passes(Level level, BlockPos pos) { return false; }
+
     /** Snow falls where winter biomes get precipitation; rain checks at a position fail on snow. */
     public static boolean snowing(Level level, BlockPos pos) { return level.isRaining() && on(level, pos, Season.WINTER); }
 

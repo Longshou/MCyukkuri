@@ -163,7 +163,7 @@ public final class LeafSwaddle implements CareGoal.Work {
                     unease, entity.mind().unease(), life.personality().friendliness());
         }
         if (soil > 0 && entity.tickCount % 120 == 0 && !life.isSleeping() && !entity.isPanicking()) {
-            Performances.play(entity, "sad.need_care", Facts.of("need_toilet"));
+            Performances.play(entity, "sad.need_care", Facts.of("need_swaddle_care"));
             GameplayLog.limited(entity, "family", "leaf_swaddle.waiting", 1200,
                     "leaf swaddle waiting for care soil={} bladder={} hygiene={} vehicle={}", soil, life.bowel(), life.hygiene(),
                     entity.getVehicle() == null ? null : entity.getVehicle().getUUID());
@@ -194,7 +194,7 @@ public final class LeafSwaddle implements CareGoal.Work {
             life.releaseIntoWrap(); soil+=volume;
             logStageChange(previousStage);
             entity.mind().add(6, "soiled_swaddle");
-            Performances.play(entity, "sad.wrap_soiled", Facts.of("leak"));
+            Performances.play(entity, "sad.wrap_soiled", Facts.of("swaddle_soiled"));
             GameplayLog.event(entity, "family", "leaf swaddle soiled cause={} volume={} -> {} bladder={} -> {} hygiene={} -> {}",
                     cause, before, soil, bladder, life.bowel(), hygiene, life.hygiene());
             return true;
@@ -207,7 +207,7 @@ public final class LeafSwaddle implements CareGoal.Work {
         }
         life.releaseIntoWrap(); life.changeHygiene(-10);
         entity.mind().add(8, "soiled_swaddle");
-        Performances.play(entity, "sad.wrap_overflow", Facts.of("leak"));
+        Performances.play(entity, "sad.wrap_overflow", Facts.of("swaddle_soiled"));
         GameplayLog.event(entity, "family", "leaf swaddle overflowed cause={} soil={} bladder={} -> {} hygiene={} -> {} dropped=1",
                 cause, soil, bladder, life.bowel(), hygiene, life.hygiene());
         return true;

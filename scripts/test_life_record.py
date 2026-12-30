@@ -337,6 +337,29 @@ class LifeRecordTest(unittest.TestCase):
             self.assertEqual(rec['happened']['presentation_semantics']['sad.wrap_stuck']['failed'], 1)
             self.assertIn('未输出 `[speech] line`', life_record.render_md(rec))
 
+    def test_census_keeps_scope_exit_survivors_and_geo_only_actors(self):
+        # U1 leaves the trace window with scope_exit at t=5000 yet keeps emitting st/geo through t=30000.
+        # U2 has no st rows after t=1000 yet keeps emitting geo rows through t=30000.
+        # A non-yukkuri item geo row (U3) must never be counted as a yukkuri.
+        u3 = '33333333-3333-3333-3333-333333333333'
+        log = ''.join([
+            _tr({'v': 1, 't': 100, 'u': U1, 'k': 'pr', 'species': 'reimu', 'stage': 'baby'}),
+            _tr({'v': 1, 't': 100, 'u': U2, 'k': 'pr', 'species': 'marisa', 'stage': 'adult'}),
+            _tr({'v': 1, 't': 100, 'u': U1, 'k': 'st', 'st': {'p': [1.0, 64.0, 1.0], 'stage': 'baby'}}),
+            _tr({'v': 1, 't': 100, 'u': U2, 'k': 'st', 'st': {'p': [5.0, 64.0, 5.0], 'stage': 'adult'}}),
+            _tr({'v': 1, 't': 5000, 'u': U1, 'k': 'life', 'out': 'scope_exit'}),
+            _tr({'v': 1, 't': 29900, 'u': U1, 'k': 'geo', 'type': 'mcyukkuri:reimu', 'box': [2.0, 64.0, 2.0, 2.4, 64.3, 2.4]}),
+            _tr({'v': 1, 't': 29920, 'u': U2, 'k': 'geo', 'type': 'mcyukkuri:marisa', 'box': [9.0, 64.0, 9.0, 9.8, 64.6, 9.8]}),
+            _tr({'v': 1, 't': 29940, 'u': u3, 'k': 'geo', 'type': 'minecraft:item', 'box': [0.0, 64.0, 0.0, 0.2, 64.2, 0.2]}),
+        ])
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'census_test.log'
+            p.write_text(log, encoding='utf-8')
+            census = life_census.census_of(p)
+            self.assertEqual(census['actors'], 2)
+            self.assertEqual(census['timeline'][0]['total'], 2)
+            self.assertEqual(census['timeline'][-1]['total'], 2)
+
 
 if __name__ == '__main__':
     unittest.main()

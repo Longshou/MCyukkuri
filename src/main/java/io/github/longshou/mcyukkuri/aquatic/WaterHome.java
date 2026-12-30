@@ -115,6 +115,21 @@ public final class WaterHome {
         return Math.max(0.0, want);
     }
 
+    /** Coarse energy band so a refused boat attempt reopens once strength genuinely recovers or drops into exhaustion. */
+    public static int energyBand(double energy) {
+        if (energy < 10.0) return 0;
+        if (energy < 25.0) return 1;
+        if (energy < 50.0) return 2;
+        return 3;
+    }
+
+    /** Coarse cold band so a refused boat attempt reopens when cold begins or bites materially harder (25% exposure steps). */
+    public static int coldBand(boolean cold, boolean freezing, double exposureShare) {
+        if (!cold) return 0;
+        int step = (int) Math.min(4, Math.floor(Math.max(0.0, exposureShare) * 4.0));
+        return (freezing ? 10 : 1) + step;
+    }
+
     /**
      * Whether a cold body on water must head ashore for warmth right now: woken from a spent cold rest, already chilled
      * past its return fraction, or left with little energy beyond reaching the nearest bank.

@@ -75,9 +75,9 @@ public final class NativeDialogue {
     /**
      * Baby and juvenile can fall back to young, and young to juvenile. Species lines keep their own quirk first;
      * when a quirked species has only tic-neutral lines for the event, those are used before falling back to shared lines.
-     * Adults keep their own tier. Any variant the species has no row for is filled from the shared {@code * / *}
-     * pool; the species' own lines keep first place for every variant they cover ({@code null} and {@code "plain"}
-     * are treated as the same variant).
+     * Adults keep their own tier. For each variant where the species has fewer than {@link #SHARED_FILL_BELOW} own lines,
+     * lines from the shared {@code * / *} pool join after the species' own lines ({@code null} and {@code "plain"}
+     * are treated as the same variant); with three or more own lines, shared lines of that variant stay out.
      */
     public static List<Line> choices(String species, String tier, String quirk, String event) {
         return resolveChoices(EVENTS, species, tier, quirk, event);
@@ -103,13 +103,16 @@ public final class NativeDialogue {
         };
     }
 
+    /** Shared lines of a variant join unless the kind already has at least this many own lines of that variant. */
+    static final int SHARED_FILL_BELOW = 3;
+
     private static List<Line> mergeWithShared(List<Line> specific, List<Line> shared) {
         if (shared == null || shared.isEmpty()) return specific;
-        Set<String> covered = new HashSet<>();
-        for (Line line : specific) covered.add(variantKey(line.variant()));
+        Map<String, Integer> ownCounts = new HashMap<>();
+        for (Line line : specific) ownCounts.merge(variantKey(line.variant()), 1, Integer::sum);
         List<Line> extra = null;
         for (Line line : shared) {
-            if (!covered.contains(variantKey(line.variant()))) {
+            if (ownCounts.getOrDefault(variantKey(line.variant()), 0) < SHARED_FILL_BELOW) {
                 if (extra == null) extra = new ArrayList<>();
                 extra.add(line);
             }
@@ -154,7 +157,7 @@ public final class NativeDialogue {
         return select(choices, style == null ? List.of("plain") : List.of(style, "plain"), recent, nearby, random);
     }
 
-    /** Prefer a line neighbours haven't just said, then a fresh line matching the ordered style chain, then the least recently spoken. */
+    /** Prefer a line neighbours haven't just said, then a fresh line matching the ordered style chain (own lines weighted 2:1 over shared), then the least recently spoken. */
     public static Line select(List<Line> choices, List<String> styleOrder, List<String> recent, Set<String> nearby, RandomSource random) {
         return selectLine(choices, styleOrder, recent, nearby, random::nextInt);
     }
@@ -193,14 +196,30 @@ public final class NativeDialogue {
             if (addressCarrying) return null;
             pool = fresh;
         }
-        return pool.get(pool.size() == 1 ? 0 : nextInt.applyAsInt(pool.size()));
+        if (pool.size() == 1) return pool.getFirst();
+        boolean hasOwn = false, hasShared = false;
+        int total = 0;
+        for (Line line : pool) {
+            boolean shared = "*".equals(line.species());
+            hasShared |= shared;
+            hasOwn |= !shared;
+            total += shared ? 1 : 2;
+        }
+        if (hasOwn && hasShared) {
+            int pick = nextInt.applyAsInt(total);
+            for (Line line : pool) {
+                pick -= "*".equals(line.species()) ? 1 : 2;
+                if (pick < 0) return line;
+            }
+        }
+        return pool.get(nextInt.applyAsInt(pool.size()));
     }
     /** Whether this exact tier (no fallback) has a line for the event. */
     public static boolean has(String species, String tier, String quirk, String event) { return EVENTS.containsKey(indexKey(species, tier, quirk, event)); }
     /** Small talk and lane manners: what a body says when nothing else fills its heart ({@code YukkuriEntity#strongMoment} silences them). */
     public static boolean everyday(String event) {
         return switch (event) {
-            case "yield_way", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup", "hello", "peer", "known_peer", "idle", "house_peek" -> true;
+            case "yield_way", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup", "hello", "peer", "known_peer", "house_peek" -> true;
             default -> false;
         };
     }
@@ -223,6 +242,34 @@ public final class NativeDialogue {
         return "child_call_tears".equals(runningEvent) && "child_spotted".equals(incomingEvent);
     }
 
+    /** Heat, courtship, aftermath, and elopement events are strictly adult-only and spoken by sexually mature adults. */
+    public static boolean adultOnly(String event) {
+        if (event == null) return false;
+        return switch (event) {
+            case "heat_start", "heat_want", "heat_unmet", "heat_refuse",
+                 "heat_relief_1", "heat_relief_2", "heat_relief_3",
+                 "courtship", "courtship_held", "courtship_refused",
+                 "aftermath_realize", "aftermath_shock",
+                 "elope_invite", "elope_leave",
+                 "confess", "confess_mate",
+                 "sukkiri_boast", "sukkiri_boast_ask", "sukkiri_boast_praised",
+                 "sukkiri_boast_shock", "sukkiri_boast_wait",
+                 "sukkiri_hide", "sukkiri_lie", "sukkiri_naive",
+                 "exam_hide_fail",
+                 "rapem_hunt", "rapem_act", "rapem_moan",
+                 "rapem_review_good", "rapem_review_bad", "rapem_buffet",
+                 "rapem_alarm", "rapem_flee", "rapem_victim",
+                 "rapem_victim_climax", "rapem_victim_safe" -> true;
+            default -> false;
+        };
+    }
+
+    /** Resolves the voice/text tier for {@code event}; returns {@code null} when an adult-only event is refused for an immature body. */
+    public static String resolveTier(String event, String requestedTier, boolean firstNewbornHello, boolean pairingEligible) {
+        if (adultOnly(event)) return pairingEligible ? "adult" : null;
+        return firstNewbornHello ? "young" : requestedTier;
+    }
+
     public static int priority(String event) {
         return switch (event) {
             // A child missing, seen again and pressed close: the shout and the cries break in, the calls and the words after take their turn.
@@ -235,26 +282,26 @@ public final class NativeDialogue {
             case "pile_shout_yukkuri", "pile_shout_human", "pile_press_yukkuri", "pile_press_human", "pile_scold_away", "pile_look_after",
                  "pile_plead_yukkuri", "pile_plead_human", "pile_whimper", "pile_mourn", "pile_friend_took" -> 2;
             // What a body answers to food held out to it, or put into its hat.
-            case "food_full", "food_later", "food_suspicious", "food_greedy_full", "food_for_child", "food_spoilt", "food_proud", "food_smells_bad",
+            case "food_full", "food_later", "food_suspicious", "food_greedy_full", "food_for_child", "food_take_for_child", "food_found_bowl", "food_spoilt", "food_proud", "food_smells_bad",
                  "hat_food_full", "hat_food_stored", "dose_refuse" -> 2;
             // A call a body in danger must hear: an alarm, and the rescuer's call to the young she goes for (it finds her by it).
             case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer" -> 4;
             case "wounded", "wounded_owner", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
                     "hurt_plea", "plea_spare", "plea_spare_owner", "afraid", "afraid_owner", "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "owner_lost", "birth", "non_yukkuri", "renamed_upset",
-                    "dying_kin", "kin_dying", "sacrifice", "protect_taunt", "protect_shield", "protect_threat",
+                    "dying", "dying_kin", "kin_dying", "stem_detached", "owner_died", "sacrifice", "protect_taunt", "protect_shield", "protect_threat", "protect_peer",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
                     "offer_hesitate", "offer_refuse_corpse", "offer_witness_plea",
                     "boat_rock_startle", "water_help", "hull_feels_heavy_warm", "hull_feels_heavy_cold",
                     "braid_rescue_grip", "braid_rescue_mouth_grip",
                     "self_rescue_hat", "self_rescue_hat_seek", "self_rescue_grip",
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
-                    "sole_burned", "leak", "pee_leak_cry",
+                    "sole_burned", "leak", "swaddle_soiled", "eat_waste", "pee_leak_cry", "pee_sprayed",
                     "hair_cut_fear", "den_sealed_fear", "den_raided_fear", "burrow_collapse", "arm_grabbed",
                     "newborn_hurt_fear", "red_eye_omen", "witnessed_attack", "learned_witness_fear",
                     "learned_cue_fear", "learned_cue_owner", "fire_fear", "predator_swat", "predator_cornered",
                     "shelter_removed_fear", "street_kicked",
                     "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
-                    "person_insolent_struck",
+                    "person_insolent_struck", "doll_snatch_flee",
                     "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne",
                     "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                     "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
@@ -265,7 +312,14 @@ public final class NativeDialogue {
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
                  "play_too_big_bold", "play_too_big_vain", "play_too_big_timid", "play_too_big_parent" -> 2;
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "shaken_after", "shaken_check", "gentle", "nuzzle", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
+            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "nuzzle", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
+                    "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
+                    "first_sail_hello", "owner_reunion", "succession_hello", "settlement_hello",
+                    "pair_formed", "own_name_ack", "exam_intro", "audience_cheer", "settlement_welcome", "junk_greeting",
+                    "thing_snatch", "hat_stores_refuse", "kotatsu_stew_refuse", "greet_after_wail", "lesson_wait_start",
+                    "keepsake_pickup", "shard_partial", "den_evicted_shrug", "dish_guard_claim",
+                    "share_child", "share_doll", "share_stew", "share_nest", "share_surplus",
+                    "child_lost_call", "land_beside_child", "await_adoption", "wild_adopted", "care_answer", "kin_welcome_back",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
                     "glass_wait", "glass_child_answer", "glass_ram", "glass_farewell", "search_family", "call_aboard" -> 2;
             case "give_up_search" -> 3;
@@ -284,7 +338,8 @@ public final class NativeDialogue {
             // A discipline beat's own words come in the same tick as the scold's generic answer (rank 2) and must replace it.
             case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
             // Peer-wake call/shout breaks in on and replaces any running blocked-lane complaint (rank 2); a peer startled awake cries out at once.
-            case "wake_call", "wake_shout", "wake_startle_peer", "wake_dazed", "owner_grip_release", "owner_abandoned" -> 3;
+            case "wake_call", "wake_shout", "wake_startle_peer", "wake_startle_alarm", "wake_startle_approach",
+                 "wake_dazed", "wake_dazed_hit", "wake_dazed_touch", "stuck_help", "owner_grip_release", "owner_abandoned" -> 3;
             // The wail of a blow on a cowed pet, and the betrayal a tick after the hand that comforted it struck, replace the struck cry and the
             // discipline beat of the same blow (said at rank 3).
             case "flick_cry_out", "betrayed" -> 4;
@@ -351,7 +406,7 @@ public final class NativeDialogue {
                  "contest_yield_polite", "contest_thanks", "contest_yield_complain", "contest_puff", "contest_puff_raid", "contest_puff_fold", "contest_threat",
                  "contest_won_doll",
                  "sumo_start", "sumo_win", "sumo_lose",
-                 "doll_snatch_claim", "doll_stolen", "doll_snatch_defy", "doll_snatch_flee",
+                 "doll_snatch_claim", "doll_stolen", "doll_snatch_defy",
                  "addr_human_hostile_wary", "addr_human_hostile_rude",
                  "addr_predator_remilia", "addr_predator_flandre" -> 2;
             // A junk headwear being put on, refused, mocked or taken off answers the person handling the wearer right now.
@@ -360,7 +415,7 @@ public final class NativeDialogue {
                  "territory_yield_fear", "treatment_panic", "bout_fear", "learned_nest_safe",
                  "disowned_alone", "alone_call", "courtship_refused", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
                  "pee_leak_joy", "pee_leak_ashamed", "pee_leak_shrug", "pee_puddle_disgust",
-                 "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt", "pee_admonish",
+                 "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt", "pee_admonish", "need_swaddle_care",
                  "stem_call_mother", "stem_foster_accept", "stem_foster_refuse",
                  "stem_owner_imprint", "stem_refused_stray", "stem_alone",
                  "shelter_contest_puff", "gulp_sick",
@@ -375,7 +430,7 @@ public final class NativeDialogue {
                  "kin_held_follow", "kin_held_plead", "kin_held_scold", "kin_held_ram", "kin_held_weep",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
                   "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
-                  "parent_feed_care", "parent_accept_care", "parent_meet_kin", "parent_feed_angry",
+                  "parent_feed_care", "parent_accept_care", "parent_meet_kin", "parent_feed_angry", "parent_feed_wary", "mold_partial_relief",
                   "greet_shy", "greet_exhausted", "greet_puzzled", "greet_bothered",
                   "greet_after_startle", "greet_after_sob", "greet_after_resent" -> 2;
             // The dead and the smell of them: the stench, brief/cold kin-death beats, the taboo meal and the hunt of a hatless monster answer something happening right now.
@@ -406,14 +461,17 @@ public final class NativeDialogue {
                  "vow_partner_young", "vow_to_mother", "vow_to_father", "vow_blame_parent", "vow_for_child",
                  "parting_gaze", "parting_over",
                  "mold_notice", "mold_warn", "mold_scorn", "mold_sorrow", "mold_plea", "mold_resist", "mold_leave", "mold_child_cry" -> 2;
-            case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "ration_give", "ration_get", "rule_blocked",
+            case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "hunt_cancel", "hunt_empty", "ration_give", "ration_get", "rule_blocked",
+                 "food_refused", "food_withdrawn", "reconcile_refuse", "rule_excuse_defiant",
+                 "kin_lift_peer_calm", "kin_lift_peer_tense", "wash_refused_guarded",
+                 "eat_corpse", "corpse_guard_flee", "mold_cured_return", "mold_return_plea",
                  "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack",
                  "migrate_look_back", "migrate_set_out", "migrate_arrive", "shard_gathered", "accessory_mended",
                  "hatless_scorn", "hatless_jeer", "hatless_shoo", "hatless_whisper", "hatless_answer", "hatless_monster",
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).
             case "mouth_muffle" -> 2;
-            case "idle", "chew", "sleep", "house_peek", "peer", "known_peer" -> 0;
+            case "sleep", "house_peek", "peer", "known_peer" -> 0;
             // Ambient restlessness during a still-running period yields to everything else.
             case "heat_want" -> 0;
             default -> event.startsWith("count_children_") || event.startsWith("count_stock_") ? 2 : 1;

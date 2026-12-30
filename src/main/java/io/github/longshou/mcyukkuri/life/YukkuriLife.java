@@ -349,6 +349,10 @@ public final class YukkuriLife {
     public HotFloorEscape hotFloor() { return hotFloor; }
     SurfaceApproach approach() { return approach; }
     public float nutritionDemand() { return HungerDrive.demand(entity.family().stage(), entity.family().subadult(), entity.subspecies().deficient()); }
+    /** Estimated ticks until starvation kills this body from current nutrition, health, demand, and hunger interval. */
+    public double starveTicksLeft() {
+        return ThermalComfort.starveTicksLeft(nutrition, entity.getHealth(), nutritionDemand(), YukkuriConfig.HUNGER_INTERVAL.get());
+    }
     // ==== rest and wake ====
     public int sleepDuration() { return 200 + 4 * personality.boldness(); }
     public String fatigueDetail() { return "ready="+napReady+" gap="+napCooldown+" ticks="+fatigueTicks+" duration="+fatigueLength+" full="+fullFatigueSleep+" starvation="+starvingTicks; }
@@ -583,7 +587,7 @@ public final class YukkuriLife {
     public boolean wakeForAlarm(LivingEntity danger, String reason) {
         if (!wakeableByVoice() || entity.coldStiff()) return false;
         var daze = wakeUnified(SleepWakeMath.WakeCause.ALARM, reason, danger, false, 0, true);
-        if (daze.snapped()) Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_peer"));
+        if (daze.snapped()) Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_alarm"));
         else Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
         return true;
     }
@@ -592,7 +596,7 @@ public final class YukkuriLife {
     public boolean wakeForContact(LivingEntity actor, String reason) {
         if (!inSleepTask() || drugSleep() > 0) return false;
         wakeUnified(SleepWakeMath.WakeCause.APPROACH, reason, actor, false, 0, false);
-        Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
+        Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed_touch"));
         return true;
     }
 
@@ -943,7 +947,7 @@ public final class YukkuriLife {
                 wakeUnified(cause, "disturb_startle", source, false, 0, true);
                 entity.mind().mood().spike(2.2f);
                 entity.getLookControl().setLookAt(source, 30, 30);
-                Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_peer"));
+                Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_approach"));
                 if (source instanceof YukkuriEntity y && y.profile().dangerToYukkuri()) entity.status().reactions().threat().heardPredator(source, now);
                 return true;
             }
@@ -2011,10 +2015,10 @@ public final class YukkuriLife {
         boolean cleanNow = hygiene >= 99 && marks.grime() == 0;
         if (response == SocialDisposition.Response.GUARDED) {
             washStreak = 0;
-            Performances.play(entity, "sad.wash_refused_guarded", Facts.of(""));
+            Performances.play(entity, "sad.wash_refused_guarded", Facts.of("wash_refused_guarded").to(actor));
         } else if (response == SocialDisposition.Response.DEFIANT) {
             washStreak = 0;
-            Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse"));
+            Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse").to(actor));
         } else {
             long now = level().getGameTime();
             washStreak = now - lastWashAt <= WashProgression.SESSION_WINDOW ? washStreak + 1 : 1;
@@ -2033,9 +2037,9 @@ public final class YukkuriLife {
             if (beat.stage() != WashProgression.Stage.FLINCH) entity.mind().soothe(cleanNow ? 2 : 1, "wash");
             if (cleanNow) entity.dailyLife().comfort(12);
             boolean shown = cleanNow && response == SocialDisposition.Response.GRATEFUL
-                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks"))
+                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks").to(actor))
                     : cleanNow && !beat.bigCheer() && !beat.accessorySway()
-                    ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()))
+                    ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()).to(actor))
                     : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
             if (shown) entity.beat("wash_" + beat.stage().id(),
                     cleanNow && response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : beat.line());
@@ -2236,7 +2240,7 @@ public final class YukkuriLife {
         if (doing != Want.RESUME && !protectsStep() && planWait == 0 && !entity.family().hearsColdCry() && !inFoundShelter()) {
             drinkWant(out, doing);
             if (!homeProvider().routineDue(this)) foodWants(out, doing);
-            if (doing != Want.WARMTH && temperature.wantsRefuge() && temperature.shouldHeadHomeForWarmth()) {
+            if (doing != Want.WARMTH && temperature.wantsRefuge() && temperature.urgentWarmthTier()) {
                 want(out, Want.WARMTH, "return_warmth", temperature.feltBand(), temperature.unsafeSleep(),
                         temperature.urgentColdNow(), temperature.heatSourceCount());
             }
@@ -2270,8 +2274,13 @@ public final class YukkuriLife {
             }
             case RELIEF -> NeedDesire.relief(toiletPressure());
             case LEAK_CARE -> 35;
-            case WARMTH -> NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
-                    temperature.exposureShare(), temperature.shouldHeadHomeForWarmth());
+            case WARMTH -> {
+                boolean recovering = temperature.recoveringWarmth();
+                boolean foodFirst = !recovering && temperature.cold() && !temperature.urgentWarmthTier()
+                        && (nutrition < HungerDrive.STARVING || temperature.activeFoodTrip());
+                yield NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
+                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst, recovering);
+            }
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();
             case CROP -> NeedDesire.cropErrand(nutrition, 1 - t.timid());
@@ -3195,8 +3204,24 @@ public final class YukkuriLife {
                 // on the supported surface; otherwise the 0.4-block arrival test below could never be met.
                 if (!restingHere && !settled(targetBlock, spot, shared)) {
                     if (leads(spot, 1.15, () -> settled(targetBlock, spot, shared))) return;
-                    // Held up in the bed it lies down where it is; else it looks again for a place to rest, now shut out of the bed.
-                    if (!inBed) { stopGoal(); return; }
+                    // Held up in the bed it lies down where it is; trapped in another nest behind a blocked exit it sleeps beside the blocker when sleepy and safe.
+                    if (!inBed) {
+                        var trapped = NestDoorway.leaving(entity);
+                        if (trapped != null && entity.getNavigation() instanceof YukkuriGroundNavigation g && g.refuses(spot)) {
+                            if (wantsOrdinarySleep() && SurfaceApproach.supportedGround(entity, entity.position())
+                                    && !rainOnBody() && quietSite(entity.blockPosition())) {
+                                walk.stop();
+                                SurfaceApproach.halt(entity);
+                                GameplayLog.event(entity, "home", "nest exit sleep beside nest={} at={} reason=exit_blocked",
+                                        trapped.getBlockPos(), GameplayLog.at(entity.position()));
+                                targetBlock = null; overflowSpot = null; task = Task.SLEEP; resetSleep();
+                                return;
+                            }
+                            walkFailed = true;
+                        }
+                        stopGoal();
+                        return;
+                    }
                 }
                 if (!restingHere && !restable(entity.blockPosition())) { stopGoal(); return; }
                 walk.stop();
@@ -3566,7 +3591,7 @@ public final class YukkuriLife {
                     SurfaceApproach.face(other, SurfaceApproach.yaw(other.position(), entity.position()));
                     other.getLookControl().setLookAt(entity, 30, 30);
                     // A guard already puffing its claim beat is already warning the approacher; keep that puff intact.
-                    boolean warned = occupant.guardingDish() || Performances.play(other, "anger.dish_guard", Facts.of("mine"));
+                    boolean warned = occupant.guardingDish() || Performances.play(other, "anger.dish_guard", Facts.of("dish_guard_claim"));
                     // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
                     if (warned) { occupant.dishPuffing = true; occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
                 }

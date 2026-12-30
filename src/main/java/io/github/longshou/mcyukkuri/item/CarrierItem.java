@@ -138,9 +138,9 @@ public final class CarrierItem extends Item {
                            SocialDisposition.Contact contact) {
         var response = contact.response(true);
         entity.playAction("basket_in");
-        if (response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_enter_guarded", Facts.of("basket_enter"));
+        if (response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_enter_guarded", Facts.of("basket_enter").to(player));
         else Performances.play(entity, "joy.carrier_basket_enter",
-                Facts.of(response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : "basket_enter"));
+                Facts.of(response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : "basket_enter").to(player));
         return capture(level, player, hand, stack, entity, Admission.WILLING);
     }
     private static void refuse(Player player, YukkuriEntity entity, SocialDisposition.Contact contact,
@@ -155,10 +155,10 @@ public final class CarrierItem extends Item {
         var response = contact.response(false);
         boolean mobile = canReact(entity);
         boolean weary = weakness >= YukkuriLife.WEAKNESS_WARNING;
-        if (mobile && !weary && response != SocialDisposition.Response.SULKY) {
-            if (response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_refuse_guarded", Facts.of("basket_refuse_guarded"));
-            else Performances.play(entity, "anger.basket_refuse", Facts.of("basket_refuse_defiant"));
-        } else if (mobile) Performances.play(entity, "fear.basket_refuse_weary", Facts.of(ReactionSpeech.basketRefusal(weary)));
+        if (mobile && weary) Performances.play(entity, "fear.basket_refuse_weary", Facts.of(ReactionSpeech.basketRefusal(true)).to(player));
+        else if (mobile && response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_refuse_guarded", Facts.of("basket_refuse_guarded").to(player));
+        else if (mobile && response == SocialDisposition.Response.SULKY) Performances.play(entity, "anger.basket_refuse", Facts.of(ReactionSpeech.basketRefusal(false)).to(player));
+        else if (mobile) Performances.play(entity, "anger.basket_refuse", Facts.of("basket_refuse_defiant").to(player));
         player.displayClientMessage(Component.translatable("care.mcyukkuri.carrier.refuse", entity.getName()), true);
         GameplayLog.event(entity, "carrier", "capture reaction player={} response={} esteem={} wariness={} insistence={} nutrition={} mobile={}",
                 player.getUUID(), !mobile ? "busy" : weary ? "weary" : response.id(),

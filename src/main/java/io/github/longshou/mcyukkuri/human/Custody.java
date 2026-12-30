@@ -207,7 +207,7 @@ public final class Custody {
         float bond = animal.life().personality().attachment() / 100f;
         animal.mind().add(EmotionEvent.FAMILY_DEATH.delta() * bond, "owner_died");
         animal.mind().perform("bereaved", 100);
-        Performances.play(animal, "sad.owner_died", Facts.of("family_died"));
+        Performances.play(animal, "sad.owner_died", Facts.of("owner_died"));
         animal.mind().feeling().mourn(owner.getUUID(), owner.blockPosition());
         GameplayLog.event(animal, "custody", "keeper grieved owner={} attachment={} unease={}", owner.getUUID(),
                 animal.life().personality().attachment(), animal.mind().unease());

@@ -103,7 +103,7 @@ public final class Naming {
         boolean young = !y.family().adult();
         if (ownName(y, name)) {
             mind.add(-2, "own_name");
-            Performances.play(y, "joy.name_intro", Facts.of("introduced"));
+            Performances.play(y, "joy.name_intro", Facts.of("own_name_ack"));
             MCYukkuri.LOGGER.info("[mind] {} #{} called by its own name '{}': accepted", y.getVariant().assetId(), y.getId(), name);
             return "own name: accepted";
         }

@@ -322,7 +322,8 @@ public final class FamilyLife {
     /** The carrier walks the carried baby home (retrieval); marching carriers keep to the settlement walk instead. Aboard a hull
      *  the land family goal is not bound, so a carry task begun there would be stopped again at once, every tick: the shore landing
      *  owns a carrier on the water. */
-    void beginCarry(){if(task==Task.NONE&&!entity.isPassenger()){task=Task.CARRY;target=carry.carried();taskTicks=0;}}
+    void beginCarry(){if(task==Task.NONE&&!entity.isPassenger()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!urgentNeed()&&!entity.life().isSleeping()&&entity.life().mealTicks()==0){task=Task.CARRY;target=carry.carried();taskTicks=0;}}
+    boolean carryUrgentNeed(){return urgentNeed();}
     void endCarry(){if(task==Task.CARRY)stop();}
     public String describe() {
         return "task=" + task + " ticks=" + taskTicks
@@ -1775,7 +1776,7 @@ public final class FamilyLife {
         FamilyData.inheritFromParent(entity, m, f);
         absence().sighted(parent);
         entity.getLookControl().setLookAt(parent, 30, 30);
-        Performances.play(entity, "joy.wild_kin", Facts.of("caregiver"));
+        Performances.play(entity, "joy.wild_kin", Facts.of(""));
         entity.speakCueTo(firstWords(), null, 2, parent);
         GameplayLog.event(entity, "family", "stem birth choice outcome=parent child={} parent={} identity={}",
                 entity.getUUID(), parent.getUUID(), entity.status().identity().id());
@@ -1886,7 +1887,7 @@ public final class FamilyLife {
             YukkuriStatus.identityChanged(entity, before, "stem_imprint");
             YukkuriWorldData.get(level()).relate(entity.getUUID(), player.getUUID(), 25);
             entity.getLookControl().setLookAt(player, 30, 30);
-            Performances.play(entity, "joy.wild_kin", Facts.of("caregiver"));
+            Performances.play(entity, "joy.wild_kin", Facts.of(""));
             entity.speakCueTo("stem_owner_imprint", null, 2, player);
             GameplayLog.event(entity, "family", "stem birth choice outcome=player_owner child={} owner={} identity={}",
                     entity.getUUID(), player.getUUID(), entity.status().identity().id());
@@ -1894,7 +1895,7 @@ public final class FamilyLife {
         }
         entity.pet().markTownRoots();
         YukkuriStatus.identityChanged(entity, before, "stem_alone");
-        Performances.play(entity, "fear.lost_parent", Facts.of(""));
+        Performances.play(entity, "fear.cower", Facts.of(""));
         entity.speakCue("stem_alone", null, 2);
         GameplayLog.event(entity, "family", "stem birth choice outcome=stray_alone child={} identity={}",
                 entity.getUUID(), entity.status().identity().id());
@@ -2857,7 +2858,7 @@ public final class FamilyLife {
                 &&(Bonds.careKin(entity,other)||relations.affinity(entity.getUUID(),other.getUUID())>=10))
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
-    private YukkuriEntity closestParent() {
+    public YukkuriEntity closestParent() {
         if(familyTravelling())return migrationEscort();
         var parent = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(12),other->other.isAlive()
                 &&(other.getUUID().equals(mother)||other.getUUID().equals(father))&&expectsCare(other.getUUID())&&entity.life().canRecognize(other)

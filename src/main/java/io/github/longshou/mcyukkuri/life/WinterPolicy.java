@@ -18,45 +18,32 @@ public final class WinterPolicy {
         return !raining && dayTimeMod24000 >= WARM_HOURS_START && dayTimeMod24000 < WARM_HOURS_END;
     }
 
-    /** Whether an active foraging trip must turn back for warmth before exposure stiffens the body. */
-    public static boolean shouldRecallForCold(boolean freezing, boolean mustReturn, boolean urgentCold,
-                                              long dayTimeMod24000, double exposureShare, int carried) {
-        if (mustReturn || (urgentCold && exposureShare >= 0.35)) return true;
-        if (freezing && dayTimeMod24000 >= FREEZING_DUSK_RECALL) return true;
-        return freezing && carried > 0 && exposureShare >= 0.20;
+    /** Whether an active foraging trip must turn back for warmth before the return trip fails to fit. */
+    public static boolean shouldRecallForCold(boolean freezing, boolean mustReturn, long dayTimeMod24000) {
+        return mustReturn || (freezing && dayTimeMod24000 >= FREEZING_DUSK_RECALL);
     }
 
-    /** Blocks safely walkable out and back (plus bite/detour allowance) before cold exposure runs out. */
-    public static double safeRoundTripBlocks(double exposure, double stiffens, double felt, double coldLimit,
-                                             double ageRate, double bufferTicks) {
-        double deficit = Math.max(0.0, coldLimit - felt);
-        if (deficit <= ThermalComfort.EPS || stiffens <= 0) return 192.0;
-        double rate = Math.max(0.25, ageRate * deficit);
-        double usableTicks = Math.max(0.0, stiffens - exposure) / rate - Math.max(0.0, bufferTicks);
-        return Math.max(0.0, (usableTicks - 160.0) / 50.0);
+    /** Blocks safely walkable out, eating, and back (plus character margin) before stiffening. */
+    public static double safeRoundTripBlocks(double coldTicksLeft, double marginTicks) {
+        if (!Double.isFinite(coldTicksLeft)) return 192.0;
+        double usableTicks = Math.max(0.0, coldTicksLeft) - Math.max(0.0, marginTicks) - ThermalComfort.EAT_TICKS;
+        return Math.max(0.0, usableTicks / (2.0 * ThermalComfort.TICKS_PER_BLOCK));
     }
 
     /** One cold-cost-vs-margin foraging distance cap replacing fixed per-stage radii. */
-    public static int coldForageRadius(int baseRadius, boolean cold, double exposure, double stiffens,
-                                       double felt, double coldLimit, double ageRate, float nutrition) {
+    public static int coldForageRadius(int baseRadius, boolean cold, double coldTicksLeft, double marginTicks) {
         if (!cold) return baseRadius;
-        double buffer = nutrition < 15f ? 0.0 : 240.0;
-        double safe = safeRoundTripBlocks(exposure, stiffens, felt, coldLimit, ageRate, buffer);
-        if (nutrition < 15f) safe = Math.max(8.0, safe);
-        return Math.min(baseRadius, Math.max(4, (int) Math.floor(safe)));
+        return Math.min(baseRadius, Math.max(4, (int) Math.floor(safeRoundTripBlocks(coldTicksLeft, marginTicks))));
     }
 
-    /** Whether a trip or grazing step is worth its real round-trip cold cost at current hunger and exposure margin. */
-    public static boolean worthColdTrip(boolean kotatsuWinterActive, boolean cold, double exposure, double stiffens,
-                                        double felt, double coldLimit, double ageRate, float nutrition,
-                                        boolean hasStoreFood, double dist) {
+    /** Whether a trip or grazing step fits before stiffening (or starvation kills even sooner) at current hunger and stores. */
+    public static boolean worthColdTrip(boolean kotatsuWinterActive, boolean cold, double coldTicksLeft,
+                                        float nutrition, boolean hasStoreFood, double exposure,
+                                        double distOut, double distBack, double marginTicks, double starveTicksLeft) {
         if (kotatsuWinterActive || !cold) return true;
         if (nutrition >= 75f && hasStoreFood) return false;
         if (nutrition >= 65f && hasStoreFood && exposure > 0.0) return false;
-        double buffer = nutrition < 15f ? 0.0 : 240.0;
-        double safe = safeRoundTripBlocks(exposure, stiffens, felt, coldLimit, ageRate, buffer);
-        if (nutrition < 15f) safe = Math.max(8.0, safe);
-        return dist <= safe;
+        return ThermalComfort.tripFits(coldTicksLeft, distOut, distBack, ThermalComfort.EAT_TICKS, marginTicks, starveTicksLeft);
     }
 
     /** Desire strength for staying inside a warmer insulated home during winter (0 skips stay). */

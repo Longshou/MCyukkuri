@@ -175,6 +175,7 @@ public final class ExpeditionDrive extends DriveGoal {
         if (body.settlement().underway()) return "settlement";
         if (body.family().carryingOrLifting()) return "carrying_young";
         if (body.life().hasUrgentNeed()) return "urgent_need";
+        if (!ExpeditionRecruit.temperatureAllowsOuting(body.life().temperature().cold(), body.life().temperature().seekingUrgentWarmth())) return "cold";
         if (body.life().mealTicks() != 0) return "eating";
         if (body.family().active() && !body.family().errand()) return "family_task";
         if (body.operations().active()) return "operation";
@@ -205,7 +206,8 @@ public final class ExpeditionDrive extends DriveGoal {
 
     @Override protected boolean eligible() {
         if (active()) return free();
-        if (heardCall() != null || sendOff() != null) return true;
+        if (heardCall() != null || sendOff() != null)
+            return ExpeditionRecruit.temperatureAllowsOuting(body.life().temperature().cold(), body.life().temperature().seekingUrgentWarmth());
         return now() >= nextCheck && ready() && daylight() && traits().is(Gate.EXPLORER)
                 && body.life().nutrition() >= 50 && body.life().energy() >= 60;
     }
@@ -631,7 +633,7 @@ public final class ExpeditionDrive extends DriveGoal {
         var t = traits();
         boolean shown = t.is(Gate.ATTACHED) || !t.is(Gate.BOLDISH)
                 ? Performances.play(body, "fear.explore_family_watch", Facts.of("wait_family").band(t.is(Gate.TIMID) ? "timid" : "").to(caller))
-                : Performances.play(body, "joy.farewell_bless", Facts.of("hello").to(caller));
+                : Performances.play(body, "joy.farewell_bless", Facts.of("farewell_bless").to(caller));
         if (shown) GameplayLog.event(body, "explore", "see-off captain={} member={} via={}", caller.getUUID(), body.getUUID(),
                 Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL));
     }
@@ -868,13 +870,14 @@ public final class ExpeditionDrive extends DriveGoal {
         boolean playing = false;
         boolean deferred = false;
         if (("waypoint".equals(homeward) || "treasure".equals(homeward) || "dispersed".equals(homeward)) && !body.grieving()) {
-            // The treasure's return was published when it was stored; any other return is published here, kin welcome her themselves.
+            // The treasure's return was published when it was stored; speak here unless the finding was already told at the same door.
             boolean treasure = "treasure".equals(homeward);
+            boolean speak = ExpeditionRecruit.shouldSpeakReturn(treasure, returnedSpoken, body.hasDelayedLine());
             if (!treasure) returned(false);
             if (leading()) {
                 arrived = true;
                 playing = Performances.play(body, "joy.explore_return",
-                        Facts.of(treasure ? "" : "explore_return").band(proudBand()).whenSpoken(spoken -> { if (!treasure) returnedSpoken = spoken; }),
+                        Facts.of(speak ? "explore_return" : "").band(proudBand()).whenSpoken(spoken -> { if (speak) returnedSpoken = spoken; }),
                         () -> arrived && active());
                 deferred = !playing && Performances.canDefer(body, "joy.explore_return");
             }

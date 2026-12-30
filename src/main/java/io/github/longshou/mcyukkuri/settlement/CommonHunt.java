@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -215,8 +217,8 @@ public final class CommonHunt {
         hunt.deadline = hunt.departAt + HUNT_TICKS;
         hunt.party.clear(); hunt.done.clear(); hunt.mustered.clear(); hunt.delivered = 0; hunt.kept = 0; hunt.outcome = "";
         hunt.party.add(leader.getUUID());
-        for (var m : party) { hunt.party.add(m.getUUID()); Performances.playNoticed(m, "joy.hunt_join", Facts.of("hunt_join")); }
         Performances.play(leader, "joy.hunt_call", Facts.of("hunt_call"));
+        for (var m : party) { hunt.party.add(m.getUUID()); Performances.playNoticed(m, "joy.hunt_join", Facts.of("hunt_join")); }
         group.commons.note(now, "hunt_call", leader.getUUID(), "party " + hunt.party.size() + " dest " + dest.toShortString() + " defied " + hunt.defied.size()
                 + (famine >= 2 ? " famine" : ""));
         SettlementData.get(level).setDirty();
@@ -266,7 +268,12 @@ public final class CommonHunt {
             group.commons.outing(fruitful);
             group.commons.huntFails = fruitful ? 0 : group.commons.huntFails + 1;
         }
-        if (hunt.delivered + hunt.kept > 0 && leader != null) Performances.play(leader, "joy.hunt_back", Facts.of("hunt_back"));
+        if (hunt.departed && leader != null) {
+            if (hunt.delivered + hunt.kept > 0) Performances.play(leader, "joy.hunt_back", Facts.of("hunt_back"));
+            else leader.forceReaction(YukkuriAction.MOOD_DROOP, "look_down", "hunt_empty", FaceRules.Tier.MEDIUM);
+        } else if ("too_few".equals(outcome) && leader != null) {
+            leader.forceReaction(YukkuriAction.DROOP, "teary_frown", "hunt_cancel", FaceRules.Tier.MEDIUM);
+        }
         hunt.phase = Commons.HuntPhase.IDLE;
         hunt.party.clear(); hunt.done.clear(); hunt.defied.clear();
         hunt.calledAt = now;

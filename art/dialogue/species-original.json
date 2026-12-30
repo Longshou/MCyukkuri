@@ -158,8 +158,7 @@
       "japanese": "ゆっくり がんばるよー。",
       "chinese": "要油库里地努力哟——。",
       "events": [
-        "lesson_start",
-        "exercise"
+        "lesson_start"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
       "english": "So it's practice for waiting here."
@@ -207,7 +206,6 @@
       "japanese": "ぷくーっ！ おこらせるな よー！",
       "chinese": "噗咕——！别惹橙哟——！",
       "events": [
-        "puff",
         "mine",
         "lesson_refused"
       ],
@@ -418,8 +416,7 @@
       "japanese": "ゆっくち がんばりゅよー。",
       "chinese": "要油库气地努腻哟——。",
       "events": [
-        "lesson_start",
-        "exercise"
+        "lesson_start"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
       "english": "We wait here?"
@@ -467,7 +464,6 @@
       "japanese": "ぷくーっ！ おこった よぅ！",
       "chinese": "噗咕——！气死橙了哟——！",
       "events": [
-        "puff",
         "mine",
         "lesson_refused"
       ],
@@ -678,8 +674,7 @@
       "japanese": "むきゅ。ゆっくり がんばるわ。",
       "chinese": "姆啾，要油库里地努力哇。",
       "events": [
-        "lesson_start",
-        "exercise"
+        "lesson_start"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
       "english": "Mukyu... So it's practice for waiting here."
@@ -727,7 +722,6 @@
       "japanese": "むきゅ…… ぷくーっ。 むり を いわれる と、 いき が くるしく なる わ。",
       "chinese": "姆啾……噗咕——。非要硬来的话，喘气会很难受哇。",
       "events": [
-        "puff",
         "mine",
         "lesson_refused"
       ],
@@ -938,8 +932,7 @@
       "japanese": "むきゅ。ゆっくち がんばりゅわ。",
       "chinese": "姆啾，要油库气地努腻哇。",
       "events": [
-        "lesson_start",
-        "exercise"
+        "lesson_start"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
       "english": "Mukyu... We wait here?"
@@ -987,7 +980,6 @@
       "japanese": "むきゅ。 ぷくー…… まだ つかれてる のに、 いや だわ。",
       "chinese": "姆啾。噗咕——……窝还累着呢，不要惹哇。",
       "events": [
-        "puff",
         "mine",
         "lesson_refused"
       ],
@@ -1650,7 +1642,6 @@
       "chinese": "呜——蕾米莉亚也要一起油库里咚！",
       "events": [
         "hello",
-        "introduced",
         "peer",
         "known_peer"
       ],
@@ -1664,9 +1655,7 @@
       "age": "adult",
       "japanese": "うー、ここでひと休みするのだ。",
       "chinese": "呜——就在这里歇一歇咚。",
-      "events": [
-        "idle"
-      ],
+      "events": [],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
       "english": "Uu... I'll rest here awhile."
@@ -1967,7 +1956,6 @@
       "japanese": "うー、わかったのだ！",
       "chinese": "呜——懂了咚！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
@@ -2141,7 +2129,6 @@
       "chinese": "呜——蕾米呀也要一起！",
       "events": [
         "hello",
-        "introduced",
         "peer",
         "known_peer"
       ],
@@ -2155,9 +2142,7 @@
       "age": "young",
       "japanese": "うー、ここでやしゅむのだ。",
       "chinese": "呜——在介里歇歇咚。",
-      "events": [
-        "idle"
-      ],
+      "events": [],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
       "english": "Uu... gonna west here."
@@ -2314,7 +2299,6 @@
       "japanese": "うー、 いま だけ そば に いて いい のだ…… ぎゅっ、 って ね。",
       "chinese": "呜——就这一次准你挨着窝咚……贴紧一点呢咚。",
       "events": [
-        "gentle",
         "caregiver"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
@@ -2459,7 +2443,6 @@
       "japanese": "うー、わかっちゃのだ！",
       "chinese": "呜——明白惹咚！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
@@ -2633,7 +2616,6 @@
       "chinese": "呜——芙兰也能待在一起吗？",
       "events": [
         "hello",
-        "introduced",
         "peer",
         "known_peer"
       ],
@@ -2647,9 +2629,7 @@
       "age": "adult",
       "japanese": "うー、今日は何して遊ぼうかな。",
       "chinese": "呜——今天玩点什么呢。",
-      "events": [
-        "idle"
-      ],
+      "events": [],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
       "english": "Uu... what should I play today?"
@@ -2911,8 +2891,7 @@
       "japanese": "うー、やってみたいな。一緒に遊ぼう？",
       "chinese": "呜——想试试看呢。一起玩吗？",
       "events": [
-        "toy",
-        "exercise"
+        "toy"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
@@ -2951,7 +2930,6 @@
       "japanese": "うー、わかったよ！",
       "chinese": "呜——懂啦哦！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
@@ -3125,7 +3103,6 @@
       "chinese": "呜——芙呀也一起吗？",
       "events": [
         "hello",
-        "introduced",
         "peer",
         "known_peer"
       ],
@@ -3139,9 +3116,7 @@
       "age": "young",
       "japanese": "うー、なにちてあしょぶ？",
       "chinese": "呜——玩点什么呀？",
-      "events": [
-        "idle"
-      ],
+      "events": [],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
       "english": "Uu... what should we pway?"
@@ -3298,7 +3273,6 @@
       "japanese": "うー、 おはなし しながら ぎゅー って しよぅ ね。",
       "chinese": "呜——边聊边靠紧紧嘛哦。",
       "events": [
-        "gentle",
         "caregiver"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
@@ -3404,8 +3378,7 @@
       "japanese": "うー、やってみたい！ あしょぼ？",
       "chinese": "呜——想试试！玩吗？",
       "events": [
-        "toy",
-        "exercise"
+        "toy"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
@@ -3444,7 +3417,6 @@
       "japanese": "うー、わかっちゃよぅ！",
       "chinese": "呜——明白惹哟！",
       "events": [
-        "lesson_learned",
         "wait_learned"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",

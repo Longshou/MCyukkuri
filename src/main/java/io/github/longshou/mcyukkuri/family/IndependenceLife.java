@@ -223,7 +223,7 @@ public final class IndependenceLife extends DriveGoal {
                     && Senses.perceives(entity, child.getEyePosition(), null, Cue.COMPANION_CALL) != null) {
                 answeredBusy = true;
                 entity.mind().felt(EmotionEvent.COMFORTED);
-                Performances.play(entity, "joy.farewell_comfort", Facts.of("gentle"));
+                Performances.play(entity, "joy.farewell_comfort", Facts.of(""));
             }
             if (child == null || !child.isAlive()
                     || (attached() ? level().getGameTime() > seeUntil || child.independence().beat() == -2 : !remembersLeaver(child)))
@@ -395,7 +395,7 @@ public final class IndependenceLife extends DriveGoal {
         }
         if (contact == closeEnd() && (teary ? Performances.play(entity, "bittersweet.farewell_go", Facts.of(""))
                 : Performances.play(entity, "joy.farewell_go", Facts.of("")))) {
-            entity.speakCue("farewell_go");
+            entity.speakCue("farewell_go", teary ? "timid" : null);
             // The attached leaver carries the parting past the door: it rises here and fades by its own course.
             if (teary) entity.mind().feeling().begin(EmotionCourse.Kind.PARTING,
                     .15f + .25f * (entity.life().personality().temperament().attachment() - 55) / 45f, parent.getUUID(), parent.blockPosition());
@@ -625,10 +625,10 @@ public final class IndependenceLife extends DriveGoal {
         if (contact == 0) {
             // Its answer, once, by its own attachment: a glad blessing, or a sob and "come back sometimes".
             if (!attached && !Performances.play(entity, "joy.farewell_bless", Facts.of("farewell_bless"))) return;
+            if (attached && !Performances.play(entity, "sad.farewell_cry", Facts.of("farewell_cry"))) return;
             contact = 1;
             answeredBusy = true;
             entity.mind().felt(EmotionEvent.COMFORTED);
-            if (attached) Performances.play(entity, "sad.farewell_cry", Facts.of("farewell_cry"));
             GameplayLog.event(entity, "independence", "see off answer child={} attached={} attachment={} attachmentScore={} late={} distance={}",
                     seeing, attached, t.attachment(), String.format(Locale.ROOT, "%.2f", t.attached()), late, entity.distanceTo(child));
         }

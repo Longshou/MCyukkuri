@@ -1407,9 +1407,11 @@ public final class Cannibalism extends DriveGoal {
                 }
                 Performances.play(entity, "sad.offer_eat_kin", Facts.of("offer_eat"));
             } else {
+                boolean isKin = kin(data.hasUUID("Identity") ? data.getUUID("Identity") : body.getUUID(),
+                        data.hasUUID("Partner") ? data.getUUID("Partner") : null);
                 entity.mind().impulse(Sweetness.Channel.LOSS, 25 + stage * 5, null, "cannibal_guilt",
                         "cannibal:" + body.getUUID(), GriefMath.LOSS_TAU, 100);
-                Performances.play(entity, "sad.eat_kin", Facts.of("eat_kin"));
+                Performances.play(entity, "sad.eat_kin", Facts.of(isKin ? "eat_kin" : "eat_corpse"));
             }
         }
     }
@@ -1565,22 +1567,22 @@ public final class Cannibalism extends DriveGoal {
                 var t = entity.life().personality().temperament();
                 switch (StrikeCheck.partingStyle(guardAttacks, t.is(Gate.HARSH), t.cocky())) {
                     case SNORT -> {
-                        entity.forceReaction(YukkuriAction.MOOD_FLICK, "hmph", "corpse_guard_relent", FaceRules.Tier.MEDIUM);
+                        entity.forceReaction(YukkuriAction.MOOD_FLICK, "hmph", "corpse_guard_relent", null, "cocky");
                         entity.beat("corpse_guard_end", "corpse_guard_relent");
                     }
-                    case PURSED -> say("pursed", "corpse_guard_relent");
-                    case TEARY -> say("teary", "corpse_guard_relent");
+                    case PURSED -> say("pursed", "corpse_guard_relent", "plain");
+                    case TEARY -> say("teary", "corpse_guard_relent", "timid");
                 }
                 guardCooldown = RELENT_COOLDOWN;
             }
-            case "gave_up" -> { say(guardAttacks ? "teary" : "cry", "corpse_guard_give_up"); guardCooldown = GAVE_UP_COOLDOWN; }
+            case "gave_up" -> { say(guardAttacks ? "teary" : "cry", "corpse_guard_give_up", "timid"); guardCooldown = GAVE_UP_COOLDOWN; }
             case "yielded" -> guardCooldown = GAVE_UP_COOLDOWN; // its flight spoke for it (PeerDefense)
             case "no_way" -> guardCooldown = NO_WAY_COOLDOWN;
             default -> { }
         }
     }
-    private void say(String face, String line) {
-        entity.forceReaction(face, line, FaceRules.Tier.MEDIUM);
+    private void say(String face, String line, String style) {
+        entity.forceReaction(face, line, FaceRules.Tier.MEDIUM, null, style);
         entity.beat("corpse_guard_end", line);
     }
     private void hunt() {

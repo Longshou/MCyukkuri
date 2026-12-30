@@ -230,7 +230,7 @@ final class PileStand {
             // Driven back from its heap the thief is still about: it stands its ground and stares.
             case WATCH -> { if (bold) acted(Performances.play(body, "anger.pile_watch", say(""))); }
             case GIVE_WAY -> {
-                if (!whimpered) body.speak("pile_whimper");
+                if (!whimpered) body.speakTo("pile_whimper", thief);
                 whimpered = true;
             }
             case COMPLAIN -> acted(Performances.play(body, "anger.pile_friend_took", say("pile_friend_took")));

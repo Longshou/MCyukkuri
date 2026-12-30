@@ -108,7 +108,7 @@ public final class CommunityRules {
         commons.note(now, "offence_" + offence.id, offender.getUUID(), (detail == null ? "" : detail) + (witness == null ? "" : " seen_by " + witness.getUUID().toString().substring(0, 8)));
         if (witness != null) {
             witness.getLookControl().setLookAt(offender, 25, 25);
-            Performances.play(witness, "anger.rule_witnessed", Facts.of("heard"));
+            Performances.play(witness, "anger.rule_witnessed", Facts.of("rule_witnessed"));
             witness.mind().add(offence.base >= 4 ? 10 : 2, "rule_broken");
         }
         SettlementData.get(level).setDirty();

@@ -1042,7 +1042,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
 
     private void emitHelpCall() {
         var level = level();
-        entity.speakCue("hungry");
+        entity.speakCue("stuck_help");
         for (var witness : Senses.witnesses(level, entity.getEyePosition(), null, Cue.HELP_CALL, entity)) {
             var z = witness.body();
             if (z != entity && z.isAlive() && entity.life().canRecognize(z)) z.family().heardHelpCall(entity);

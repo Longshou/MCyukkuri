@@ -182,7 +182,7 @@ SAD_EVENTS = {
     'kin_plea_nuzzle', 'kin_plea_kowtow', 'kin_plea_cry', 'kin_beg', 'kin_beside', 'kin_reunion', 'kin_huddle', 'kin_lift_tense',
     'owner_welcome_hang_back', 'jealous_gave_up', 'quarrel_apology',
     'kin_comfort_come', 'kin_comfort_pressed', 'kin_comfort_received',
-    'corpse_guard_relent', 'corpse_guard_give_up', 'corpse_eater_unwilling', 'corpse_eater_ashamed',
+    'corpse_guard_relent', 'corpse_guard_give_up', 'corpse_guard_flee', 'corpse_eater_unwilling', 'corpse_eater_ashamed',
     'corpse_eater_tempt', 'corpse_eater_tempt_ashamed', 'corpse_eater_tempt_desperate', 'corpse_eater_tempt_hollow',
     'carrion_drawn', 'carrion_stench_retreat', 'kin_died_brief', 'ask_repeat_fear',
     'forage_beg_empty', 'forage_beg_timid', 'forage_beg_weary', 'forage_beg_giveup',

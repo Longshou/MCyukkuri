@@ -1558,9 +1558,11 @@ public final class OperationLife {
                 playOwnerHand(entity, beat, owner);
                 entity.pet().recordGripRelease(beat.clipTicks());
                 if (beat.boltAway()) entity.pet().stepAwayFrom(hand, 4.5, 1.15, 70);
-            } else {
+            } else if (!entity.family().adult()) {
                 // Non-owned young sobs as it drops from the hand (the cry its parent hears, Cue.RELEASED_CRY).
                 entity.speak("kin_released_sob");
+            } else {
+                playNonOwnerPutDown(hand, reason);
             }
             KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
         }

@@ -925,7 +925,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         aftermath(entity, victim, "treasure");
         // The one it belongs to loses it too, when that is someone else.
         if (lent != null && !lent.owner().equals(victim.getUUID())) victim.treasure().tellOwner(lent, entity);
-        Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
+        Performances.play(entity, "joy.good_thing_found", Facts.of("thing_snatch"));
         GameplayLog.event(entity, "treasure", "snatched victim={} item={} held={} victimHeld={} holder=mouth",
                 victim.getUUID(), stack.getItem(), count(), victim.treasure().count());
         return true;

@@ -265,7 +265,7 @@ final class FamilyFeeding {
         if (accepted) {
             if (calmForJoy()) { Performances.play(o.entity(), "joy.care_accept", Facts.of("parent_accept_care")); if (seen) Performances.play(child, "joy.care_accept_answer", Facts.of("")); }
         }
-        else { Performances.play(o.entity(), "anger.care_refused", Facts.of("")); if (seen) Performances.play(child, "sad.food_refused", Facts.of("hungry")); }
+        else { Performances.play(o.entity(), "anger.care_refused", Facts.of("")); if (seen) Performances.play(child, "sad.food_refused", Facts.of("food_refused")); }
         BirthStaging.caption(o.entity(),accepted?"回应赤油求食，去找食物":"拒绝赤油求食，转身离开");
         // The refusal is a whole visible turn away at the body's own turn rate (a Face action), not one bounded step.
         if(!accepted) Face.turnAway(o.entity(), child, 180f, "feed_refusal");
@@ -308,7 +308,7 @@ final class FamilyFeeding {
             if (portion.isEmpty()) { o.target(null); return false; }
             store(portion);careChewTicks=0;
         }
-        o.task(Task.FEED_CHILD);o.taskTicks(0);if (calmForJoy()) Performances.play(o.entity(), "joy.kin_feed", Facts.of("parent_feed_care"));
+        o.task(Task.FEED_CHILD);o.taskTicks(0);if (calmForJoy() && !o.entity().reactingTo("parent_accept_care")) Performances.play(o.entity(), "joy.kin_feed", Facts.of("parent_feed_care"));
         GameplayLog.limited(o.entity(),"family","care.start",200,"feed started child={} carrying={} source={} store={}",
                 o.target().getUUID(),carrying(),foodSource==null?null:foodSource.getUUID(),foodStore);
         BirthStaging.caption(o.entity(),"亲油接受求食，开始寻找真实食物；取得后嚼糜喂食");
@@ -658,7 +658,7 @@ final class FamilyFeeding {
         GameplayLog.event(o.entity(),"family","feed handed to meal child={} item={} mealTicks={} nutrition={}",
                 child.getUUID(),carrying(),child.life().mealTicks(),child.life().nutrition());
         o.careDecisions().complete(child,CareDecisionLedger.Need.FEED);
-        store(ItemStack.EMPTY);careChewTicks=0;if (calmForJoy()) Performances.play(o.entity(), "joy.family_share", Facts.of("share"));
+        store(ItemStack.EMPTY);careChewTicks=0;if (calmForJoy()) Performances.play(o.entity(), "joy.family_share", Facts.of("share_child"));
         return true;
     }
     private void endCare(String reason) {

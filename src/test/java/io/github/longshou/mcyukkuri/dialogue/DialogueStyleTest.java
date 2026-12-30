@@ -15,6 +15,10 @@ class DialogueStyleTest {
         return new NativeDialogue.Line(id, "k." + id, "reimu", "adult", List.of("hello"), 50, "", null, variant, null, null);
     }
 
+    private static NativeDialogue.Line entry(String id, String species, String age, String quirk, String event, String variant) {
+        return new NativeDialogue.Line(id, "k." + id, species, age, List.of(event), 50, "", quirk, variant, null, null);
+    }
+
     @Test void preferencesOrderFineGrainedStylesAndIdentities() {
         var cocky = new Temperament(50, 20, 80, 30, 20);
         assertEquals(List.of("stray_cocky", "cocky", "stray_proud", "proud", "stray", "plain"),
@@ -148,31 +152,121 @@ class DialogueStyleTest {
                 choices, List.of("simple", "plain"), List.of(), Set.of(), rng).id());
     }
 
-    @Test void resolveChoicesMergesUncoveredSharedVariantsWhileKeepingSpeciesFirst() {
-        var spPlain = line("sp_plain", null);
-        var spTimid = line("sp_timid", "timid");
-        var shPlain = new NativeDialogue.Line("sh_plain", "k.sh_plain", "*", "*", List.of("greet"), 50, "", null, "plain", null, null);
-        var shTimid = new NativeDialogue.Line("sh_timid", "k.sh_timid", "*", "*", List.of("greet"), 50, "", null, "timid", null, null);
-        var shPolite = new NativeDialogue.Line("sh_polite", "k.sh_polite", "*", "*", List.of("greet"), 50, "", null, "polite", null, null);
-        var shHurt = new NativeDialogue.Line("sh_hurt", "k.sh_hurt", "*", "*", List.of("greet"), 50, "", null, "hurt_bad", null, null);
+    @Test void resolveChoicesFillsVariantsWithFewerThanThreeOwnLines() {
+        var spPlain1 = entry("sp_plain1", "reimu", "adult", null, "greet", null);
+        var spPlain2 = entry("sp_plain2", "reimu", "adult", null, "greet", "plain");
+        var spPlain3 = entry("sp_plain3", "reimu", "adult", null, "greet", null);
+        var spTimid = entry("sp_timid", "reimu", "adult", null, "greet", "timid");
+        var shPlain = entry("sh_plain", "*", "*", null, "greet", "plain");
+        var shTimid = entry("sh_timid", "*", "*", null, "greet", "timid");
+        var shPolite = entry("sh_polite", "*", "*", null, "greet", "polite");
 
-        Map<String, List<NativeDialogue.Line>> table = Map.of(
-                "reimu/adult/greet", List.of(spPlain, spTimid),
-                "reimu/young/greet", List.of(spPlain),
-                "*/*/greet", List.of(shPlain, shTimid, shPolite, shHurt));
+        var oneOwn = Map.of(
+                "reimu/adult/greet", List.of(spPlain1),
+                "*/*/greet", List.of(shPlain, shTimid, shPolite));
+        assertEquals(List.of("sp_plain1", "sh_plain", "sh_timid", "sh_polite"),
+                NativeDialogue.resolveChoices(oneOwn, "reimu", "adult", null, "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
 
-        // Species plain (null) and timid keep first place; shared plain/timid stay out; shared polite/hurt_bad join.
-        var adult = NativeDialogue.resolveChoices(table, "reimu", "adult", null, "greet");
-        assertEquals(List.of("sp_plain", "sp_timid", "sh_polite", "sh_hurt"),
-                adult.stream().map(NativeDialogue.Line::id).toList());
-        // Baby falls back to young (only plain) and inherits shared timid/polite/hurt_bad.
-        var baby = NativeDialogue.resolveChoices(table, "reimu", "baby", null, "greet");
-        assertEquals(List.of("sp_plain", "sh_timid", "sh_polite", "sh_hurt"),
-                baby.stream().map(NativeDialogue.Line::id).toList());
+        var twoOwn = Map.of(
+                "reimu/adult/greet", List.of(spPlain1, spPlain2, spTimid),
+                "*/*/greet", List.of(shPlain, shTimid, shPolite));
+        assertEquals(List.of("sp_plain1", "sp_plain2", "sp_timid", "sh_plain", "sh_timid", "sh_polite"),
+                NativeDialogue.resolveChoices(twoOwn, "reimu", "adult", null, "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
+
+        // null and "plain" count together: 3 own plain lines keep shared plain out while timid (1) and polite (0) still join.
+        var threeOwn = Map.of(
+                "reimu/adult/greet", List.of(spPlain1, spPlain2, spPlain3, spTimid),
+                "*/*/greet", List.of(shPlain, shTimid, shPolite));
+        assertEquals(List.of("sp_plain1", "sp_plain2", "sp_plain3", "sp_timid", "sh_timid", "sh_polite"),
+                NativeDialogue.resolveChoices(threeOwn, "reimu", "adult", null, "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
+
         // Unlisted species receives the full shared pool.
-        var marisa = NativeDialogue.resolveChoices(table, "marisa", "adult", null, "greet");
-        assertEquals(List.of("sh_plain", "sh_timid", "sh_polite", "sh_hurt"),
-                marisa.stream().map(NativeDialogue.Line::id).toList());
+        assertEquals(List.of("sh_plain", "sh_timid", "sh_polite"),
+                NativeDialogue.resolveChoices(threeOwn, "marisa", "adult", null, "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
+    }
+
+    @Test void resolveChoicesCountsFallbackChildTierAndMyonQuirkLines() {
+        var yPlain1 = entry("y_plain1", "reimu", "young", null, "greet", null);
+        var yPlain2 = entry("y_plain2", "reimu", "young", null, "greet", "plain");
+        var yPlain3 = entry("y_plain3", "reimu", "young", null, "greet", null);
+        var shPlain = entry("sh_plain", "*", "*", null, "greet", "plain");
+        var shTimid = entry("sh_timid", "*", "*", null, "greet", "timid");
+
+        var childTwo = Map.of(
+                "reimu/young/greet", List.of(yPlain1, yPlain2),
+                "*/*/greet", List.of(shPlain, shTimid));
+        assertEquals(List.of("y_plain1", "y_plain2", "sh_plain", "sh_timid"),
+                NativeDialogue.resolveChoices(childTwo, "reimu", "baby", null, "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
+        assertEquals(List.of("y_plain1", "y_plain2", "sh_plain", "sh_timid"),
+                NativeDialogue.resolveChoices(childTwo, "reimu", "juvenile", null, "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
+
+        var childThree = Map.of(
+                "reimu/juvenile/greet", List.of(yPlain1, yPlain2, yPlain3),
+                "*/*/greet", List.of(shPlain, shTimid));
+        assertEquals(List.of("y_plain1", "y_plain2", "y_plain3", "sh_timid"),
+                NativeDialogue.resolveChoices(childThree, "reimu", "young", null, "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
+
+        // Myon quirk: miyo has 1 own plain (shared joins); kinbao falls back to neutral (3 own plain, so shared plain stays out).
+        var miyo1 = entry("miyo1", "myon", "adult", "miyo", "greet", null);
+        var neutral1 = entry("neu1", "myon", "adult", null, "greet", null);
+        var neutral2 = entry("neu2", "myon", "adult", null, "greet", "plain");
+        var neutral3 = entry("neu3", "myon", "adult", null, "greet", null);
+        var myonTable = Map.of(
+                "myon/adult/greet/miyo", List.of(miyo1),
+                "myon/adult/greet", List.of(neutral1, neutral2, neutral3),
+                "*/*/greet", List.of(shPlain, shTimid));
+        assertEquals(List.of("miyo1", "sh_plain", "sh_timid"),
+                NativeDialogue.resolveChoices(myonTable, "myon", "adult", "miyo", "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
+        assertEquals(List.of("neu1", "neu2", "neu3", "sh_timid"),
+                NativeDialogue.resolveChoices(myonTable, "myon", "adult", "kinbao", "greet")
+                        .stream().map(NativeDialogue.Line::id).toList());
+    }
+
+    @Test void selectLineWeightsOwnTwiceSharedWhenBothFresh() {
+        var own1 = entry("own1", "reimu", "adult", null, "greet", "plain");
+        var own2 = entry("own2", "reimu", "adult", null, "greet", "plain");
+        var sh1 = entry("sh1", "*", "*", null, "greet", "plain");
+        var sh2 = entry("sh2", "*", "*", null, "greet", "plain");
+
+        // 1 own (weight 2) + 1 shared (weight 1) -> total 3: 0,1 pick own; 2 picks shared.
+        var oneEach = List.of(own1, sh1);
+        assertEquals("own1", NativeDialogue.selectLine(oneEach, List.of("plain"), List.of(), Set.of(), b -> {
+            assertEquals(3, b); return 0;
+        }).id());
+        assertEquals("own1", NativeDialogue.selectLine(oneEach, List.of("plain"), List.of(), Set.of(), b -> {
+            assertEquals(3, b); return 1;
+        }).id());
+        assertEquals("sh1", NativeDialogue.selectLine(oneEach, List.of("plain"), List.of(), Set.of(), b -> {
+            assertEquals(3, b); return 2;
+        }).id());
+
+        // 2 own (weight 2 each) + 2 shared (weight 1 each) -> total 6.
+        var twoEach = List.of(own1, own2, sh1, sh2);
+        var picks = new java.util.ArrayList<String>();
+        for (int i = 0; i < 6; i++) {
+            int roll = i;
+            picks.add(NativeDialogue.selectLine(twoEach, List.of("plain"), List.of(), Set.of(), b -> {
+                assertEquals(6, b); return roll;
+            }).id());
+        }
+        assertEquals(List.of("own1", "own1", "own2", "own2", "sh1", "sh2"), picks);
+
+        // When own line is already recent, only shared is fresh and is picked directly.
+        assertEquals("sh1", NativeDialogue.selectLine(oneEach, List.of("plain"), List.of("k.own1"), Set.of(), b -> {
+            fail("Single fresh line must not roll RNG"); return 0;
+        }).id());
+        // When both lines are own, weighting does not change the RNG bound.
+        assertEquals("own2", NativeDialogue.selectLine(List.of(own1, own2), List.of("plain"), List.of(), Set.of(), b -> {
+            assertEquals(2, b); return 1;
+        }).id());
     }
 
     @Test void shownResolvesChineseDialogueTextAndPlaceholders() {

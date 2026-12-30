@@ -290,11 +290,11 @@ public final class UrinePuddles {
         witness.getLookControl().setLookAt(leaker, 30, 30);
         switch (action) {
             case CLEAN -> {
-                Performances.play(witness, "joy.pee_parent_comfort", Facts.of("pee_parent_comfort").to(leaker));
+                Performances.play(witness, "joy.pee_parent_comfort", Facts.of("").to(leaker));
                 witness.life().queueLeakCare(leaker.getUUID(), p.cell, true);
             }
             case COMFORT -> {
-                Performances.play(witness, "joy.pee_parent_comfort", Facts.of("pee_parent_comfort").to(leaker));
+                Performances.play(witness, "joy.pee_parent_comfort", Facts.of("").to(leaker));
                 witness.life().queueLeakCare(leaker.getUUID(), p.cell, false);
             }
             case ADMONISH -> Performances.play(witness, "anger.admonish_leak", Facts.of("pee_admonish").to(leaker));

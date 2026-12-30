@@ -133,7 +133,7 @@ public final class PeerDefense extends Goal {
                 // The fright shows at once, over any face it was holding (a smug hold must not ride the flight).
                 // A guard that flees gives its watch up with its own words; a carrion eater is ashamed to have been caught.
                 if (guarding) entity.cannibalism().guardYielded(source);
-                answerFace("puff_flee", YukkuriAction.STARTLE, "surprise", guarding ? "corpse_guard_give_up" : eatingCarrion ? "corpse_eater_ashamed" : "afraid");
+                answerFace("puff_flee", YukkuriAction.STARTLE, "surprise", guarding ? "corpse_guard_flee" : eatingCarrion ? "corpse_eater_ashamed" : "afraid");
                 var fix = perceivedFix(source);
                 stop(); entity.cannibalism().driven(source); entity.life().interrupt(); entity.fleeFrom(fix); return result;
             }
@@ -176,7 +176,7 @@ public final class PeerDefense extends Goal {
 
     /** The visible answer to a jeer that startles or makes it cry: the jeer's own performance, forced over any face it held. */
     private void jeerFlinch(boolean tearful) {
-        String line = tearful ? "shaken_after" : "";
+        String line = tearful ? "taunt_flinch_cry" : "";
         var facts = Facts.of(line).band(tearful ? "tearful" : "")
                 .whenSpoken(spoken -> GameplayLog.event(entity, "social", "jeer flinch line={} spoken={}", line, spoken));
         boolean shown = Performances.play(entity, "fear.taunt_flinch", facts);

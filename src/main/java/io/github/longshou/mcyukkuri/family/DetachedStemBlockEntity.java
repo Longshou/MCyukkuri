@@ -112,7 +112,7 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         mother.family().detached(brood.id);mother.life().personality().confiscated(player.getUUID());
         float stemMag = mother.mind().deathMag(null, null);
         if (stemMag > 0) mother.mind().felt(EmotionEvent.FAMILY_DEATH, stemMag, GriefMath.stemLossId(brood.id));
-        Performances.play(mother, "fear.stem_detached", Facts.of("family_died"));
+        Performances.play(mother, "fear.stem_detached", Facts.of("stem_detached"));
         mother.mind().feeling().mourn(null,destination);holder.sync();
         GameplayLog.world(server,"family","stem cut brood={} mother={} bottled={} juice={} progress={} pos={}",
                 brood.id,mother.getUUID(),bottle,holder.juice,String.format(java.util.Locale.ROOT,"%.2f",brood.progress()),destination);

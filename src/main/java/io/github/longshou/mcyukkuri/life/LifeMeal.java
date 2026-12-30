@@ -378,7 +378,7 @@ final class LifeMeal {
             }
         }
         if (!startMeal(food, giver, false, offered)) {
-            Performances.play(o.entity(), "neutral.food_muffled", Facts.of("food_later"));
+            Performances.play(o.entity(), "neutral.food_muffled", Facts.of("mouth_muffle"));
             return false;
         }
         if (offered != Verdict.REFUSE && Sweets.is(food)) {
@@ -734,9 +734,8 @@ final class LifeMeal {
         int hold = Math.max(10, Math.round(full * (0.45f + 0.55f * (o.personality().selfControl() / 100f))));
         dollOfferTicks = hold;
         dollOfferTarget = doll;
-        Performances.play(donor, "joy.offer_bite", Facts.of(""));
-        donor.speakCue("share");
-        donor.keepsake().beat("offer", "share", "mouth", "hold=" + hold + " food=" + mouth().getCount());
+        Performances.play(donor, "joy.offer_bite", Facts.of("share_doll"));
+        donor.keepsake().beat("offer", "share_doll", "mouth", "hold=" + hold + " food=" + mouth().getCount());
     }
 
     void tryShare() { tryShare(true); }
@@ -989,7 +988,7 @@ final class LifeMeal {
                 }
                 boolean softened = glad && !face.equals(liked ? "sparkle" : "happy");
                 // A tearful swallow only sniffs a small "tasty" through its tears; a treat keeps its line.
-                String line = guilty ? "" : chastened && finishFace.equals("pursed") ? "meal_chastened_sigh" : harmful ? "hurt" : waste ? "bitter" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
+                String line = guilty ? "" : chastened && finishFace.equals("pursed") ? "meal_chastened_sigh" : harmful ? "hurt" : waste ? "eat_waste" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
                         : guarded || defiant ? "" : grass && !liked ? "bitter"
                         : banditMeal && pleasant && fedLine.equals("fed") ? "food_delight_bandit"
                         : treat != null ? treat
@@ -1017,7 +1016,7 @@ final class LifeMeal {
                         shown = Performances.play(eater, semantic, facts);
                         if (shown && !line.isEmpty()) {
                             if (gloatNormal) eater.speakCueThen(line, null, () -> PileTheft.gloated(eater, den));
-                            else eater.speakCue(line, line.equals("fed") ? "plain" : null);
+                            else eater.speakCue(line, null);
                         }
                     } else {
                         shown = eater.showAmbient(face, "", 100);

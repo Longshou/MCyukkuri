@@ -169,9 +169,9 @@ public final class SettlementTicker {
                     if (leader == null && member.entity().getUUID().equals(group.leader)) leader = member;
                 }
                 // A real participant advances the group's existing move even while its leader is unloaded.
-                // Settlement leaders review pressure; in a family any eligible adult decides (bold/clever first).
+                // Led village leaders review pressure; in families and unled bands any eligible adult decides (bold/clever first).
                 var caller = leader;
-                if (Migration.isSimple(group)) {
+                if (!Migration.hasLeader(group)) {
                     caller = bestFamilyDecider(migrants, batch, group);
                 } else if (Migration.moving(group) && (caller == null || !Migration.joins(caller.entity(), group))) {
                     caller = first;
@@ -188,7 +188,7 @@ public final class SettlementTicker {
         } else if (!Migration.moving(group) && Migration.searching(group)) {
             for (var member : members) {
                 var entity = member.entity();
-                boolean authorized = Migration.isSettlement(group)
+                boolean authorized = Migration.hasLeader(group)
                         ? entity.getUUID().equals(group.leader)
                         : Migration.joins(entity, group) && entity.family().adult();
                 if (member.migration() && current(level, group, entity) && authorized

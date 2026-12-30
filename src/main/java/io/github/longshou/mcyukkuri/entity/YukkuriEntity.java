@@ -741,7 +741,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 Motor.fly(this, input, controlled);
                 fallDistance = 0;
             }
-        } else if (!level().isClientSide && isCrawling() && canCrawlNow() && onGround()) {
+        } else if (!level().isClientSide && isCrawling() && canCrawlNow() && onGround() && moveControl.getSpeedModifier() > 0) {
             double distance = crawlStep() * species.stride(moveControl.getSpeedModifier());
             var way = Motor.ahead(this, new Vec3(moveControl.getWantedX()-getX(), 0, moveControl.getWantedZ()-getZ()), distance);
             motor.propulsion(way.x, 0, way.z, distance);
@@ -1415,7 +1415,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     // ==== reaction holds ====
     /** The shown reaction is grief over a death (lost newborn, died kin, dying kin): the face is not replaced by another errand. */
     public boolean grieving() {
-        return bereaving() || reactionTicks > 0 && (reactionEvent.equals("family_died") || reactionEvent.equals("kin_dying"));
+        return bereaving() || reactionTicks > 0 && (reactionEvent.equals("family_died") || reactionEvent.equals("kin_dying")
+                || reactionEvent.equals("stem_detached") || reactionEvent.equals("owner_died"));
     }
 
     public boolean bereaving() { return reactionTicks > 0 && reactionEvent.equals("birth_lost"); }
@@ -2594,8 +2595,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** How long this body takes on average for what it may say to the event: the next speaker plans by it before the line itself is chosen. */
     private int expectedTicks(Utterance line) {
-        return (int) NativeDialogue.resolve(variant.dialogueSpecies(), line.tier(), myon.quirk(), mind.voice(line.event()), line.relation()).choices().stream()
-                .mapToInt(choice -> choice.ticksFor(variant.dialogueSpecies(), line.tier())).average().orElse(SpeechTurn.LINE_TICKS);
+        String tier = NativeDialogue.resolveTier(line.event(), line.tier(), false, family.pairingEligible());
+        if (tier == null) return 0;
+        return (int) NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), mind.voice(line.event()), line.relation()).choices().stream()
+                .mapToInt(choice -> choice.ticksFor(variant.dialogueSpecies(), tier)).average().orElse(SpeechTurn.LINE_TICKS);
     }
 
     private boolean sayNow(Utterance line) { return say(line, SpeechMode.NORMAL, level().getGameTime() + SpeechTurn.MAX_WAIT); }
@@ -2678,7 +2681,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean redEyeMute = !babbles && RareForms.redEye(this);
         // A newborn's first words: its kind's childish hello when it has one, else its newborn line (FamilyLife.firstWords).
         boolean first = asked.event().equals("newborn") && family.firstWords().equals("hello");
-        String tier = first ? "young" : asked.tier();
+        String tier = NativeDialogue.resolveTier(asked.event(), asked.tier(), first, family.pairingEligible());
+        if (tier == null) return lost(asked, rank(asked), "immature");
         var resolved = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(),
                 mind.voice(first ? "hello" : asked.event()), asked.relation()); // a broken mind can only scream
         String event = resolved.event();

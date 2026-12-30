@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.CarrierSlot;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.Disc;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
@@ -134,10 +135,6 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     private int behaviorTick = -1;
     private boolean behaviorPicked;
     private float rollO, pitchO;
-    /** The walk grids of this floor by foot radius and height, and the floor they were sampled from (size, turned over, what it
-     *  holds, tilt). */
-    private final Map<List<Double>, HeightGrid> grids = new HashMap<>();
-    private List<Object> gridFloor = List.of();
     /** The behaviour that ran last tick and its provider's id: what it keeps is released when another takes over. */
     private PlacedHatBehavior ran;
     private String ranId = "ground";
@@ -562,36 +559,29 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     }
     /** The tilt the walk grid's heights are taken at, in steps of this many degrees (part of its cache key). */
     private static final float GRID_TILT = 2;
-    /** Spec 6's walk grid, centred on the hat over its brim's reach; the floor-only grid is kept per foot radius until the floor
-     *  it was sampled from changed (size, turned over, tilt step). */
+    /** Spec 6's walk grid, centred on the hat over its brim's reach, sampled lazily so world blocks and riders are always read live. */
     public HeightGrid walkGrid(YukkuriEntity walker, boolean aroundRiders) {
-        double foot = Occupancy.foot(walker.getBbWidth()), tall = tallOf(walker);
+        double foot = Occupancy.foot(walker.getBbWidth());
         float roll = Math.round(roll() / GRID_TILT) * GRID_TILT, pitch = Math.round(pitch() / GRID_TILT) * GRID_TILT;
-        if (aroundRiders) return sampleGrid(foot, roll, pitch, walker, true);
-        List<Object> floor = List.of(formId(), unit(), upsideDown(), roll, pitch, walker.assetId(), BodyFootprint.yawBucket(Math.toRadians(walker.yBodyRot-getYRot())));
-        if (!floor.equals(gridFloor) || grids.size() > 8) { grids.clear(); gridFloor = floor; }
-        return grids.computeIfAbsent(List.of(Math.round(foot * 1000) / 1000.0, Math.round(tall * 100) / 100.0),
-                key -> sampleGrid(key.get(0), roll, pitch, walker, false));
+        return sampleGrid(foot, roll, pitch, walker, aroundRiders);
     }
     /** Cells of min(GRID_CELL, the foot radius) in hat units and at least 8 across the opening; each cell's height is the floor
-     *  under that foot raised to world-up at this tilt, so a slope counts toward the step a walker can take. Cells occupied by another rider are unsupported when routing around riders. */
+     *  under that foot raised to world-up at this tilt, so a slope counts toward the step a walker can take. Cells that collide with
+     *  world blocks, or with another rider when routing around riders, are unsupported. */
     private HeightGrid sampleGrid(double foot, float roll, float pitch, YukkuriEntity walker, boolean aroundRiders) {
         float[] o = profile().opening(), brim = profile().brim();
         double feet = foot / unit(), cell = Math.min(Math.min(GRID_CELL / unit(), feet), Math.min(o[1] - o[0], o[3] - o[2]) / 8);
         var tilt = new HostFrame(Vec3.ZERO, 1, 0, roll, pitch);
+        var live = frame();
         int nx = (int) Math.ceil(2 * brim[0] / cell), nz = (int) Math.ceil(2 * brim[1] / cell);
         double x0 = -nx * cell / 2, z0 = -nz * cell / 2;
-        if (!aroundRiders) return new HeightGrid(x0, z0, x0 + (nx - .5) * cell, z0 + (nz - .5) * cell, cell, (x, z) -> {
-            var height = support(new Vec3(x, 0, z), walker);
-            return height.isEmpty() ? Double.NaN : tilt.toWorld(new Vec3(x, height.getAsDouble(), z)).y;
-        });
-        // Around the riders the grid is asked once, right away, by one route search: only the cells round its way are sampled,
-        // and what the other riders and the captain hold is read once for all of them.
-        var room = profile().surface().roomAt(this, walker);
+        var room = aroundRiders ? profile().surface().roomAt(this, walker) : null;
         return HeightGrid.lazy(x0, z0, x0 + (nx - .5) * cell, z0 + (nz - .5) * cell, cell, (x, z) -> {
             var height = support(new Vec3(x, 0, z), walker);
-            if (height.isEmpty() || !room.test(new Vec3(x, height.getAsDouble(), z))) return Double.NaN;
-            return tilt.toWorld(new Vec3(x, height.getAsDouble(), z)).y;
+            if (height.isEmpty()) return Double.NaN;
+            var at = new Vec3(x, height.getAsDouble(), z);
+            if (room != null && !room.test(at) || !Motor.clearAt(walker, live.toWorld(at))) return Double.NaN;
+            return tilt.toWorld(at).y;
         });
     }
     /** The brim's top edge in 24 directions, through the current frame so a placed yaw is included. */
@@ -1169,6 +1159,64 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         now.tick(this);
         for (var p : getPassengers()) if (p instanceof YukkuriEntity rider) { rider.getNavigation().stop(); rider.fallDistance = 0; }
         profile().surface().tickRiders(this);
+        escapeBlocked();
+    }
+    private Set<YukkuriEntity> liftedRiders() {
+        var lifted = new HashSet<YukkuriEntity>();
+        for (var carrier : level().getEntitiesOfClass(YukkuriEntity.class, getBoundingBox().inflate(2)))
+            if (carrier.motor().current() instanceof Grab grab) lifted.add(grab.target());
+        return lifted;
+    }
+    /** A standing rider whose box ended up inside a block (room lost to terrain, growth or a moved host) moves one ordinary step
+     *  per tick toward the nearest clear supported spot on this hat, never teleporting. */
+    private void escapeBlocked() {
+        if (upsideDown() || getPassengers().isEmpty()) return;
+        var lifted = liftedRiders();
+        double unit = unit(), reach = 2 * Math.hypot(profile().brim()[0], profile().brim()[1]);
+        var pose = frame();
+        for (var p : getPassengers()) {
+            if (!(p instanceof YukkuriEntity y) || !Floor.standing(y) || lifted.contains(y)
+                    || y.motor().current() instanceof Walk || !riders.contains(y.getUUID())
+                    || !(Attach.of(y) instanceof AttachState.OnHost on) || on.host() != this) continue;
+            var spot = riders.spot(y.getUUID());
+            var from = spot.local();
+            if (Motor.clearAt(y, pose.toWorld(from))) continue;
+            double speed = y.crawler() ? y.crawlSpeed() : BodyAbility.of(y).walkSpeed();
+            if (speed <= 0) continue;
+            var bodyShape = shape(y);
+            FloorSearch.Surface surface = (x, z, fp) -> {
+                var h = support(new Vec3(x, 0, z), fp);
+                if (h.isEmpty()) return Double.NaN;
+                return Motor.clearAt(y, pose.toWorld(new Vec3(x, h.getAsDouble(), z))) ? h.getAsDouble() : Double.NaN;
+            };
+            var targets = FloorSearch.spots(surface, container().floorY() / unit, Occupancy.MARGIN / unit,
+                    bodyShape, Floor.others(this, y), Floor.vec(from), reach, false, ROOM_SLACK, 1);
+            if (targets.isEmpty()) targets = FloorSearch.spots(surface, container().floorY() / unit, Occupancy.MARGIN / unit,
+                    bodyShape, List.of(), Floor.vec(from), reach, false, ROOM_SLACK, 1);
+            if (targets.isEmpty()) {
+                GameplayLog.limited(this, "hat", "wall_escape_none." + y.getUUID(), 100,
+                        "rider blocked with no clear spot on hat rider={} at={}", y.getUUID(), from);
+                continue;
+            }
+            var target = targets.getFirst();
+            double dx = target.x() - from.x, dz = target.z() - from.z, dist = Math.hypot(dx, dz);
+            if (dist < 1e-6) continue;
+            double step = Math.min(dist, speed / unit);
+            Vec3 moved = null;
+            for (var dir : new double[][]{{dx / dist, dz / dist}, {Math.signum(dx), 0}, {0, Math.signum(dz)}}) {
+                if (dir[0] == 0 && dir[1] == 0) continue;
+                var candidate = new Vec3(from.x + dir[0] * step, 0, from.z + dir[1] * step);
+                var h = support(candidate, y);
+                if (h.isEmpty()) continue;
+                candidate = new Vec3(candidate.x, h.getAsDouble(), candidate.z);
+                if (Motor.clearStep(this, y, candidate)) { moved = candidate; break; }
+            }
+            if (moved == null) continue;
+            Motor.spot(this, y, moved, spot.yaw(), "wall_escape");
+            Vec3 to = moved;
+            GameplayLog.limited(this, "hat", "wall_escape." + y.getUUID(), 100,
+                    "rider moved toward clear spot rider={} from={} to={} target={}", y.getUUID(), from, to, target);
+        }
     }
     /** Ticks a rider must have been pressed on, already at the rim, before the press pushes it off; ticks before contact may
      *  seat a body squeezed off here again; the least speed (blocks a tick) it leaves with, so it clears the brim's edge; how
@@ -1187,13 +1235,11 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
      */
     void squeeze() {
         if (upsideDown() || getPassengers().isEmpty()) { crowding.clear(); clampedShoves = 0; return; }
-        var lifted = new HashSet<YukkuriEntity>();
-        for (var carrier : level().getEntitiesOfClass(YukkuriEntity.class, getBoundingBox().inflate(2)))
-            if (carrier.motor().current() instanceof Grab grab) lifted.add(grab.target());
+        var lifted = liftedRiders();
         for (var p : getPassengers()) if (p instanceof YukkuriEntity y && Floor.standing(y) && !lifted.contains(y)) {
             var spot = riders.spot(y.getUUID());
             var at = snapped(spot.local(), y);
-            if (!at.equals(spot.local())) Motor.spot(this, y, at, spot.yaw(), "rest_height");
+            if (!at.equals(spot.local()) && Motor.clearSpot(this, y, at)) Motor.spot(this, y, at, spot.yaw(), "rest_height");
         }
         if (!crowded()) { crowding.clear(); clampedShoves = 0; return; }
         var bodies = new ArrayList<YukkuriEntity>();
@@ -1296,6 +1342,11 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     /** Pressed at the rim long enough: it leaves where its foot crosses the rim, moving outward at least {@link #CLEAR_SPEED}. */
     private void squeezeOff(YukkuriEntity y, HostFrame pose, Vec3 from, Vec3 crossing, int ticks) {
         var at = pose.toWorld(crossing);
+        if (!Motor.clearAt(y, at)) {
+            GameplayLog.limited(this, "hat", "squeeze_off_blocked." + y.getUUID(), 100,
+                    "squeeze off blocked rider={} at={} pressed_ticks={} riders={}", y.getUUID(), GameplayLog.at(at), ticks, getPassengers().size());
+            return;
+        }
         var outward = at.subtract(pose.toWorld(from)).multiply(1, 0, 1);
         double speed = Math.max(outward.length(), CLEAR_SPEED);
         var slide = (outward.lengthSqr() < 1e-12 ? at.subtract(position()).multiply(1, 0, 1) : outward).normalize().scale(speed)

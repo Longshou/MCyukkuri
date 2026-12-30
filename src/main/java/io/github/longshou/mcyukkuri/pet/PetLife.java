@@ -581,7 +581,7 @@ public final class PetLife {
         if (joyDelay > 0 && --joyDelay == 0) {
             var owner = presentOwner();
             if (calm() && owner != null && Senses.sees(animal, owner) && animal.playAction("joy_jump")) {
-                Performances.play(animal, "joy.owner_reunion", Facts.of("hello").to(owner));
+                Performances.play(animal, "joy.owner_reunion", Facts.of("owner_reunion").to(owner));
             }
         }
         if (!vigilOffers.isEmpty() && !waitingAfterAbandonment()) vigilOffers.clear();

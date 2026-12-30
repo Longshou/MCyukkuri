@@ -67,7 +67,7 @@ final class LifeDoses {
     boolean takeFlour(){
         o.addNutrition(8);o.increaseDryness(20);
         flourDoses++;flourWindow=2400;sinceFlour=0;
-        if(!addicted&&flourDoses>=3){addicted=true;Performances.play(o.entity(),"body.flour_craving",Facts.of("hungry"));}
+        if(!addicted&&flourDoses>=3){addicted=true;Performances.play(o.entity(),"body.flour_craving",Facts.of("craving"));}
         return true;
     }
 

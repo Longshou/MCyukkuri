@@ -1153,8 +1153,8 @@ public final class DailyLife {
         if (current.kind == Kind.SING && current.contact % 40 == 1 && current.companion instanceof YukkuriEntity listener
                 && Participation.audience(listener, false)) {
             boolean known = YukkuriWorldData.get(level()).affinity(listener.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
-            if(known)Performances.play(listener,"joy.meet_peer",Facts.of("known_peer"));
-            else Performances.play(listener,"neutral.peer_answer",Facts.of("peer"));
+            if(known)Performances.play(listener,"joy.meet_peer",Facts.of("audience_cheer"));
+            else Performances.play(listener,"neutral.peer_answer",Facts.of("audience_cheer"));
             sendSongNote(current, listener.getX(), listener.getEyeY() + .1, listener.getZ(), .05, .05, .05);
         }
         if (current.kind == Kind.DANCE) {

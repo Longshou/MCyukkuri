@@ -389,7 +389,7 @@ public final class PitSlave {
             return ExecutorGate.Step.FAILED;
         }
         if (desperate) {
-            Performances.play(entity, "sad.forage_hungry", Facts.of("hungry"));
+            Performances.play(entity, "sad.forage_hungry", Facts.of(""));
             boolean said = entity.speakCue(entity.family().adult() ? "forage_last_resort" : "forage_last_resort_young", null, 3);
             GameplayLog.event(entity, "forage", "last resort heap={} nutrition={} said={}", cell, entity.life().nutrition(), said);
         }
