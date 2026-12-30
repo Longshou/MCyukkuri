@@ -14,6 +14,7 @@
   - `Choreography`／`Conductor` 仅承接不可分的绑定拍并在该区间持 `HARD`。
   - `Duty`／`DutyClaim`（`RULES`／`WATCH`／`SEARCH`／`SEAL`）只表示现实义务生命周期，不作序号分派。
 - **共享能力**：`GoTo`／`GoTo.Travel`、`CloseIn`、`Rendezvous`／`ContactStand`、`ParentCarry`（及 `MouthOccupancy`／`HatCustody`）、`ItemContact.take`／`ItemContact.Stand`、`Senses`／`CompanionMemory`、`SpeechTurn`、`Attempts`／`WorldSignature`、`FlightPlanner`、`Step.Wait`。
+- 用代码转头发、辫子、尾巴、耳朵或翅膀的骨头前先读[辫子制作](../../standards/yukkuri-library/BRAID.md)：谁有辫子、挣扎用哪个器官、力从末端发，都在那里；不按骨名猜。
 - 不写防御性代码：不为代码契约排除的状态加空值校验、try/catch、兜底或默认值，只在真实外部边界校验。
 - **架构红线**（命中任一条退回）：
   1. `motor/` 之外写位置、速度、朝向或骑乘；
