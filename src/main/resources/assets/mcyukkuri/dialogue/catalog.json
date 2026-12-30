@@ -43524,7 +43524,7 @@
     "events": [
       "shaken_after"
     ],
-    "ticks": 45,
+    "ticks": 48,
     "sound": "voice.original.marisa.adult.sc_shaken_after_proud_1",
     "variant": "proud"
   },
