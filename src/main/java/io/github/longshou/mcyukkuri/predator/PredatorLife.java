@@ -4197,13 +4197,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 land();
                 return;
             }
-            if (play.takeBoredExit()) {
-                GameplayLog.event(animal, "predator", "pursuit ended; prey={} prey_alive={} lost=false retaliation=false reason=bored energy={} nutrition={} health={}",
-                        prey == null ? "none" : prey.getUUID(), prey != null && prey.isAlive(),
-                        animal.life().energy(), animal.life().nutrition(), animal.getHealth());
-                landAvoidingFoe();
-                return;
-            }
             boolean lost = prey != null && lostPrey();
             // A fight is to drive a blocker off, not to kill: once it is badly hurt she leaves it.
             boolean beaten = retaliation && prey != null && prey.isAlive() && prey.body().healthRatio() <= DRIVEN_OFF;

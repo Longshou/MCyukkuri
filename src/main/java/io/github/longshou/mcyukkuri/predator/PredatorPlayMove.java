@@ -26,8 +26,6 @@ public final class PredatorPlayMove {
 
     /** Weight kept only when no alternative move is feasible (strict anti-repetition otherwise). */
     private static final double FLOOR = .2, SIGNATURE = 8;
-    /** Boredom let-go starts above this satiety margin inside the play band. */
-    static final double BORED_SATIETY = .72;
 
     /** Whether a move is physically feasible under the current ground/space checks. */
     private static boolean feasible(Move move, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible) {
@@ -62,16 +60,6 @@ public final class PredatorPlayMove {
             case LIFT_DROP -> .85;
         };
         return 1.0;
-    }
-
-    /** Whether a hunter finishing its play budget gets bored and lets the prey go alive instead of killing it. */
-    public static boolean boredLetsGo(double satiety, int boldness, int friendliness, double roll) {
-        if (satiety < BORED_SATIETY) return false;
-        double margin = Temperament.ramp(satiety, BORED_SATIETY, 1.0);
-        double warm = Temperament.ramp(friendliness, 20, 90);
-        double calm = 1 - .35 * Temperament.ramp(boldness, 40, 95);
-        double chance = Math.clamp((.25 + .45 * margin + .25 * warm) * calm, 0, .85);
-        return roll < chance;
     }
 
     /**
@@ -182,7 +170,7 @@ public final class PredatorPlayMove {
      *  close, never the hunting stoop's climb): a bolder hunter skims lower. */
     public static double nipHeight(int boldness) { return 2.2 - .7 * Temperament.ramp(boldness, 36, 90); }
 
-    /** Natural play-budget and wounded-finish ends keep the teasing touch count and smile for finishing stoops; interrupts/stops/boredom clear it. */
+    /** Natural play-budget and wounded-finish ends keep the teasing touch count and smile for the finishing kill bite; interrupts/stops clear it. */
     public static boolean resetsPlayNips(String reason) {
         return !"budget".equals(reason) && !"wounded_finish".equals(reason);
     }

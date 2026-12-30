@@ -126,7 +126,7 @@ class PredatorPlayMoveTest {
         assertEquals(Move.NIP, choose(Flavour.HAUGHTY, Move.NIP, false, false, false, 50, 40, 50, .5, .5));
     }
 
-    @Test void ageAndBoredomShapePlayAndRelease() {
+    @Test void ageShapesPlayAndMoveBias() {
         assertTrue(agePlaySpan(false, false) > agePlaySpan(true, false));
         assertTrue(agePlaySpan(true, false) > agePlaySpan(true, true));
         assertTrue(ageBudgetScale(true, false) > ageBudgetScale(true, true));
@@ -134,8 +134,6 @@ class PredatorPlayMoveTest {
         assertTrue(youngClumsyWhiff(false) > 0);
         assertTrue(ageMoveBias(Move.NIP, false, false) > ageMoveBias(Move.NIP, true, true));
         assertTrue(ageMoveBias(Move.PIN, true, true) > ageMoveBias(Move.PIN, false, false));
-        assertFalse(boredLetsGo(.5, 40, 90, 0));
-        assertTrue(boredLetsGo(.95, 40, 90, .05));
     }
 
     @Test void pinHoldStaysInItsIntervalAndGrowsWithPatience() {
@@ -205,10 +203,9 @@ class PredatorPlayMoveTest {
         assertTrue(nipHeight(90) < nipHeight(38));
     }
 
-    @Test void budgetAndWoundedFinishKeepPlayNipsAndInterruptStopsPlayPursuit() {
+    @Test void fullBudgetAlwaysContinuesIntoKillBiteWithPlaySmile() {
         assertFalse(resetsPlayNips("budget"));
         assertFalse(resetsPlayNips("wounded_finish"));
-        assertTrue(resetsPlayNips("bored"));
         assertTrue(resetsPlayNips("hunger"));
         assertTrue(resetsPlayNips("interrupted"));
         assertTrue(resetsPlayNips("stopped"));

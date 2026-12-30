@@ -88,10 +88,9 @@ final class PredatorPlay {
     /** The lift-and-drop after a snatch: -1 outside it, the stage (0 climb, 1 hover, 2 drop clip), the prey's own ground and the taunting hover left. */
     private int liftTicks = -1, liftStage, liftHover;
     private double liftGround;
-    /** Visible stop beat (e.g. bored hmph, tired sleepy, soaked confused_small) and whether boredom released the prey alive. */
+    /** Visible stop beat after a non-lethal play stop (tired sleepy, soaked confused_small). */
     private String stopCueFace = "";
     private int stopCueTicks;
-    private boolean boredExit;
 
     PredatorPlay(YukkuriEntity animal, PredatorLife life) { this.animal = animal; this.life = life; }
 
@@ -100,16 +99,10 @@ final class PredatorPlay {
     void reset() {
         playful = false; playStarted = false; playNips = 0; nipTicks = -1; nipDealt = false; nipWatchTicks = -1;
         playMove = lastPlayMove = null; skimHeading = null; swatTicks = -1; swatHit = false; pinGrounded = false;
-        nipSide = 0; nipAhead = null; stopCueFace = ""; stopCueTicks = 0; boredExit = false;
+        nipSide = 0; nipAhead = null; stopCueFace = ""; stopCueTicks = 0;
     }
-    /** Brief visible stop-reason face after a non-lethal play stop (bored, water, energy). */
+    /** Brief visible stop-reason face after a non-lethal play stop (water, energy). */
     String stopFace() { return stopCueTicks > 0 ? stopCueFace : ""; }
-    /** Consumed once by PredatorLife to end the pursuit leaving the prey alive after getting bored. */
-    boolean takeBoredExit() {
-        if (!boredExit) return false;
-        boredExit = false;
-        return true;
-    }
     /** True while the whole pursuit reads as play. */
     boolean playing() { return playful; }
     /** The one amused face the whole tease holds while any of its beats is on. */
@@ -340,8 +333,7 @@ final class PredatorPlay {
         if (--nipWatchTicks > 0) return;
         life.withdrawGoal = null;
         if (playful && animal.life().nutrition() < playFloor()) endPlay("hunger");
-        else if (playStarted && life.ticks >= playUntil) finishPlayBudget();
-        if (boredExit) { life.setPass(PredatorLife.Pass.WITHDRAW); return; }
+        else if (playStarted && life.ticks >= playUntil) endPlay("budget");
         if (playful) choosePlayMove(target);
         life.setPass(playMove == PredatorPlayMove.Move.NIP ? PredatorLife.Pass.APPROACH : PredatorLife.Pass.WITHDRAW);
     }
@@ -506,7 +498,7 @@ final class PredatorPlay {
             life.contactHold = false; life.withdrawGoal = null;
             life.phase(Task.CHASE);
             life.setPass(PredatorLife.Pass.WITHDRAW);
-            if (playful && playStarted && life.ticks >= playUntil) finishPlayBudget();
+            if (playful && playStarted && life.ticks >= playUntil) endPlay("budget");
         }
     }
     /**
@@ -664,7 +656,7 @@ final class PredatorPlay {
         life.contactHold = false; life.withdrawGoal = null;
         life.phase(Task.CHASE);
         life.setPass(held && completed ? PredatorLife.Pass.WITHDRAW : PredatorLife.Pass.APPROACH);
-        if (playful && playStarted && life.ticks >= playUntil) finishPlayBudget();
+        if (playful && playStarted && life.ticks >= playUntil) endPlay("budget");
     }
     /** One stoop of the lift-and-drop: snatch the small prey at the lips, climb over its own ground, hover, then let it fall. */
     private void liftStep(YukkuriEntity target) {
@@ -770,7 +762,7 @@ final class PredatorPlay {
                     liftTicks = -1; liftStage = 0; playMove = null;
                     life.contactHold = false; life.withdrawGoal = null;
                     life.setPass(PredatorLife.Pass.WITHDRAW);
-                    if (playful && playStarted && life.ticks >= playUntil) finishPlayBudget();
+                    if (playful && playStarted && life.ticks >= playUntil) endPlay("budget");
                     return;
                 }
                 liftTicks++;
@@ -786,7 +778,7 @@ final class PredatorPlay {
         double ageScale = PredatorPlayMove.agePlaySpan(animal.family().adult(), animal.family().elder());
         return life.huntLine() - (PLAY_SPAN_BASE + PLAY_SPAN_PATIENT * patience + PLAY_SPAN_WARMTH * warmth) * ageScale;
     }
-    /** How many hunt-elapsed {@link PredatorLife#ticks} a decided play lasts before the next landed hit is the real kill (or bored release). */
+    /** How many hunt-elapsed {@link PredatorLife#ticks} a decided play lasts before the next landed hit is the real kill. */
     private int playBudget() {
         var p = animal.life().personality();
         double patience = Temperament.ramp(p.selfControl(), 25, 85);
@@ -795,28 +787,16 @@ final class PredatorPlay {
         double ageScale = PredatorPlayMove.ageBudgetScale(animal.family().adult(), animal.family().elder());
         return (int) Math.round((PLAY_TICKS_BASE + PLAY_TICKS_PATIENT * patience + PLAY_TICKS_WARMTH * warmth) * (.5 + .5 * satiety) * ageScale);
     }
-    /** Ends a full play budget: well-fed predators may get bored and let the prey go alive; hungrier ones finish it. */
-    private void finishPlayBudget() {
-        var p = animal.life().personality();
-        double satiety = Temperament.ramp(animal.life().nutrition(), playFloor(), life.huntLine());
-        if (PredatorPlayMove.boredLetsGo(satiety, p.boldness(), p.friendliness(), animal.getRandom().nextDouble())) {
-            boredExit = true;
-            endPlay("bored");
-            return;
-        }
-        endPlay("budget");
-    }
-    /** Sets a short visible face cue when play stops for a non-kill reason so the player sees why it ended. */
+    /** Logs and (for water/energy) shows a short visible face cue when play stops so the player sees why it ended. */
     private void showStopCue(String reason) {
         String face = switch (reason) {
-            case "bored" -> StateOverrides.activity("hunt.stare", "thwarted");
             case "energy" -> "sleepy";
             case "water" -> "confused_small";
             case "hunger" -> StateOverrides.activity("hunt.stare");
             case "wounded_finish", "budget" -> StateOverrides.activity("hunt.tease");
             default -> "";
         };
-        if ("bored".equals(reason) || "energy".equals(reason) || "water".equals(reason)) {
+        if ("energy".equals(reason) || "water".equals(reason)) {
             stopCueFace = face;
             stopCueTicks = 40;
         }
