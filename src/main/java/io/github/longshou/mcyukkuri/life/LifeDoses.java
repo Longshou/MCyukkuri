@@ -14,8 +14,8 @@ final class LifeDoses {
     LifeDoses(YukkuriLife o) { this.o = o; }
 
     private int spicyTicks, sprayDelay, drugSleep;
-    private int leakCooldown, flourDoses, flourWindow, sinceFlour;
-    private boolean addicted, returnDoseBottle;
+    private int leakCooldown;
+    private boolean returnDoseBottle;
     int spicyTicks(){return spicyTicks;}
 
     int sprayDelay(){return sprayDelay;}
@@ -57,30 +57,14 @@ final class LifeDoses {
         return true;
     }
 
-    boolean addicted(){return addicted;}
-    boolean withdrawing(){return addicted&&sinceFlour>6000;}
-
-    int flourDoses(){return flourDoses;}
-
-    int sinceFlour(){return sinceFlour;}
-
     boolean takeFlour(){
         o.addNutrition(8);o.increaseDryness(20);
-        flourDoses++;flourWindow=2400;sinceFlour=0;
-        if(!addicted&&flourDoses>=3){addicted=true;Performances.play(o.entity(),"body.flour_craving",Facts.of("craving"));}
         return true;
     }
 
     void emotionTick(){
         if(leakCooldown>0)leakCooldown--;
         if(o.entity().tickCount%100==0&&distress()>=YukkuriLife.DISTRESS_LEAK)involuntaryRelease("distress",false);
-        if(flourWindow>0&&--flourWindow==0)flourDoses=0;
-        if(sinceFlour<1000000)sinceFlour++;
-        if(addicted){
-            // Withdrawal: shaking, restless, more stress, every half minute; after two game days clean the habit is gone.
-            if(withdrawing()&&sinceFlour%600==0){o.entity().mind().add(2,"flour_withdrawal");if(!o.isSleeping())Performances.play(o.entity(), "sad.flour_craving", Facts.of("craving"));}
-            if(sinceFlour>48000){addicted=false;flourDoses=0;}
-        }
     }
 
     boolean spray(){
@@ -109,11 +93,9 @@ final class LifeDoses {
     void clearReturnBottle() { returnDoseBottle = false; }
     void stopSedation() { sprayDelay = drugSleep = 0; }
     void save(CompoundTag tag) { tag.putInt("SpicyTicks",spicyTicks);tag.putInt("SprayDelay",sprayDelay);tag.putInt("DrugSleep",drugSleep);tag.putInt("LeakCooldown",leakCooldown);
-            tag.putInt("FlourDoses",flourDoses);tag.putInt("FlourWindow",flourWindow);tag.putInt("SinceFlour",sinceFlour);tag.putBoolean("Addicted",addicted);
             tag.putBoolean("ReturnDoseBottle",returnDoseBottle); }
     void load(CompoundTag tag) { spicyTicks=Math.clamp(tag.getInt("SpicyTicks"),0,240);sprayDelay=Math.clamp(tag.getInt("SprayDelay"),0,90);
-            drugSleep=Math.clamp(tag.getInt("DrugSleep"),0,600);leakCooldown=Math.clamp(tag.getInt("LeakCooldown"),0,2400);flourDoses=Math.clamp(tag.getInt("FlourDoses"),0,16);
-            flourWindow=Math.clamp(tag.getInt("FlourWindow"),0,2400);sinceFlour=Math.max(0,tag.getInt("SinceFlour"));addicted=tag.getBoolean("Addicted");
+            drugSleep=Math.clamp(tag.getInt("DrugSleep"),0,600);leakCooldown=Math.clamp(tag.getInt("LeakCooldown"),0,2400);
             returnDoseBottle=tag.getBoolean("ReturnDoseBottle"); }
 
 }
