@@ -181,4 +181,35 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.shouldReopenAttempts(10f, 20f, 4f, true, EgressPolicy.STUCK_RETRY_TICKS, false));
         assertFalse(EgressPolicy.shouldReopenAttempts(30f, 50f, 4f, true, EgressPolicy.STUCK_RETRY_TICKS, true));
     }
+
+    @Test void anOpenWayOfAnotherGoalStopsTheAlternationAndAFlatStepIsNoWay() {
+        // A boat body on a spit: while her way over the water is open nothing here scrapes, climbs or walks her back from it.
+        assertTrue(EgressPolicy.leaveToOtherWay(true, false));
+        // Ground she can simply walk out to is still taken, and with no other way the self-help weighing stands.
+        assertFalse(EgressPolicy.leaveToOtherWay(true, true));
+        assertFalse(EgressPolicy.leaveToOtherWay(false, false));
+        // Walking one level cell toward a blocked aim counts only into ground she opened herself.
+        assertFalse(EgressPolicy.levelStepLeads(false));
+        assertTrue(EgressPolicy.levelStepLeads(true));
+    }
+
+    @Test void anImpassableWayGivesPlaceToTheNext() {
+        // The leap is open, so it is taken before the water; once it failed here the crossing is next, then a call.
+        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, true, false, 20f, 10f, 80, false));
+        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, false, 20f, 10f, 80, false));
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, false, false, 20f, 10f, 80, false));
+    }
+
+    @Test void childrenComeAlongOrAreWeighedAgainstHunger() {
+        // A grown child comes down by itself; a baby, or a drop past the child's own limit, does not.
+        assertTrue(EgressPolicy.followsDown(false, 2.2, 2));
+        assertFalse(EgressPolicy.followsDown(false, 1.4, 2));
+        assertFalse(EgressPolicy.followsDown(true, 3.0, 2));
+        // Nobody left behind: go at once, however attached. Somebody left: only hunger sends her, later the more attached.
+        assertTrue(EgressPolicy.goesFromYoung(false, 24f, 100));
+        assertFalse(EgressPolicy.goesFromYoung(true, 24f, 0));
+        assertTrue(EgressPolicy.goesFromYoung(true, 10f, 0));
+        assertFalse(EgressPolicy.goesFromYoung(true, 10f, 80));
+        assertTrue(EgressPolicy.goesFromYoung(true, 1f, 100));
+    }
 }
