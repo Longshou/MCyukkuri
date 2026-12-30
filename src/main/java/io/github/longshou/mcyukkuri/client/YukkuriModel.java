@@ -732,6 +732,8 @@ public final class YukkuriModel {
     private boolean squeezeCollapsed;
     private boolean squeezeCollapseGrounded;
     private float squeezeCheekFill;
+    /** How far filling stands in the open mouth, 0..1. */
+    private float mouthPool;
     private record StruggleBone(int index, int kind, int side, int depth) {}
     private StruggleBone[] struggleBones;
     private int struggleBodyBone = -2;
@@ -740,7 +742,10 @@ public final class YukkuriModel {
     void setSqueezeCollapsed(boolean collapsed) { setSqueezeCollapsed(collapsed, false); }
     void setSqueezeCollapsed(boolean collapsed, boolean grounded) { squeezeCollapsed = collapsed; squeezeCollapseGrounded = collapsed && grounded; }
     void setSqueezeCheekFill(float fill) { squeezeCheekFill = Float.isFinite(fill) ? Math.clamp(fill, 0f, 1f) : 0f; }
-    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; squeezeCollapsed = false; squeezeCollapseGrounded = false; squeezeCheekFill = 0f; }
+    void setMouthPool(float fill) { mouthPool = Math.clamp(fill, 0f, 1f); }
+    /** Filling is on its way out of this mouth. */
+    boolean gushing() { return mouthPool > 0 || squeezeState.heave() > 0; }
+    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; squeezeCollapsed = false; squeezeCollapseGrounded = false; squeezeCheekFill = mouthPool = 0f; }
     SqueezeDeform.State squeezeState() { return squeezeState; }
     SqueezeDeform.Frame squeezeFrame() {
         if (squeezeFrame == null) {
@@ -2457,7 +2462,9 @@ public final class YukkuriModel {
                 if(wounds==injuries)wounds=new ArrayList<>(injuries);
                 wounds.add(mark);
             }
-            boolean compatible=(drawingSurfaceMarks||leakOpacity>0||contactWound!=null||floorBurn||!wounds.isEmpty()||!squeezeMarks.isEmpty())
+            float stain=entity.squeezeMouthSmear();
+            boolean mouthInk=stain>.02f||mouthPool>0;
+            boolean compatible=(drawingSurfaceMarks||leakOpacity>0||contactWound!=null||floorBurn||mouthInk||!wounds.isEmpty()||!squeezeMarks.isEmpty())
                     &&woundGeometryCompatible();
             if((drawingSurfaceMarks||leakOpacity>0)&&!compatible){
                 leakOpacity=0;
@@ -2480,9 +2487,9 @@ public final class YukkuriModel {
             // Pieces licked together sit on the head as a cracked hat before they knit, though the owner is not yet recognised.
             boolean pieces=hatDamageDraw.level()==3;
             long perfStart=WoundLod.start();
-            if(compatible&&HairWoundAssets.model(id)!=null&&(!wounds.isEmpty()||floorBurn))
+            if(compatible&&HairWoundAssets.model(id)!=null&&(!wounds.isEmpty()||floorBurn||mouthInk))
                 woundDisplay=HairWoundRenderer.prepare(entity,this,id,expression,wounds,entity.visibleSigns(),health,hairLoss,
-                        hatProp==null&&(accessory||pieces||hatMotion.equals("HAT_REMOVE")),headwear,cameraDistanceSquared(stack));
+                        hatProp==null&&(accessory||pieces||hatMotion.equals("HAT_REMOVE")),headwear,mouthInk,cameraDistanceSquared(stack));
             if(woundDisplay!=null)WoundLod.time(WoundLod.PREPARE,perfStart);
             // Taking the cap buffer here would end the body's buffer before any body vertices are written.
             hatDamageDraw.deferCaps();
@@ -2498,7 +2505,7 @@ public final class YukkuriModel {
             // The shared per-asset model keeps the last capture; every mouth-held prop, including a Myon's
             // free-mouth stick sword, must refresh it or it renders at a stale/root origin under the body.
             if(!entity.getMouthItem().isEmpty()||!entity.getMouthBodyFood().isEmpty()||!entity.getCarriedItem().isEmpty()
-                    ||entity.visibleKanroken()||mouthHolding)captureMouthAttachment();
+                    ||entity.visibleKanroken()||mouthHolding||gushing())captureMouthAttachment();
             long surfaceStart=woundDisplay==null?0:WoundLod.start();
             // The puff uses a different skin mesh; keep its clip instead of pinning the body to the sole decal.
             int soleOpacity=ExcitedLeak.soleOpacity(leakOpacity,puffAmount,entity.contactPose().equals("FIXED")||entity.contactPose().equals("SUPINE"));
@@ -2506,14 +2513,8 @@ public final class YukkuriModel {
                     ?WoundRenderer.render(entity,expression,soleOpacity,world,stack,buffer,buffers,light,overlay,drawEvidence,
                             squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed,squeezeCollapseGrounded):null;
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
-                woundDisplay.render(world,pregnancyBelly,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
-            if(!entity.profile().houseBody()&&(!wounds.isEmpty()||entity.squeezeMouthSmear()>0.02f)){
-                float tSec=(entity.level().getGameTime()+partial)/20f;
-                int rb=rootBone();
-                boolean dyingGrip=(entity.visibleSigns()&BodySigns.DYING)!=0&&entity.contactPose().equals("GRIP");
-                SqueezeCleftRenderer.render(id,wounds,entity.squeezeMouthSmear(),dyingGrip,false,squeezeCheekFill,tSec,rb>=0?world[rb]:null,
-                        squeezeState,squeezeFrame(),stack,buffers,light,overlay);
-            }
+                woundDisplay.render(world,pregnancyBelly,stain,mouthPool,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
+
             if(leakOpacity>0&&!ExcitedLeak.FLOW_FACE.equals(expression))
                 renderLeakStream(stack,buffers,light,overlay,leakOpacity);
             hatDamageDraw.drawCaps(evidenceBuffers("hat",buffers));
@@ -2625,16 +2626,11 @@ public final class YukkuriModel {
         int headwear=in.headwear();hatDamageDraw.visual(headwear);
         try{
             if(drawingWoundedBody)woundDisplay=HairWoundRenderer.prepare(key,this,id,face,wounds,packedSigns,fullness,in.hairLoss(),
-                    hatProp==null&&accessory,headwear,0f);
+                    hatProp==null&&accessory,headwear,hasRealCracks,0f);
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
             if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay,
                     squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed,squeezeCollapseGrounded);
-            if(woundDisplay!=null)woundDisplay.render(world,0,stack,buffers,light,overlay);
-            if(!house&&(!wounds.isEmpty()||hasRealCracks)){
-                int rb=rootBone();
-                SqueezeCleftRenderer.render(id,wounds,hasRealCracks?1f:0f,hasRealCracks,squeezeCollapseGrounded,0f,0f,rb>=0?world[rb]:null,
-                        squeezeState,squeezeFrame(),stack,buffers,light,overlay);
-            }
+            if(woundDisplay!=null)woundDisplay.render(world,0,hasRealCracks?1:0,0,stack,buffers,light,overlay);
             // Taken last: the body and wound passes above still write into their own buffers.
             if(look.overlay()!=null&&!hasRealCracks)renderRemainsSkin(stack,buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
             if(accessory)renderBadge(in.medal(),stack,buffers,light,overlay);

@@ -9,9 +9,11 @@ import java.util.Random;
 public final class BodyEffectLook {
     public static final int AIR_TICKS = 12;
     public static final double FLOOR_LIFT = .004;
+    /** Each splat lies this much above the one that fell before it, from landing to the end. */
+    public static final double LAYER_STEP = .0005;
 
     public enum Kind {
-        FILLING("textures/effects/leak_splat.png", 600, 100),
+        FILLING("textures/filling/generic/splat_3a.png", 600, 100),
         PUDDLE("textures/effects/leak_puddle.png", 1200, 600);
 
         public final String texture;
@@ -29,27 +31,19 @@ public final class BodyEffectLook {
 
     public record Shard(Vec velocity, float size) {}
 
-    public static boolean isSqueezeVomit(String reason) {
-        return reason != null && (reason.equals("squeeze_vomit") || reason.equals("squeeze_death_vomit"));
-    }
-
-    public static int airTicks(String reason) {
-        return isSqueezeVomit(reason) ? 28 : AIR_TICKS;
-    }
-
-    public static float maxTraceSize(String reason) {
-        return isSqueezeVomit(reason) ? 1.15f : 0.6f;
+    /** Filling pressed out of the mouth comes as lumps ({@link Gush}), everything else as loose shards. */
+    public static boolean isGush(String reason) {
+        return reason.equals("squeeze_vomit") || reason.equals("squeeze_death_vomit");
     }
 
     public static List<Shard> shards(int sourceId, long tick, String reason, float amount, float scale,
                                      Vec direction, int capacity) {
-        boolean squeezeDeath = "squeeze_death_vomit".equals(reason);
-        boolean squeezeVomit = isSqueezeVomit(reason);
+
         boolean healthLoss = reason.equals("hit") || reason.equals("leak") || reason.equals("crumb");
         float small = healthLoss ? .05f : .5f, medium = healthLoss ? .2f : 2f;
         int tier = amount <= small ? 0 : amount <= medium ? 1 : 2;
         if (reason.contains("vomit")) tier = Math.max(tier, 1);
-        int count = squeezeDeath ? 14 : squeezeVomit ? 9 : new int[]{1, 3, 5}[tier];
+        int count = new int[]{1, 3, 5}[tier];
         float base = Math.max(.12f, new float[]{.25f, .4f, .6f}[tier] * Math.min(2, scale));
         var random = new Random(31L * sourceId + tick + reason.hashCode() + Float.floatToIntBits(amount));
         var forward = lengthSquared(direction) < 1e-6 ? new Vec(0, 0, 1) : normal(direction);
@@ -60,7 +54,7 @@ public final class BodyEffectLook {
                 var horiz = normal(new Vec(forward.x(), 0, forward.z()));
                 if (lengthSquared(horiz) < 1e-4) horiz = new Vec(0, 0, 1);
                 var right = new Vec(-horiz.z(), 0, horiz.x());
-                double spread = (random.nextDouble() - .5) * (squeezeDeath ? 0.022 : 0.016);
+                double spread = (random.nextDouble() - .5) * 0.016;
                 double spd = 0.004 + random.nextDouble() * 0.009;
                 double vy = -0.010 - random.nextDouble() * 0.020;
                 var velocity = horiz.scale(spd).add(right.scale(spread)).add(new Vec(0, vy, 0));
@@ -69,20 +63,7 @@ public final class BodyEffectLook {
                 shards.add(new Shard(velocity, sz));
                 continue;
             }
-            if (squeezeVomit) {
-                var horiz = normal(new Vec(forward.x(), 0, forward.z()));
-                if (lengthSquared(horiz) < 1e-4) horiz = new Vec(0, 0, 1);
-                var right = new Vec(-horiz.z(), 0, horiz.x());
-                double spread = (random.nextDouble() - .5) * (squeezeDeath ? 0.095 : 0.06);
-                double spd = (squeezeDeath ? 0.095 : 0.072) + random.nextDouble() * (squeezeDeath ? 0.085 : 0.058);
-                double vy = (squeezeDeath ? 0.028 : 0.012) - random.nextDouble() * 0.036;
-                var velocity = horiz.scale(spd).add(right.scale(spread)).add(new Vec(0, vy, 0));
-                float sz = Math.max(squeezeDeath ? 0.19f : 0.14f,
-                        (squeezeDeath ? 0.30f : 0.22f) * Math.max(0.65f, Math.min(1.5f, scale)))
-                        * (0.78f + 0.55f * random.nextFloat());
-                shards.add(new Shard(velocity, sz));
-                continue;
-            }
+
             var lateral = normal(new Vec(random.nextDouble() - .5, 0, random.nextDouble() - .5))
                     .scale(.025 + .025 * random.nextDouble());
             var velocity = forward.scale(.045 + .025 * tier + .025 * random.nextDouble())
@@ -94,14 +75,22 @@ public final class BodyEffectLook {
     }
 
     public static Vec nextVelocity(Vec velocity) { return velocity.add(new Vec(0, -.012, 0)).scale(.92); }
-    public static Vec nextVelocity(Vec velocity, boolean vomit) {
-        return vomit ? velocity.add(new Vec(0, -.016, 0)).scale(.94) : nextVelocity(velocity);
-    }
     public static boolean touches(Vec a, Vec b) { return lengthSquared(a.sub(b)) < .16; }
     public static float traceSize(float size) { return Math.clamp(size, .12f, .6f); }
-    public static float traceSize(float size, float maxSize) { return Math.clamp(size, .12f, Math.max(.6f, maxSize)); }
     public static float mergedSize(float previous, float size) { return Math.min(.6f, previous + size); }
-    public static float mergedSize(float previous, float size, float maxSize) { return Math.min(Math.max(.6f, maxSize), previous + size); }
+
+    /** Whether filling that falls at {@code at} runs into a splat already there instead of lying over it: only well inside one at least as wide. */
+    public static boolean absorbs(Vec splat, float width, Vec at, float size) {
+        return width >= size && Math.abs(splat.y() - at.y()) < .1 && lengthSquared(splat.sub(at)) < .04 * width * width;
+    }
+    /** The width of a splat that took in another: their areas add up. */
+    public static float absorbedSize(float width, float size) { return Math.min(.6f, (float) Math.sqrt(width * width + size * size)); }
+    /** The picture of a splat first this wide (textures/filling/<palette>/splat_*.png). */
+    public static String splat(float size, boolean other) {
+        return "splat_" + (size < .16f ? 1 : size < .24f ? 2 : size < .4f ? 3 : 4) + (other ? "b" : "a");
+    }
+    /** What is left of a splat's width: it dries in from the rim over its last ticks and never turns pale. */
+    public static float dried(long age) { return (float) Math.sqrt(Kind.FILLING.alpha(age) / 255f); }
     public static float halfX(float size) { return size * .5f; }
     public static float halfZ(float size) { return size * .34f; }
 

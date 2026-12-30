@@ -13,6 +13,8 @@ import io.github.longshou.mcyukkuri.body.BodyCavity;
 import io.github.longshou.mcyukkuri.body.BodyLife;
 import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.body.BodyWound;
+import io.github.longshou.mcyukkuri.body.MouthPlacement;
+import io.github.longshou.mcyukkuri.body.SkinInk;
 import io.github.longshou.mcyukkuri.body.WoundInk;
 import io.github.longshou.mcyukkuri.body.WoundInk.Bary;
 import io.github.longshou.mcyukkuri.body.WoundInk.Piece;
@@ -51,9 +53,9 @@ final class HairWoundRenderer {
     }
     /** Everything that selects the topology of a prepared body except the face expression. */
     private record Key(String asset,List<VisibleWound> wounds,int signs,int hairLoss,
-                       boolean accessory,int headwear,boolean exposed) {
-        boolean same(String asset,List<BodyWound> list,int signs,int hairLoss,boolean accessory,int headwear){
-            if(!this.asset.equals(asset)||this.signs!=signs||this.hairLoss!=hairLoss||this.accessory!=accessory||this.headwear!=headwear
+                       boolean accessory,int headwear,boolean stained,boolean exposed) {
+        boolean same(String asset,List<BodyWound> list,int signs,int hairLoss,boolean accessory,int headwear,boolean stained){
+            if(!this.asset.equals(asset)||this.signs!=signs||this.hairLoss!=hairLoss||this.accessory!=accessory||this.headwear!=headwear||this.stained!=stained
                     ||wounds.size()!=list.size())return false;
             for(int i=0;i<list.size();i++)if(!wounds.get(i).same(list.get(i)))return false;
             return true;
@@ -80,7 +82,7 @@ final class HairWoundRenderer {
     private static final Map<Object,Entry> CACHE=new BoundedRenderCache<>(BoundedRenderCache.MAX_BODIES);
     static void clear(){CACHE.clear();WoundLod.clearOwners();}
     static Prepared prepare(Object owner,YukkuriModel model,String asset,String expression,List<BodyWound> wounds,
-                            int signs,float health,int hairLoss,boolean accessory,int headwear,float distanceSquared){
+                            int signs,float health,int hairLoss,boolean accessory,int headwear,boolean stained,float distanceSquared){
         // Leakage clocks and hat regrowth percentages do not change topology.
         // The current fit and bone pose still apply every rendered frame.
         int level=Headwear.visualLevel(headwear);
@@ -88,7 +90,7 @@ final class HairWoundRenderer {
         var geometry=model.woundExpressionKey(expression);
         boolean wantFull=WoundLod.wantsFull(owner,distanceSquared);
         var old=CACHE.get(owner);
-        boolean same=old!=null&&old.key.same(asset,wounds,signs,hairLoss,accessory,level);
+        boolean same=old!=null&&old.key.same(asset,wounds,signs,hairLoss,accessory,level,stained);
         // Common frame: nothing but possibly the expression changed, so no key, core opening or list is built.
         if(same&&old.weak==weak){
             var hit=lookup(old,wantFull,geometry);if(hit!=null)return hit;
@@ -97,11 +99,11 @@ final class HairWoundRenderer {
         var core=BodySigns.coreWound(mesh,wounds,(signs&BodySigns.CORE_HURT)!=0,health);
         if(same&&old.key.exposed==(core!=null)){
             old.weak=weak;var hit=lookup(old,wantFull,geometry);if(hit!=null)return hit;
-            return build(old,wantFull&&WoundLod.takeFullBuild(),model,asset,wounds,signs,hairLoss,accessory,core,geometry);
+            return build(old,wantFull&&WoundLod.takeFullBuild(),model,asset,wounds,signs,hairLoss,accessory,stained,core,geometry);
         }
-        var key=new Key(asset,wounds.stream().map(VisibleWound::new).toList(),signs,hairLoss,accessory,level,core!=null);
+        var key=new Key(asset,wounds.stream().map(VisibleWound::new).toList(),signs,hairLoss,accessory,level,stained,core!=null);
         var entry=new Entry(key,weak);CACHE.put(owner,entry);
-        return build(entry,wantFull&&WoundLod.takeFullBuild(),model,asset,wounds,signs,hairLoss,accessory,core,geometry);
+        return build(entry,wantFull&&WoundLod.takeFullBuild(),model,asset,wounds,signs,hairLoss,accessory,stained,core,geometry);
     }
     /** The wanted detail when already built; a full request that is not built yet falls through to the budgeted build. */
     private static Prepared lookup(Entry entry,boolean wantFull,Object geometry){
@@ -110,11 +112,11 @@ final class HairWoundRenderer {
         return null;
     }
     private static Prepared build(Entry entry,boolean full,YukkuriModel model,String asset,List<BodyWound> wounds,int signs,int hairLoss,
-                                  boolean accessory,BodyWound core,Object geometry){
+                                  boolean accessory,boolean stained,BodyWound core,Object geometry){
         var slot=entry.slot(full);
         if(slot!=null){var hit=slot.variants.get(geometry);if(hit!=null)return hit;}
         long start=WoundLod.start();
-        var result=new Prepared(model,asset,wounds,signs,hairLoss,accessory,core,slot==null?null:slot.shared,!full);
+        var result=new Prepared(model,asset,wounds,signs,hairLoss,accessory,stained,core,slot==null?null:slot.shared,!full);
         WoundLod.built(full,start);
         if(slot==null){slot=new Slot(result,geometry);if(full)entry.full=slot;else entry.simple=slot;}
         else slot.variants.put(geometry,result);
@@ -155,9 +157,10 @@ final class HairWoundRenderer {
             this.triangle=triangle;this.bary=bary;this.rest=rest;this.u=u;this.v=v;this.alpha=alpha;
         }
     }
-    /** {@code skin}: it lies on the skin of the body, on the one model triangle its corners name. */
-    private record Triangle(Corner a,Corner b,Corner c,float red,float green,float blue,float inset,boolean skin) {
-        Triangle(Corner a,Corner b,Corner c,float red,float green,float blue){this(a,b,c,red,green,blue,0,false);}
+    /** {@code skin}: it lies on the skin of the body, on the one model triangle its corners name. {@code from}: the share of what {@code shows} it at which it is out. */
+    private record Triangle(Corner a,Corner b,Corner c,float red,float green,float blue,float inset,boolean skin,SkinInk.Shows shows,float from) {
+        Triangle(Corner a,Corner b,Corner c,float red,float green,float blue){this(a,b,c,red,green,blue,0,false,SkinInk.Shows.ALWAYS,0);}
+        boolean out(float stain,float pool){return switch(shows){case ALWAYS->true;case STAIN->stain>=from;case POOL->pool>=from;};}
         Corner corner(int i){return i==0?a:i==1?b:c;}
     }
     /** A triangle of a wound as it lies on the skin of a pregnant body, and how far each of its corners is pressed in there. */
@@ -211,7 +214,7 @@ final class HairWoundRenderer {
         boolean near(Vector3f point){return front(point)&&Math.abs(new Vector3f(point).sub(anchor).dot(n))<2.5f*scale;}
         boolean near(Vector3f point,String part){return core!=null&&info.coreTunnel.contains(part)||near(point);}
         boolean open(){return wound.kind()!=WoundKind.SCAR&&profile.open();}
-        boolean skinOnly(){return wound.squeezeCrack();}
+
         boolean dent(){return wound.kind()!=WoundKind.SCAR&&wound.shape()==WoundShape.BLUNT;}
         /** Whether the triangle's projected area reaches the dent ellipse (the only place its deformation is non-zero). */
         boolean dentTouches(Vector3f a,Vector3f b,Vector3f c){
@@ -234,6 +237,8 @@ final class HairWoundRenderer {
         private static final List<Bary[]> ORIGINAL_TRIANGLE=List.<Bary[]>of(new Bary[]{A,B,C});
         final HairWoundAssets.Model info;
         final List<Cut> cuts;
+        /** Pixel pictures of filling on the skin and the face, never on hair: they open no hole. */
+        private final List<SkinInk.Decal> ink;
         final Int2ObjectOpenHashMap<List<Triangle>> patches=new Int2ObjectOpenHashMap<>();
         final Map<ResourceLocation,List<Triangle>> layers=new LinkedHashMap<>();
         /** Removed skin pieces, reversed and back-face culled: invisible from outside, solid to anything leaving through the hole. */
@@ -276,7 +281,7 @@ final class HairWoundRenderer {
         private final Vector3f[] edgePlace={new Vector3f(),new Vector3f(),new Vector3f()},edgeLight={new Vector3f(),new Vector3f(),new Vector3f()};
         final float[] triangleUv=new float[6],alpha=new float[3];
         Prepared(YukkuriModel model,String asset,List<BodyWound> wounds,int signs,int hairLoss,boolean accessory,
-                 BodyWound coreWound,Prepared donor,boolean simple){
+                 boolean stained,BodyWound coreWound,Prepared donor,boolean simple){
             this.model=model;this.simple=simple;mesh=WoundSurface.get(asset);tissue=mesh.tissueBone();info=HairWoundAssets.model(asset);deformer=mesh.deformer(wounds);
             // The expression is already applied to the live vertices and the constructor never changes them.
             source=model.woundVertices();
@@ -290,16 +295,18 @@ final class HairWoundRenderer {
             if(donor!=null&&!(donor.reusable&&isolated))donor=null;
             if(donor!=null){
                 this.wounds=donor.wounds;whole=donor.whole;sole=donor.sole;
-                cuts=donor.cuts;rigidOffsets=donor.rigidOffsets;outputs=donor.outputs;
+                cuts=donor.cuts;ink=donor.ink;rigidOffsets=donor.rigidOffsets;outputs=donor.outputs;
                 cavity=donor.cavity;
             }else{
                 this.wounds=List.copyOf(wounds);whole=HairWoundAssets.wholeBurn(wounds,info.house);
                 int foot=(signs&BodySigns.FOOT_BURNED)!=0?3:0;
                 for(var wound:wounds)if(wound.kind()==WoundKind.SCORCH&&wound.shape()==WoundShape.SOLE_BURN)foot=Math.max(foot,info.house?3:wound.severity());
                 sole=foot;
-                cuts=new ArrayList<>();rigidOffsets=new HashMap<>();outputs=new HashMap<>();
+                cuts=new ArrayList<>();ink=new ArrayList<>();rigidOffsets=new HashMap<>();outputs=new HashMap<>();
                 BodyCavity.Opening opening=null;
+                if(stained&&!info.house)ink.addAll(SkinInk.mouth(mesh,MouthPlacement.anchor(asset)));
                 for(var wound:wounds)if(!info.house&&mesh.valid(wound)){
+                    if(wound.squeezeCrack()){ink.add(SkinInk.crack(mesh,wound));continue;}
                     var profile=HairWoundAssets.profile(wound);
                     if(profile==null)continue;
                     var core=wound==coreWound?BodyCavity.opening(mesh,wound):null;if(core!=null)opening=core;
@@ -332,7 +339,7 @@ final class HairWoundRenderer {
             if(donor==null){
                 current=new PartOut();
                 walls();
-                if(!simple)for(var cut:cuts)if(cut.open()&&!cut.skinOnly())hairEdge(cut,hairLoss,accessory);
+                if(!simple)for(var cut:cuts)if(cut.open())hairEdge(cut,hairLoss,accessory);
                 outputs.put(TAIL,current);
             }
             merge(outputs.get(TAIL));
@@ -349,9 +356,10 @@ final class HairWoundRenderer {
             if(!model.woundVisible(part,hairLoss,accessory)||!part.anatomy().isEmpty()||part.name().contains("puff"))return;
             if(whole>0&&model.woundDamagedHat(part))return;
             boolean receiver=!cuts.isEmpty()&&receives(part.name());
-            if(!receiver&&sole<=whole)return;
+            boolean face=part.name().startsWith("face_"),inked=!ink.isEmpty()&&(face||part.name().equals(info.body));
+            if(!receiver&&!inked&&sole<=whole)return;
             for(int first=part.start();first<part.start()+part.count();first+=3){
-                if(part.name().startsWith("face_")&&source[first*8+7]>=-.15f)continue;
+                if(face&&source[first*8+7]>=-.15f)continue;
                 List<Bary[]> triangles=ORIGINAL_TRIANGLE;boolean changed=false;
                 if(receiver){
                     var pa=A.point(source,first,a);var pb=B.point(source,first,b);var pc=C.point(source,first,c);
@@ -373,7 +381,7 @@ final class HairWoundRenderer {
                         break;
                     }
                     boolean holed=false;
-                    for(var cut:cuts)if(!cut.skinOnly()&&cutsHole(cut)&&cut.bounds(pa,pb,pc,1.5f,part.name())){
+                    for(var cut:cuts)if(cutsHole(cut)&&cut.bounds(pa,pb,pc,1.5f,part.name())){
                         holed=true;
                         var outside=new ArrayList<Bary[]>();
                         boolean hairPart=info.hair.contains(part.name());
@@ -390,7 +398,7 @@ final class HairWoundRenderer {
                     }
                     if(changed){var base=new ArrayList<Triangle>();for(var tri:triangles)base.add(triangle(first,tri,null,1));current.patches.put(first,base);}
                     if(holed&&part.name().equals(info.body))collectRims(first,triangles,pa,pb,pc,part.name());
-                    for(var cut:cuts)if(!cut.skinOnly()&&cut.bounds(pa,pb,pc,1.25f,part.name())){
+                    for(var cut:cuts)if(cut.bounds(pa,pb,pc,1.25f,part.name())){
                         String texture=WoundInk.material(cut.wound);
                         var layer=layer(HairWoundAssets.material(texture));
                         // Only the outward facing layer receives ink. Original depth testing
@@ -403,8 +411,42 @@ final class HairWoundRenderer {
                         }
                     }
                 }
+                if(inked)lay(first,face,triangles);
                 if(sole>whole)thermal(first,part.name(),triangles,sole,true);
             }
+        }
+        /** The pictures of filling over one triangle, cut to the pieces the squeezed skin is drawn in so that they bend exactly as it does. */
+        private void lay(int first,boolean face,List<Bary[]> triangles){
+            Vector3f pa=A.point(source,first),pb=B.point(source,first),pc=C.point(source,first);
+            var skin=parts.get(info.body);
+            List<Bary[]> pieces=null;
+            for(var decal:ink){
+                var plane=decal.plane();
+                if(!plane.bounds(pa,pb,pc,1,false)||!plane.facing(pa,pb,pc)||face&&!(SkinInk.onSkin(source,skin.start(),skin.count(),pa)
+                        &&SkinInk.onSkin(source,skin.start(),skin.count(),pb)&&SkinInk.onSkin(source,skin.start(),skin.count(),pc)))continue;
+                if(pieces==null)pieces=simple?triangles:bent(first,triangles);
+                var layer=layer(HairWoundAssets.filling(mesh.assetId,decal.picture()));
+                for(var tri:pieces){
+                    var polygon=polygon(plane,first,tri);
+                    for(int band=0;band<decal.bands();band++)for(var piece:plane.ink(polygon,band,decal.bands()))
+                        layer.add(new Triangle(corner(first,piece[0],plane,1),corner(first,piece[1],plane,1),corner(first,piece[2],plane,1),
+                                255,255,255,decal.lift(),!face,decal.shows(),decal.from(band)));
+                }
+            }
+        }
+        /** These pieces of a triangle, split as finely as the squeeze splits the skin. */
+        private List<Bary[]> bent(int first,List<Bary[]> triangles){
+            float maxEdge=SqueezeDeform.skinSubdivEdge(model.squeezeFrame());
+            var split=new ArrayList<Bary[]>();
+            for(var tri:triangles){
+                Vector3f a=point(first,tri[0]),b=point(first,tri[1]),c=point(first,tri[2]);
+                SqueezeDeform.subdivideByEdge(a,b,c,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,(a0,a1,a2,b0,b1,b2,c0,c1,c2)->
+                        split.add(new Bary[]{blend(tri,a0,a1,a2),blend(tri,b0,b1,b2),blend(tri,c0,c1,c2)}));
+            }
+            return split;
+        }
+        private static Bary blend(Bary[] tri,float x,float y,float z){
+            return new Bary(tri[0].a()*x+tri[1].a()*y+tri[2].a()*z,tri[0].b()*x+tri[1].b()*y+tri[2].b()*z,tri[0].c()*x+tri[1].c()*y+tri[2].c()*z);
         }
         private void lid(Cut cut,int first,Bary[] tri){
             float[] palette=cut.core!=null?HairWoundAssets.coreColoursFor(mesh.assetId,1):HairWoundAssets.cavityColoursFor(mesh.assetId,1);
@@ -416,7 +458,7 @@ final class HairWoundRenderer {
         private List<Triangle> layer(ResourceLocation texture){return current.layers.computeIfAbsent(texture,ignored->new ArrayList<>());}
         private Vector3f point(int first,Bary bary){return bary.point(source,first);}
         private float uv(int first,Bary bary,int coordinate){return source[first*8+coordinate]*bary.a()+source[(first+1)*8+coordinate]*bary.b()+source[(first+2)*8+coordinate]*bary.c();}
-        private Corner corner(int first,Bary bary,Cut decal,float alpha){
+        private Corner corner(int first,Bary bary,WoundInk.Plane decal,float alpha){
             var point=point(first,bary);
             var corner=new Corner(first,bary,point,decal==null?uv(first,bary,3):decal.u(point),
                     decal==null?uv(first,bary,4):decal.v(point),alpha);
@@ -437,7 +479,7 @@ final class HairWoundRenderer {
         private Triangle triangle(int first,Bary[] bary,Cut decal,float alpha){
             String part=triangleParts.get(first);int tint=tint(part);
             return new Triangle(corner(first,bary[0],decal,alpha),corner(first,bary[1],decal,alpha),corner(first,bary[2],decal,alpha),
-                    tint>>16&255,tint>>8&255,tint&255,0,bodySurfacePart(part));
+                    tint>>16&255,tint>>8&255,tint&255,0,bodySurfacePart(part),SkinInk.Shows.ALWAYS,0);
         }
         /** Packed RGB multiplied into this part's base draw: whole-body burn darkens the surface instead of overlaying texture. */
         int tint(String part){
@@ -491,11 +533,11 @@ final class HairWoundRenderer {
                         corners[j]=new Corner(first,tri[j],p,u,v,coverage*weights[axis]/sum);
                         bindHair(corners[j]);
                         p.set(deformRest(part,new Vector3f(p)));
-                    }if(corners[0].alpha>0||corners[1].alpha>0||corners[2].alpha>0)layer.add(new Triangle(corners[0],corners[1],corners[2],255,255,255,0,bodySurfacePart(part)));
+                    }if(corners[0].alpha>0||corners[1].alpha>0||corners[2].alpha>0)layer.add(new Triangle(corners[0],corners[1],corners[2],255,255,255,0,bodySurfacePart(part),SkinInk.Shows.ALWAYS,0));
                 }
             }
         }
-        private List<Piece> polygon(Cut cut,int first,Bary[] tri){var out=new ArrayList<Piece>();for(var bary:tri){var p=point(first,bary);out.add(new Piece(cut.x(p),cut.y(p),bary));}return out;}
+        private List<Piece> polygon(WoundInk.Plane cut,int first,Bary[] tri){var out=new ArrayList<Piece>();for(var bary:tri){var p=point(first,bary);out.add(new Piece(cut.x(p),cut.y(p),bary));}return out;}
         private List<Bary[]> outside(Cut cut,float[][] outline,int first,Bary[] tri,List<Bary[]> removed){
             var polygon=polygon(cut,first,tri);var result=new ArrayList<Bary[]>();float[] zero={0,0};
             for(int i=0;i<outline.length;i++){
@@ -789,13 +831,14 @@ final class HairWoundRenderer {
         private static float share(OnBelly on,int piece,int corner,float x,float y,float z){
             int at=(piece*3+corner)*3;var own=on.laid.own();return own[at]*x+own[at+1]*y+own[at+2]*z;
         }
-        void render(Matrix4f[] world,float pregnancy,PoseStack stack,MultiBufferSource buffers,int light,int overlay){
+        /** {@code stain}, {@code pool}: how much of the filling at the mouth and in it is out, 0..1. */
+        void render(Matrix4f[] world,float pregnancy,float stain,float pool,PoseStack stack,MultiBufferSource buffers,int light,int overlay){
             this.world=world;pregnancyAmount=pregnancy;unroot=mesh.unroot(world,pregnancy);
             if(cavity!=null)cavity.render(world,null,pregnancy,model.bowing(),stack,model.evidenceBuffers("body",buffers),light,overlay);
             for(var entry:layers.entrySet()){
                 var buffer=buffers.getBuffer(RenderType.entityTranslucent(entry.getKey()));
                 // The face of a pregnant body rises further than its skin; the marks are drawn on the skin under it.
-                for(var tri:entry.getValue())if(!model.woundPregnancyFace(triangleParts.get(tri.a.triangle)))emit(tri,stack,buffer,light,overlay,true,true);
+                for(var tri:entry.getValue())if(tri.out(stain,pool)&&!model.woundPregnancyFace(triangleParts.get(tri.a.triangle)))emit(tri,stack,buffer,light,overlay,true,true);
             }
             if(!lids.isEmpty()){
                 var buffer=buffers.getBuffer(RenderType.entityCutout(MCYukkuri.id("textures/props/body_cavity_white.png")));

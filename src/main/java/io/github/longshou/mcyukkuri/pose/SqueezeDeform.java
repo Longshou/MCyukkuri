@@ -41,15 +41,19 @@ public final class SqueezeDeform {
     private static final float SETTLED_VEL = 0.02f;
 
     /** Combined live squeeze + wound-backed kept deformation along both axes; one authority for mesh, props, wounds, and hitbox. */
-    public record State(Mode mode, float pressure, float keptGrip, float keptClamp) {
+    public record State(Mode mode, float pressure, float keptGrip, float keptClamp, float heave) {
         public static final State NONE = new State(Mode.GRIP, 0f, 0f, 0f);
         public State {
             if (mode == null) mode = Mode.GRIP;
             pressure = Float.isFinite(pressure) ? Math.clamp(pressure, MIN_P, MAX_P) : 0f;
             keptGrip = Float.isFinite(keptGrip) ? Math.clamp(keptGrip, 0f, MAX_KEPT) : 0f;
             keptClamp = Float.isFinite(keptClamp) ? Math.clamp(keptClamp, 0f, MAX_KEPT) : 0f;
+            heave = Float.isFinite(heave) ? Math.clamp(heave, 0f, 1.2f) : 0f;
         }
-        public boolean active() { return pressure != 0f || keptGrip != 0f || keptClamp != 0f; }
+        public State(Mode mode, float pressure, float keptGrip, float keptClamp) { this(mode, pressure, keptGrip, keptClamp, 0f); }
+        /** The same grip on a body that lurches ({@link Gush#heave}). */
+        public State heaving(float amount) { return new State(mode, pressure, keptGrip, keptClamp, amount); }
+        public boolean active() { return pressure != 0f || keptGrip != 0f || keptClamp != 0f || heave != 0f; }
         public float gripTotal() { return Math.clamp(keptGrip + (mode == Mode.GRIP ? pressure : 0f), MIN_P, MAX_P); }
         public float clampTotal() { return Math.clamp(keptClamp + (mode == Mode.CLAMP ? pressure : 0f), MIN_P, MAX_P); }
         public float scaleX() { return active() ? warp(Frame.STANDARD, new Vector3f(REF_W, REF_CY, 0f)).x / REF_W : 1f; }
@@ -61,6 +65,7 @@ public final class SqueezeDeform {
             if (g != 0f) warpSingle(Mode.GRIP, g, frame, point);
             float c = clampTotal();
             if (c != 0f) warpSingle(Mode.CLAMP, c, frame, point);
+            if (heave != 0f) lurch(mode, heave, frame, point);
             return point;
         }
     }
@@ -230,6 +235,22 @@ public final class SqueezeDeform {
             point.z = z * (1f + 0.13f * p);
         }
         return point;
+    }
+
+    /** The most a retching body nods between the hands. */
+    private static final float HEAVE_RADIANS = (float) Math.toRadians(9);
+
+    /**
+     * A retching body nods forward about its middle and rises again. The skin the hands lie on keeps its place: the flanks between
+     * two hands, and all but a little of the middle under and over one.
+     */
+    private static void lurch(Mode mode, float amount, Frame frame, Vector3f point) {
+        float across = Math.clamp(point.x / frame.halfWidth, -1f, 1f);
+        float free = mode == Mode.CLAMP ? 1f - across * across : .3f + .7f * across * across;
+        float angle = -HEAVE_RADIANS * amount * free, c = (float) Math.cos(angle), s = (float) Math.sin(angle);
+        float y = point.y - frame.halfHeight, z = point.z;
+        point.y = frame.halfHeight + y * c - z * s;
+        point.z = y * s + z * c;
     }
 
     public static float skinSubdivEdge(Frame frame) {

@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.pose.cli;
 
 import com.google.gson.*;
-import io.github.longshou.mcyukkuri.body.SkinInk;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.SurfaceMark;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
@@ -69,7 +68,7 @@ final class RenderPose implements Overlays.Contact {
     private SqueezeDeform.State squeezeState=SqueezeDeform.State.NONE;
     private List<SqueezeMarks.Mark> squeezeMarks=List.of();
     /** The squeeze and the full cheeks as one, for the body and the ink on it. */
-    private SkinInk.Bend bend;
+    private ReviewMarks.Bend bend;
     /** Limbs that give way to the request's "wall" (faces around the body axis in blocks, after its yaw), built on first use. */
     private WallYield wallYield;
     private boolean wallYieldBuilt;
@@ -400,9 +399,9 @@ final class RenderPose implements Overlays.Contact {
             float pressure=sq.has("pressure")?sq.get("pressure").getAsFloat():0f;
             float kg=sq.has("keptGrip")?sq.get("keptGrip").getAsFloat():0f;
             float kc=sq.has("keptClamp")?sq.get("keptClamp").getAsFloat():0f;
-            squeezeState=new SqueezeDeform.State(mode,pressure,kg,kc);
+            squeezeState=new SqueezeDeform.State(mode,pressure,kg,kc,sq.has("heave")?sq.get("heave").getAsFloat():0f);
         }
-        bend=new SkinInk.Bend(squeezeState,squeezeFrame,request.has("cheekFill")?request.get("cheekFill").getAsFloat():0);
+        bend=new ReviewMarks.Bend(squeezeState,squeezeFrame,request.has("cheekFill")?request.get("cheekFill").getAsFloat():0);
         if(request.has("squeezeMarks")&&request.get("squeezeMarks").isJsonArray()){
             var parsed=new ArrayList<SqueezeMarks.Mark>();
             for(var raw:request.getAsJsonArray("squeezeMarks")){
@@ -687,10 +686,15 @@ final class RenderPose implements Overlays.Contact {
             }
             out.add("squeezeMarks",arr);
         }
-        if (request.has("ink")) {
+        if (request.has("filling")) {
             var arr = new JsonArray();
-            for (var raw : request.getAsJsonArray("ink")) arr.add(vertexData(ReviewMarks.ink(this, raw.getAsJsonObject(), bend, scale, turn), packed));
-            out.add("ink", arr);
+            for (var laid : ReviewMarks.filling(this, request.getAsJsonObject("filling"), bend, scale, turn)) {
+                var row = new JsonObject();
+                row.addProperty("picture", laid.picture());
+                row.add("vertices", vertexData(laid.vertices(), packed));
+                arr.add(row);
+            }
+            out.add("filling", arr);
         }
         if (packed) return new Drawn(out,output,true);
         var matrices=new JsonArray();for(var m:world){var flat=new JsonArray();for(var row:Authoring.rows(m))for(var x:row.getAsJsonArray())flat.add(x);matrices.add(flat);}out.add("world",matrices);

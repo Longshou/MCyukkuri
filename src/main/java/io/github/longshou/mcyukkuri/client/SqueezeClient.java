@@ -37,6 +37,7 @@ final class SqueezeClient {
     }
 
     static SqueezeDeform.State state(YukkuriView entity, float partialTick) {
-        return new SqueezeDeform.State(mode(entity), pressure(entity, partialTick), entity.keptGrip(), entity.keptClamp());
+        return new SqueezeDeform.State(mode(entity), pressure(entity, partialTick), entity.keptGrip(), entity.keptClamp(),
+                FillingLumps.heave(entity, partialTick));
     }
 }

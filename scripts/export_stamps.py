@@ -193,8 +193,10 @@ EXACT_OUTPUTS = {
     'source:art/props/body-marks/core_filling.py': (
         ASSETS + '/yukkuri_props/core_filling.json',
         ASSETS + '/yukkuri_props/body-index.json',
-        ASSETS + '/textures/effects/leak_splat.png',
         ASSETS + '/textures/props/core_filling*.png',
+    ),
+    'source:standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py': (
+        ASSETS + '/textures/filling/',
     ),
     'source:standards/yukkuri-library/emotes/emotes.py': (
         'standards/yukkuri-library/emotes/assembled/',

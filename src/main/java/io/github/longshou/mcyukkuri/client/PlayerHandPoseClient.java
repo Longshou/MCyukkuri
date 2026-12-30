@@ -376,7 +376,7 @@ public final class PlayerHandPoseClient {
                         turnWorld, armHalfX, armHalfZ, HandArmMath.ARM_TIP_BLOCKS);
             }
             if (goals.size() == 1 && body.squeezeMouthSmear() > 0.02f) {
-                drawHandSmear(poseStack, buffers, light, arm, body.assetId(), body.squeezeMouthSmear(), armHalfX, armHalfZ, goal);
+                drawHandSmear(poseStack, buffers, light, arm, body.assetId(), body.squeezeMouthSmear(), armHalfX, armHalfZ);
             }
         }
         poseStack.popPose();
@@ -385,34 +385,23 @@ public final class PlayerHandPoseClient {
         buffers.endBatch(RenderType.entityTranslucent(skin));
     }
 
-    /** Soft translucent ragged filling smear on the upper hand surface where a baby's gush runs (no hard bars). */
+    /** The filling left on the hand under a body whose mouth is stained. */
     private static void drawHandSmear(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,
-                                      int light, Swinging arm, String assetId, float smear, float halfX, float halfZ, HandArmMath.FirstPersonArm goal) {
-        var core = HairWoundAssets.coreColourFor(assetId);
-        var deep = HairWoundAssets.deepFillingFor(assetId);
-        int cr = Math.clamp(Math.round(core.x * 1.12f), 0, 255);
-        int cg = Math.clamp(Math.round(core.y * 1.05f), 0, 255);
-        int cb = Math.clamp(Math.round(core.z * 1.05f), 0, 255);
-        int dr = Math.clamp(Math.round(deep.x), 0, 255);
-        int dg = Math.clamp(Math.round(deep.y), 0, 255);
-        int db = Math.clamp(Math.round(deep.z), 0, 255);
-        int alpha = Math.round(210 * Math.clamp(0.45f + 0.55f * smear, 0.45f, 1f));
-        var layer = RenderType.entityTranslucent(io.github.longshou.mcyukkuri.MCYukkuri.id("textures/effects/leak_splat.png"));
+                                      int light, Swinging arm, String assetId, float smear, float halfX, float halfZ) {
+        var layer = RenderType.entityCutoutNoCull(HairWoundAssets.filling(assetId, "splat_2a"));
         var out = buffers.getBuffer(layer);
-        float s = Math.clamp(0.65f + 0.35f * smear, 0.65f, 1f);
+        float s = Math.clamp(smear * 1.6f, 0f, 1f);
         float tipY = HandArmMath.ARM_TIP_BLOCKS;
         poseStack.pushPose();
         poseStack.translate(arm.pivot.x, arm.pivot.y, arm.pivot.z);
         poseStack.mulPose(arm.turn);
         var m = poseStack.last().pose();
-        // Soft translucent wet stain on the upper wrist cap where the stream lands (remove edge-on side bar).
-        float rx = Math.min(halfX * 0.90f, 0.092f * s);
-        float rz = Math.min(halfZ * 0.90f, 0.092f * s);
-        float yTop = tipY + 0.002f;
-        out.addVertex(m, -rx, yTop, -rz * 0.4f).setColor(cr, cg, cb, alpha).setUv(0f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
-        out.addVertex(m, rx, yTop, -rz * 0.4f).setColor(cr, cg, cb, alpha).setUv(1f, 0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
-        out.addVertex(m, rx, yTop, halfZ + 0.002f).setColor(dr, dg, db, alpha).setUv(1f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
-        out.addVertex(m, -rx, yTop, halfZ + 0.002f).setColor(dr, dg, db, alpha).setUv(0f, 1f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
+        // One splat on the cap of the hand, where the lumps slide over it.
+        float r = Math.min(Math.min(halfX, halfZ) * 0.90f, 0.092f) * s, yTop = tipY + 0.002f;
+        for (int corner = 0; corner < 4; corner++) {
+            float x = corner == 0 || corner == 3 ? -1 : 1, z = corner < 2 ? -1 : 1;
+            out.addVertex(m, x * r, yTop, z * r).setColor(255, 255, 255, 255).setUv(.5f + .5f * x, .5f + .5f * z).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
+        }
         poseStack.popPose();
         buffers.endBatch(layer);
     }

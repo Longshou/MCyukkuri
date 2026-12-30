@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.body.WoundProfiles;
 import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
+import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.ArrayList;
@@ -180,58 +181,106 @@ final class ReviewMarks {
         }
     }
 
-    /**
-     * Pixel ink on the skin and the face cards of the posed, squeezed body ({@link SkinInk}). "radius" is half its size in model units,
-     * "roll" its turn in degrees; it lies at "at" (x, y seen from the front) or, with "tear", where the squeeze splits the skin next.
-     */
-    static float[] ink(RenderPose actor, JsonObject spec, SkinInk.Bend bend, float scale, Matrix4f turn) {
-        var mesh = WoundSurface.get(actor.data.get("id").getAsString());
-        BodyWound.Site site;
-        if (spec.has("tear")) {
-            var hard = new SqueezeDeform.State(SqueezeDeform.Mode.valueOf(spec.get("mode").getAsString()), 1, 0, 0);
-            site = SqueezeMarks.pickTearSites(mesh, hard, bend.frame(), false, SqueezeMarks.MAX_SQUEEZE_TEARS).get(spec.get("tear").getAsInt()).site();
-        } else {
-            var at = spec.getAsJsonArray("at");
-            var hit = mesh.ray(new Vector3f(at.get(0).getAsFloat(), at.get(1).getAsFloat(), -24), new Vector3f(0, 0, 1), null, List.of());
-            site = new BodyWound.Site(hit.triangle(), hit.u(), hit.v());
+    /** What bends the skin after the bones: the squeeze, then the cheeks held full. */
+    record Bend(SqueezeDeform.State state, SqueezeDeform.Frame frame, float cheekFill) {
+        boolean active() { return state.active() || cheekFill > .02f; }
+        void apply(Vector3f point) {
+            if (state.active()) state.warp(frame, point);
+            if (cheekFill > .02f) SqueezeDeform.applyCheekPuff(frame, cheekFill, point);
         }
-        var radius = spec.getAsJsonArray("radius");
-        var plane = new WoundInk.Plane(mesh, site, spec.has("roll") ? (float) Math.toRadians(spec.get("roll").getAsFloat()) : 0,
-                radius.get(0).getAsFloat(), radius.get(1).getAsFloat());
-        float lift = spec.get("lift").getAsFloat();
-        var model = GeometryJson.read("yukkuri_presentation/hair_wounds.json").data().getAsJsonObject("models").getAsJsonObject(mesh.assetId);
-        String body = model.get("body_part").getAsString();
-        var out = new ArrayList<Float>();
-        for (var raw : actor.data.getAsJsonArray("parts")) {
-            var part = raw.getAsJsonObject();
-            String name = part.get("name").getAsString();
-            boolean card = name.startsWith("face_");
-            if (!name.equals(body) && !card) continue;
-            int start = part.get("start").getAsInt(), end = start + part.get("count").getAsInt();
-            var layer = new Vector3f();
-            float up = Skin.faceLayerLift(name);
-            if (up > 0) {
-                for (int i = start; i < end; i += 3) if (actor.source[i * 8 + 7] < -.15f) {
-                    var p = actor.corners(i, true);
-                    layer.add(p[1].sub(p[0], new Vector3f()).cross(p[2].sub(p[0], new Vector3f())));
-                }
-                if (layer.lengthSquared() > 1e-16f) layer.normalize(up);
+    }
+
+    /** One laid picture of filling: {@code picture} names it under {@link SkinInk#TEXTURE_DIR} and the palette of the body. */
+    record Laid(String picture, float[] vertices) {}
+
+    /**
+     * The filling on this body as the game lays it ({@link SkinInk}): "tears" lists the severity of the skin split at each place the
+     * squeeze of "mode" opens (0: none), "stain" and "pool" say how much is at and in the mouth.
+     */
+    static List<Laid> filling(RenderPose actor, JsonObject spec, Bend bend, float scale, Matrix4f turn) {
+        var mesh = WoundSurface.get(actor.data.get("id").getAsString());
+        var decals = new ArrayList<SkinInk.Decal>();
+        if (spec.has("tears")) {
+            var hard = new SqueezeDeform.State(SqueezeDeform.Mode.valueOf(spec.get("mode").getAsString()), 1, 0, 0);
+            var sites = SqueezeMarks.pickTearSites(mesh, hard, bend.frame(), false, SqueezeMarks.MAX_SQUEEZE_TEARS);
+            for (int i = 0; i < spec.getAsJsonArray("tears").size(); i++) {
+                int severity = spec.getAsJsonArray("tears").get(i).getAsInt();
+                if (severity == 0) continue;
+                var site = sites.get(i).site();
+                decals.add(SkinInk.crack(mesh, new BodyWound(new UUID(0, i), WoundKind.TEAR, site.triangle(), site.u(), site.v(), severity, 1, 0, 0,
+                        severity, WoundShape.CUT, BodyWound.minPoints(severity), sites.get(i).crackAngle())));
             }
-            for (int i = start; i < end; i += 3) {
-                if (card && actor.source[i * 8 + 7] >= -.15f) continue;
-                var rest = new Vector3f[]{A.point(actor.source, i), B.point(actor.source, i), C.point(actor.source, i)};
-                if (card && !SkinInk.onSkin(mesh, rest)) continue;
-                SkinInk.paint(plane, rest, actor.corners(i, false), bend, layer, lift, (point, u, v, normal) -> {
-                            point.mul(scale);
+        }
+        float stain = spec.has("stain") ? spec.get("stain").getAsFloat() : 0, pool = spec.has("pool") ? spec.get("pool").getAsFloat() : 0;
+        if (stain > 0 || pool > 0) decals.addAll(SkinInk.mouth(mesh, new Vector3f(Rig.floats(spec.getAsJsonArray("mouth")))));
+        String body = GeometryJson.read("yukkuri_presentation/hair_wounds.json").data().getAsJsonObject("models").getAsJsonObject(mesh.assetId)
+                .get("body_part").getAsString();
+        var parts = actor.data.getAsJsonArray("parts");
+        JsonObject skin = null;
+        for (var raw : parts) if (raw.getAsJsonObject().get("name").getAsString().equals(body)) skin = raw.getAsJsonObject();
+        int from = skin.get("start").getAsInt(), many = skin.get("count").getAsInt();
+        var result = new ArrayList<Laid>();
+        for (var decal : decals) {
+            float shown = switch (decal.shows()) { case ALWAYS -> 1; case STAIN -> stain; case POOL -> pool; };
+            var out = new ArrayList<Float>();
+            for (var raw : parts) {
+                var part = raw.getAsJsonObject();
+                String name = part.get("name").getAsString();
+                boolean card = name.startsWith("face_");
+                if (!name.equals(body) && !card) continue;
+                int start = part.get("start").getAsInt(), end = start + part.get("count").getAsInt();
+                var layer = new Vector3f();
+                float up = Skin.faceLayerLift(name);
+                if (up > 0) {
+                    for (int i = start; i < end; i += 3) if (actor.source[i * 8 + 7] < -.15f) {
+                        var p = actor.corners(i, true);
+                        layer.add(p[1].sub(p[0], new Vector3f()).cross(p[2].sub(p[0], new Vector3f())));
+                    }
+                    if (layer.lengthSquared() > 1e-16f) layer.normalize(up);
+                }
+                for (int i = start; i < end; i += 3) {
+                    if (card && actor.source[i * 8 + 7] >= -.15f) continue;
+                    var rest = new Vector3f[]{A.point(actor.source, i), B.point(actor.source, i), C.point(actor.source, i)};
+                    var plane = decal.plane();
+                    if (!plane.bounds(rest[0], rest[1], rest[2], 1, false) || !plane.facing(rest[0], rest[1], rest[2])) continue;
+                    if (card && !(SkinInk.onSkin(actor.source, from, many, rest[0]) && SkinInk.onSkin(actor.source, from, many, rest[1])
+                            && SkinInk.onSkin(actor.source, from, many, rest[2]))) continue;
+                    lay(decal, shown, rest, actor.corners(i, false), bend, layer, scale, turn, out);
+                }
+            }
+            float[] vertices = new float[out.size()];
+            for (int i = 0; i < vertices.length; i++) vertices[i] = out.get(i);
+            result.add(new Laid(decal.picture(), vertices));
+        }
+        return result;
+    }
+
+    private static void lay(SkinInk.Decal decal, float shown, Vector3f[] rest, Vector3f[] posed, Bend bend, Vector3f layer, float scale, Matrix4f turn, List<Float> out) {
+        SqueezeDeform.subdivideByEdge(posed[0], posed[1], posed[2], bend.active() ? SqueezeDeform.skinSubdivEdge(bend.frame()) : 1e9f, SqueezeDeform.SUBDIV_MAX_DEPTH,
+                (a0, a1, a2, b0, b1, b2, c0, c1, c2) -> {
+                    Bary a = new Bary(a0, a1, a2), b = new Bary(b0, b1, b2), c = new Bary(c0, c1, c2);
+                    var flat = new Vector3f[]{mix(rest, a), mix(rest, b), mix(rest, c)};
+                    var drawn = new Vector3f[]{mix(posed, a), mix(posed, b), mix(posed, c)};
+                    for (var p : drawn) bend.apply(p);
+                    var normal = new Vector3f(drawn[1]).sub(drawn[0]).cross(new Vector3f(drawn[2]).sub(drawn[0]));
+                    if (normal.lengthSquared() < 1e-12f) return;
+                    normal.normalize();
+                    var plane = decal.plane();
+                    var polygon = List.of(new Piece(plane.x(flat[0]), plane.y(flat[0]), A), new Piece(plane.x(flat[1]), plane.y(flat[1]), B),
+                            new Piece(plane.x(flat[2]), plane.y(flat[2]), C));
+                    for (int band = 0; band < decal.bands(); band++) if (shown >= decal.from(band))
+                        for (var piece : plane.ink(polygon, band, decal.bands())) for (var corner : piece) {
+                            var at = mix(flat, corner);
+                            var point = mix(drawn, corner).add(layer).fma(.006f + decal.lift(), normal).mul(scale);
                             var lit = new Vector3f(normal);
                             if (turn != null) { turn.transformPosition(point); turn.transformDirection(lit); }
-                            for (float value : new float[]{point.x, point.y, point.z, u, v, lit.x, lit.y, lit.z}) out.add(value);
-                        });
-            }
-        }
-        float[] result = new float[out.size()];
-        for (int i = 0; i < result.length; i++) result[i] = out.get(i);
-        return result;
+                            for (float value : new float[]{point.x, point.y, point.z, plane.u(at), plane.v(at), lit.x, lit.y, lit.z}) out.add(value);
+                        }
+                });
+    }
+
+    private static Vector3f mix(Vector3f[] p, Bary w) {
+        return new Vector3f(p[0]).mul(w.a()).fma(w.b(), p[1]).fma(w.c(), p[2]);
     }
 
     /** Projects temporary reddened squeeze marks onto posed body skin triangles, matching {@code WoundRenderer}. */

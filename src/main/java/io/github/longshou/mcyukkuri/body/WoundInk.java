@@ -28,19 +28,15 @@ public final class WoundInk {
             least=.3f;
             anchor=mesh.anchor(wound);n=mesh.normal(wound.triangle());
             Vector3f baseU=WoundSurface.tangent(n),baseV=new Vector3f(n).cross(baseU);
-            if(Float.isFinite(wound.crackAngle())){
-                float c=(float)Math.cos(wound.crackAngle()),s=(float)Math.sin(wound.crackAngle());
-                u=new Vector3f(baseU).mul(c).fma(s,baseV).normalize();
-                v=new Vector3f(n).cross(u).normalize();
-            }else{u=baseU;v=baseV;}
+            u=baseU;v=baseV;
             center=new Vector3f(0,4.5f,.5f).mul(fitScale).add(fitOffset);
             float size=decalSize(wound);
             float openingScale=wound.shape()==WoundShape.BLUNT?.76f:1;
-            float crackWidthScale=wound.squeezeCrack()?(wound.severity()==1?.5f:wound.severity()==2?.85f:1.15f):1f;
+
             vertical=WoundProfiles.verticalScale(mesh.assetId,n);
             scale=new Vector3f(n).mul(fitScale).length();
             radiusU=coreRadius==null?profileU*size*new Vector3f(u).mul(fitScale).length():coreRadius[0]/openingScale;
-            radiusV=coreRadius==null?profileV*size*crackWidthScale*new Vector3f(v).mul(fitScale).length()*vertical:coreRadius[1]/openingScale;
+            radiusV=coreRadius==null?profileV*size*new Vector3f(v).mul(fitScale).length()*vertical:coreRadius[1]/openingScale;
             box=new float[][]{{-radiusU,-radiusV},{radiusU,-radiusV},{radiusU,radiusV},{-radiusU,radiusV}};
         }
 
@@ -96,6 +92,13 @@ public final class WoundInk {
         }
         public List<Bary[]> ink(List<Piece> polygon){
             for(int i=0;i<4;i++)polygon=clip(polygon,box[i],box[(i+1)%4],true);
+            return fan(polygon);
+        }
+        /** Strip {@code band} of {@code bands} of the picture, counted from its top. */
+        public List<Bary[]> ink(List<Piece> polygon,int band,int bands){
+            float top=radiusV*(1-2f*band/bands),low=radiusV*(1-2f*(band+1)/bands);
+            float[][] strip={{-radiusU,low},{radiusU,low},{radiusU,top},{-radiusU,top}};
+            for(int i=0;i<4;i++)polygon=clip(polygon,strip[i],strip[(i+1)%4],true);
             return fan(polygon);
         }
     }

@@ -197,6 +197,9 @@ public final class BodyLife {
         for (var wound : wounds) if (BodySigns.open(wound)) severity = Math.max(severity, wound.severity());
         return severity;
     }
+    /** After a gush the filling left at the mouth runs over the chin for the last {@code STAIN_RUN_TICKS} of {@code STAIN_TICKS}, then dries away. */
+    private static final int STAIN_TICKS=34,STAIN_RUN_TICKS=22,STAIN_DRY_TICKS=1200;
+    private int stainRun;
     public List<BodyWound> wounds(){return List.copyOf(wounds);}
     public List<SqueezeMarks.Mark> squeezeMarks(){return squeezeMarks;}
     public float keptGrip(){return keptGrip;}
@@ -369,7 +372,7 @@ public final class BodyLife {
         for(var healed:List.copyOf(wounds))if(juiceTreats(healed))entity.status().marks().healed(healed);
         wounds.removeIf(BodyLife::juiceTreats);
         cleared-=wounds.size();
-        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;squeezeMouthSmear=0f;syncSqueezeMarksNow();
+        squeezeMarks=List.of();keptGrip=0f;keptClamp=0f;squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;squeezeMouthSmear=0f;stainRun=0;syncSqueezeMarksNow();
         entity.setHealth(entity.getMaxHealth());mendFoot();refreshWounds();
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",
@@ -466,7 +469,7 @@ public final class BodyLife {
         float lost=Math.max(0f,before-entity.getHealth());
         if(lost>0f){
             String effectReason="squeeze_vomit".equals(reason)?"squeeze_vomit":"vomit";
-            if("squeeze_vomit".equals(reason))squeezeMouthSmear=1f;
+            if("squeeze_vomit".equals(reason))stainRun=STAIN_TICKS;
             BodyEffects.emit(entity,effectReason,lost,MouthPlacement.position(entity),entity.getLookAngle());
             witnessInjury(false,source==null?null:source.getEntity(),lost);
             syncSqueezeMarksNow();
@@ -546,7 +549,7 @@ public final class BodyLife {
         if(gush>0f){
             entity.setHealth(Math.max(0.02f,entity.getHealth()-gush));
         }
-        squeezeMouthSmear=1f;
+        stainRun=STAIN_TICKS;
         if(!entity.profile().houseBody())BodyEffects.emit(entity,"squeeze_death_vomit",Math.max(0.35f,gush),MouthPlacement.position(entity),entity.getLookAngle());
         squeezeCheekFill=0f;squeezeStruggle=0f;squeezeStruggleFlags=0;
         float frozenGrip=keptGrip,frozenClamp=keptClamp;
@@ -779,6 +782,10 @@ public final class BodyLife {
     }
     public void tick(){
         if(entity.level().isClientSide||!entity.isAlive())return;
+        if(stainRun>0){
+            squeezeMouthSmear=Math.max(squeezeMouthSmear,Math.min(1f,1f-(--stainRun)/(float)STAIN_RUN_TICKS));
+            syncSqueezeMarksNow();
+        }
         if(dying>0){
             entity.getNavigation().stop();
             if(entity.operations().limpInHand()){
@@ -791,8 +798,8 @@ public final class BodyLife {
             }
             if(--dying==0)finishDying();else if(dying%20==0)entity.syncBody();return;
         }
-        if(squeezeMouthSmear>0f&&dying==0){
-            squeezeMouthSmear=Math.max(0f,squeezeMouthSmear-1f/260f);
+        if(squeezeMouthSmear>0f&&stainRun==0){
+            squeezeMouthSmear=Math.max(0f,squeezeMouthSmear-1f/STAIN_DRY_TICKS);
             if(ticks%20==0||squeezeMouthSmear==0f)syncSqueezeMarksNow();
         }
         if(entity.inert())return;if(ticks++%200==0)WoundSurface.warm(entity.subspecies().assetId());

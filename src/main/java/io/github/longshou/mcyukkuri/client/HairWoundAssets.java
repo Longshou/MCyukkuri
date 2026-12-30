@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyWound;
+import io.github.longshou.mcyukkuri.body.SkinInk;
 import io.github.longshou.mcyukkuri.body.WoundInk;
 import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.body.WoundKind;
@@ -30,16 +31,13 @@ final class HairWoundAssets {
     static final class Palette {
         final Vector3f core, deep;
         final float[][] cavityColours,coreColours;
-        /** Prop look of a loose filling lump (textures/props/core_filling_<palette>.png) and the packed RGB that tints a floor splat. */
-        final String lump;
-        final int splat;
+        /** Prop look of a loose filling lump (textures/props/core_filling_<palette>.png) and the folder of the pictures of filling on skin and ground. */
+        final String lump,name;
         Palette(String name,JsonObject data){
             core=vector(data.getAsJsonArray("core_color"));
             var leak=data.getAsJsonObject("leak");
             deep=vector(leak.getAsJsonArray("deep"));
-            lump="core_filling_"+name;
-            var lit=leak.getAsJsonArray("lit");
-            splat=lit.get(0).getAsInt()<<16|lit.get(1).getAsInt()<<8|lit.get(2).getAsInt();
+            this.name=name;lump="core_filling_"+name;
             cavityColours=rows(data.getAsJsonArray("cavity_controls"));
             coreColours=rows(data.getAsJsonArray("core_levels"));
         }
@@ -137,9 +135,9 @@ final class HairWoundAssets {
     static Vector3f coreColourFor(String id){return palette(id).core;}
     /** Deep dense central-core filling RGB from the species filling palette ({@code leak.deep}). */
     static Vector3f deepFillingFor(String id){return palette(id).deep;}
-    /** The filling of the species with this model id (null: unknown source, the generic filling): its lump prop look and splat tint. */
+    /** The filling of the species with this model id (null: unknown source, the generic filling): its lump prop look and a picture of it on skin or ground. */
     static String lumpLook(String id){return palette(id).lump;}
-    static int splatTint(String id){return palette(id).splat;}
+    static ResourceLocation filling(String id,String picture){return MCYukkuri.id(SkinInk.TEXTURE_DIR+palette(id).name+"/"+picture+".png");}
     static Profile profile(BodyWound wound){var profiles=PROFILES.get(wound.kind()==WoundKind.SCAR?"tear":wound.shape().id());
         return profiles==null?null:profiles[wound.severity()];}
     static int wholeBurn(Iterable<BodyWound> wounds,boolean house){int result=0;for(var wound:wounds)

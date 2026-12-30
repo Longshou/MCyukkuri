@@ -142,8 +142,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
 
     private static String expression(YukkuriView entity) {
         if ((entity.visibleSigns() & BodySigns.DYING) != 0 && entity.contactPose().equals("GRIP")) {
-            // Immediate death face: blank lifeless eyes during last words, shut eyes in silent limp death.
-            return entity.level().getGameTime() < entity.speechEnd() ? "dying_blank" : "dying_closed";
+            // Immediate death face: blank lifeless eyes during last words, shut eyes in silent limp death, once the last filling is out.
+            return FillingLumps.gushing(entity) ? "squeezed_sob" : entity.level().getGameTime() < entity.speechEnd() ? "dying_blank" : "dying_closed";
         }
         String face = ParentCarryPresentation.expression(entity, entity.getExpressionId());
         if (FaceLibrary.openMouth(face) && !ParentCarryPresentation.openingMouth(entity)
@@ -378,7 +378,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             var heldNow=HeldItemPresentation.now(entity,partialTick);
             model.setHeldItem(heldNow!=null&&heldNow.overlay(),heldNow!=null&&heldNow.attach(),entity.vehicleHat()!=null);
             model.setStashCheeks(HeldItemPresentation.stashCheeks(entity));
-            model.setSqueezeCheekFill(preview ? 0f : entity.squeezeCheekFill());
+            model.setSqueezeCheekFill(preview ? 0f : Math.max(entity.squeezeCheekFill(), FillingLumps.cheeks(entity, partialTick)));
+            model.setMouthPool(!preview && expression.equals("squeezed_sob") ? FillingLumps.pool(entity, partialTick) : 0f);
             model.setMouthHolding(!HeldItemPresentation.stashedFull(entity)&&(HeldItemPresentation.closedGrip(entity)||!entity.getMouthBodyFood().isEmpty()||ParentCarry.mouthCarrying(entity)
                     ||operated&&!entity.getMouthItem().isEmpty()
                     ||heldNow!=null&&heldNow.mouth()));
@@ -448,6 +449,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(!preview)PuffBreath.drawn(entity,model.drawnClip(),model.drawnSeconds());
             // Captured before anything else poses this shared model (stem fruits reuse it).
             PoseTap.body(entity,start,pose.last().pose(),partialTick);
+            if(!preview&&model.gushing())FillingLumps.drawn(entity,model.mouthAttachmentPose(),model.mouthFit(),pose.last().pose());
             if(!preview)PlaytestMarkClient.observeBody(source,model,start,pose.last().pose(),partialTick,expression);
             if(!preview)PoseNeighbors.posed(source,model,start,pose.last().pose(),operated,partialTick);
             if(!preview&&!carried)ParentCarryPresentation.capture(entity,model,start,pose.last().pose(),renderedBodyYaw,partialTick);

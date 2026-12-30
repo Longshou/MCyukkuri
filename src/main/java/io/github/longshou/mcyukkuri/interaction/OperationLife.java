@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
+import io.github.longshou.mcyukkuri.pose.Gush;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
 import io.github.longshou.mcyukkuri.body.WoundKind;
@@ -1127,10 +1128,11 @@ public final class OperationLife {
                     }
                     // Hard pressure pushes filling up into the cheeks, holds back briefly, then gushes out the mouth (repeats while pressed).
                     if (!limpInHand && entity.isAlive() && !entity.profile().houseBody() && squeezeTicks >= 10) {
-                        if (gushFaceTicks > 0) gushFaceTicks--;
+                        if (gushFaceTicks > 0 && --gushFaceTicks == Gush.SLACK_TICKS) entity.showReaction("teary_frown", "", FaceRules.Tier.SHORT, actor);
                         float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                         float vomitTrait = io.github.longshou.mcyukkuri.entity.SpeciesTraits.of(entity.getVariant()).vomit();
-                        vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
+                        // Nothing gathers behind a mouth that is still emptying.
+                        if (gushFaceTicks == 0) vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
                         float cheekFill = gushFaceTicks > 0 ? 0f : SqueezeMarks.cheekFillFor(vomitBuildup);
                         entity.body().setSqueezeCheekFill(cheekFill);
                         if (vomitBuildup >= 1f) {
@@ -1138,9 +1140,9 @@ public final class OperationLife {
                             float lossUnits = SqueezeMarks.vomitLossUnits(entity.getMaxHealth(), healthRatio, force, vomitTrait);
                             float lost = entity.body().vomit(lossUnits, attack(actor), "squeeze_vomit");
                             if (lost > 0f && !entity.body().dying()) {
-                                gushFaceTicks = 12;
+                                gushFaceTicks = Gush.OPEN_TICKS + Gush.SLACK_TICKS;
                                 entity.body().setSqueezeCheekFill(0f);
-                                entity.showReaction("distaste_bleh", "", FaceRules.Tier.SHORT, actor);
+                                entity.showReaction("squeezed_sob", "", FaceRules.Tier.SHORT, actor);
                                 GameplayLog.event(entity, "interaction", "squeeze vomit; actor={} lost={} health={} trait={} force={}",
                                         operator, round2(lost), round2(entity.getHealth()), round2(vomitTrait), round2(force));
                             }

@@ -1,7 +1,7 @@
-"""Pixel textures of the squeeze: split skin with an irregular edge of filling, filling at the mouth, drops, lumps and splats.
+"""Pixel textures of filling: skin split by a squeeze with its irregular edge, filling at and in the mouth, splats on the ground.
 
 One index drawing per picture, coloured with every filling palette of hair_wounds.json, written to
-textures/squeeze/<palette>/<name>.png. Colours are opaque or absent, as on the faces. Run: <py> author.py
+textures/filling/<palette>/<name>.png. Colours are opaque or absent, as on the faces. Run: <py> author.py
 """
 import json
 from pathlib import Path
@@ -11,7 +11,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[5]
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
-OUT = ASSETS/'textures/squeeze'
+OUT = ASSETS/'textures/filling'
 
 # Index colours: k split, t torn dough (as on the existing cuts), m skin soaked by filling, d/b/l/g filling from dark to wet.
 CLEAR = '.'
@@ -78,56 +78,27 @@ def crumbs(cells, rng, points, count, far):
         put(cells, x+rng.choice((0, 1)), y+1, 'm', over=False)
 
 
-def crack(way, grade, seed):
-    """way 1: one fine split with an edge of filling; 2: several fine scratches; 3: a split that wells up and runs."""
-    rng = random.Random(f'{way}-{grade}-{seed}')
+def crack(grade, seed):
+    """One fine split with an edge of filling, longer and with a short side split from the second grade, opening a little at the third."""
+    rng = random.Random(f'1-{grade}-{seed}')
     width, height = 26, 46
     cells = grid(width, height)
     length = (12, 20, 30)[grade-1]
-    top = 2 if way == 3 else (height-length)//2
+    top = (height-length)//2
     lean = rng.uniform(.08, .2)*(1 if seed == 'a' else -1)
-    if way == 2:
-        lines = (2, 3, 5)[grade-1]
-        for n in range(lines):
-            size = rng.randint(6, 8)+grade*2
-            start = height//2+round((n-(lines-1)/2)*(7-grade))-size//2+rng.randint(-1, 1)
-            x = width//2+((n % 3)-1)*(4+(grade == 3))
-            points = split(cells, rng, x, max(2, start), min(height-3, start+size), lean*2.4, 2)
-        return cells
     points = split(cells, rng, width//2, top, top+length, lean, 1+grade, (0, 0, 2)[grade-1])
-    if grade > 1:   # a short side split leaves the main one
+    if grade > 1:
         x, y = points[len(points)*2//5]
         side = rng.choice((-1, 1))
-        branch = [(x+side*(1+k), y+1+k*2//3) for k in range(3+grade)]
-        for px, py in branch:
+        for k in range(3+grade):
+            px, py = x+side*(1+k), y+1+k*2//3
             put(cells, px, py, 'k'); put(cells, px, py+1, 'l' if px % 3 else 'm', over=False)
     crumbs(cells, rng, points, grade, 5+grade)
-    if way == 3:    # filling gathers at the lower end and runs a little way down the skin
-        x, y = points[-1]
-        for k in range((2, 5, 8)[grade-1]):
-            x += k == 4
-            put(cells, x, y+k, 'l'); put(cells, x+1, y+k, 'b' if grade > 1 else 'm')
-        end = blob('.ll.\nlglb\nlllb\n.bb.' if grade > 1 else 'll\nlb')
-        for j, row in enumerate(end):
-            for i, tone in enumerate(row):
-                if tone != CLEAR:
-                    put(cells, x-(grade > 1)+i, y+k+j, tone)
     return cells
 
 
 PICTURES = {
-    # Filling at the corners of the mouth, one picture for each corner (left and right as seen).
-    'mouth_left': blob('''
-...m....
-.mlll...
-.llllb..
-mlgllb..
-.lllbb..
-.mlbb...
-...lm...
-........
-.m......
-'''),
+    # Filling at the other corner of the mouth (seen right).
     'mouth_right': blob('''
 .....m.
 ..llm..
@@ -137,20 +108,6 @@ mlgllb..
 ...m...
 '''),
     # One corner smeared out over the cheek, a dab at the other, specks on the chin.
-    'smear': blob('''
-..m...........
-.mllm.mm......
-mllllllllm....
-.lllgglllllm..
-..mllllllllbb.
-m..mlllllbbbb.
-.....mllbbbb..
-.......mbbm...
-..m.......m...
-.lm...........
-........m.....
-.......ml.....
-'''),
     # Filling that has risen into the open mouth and comes over the lower lip.
     'pool': blob('''
 ....ll...lll..
@@ -189,64 +146,6 @@ bllllllblllllb
 ..lgllb.
 ..llllb.
 ...lbb..
-'''),
-    # The drops: gathering on the lip, letting go, falling, and the small crown where one lands.
-    'bead': blob('''
-.ll.
-llll
-lglb
-.bb.
-'''),
-    'hang': blob('''
-.l..
-.ll.
-.ll.
-llll
-lglb
-lllb
-.bb.
-'''),
-    'drop': blob('''
-..l..
-..l..
-.ll..
-.lll.
-llllb
-lgllb
-llllb
-.llb.
-'''),
-    'drop_small': blob('''
-.l.
-.l.
-lll
-lgb
-.b.
-'''),
-    'lump': blob('''
-...lll...
-.lllgglb.
-llgglllbl
-lllllllll
-lblllgllb
-llllblllb
-.bllllbb.
-...bbb...
-'''),
-    'lump_small': blob('''
-..ll..
-lggll.
-llllbl
-lbllll
-.blbb.
-'''),
-    'crown': blob('''
-b.....b.....b
-....b...l....
-..b.bb.bb.b..
-.bb.bbbbb.bb.
-.dbbbblbbbbd.
-...ddbbbdd...
 '''),
 }
 
@@ -290,10 +189,9 @@ def pictures():
     for n, (size, arms) in enumerate(((13, 2), (17, 3), (23, 4), (29, 5)), 1):
         for seed in 'ab':
             out[f'splat_{n}{seed}'] = splat(size, f'{n}{seed}', arms)
-    for way in (1, 2, 3):
-        for grade in (1, 2, 3):
-            for seed in 'ab':
-                out[f'crack_{way}_{grade}{seed}'] = crack(way, grade, seed)
+    for grade in (1, 2, 3):
+        for seed in 'ab':
+            out[f'crack_{grade}{seed}'] = crack(grade, seed)
     return out
 
 

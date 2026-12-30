@@ -186,6 +186,7 @@ TABLE += [exporter('source:'+p, p, [Path(p).parent.as_posix()+'/']) for p in [
     *['standards/yukkuri-library/drafts/care-props/'+p+'.py' for p in
       ('wear', 'supplies', 'large_nests')],
     'standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py',
+    'standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py',
 ]]
 # Menu and shop GUI atlas: its grade chips read the locked badge palettes.
 SHOP_UI = 'art/props/ui/author_shop_ui.py'
@@ -437,10 +438,6 @@ EXTRA_SOURCE_INPUTS = {
         'standards/yukkuri-library/motions/variants/lore/preview.py',
         'standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json',
     ],
-    'source:art/props/body-marks/core_filling.py': [
-        'standards/yukkuri-library/expressions/derived/faces.py',
-        'standards/yukkuri-library/tools/face_palette.py',
-    ],
     'source:art/props/predators/build.py': [
         'standards/yukkuri-library/subspecies/predator/assembled/',
         'standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py',
@@ -483,7 +480,9 @@ def table():
             row['after'] += MODEL_OWNERS+['placement-fit', 'ecology-expressions', 'motion-corrections']
         if row['id'] == HAIR_WOUNDS_SELECT:
             row['after'] += MODEL_OWNERS+['placement-fit', HAIR_WOUNDS_BUILD]
-        if row['id'] == 'source:art/props/body-marks/core_filling.py':
+        if row['id'] == 'source:standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py':
+            row['after'].append(HAIR_WOUNDS_SELECT)
+        if row['id'] in ('source:art/props/body-marks/core_filling.py', 'source:standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py'):
             row['sources'].append('standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json')
         if row['id'] == 'source:'+JUNK_HEADWEAR:
             row['after'] += MODEL_OWNERS+['placement-fit']
