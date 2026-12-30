@@ -161,7 +161,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Ticks a predator stays and eats after the kill, and stays settled after a combat kill (project design). */
     static final int EAT_PAUSE = 160;
     private static final int KILL_PAUSE = 100;
-    private static final int SWOOP_GAP = 40, CONTACT_HOLD = 2;
+    private static final int SWOOP_GAP = 40, CONTACT_HOLD = 2, SCREECH_GAP = 100;
     /** Horizontal reach (blocks) inside which a hunter below its rest line still finishes a prey it has already wounded: the 6-block pull-away
      *  after a bite plus a wounded young's flight meanwhile (project design). Beyond it the exhaustion end applies. */
     private static final double FINISH_REACH = 12;
@@ -262,7 +262,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Combat (true) is a continuous defensive fight that never feeds or depends on hunger; predation (false) is bite, then eat. */
     private boolean retaliation;
     Pass pass = Pass.APPROACH;
-    int passTicks, lastHit = -SWOOP_GAP, hits;
+    int passTicks, lastHit = -SWOOP_GAP, lastScreech = -SCREECH_GAP, hits;
     private int restTicks, pendingRest;
     private double rainRestTarget;
     private boolean returnDiverted;
@@ -3055,10 +3055,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     private void screech(LivingEntity target) {
+        screech(target, "territory");
+    }
+
+    private void screech(LivingEntity target, String kind) {
         Performances.play(animal, "anger.predator_screech", Facts.of(Behaviors.PREDATOR_SCREECH));
         animal.getLookControl().setLookAt(target, 30, 30);
-        GameplayLog.event(animal, "predator", "territory screech target={} boldness={}",
-                target.getUUID(), animal.life().personality().boldness());
+        GameplayLog.event(animal, "predator", "{} screech target={} boldness={}",
+                kind, target.getUUID(), animal.life().personality().boldness());
     }
 
     /** The warning and yielding screech hold the beat they always had (the authored threat-display length), played with the wings and the stare, never the puff. */
@@ -3294,7 +3298,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             roofTactic = null; roofProbe = null;
         }
         if (task != Task.SEARCH_PREY) { searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0; }
-        ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; missedStoops = 0; preyEvidence.clear();
+        ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; lastScreech = -SCREECH_GAP; hits = 0; missedStoops = 0; preyEvidence.clear();
         nearestYet = Double.MAX_VALUE;
         stallTicks = 0; stallBestDist = Double.MAX_VALUE; stallGoal = null;
         returnDiverted = false;
@@ -4679,8 +4683,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (task != Task.CHASE || prey != target) return;
                 boolean high = animal.getY() >= at.y + Math.min(height, 2.5) - .3;
                 if (cooled && seesPrey(target)
-                        && (horizontal < 36 && (high || passTicks > 60) || horizontal < 9 && height < 2))
+                        && (horizontal < 36 && (high || passTicks > 60) || horizontal < 9 && height < 2)) {
+                    if (!play.playing() && !animal.hasReaction() && ticks - lastScreech >= SCREECH_GAP) {
+                        lastScreech = ticks;
+                        screech(target, "swoop");
+                    }
                     setPass(Pass.STOOP);
+                }
             }
             case STOOP -> {
                 phase(Task.DIVE);

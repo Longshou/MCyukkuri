@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import java.util.Comparator;
@@ -26,11 +27,28 @@ public final class Keepsakes {
 
     private Keepsakes() {}
 
-    /** The one doll-specific predicate; other keepsakes can join here later. */
+    /** True when this species has a doll item of its own ({@code reimu_doll} / {@code marisa_doll}). */
+    public static boolean hasOwnKindDoll(YukkuriVariant variant) {
+        return variant == YukkuriVariant.REIMU || variant == YukkuriVariant.MARISA;
+    }
+
+    /**
+     * Pure taste-and-mood gate for species without a doll item of their own; delegates to {@link DollTaste#likesDoll}.
+     */
+    public static boolean likesDoll(int attachment, int friendliness, double timid, int boldness,
+                                    double affectionNeed, double affectionThreshold, float unease, boolean angry) {
+        return DollTaste.likesDoll(attachment, friendliness, timid, boldness, affectionNeed, affectionThreshold, unease, angry);
+    }
+
+    /** The one doll-specific predicate: Reimu/Marisa keep their own-kind fondness; other species go by taste and mood. */
     public static boolean fond(YukkuriEntity entity, ItemStack stack) {
         if (stack.isEmpty() || !Facilities.doll(stack)) return false;
-        var variant = entity.getVariant();
-        return variant == YukkuriVariant.REIMU || variant == YukkuriVariant.MARISA;
+        if (hasOwnKindDoll(entity.getVariant())) return true;
+        var p = entity.life().personality();
+        var t = p.temperament();
+        boolean angry = entity.mind().feeling().kind() == EmotionCourse.Kind.RAGE;
+        return likesDoll(t.attachment(), t.friendliness(), t.timid(), t.boldness(),
+                entity.dailyLife().affectionNeed(), p.affectionThreshold(), entity.mind().unease(), angry);
     }
 
     /** True when the doll matches this body's own species. */
@@ -44,13 +62,13 @@ public final class Keepsakes {
     }
 
     /**
-     * A clever child only treats a doll of its own kind as kin; a dull child (intelligence < 40)
-     * or a baby takes any doll for kin.
+     * A clever Reimu/Marisa child only treats a doll of its own kind as kin; a dull child (intelligence < 40)
+     * or a baby takes any doll for kin. Species without their own doll item accept any doll they are fond of.
      */
     public static boolean kinDoll(YukkuriEntity entity, ItemStack stack) {
         if (!fond(entity, stack)) return false;
         if (entity.family().stage() == FamilyLife.Stage.BABY || entity.life().personality().intelligence() < 40) return true;
-        return ownKindDoll(entity, stack);
+        return !hasOwnKindDoll(entity.getVariant()) || ownKindDoll(entity, stack);
     }
 
     /** Bold, unattached bodies never seek comfort or talk to a doll. */
