@@ -220,8 +220,10 @@ public final class SettlementSociety {
                         if (said && line != null && line.events().contains("pit_order")
                                 && witness.isAlive() && sameGroup(slave, witness) && accepted(witness)
                                 && slave.settlement().society().slave()
-                                && Senses.perceives(slave, witness.getEyePosition(), null, Cue.COMPANION_CALL) != null)
+                                && Senses.perceives(slave, witness.getEyePosition(), null, Cue.COMPANION_CALL) != null) {
                             slave.settlement().society().orderedBy(witness);
+                            slave.speakResolved("pit_slave_submit", 2, ignored -> {});
+                        }
                     }));
                 } else Performances.play(witness, "anger.pit_order", Facts.of(""));
                 YukkuriWorldData.get(level()).relate(witness.getUUID(), slave.getUUID(), -1);
@@ -229,7 +231,7 @@ public final class SettlementSociety {
             float before = slave.life().hygiene();
             slave.life().changeHygiene(-3);
             slave.mind().feltSlavePressure(EmotionEvent.SUBMITTED);
-            Performances.play(slave, "sad.pit_mockery", Facts.of("")); // it already answered the assignment
+            Performances.play(slave, "sad.pit_mockery", Facts.of(ordered ? "" : "pit_slave_submit"));
             GameplayLog.event(slave, "settlement", "pit mockery witnesses={} excretor={} hygiene={} -> {}", witnesses.size(), entity.getUUID(),
                     before, slave.life().hygiene());
         }

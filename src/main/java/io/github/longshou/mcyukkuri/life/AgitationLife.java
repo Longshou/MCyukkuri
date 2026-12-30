@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.family.PentUpMath;
+import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -690,6 +691,8 @@ public final class AgitationLife {
             entity.speak("rapem_victim_safe");
             entity.pet().addStress(8);
             entity.life().spendEnergy(6);
+        } else if (ReactionSpeech.rapemVictimSpeaksAfter(entity.life().personality().temperament())) {
+            entity.speak("rapem_victim_after");
         }
         GameplayLog.event(entity,"agitation","released attacker={} settled={} completed={} phase={} energy={} -> {}",
                 attacker == null ? null : attacker.getUUID(),settled,completed,phase,energyBefore,entity.life().energy());
