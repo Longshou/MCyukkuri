@@ -2,18 +2,13 @@
 
 68 章对白接入后仍缺的内容，按玩家体感排序；各章触发与事件见[实装场景对白总表](SPEECH_SCENES.md)。条目由代理对照代码核过，动手前仍须先看真实调用链。
 
-## A 类：此刻没有台词，或说错话/顺序反了（9 项）
+## A 类：此刻没有台词，或说错话/顺序反了（4 项）
 
 | 编号 | 玩家看到或漏掉什么 | 什么时候发生 | 章节 | 证据 | 工作量 |
 | --- | --- | --- | --- | --- | --- |
-| A01 | 亲油发现少了孩子时，只播放普通报数句而不是先惊呼「小贝比呢？」，玩家看不出它发现了走失。 | 宠物数完孩子发现数量不对时 | `count_children / family_child_lost` | `PetStudy.java:86` | 小 |
-| A08 | 嗯嗯奴隶被喝令去清理嗯嗯坑时只有委屈动作没有声音；聚落饥荒解除、以及配给不公时成员也全程无声。 | 嗯嗯奴隶被指派清坑、饥荒解除或配给不公时 | `colony_migrate_explore / daily_hunger_famine` | `SettlementSociety.java:232; Rations.java:292-294,360` | 中 |
-| A11 | 亲油看见友好人类喂自家孩子时，顶着「吃饱」脸拍并借用通用致谢词；而不知情的亲人看见亲属发霉时也全程沉默。 | 友好人类喂幼体、或不知情亲人目击发霉时 | `daily_meal / colony_mold_exile` | `YukkuriInteractions.java:191; MoldExile.java:773` | 小 |
 | A13 | 油库里把食物递给玩偶/朋友、分炖菜、给邻居粮堆送余粮、以及家油搬蛋与存粮等多处共用泛化事件，台词不能准确点名眼前对象。 | 搬蛋、存粮、送余粮、拒收食物等场景 | `house_egg_nest_life / family_care_feed` | `HouseLife.java:791,1198,1244; FoodAnswer.java:14-18` | 中 |
 | A14 | 垃圾头饰被嘲笑后畏缩与怯懦拒戴共用同一批词；头饰被剪/被摘/被抢/够不到、以及碎片拼合与玩家归还也全共用同一批词。 | 头饰破损、被抢被剪、戴垃圾帽被笑、碎片拼合时 | `stray_junk_headwear` | `JunkHeadwear.java:159,194; OperationLife.java:1507; Headwear.java:690` | 中 |
 | A16 | 宠物口令「过来」在开心冲过来和吓得发抖过来时说同一批词；手势引导时「故意抗命」和「没看懂困惑」也共用同一批词。 | 玩家用口令喊宠物过来、或用手势引导时 | `player_voice_cmd` | `PetCommandGoal.java:239-242; PointingAct.java:241,250` | 中 |
-| A19 | 爱丽丝强迫行为结算成功后，受害者脱身时沉默跑开，没有一句收尾。 | 受害者被结算放开时 | `family_forced_mating` | `AgitationLife.java:689-693` | 小 |
-| A25 | 非油库里进入萎缩期奄奄一息时仍走和狂暴期一样的嘶吼事件；两栖水下所有低优先级台词也全被替换成同一批气泡音，听不出开心还是受惊。 | 非油库里萎缩期、或两栖油库里水下发声时 | `rare_non_yukkuri / special_kanroken_shell` | `MindLife.java:1066; YukkuriEntity.java:2679-2681` | 中 |
 | A26 | 重伤持续漏馅时只播通用 `wounded` 不带重伤程度；吃辣/撞玻璃、以及各种不同起因的受惊（35处）也全挤在 `hurt` / `afraid` 里，玩家听不出原因。 | 漏馅扣血、吃辣撞玻璃、遇各类惊吓时 | `combat_hurt_flee / family_alarm_protect` | `BodyLife.java:578; ThreatReaction.java:574` | 大 |
 
 ## B 类：台词已经写了，但正常游玩几乎或永远听不到（7 项）
