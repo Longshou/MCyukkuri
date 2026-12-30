@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/drafts/body-marks/export_wounds.py",
   "args": [],
   "code": {
-    "preview/review/pose.js": "49d55e72df3fd638790d05aed94a4a9890692840",
+    "preview/review/pose.js": "85592672ace30034beba0bf5497cf7e18e051954",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
@@ -13,7 +13,7 @@
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/sources.json": "92ef2f025cf2522a6f30f6db7dead8fb4e796c43",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.cjs": "62d48ec622cd9a57d9454414fadbd6c8b14c1b80",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "dcc80ab814b9fd465b2493ff72c599aa34ce558d",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "a4b31d5c341f970080f84835d14781a89f527a76",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/thermal.cjs": "84e912154992aeb625f82b290a3955395579fd62",
     "standards/yukkuri-library/drafts/body-marks/preview.py": "5cafa124fb50fedb3ada68353d58d0d3e2e08448",
     "standards/yukkuri-library/drafts/body-marks/preview_cavity.cjs": "49134db5309678a4073ebc8d697b5cefe7e67700",

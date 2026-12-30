@@ -20,7 +20,7 @@
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "cd25b7d064ad385837151fe1d525a014757e6547",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/food_layer.png": "aa4ed1680ceb10238ddcf329289e4ba5d782a08f",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "ad06279cbb46595cf8a368563a42867edeaafaaa"
     }
   },
   "outputs": {
@@ -37,7 +37,7 @@
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "cb19c82e29766bbeced51aa8668fc70ff1ce0438",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "ad06279cbb46595cf8a368563a42867edeaafaaa"
     }
   },
   "listed": {},

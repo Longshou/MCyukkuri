@@ -28,7 +28,7 @@
       "art/props/item-icons/": "a4937d3138cf3e0cddbb4ba81bbe1f8ca5b84a0f5bca913fb574411f64ac93ad",
       "art/props/item-icons/compass/": "d42b4c72c5fad641f5a80c1899fffd9bd014099dadaf1932bb4074088984789a",
       "standards/yukkuri-library/drafts/block-props/": "f48d2f0592e7b1a0a772a1b8415eb49460c15fe8dfb1de66f2a003b449542c1c",
-      "standards/yukkuri-library/drafts/care-props/": "98fe49bad1eb42851141ddc9c835441d117e702e29f72140062f287bd3cf57df",
+      "standards/yukkuri-library/drafts/care-props/": "f28811631739a606c84ce184f5708dc46dd1d34a37c5820f757db275b25a7ff1",
       "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
     }
   },
@@ -44,9 +44,9 @@
   "reads": {
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "ed9453545595572960f8e546ffd595653ecea4b9",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "6c1ef77e77da9fcd1fbd814ebc355044116b97fa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/index.json": "6fd63ce55f89744e3f1814113c1d3e4a08fd7589"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "d85eafe8d9612dabfe894805bbcefca71d8509dc",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "84ad759f8970922fa448dedafe28efe6ee84e407",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/index.json": "fd0a96ff24273e4c2e235cb6f1f08b97aef86aa5"
     }
   },
   "listed": {},
