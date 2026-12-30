@@ -96,4 +96,25 @@ class WatersKeyTest {
         assertTrue(WatersKeys.waterPassable(false, true, true));
         assertFalse(WatersKeys.waterPassable(false, false, true));
     }
+
+    @Test void cruiseHoldsForFrailOrBusyRidersWithoutBlockingEscape() {
+        assertFalse(WatersKeys.holdCruise(false, false, false, false, false, false));
+        assertTrue(WatersKeys.holdCruise(true, false, false, false, false, false));
+        assertTrue(WatersKeys.holdCruise(false, false, false, true, false, false));
+        assertTrue(WatersKeys.holdCruise(false, false, false, false, true, false));
+        assertTrue(WatersKeys.holdCruise(false, false, false, false, false, true));
+        assertTrue(WatersKeys.holdCruise(false, false, true, false, false, false));
+        // Fleeing danger ignores frailness and boarding/launch pauses, keeping only overboard toilet hold.
+        assertFalse(WatersKeys.holdCruise(true, true, false, true, true, true));
+        assertTrue(WatersKeys.holdCruise(false, true, true, false, false, false));
+    }
+
+    @Test void firstVoyageRetriesOnlyWhileStillDryAboardParentHat() {
+        assertFalse(WatersKeys.firstVoyageAborts(false, false, true, 0));
+        assertFalse(WatersKeys.firstVoyageAborts(false, false, true, 1));
+        assertTrue(WatersKeys.firstVoyageAborts(true, false, true, 0));
+        assertTrue(WatersKeys.firstVoyageAborts(false, false, false, 1));
+        assertFalse(WatersKeys.firstVoyageAborts(false, false, false, 0));
+        assertFalse(WatersKeys.firstVoyageAborts(false, true, false, 2));
+    }
 }

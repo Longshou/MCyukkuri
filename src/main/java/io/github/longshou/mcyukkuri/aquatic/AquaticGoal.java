@@ -39,6 +39,7 @@ import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.motor.AbilityModifier;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
@@ -1140,7 +1141,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                     .as(input.weatherUrgent() ? Tier.URGENT : Tier.ORDINARY));
         }
         if (canRow || shoreHopNow) out.add(ashoreDesire);
-        double cruiseWant = dusk || life.carrierRestOpen() || !canRow ? 0
+        double cruiseWant = dusk || life.carrierRestOpen() || !canRow || BodyAbility.frail(body) ? 0
                 : floor(WaterHome.cruiseWant(num("cruise_want", 30), life.energy(), 0, cruiseReserve));
         out.add(Desire.of(DOMAIN, "cruise", cruiseWant, world, this::liveAfloatWorld, () -> "energy=" + Math.round(life.energy()), () -> new Cruise(body)));
         // The water is where she rests: tired by day (or spent at energy 0 with no way ashore) she lies down on calm or gently drifting water.

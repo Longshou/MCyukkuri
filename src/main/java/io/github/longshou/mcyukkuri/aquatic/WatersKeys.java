@@ -92,6 +92,19 @@ public final class WatersKeys {
         return calm || escaping && openWater;
     }
 
+    /** Whether a captain holds her hull still instead of paddling: any rider visibly toileting, or during leisure cruising
+     *  a frail/tired captain or a rider hopping, placing its own hat, or waiting beside its settling hat. */
+    static boolean holdCruise(boolean frail, boolean danger, boolean riderOverboard,
+                              boolean riderHopping, boolean riderPlacing, boolean riderHatSettling) {
+        return riderOverboard || !danger && (frail || riderHopping || riderPlacing || riderHatSettling);
+    }
+
+    /** Whether an unfinished launch/hop ends {@code first_voyage} at once: falling in water always ends it; while still dry
+     *  aboard the parent's hat with no own hat placed, the normal attempt budget applies so one drifted takeoff can re-evaluate. */
+    static boolean firstVoyageAborts(boolean inWater, boolean wandering, boolean stillOnParentHat, int attemptsUsed) {
+        return inWater || !wandering && !stillOnParentHat && attemptsUsed > 0;
+    }
+
     /** Scans up to {@code limit} new candidates beyond {@code skip}, independent of how many entries {@code skip} already held. */
     static <K, T> T pickNew(Set<K> skip, int limit, Function<Set<K>, K> find, Function<K, T> accept) {
         for (int checked = 0; checked < limit; checked++) {
