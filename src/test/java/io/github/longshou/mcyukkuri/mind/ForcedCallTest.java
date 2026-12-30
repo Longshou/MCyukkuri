@@ -104,13 +104,32 @@ class ForcedCallTest {
         assertEquals(ForcedCall.Stage.PUZZLED, first.stage());
         // Follow-up greetings share the same strain pool rather than keeping a separate counter.
         var greet = fc.press(ForcedCall.Kind.GREET, CALLER, 30L, false, NEUTRAL);
-        assertTrue(greet.strain() >= ForcedCall.NAME_WEIGHT + ForcedCall.GREET_WEIGHT - 0.1f);
+        float expectedStrain = ForcedCall.NAME_WEIGHT * (float) Math.exp(-30f / ForcedCall.TAU_AWAKE) + ForcedCall.GREET_WEIGHT;
+        assertTrue(greet.strain() >= expectedStrain - 0.01f);
         var n2 = fc.press(ForcedCall.Kind.NAME, null, 60L, false, NEUTRAL);
         var n3 = fc.press(ForcedCall.Kind.NAME, null, 90L, false, NEUTRAL);
         var n4 = fc.press(ForcedCall.Kind.NAME, null, 120L, false, NEUTRAL);
         assertTrue(n2.stage().ordinal() >= ForcedCall.Stage.BOTHERED.ordinal());
         assertTrue(n3.stage().ordinal() >= ForcedCall.Stage.PLEADING.ordinal());
         assertEquals(ForcedCall.Stage.BROKEN, n4.stage());
+
+        // B04: 2-3 rapid renames show growing unease across tempers (patient breaks later than timid/baby).
+        var gentle = new ForcedCall();
+        var timid = new ForcedCall();
+        var baby = new ForcedCall();
+        gentle.press(ForcedCall.Kind.NAME, CALLER, 0L, false, GENTLE);
+        timid.press(ForcedCall.Kind.NAME, CALLER, 0L, false, TIMID);
+        baby.press(ForcedCall.Kind.NAME, CALLER, 0L, false, BABY);
+        var g2 = gentle.press(ForcedCall.Kind.NAME, CALLER, 30L, false, GENTLE);
+        var t2 = timid.press(ForcedCall.Kind.NAME, CALLER, 30L, false, TIMID);
+        var b2 = baby.press(ForcedCall.Kind.NAME, CALLER, 30L, false, BABY);
+        assertEquals(ForcedCall.Stage.BOTHERED, g2.stage(), "patient adult already protests on rename 2");
+        assertTrue(t2.stage().ordinal() >= ForcedCall.Stage.PLEADING.ordinal(), "timid adult despairs on rename 2");
+        assertTrue(b2.stage().ordinal() >= ForcedCall.Stage.PLEADING.ordinal(), "baby despairs on rename 2");
+        var g3 = gentle.press(ForcedCall.Kind.NAME, CALLER, 60L, false, GENTLE);
+        var b3 = baby.press(ForcedCall.Kind.NAME, CALLER, 60L, false, BABY);
+        assertTrue(g3.stage().ordinal() >= ForcedCall.Stage.PLEADING.ordinal(), "patient adult pleads by rename 3");
+        assertEquals(ForcedCall.Stage.BROKEN, b3.stage(), "baby breaks by rename 3");
     }
 
     @Test void holdUntilPausesDecayDuringFullAnswerAndReachesBrokenOnPersistence() {
