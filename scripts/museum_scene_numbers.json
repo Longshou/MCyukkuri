@@ -534,6 +534,7 @@
     "shell_life": "MD-75",
     "life_village": "WL-05",
     "life_snow": "WL-06",
-    "egress_wade": "FG-29"
+    "egress_wade": "FG-29",
+    "pet_guard_home": "MD-76"
   }
 }

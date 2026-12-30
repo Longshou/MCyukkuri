@@ -304,7 +304,8 @@ public final class NativeDialogue {
             // Somebody at the food pile: the gasp breaks in, what is said to the thief and over the food keeps its turn.
             case "pile_thief_seen", "pile_call_others" -> 3;
             case "pile_shout_yukkuri", "pile_shout_human", "pile_press_yukkuri", "pile_press_human", "pile_scold_away", "pile_look_after",
-                 "pile_plead_yukkuri", "pile_plead_human", "pile_whimper", "pile_mourn", "pile_friend_took" -> 2;
+                 "pile_plead_yukkuri", "pile_plead_human", "pile_whimper", "pile_mourn", "pile_friend_took",
+                 "home_guard_join" -> 2;
             // What a body answers to food held out to it, or put into its hat.
             case "food_full", "food_later", "food_suspicious", "food_greedy_full", "food_for_child", "food_take_for_child", "food_found_bowl", "food_spoilt", "food_proud", "food_smells_bad",
                  "hat_food_full", "hat_food_stored", "dose_refuse" -> 2;

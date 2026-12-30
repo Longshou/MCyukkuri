@@ -993,7 +993,8 @@
     {"id":"rapem_victim_after","event":"rapem_victim_after","zh":"强迫行为结算后受害者的简短收尾","ja":"むりやりなことのあとのみじかいことば","en":"Brief non-erotic closing line after a settled forced encounter","basis":["P"],"status":"ready"},
     {"id":"shell_underwater_fear","event":"shell_underwater_fear","zh":"两栖油库里水下受惊时的急促气泡声","ja":"すいちゅうでおどろいたときのあわごえ","en":"Rapid choked bubbles when frightened underwater","basis":["P"],"status":"ready"},
     {"id":"shell_underwater_joy","event":"shell_underwater_joy","zh":"两栖油库里水下开心时的轻快气泡声","ja":"すいちゅうでうれしいときのあわごえ","en":"Bouncy happy bubbles when joyful underwater","basis":["P"],"status":"ready"},
-    {"id":"unfair_ration","event":"unfair_ration","zh":"聚落配给不公时成年成员抱怨","ja":"ふこうへいなはいきゅうへのふまん","en":"Adult complaint when leader rations unfairly","basis":["P"],"status":"ready"}
+    {"id":"unfair_ration","event":"unfair_ration","zh":"聚落配给不公时成年成员抱怨","ja":"ふこうへいなはいきゅうへのふまん","en":"Adult complaint when leader rations unfairly","basis":["P"],"status":"ready"},
+    {"id":"home_guard_join","event":"home_guard_join","zh":"宠物决定和来访的流浪油一起吃饭","ja":"ペットがきたのらゆといっしょにごはんを食べようとする","en":"A pet decides to eat along with a visiting stray","basis":["P"],"status":"ready"}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -3534,7 +3535,10 @@
     {"id":"sc_shell_underwater_fear_1","event":"shell_underwater_fear","zh":"咕！咕噜噜！","ja":"ぐっ！ ごぼぼっ！","en":"Glub! Gurgle-gurgle!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"sc_shell_underwater_fear_2","event":"shell_underwater_fear","zh":"唔咕！啵、啵啵！","ja":"むぐっ！ ぽ、 ぽこっ！","en":"Mgh! P-pop-pop!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"sc_shell_underwater_fear_3","event":"shell_underwater_fear","zh":"咕噜！别过来！啵！","ja":"ごぼっ！ こない で！ ぽこっ！","en":"Glub! Stay back! Pop!","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"sc_shell_underwater_fear_4","event":"shell_underwater_fear","zh":"咕、唔！呛水了！","ja":"ぐ、 むぐっ！ くるしい！","en":"Gl-mgh! Can not breathe!","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"sc_shell_underwater_fear_4","event":"shell_underwater_fear","zh":"咕、唔！呛水了！","ja":"ぐ、 むぐっ！ くるしい！","en":"Gl-mgh! Can not breathe!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_home_guard_join_1","event":"home_guard_join","zh":"一起慢慢吃吧！","ja":"いっしょに ゆっくり たべよう！","en":"Let's eat together slowly!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_home_guard_join_2","event":"home_guard_join","zh":"好饿呀，一起吃吧","ja":"はらぺこ だ、 いっしょに たべよう","en":"So hungry, let's eat together","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_home_guard_join_3","event":"home_guard_join","zh":"唔，分一口一起吃","ja":"ん、 わけて いっしょに たべよう","en":"Mm, share a bite together","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {
