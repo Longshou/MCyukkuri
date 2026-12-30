@@ -170,7 +170,7 @@ public final class StruggleLimbs {
         if (rhythm.strength() <= 0) return;
         for (var limb : limbs) for (int k = 0; k < limb.bones.length; k++) System.arraycopy(pose[limb.bones[k]], 3, limb.under[k], 0, 3);
         lie(pose, world, composer, held, squeeze, frame, arms);
-        body(pose[bodyBone], rhythm);
+        var tilt = body(pose[bodyBone], rhythm);
         composer.world(pose, world, -1, 1, null);
         // Within the first strokes an organ comes out of the pose it had, and back into it at the end.
         float share = smooth(rhythm.strength() / .3f);
@@ -182,7 +182,7 @@ public final class StruggleLimbs {
                 case TAIL -> { tail(limb, i, rhythm); turn(limb, pose, world, share); }
                 default -> {
                     strand(limb, i, rhythm);
-                    onto(limb, held.lain[i]);
+                    onto(limb, held.lain[i], tilt[0], tilt[1]);
                     turn(limb, pose, world, share);
                 }
             }
@@ -204,8 +204,8 @@ public final class StruggleLimbs {
     /** The stroke of the tip alone: over before the rest of the strand is up. */
     private static float flick(float x) { return smooth(x / .18f) * (1 - smooth((x - .24f) / .34f)); }
 
-    /** Twisting from side to side, bucking against the hands, the bottom kicking out under the thumb. It turns about the middle, where the hands are. */
-    private void body(float[] value, SqueezeStruggle.Rhythm r) {
+    /** Twisting from side to side, bucking against the hands, the bottom kicking out under the thumb. It turns about the middle, where the hands are. Returns pitch and roll. */
+    private float[] body(float[] value, SqueezeStruggle.Rhythm r) {
         double beats = r.beats();
         long beat = (long) Math.floor(beats);
         float x = (float) (beats - beat), way = smooth(x / .7f), kick = stroke(x, .6f), strong = r.strength();
@@ -226,6 +226,7 @@ public final class StruggleLimbs {
         point.set(bone.x, bone.y - middle, bone.z);
         to.rotationZYX(roll * Compose.DEGREES, yaw * Compose.DEGREES, pitch * Compose.DEGREES).transform(point, spare);
         value[0] += spare.x - point.x; value[1] += spare.y - point.y + hop; value[2] += spare.z - point.z;
+        return new float[]{pitch, roll};
     }
     private static float side(SqueezeStruggle.Rhythm r, long beat, int question) {
         return ((beat & 1) == 0 ? 1 : -1) * (r.chance(beat, question) < .2f ? -.6f : 1) * r.size(beat, question);
@@ -380,11 +381,16 @@ public final class StruggleLimbs {
     }
     /** A cheek lock gives way forward along the arm, the others outward. */
     private static float[] way(Limb limb) { return limb.kind == StruggleOrgans.Kind.CHEEK_LOCK ? limb.fore : limb.out; }
-    /** The stroke goes on from where the strand lies, up from the arm and back onto it; the root and the piece at it lie still. */
-    private static void onto(Limb limb, float[] lain) {
+    /** The stroke goes on from where the strand lies, up from the arm and back onto it; the root and the piece at it lie still. What lies on
+     * the arm stays on it while the head tilts over it by {@code pitch} and {@code roll}. */
+    private static void onto(Limb limb, float[] lain, float pitch, float roll) {
         var turn = way(limb);
-        for (int k = 0; k < turn.length; k++)
-            turn[k] = Math.min(mix(LIFTED, CURLED, limb.along(k)), lain[k] + turn[k] * (1 - .4f * Math.min(1, lain[k] / LEVEL)));
+        // The root goes down with the head as well: that much more the strand turns up to stay where it lies.
+        float back = -1.8f * limb.side * roll - (turn == limb.fore ? pitch : 0);
+        for (int k = 0; k < turn.length; k++) {
+            float lying = Math.min(1, lain[k] / LEVEL);
+            turn[k] = Math.min(mix(LIFTED, CURLED, limb.along(k)), lain[k] + (k == 0 ? 0 : back * lying) + turn[k] * (1 - .4f * lying));
+        }
     }
     /** Whether the piece behind a joint ends clear of the arms. */
     private boolean free(Limb limb, int k, Matrix4f[] world, SqueezeDeform.State squeeze, SqueezeDeform.Frame frame, List<ArmBox> arms) {
