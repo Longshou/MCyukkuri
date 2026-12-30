@@ -4,6 +4,10 @@ import kit
 PALETTE = ('204871', '286098', '377fc0', '539fe0', '70bbf1', '95dcff', 'ceffff')
 TONE = 3
 FRINGE_TONES = (3, 3, 4, 3, 4, 3, 3)
+FACES = ('neutral', 'closed_smile', 'angry')
+FACE_INK = ('1c599a', '31aed4', '65d3ed', '2f6799', '1d4067')
+CAP_PIVOT = [0, 9.66, .17]
+LOCK_PIVOTS = {'bunch_left': [-7.36, 7.84, .71], 'bunch_right': [7.36, 7.84, .71]}
 
 
 def hair(h):
@@ -63,19 +67,20 @@ def bunch(h, sign, side):
                corner=(.70, .68))
     tuft('root', [(6.77, 6.86, .71, .77, .85), (7.79, 7.26, .71, .96, 1.04),
                   (8.36, 7.16, .73, .88, .90), (8.79, 6.63, .73, .80, .64)])
-    tuft('outer', [(3.28, 9.72, .64, .35, .42), (3.77, 9.60, .62, .43, .55),
-                   (3.84, 9.40, .68, .81, .92), (4.39, 9.27, .67, .90, 1.03),
-                   (4.46, 9.16, .65, 1.09, 1.24), (6.13, 9.02, .66, 1.10, 1.22),
-                   (7.09, 8.77, .68, 1.06, 1.14), (7.90, 8.34, .71, .93, .97),
+    tuft('outer', [(3.45, 10.06, .91, .31, .43), (3.88, 9.86, .86, .43, .57),
+                   (3.95, 9.58, .78, .74, .85), (4.41, 9.39, .74, .84, .99),
+                   (4.48, 9.23, .70, 1.04, 1.17), (6.13, 9.08, .66, 1.14, 1.22),
+                   (7.09, 8.81, .68, 1.07, 1.14), (7.90, 8.35, .71, .88, .97),
                    (8.35, 8.06, .72, .68, .70)])
-    for part, depth, y in (('front', -.45, 4.12), ('back', 1.88, 3.59)):
-        tuft(part, [(y, 8.65, depth, .38, .37), (y+.40, 8.72, depth, .40, .42),
+    for part, depth, y in (('front', -.45, 3.89), ('back', 1.88, 3.16)):
+        tuft(part, [(y, 8.46, depth, .32, .35), (y+.40, 8.62, depth, .44, .42),
                     (y+.46, 8.69, depth, .67, .64), (5.74, 8.61, depth, .87, .81),
                     (6.96, 8.50, depth*.85+.12, .91, .80), (7.85, 8.09, depth*.58+.29, .77, .56)])
     # Turn the ring's axis onto the outward run of the bunch.
-    rings = [[(sign*x, 7.84+a*r, .71+b*r) for a, b in OCTAGON]
-             for x, r in ((6.80, 1.03), (7.02, 1.18), (7.56, 1.21), (7.74, 1.08))]
-    shell(h, 'hair_tie_'+side, rings, ('b26b21', 'f3b842', 'ffe38a'))
+    rings = [[(sign*(x+.21*a), 7.84+a*r, .71+b*r) for a, b in OCTAGON]
+             for x, r in ((6.82, 1.06), (6.99, 1.27), (7.21, 1.33), (7.65, 1.30), (7.87, 1.08))]
+    shell(h, 'hair_tie_'+side, rings, ('b26b21', 'ffd25f', 'faba3b', 'd58b24'))
+
 
 
 OCTAGON = ((-.49, -1), (.49, -1), (1, -.49), (1, .49), (.49, 1), (-.49, 1), (-1, .49), (-1, -.49))
@@ -102,20 +107,37 @@ def cap(h):
         (10.16, 6.74, 5.51, .64), (11.31, 6.55, 5.35, .51), (11.92, 5.86, 4.83, .34),
         (12.37, 4.40, 3.64, .17), (12.56, 2.49, 2.02, .08))
     rings = [[(a*w, y-fall*(a*a+.31*b), b*d+.17) for a, b in OUTLINE] for y, w, d, fall in profile]
-    shell(h, 'hat_crown', rings, ('165343', '184e39', '123f34', '206341', '2c8753',
-                                  '309758', '36a65f', '47b86f', '5ac67c', '6bcf86'))
-    # One ripple rising out of a pond: a small three-colour pixel mark in the
-    # centre panel's own UVs. No decal geometry, coincident faces or floating badge.
-    symbol = ('.....oo....', '....oyyo...', '...oyywyo..', '...oyyyyo..',
-              'ooo.oyyo...', '.yyoooooyyo', '..oyyyyyo..', '....ooo....')
+    # Soft shifts in the fabric mark the crown panels. Draw the joining lines
+    # on the existing UVs so that the cap remains a single hollow shell.
+    cloth = ('165343', '184e39', '123f34', '206341', '2c8753',
+             '309758', '36a65f', '47b86f', '5ac67c', '65c980')
+    shell(h, 'hat_crown', rings, cloth)
+    for layer in range(5, 10):
+        def shade(x, y):
+            bias = (-15 if x == 0 else 9 if x == 1 else 0) + (4 if x in (5, 6, 12) else 0)
+            return [c+bias for c in bytes.fromhex(cloth[layer])]
+        u, v = h.swatch(kit.weave(shade))
+        for i in (1, 4, 7, 9, 12, 15):
+            seam = i if i < 8 else i+1
+            start = 2*(layer*len(OUTLINE)+i)
+            for k in (start, start+1):
+                tri = h.parts['hat_crown'][k]
+                h.parts['hat_crown'][k] = [
+                    (x, y, z, (u+(.5 if (x, y, z) in (rings[layer][seam%16], rings[layer+1][seam%16])
+                                 else 15.5))/256, (192+v+.5)/256) for x, y, z, *_ in tri]
+    button = [[(a*r, y, .17+b*r) for a, b in OCTAGON]
+              for y, r in ((12.46, .62), (12.66, .63), (12.81, .46))]
+    shell(h, 'hat_button', button, ('237b4e', '49b272'))
+    # Gold drop suspended over a rippling double arc, placed directly on the front panel.
+    symbol = ('.......y.......', '......ywy......', '.....ywwyy.....',
+              '.....yyyyy.....', '...oo.ooo.oo...', '.yy.........yy.',
+              '..oyyyyyyyyyo..', '.....ooooo.....')
     def panel(x, y):
-        base = (54, 166, 95)
-        adjust = -9 if x in (0, 31) else -5 if y >= 14 else 4 if y <= 2 else 0
-        if 5 <= x < 27 and 0 <= y < 16:
-            p = symbol[y//2][(x-5)//2]
-            if p != '.':
-                return {'o': (22, 108, 72), 'y': (255, 221, 98), 'w': (255, 250, 190)}[p]
-        return [c+adjust for c in base]
+        base = bytes.fromhex(cloth[7 if y < 4 else 6 if y < 14 else 5])
+        p = symbol[y//2][(x-1)//2] if 1 <= x < 31 else '.'
+        if p != '.':
+            return {'o': (240, 163, 38), 'y': (255, 224, 90), 'w': (255, 250, 202)}[p]
+        return base
     u, v = h.area(2, 1, panel)
     for layer, low, high in ((5, 15.5, 13.5), (6, 13.5, 4.5), (7, 4.5, .5)):
         # Fixed image orientation in front view (+X appears on screen left).
@@ -132,9 +154,10 @@ def cap(h):
             (4.76, -6.68, -3.64, .95), (5.38, -5.70, -3.40, .80), (5.54, -4.74, -3.43, .56)]
     for x, front, back, scale in [(-x, *rest) for x, *rest in cuts[:0:-1]]+cuts:
         def height(z):
-            return 9.91-.78*(x/5.54)**2+.135*(z+5.11)
+            return 9.95-.80*(x/5.54)**2+.174*(z+5.11)
         sections.append([(x, height(z)+offset*scale, z) for z, offset in (
-            (front+.11, -.22), (front, -.09), (front, .05), (front+.13, .16),
+            (front+.11, -.25), (front, -.12), (front, .04), (front+.12, .15),
+            (front+.27, .18), (front+.39, .19),
             (back-.10, .20), (back, .06), (back, -.12), (back-.16, -.22))])
-    colours = ('17583c', '84d77a', '5ac468', '349c54', '2b8346', '226340', '155639', '174d36')
+    colours = ('17583c', '87db80', '56c064', '319050', '4ab668', '319b54', '2b8346', '226340', '155639', '174d36')
     h.parts['brim_peak'] = h.loft(sections, lambda j, i: tuple(c+.5 for c in h.cell(colours[i])))

@@ -1,4 +1,5 @@
 """Offline model sheets for the standard preview collection."""
+import argparse
 from math import pi
 from pathlib import Path
 import runpy
@@ -6,10 +7,12 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-from author import HAT, LIB, OUT, standard
+from author import OUT
+from adult_study import HAT, LIB, standard
+import adult_sheets
 
 ROOT = LIB.parents[1]
-OUTPUT = ROOT / '.local/previews/nitori'
+OUTPUT = ROOT / '.local/previews/nitori-refined'
 RENDER = runpy.run_path(str(LIB / 'body-standard/features/alice-hakkei/preview.py'))['render']
 PAPER = '#f4f3e9'
 INK = '#183f3c'
@@ -47,7 +50,15 @@ def sheet(title, rows, tmp):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--before-rev')
+    args = parser.parse_args()
     OUTPUT.mkdir(exist_ok=True, parents=True)
+    if args.before_rev:
+        adult_sheets.sheet(OUTPUT/'00-精修对比.png', '荷取种', 'NITORI    /    无背包成体',
+                           [('初版', OUT, args.before_rev), ('精修', OUT, None)],
+                           [('正面', 'neutral', True, 0, .025), ('斜前', 'neutral', True, .61, .23),
+                            ('帽冠与双束', 'neutral', True, -.72, .67)], 8.9, 6.1, '#23715d')
     temp_root = ROOT/'.local/tmp'
     temp_root.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=temp_root, prefix='nitori-') as tmp:

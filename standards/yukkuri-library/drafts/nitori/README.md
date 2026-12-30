@@ -19,6 +19,6 @@
 
 [shape.py](shape.py) 用[发束与色块工具](../../presentation/placement-fit/styles/kit.py)构造发顶、刘海、后发、两侧短束和中空帽冠。短檐单独绕弧线放样，帽面图案画在正面板的 UV 内。
 
-[author.py](author.py) 从[标准体型](../../body-standard/README.md)的爱丽丝组件和配套装配文件取圆身、弧面五官、基础骨架和表情槽。头发随身体高度切片，短束挂在发圈高度，帽子整组刚性绑定。图集为 256 × 256，最后 64 行留给新发色和头饰。表情只在本种图集上调整眉毛和虹膜颜色。可编辑几何在 Blockbench 文件里，双骨骼权重、基础片段在[动作骨架](output/animation-rig.json)和[模型数据](output/runtime.model.json)里。
+[author.py](author.py) 通过[成体装配工具](../adult_study.py)从[标准体型](../../body-standard/README.md)的爱丽丝组件和配套装配文件取圆身、弧面五官、基础骨架和表情槽。头发随身体高度切片，短束挂在发圈高度，帽子整组刚性绑定。图集为 256 × 256，最后 64 行留给新发色和头饰。表情只在本种图集上调整眉毛和虹膜颜色。可编辑几何在 Blockbench 文件里，双骨骼权重、基础片段在[动作骨架](output/animation-rig.json)和[模型数据](output/runtime.model.json)里。
 
-[render.py](render.py) 调用库内离线渲染器，输出到当前工作树的 `.local/previews/nitori/`。两张图分别展示成体六视图、摘帽与表情。
+[render.py](render.py) 调用库内离线渲染器，输出到当前工作树的 `.local/previews/nitori-refined/`。两张图分别展示成体六视图、摘帽与表情。加 `--before-rev 8ace075d6d` 另出同角度初版对照，可看帽顶分片、短檐包边、水滴涟漪和双束发梢的变化。
