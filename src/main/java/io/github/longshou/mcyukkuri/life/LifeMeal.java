@@ -769,9 +769,9 @@ final class LifeMeal {
             ItemStack mouth = mouth();
             if (!mouth.isEmpty() && !Consumables.oral(mouth) && !acceptsFood(mouth)) { o.interrupt(); return false; }
             if (mealVerdict == null) restoreVerdict(mouth);
-            // A refused interruption keeps the serving, without chewing through the alarm.
+            // A refused interruption keeps the serving, without chewing through the alarm or retrying on micro-drift.
             if (refusedSpitAt != null && mealVerdict != Verdict.REFUSE) {
-                if (!refusedSpitAt.equals(MouthPlacement.position(o.entity()))) o.interrupt();
+                if (refusedSpitAt.distanceToSqr(MouthPlacement.position(o.entity())) >= 0.25) o.interrupt();
                 return false;
             }
             int swallowAt = swallowTick();
@@ -800,7 +800,7 @@ final class LifeMeal {
             if (mealVerdict == Verdict.REFUSE && mealTicks >= TAKE_TICKS - 1) {
                 mealTicks = TAKE_TICKS;
                 Vec3 at = MouthPlacement.position(o.entity());
-                if (at.equals(refusedSpitAt)) return true;
+                if (refusedSpitAt != null && at.distanceToSqr(refusedSpitAt) < 0.25) return true;
                 if (!occupancy().releaseMeal(this::spit, bite -> false)) refusedSpitAt = at;
                 else o.interrupt();
                 return false;
@@ -1218,6 +1218,8 @@ final class LifeMeal {
         }
         return !hasMouthFood() || occupancy().releaseMeal(mouth -> {
             ItemEntity dropped = ItemContact.releaseSupported(o.entity(), mouth, 60);
+            if (dropped == null && o.entity().isInWaterOrBubble())
+                dropped = ItemContact.release(o.entity(), mouth, 60);
             if (dropped == null) {
                 refusedSpitAt = MouthPlacement.position(o.entity());
                 GameplayLog.limited(o.entity(),"meal","release_refused",200,"interrupt release refused item={} count={} phaseTick={}",mouth.getItem(),mouth.getCount(),mealTicks);

@@ -105,13 +105,21 @@ public final class WayOver {
         return walked.stream().noneMatch(c -> Math.abs(c.x() - start.x()) == RADIUS || Math.abs(c.z() - start.z()) == RADIUS);
     }
 
-    /** Whether standing at {@code landing} gets the body meaningfully nearer the goal than {@code before}. */
-    private static boolean gains(Ground ground, Mover mover, Cell landing, Cell goal, double before, Map<Cell, Boolean> known) {
+    private static int maxY(Collection<Cell> cells) {
+        int best = Integer.MIN_VALUE;
+        for (var cell : cells) best = Math.max(best, cell.y());
+        return best;
+    }
+
+    /** Whether standing at {@code landing} gets the body meaningfully nearer the goal than {@code before},
+     *  or reaches strictly higher ground when the goal still lies above where walking could reach. */
+    private static boolean gains(Ground ground, Mover mover, Cell landing, Cell goal, double before, int beforeMaxY,
+                                 Map<Cell, Boolean> known) {
         var answer = known.get(landing);
         if (answer != null) return answer;
         var region = walk(ground, mover, landing).keySet();
         double after = nearness(region, goal);
-        boolean gain = arrives(after) || after < before - 2;
+        boolean gain = arrives(after) || after < before - 2 || goal.y() > beforeMaxY && maxY(region) > beforeMaxY;
         for (var cell : region) known.put(cell, gain);
         return gain;
     }
@@ -123,6 +131,7 @@ public final class WayOver {
         var walked = walk(ground, mover, start);
         if (!shutIn(walked.keySet(), start, goal)) return found;
         double before = nearness(walked.keySet(), goal);
+        int beforeMaxY = maxY(walked.keySet());
         var known = new HashMap<Cell, Boolean>();
         int across = (int) Math.floor(mover.reach()), up = (int) Math.floor(mover.rise());
         for (var from : walked.entrySet())
@@ -134,7 +143,7 @@ public final class WayOver {
                     for (int dy = -mover.drop(); dy <= (level < 1.5 ? Math.min(1, up) : up); dy++) {
                         var to = from.getKey().add(dx, dy, dz);
                         if (walked.containsKey(to) || !ground.stands(to) || !ground.open(from.getKey().up())
-                                || !gains(ground, mover, to, goal, before, known)) continue;
+                                || !gains(ground, mover, to, goal, before, beforeMaxY, known)) continue;
                         found.add(new Leap(from.getKey(), to, from.getValue() + LEAP_COST + level + Math.max(0, dy)));
                     }
                 }
@@ -158,6 +167,7 @@ public final class WayOver {
         var walked = walk(ground, mover, start);
         if (!shutIn(walked.keySet(), start, goal)) return Optional.empty();
         double before = nearness(walked.keySet(), goal);
+        int beforeMaxY = maxY(walked.keySet());
         var known = new HashMap<Cell, Boolean>();
         Step best = null;
         for (var foot : walked.keySet())
@@ -166,7 +176,7 @@ public final class WayOver {
                     var top = foot.add(side[0] * h, h, side[1] * h);
                     if (walked.containsKey(top) || !ground.stands(top) || !ground.open(foot.up())) continue;
                     var step = next(ground, walked, foot, side, h, carrying, usableStand);
-                    if (step != null && (best == null || step.cost() < best.cost()) && gains(ground, mover, top, goal, before, known))
+                    if (step != null && (best == null || step.cost() < best.cost()) && gains(ground, mover, top, goal, before, beforeMaxY, known))
                         best = step;
                 }
         return Optional.ofNullable(best);

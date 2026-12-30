@@ -4735,10 +4735,16 @@ public final class YukkuriLife {
     }
     private boolean comesBack(Path route) {
         double regain = entity.getAttributeValue(Attributes.STEP_HEIGHT) + BodyAbility.of(entity).hopHeight();
+        double safeDrop = BodyAbility.of(entity).safeDrop(entity.family().adult());
         var end = route.getNodePos(route.getNodeCount() - 1);
         for (int i = 1; i < route.getNodeCount(); i++) {
             var top = route.getNodePos(i - 1);
             int drop = top.getY() - route.getNodePos(i).getY();
+            if (drop > safeDrop) {
+                GameplayLog.limited(entity, "move", "unsafe_drop", 400,
+                        "walk refused: drop of {} blocks at {} exceeds safe drop {}", () -> new Object[]{drop, top, safeDrop});
+                return false;
+            }
             if (drop <= regain) continue;
             if (dryRouteFrom(end, Set.of(top))) continue;
             GameplayLog.limited(entity, "move", "one_way_drop", 400,

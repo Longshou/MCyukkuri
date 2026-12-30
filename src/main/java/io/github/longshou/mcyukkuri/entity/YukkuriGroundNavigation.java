@@ -8,9 +8,11 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
+import io.github.longshou.mcyukkuri.motor.geom.CellEscape;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import io.github.longshou.mcyukkuri.motor.geom.NestApproach;
+import io.github.longshou.mcyukkuri.motor.geom.WayOver;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -35,6 +37,7 @@ import io.github.longshou.mcyukkuri.life.UrinePuddles;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.Passage;
+import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
@@ -62,6 +65,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
@@ -591,9 +595,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             private boolean keepDry, keepHome, pitAsDanger;
             private List<BlockPos> avoidedPit, avoidedPuddles;
             private final Long2ObjectOpenHashMap<PathType> pathTypes = new Long2ObjectOpenHashMap<>();
+            private final Long2DoubleOpenHashMap escapeCells = new Long2DoubleOpenHashMap();
             @Override public void prepare(PathNavigationRegion region, Mob mob) {
                 // PathFinder can return before done() if its start node is missing.
                 pathTypes.clear();
+                escapeCells.clear();
                 super.prepare(region, mob);
                 keepDry = mob instanceof YukkuriEntity animal && WeatherReaction.keepDry(animal);
                 keepHome = mob instanceof YukkuriEntity animal && TravelRange.keepBabyHome(animal)
@@ -602,10 +608,53 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 avoidedPit = mob instanceof YukkuriEntity animal ? GroupPits.avoidedCells(animal) : List.of();
                 pitAsDanger = mob instanceof YukkuriEntity animal && EgressPolicy.crossPit(animal.life().nutrition(), animal.forage().fruitlessSearch());
                 avoidedPuddles = mob instanceof YukkuriEntity animal ? UrinePuddles.seenCells(animal) : List.of();
+                if (mob instanceof YukkuriEntity animal) prepareEscapeCells(animal);
             }
             @Override public void done() {
                 pathTypes.clear();
+                escapeCells.clear();
                 super.done();
+            }
+            private boolean nonPathfindablePassable(YukkuriEntity animal, BlockPos cell) {
+                if (!animal.level().hasChunkAt(cell)) return false;
+                var state = animal.level().getBlockState(cell);
+                if (state.isPathfindable(PathComputationType.LAND) || !animal.level().getFluidState(cell).isEmpty()) return false;
+                return !state.is(net.minecraft.world.level.block.Blocks.CACTUS)
+                        && !state.is(net.minecraft.world.level.block.Blocks.FIRE)
+                        && !state.is(net.minecraft.world.level.block.Blocks.SOUL_FIRE)
+                        && !state.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW);
+            }
+            private void prepareEscapeCells(YukkuriEntity animal) {
+                var start = animal.blockPosition();
+                if (!nonPathfindablePassable(animal, start)) return;
+                var baseBox = animal.getBoundingBox();
+                var basePos = animal.position();
+                var flooded = CellEscape.flood(
+                        new WayOver.Cell(start.getX(), start.getY(), start.getZ()),
+                        animal.getY(), 16, 3,
+                        cell -> nonPathfindablePassable(animal, new BlockPos(cell.x(), cell.y(), cell.z())),
+                        cell -> {
+                            var floor = SurfaceApproach.floor(animal, new Vec3(cell.x() + 0.5, animal.getY(), cell.z() + 0.5));
+                            return floor == null ? Double.NaN : floor.y;
+                        },
+                        (from, fromY, to, toY) -> {
+                            if (toY - fromY > animal.maxUpStep() || fromY - toY > 1.0) return false;
+                            var toVec = new Vec3(to.x() + 0.5, toY, to.z() + 0.5);
+                            var midVec = new Vec3((from.x() + to.x()) * 0.5 + 0.5, Math.max(fromY, toY), (from.z() + to.z()) * 0.5 + 0.5);
+                            return animal.level().noCollision(animal, baseBox.move(toVec.subtract(basePos)).deflate(0.005))
+                                    && animal.level().noCollision(animal, baseBox.move(midVec.subtract(basePos)).deflate(0.005));
+                        });
+                for (var entry : flooded.entrySet()) {
+                    var c = entry.getKey();
+                    escapeCells.put(BlockPos.asLong(c.x(), c.y(), c.z()), entry.getValue().doubleValue());
+                }
+            }
+            @Override protected double getFloorLevel(BlockPos pos) {
+                if (!escapeCells.isEmpty()) {
+                    long key = pos.asLong();
+                    if (escapeCells.containsKey(key)) return escapeCells.get(key);
+                }
+                return super.getFloorLevel(pos);
             }
             @Override public Node getStart(){
                 if(surveyStart!=null)return getStartNode(surveyStart);
@@ -621,6 +670,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                                 :Mth.floor(door.z-entityDepth*.5+.5);
                         return getStartNode(new BlockPos(x,Mth.floor(door.y+.5),z));
                     }
+                    // A body already inside a non-pathfindable cell (tunnel, nest, tray, shell) starts where it IS.
+                    var at = actor.blockPosition();
+                    if (!escapeCells.isEmpty() && escapeCells.containsKey(at.asLong())) return getStartNode(at);
                 }
                 var start=super.getStart();
                 if(!forceSearch||!(mob instanceof YukkuriEntity animal)||!animal.onGround())return start;
@@ -651,6 +703,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
             private PathType pathType(int x, int y, int z) {
                 PathType type = super.getCachedPathType(x, y, z);
+                if (type == PathType.BLOCKED && !escapeCells.isEmpty() && escapeCells.containsKey(BlockPos.asLong(x, y, z)))
+                    type = PathType.DANGER_OTHER;
                 if (type == PathType.DOOR_OPEN && GroundDoorway.at(mob, x, y, z) == null) return PathType.BLOCKED;
                 var cell = new BlockPos(x, y, z);
                 var cellState = mob.level().getBlockState(cell);

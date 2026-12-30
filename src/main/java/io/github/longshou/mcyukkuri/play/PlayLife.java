@@ -39,6 +39,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -790,7 +791,35 @@ public final class PlayLife {
                 && entity.distanceToSqr(Vec3.atCenterOf(facility.getBlockPos())) < MAX_VALID_SQR;
     }
 
-    public boolean canContinue() { return active() ? valid() : waitValid(); }
+    public boolean canContinue() { return active() ? valid() || exitingTunnel() : waitValid(); }
+
+    private boolean insideTunnel() {
+        if (facility == null || facility.kind() != PlayBlock.Kind.CERAMIC || waypoint <= entryAt) return false;
+        var pos = entity.blockPosition();
+        return PlayBlock.facility(entity.level(), pos) == facility
+                && !entity.level().getBlockState(pos).isPathfindable(PathComputationType.LAND);
+    }
+
+    private boolean exitingTunnel() {
+        return insideTunnel() && entity.isAlive() && !entity.isPassenger() && !entity.life().isSleeping()
+                && elapsed < 600 + 120
+                && !facility.isRemoved() && facility.getLevel() == entity.level()
+                && entity.level() instanceof ServerLevel level && level.hasChunkAt(facility.getBlockPos())
+                && level.getBlockEntity(facility.getBlockPos()) == facility;
+    }
+
+    private Vec3 nearestTunnelExit() {
+        double localZ = PlayGeometry.local(facility.getBlockPos(), facility.facing(), entity.position()).z;
+        return PlayGeometry.world(facility.getBlockPos(), facility.facing(), 0, 0, localZ >= 0 ? 2.0 : -2.0);
+    }
+
+    private void crawlOutOfTunnel(String reason) {
+        if (stopReason == null) stopReason = reason;
+        elapsed++;
+        var exit = nearestTunnelExit();
+        entity.getLookControl().setLookAt(exit.x, entity.getEyeY(), exit.z, 25, 25);
+        PlayMotion.routeStep(entity, exit, 1.0);
+    }
 
     boolean springingAt(BlockPos root) {
         return springing && stopReason == null && facility != null && facility.getBlockPos().equals(root);
@@ -866,12 +895,31 @@ public final class PlayLife {
     public void tickGoal() {
         if (waiting()) { tickWait(); return; }
         if (active() && entity.outing().onOuting() && entity.outing().calledByOwner() && !springing) {
+            if (stopReason == null) emitBeat("called_home", "surprise", "none", FaceRules.Tier.SHORT, facility.kind());
+            if (exitingTunnel()) { crawlOutOfTunnel("called"); return; }
             stopReason = "called";
-            emitBeat("called_home", "surprise", "none", FaceRules.Tier.SHORT, facility.kind());
             stop();
             return;
         }
-        if (!valid()) { stop(); return; }
+        if (!valid()) {
+            if (exitingTunnel()) {
+                String why = entity.life().nutrition() < 15 ? "hungry"
+                        : Participation.distressed(entity) ? "distressed" : "interrupted";
+                crawlOutOfTunnel(why);
+                return;
+            }
+            stop();
+            return;
+        }
+        if (stopReason != null && insideTunnel()) {
+            if (exitingTunnel()) { crawlOutOfTunnel(stopReason); return; }
+            stop();
+            return;
+        }
+        if (stopReason != null && !insideTunnel() && facility.kind() == PlayBlock.Kind.CERAMIC) {
+            stop();
+            return;
+        }
         elapsed++;
         if (probe != Probe.NONE) { tickTooBigProbe(); return; }
         Vec3 target = route.get(waypoint);
@@ -980,6 +1028,11 @@ public final class PlayLife {
         if (waypointDeadline == 0) waypointDeadline = now + INTERIOR_WAYPOINT_TICKS;
         // Interior phase (from the mouth through the authored facility route): turn first and drive with body gait.
         if (now >= waypointDeadline) {
+            if (stopReason == null && exitingTunnel()) {
+                waypointDeadline = now + 80;
+                crawlOutOfTunnel("stalled");
+                return;
+            }
             GameplayLog.limited(entity, "play", "stalled", 1200,
                     "facility route stalled waypoint={} at={} target={} collided={} onGround={} navDone={} navTarget={} wanted={} speed={} motor={} leashed={} riding={}",
                     waypoint, GameplayLog.at(entity.position()), GameplayLog.at(target), entity.horizontalCollision, entity.onGround(),
