@@ -78,7 +78,8 @@ final class FirstVoyage implements Intent {
     @Override public List<Method> methods() {
         return List.of(
                 new Plan("own_hat", () -> stuck ? Feasibility.of(Reason.NO_PROGRESS, 0, "voyage_failed") : Feasibility.pass(),
-                        Set.of(Reason.NO_PROGRESS), () -> { var steps = derive(); stuck |= steps == null; return steps; }),
+                        Set.of(Reason.NO_PROGRESS, Reason.NO_SUPPORT, Reason.TOO_FAR, Reason.NO_CONTACT),
+                        () -> { var steps = derive(); stuck |= steps == null; return steps; }),
                 new Plan("return_home", () -> wandering && boarded && !roundDone && !young.isInWaterOrBubble()
                                 && AquaticLife.aboard(young, AquaticLife.hat(young)) && AquaticLife.afloat(AquaticLife.hat(young))
                                 ? Feasibility.pass() : Feasibility.of(Reason.NO_PROGRESS, 0, "not_wandering"),
@@ -102,9 +103,11 @@ final class FirstVoyage implements Intent {
                     home == null ? "none" : home.getUUID(), young.family().scale(), AquaticLife.stick(young), AquaticLife.ashore(young) ? "bank" : "parent_hat");
         }
         var run = runner.get();
-        if (young.isInWaterOrBubble() || !wandering && run != null && run.attempts().used() > 0) return null;
         var own = AquaticLife.hat(young);
         var ride = AquaticLife.riding(young);
+        boolean onParentHat = own == null && ride != null && !boarded;
+        if (WatersKeys.firstVoyageAborts(young.isInWaterOrBubble(), wandering, onParentHat, run == null ? 0 : run.attempts().used()))
+            return null;
         if (own == null) {
             if (boarded) return null;
             if (ride != null) return leave(ride);
@@ -154,6 +157,7 @@ final class FirstVoyage implements Intent {
      *  water beside her hull from her brim (along the brim to the launch place first when it stands elsewhere), then hopped onto
      *  from hull to hull. */
     private List<Supplier<Step>> leave(PlacedHatEntity ride) {
+        if (!ride.steady()) return List.of(() -> new Step.Wait(ride::steady, 60, "hat_settles"));
         if (Waters.brimAshore(ride, young) != null) {
             route = "bank";
             GameplayLog.event(young, "aquatic", "first_voyage route=bank reason=bank_in_hop_reach hat={}", ride.getUUID());
