@@ -43,6 +43,25 @@ public record AnswerBeat(String face, String variant, String event, String inter
             boolean melted,
             boolean grantsJoy) {
         public boolean hasWarning() { return warnTicks > 0 && warnClip != null; }
+
+        /** How the body takes the hand itself: pushes into it (up to 1), lets it be, or draws off from it (down to -1). */
+        public float welcome() {
+            return switch (branch) {
+                case "trust_melt", "trust_melt_hat" -> 1;
+                case "trust_warm" -> .9f;
+                case "trust_nuzzle" -> .75f;
+                case "mild_warm" -> .6f;
+                case "mild_gentle" -> .4f;
+                case "fear_warm" -> .2f;
+                case "cold_polite" -> .1f;
+                case "fear_extreme_ease" -> -.3f;
+                case "cold_enough" -> -.4f;
+                case "fear_crouch_peek" -> -.45f;
+                case "fear_flinch" -> -.75f;
+                case "fear_extreme_stiff" -> -1;
+                default -> throw new IllegalStateException("No welcome for " + branch);
+            };
+        }
     }
 
     /** Clicks this close together (ticks) are one run: each further one shows a more visible beat (never more stats). */

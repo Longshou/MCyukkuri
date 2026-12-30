@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.FoodAnswer;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.FeedingResponse;
@@ -14,6 +15,7 @@ import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Toxins;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -77,6 +79,7 @@ final class YukkuriInteractions {
                 && !InteractionDispatch.requireHarmContact(player, owner, 3, "spicy_feed")) return InteractionResult.FAIL;
         if(!InteractionDispatch.gentleOwnerContact(player,owner)){
             // The owner it dreads comes at it too quickly or from too far off: it shrinks from the hand, whatever is in it.
+            HandHold.touch(owner, player, HandTouch.Kind.FEED, -.9f, stack);
             Performances.play(owner, "fear.food_dreaded", Facts.of("food_dreaded").to(player));
             InteractionDispatch.refuse(player,owner,"food","fear");
             return InteractionResult.FAIL;
@@ -85,6 +88,7 @@ final class YukkuriInteractions {
             var offense = owner.danger().offenseOf(player.getUUID());
             if (offense.active() && offense.strength() >= io.github.longshou.mcyukkuri.perception.DangerMath.HAND_REFUSE_FLOOR
                     && owner.life().nutrition() >= 15f) {
+                HandHold.touch(owner, player, HandTouch.Kind.FEED, -.7f, stack);
                 Performances.play(owner, "fear.food_dreaded", Facts.of("food_dreaded").to(player));
                 GameplayLog.event(owner, "interaction", "food refused; player={} reason=harmed_memory strength={} blows={}",
                         player.getUUID(), Math.round(offense.strength() * 100) / 100f, offense.blows());
@@ -119,6 +123,7 @@ final class YukkuriInteractions {
                 && FeedingResponse.givesToChild(owner.life().nutrition(), youngForGift.life().nutrition(), owner.life().personality().temperament())
                 && owner.family().takeGiftForYoung(youngForGift, one)) {
             if (!player.getAbilities().instabuild) stack.shrink(1);
+            HandHold.touch(owner, player, HandTouch.Kind.FEED, .5f, one);
             Performances.play(owner, "joy.food_for_child", Facts.of("food_take_for_child").to(player));
             GameplayLog.event(owner, "meal", "feed_response answer=TAKE_HOME item={} feeder={} young={}",
                     one.getItem(), player.getUUID(), youngForGift.getUUID());
@@ -131,6 +136,7 @@ final class YukkuriInteractions {
         if (fed && !player.getAbilities().instabuild) stack.shrink(1);
         if (fed && !owner.family().adult()) notifyParentsOfFeed(player, one, harmful);
         if (prepared && !fed) declines(player, one);
+        else HandHold.touch(owner, player, HandTouch.Kind.FEED, fed ? .6f : -.4f, one);
         GameplayLog.event(owner,"interaction","food offered; player={} item={} meal_started={} item_count={} -> {} prepared={} weak={}",
                 player.getUUID(),one.getItem(),fed,before,stack.getCount(),prepared,weakHand);
         return InteractionResult.CONSUME;
@@ -138,6 +144,7 @@ final class YukkuriInteractions {
     /** It does not take {@code food} from {@code giver}: it looks at what is held out and answers ({@link FoodAnswer}). */
     private void declines(Player giver, ItemStack food) {
         if (owner.fleeing() || owner.life().isSleeping() || owner.inert()) return;
+        HandHold.touch(owner, giver, HandTouch.Kind.FEED, -.35f, food);
         boolean own = owner.pet().owned(giver);
         var contact = SocialDisposition.contact(owner, giver);
         var feeling = owner.mind().feeling();

@@ -346,4 +346,17 @@ class AnswerBeatTest {
         assertFalse(AnswerBeat.continuesRun(AnswerBeat.RUN_WINDOW + 1));
         assertFalse(AnswerBeat.continuesRun(Long.MAX_VALUE / 2));
     }
+
+    /** Every answer to a stroke says how the body takes the hand itself, and the two never disagree. */
+    @Test void everyRubBranchSaysHowItTakesTheHand() {
+        for (double dread : new double[]{0, .2, .4, .8}) for (int attachment : new int[]{20, 42, 60, 90}) for (int boldness : new int[]{20, 80})
+            for (float before : new float[]{0, .25f, .35f, .6f}) for (boolean crouch : new boolean[]{false, true}) for (boolean melt : new boolean[]{false, true}) {
+                var beat = AnswerBeat.rub(new AnswerBeat.Stats(dread, 50, 50, boldness, attachment, 50, 7L, false, false),
+                        new AnswerBeat.RubContext(before, crouch, melt, crouch, false));
+                float welcome = beat.welcome();
+                assertTrue(welcome >= -1 && welcome <= 1 && welcome != 0, beat.branch());
+                if (beat.branch().startsWith("trust") || beat.branch().startsWith("mild")) assertTrue(welcome > 0, beat.branch());
+                if (beat.hasWarning() && beat.warnFace().equals("surprise")) assertTrue(welcome < 0, beat.branch());
+            }
+    }
 }

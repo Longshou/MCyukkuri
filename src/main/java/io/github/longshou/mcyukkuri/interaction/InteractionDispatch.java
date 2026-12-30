@@ -47,6 +47,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 /** Shared server checks for player interaction. Care buttons use the same refusal as execution. */
 public final class InteractionDispatch {
     static final double TOOL_REACH = 5;
+    /** How far (feet to feet) the bare hand gets to a body to stroke it, as with a bite or a cloth in it. */
+    private static final double HAND_REACH = 3.2;
     private InteractionDispatch() {}
 
     public static String rangeRefusal(LivingEntity actor,YukkuriEntity target,double range){
@@ -352,6 +354,7 @@ public final class InteractionDispatch {
         if(action.tool!=null)return toolRefusal(player,target,action);
         double range=switch(action){
             case ADOPT, ABANDON, DECLINE_EVENT, SING, EXERCISE -> 4;
+            case RUB -> HAND_REACH;
             default -> 5;
         };
         // A command, or a scold or question from beyond arm's reach, is said aloud: the voice carries (the pet then has to hear it), no line of sight needed.
