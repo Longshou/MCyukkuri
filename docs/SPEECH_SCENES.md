@@ -7,16 +7,16 @@
 | 章节 | 标题 | 事件数 | 新台词 | 旧句保留/改动/替换/删除 | 缺口 |
 | --- | --- | ---: | ---: | --- | ---: |
 | `colony_home_forage` | 筑巢、宣示家门与外出觅食 | 14 | 171 | 0 / 1 / 171 / 0 | 9 |
-| `colony_hunt_bandit` | 聚落狩猎、劫匪突袭与巢穴恐慌 | 11 | 215 | 0 / 0 / 209 / 0 | 6 |
+| `colony_hunt_bandit` | 聚落狩猎、劫匪突袭与巢穴恐慌 | 11 | 217 | 0 / 0 / 209 / 0 | 6 |
 | `colony_migrate_explore` | 聚落迁徙、探险与配给 | 13 | 173 | 0 / 0 / 196 / 87 | 6 |
-| `colony_mold_exile` | 发霉与聚落驱逐 | 13 | 171 | 13 / 36 / 38 / 0 | 4 |
+| `colony_mold_exile` | 发霉与聚落驱逐 | 13 | 171 | 0 / 36 / 38 / 0 | 4 |
 | `combat_hurt_flee` | 受伤、逃跑与求饶 | 17 | 252 | 0 / 43 / 1138 / 407 | 8 |
 | `count_children` | 数孩子数量（1–9与很多） | 10 | 209 | 0 / 0 / 207 / 0 | 2 |
 | `count_food` | 数食物数量（1–9与很多） | 10 | 209 | 0 / 0 / 207 / 0 | 1 |
 | `count_peers` | 数数（同伴数量） | 10 | 209 | 0 / 0 / 207 / 0 | 1 |
 | `count_stock` | 数存粮与库存（1–9与很多） | 10 | 209 | 0 / 0 / 207 / 0 | 2 |
 | `daily_address_human` | 称呼：人类与捕食者 | 6 | 76 | 0 / 407 / 0 / 4 | 2 |
-| `daily_address_kin` | 称呼：亲属与首领 | 8 | 108 | 0 / 267 / 88 / 9 | 3 |
+| `daily_address_kin` | 称呼：亲属与首领 | 8 | 108 | 18 / 248 / 86 / 9 | 3 |
 | `daily_cold_weather` | 寒冷、下雨与打雷 | 7 | 202 | 0 / 0 / 479 / 4 | 5 |
 | `daily_greet_states` | 带情绪/状态的招呼反应 | 17 | 236 | 0 / 0 / 1096 / 15 | 6 |
 | `daily_hunger_famine` | 饥饿、营养不良与饥荒 | 7 | 152 | 0 / 14 / 176 / 17 | 5 |
@@ -34,12 +34,12 @@
 | `family_death_mourn` | 亲友濒死、死亡与哀悼 | 11 | 171 | 1 / 16 / 348 / 147 | 7 |
 | `family_forced_mating` | 强迫发情（激动骚扰） | 11 | 102 | 2 / 9 / 31 / 0 | 6 |
 | `family_heat_courtship` | 发情、求偶与私奔 | 14 | 225 | 0 / 14 / 181 / 51 | 5 |
-| `family_sever_exile` | 断亲驱逐与离家咒骂 | 17 | 202 | 0 / 27 / 705 / 683 | 3 |
+| `family_sever_exile` | 断亲驱逐与离家咒骂 | 17 | 202 | 6 / 21 / 705 / 683 | 3 |
 | `family_sever_siblings` | 断绝关系：兄弟姐妹旁观与求情 | 15 | 174 | 0 / 0 / 1151 / 540 | 4 |
 | `family_stem_baby` | 茎生幼体与认亲/孤生 | 6 | 31 | 0 / 0 / 13 / 0 | 2 |
 | `family_vow_farewell` | 丧亲誓言与独立告别 | 13 | 183 | 5 / 34 / 13 / 1 | 5 |
 | `hatless_sanction` | 无帽歧视、嘲笑与驱逐 | 8 | 132 | 1 / 7 / 185 / 0 | 5 |
-| `house_egg_nest_life` | 家屋、蛋与窝生活 | 7 | 38 | 0 / 0 / 69 / 6 | 2 |
+| `house_egg_nest_life` | 家屋、蛋与窝生活 | 7 | 38 | 6 / 0 / 69 / 0 | 2 |
 | `pet_boasting` | 吹嘘守规矩与吹嘘爽快 | 10 | 116 | 0 / 0 / 344 / 715 | 5 |
 | `pet_questioning` | 被主人盘问与说谎 | 15 | 193 | 0 / 0 / 2136 / 26 | 5 |
 | `pet_rules_change` | 家规收紧/放宽与旁观 | 18 | 276 | 0 / 0 / 1591 / 0 | 5 |
@@ -56,7 +56,7 @@
 | `player_stranger_human` | 路遇人类：靠近、打招呼与打人 | 22 | 288 | 0 / 0 / 1865 / 117 | 5 |
 | `player_voice_cmd` | 玩家口令与手势引导 | 13 | 203 | 0 / 9 / 1186 / 852 | 4 |
 | `player_welcome_jealous` | 主人归来与争宠 | 9 | 222 | 0 / 0 / 1325 / 36 | 5 |
-| `predator_life` | 捕食种与猎物互动 | 6 | 50 | 0 / 0 / 120 / 1 | 2 |
+| `predator_life` | 捕食种与猎物互动 | 6 | 50 | 1 / 0 / 120 / 0 | 2 |
 | `rare_non_yukkuri` | 非油库里与红眼异变 | 3 | 80 | 1 / 16 / 45 / 0 | 3 |
 | `social_contest` | 争夺食物、床位与玩具 | 19 | 261 | 0 / 96 / 1277 / 59 | 7 |
 | `social_doll_play` | 抢玩偶与大游乐设施 | 8 | 272 | 0 / 0 / 458 / 4 | 5 |
@@ -66,7 +66,7 @@
 | `special_kanroken_shell` | 楼观剑与水下气泡音 | 4 | 52 | 0 / 0 / 36 / 0 | 3 |
 | `special_kotatsu` | 被炉取暖与炖菜 | 6 | 27 | 0 / 0 / 11 / 0 | 2 |
 | `stray_begging` | 乞讨与流浪求生 | 22 | 179 | 2 / 2 / 1195 / 193 | 3 |
-| `stray_junk_headwear` | 破烂头饰与饰品损毁修补 | 8 | 160 | 0 / 0 / 221 / 8 | 7 |
+| `stray_junk_headwear` | 破烂头饰与饰品损毁修补 | 8 | 165 | 0 / 0 / 221 / 8 | 7 |
 | `taboo_carrion_corpse` | 食腐、守尸与同类相食 | 17 | 189 | 1 / 2 / 535 / 0 | 5 |
 | `taboo_offer_corpse` | 献身饲亲与哀悼拒食 | 10 | 136 | 0 / 1 / 856 / 0 | 7 |
 | `town_badges` | 徽章荣耀、羡慕与嘲讽 | 22 | 194 | 1 / 3 / 550 / 259 | 3 |
@@ -97,7 +97,7 @@
 
 聚落族长在晴天公仓不足时发起共同狩猎（CommonHunt），先播成员响应 hunt_join 或拒绝 hunt_refuse，再播族长召集 hunt_call，满载归来时由族长播 hunt_back（ForageTrip 亦仅对族长复用）。劫匪在 DenRaid 盯上粮窝、或恶霸油在 HabitatHomes 强占成年油巢穴时播 bandit_scout，抢到食物吃光或对峙获胜时播 bandit_gloat。巢穴危机包含：屋内油库里听见门外家人敲门但因 16 格内有危险不敢开门（den_sealed_fear）、胆小守粮者只听见偷粮声没看见贼（den_raided_fear）、土洞塌方（burrow_collapse）以及非亲属成员得知族长失踪/去世（leader_gone_fear）。此外 hunt_sweet 实为单独同类捕食（Cannibalism），建议后续移出本章。
 
-**事件与台词数**：`bandit_gloat`（15）、`bandit_scout`（20）、`burrow_collapse`（20）、`den_raided_fear`（20）、`den_sealed_fear`（20）、`hunt_back`（14）、`hunt_call`（19）、`hunt_join`（29）、`hunt_refuse`（27）、`hunt_sweet`（11）、`leader_gone_fear`（20）
+**事件与台词数**：`bandit_gloat`（17）、`bandit_scout`（20）、`burrow_collapse`（20）、`den_raided_fear`（20）、`den_sealed_fear`（20）、`hunt_back`（14）、`hunt_call`（19）、`hunt_join`（29）、`hunt_refuse`（27）、`hunt_sweet`（11）、`leader_gone_fear`（20）
 
 **缺口与待补**：
 - 狩猎空手而归（delivered + kept == 0）没有台词：CommonHunt.finish 只在 delivered + kept > 0 时播 hunt_back，空手失败时聚落默默回巢，少了失望或互相埋怨。
@@ -388,6 +388,7 @@
 
 **缺口与待补**：
 - 孩子听见亲油警报时喊麻麻/拔拔：当前 `ThreatReaction.java:573` 未传 `to_mother` / `to_father`，台词按红线省去亲属称呼，亲情张力略弱。
+- 亲油抛下步行的孩子先逃（低依恋分支）：`ParentCarry.java:2097` 条件恒真导致 `protect_child_flee` 不可达，该戏剧反差实际永远不会出现。
 - 引开捕食者时孩子的回应区分：与亲油呼唤落单孩子共用 `protect_child_worry` / `protect_child_flee`，孩子无法明确表达对亲油的担心。
 - 多种低频分支长期实跑 0 次：`protect_child_selfish`、`protect_angered`、`protect_shield`、`protect_threat`、`afraid_owner` 在无玩家跑图中均为 0 次（虽有代码挂载），需在玩家试玩场专项验证触发率与观感。
 - 通用受惊 `afraid` 跨 22 个系统：不同起因无法点名原因（例如被垃圾帽子吓到、被洪水吓到、被捕食者吓到全说同一池台词）。
@@ -933,7 +934,7 @@
 
 成年或亚成期的非掠食、非水生油库里（排除蕾米莉亚、芙兰与水生魔理沙）在失去原生头饰后，面对玩家递来或地上捡到的垃圾头饰（纸盒、瓶盖、冰淇淋筒），按自尊高低分成三档反应：低自尊接受时若有人赠送则播 junk_thanks（怯懦拒戴/被摘或戴着被嘲笑畏缩播 junk_afraid）；中等自尊先含在嘴里，随后试戴时播 junk_unsure（不触发道谢）；高自尊拒戴或当场甩掉时播 junk_indignant。日常原生头饰耐久磨损到破损档在代码里只记入焦虑原因 accessory_torn 而未实际播放台词，耐久自愈回满时播 accessory_mended；头饰被剪、被摘/没收、被同类抢或掉落够不到时均播 lost_accessory；碎片拼合复原、被玩家归还或收到散落同种头饰时播 returned_accessory。
 
-**事件与台词数**：`accessory_mended`（20）、`accessory_torn`（16）、`junk_afraid`（17）、`junk_indignant`（17）、`junk_thanks`（22）、`junk_unsure`（17）、`lost_accessory`（30）、`returned_accessory`（21）
+**事件与台词数**：`accessory_mended`（21）、`accessory_torn`（17）、`junk_afraid`（18）、`junk_indignant`（17）、`junk_thanks`（22）、`junk_unsure`（17）、`lost_accessory`（31）、`returned_accessory`（22）
 
 **缺口与待补**：
 - 饰品破损（accessory_torn）时的发声反馈：Headwear.java 仅增加焦虑值并记下原因字符串，未播报台词与表情，玩家看不到油库里为帽子/蝴蝶结撕裂而心疼。

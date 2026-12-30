@@ -265,7 +265,7 @@ final class FamilyFeeding {
         if (accepted) {
             if (calmForJoy()) { Performances.play(o.entity(), "joy.care_accept", Facts.of("parent_accept_care")); if (seen) Performances.play(child, "joy.care_accept_answer", Facts.of("")); }
         }
-        else { Performances.play(o.entity(), "anger.care_refused", Facts.of("")); if (seen) Performances.play(child, "sad.food_refused", Facts.of("hungry")); }
+        else { Performances.play(o.entity(), "anger.care_refused", Facts.of("")); if (seen) Performances.play(child, "sad.food_refused", Facts.of("food_refused")); }
         BirthStaging.caption(o.entity(),accepted?"回应赤油求食，去找食物":"拒绝赤油求食，转身离开");
         // The refusal is a whole visible turn away at the body's own turn rate (a Face action), not one bounded step.
         if(!accepted) Face.turnAway(o.entity(), child, 180f, "feed_refusal");

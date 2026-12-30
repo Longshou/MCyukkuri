@@ -870,13 +870,14 @@ public final class ExpeditionDrive extends DriveGoal {
         boolean playing = false;
         boolean deferred = false;
         if (("waypoint".equals(homeward) || "treasure".equals(homeward) || "dispersed".equals(homeward)) && !body.grieving()) {
-            // The treasure's return was published when it was stored; any other return is published here, kin welcome her themselves.
+            // The treasure's return was published when it was stored; speak here unless the finding was already told at the same door.
             boolean treasure = "treasure".equals(homeward);
+            boolean speak = ExpeditionRecruit.shouldSpeakReturn(treasure, returnedSpoken, body.hasDelayedLine());
             if (!treasure) returned(false);
             if (leading()) {
                 arrived = true;
                 playing = Performances.play(body, "joy.explore_return",
-                        Facts.of(treasure ? "" : "explore_return").band(proudBand()).whenSpoken(spoken -> { if (!treasure) returnedSpoken = spoken; }),
+                        Facts.of(speak ? "explore_return" : "").band(proudBand()).whenSpoken(spoken -> { if (speak) returnedSpoken = spoken; }),
                         () -> arrived && active());
                 deferred = !playing && Performances.canDefer(body, "joy.explore_return");
             }

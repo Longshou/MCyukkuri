@@ -666,7 +666,7 @@ public final class HomeClaim {
                     case FAREWELL -> {
                         if (Performances.play(y, "sad.home_farewell", Facts.of(""))) y.speakCue(line);
                     }
-                    case SHRUG -> Performances.play(y, "anger.ousted_shrug", Facts.of(""));
+                    case SHRUG -> Performances.play(y, "anger.ousted_shrug", Facts.of(line));
                 }
                 y.mind().feeling().wronged(actor.getUUID(), .5f, c.site.pos());
                 GameplayLog.event(y, "home-claim", "driven off member={} answer={} temper={}", id, answer, Ousting.temper(temperament));

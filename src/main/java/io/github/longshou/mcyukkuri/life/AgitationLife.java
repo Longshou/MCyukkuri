@@ -624,7 +624,7 @@ public final class AgitationLife {
         entity.family().completedContact(victim, false);
         GameplayLog.event(entity,"agitation","contact ended target={} settled={} energy={} ticks={}",
                 victim.getUUID(),settled,entity.life().energy(),phaseTicks);
-        if (entity.getRandom().nextBoolean()) entity.speak(entity.getRandom().nextBoolean() ? "rapem_review_bad" : "rapem_review_good");
+        if (entity.getRandom().nextBoolean()) entity.speak(settled && entity.life().energy() >= 25f ? "rapem_review_good" : "rapem_review_bad");
         // A settled hunter can have a shorter cooldown; a new episode still needs fresh pressure.
         if (settled && entity.getRandom().nextInt(3) == 0) {
             entity.speak("rapem_buffet");

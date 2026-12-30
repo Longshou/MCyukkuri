@@ -6,6 +6,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AdultOnlyDialogueTest {
+    private static final List<String> ALICE_ONLY_ADULT_EVENTS = List.of(
+            "rapem_hunt", "rapem_act", "rapem_moan",
+            "rapem_review_good", "rapem_review_bad", "rapem_buffet"
+    );
+
     private static final List<String> ADULT_EVENTS = List.of(
             "heat_start", "heat_want", "heat_unmet", "heat_refuse",
             "heat_relief_1", "heat_relief_2", "heat_relief_3",
@@ -16,7 +21,11 @@ class AdultOnlyDialogueTest {
             "sukkiri_boast", "sukkiri_boast_ask", "sukkiri_boast_praised",
             "sukkiri_boast_shock", "sukkiri_boast_wait",
             "sukkiri_hide", "sukkiri_lie", "sukkiri_naive",
-            "exam_hide_fail"
+            "exam_hide_fail",
+            "rapem_hunt", "rapem_act", "rapem_moan",
+            "rapem_review_good", "rapem_review_bad", "rapem_buffet",
+            "rapem_alarm", "rapem_flee", "rapem_victim",
+            "rapem_victim_climax", "rapem_victim_safe"
     );
 
     private static final List<String> SPECIES = List.of(
@@ -51,7 +60,8 @@ class AdultOnlyDialogueTest {
 
     @Test void allAdultOnlyEventsResolveToVoicedAdultLines() {
         for (String event : ADULT_EVENTS) {
-            for (String species : SPECIES) {
+            List<String> speciesList = ALICE_ONLY_ADULT_EVENTS.contains(event) ? List.of("alice") : SPECIES;
+            for (String species : speciesList) {
                 List<String> quirks = "myon".equals(species) ? List.of("miyo", "kinbao") : java.util.Collections.singletonList(null);
                 for (String quirk : quirks) {
                     var resolved = NativeDialogue.resolve(species, "adult", quirk, event, null);

@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.motor.action.PlaceProp;
 import io.github.longshou.mcyukkuri.motor.action.Release;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -322,9 +323,11 @@ final class SetOut implements Intent {
                         Behaviors.BOAT_CALL));
         }
         for (var y : staying) count.tellStay(y.getUUID(), y.blockPosition());
-        owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), 2, spoken -> {
+        var t = owner.life().personality().temperament();
+        boolean cold = !t.is(Temperament.Gate.ATTACHED) && t.is(Temperament.Gate.HARSH);
+        owner.speakResolved(ReactionSpeech.leftAshore(cold, false, false), 2, spoken -> {
             for (var y : staying)
-                if (spoken) y.family().hearWait(owner, false, false, false);
+                if (spoken) y.family().hearWait(owner, cold, false, true);
                 else count.tellStay(y.getUUID(), null);
         });
         return null;
