@@ -403,7 +403,7 @@ final class FamilySeparation {
             pressure(.12f, "missing_child");
             if (episode.worry == 20) {
                 if (!e.speechMatterOpened("child_search:" + id, 1)
-                        && Performances.play(e, "sad.child_search_start", Facts.of("child_call_ask")))
+                        && Performances.play(e, "sad.child_search_start", Facts.of("child_search_start")))
                     e.openSpeechMatter("child_search:" + id, 1);
                 var known = count.memory().entry(id);
                 GameplayLog.event(e, "family", "child search clock started child={} limit={} age={} emptied={} seen={}", id, searchLimit(),

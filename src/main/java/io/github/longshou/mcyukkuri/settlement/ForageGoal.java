@@ -576,12 +576,11 @@ public final class ForageGoal extends DriveGoal {
                 }
                 target = pos; stand = at; break;
             }
-            if (entity.life().reachable(at, false)) { target = pos; stand = at; break; }
+            if (entity.life().reachable(at, false) && targetWalk.admits(entity, standVec)) { target = pos; stand = at; break; }
             failed.add(pos);
             markUnreachable(pos, nowTick);
         }
         if (target == null && dashPos != null) { target = dashPos; stand = dashStand; }
-        if (target == null && tests == 0 && skippedUnreachable > 0) unreachablePlants.clear();
         int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear, coldSkipped = skippedCold, unreachSkipped = skippedUnreachable;
         GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} ordered={} tested={} skippedCold={} skippedNear={} skippedUnreach={} reach={}",
                 () -> new Object[]{found.size(), ordered.size(), testedCount, coldSkipped, skipped, unreachSkipped, reach});
@@ -802,7 +801,7 @@ public final class ForageGoal extends DriveGoal {
                 markUnreachable(target, level().getGameTime());
                 target = null;
                 targetWalk.stop();
-                scanAfter = level().getGameTime();
+                scanAfter = level().getGameTime() + 20;
             }
         }
     }

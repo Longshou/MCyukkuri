@@ -282,7 +282,7 @@ public final class NativeDialogue {
                  "rapem_hunt", "rapem_act", "rapem_moan",
                  "rapem_review_good", "rapem_review_bad", "rapem_buffet",
                  "rapem_alarm", "rapem_flee", "rapem_victim",
-                 "rapem_victim_climax", "rapem_victim_safe" -> true;
+                 "rapem_victim_climax", "rapem_victim_safe", "rapem_victim_after" -> true;
             default -> false;
         };
     }
@@ -296,7 +296,8 @@ public final class NativeDialogue {
     public static int priority(String event) {
         return switch (event) {
             // A child missing, seen again and pressed close: the shout and the cries break in, the calls and the words after take their turn.
-            case "child_call_tears", "child_spotted", "child_sees_parent", "child_answer_cry" -> 3;
+            case "child_call_tears", "child_spotted", "child_sees_parent", "child_answer_cry",
+                 "child_search_start", "count_children_missing" -> 3;
             case "child_call_ask", "child_call_loud", "child_search_ask_peer", "child_search_blame", "child_search_grumble",
                  "child_answer_here", "child_lost_brave", "child_lost_brave_water", "reunion_relief", "reunion_brief", "reunion_child",
                  "reunion_scold", "reunion_comfort", "reunion_home", "kin_returned" -> 2;
@@ -313,7 +314,7 @@ public final class NativeDialogue {
                     "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
                     "hurt_plea", "plea_spare", "plea_spare_owner", "plea_spare_pinned", "plea_spare_home",
                     "afraid", "afraid_owner", "afraid_flood", "afraid_peer", "afraid_threat", "afraid_lesson",
-                    "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "lost_parent_moved_on", "owner_lost", "birth", "non_yukkuri", "renamed_upset",
+                    "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "lost_parent_moved_on", "owner_lost", "birth", "non_yukkuri", "non_yukkuri_wither", "renamed_upset",
                     "dying", "dying_kin", "kin_dying", "stem_detached", "owner_died", "sacrifice",
                     "protect_taunt", "protect_taunt_predator", "protect_taunt_peer", "protect_shield", "protect_threat", "protect_peer",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
@@ -376,7 +377,7 @@ public final class NativeDialogue {
             case "heat_start", "heat_relief_1", "heat_relief_2", "heat_relief_3", "heat_unmet", "aftermath_realize",
                  "heat_refuse", "rapem_hunt", "rapem_act", "rapem_moan", "rapem_review_good", "rapem_review_bad", "rapem_buffet" -> 2;
             // The hunted victim's alarm, flight and struggle rank with wounds, above everything else.
-            case "rapem_alarm", "rapem_flee", "rapem_victim", "rapem_victim_climax", "rapem_victim_safe" -> 3;
+            case "rapem_alarm", "rapem_flee", "rapem_victim", "rapem_victim_climax", "rapem_victim_safe", "rapem_victim_after" -> 3;
             // Exam and shop performances interrupt ordinary chatter but never urgent distress.
             case "exam_nervous", "exam_answer", "exam_unsure", "exam_hide_fail",
                  "exam_sorry", "exam_pass", "exam_fail", "badge_proud", "shop_appeal", "shop_bought",
@@ -458,11 +459,11 @@ public final class NativeDialogue {
                  "kin_held_follow", "kin_held_plead", "kin_held_scold", "kin_held_ram", "kin_held_weep",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
                   "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
-                  "parent_feed_care", "parent_accept_care", "parent_meet_kin", "parent_feed_angry", "parent_feed_wary", "mold_partial_relief",
+                  "parent_feed_care", "parent_accept_care", "parent_meet_kin", "parent_feed_watch", "parent_feed_angry", "parent_feed_wary", "mold_partial_relief",
                   "greet_shy", "greet_exhausted", "greet_puzzled", "greet_bothered",
                   "greet_after_startle", "greet_after_sob", "greet_after_resent" -> 2;
             // The dead and the smell of them: the stench, brief/cold kin-death beats, the taboo meal and the hunt of a hatless monster answer something happening right now.
-            case "stench", "eat_kin", "hunt_sweet", "pit_order", "kin_died_brief", "kin_died_cold" -> 2;
+            case "stench", "eat_kin", "hunt_sweet", "pit_order", "pit_slave_submit", "kin_died_brief", "kin_died_cold" -> 2;
             // Seeing someone eat the dead: the guard's alarm outranks chatter and the drive, relent and give-up words, the witness's disgust and the
             // eater's shame or defiance answer something happening right now (the guard's alarm is a cry of the moment, with the other 3s).
             case "corpse_eater_seen" -> 3;
@@ -480,7 +481,7 @@ public final class NativeDialogue {
                  "sibling_sever_cry_elder", "sibling_sever_cry_younger", "sibling_sever_protest_elder", "sibling_sever_protest_younger", "sibling_sever_scared", "sibling_sever_cold", "sibling_sever_uneasy",
                  "sibling_stepin_plea_elder", "sibling_stepin_plea_younger", "sibling_stepin_soothed", "sibling_stepin_rebuffed",
                  "parent_stepin_soothe_elder", "parent_stepin_soothe_younger", "parent_stepin_nudge", "parent_stepin_ignore",
-                 "mold_itch", "mold_self_aware", "mold_notice_unaware", "mold_shun_unaware",
+                 "mold_itch", "mold_self_aware", "mold_notice_unaware", "mold_shun_unaware", "mold_worry_unaware",
                  "malnutrition_start", "malnutrition_recover",
                  "keep_child", "drive_child_tearful", "drive_child_cold", "left_ashore_warm", "left_ashore_cold", "mold_sorrow_mate",
                  "drive_child_tearful_left", "drive_child_cold_left", "left_ashore_again_warm", "left_ashore_again_cold",
@@ -489,7 +490,7 @@ public final class NativeDialogue {
                  "vow_partner_young", "vow_to_mother", "vow_to_father", "vow_blame_parent", "vow_for_child",
                  "parting_gaze", "parting_over",
                  "mold_notice", "mold_warn", "mold_scorn", "mold_sorrow", "mold_plea", "mold_resist", "mold_leave", "mold_child_cry" -> 2;
-            case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "hunt_cancel", "hunt_empty", "ration_give", "ration_get", "rule_blocked",
+            case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "hunt_cancel", "hunt_empty", "ration_give", "ration_get", "unfair_ration", "famine_over", "rule_blocked",
                  "food_refused", "food_withdrawn", "reconcile_refuse", "rule_excuse_defiant",
                  "kin_lift_peer_calm", "kin_lift_peer_tense", "wash_refused_guarded",
                  "eat_corpse", "corpse_guard_flee", "mold_cured_return", "mold_return_plea",

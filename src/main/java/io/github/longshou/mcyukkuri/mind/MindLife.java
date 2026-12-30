@@ -697,10 +697,13 @@ public final class MindLife {
         }
     }
 
-    /** Speech while broken: every line becomes the scream. New event {@code non_yukkuri} (speech agent), else the "yukkuri... yukkuri!" line. */
+    /** Speech while broken: frenzy screams; withering fades into faint whispers ({@code non_yukkuri_wither}). */
     public String voice(String event) {
-        if (!nonYukkuri() || event == null || event.isEmpty() || event.equals("non_yukkuri")) return event;
-        return pick("non_yukkuri", "afraid");
+        if (!nonYukkuri() || event == null || event.isEmpty() || event.equals("non_yukkuri") || event.equals("non_yukkuri_wither")) return event;
+        return nonYukkuriEvent();
+    }
+    private String nonYukkuriEvent() {
+        return course == Course.WITHERING ? pick("non_yukkuri_wither", "non_yukkuri") : pick("non_yukkuri", "afraid");
     }
     /** Locked in the motionless lock-up: a broken body says nothing then (only its dying cry is let through). */
     public boolean muted() { return nonYukkuri() && rigid && !entity.body().dying(); }
@@ -1197,7 +1200,7 @@ public final class MindLife {
         }
         if (!rigid && --shoutClock <= 0) {
             shoutClock = NonYukkuriCourse.shoutInterval(withering, entity.getRandom().nextFloat());
-            entity.speak(pick("non_yukkuri", "afraid"));
+            entity.speak(nonYukkuriEvent());
             hearing();
         }
         if (withering && ++witherClock >= NonYukkuriCourse.witherInterval(personality.selfControl(), entity.body().healthRatio())) {
