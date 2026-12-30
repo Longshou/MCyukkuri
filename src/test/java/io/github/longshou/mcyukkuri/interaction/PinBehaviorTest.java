@@ -33,7 +33,7 @@ final class PinBehaviorTest {
         var hurt = PinBehavior.extract(new PinBehavior.Stats(0.35f, 70f, 20f, 10f, 40, 30, false, 120));
         assertEquals(PinBehavior.Kind.PAIN, hurt.kind());
         assertEquals("cry", hurt.face());
-        assertEquals("wounded", hurt.line());
+        assertEquals("wounded_pin", hurt.line());
         assertEquals(0f, hurt.relief());
 
         var stoicHurt = PinBehavior.extract(new PinBehavior.Stats(0.4f, 60f, 10f, 20f, 50, 80, false, 120));

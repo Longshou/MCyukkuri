@@ -188,7 +188,7 @@ final class YukkuriInteractions {
             switch (mood) {
                 case GLAD -> {
                     parent.life().personality().relationshipChanged(feeder.getUUID(), 3, 0);
-                    Performances.play(parent, "joy.food_full", Facts.of("request_thanks").to(feeder));
+                    Performances.play(parent, "joy.food_full", Facts.of("request_thanks_child_fed").to(feeder));
                 }
                 case WARY -> Performances.play(parent, "fear.food_suspicious", Facts.of("parent_feed_wary").to(feeder));
                 case ANGRY -> {

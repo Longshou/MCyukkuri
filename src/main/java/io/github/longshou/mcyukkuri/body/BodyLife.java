@@ -236,7 +236,7 @@ public final class BodyLife {
         int scars=entity.status().marks().scarCount()+(int)wounds.stream().filter(w->w.kind()==WoundKind.SCAR).count();
         GameplayLog.event(entity,"body","orange juice cleared {} wound(s){}; health {}/{} (before {}); scars remaining {}",
                 cleared,mended?" and mended the sole":"",entity.getHealth(),entity.getMaxHealth(),before,scars);
-        entity.mind().felt(EmotionEvent.TREATED);Performances.play(entity, "joy.healed_light", Facts.of("treated").to(healer));return true;
+        entity.mind().felt(EmotionEvent.TREATED);Performances.play(entity, "joy.healed_light", Facts.of("treated_wound").to(healer));return true;
     }
     /** Remove healed scars without changing open wounds, health or dirt, including scars in old wound lists. */
     public boolean repairScars(){ return repairScars(null); }
@@ -248,7 +248,7 @@ public final class BodyLife {
         int cleared=marks.scarCount()+legacy;marks.clearScars();wounds.removeIf(w->w.kind()==WoundKind.SCAR);
         GameplayLog.event(entity,"body","flour paste cleared {} scar(s) (legacy {}); wounds remaining {}; health {}/{}",
                 cleared,legacy,wounds.size(),entity.getHealth(),entity.getMaxHealth());
-        refreshWounds();entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.healed_light", Facts.of("treated").to(healer));return true;
+        refreshWounds();entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.healed_light", Facts.of("treated_scar").to(healer));return true;
     }
     /**
      * Mould is a death sentence once it has gone deep (komicolle 11518802). The remover cures the early and middle stages in one
@@ -263,7 +263,7 @@ public final class BodyLife {
             mold=moldExposure=moldSpread=noticedMoldTier=0;
             entity.moldExile().kept();
             entity.skills().practise(Ability.MOLD_LORE, SkillMath.pointsForGrade(1, Ability.MOLD_LORE.graded), "cured");
-            entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.healed_light", Facts.of("treated").to(healer));
+            entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.healed_light", Facts.of("treated_mold").to(healer));
         }
         else{mold=MOLD_LATE_RESET;moldSpread=0;Performances.play(entity, "sad.mold_partial_relief", Facts.of("mold_partial_relief").to(healer));} // partial relief: thanks, not a blow's pain
         entity.syncBody();GameplayLog.event(entity,"body","mold remover changed stage {} -> {}",before,mold);return true;
@@ -295,7 +295,7 @@ public final class BodyLife {
         int before=toxin;toxin=Math.min(12,toxin+dose);
         GameplayLog.event(entity,"body","poison dose {}; toxin {} -> {}; sick {}",dose,before,toxin,sick());
         if(toxin>=LETHAL_TOXIN){damageCore("poison");return;}
-        if(toxin>=SICK_TOXIN){vomit();damage(1,"toxin");entity.mind().felt(EmotionEvent.BITTER_TASTE); Performances.play(entity, "sad.poisoned", Facts.of("bitter"));}
+        if(toxin>=SICK_TOXIN){vomit();damage(1,"toxin");entity.mind().felt(EmotionEvent.BITTER_TASTE); Performances.play(entity, "sad.poisoned", Facts.of("bitter_poison"));}
         else { entity.mind().felt(EmotionEvent.BITTER_TASTE); Performances.play(entity, "fear.bitter_startle", Facts.of("bitter")); }
     }
     public void setToxin(int value){toxin=Math.clamp(value,0,12);}
@@ -575,7 +575,7 @@ public final class BodyLife {
                     for(var cut:leaking)emitWound("leak",loss*cut.leakLoss()/total,cut);
                     GameplayLog.event(entity,"body","wound leak outlets={} health={} -> {} loss={}",leaking.size(),before,entity.getHealth(),loss);
                     if(entity.isAlive()&&!life.isSleeping()&&life.mealTicks()==0&&!entity.isPanicking()&&!entity.hasReaction())
-                        Performances.play(entity, "sad.wound_leak", Facts.of("wounded"));
+                        Performances.play(entity, "sad.wound_leak", Facts.of("wounded_leak"));
                 }
                 if(!entity.isAlive())return;
             }

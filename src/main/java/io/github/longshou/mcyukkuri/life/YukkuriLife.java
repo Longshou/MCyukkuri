@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SpeechTiming;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.play.JuiceTub;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
@@ -435,8 +437,8 @@ public final class YukkuriLife {
         SurfaceApproach.halt(entity);
         GameplayLog.event(entity,"sleep","begin source=fatigue full={} duration={} boldness={} energy={} carrier={}",fullFatigueSleep,fatigueLength,personality.boldness(),energy,carrierRest);
         if (carrierRest) {
-            entity.speak("sleep");
-            GameplayLog.event(entity,"sleep","beat=lie_down face=sleep line=sleep carrier=true");
+            entity.speak("sleep_carrier");
+            GameplayLog.event(entity,"sleep","beat=lie_down face=sleep line=sleep_carrier carrier=true");
         }
     }
     public void tickFatigueRest() {
@@ -491,8 +493,9 @@ public final class YukkuriLife {
         }
         if (carried) {
             // a rested wake greets the morning (the face and the line the bed sleep gives); a need, a danger or the rain that cut it short says nothing of it
-            boolean greeted = "rested".equals(cause) && !grew && Performances.play(entity, "neutral.wake", Facts.of("awake"));
-            GameplayLog.event(entity,"sleep","beat=wake face={} line={} carrier=true cause={}",greeted ? "neutral" : "none", greeted ? "awake" : "none",
+            String wake = "rested".equals(cause) ? SpeechTiming.awakeEvent(level().getDayTime()) : "";
+            boolean greeted = "rested".equals(cause) && !grew && Performances.play(entity, "neutral.wake", Facts.of(wake));
+            GameplayLog.event(entity,"sleep","beat=wake face={} line={} carrier=true cause={}",greeted ? "neutral" : "none", greeted ? wake : "none",
                     cause == null ? "interrupted" : cause);
         }
     }
@@ -588,7 +591,7 @@ public final class YukkuriLife {
         if (!wakeableByVoice() || entity.coldStiff()) return false;
         var daze = wakeUnified(SleepWakeMath.WakeCause.ALARM, reason, danger, false, 0, true);
         if (daze.snapped()) Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_alarm"));
-        else Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
+        else Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed_alarm"));
         return true;
     }
 
@@ -1263,7 +1266,7 @@ public final class YukkuriLife {
         if (stool == null) return null;
         float before = toiletNeeds.bowel;
         toiletNeeds.passStool(); personality.relieveFear(); wrapStrain.released();
-        Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
+        Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done_boat"));
         GameplayLog.event(entity, "needs", "relieved source=boat at={} bladder={} -> {}", GameplayLog.at(at), before, toiletNeeds.bowel);
         return stool;
     }
@@ -2037,7 +2040,7 @@ public final class YukkuriLife {
             if (beat.stage() != WashProgression.Stage.FLINCH) entity.mind().soothe(cleanNow ? 2 : 1, "wash");
             if (cleanNow) entity.dailyLife().comfort(12);
             boolean shown = cleanNow && response == SocialDisposition.Response.GRATEFUL
-                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks").to(actor))
+                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks_wash").to(actor))
                     : cleanNow && !beat.bigCheer() && !beat.accessorySway()
                     ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()).to(actor))
                     : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
@@ -2155,7 +2158,7 @@ public final class YukkuriLife {
         if (rainOnBody()) { doses.clearDrugSleep(); resetSleep(); return false; }
         entity.getNavigation().stop();
         sleepTicks++;
-        if (sleepTicks == 1) entity.speak("sleep");
+        if (sleepTicks == 1) entity.speak("sleep_cover");
         entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
         boolean drugged = drugSleep() > 0;
         if (drugged) { doses.tickDrugSleep(); sleepTicks = Math.min(sleepTicks, 600); }
@@ -2185,7 +2188,7 @@ public final class YukkuriLife {
             restWait = restInterval();
             resetSleep();
             if (cause.startsWith("rested")) entity.mind().feeling().easedBySleep(slept);
-            if (!entity.family().woke()) Performances.play(entity, "neutral.wake", Facts.of(cause.startsWith("rested") ? "awake" : ""));
+            if (!entity.family().woke()) Performances.play(entity, "neutral.wake", Facts.of(cause.startsWith("rested") ? SpeechTiming.awakeEvent(level().getDayTime()) : ""));
             return false;
         }
         return true;
@@ -3049,7 +3052,8 @@ public final class YukkuriLife {
     public void observeUrge(String shown) {
         String beat, line;
         // The release tick still counts its toilet ticks: the relief reaction is the beat the body actually shows.
-        if (entity.reactingTo("toilet_done")) { beat = "relief"; line = "toilet_done"; }
+        String reacted = entity.reactionEvent();
+        if (NativeDialogue.isToiletDone(reacted)) { beat = "relief"; line = reacted; }
         else if (walkingToToilet()) { beat = leaked ? "leak" : "urge"; line = urgeLine; }
         else if (toiletTicks > 0) { beat = toiletAccident ? "accident" : "strain"; line = ""; }
         else { shownUrge = ""; urgeLine = ""; return; }
@@ -3357,7 +3361,7 @@ public final class YukkuriLife {
                     task = Task.NONE; restWait = restInterval(); resetSleep();
                     if (cause.startsWith("rested")) entity.mind().feeling().easedBySleep(slept);
                     // "Good morning" greets a rested wake only; a hunger, thirst, toilet or child's call that broke the sleep says nothing of it.
-                    if(!entity.family().woke())Performances.play(entity, "neutral.wake", Facts.of(cause.startsWith("rested") ? "awake" : ""));
+                    if(!entity.family().woke())Performances.play(entity, "neutral.wake", Facts.of(cause.startsWith("rested") ? SpeechTiming.awakeEvent(level().getDayTime()) : ""));
                 }
             }
             default -> { }
@@ -4305,7 +4309,7 @@ public final class YukkuriLife {
                 if (behindRival && queueTicks++ < wait) {
                     entity.getNavigation().stop();
                     if (queueTicks == 1) {
-                        personality.decided("wait_food"); Performances.play(entity, "neutral.wait_turn", Facts.of("wait_turn"));
+                        personality.decided("wait_food"); Performances.play(entity, "neutral.wait_turn", Facts.of("wait_turn_food"));
                         GameplayLog.event(entity, "meal", "food_order wait_behind rivals={} stack={} nutrition={} budget={}",
                                 rivals.size(), targetFood.getItem().getCount(), nutrition, wait);
                     }
@@ -4595,7 +4599,7 @@ public final class YukkuriLife {
         boolean beaten = rival.isPresent() && !Contest.beats(entity, rival.get(), prize);
         if (beaten || !bed.canClaim(entity)) {
             var winner = beaten ? rival.get().getUUID() : bed.resident();
-            Performances.play(entity, "sad.bed_yielded", Facts.of("wait_turn").band(personality.temperament().is(Gate.WARY) ? "wary" : "boldish"));
+            Performances.play(entity, "sad.bed_yielded", Facts.of("wait_turn_bed").band(personality.temperament().is(Gate.WARY) ? "wary" : "boldish"));
             home.yieldedBed();
             GameplayLog.event(entity,"home","yielded contested bed nest={} rival={}",targetBlock,winner);
         } else assignHome(GlobalPos.of(level().dimension(),targetBlock));

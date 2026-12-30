@@ -40,7 +40,7 @@ NON_OWNER_EVENTS = frozenset({
     # Stranger / hostile human address and unowned-only human interactions
     'addr_human_kind', 'addr_human_hostile_wary', 'addr_human_hostile_rude',
     'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_stranger_off', 'lead_stranger_look', 'lead_struggle',
-    'plea_sad', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
+    'plea_sad', 'plea_sad_shop', 'plea_sad_reserve_lost', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
     'exam_answer_owner_becoming', 'wild_plea_keep',
     # Wild / non-owner parent defense (KinWitness owned branch uses kin_plea_nuzzle / kin_plea_kowtow)
     'kin_charge', 'kin_charge_more', 'kin_plea_cry', 'kin_plea_cry_more', 'kin_stand', 'kin_beg',
@@ -56,7 +56,7 @@ NON_OWNER_EVENTS = frozenset({
     'hatless_jeer', 'hatless_sanction', 'hatless_sanction_drive',
     'hatless_scorn', 'hatless_shoo', 'hatless_whisper',
     'idle', 'kin_comfort_received', 'mold_scorn', 'mold_shun_unaware',
-    'protect_taunt', 'quarrel_apology_answered', 'sever_cold_scoff', 'sibling_sever_cold',
+    'protect_taunt', 'protect_taunt_predator', 'protect_taunt_peer', 'quarrel_apology_answered', 'sever_cold_scoff', 'sibling_sever_cold',
     # Its own food heap: an owner may take from it, so these meet strangers and other yukkuri only
     'pile_shout_human', 'pile_shout_yukkuri', 'pile_press_human', 'pile_press_yukkuri', 'pile_plead_human', 'pile_plead_yukkuri',
     'pile_scold_away', 'pile_whimper', 'pile_call_others', 'pile_mourn', 'pile_thief_seen', 'pile_look_after',

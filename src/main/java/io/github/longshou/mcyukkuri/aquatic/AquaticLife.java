@@ -283,7 +283,7 @@ public final class AquaticLife {
         if (last != null && now - last < 300) return;
         STRANDED_CALL_AT.put(rider, now);
         io.github.longshou.mcyukkuri.family.Headcount.cry(rider);
-        if (!rider.family().adult()) rider.speakCue("child_lost_brave");
+        if (!rider.family().adult()) rider.speakCue("child_lost_brave_water");
     }
 
     /** Nearest visible or recently heard kin stranded aboard a boat whose captain is incapacitated, or null (cached 20t per rescuer). */

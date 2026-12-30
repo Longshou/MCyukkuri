@@ -162,7 +162,7 @@ final class KinAbsence {
             }
             if (memory.away > 0 && !memory.confirmed && baby() && memory.phase == Phase.MOVED_ON
                     && memory.away % 1200 == 0 && !e.hasReaction() && family.atHome()) {
-                Performances.play(e, "sad.child_missing", Facts.of("lost_parent")
+                Performances.play(e, "sad.child_missing", Facts.of("lost_parent_moved_on")
                         .whenSpoken(spoken -> { if (spoken) Headcount.cry(e); }));
                 BirthStaging.tears(e);
             }
@@ -462,7 +462,7 @@ final class KinAbsence {
                 family.stageId(), e.life().nutrition());
         if (next == Phase.MOVED_ON) {
             boolean teary = baby() || KinReunion.tearyReunion(KinReunion.reunionRelief(memory.away, 0, false, e.life().personality().attachment()));
-            Performances.play(e, "sad.kin_gone", Facts.of("lost_parent").stage(baby() ? "young" : "adult").band(teary ? "missed" : ""));
+            Performances.play(e, "sad.kin_gone", Facts.of("lost_parent_moved_on").stage(baby() ? "young" : "adult").band(teary ? "missed" : ""));
             if (teary) BirthStaging.tears(e);
             family.stop();
         }

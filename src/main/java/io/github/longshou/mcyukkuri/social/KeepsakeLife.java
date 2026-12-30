@@ -740,7 +740,7 @@ public final class KeepsakeLife implements MotorOwner {
                     beat("carry", "", "mouth", "");
                 }
                 String face = entity.life().personality().attachment() >= 60 ? "satisfied" : "closed_smile";
-                String line = entity.family().stage() == FamilyLife.Stage.BABY ? "toy" : "thing_san";
+                String line = entity.family().stage() == FamilyLife.Stage.BABY ? "toy" : "thing_san_keepsake";
                 // The evidence is the item that actually left her mouth: its own spot decides the rim distance and the hollow.
                 double rimDist = Keepsakes.rimDistance(drop.position(), bed.getBlockPos(), NestDoorway.shape(bed).reach(), bed.centre());
                 boolean hollow = NestDoorway.at(entity, drop.position()) != null;

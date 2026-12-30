@@ -141,8 +141,8 @@ public final class PetLessons {
             GameplayLog.limited(animal, "lesson", "start." + reason, 20,
                     "lesson refused owner={} skill={} reason={}", player.getUUID(), skill, reason);
             animal.showReaction("teary", switch (reason) {
-                case "scared" -> "afraid";
-                case "hungry" -> "hungry";
+                case "scared" -> "afraid_lesson";
+                case "hungry" -> "hungry_pet_refuse";
                 case "tired" -> "sleepy";
                 default -> "lesson_refused";
             }, FaceRules.Tier.SHORT);

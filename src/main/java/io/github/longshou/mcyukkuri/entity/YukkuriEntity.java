@@ -1690,6 +1690,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     public YukkuriAction reactionAction() { return reactionTicks > 0 ? reactionAction : null; }
     public boolean reactingTo(String event) { return reactionTicks > 0 && reactionEvent.equals(event); }
+    public String reactionEvent() { return reactionTicks > 0 ? reactionEvent : ""; }
     /** The row a semantic performance selected for the running reaction ("" when the dialogue event chooses it). */
     public String reactionMoment() { return reactionTicks > 0 ? reactionMoment : ""; }
     /** The performance entry of the running reaction or of the hold it leaves ("" when none chose it). */
@@ -2659,7 +2660,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         String tier = NativeDialogue.resolveTier(asked.event(), asked.tier(), first, family.pairingEligible());
         if (tier == null) return lost(asked, rank(asked), "immature");
         var resolved = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(),
-                mind.voice(first ? "hello" : asked.event()), asked.relation()); // a broken mind can only scream
+                mind.voice(first ? "hello_newborn" : asked.event()), asked.relation()); // a broken mind can only scream
         String event = resolved.event();
         var choices = resolved.choices();
         int natural = NativeDialogue.priority(event);

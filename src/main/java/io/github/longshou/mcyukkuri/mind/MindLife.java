@@ -647,7 +647,7 @@ public final class MindLife {
             GameplayLog.limited(entity, "mind", "stage", 600, "stage {} -> {} (unease {}, sweetness {})", () -> new Object[]{
                         reported.name().toLowerCase(Locale.ROOT), stageId(), Math.round(unease), Math.round(sweetness)});
             if (now == Stage.DISTRESS && reported.ordinal() < now.ordinal() && calm()) {
-                Performances.play(entity, "sad.distress_stage", Facts.of(pick("uneasy", "mood_bad")));
+                Performances.play(entity, "sad.distress_stage", Facts.of(pick("uneasy_distress", "mood_bad")));
                 if (entity.life().activity().equals(Behaviors.IDLE)) perform("droop", 80);
             }
             reported = now;
@@ -777,7 +777,7 @@ public final class MindLife {
         if (!nonYukkuri() && unease >= DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 18 + entity.getRandom().nextInt(18); // every 1.5-3 minutes
             // On the edge it mutters to itself with a glazed look instead of the ordinary moan.
-            String line = edge() ? pick("edge_mutter", "uneasy") : pick("uneasy", "mood_bad");
+            String line = edge() ? pick("edge_mutter", "uneasy_distress") : pick("uneasy_distress", "mood_bad");
             if (entity.showReaction(tearyFace(), line, FaceRules.Tier.MEDIUM) && edge())
                 GameplayLog.event(entity, "mind", "edge mutter face={} line={} unease={} B={}", tearyFace(), line, round(unease), round(breakpoint()));
         } else if (!nonYukkuri() && unease >= UNEASY && unease < DISTRESS && --moanClock <= 0 && calm()) {

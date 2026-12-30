@@ -231,7 +231,7 @@ public final class PetCommands {
             if (command == Command.POINT) {
                 var owner = owner();
                 if ("need".equals(why) && owner != null) {
-                    String line = pet.life().nutrition() < 30 ? "hungry" : pet.life().energy() < 25 ? "sleepy" : "cmd_lost";
+                    String line = pet.life().nutrition() < 30 ? "hungry_pet_cmd_cancel" : pet.life().energy() < 25 ? "sleepy" : "cmd_lost";
                     pet.showReaction("teary", line, FaceRules.Tier.MEDIUM, owner);
                     lowerPointTo(owner, pet.position(), "need");
                 } else if ("lost_owner".equals(why) && owner != null) {

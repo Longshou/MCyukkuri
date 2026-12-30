@@ -549,7 +549,7 @@ final class YukkuriGoals {
                 if (++pinWait >= interval) {
                     pinWait = 0;
                     Pin.struggle(owner);
-                    owner.speak("plea_spare");
+                    owner.speak("plea_spare_pinned");
                     GameplayLog.event(owner, "threat", "pin struggle predator={} held_ticks={} interval={} boldness={}",
                             pin.attacker().getUUID(), Pin.heldTicks(owner), interval, owner.life().personality().boldness());
                 }

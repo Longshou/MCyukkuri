@@ -581,7 +581,7 @@ final class HabitatHomes {
         // No cave, no bank and no roofed cover in reach: look round once before roaming toward shelter (never build in the open).
         if (!lookedForCover) {
             lookedForCover = Performances.play(entity, "fear.no_cover_look",
-                    Facts.of("mood_bad").band(entity.mind().stage() == MindLife.Stage.CALM ? "calm" : "distressed"));
+                    Facts.of("mood_bad_no_cover").band(entity.mind().stage() == MindLife.Stage.CALM ? "calm" : "distressed"));
         }
         return null;
     }
@@ -598,7 +598,7 @@ final class HabitatHomes {
         // No cave, no soil face and no cover in reach: it looks round for a hollow it cannot find before settling for the open.
         if (!covered && !lookedForCover) {
             lookedForCover = Performances.play(entity, "fear.no_cover_look",
-                    Facts.of("mood_bad").band(entity.mind().stage() == MindLife.Stage.CALM ? "calm" : "distressed"));
+                    Facts.of("mood_bad_no_cover").band(entity.mind().stage() == MindLife.Stage.CALM ? "calm" : "distressed"));
         }
         GameplayLog.event(entity, "settlement", "surface nest begin site={} covered={} reason={}", pos, covered,
                 covered ? "no_cave_or_soil_face" : "no_cave_soil_face_or_cover");

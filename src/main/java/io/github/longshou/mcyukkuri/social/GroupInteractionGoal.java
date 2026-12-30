@@ -549,8 +549,8 @@ public final class GroupInteractionGoal {
         if(current.kind==Kind.PROTECT) {
             stop();Provocation.puffAt(entity, peer);
             if (current.protectedPeer != null && current.protectedPeer.isBaby())
-                Performances.play(entity, "anger.protect_taunt", Facts.of("protect_taunt").to(peer));
-            else Performances.play(entity, "anger.puff_stand", Facts.of("puff").to(peer));
+                Performances.play(entity, "anger.protect_taunt", Facts.of("protect_taunt_peer").to(peer));
+            else Performances.play(entity, "anger.puff_stand", Facts.of("puff_protect").to(peer));
             GameplayLog.event(entity, "social", "protection puff directed attacker={} protected={}",
                     peer.getUUID(), current.protectedPeer == null ? null : current.protectedPeer.getUUID());
             return;
