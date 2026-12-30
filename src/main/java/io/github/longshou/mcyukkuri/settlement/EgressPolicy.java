@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.settlement;
 
 /** Pure policy decisions for {@link EgressGoal}: when a trapped hungry body walks out, digs soft earth, jumps down safely, wades one shallow step, waits for strength, or calls for help. */
 public final class EgressPolicy {
-    public enum StepKind { NONE, EXIT, DIG, JUMP, WADE, WAIT_ENERGY, CALL }
+    public enum StepKind { NONE, EXIT, DIG, JUMP, WADE, LEAP, EARTH, WAIT_ENERGY, CALL }
 
     public static final float HUNGER_TRIGGER = 25f;
     public static final float STARVING_FALLBACK = 15f;
@@ -144,9 +144,10 @@ public final class EgressPolicy {
         return !anyLeftBehind || nutrition < STARVING_FALLBACK * (1.0 - 0.8 * Math.clamp(attachment / 100.0, 0.0, 1.0));
     }
 
-    /** Full weighing of self-help options: exit -> dig -> safe jump down -> shallow wade -> wait for strength -> rare call. */
+    /** Full weighing of self-help options: exit -> dig -> safe jump down -> shallow wade -> charged jump or a step of carried earth
+     *  ({@code over}: whichever the shared chooser priced cheaper, or NONE) -> wait for strength -> rare call. */
     public static StepKind chooseAction(boolean canGrief, boolean canDigBody, boolean hasWalkableExit,
-                                        boolean hasSoftBlock, boolean hasJumpDown, boolean hasShallowWade,
+                                        boolean hasSoftBlock, boolean hasJumpDown, boolean hasShallowWade, StepKind over,
                                         boolean hasNearbyKin, float energy, float nutrition,
                                         int boldness, boolean callsExhausted) {
         if (nutrition >= HUNGER_TRIGGER) return StepKind.NONE;
@@ -155,6 +156,8 @@ public final class EgressPolicy {
         if (canGrief && canDigBody && hasSoftBlock && energy >= needEnergy) return StepKind.DIG;
         if (hasJumpDown && (jumpWilling(nutrition, boldness) || callsExhausted)) return StepKind.JUMP;
         if (hasShallowWade && (nutrition < STARVING_FALLBACK || callsExhausted)) return StepKind.WADE;
+        if (over == StepKind.LEAP) return StepKind.LEAP;
+        if (over == StepKind.EARTH && canDigBody && energy >= needEnergy) return StepKind.EARTH;
         if (canGrief && canDigBody && hasSoftBlock && energy < needEnergy
                 && (nutrition < STARVING_FALLBACK || callsExhausted || !hasNearbyKin))
             return StepKind.WAIT_ENERGY;
@@ -163,14 +166,14 @@ public final class EgressPolicy {
         return StepKind.NONE;
     }
 
-    /** Continuous urgency for getting out: exit/dig/jump/wade outrank graze (40..70); calling grows rarer/quieter with hunger (22..28); waiting yields to rest (0). */
+    /** Continuous urgency for getting out: exit/dig/earth/jump/leap/wade outrank graze (40..70); calling grows rarer/quieter with hunger (22..28); waiting yields to rest (0). */
     public static double desire(float nutrition, int stuckTicks, StepKind kind) {
         if (nutrition >= HUNGER_TRIGGER || kind == StepKind.NONE || kind == StepKind.WAIT_ENERGY) return 0;
         double hunger = Math.max(0.0, HUNGER_TRIGGER - nutrition);
         double stuck = Math.min(Math.max(stuckTicks, 0), 400);
         if (kind == StepKind.EXIT) return Math.clamp(48.0 + hunger * 0.6 + stuck * 0.02, 48.0, 70.0);
-        if (kind == StepKind.DIG) return Math.clamp(46.0 + hunger * 0.6 + stuck * 0.02, 46.0, 68.0);
-        if (kind == StepKind.JUMP) return Math.clamp(42.0 + hunger * 0.6 + stuck * 0.02, 42.0, 64.0);
+        if (kind == StepKind.DIG || kind == StepKind.EARTH) return Math.clamp(46.0 + hunger * 0.6 + stuck * 0.02, 46.0, 68.0);
+        if (kind == StepKind.JUMP || kind == StepKind.LEAP) return Math.clamp(42.0 + hunger * 0.6 + stuck * 0.02, 42.0, 64.0);
         if (kind == StepKind.WADE) return Math.clamp(40.0 + hunger * 0.6 + stuck * 0.02, 40.0, 62.0);
         return Math.clamp(28.0 - hunger * 0.24 + stuck * 0.002, 22.0, 28.0);
     }

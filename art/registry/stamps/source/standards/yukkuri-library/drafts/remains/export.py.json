@@ -8,7 +8,7 @@
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/drafts/remains/": "e5532493612a134c1a47d962cf615f0afe75a366ea931af01b7525217b17e1e6",
+      "standards/yukkuri-library/drafts/remains/": "b452d1b705603f0989cc7323e0172d93d084cb4361610a16dc4d26ebc2730a22",
       "standards/yukkuri-library/drafts/remains/assembled/": "d37b7e201435fcb213774bd8eaacb9a4d8d9160b71ad5f6899383c619fbd225f",
       "standards/yukkuri-library/drafts/remains/assembled/alice/": "4d15f40dd85bbaec9fd964e2ae03dbf3650c077827f2e1fc509790be5641640f",
       "standards/yukkuri-library/drafts/remains/assembled/chen/": "d2049ee6ec855c0649c382c9668d0d21125521fcf0ea87203a1a995eddc0bce6",
@@ -32,7 +32,7 @@
   ],
   "reads": {
     "buckets": {
-      "standards/yukkuri-library/drafts/remains/": "e5532493612a134c1a47d962cf615f0afe75a366ea931af01b7525217b17e1e6",
+      "standards/yukkuri-library/drafts/remains/": "b452d1b705603f0989cc7323e0172d93d084cb4361610a16dc4d26ebc2730a22",
       "standards/yukkuri-library/drafts/remains/assembled/": "d37b7e201435fcb213774bd8eaacb9a4d8d9160b71ad5f6899383c619fbd225f",
       "standards/yukkuri-library/drafts/remains/assembled/alice/": "4d15f40dd85bbaec9fd964e2ae03dbf3650c077827f2e1fc509790be5641640f",
       "standards/yukkuri-library/drafts/remains/assembled/chen/": "d2049ee6ec855c0649c382c9668d0d21125521fcf0ea87203a1a995eddc0bce6",

@@ -29,6 +29,7 @@ _BRAID_RESCUE=None
 TOOLS=runpy.run_path(str(Path(__file__).resolve().parent/'aquatic_tools.py'))
 # Braid chains laid by key poses with their tuft track and clearance gate (braid_keys.py), selected in recipe export_families.
 BRAID_KEYS=runpy.run_path(str(Path(__file__).resolve().parent/'braid_keys.py'))
+STICK=runpy.run_path(str(Path(__file__).resolve().parent/'stick.py'))
 
 
 def smooth(x):
@@ -2186,6 +2187,7 @@ def fingerprints():
             'helpers': _sha(helpers),
             'braid_keys': _sha((here/'braid_keys.py').read_text(encoding='utf-8')),
             'hat': _sha((here/'hat.py').read_text(encoding='utf-8')),
+            'stick': _sha((here/'stick.py').read_text(encoding='utf-8')),
             'aquatic_clip': _sha(aquatic_clip),
             'aquatic_shared': _sha(aquatic_shared),
         }
@@ -2214,6 +2216,8 @@ def clip_compilers(c, name, cfg):
     used = {'function': prints['clips'].get(motion, prints['clips']['height_keys']), 'helpers': prints['helpers']}
     if 'hat' in c or motion == 'aquatic_hat_care':
         used['hat'] = prints['hat']
+    if 'stick' in c:
+        used['stick'] = prints['stick']
     aquatic = motion in TOOLS['EXPORT_CLIPS']
     # aquatic_tools imports braid_keys itself (path_tracks turns, the beckon audit), beyond the predicate's reach.
     if aquatic or _braid_keys_used(c, motion, cfg):
@@ -3283,6 +3287,9 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
             appendage_gate(model, name, samples, tracks, {**c, 'hair_chain_keys': {bone: {'group': group} for bone, group, *_ in curled}}, height, TOOLS['palette'])
         elif 'appendage_keys' in c or 'hair_chain_keys' in c:
             appendage_gate(model, name, samples, tracks, c, height, TOOLS['palette'])
+        if 'stick' in c:
+            c = STICK['placed'](TOOLS, model, tracks, c, height)
+            fields['props'] = STICK['stand_stick'](TOOLS, model, samples, tracks, c)
         if pair_fields(c): fields['pair'] = pair_fields(c)
         out[name] = {'duration': d, 'loop': c['loop'], 'tracks': tracks,
                      'expression_spans': faces(cfg, c, ident), 'expression_yield': cfg['expression_yield'], **fields}

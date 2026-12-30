@@ -18,7 +18,7 @@
       "art/props/": "3ce4a5e72a68ded7adab96d5e541e6ddb201033acfbc0d1c92b3651a44215788",
       "art/props/item-icons/": "a4937d3138cf3e0cddbb4ba81bbe1f8ca5b84a0f5bca913fb574411f64ac93ad",
       "art/props/item-icons/compass/": "d42b4c72c5fad641f5a80c1899fffd9bd014099dadaf1932bb4074088984789a",
-      "art/props/runtime-peripheral/": "770f5230ef0179ecc2c84630bf8b90fdb0f51e7e356c39af699e77eedb5d7825",
+      "art/props/runtime-peripheral/": "c7f4c5095248a4e2853044b9c8aaf8a6759d219dbaec4b46a442f49312df3f04",
       "art/props/runtime-peripheral/selected/": "30067adb2786f88eadcad29bc6f3b007a4d497093046d54a29103ae0eac38591",
       "standards/yukkuri-library/drafts/block-props/": "7e9165f47e1b38d33cd507a000b1a1ce51ab68b8a9d82df68a54c34cdc2f758e",
       "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
@@ -33,15 +33,15 @@
   },
   "listed": {},
   "producers": {
-    "accessories": "9ab7fc29d685df98",
-    "source:standards/yukkuri-library/drafts/care-props/build.py": "d2be15d55ad63abf",
+    "accessories": "7b588d593d3df82c",
+    "source:standards/yukkuri-library/drafts/care-props/build.py": "4653a468d096fcdd",
     "source:standards/yukkuri-library/drafts/item-icons/draw.py": "0e80a1179cc0c538"
   },
   "ledger": {
     "path": "art/props/runtime-peripheral/provenance.json",
     "kind": "provenance",
-    "blob": "8a8b90383b1ada52a7574907b7e259f66b74d5bb",
-    "inputs_digest": "2a8217f902643456c85f3077d273e5194aa2ef1f4743051cae79a734490880a2",
-    "outputs_digest": "6e200eeb6582e21142a8ff9d0570cff558e0726591d91d07d24494994be637e6"
+    "blob": "5159132a4293b36c2f2d7c884b39b1acc34046f8",
+    "inputs_digest": "8d8a7df60b04781b8521ec636da4ae6fa4ee0ed3f441c74e5f037610655dd078",
+    "outputs_digest": "d20ef291838001efddaf01260003e3424604d94c1449bf52d8b24756c01d8680"
   }
 }
