@@ -299,6 +299,8 @@ public final class PlayerHandPoseClient {
         float partialTick = event.getPartialTick(), time = mc.level.getGameTime() % 1_000_000 + partialTick;
         if (heldInWorld && mc.options.getCameraType().isFirstPerson() && !player.isSpectator()) {
             // Held/squeezed first-person arms draw in AFTER_ENTITIES so they share world FOV and real depth occlusion with the body.
+            // The clock runs on meanwhile, so that they swing back from there once they let go.
+            if (main) drawnAt = time;
             if (main && pose.mode != firstMode) {
                 boolean bothInHand = firstMode == HandArmMath.Mode.HOLD || firstMode == HandArmMath.Mode.SQUEEZE;
                 firstMode = pose.mode;
