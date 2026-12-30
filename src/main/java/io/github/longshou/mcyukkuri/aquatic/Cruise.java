@@ -6,7 +6,10 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
+import io.github.longshou.mcyukkuri.motor.action.PlaceProp;
 import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
@@ -65,12 +68,13 @@ final class Cruise implements Intent {
         if (reseat != null) return reseat;
         var seat = Ferry.seat(owner, hat);
         if (seat != null) return seat;
+        boolean leisure = danger == null;
         if (!planned) {
             planned = true;
             if (Paddle.canRow(owner, hat).ok()) {
-                if (danger != null) {
+                if (!leisure) {
                     if (owner.life().energy() >= ENERGY_AWAY) goal = Waters.away(hat, danger, MIN, MAX_AWAY);
-                } else {
+                } else if (!WatersKeys.holdCruise(BodyAbility.frail(owner), false, false, false, false, false)) {
                     var candidate = cruiseGoal(hat);
                     if (candidate != null) {
                         double speed = Paddle.pace(owner, hat), cost = Paddle.cost(owner, hat);
@@ -83,12 +87,14 @@ final class Cruise implements Intent {
                 }
             }
         }
-        if (goal != null && !Paddle.canRow(owner, hat).ok()) goal = null;
+        if (goal != null && (!Paddle.canRow(owner, hat).ok() || leisure && BodyAbility.frail(owner))) goal = null;
         if (goal != null && Waters.surface(owner.level(), goal).subtract(hat.position()).horizontalDistance() > ARRIVE) {
-            // A young of hers relieving itself over the rim is not paddled into its own stool: she drifts until it is back in the hollow.
-            if (BoatToilet.overboard(owner, hat))
-                return List.of(() -> new Step.Wait(() -> !BoatToilet.overboard(owner, hat), REST, Behaviors.BOAT_DRIFT));
-            var behind = danger == null ? Convoy.straggler(owner, hat) : null;
+            // Do not paddle out from under a young relieving itself over the rim, hopping off, or launching its own hat.
+            if (holdForRider(hat)) {
+                GameplayLog.limited(owner, "aquatic", "cruise.hold", 100, "cruise hold reason=rider_busy hat={}", hat.getUUID());
+                return List.of(() -> new Step.Wait(() -> !holdForRider(hat), REST, Behaviors.BOAT_DRIFT));
+            }
+            var behind = leisure ? Convoy.straggler(owner, hat) : null;
             if (behind != null && behind != waitedFor) {
                 waitedFor = behind;
                 GameplayLog.event(owner, "aquatic", "convoy wait child={} distance={}", behind.getUUID(),
@@ -100,7 +106,11 @@ final class Cruise implements Intent {
             if (behind == null) waitedFor = null;
             var route = Waters.route(hat, goal);
             Waters.log(hat, owner, goal, route, id());
-            if (!route.isEmpty()) return List.of(() -> new Step.Do(new Paddle(Waters.leg(hat, route), ARRIVE)));
+            if (!route.isEmpty()) {
+                var leg = Waters.leg(hat, route);
+                return List.of(() -> new Step.Do(new Paddle(() -> leg,
+                        distance -> distance <= ARRIVE || leisure && BodyAbility.frail(owner) || holdForRider(hat))));
+            }
             goal = null;
         }
         if (goal == null && danger != null) {
@@ -116,6 +126,23 @@ final class Cruise implements Intent {
         if (restEnd == 0) restEnd = owner.level().getGameTime() + (danger == null ? REST : REST_AWAY);
         return List.of(() -> new Step.Wait(() -> satisfied() || danger != null && owner.person().press() >= PersonMath.URGENT_PRESS,
                 REST + 20, Behaviors.BOAT_DRIFT));
+    }
+
+    /** True while a rider visibly toileting, hopping, placing its own hat, or waiting beside its settling hat needs the hull held. */
+    private boolean holdForRider(PlacedHatEntity hat) {
+        boolean overboard = BoatToilet.overboard(owner, hat);
+        boolean hopping = false, placing = false, hatSettling = false;
+        if (danger == null) {
+            for (var rider : AquaticLife.riders(owner, hat)) {
+                var action = rider.motor().current();
+                if (action instanceof Hop) hopping = true;
+                if (action instanceof PlaceProp) placing = true;
+                var own = AquaticLife.hat(rider);
+                if (own != null && own != hat && AquaticLife.afloat(own) && !own.steady() && own.distanceTo(hat) <= 3.0)
+                    hatSettling = true;
+            }
+        }
+        return WatersKeys.holdCruise(false, danger != null, overboard, hopping, placing, hatSettling);
     }
 
     /** Near-term mate afloat: cruise within an attachment-weighted ring around her hull so an attached mate hears labour. */
