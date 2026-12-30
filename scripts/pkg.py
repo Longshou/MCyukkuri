@@ -70,7 +70,7 @@ STATUS_LINE = re.compile(r'^(\S+): (PASS|STALE|MODIFIED|FAIL|MISSING|BLOCKED|NO 
 # `start --code` leaves the multi-GB art sources out of the checkout; `git sparse-checkout disable` brings them back.
 # What the presentation gate (check_presentation.py) reads stays in: it runs on every Java change. The presentation data, face
 # registry and motion tiers, and the few files the face timing and registry rules measure with; together about 10 MB.
-SPARSE = ('/*', '!/standards/yukkuri-library/*', '/standards/yukkuri-library/presentation/**', '/standards/yukkuri-library/expressions/**',
+SPARSE = ('/*', '!/standards/yukkuri-library/*', '/standards/yukkuri-library/*.md', '/standards/yukkuri-library/presentation/**', '/standards/yukkuri-library/expressions/**',
           '/standards/yukkuri-library/motions/**', '/standards/yukkuri-library/provenance/**',
           '/standards/yukkuri-library/interactions/toilet-contact/recipe.json', '/standards/yukkuri-library/components/common/face.json',
           '/standards/yukkuri-library/body-standard/recipe.json', '/standards/yukkuri-library/emotes/emotes.py',
