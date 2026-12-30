@@ -77,9 +77,6 @@ public final class HandTouch {
         return left >= kind.leave ? 1 : smooth(left / kind.leave);
     }
 
-    /** Whether the hand is on the body. */
-    public static boolean on(Kind kind, float t) { return t >= kind.reach && t <= kind.reach + kind.stay; }
-
     /**
      * Where the hand is over its place, in half sizes of the body: on the crown sideways (away from the arm's side is negative) and toward the back, on the
      * cheek toward the back and up. A stroke goes with the hair, from the brow back, and lightly forward again.

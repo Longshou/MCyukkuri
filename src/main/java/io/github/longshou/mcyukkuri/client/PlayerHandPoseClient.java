@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.network.HandPayload;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,6 +16,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -24,6 +26,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -66,6 +69,8 @@ public final class PlayerHandPoseClient {
     private static final float TAKE_HOLD = 4;
     /** A body this far (blocks) from where it is held is reached for with the whole arm: it is only coming up, or going down. */
     private static final float COMING = .5f;
+    /** How far back the free arm goes to the knee, as a share of the bend. */
+    private static final float KNEE = .7f;
 
     /** One arm of the first person on its way: where its shoulder end is and how it is turned, in camera space. */
     private static final class Swinging {
@@ -263,7 +268,12 @@ public final class PlayerHandPoseClient {
         var arm = touch.right ? model.rightArm : model.leftArm;
         arm.yScale = Mth.lerp(share, 1, HandArmMath.stretch(to));
         turn(arm, touch.right ? rightSleeve : leftSleeve, HandArmMath.reaching(to), share);
-        if (bend > 0) (touch.right ? leftSleeve : rightSleeve).copyFrom(touch.right ? model.leftArm : model.rightArm);
+        if (bend > 0) {
+            // The other hand goes to the knee, as when one bends down to something small.
+            var other = touch.right ? model.leftArm : model.rightArm;
+            other.xRot = Mth.lerp(share, other.xRot, KNEE * bend);
+            (touch.right ? leftSleeve : rightSleeve).copyFrom(other);
+        }
     }
 
     private static void turn(ModelPart arm, ModelPart sleeve, HandArmMath.ArmAngles to, float share) {
@@ -511,7 +521,7 @@ public final class PlayerHandPoseClient {
         var poseStack = event.getPoseStack();
         poseStack.pushPose();
         poseStack.mulPose(camRot);
-        drawArm(player, renderer, poseStack, buffers, light, touch.right, player.getSkin().model() == PlayerSkin.Model.SLIM, drawn, net.minecraft.world.item.ItemStack.EMPTY);
+        drawArm(player, renderer, poseStack, buffers, light, touch.right, player.getSkin().model() == PlayerSkin.Model.SLIM, drawn, ItemStack.EMPTY);
         var item = touch.held(now);
         if (!item.isEmpty()) drawTouching(player, touch, item, poseStack, buffers, light, startTip, along, toCam.transform(touch.out()));
         poseStack.popPose();
@@ -519,9 +529,9 @@ public final class PlayerHandPoseClient {
     }
 
     /** What the hand has in it: a cloth flat between it and the skin, a bite held out before it. */
-    private static void drawTouching(Player player, PetTouchClient.Touch touch, net.minecraft.world.item.ItemStack item, PoseStack stack,
-            net.minecraft.client.renderer.MultiBufferSource buffers, int light, Vector3f tip, Vector3f along, Vector3f out) {
-        boolean cloth = touch.kind == io.github.longshou.mcyukkuri.pose.HandTouch.Kind.WIPE;
+    private static void drawTouching(Player player, PetTouchClient.Touch touch, ItemStack item, PoseStack stack,
+            MultiBufferSource buffers, int light, Vector3f tip, Vector3f along, Vector3f out) {
+        boolean cloth = touch.kind == HandTouch.Kind.WIPE;
         // The cloth lies across the skin; the bite shows its face to the eyes.
         var faces = cloth ? out : new Vector3f(0, 0, 1);
         var up = new Vector3f(along).fma(-along.dot(faces), faces).normalize();
@@ -537,8 +547,8 @@ public final class PlayerHandPoseClient {
     }
 
     private static void drawArm(Player player, PlayerRenderer renderer, PoseStack poseStack,
-                                net.minecraft.client.renderer.MultiBufferSource buffer, int light,
-                                boolean right, boolean slim, Swinging arm, net.minecraft.world.item.ItemStack stack) {
+                                MultiBufferSource buffer, int light,
+                                boolean right, boolean slim, Swinging arm, ItemStack stack) {
         var mc = Minecraft.getInstance();
         float armXShift = (slim ? 5.5f : 6f) / 16f;
         float armYShift = (slim ? -2.5f : -2f) / 16f;
@@ -551,8 +561,8 @@ public final class PlayerHandPoseClient {
             poseStack.scale(1, arm.stretch, 1);
             // Center the vanilla PlayerModel arm cube (wide: -3..1, offset -5,2; slim: -2..1, offset -5,2.5) on local (0, y, 0).
             poseStack.translate(right ? armXShift : -armXShift, armYShift, 0f);
-            if (right) renderer.renderRightHand(poseStack, buffer, light, (net.minecraft.client.player.AbstractClientPlayer) player);
-            else renderer.renderLeftHand(poseStack, buffer, light, (net.minecraft.client.player.AbstractClientPlayer) player);
+            if (right) renderer.renderRightHand(poseStack, buffer, light, (AbstractClientPlayer) player);
+            else renderer.renderLeftHand(poseStack, buffer, light, (AbstractClientPlayer) player);
             poseStack.popPose();
             if (!stack.isEmpty()) {
                 var ctx = right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
