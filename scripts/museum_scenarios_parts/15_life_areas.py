@@ -158,7 +158,7 @@ def _abs_sign(x, y, z, facing, lines):
 
 
 def _abs_life_board(sid, x, y, z, facing, sign_lines):
-    """Low arrival sign + "start afresh" button in real terrain, tucked behind the vantage."""
+    """Arrival sign + "start afresh" button in real terrain, tucked behind the vantage clear of walking ground."""
     step = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}[facing]
     fx, fz = step
     back = {'south': 'north', 'north': 'south', 'east': 'west', 'west': 'east'}[facing]
@@ -285,7 +285,7 @@ add('life_pond', 'pond_wild', '池塘', '池塘生活区',
     '林间天然湖湾浮着两家水生魔理沙的帽船，北岸浅滩住着一对螺壳魔理沙，西岸树下由生成器落下一户陆生家庭',
     '自由逛看（无脚本）', [
         *_POND_PLANTS,
-        *_abs_life_board('life_pond', 96, 64, -98, 'east', ['池塘生活区', '水生与螺壳魔理沙', '西岸一户陆生家', '按 M 打开菜单']),
+        *_abs_life_board('life_pond', 96, 66, -98, 'east', ['池塘生活区', '水生与螺壳魔理沙', '西岸一户陆生家', '按 M 打开菜单']),
         # Land family on the gentle west bank (under real oak canopy; built by the mod's own spawner).
         'yukkuri settlement spawn family 92 64 -96',
         # Aquatic Family A: bold warm mother + steady father (two hat boats) + baby + child + teen on the shore.
@@ -355,7 +355,7 @@ add('life_park', 'village_park', '街区公园', '街区公园生活区',
         # Landmarks so passers-by walk along the real plains street and past the playground.
         'summon minecraft:marker -946.5 69.0 -1052.5 {Tags:["mcy_park_walk"]}',
         'summon minecraft:marker -938.5 69.0 -1060.5 {Tags:["mcy_yard_street"]}',
-        *_abs_life_board('life_park', -952, 70, -1062, 'east', ['街区公园生活区', '平原街面与新游具', '流浪油与路过居民', '按 M 打开菜单']),
+        *_abs_life_board('life_park', -952, 72, -1062, 'east', ['街区公园生活区', '平原街面与新游具', '流浪油与路过居民', '按 M 打开菜单']),
         # Passing humans along the real plains street (z=-1064..-1060).
         _at(-949, 71, -1064, human('caretaker_sister', 0, 0, 'pk_h_caring', 0, attitude=1, grain=4, yaw=-90)),
         f'data merge entity {sel("pk_h_caring", radius=100)} {{HumanHome:{_pack_pos(-954, 71, -1064)}L,StreetHomePause:-600}}',
@@ -414,7 +414,7 @@ add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
         'yukkuri scenario burrow 80 63 51 north 12',
         'yukkuri scenario burrow 75 64 57 west 12',
         *_abs_large_nest(83, 64, 63, 'mcyukkuri:large_wild_nest'),
-        *_abs_life_board('life_riverbank', 111, 64, 60, 'south', ['河岸混居生活区', '孕妇与幼崽之家', '老人与对湾帽船', '按 M 打开菜单']),
+        *_abs_life_board('life_riverbank', 111, 66, 60, 'south', ['河岸混居生活区', '孕妇与幼崽之家', '老人与对湾帽船', '按 M 打开菜单']),
         # Land Family 1: pregnant mother + bold caring father + teen (north bluff burrow, doorway 80,63,50).
         _at(80, 63, 51, yk('reimu', 0, 0, 'rb_pm', uuid=_rb_pm, lead=True,
            boldness=42, friendliness=90, attachment=90, intelligence=66, self_control=74,
@@ -472,7 +472,7 @@ add('life_village', 'village_wild', '族长村庄', '族长村庄生活区',
         'fill -147 85 207 -144 86 210 minecraft:air replace minecraft:birch_leaves',
         'fill -147 85 207 -144 86 210 minecraft:air replace minecraft:oak_leaves',
         *_abs_large_nest(-146, 85, 208, 'mcyukkuri:predator_nest'),
-        *_abs_life_board('life_village', -194, 78, 188, 'south', ['族长村庄生活区', '族规公仓与狩猎队', '东侧树梢捕食种', '按 M 打开菜单']),
+        *_abs_life_board('life_village', -194, 83, 188, 'south', ['族长村庄生活区', '族规公仓与狩猎队', '东侧树梢捕食种', '按 M 打开菜单']),
         'yukkuri settlement spawn village_led_babies -176 78 208',
         _at(-146, 85, 208, yk_on_nest('remilia', 0, 0, 'lv_pred', aerie=True, uuid=_lv_pred,
            boldness=58, friendliness=16, attachment=20, nutrition=100, energy=100)),
@@ -503,7 +503,7 @@ add('life_snow', 'snow_wild', '雪原越冬', '雪原越冬生活区',
     '真实雪原冬季群系里由生成器造出带保暖洞穴与越冬存粮的小群聚落，东侧开阔雪地住着一对被炉魔理沙伴侣，降水自然化雪',
     '自由逛看（无脚本）', [
         *_SNOW_PLANTS,
-        *_abs_life_board('life_snow', 612, 72, -190, 'south', ['雪原越冬生活区', '冬季群系与被炉伴侣', '降水自动化雪', '按 M 打开菜单']),
+        *_abs_life_board('life_snow', 612, 77, -190, 'south', ['雪原越冬生活区', '冬季群系与被炉伴侣', '降水自动化雪', '按 M 打开菜单']),
         'yukkuri settlement spawn band 624 73 -176',
         # Kotatsu Marisa + ordinary Marisa partner in true snowy_plains (y=73) east of the forest edge so winter applies.
         _at(640, 73, -176, yk('marisa', 0, 0, 'ls_km', uuid=_ls_km, form='KOTATSU_MARISA', yaw=90,

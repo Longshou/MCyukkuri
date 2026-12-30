@@ -143,5 +143,18 @@ class HungerDriveTest {
         assertTrue(clever > dull);
         assertTrue(parent > single);
         assertTrue(HungerDrive.seekThreshold(100, true) <= 65);
+        assertEquals(single, HungerDrive.seekThreshold(50, false, HungerDrive.REFERENCE_PACE), 1e-6);
+        float slow = HungerDrive.seekThreshold(50, false, HungerDrive.REFERENCE_PACE * 0.4);
+        assertTrue(slow > single, "slower body must set out earlier than a fast one");
+        assertEquals(70f, HungerDrive.seekThreshold(100, true, 0.001), 1e-6);
+    }
+
+    @Test
+    void unreachableTtlScalesWithBodyTravelTimeAndStaysBounded() {
+        assertEquals(HungerDrive.UNREACHABLE_MIN_TTL, HungerDrive.unreachableTtl(12, 0.07));
+        assertEquals(HungerDrive.UNREACHABLE_MIN_TTL, HungerDrive.unreachableTtl(10, 0));
+        assertTrue(HungerDrive.unreachableTtl(6, 0.004) > 2000,
+                "slow body walking 6 blocks needs memory longer than its trip");
+        assertEquals(HungerDrive.UNREACHABLE_MAX_TTL, HungerDrive.unreachableTtl(20, 0.001));
     }
 }

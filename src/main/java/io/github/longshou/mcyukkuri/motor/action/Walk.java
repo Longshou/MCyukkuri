@@ -169,10 +169,7 @@ public final class Walk implements Action {
             pacePerTick = (crawl ? body.crawlSpeed() : pace) / Math.max(1E-6, host.frame().unit());
             return;
         }
-        double req = BodyAbility.frail(body) && !BodyAbility.runsOnAdrenaline(body) ? Math.min(speed, 1) : speed;
-        pacePerTick = body.crawler() || body.isCrawling()
-                ? body.crawlSpeed() * body.species().stride(req)
-                : BodyAbility.groundTravel(body, req) * (body.profile().amphibious() && body.isInWaterOrBubble() ? 0.5 : 1.0);
+        pacePerTick = BodyAbility.expectedTravelPace(body, speed);
     }
 
     /** The pace its caller asks for now. */
