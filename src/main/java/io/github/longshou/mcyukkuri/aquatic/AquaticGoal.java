@@ -156,8 +156,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         return presentation.bind(new PresentationGoals.Source<AquaticGoal>(DOMAIN, (e, g) -> g.activity(), PresentationGoals.Actions.ORDINARY), goal);
     }
 
-    /** Her way out over the water is open: she is setting out, or would now. */
-    static boolean leadsOut(YukkuriEntity body) { return body.drive().offering(DOMAIN, "set_out"); }
+    /** Her way out over the water is open: she is setting out or would now, or takes her hat up to set it down again. */
+    static boolean leadsOut(YukkuriEntity body) {
+        return body.drive().offering(DOMAIN, "set_out") || body.drive().offering(DOMAIN, "resolve_own_hat");
+    }
 
     static double num(String key, double fallback) { return DriveWeights.of(DOMAIN, key, fallback); }
 
@@ -900,11 +902,15 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // Newborns ashore go through family loading, never the solo reclaim that may finish aboard without them.
             boolean reclaiming = hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
                     && (leavingWater || !AquaticLife.afloat(hat) || floor(setOut) > 0 && !boardable || setOutFailed);
-            double reclaimScore = reclaiming ? floor(reclaimWant(hat)) : 0;
-            if (reclaiming && reclaimScore > 0)
-                out.add(Desire.of(DOMAIN, "resolve_own_hat", reclaimScore, reclaimWorld,
+            // Shut in with a hull she cannot board where it lies, taking it up to set it down again is the same way out.
+            double shutOut = reclaiming && !boardable ? escape : 0;
+            double reclaimScore = reclaiming ? Math.max(floor(reclaimWant(hat)), shutOut) : 0;
+            if (reclaiming && reclaimScore > 0) {
+                var offer = Desire.of(DOMAIN, "resolve_own_hat", reclaimScore, reclaimWorld,
                         () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), formOrNone(h)); },
-                        () -> "hat=" + form(hat) + " streak=" + reclaimStreak, () -> Ashore.reclaim(body)));
+                        () -> "hat=" + form(hat) + " streak=" + reclaimStreak, () -> Ashore.reclaim(body));
+                out.add(shutOut > 0 ? offer.as(Tier.URGENT) : offer);
+            }
             // The way to her hull failed: she still wants the water, and goes to sit by it.
             if (makingDo || setOutFailed || reclaimFailed || !usable) offerWaterSide(out, reclaiming && !reclaimFailed && reclaimScore > 0);
             var strandedKin = saving || birth || !steadyFooting() ? null : AquaticLife.seenStrandedPassenger(body);
