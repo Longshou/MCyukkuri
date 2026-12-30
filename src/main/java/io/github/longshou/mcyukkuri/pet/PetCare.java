@@ -363,8 +363,10 @@ public final class PetCare {
         int now = today();
         if (day == now) return false;
         boolean first = day == Integer.MIN_VALUE;
+        int yesterdaySnacks = snacks;
         day = now; snacks = 0; habits = 0;
         requests.newDay(!first); walk.newDay();
+        if (!first && animal.pet().isPet()) animal.pet().recoverCalmDay(yesterdaySnacks);
         return !first;
     }
     private ServerLevel level() { return (ServerLevel) animal.level(); }
@@ -487,6 +489,11 @@ public final class PetCare {
         boolean teachPraise = Boolean.TRUE.equals(guardPraiseWorthy);
         animal.life().personality().experienced(Trait.ATTACHMENT, 1, teachPraise ? "guard_praise" : "habit_praise");
         if (teachPraise) animal.pet().feedback(player.getUUID(), Feedback.PRAISE);
+        else if (animal.pet().spoilStep() != SpoilSteps.Step.NONE) {
+            animal.life().personality().experienced(Trait.SELF_CONTROL, 1, "restraint_praise");
+            if (animal.life().pickiness() > 40) animal.life().adjustPickiness(-1);
+            animal.pet().feedback(player.getUUID(), Feedback.PRAISE);
+        }
         if (sleeping) animal.mind().felt(EmotionEvent.PRAISED, null);
         else {
             animal.playAction("joy_jump");
@@ -593,6 +600,19 @@ public final class PetCare {
         if (habitLeft > 0) {
             if (!animal.isAlive() || --habitLeft <= 0) closeHabit();
             else if (habitAsks && habitLeft % 10 == 0 && askWord(animal.pet().owner())) habitAsks = false;
+        }
+        if (animal.tickCount % 600 == 123 && animal.pet().isPet() && animal.pet().calm()
+                && !animal.life().isSleeping() && !animal.hasReaction()
+                && animal.pet().spoilStep().atLeast(SpoilSteps.Step.DEFIANT)) {
+            var owner = animal.pet().presentOwner();
+            boolean audience = owner != null && Senses.sees(animal, owner)
+                    || !animal.level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(6),
+                    p -> p != animal && p.isAlive() && Senses.sees(animal, p)).isEmpty();
+            if (audience) {
+                boolean shown = Performances.play(animal, "anger.food_proud", Facts.of("food_proud"));
+                GameplayLog.event(animal, "spoil", "brag step={} shown={} pickiness={} obedience={}",
+                        animal.pet().spoilStep().id(), shown, animal.life().pickiness(), animal.pet().obedience());
+            }
         }
     }
 

@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.BanditMath;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -132,12 +134,15 @@ public final class SettlementTicker {
         var data = SettlementData.get(level);
         long now = level.getGameTime();
         if (group.kind == SettlementData.Kind.BANDITS) {
+            boolean bandSample = false;
             for (var member : members) if (member.sampled()) {
+                bandSample = true;
                 var body = member.entity();
                 var predators = level.getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(12),
                         p -> p.isAlive() && p.profile().dangerToYukkuri() && Senses.sees(body, p));
                 if (!predators.isEmpty()) data.reportThreat(group, predators.getFirst().blockPosition(), now);
             }
+            if (bandSample) tickBandMembership(level, group, members, now);
             // Give the members their first goal selection before sending the pack away from a visible den.
             if (group.roveAt == 0) group.roveAt = now + 3;
             else if (now >= group.roveAt && !level.isRaining() && !level.isNight()
@@ -214,6 +219,54 @@ public final class SettlementTicker {
         if (succession && current) {
             group.lastSuccessionSample = now;
             LeaderSuccession.sample(level, data, group, now);
+        }
+    }
+
+    private static void tickBandMembership(ServerLevel level, SettlementData.Group group, List<Submission> members, long now) {
+        int bandSize = members.size();
+        YukkuriEntity leader = members.stream().map(Submission::entity)
+                .filter(e -> e.getUUID().equals(group.leader)).findFirst().orElse(members.getFirst().entity());
+        // Members leave gradually by their own numbers (friendly/self-controlled/well-fed/defeated/alone).
+        for (var s : members) {
+            var body = s.entity();
+            if (!body.family().adult() || body.life().grippingFood() || body.life().raidDen() != null) continue;
+            var p = body.life().personality();
+            int defeats = body.life().avoidedFieldCount() + (group.threat >= 3 && now - group.threatTime < 3600 ? 1 : 0);
+            var in = new BanditMath.LeaveInputs(body.getUUID().equals(group.leader), p.friendliness(), p.selfControl(),
+                    p.boldness(), body.life().nutrition(), defeats, bandSize);
+            double score = BanditMath.leaveScore(in);
+            if (score >= BanditMath.LEAVE_THRESHOLD && body.tickCount >= 600 && body.getRandom().nextInt(12) == 0) {
+                body.settlement().exile();
+                bandSize--;
+                GameplayLog.event(body, "settlement",
+                        "band left group={} reason=numbers score={} bandSize={} defeats={} nutrition={} friendliness={} selfControl={}",
+                        group.id, Math.round(score * 100) / 100.0, bandSize, defeats,
+                        Math.round(body.life().nutrition()), p.friendliness(), p.selfControl());
+            }
+        }
+        if (bandSize <= 0 || bandSize >= BanditMath.MAX_BAND_SIZE) return;
+        // Free adult loners (including spoiled or abandoned pets) near the band may join by their own numbers.
+        var box = leader.getBoundingBox().inflate(10, 3, 10);
+        for (var loner : level.getEntitiesOfClass(YukkuriEntity.class, box,
+                y -> y.isAlive() && !y.inert() && !y.isPassenger() && y.family().adult()
+                        && y.status().identity().free() && y.settlement().groupId() == null
+                        && !y.profile().dangerToYukkuri() && !y.profile().houseBody() && !y.profile().aquatic()
+                        && !y.life().isSleeping() && Senses.sees(y, leader))) {
+            if (bandSize >= BanditMath.MAX_BAND_SIZE) break;
+            var p = loner.life().personality();
+            var contact = SocialDisposition.contact(loner, leader);
+            var in = new BanditMath.JoinInputs(true, true, loner.pet().abandoned(),
+                    p.friendliness(), p.selfControl(), p.boldness(), loner.life().nutrition(),
+                    bandSize, contact.closeness(), contact.wariness());
+            double score = BanditMath.joinScore(in);
+            if (score >= BanditMath.JOIN_THRESHOLD && loner.getRandom().nextInt(4) == 0) {
+                loner.settlement().join(group);
+                bandSize++;
+                GameplayLog.event(loner, "settlement",
+                        "band joined group={} score={} abandoned={} bandSize={} friendliness={} selfControl={} boldness={}",
+                        group.id, Math.round(score * 100) / 100.0, loner.pet().abandoned(), bandSize,
+                        p.friendliness(), p.selfControl(), p.boldness());
+            }
         }
     }
 

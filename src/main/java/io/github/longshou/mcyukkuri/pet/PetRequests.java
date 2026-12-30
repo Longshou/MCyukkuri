@@ -106,7 +106,8 @@ public final class PetRequests {
         if (pet.discovery().hasOpenCase()) return null;
         if (ready(Kind.NUZZLE) && daily.affectionNeed() >= 65) return Kind.NUZZLE;
         if (ready(Kind.PLAY) && daily.boredom() >= 65) return Kind.PLAY;
-        if (ready(Kind.SNACK) && life.personality().temperament().is(Gate.SELFISH) && RulesMath.demandsSnack(pet.obedience())
+        if (ready(Kind.SNACK) && (life.personality().temperament().is(Gate.SELFISH) || pet.spoilStep().atLeast(SpoilSteps.Step.DEMANDING))
+                && RulesMath.demandsSnack(pet.obedience())
                 && life.nutrition() <= Sweets.FULL
                 && pet.care().snacksToday() < Sweets.DAILY_FREE) return Kind.SNACK;
         if (ready(Kind.WALK) && daily.boredom() >= 50 && level().isDay() && !level().isRaining()
@@ -158,7 +159,7 @@ public final class PetRequests {
         var life = animal.life();
         boolean stuckWrap = pet.care().swaddled() && life.wrapStuck();
         boolean askWrap = pet.care().swaddled() && life.wrapAsking();
-        int cooldown = COOLDOWN * (sulked ? 3 : 1);
+        int cooldown = (int) Math.round(COOLDOWN * (sulked ? 3 : 1) * SpoilSteps.requestCooldownFactor(pet.spoilLevel()));
         boolean ordinaryReady = now - lastAt >= cooldown && today < PER_DAY;
         boolean toiletReady = askWrap && now - lastAt >= WrapStrain.petToiletRepeatDelay(life.personality().temperament(), stuckWrap)
                 && (today < PER_DAY || stuckWrap);
@@ -214,7 +215,7 @@ public final class PetRequests {
         boolean predator = animal.getVariant().isPredator();
         boolean threatens = !predator && animal.pet().puffsAtOwner();
         boolean demand = threatens && (kind == Kind.FOOD || kind == Kind.SNACK) && wary < .5
-                && NeedWarnings.insistence(personality.temperament()) >= .75;
+                && (NeedWarnings.insistence(personality.temperament()) >= .75 || animal.pet().spoilStep().atLeast(SpoilSteps.Step.DEMANDING));
         String band = kind == Kind.WATER ? animal.life().dryness() >= 70 ? "thirsty" : "water"
                 : kind == Kind.WARM ? wary >= .5 ? "wary" : "warm"
                 : wary >= .5 ? predator || kind == Kind.HOME_WATER ? "water" : "wary"
@@ -373,6 +374,9 @@ public final class PetRequests {
                     kind,pet.owner(),stressBefore,pet.stress());
             return; // nobody was there to hear it
         }
+        if (kind == Kind.SNACK || (kind == Kind.FOOD && animal.life().nutrition() >= 55)) {
+            pet.demandDenied(nearbyOwner.getUUID());
+        }
         if (++ignoredNear >= SULK_AT && !sulked) {
             sulked = true;
             Performances.play(animal, "anger.request_sulk", Facts.of("request_sulk"));
@@ -411,6 +415,23 @@ public final class PetRequests {
                 }
             }
         }
+    }
+
+    /** Owner can explicitly refuse an open snack or spoiled-food demand to avoid rewarding shouting. */
+    public boolean canDeclineDemand(Player player) {
+        return player != null && animal.pet().owned(player) && pending != null
+                && (pending == Kind.SNACK || pending == Kind.FOOD && animal.life().nutrition() >= 55);
+    }
+    public boolean declineDemand(Player player) {
+        if (!canDeclineDemand(player)) return false;
+        var kind = pending;
+        clear();
+        expiredNeeds |= 1 << kind.ordinal();
+        animal.pet().demandDenied(player.getUUID());
+        Performances.play(animal, "anger.request_sulk", Facts.of("request_sulk"));
+        GameplayLog.event(animal, "request", "declined kind={} owner={} step={}",
+                kind, player.getUUID(), animal.pet().spoilStep().id());
+        return true;
     }
 
     /** "Ask how it is" with a request open: the pet says it again. Returns whether there was one. */

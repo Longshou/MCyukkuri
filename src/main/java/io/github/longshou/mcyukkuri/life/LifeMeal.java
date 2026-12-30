@@ -225,7 +225,10 @@ final class LifeMeal {
     /** A 嗯嗯奴隶 has the lowest palate of any identity (taste 0): it refuses nothing it can eat and grass is no bitterness to it. */
     private int tasteFor(UUID giver) {
         if (o.entity().settlement().duties().pit().eatsWaste()) return 0;
-        return Taste.effective(o.pickiness(), SocialDisposition.selfEsteem(o.entity()), o.personality().trust(giver));
+        var pet = o.entity().pet();
+        int spoilShift = pet.isPet() ? io.github.longshou.mcyukkuri.pet.SpoilSteps.tasteShift(
+                o.personality().friendliness(), o.personality().selfControl(), pet.obedience(), o.pickiness()) : 0;
+        return Taste.effective(Math.min(100, o.pickiness() + spoilShift), SocialDisposition.selfEsteem(o.entity()), o.personality().trust(giver));
     }
 
     private Verdict verdict(ItemStack food, UUID giver) {

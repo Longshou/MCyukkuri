@@ -1355,6 +1355,15 @@ public final class YukkuriLife {
     public UUID swallowGiver() { return meal.swallowGiver(); }
     /** Own task state for meal, expulsion and camp coordination. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
+    DenRaid raid() { return denRaid; }
+    public BanditMath.TargetKind raidTargetKind() { return task == Task.RAID ? denRaid.targetKind() : BanditMath.TargetKind.DEN_PILE; }
+    public void interruptRaidForBreakup(String reason, BlockPos site, int avoidTicks) {
+        if (site != null) avoidField(site, avoidTicks);
+        if (task == Task.RAID) {
+            denRaid.breakupEnded(reason);
+            stopGoal();
+        }
+    }
     boolean waitingOnRaid() { return task == Task.RAID && denRaid.waiting(); }
     public String watchMoment() { return denRaid.watchMoment(); }
     public boolean grippingFood() {
@@ -1363,6 +1372,7 @@ public final class YukkuriLife {
     public boolean seesRaid(YukkuriEntity peer, BlockPos site) { return peer.life().denRaid.visibleTo(entity, site); }
     /** The den this raid has just called its band to; a hearer decides to answer through its own raid want. */
     BlockPos rallyCall() { return task == Task.RAID ? denRaid.rallyCall() : null; }
+    BanditMath.TargetKind rallyTargetKind() { return task == Task.RAID ? denRaid.targetKind() : BanditMath.TargetKind.DEN_PILE; }
     boolean drivenFromRaid(YukkuriEntity guard) { return task == Task.RAID && denRaid.drivenOff(guard); }
     /** The den's keeper out-puffed this thief: its mouthful lies where it stood and it runs from {@code guard}. */
     public void raidRepelled(UUID guard) {
@@ -1929,9 +1939,22 @@ public final class YukkuriLife {
         avoidedFields.values().removeIf(until -> until <= now);
         return !avoidedFields.isEmpty();
     }
+    public int avoidedFieldCount() {
+        scolded();
+        return avoidedFields.size();
+    }
     public void avoidField(BlockPos at) {
         // The shortest existing street scold memory allows a hungry adult to lose only ten more nutrition at the default rate.
         avoidField(at, 1200);
+    }
+    public static void memberStruck(YukkuriEntity victim, LivingEntity attacker, float loss, boolean dead) {
+        DenRaid.memberStruck(victim, attacker, loss, dead);
+    }
+    public static void memberLifted(YukkuriEntity victim, Player player) {
+        DenRaid.memberLifted(victim, player);
+    }
+    public static void heardBanditThreat(ServerLevel level, Vec3 pos, LivingEntity actor, double threatStrength, String cause) {
+        DenRaid.heardThreat(level, pos, actor, threatStrength, cause);
     }
     void avoidField(BlockPos at, int ticks) {
         avoidedFields.merge(at.immutable(), level().getGameTime() + ticks, Math::max);
@@ -3521,7 +3544,8 @@ public final class YukkuriLife {
         var peer = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(targetBlock).inflate(5),
                 o -> o != entity && o.isAlive() && Senses.sees(entity, o)).stream().findFirst().orElse(null);
         if (peer == null) return false;
-        if (!supply.guards(personality.temperament(), entity.skills().grade(Ability.FOOD_GUARD), peer.family().careParentOf(entity), need))
+        boolean spoiledBully = supply == SupplyGuard.BOWL && entity.pet().spoilStep() == io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.BULLY;
+        if (!supply.guards(personality.temperament(), entity.skills().grade(Ability.FOOD_GUARD), peer.family().careParentOf(entity), need, spoiledBully))
             return false;
         entity.getLookControl().setLookAt(peer, 30, 30);
         dishPuffing = Performances.play(entity, "anger.dish_guard", Facts.of("dish_guard_claim"));
@@ -3579,8 +3603,9 @@ public final class YukkuriLife {
             if (shop != null && shop.kind == ShopKind.ONI) continue;
             var occupant = other.life();
             var traits = occupant.personality.temperament();
+            boolean spoiledBully = supply == SupplyGuard.BOWL && other.pet().spoilStep() == io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.BULLY;
             boolean guards = supply.guards(traits, other.skills().grade(Ability.FOOD_GUARD), entity.family().careParentOf(other),
-                    supply == SupplyGuard.WATER ? occupant.dryness : occupant.nutrition);
+                    supply == SupplyGuard.WATER ? occupant.dryness : occupant.nutrition, spoiledBully);
             if (!guards && supply == SupplyGuard.BOWL) continue;
             dishWaitOn = other.getUUID();
             queueTicks = 0;
@@ -3596,7 +3621,15 @@ public final class YukkuriLife {
                     // A guard already puffing its claim beat is already warning the approacher; keep that puff intact.
                     boolean warned = occupant.guardingDish() || Performances.play(other, "anger.dish_guard", Facts.of("dish_guard_claim"));
                     // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
-                    if (warned) { occupant.dishPuffing = true; occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
+                    if (warned) {
+                        occupant.dishPuffing = true;
+                        occupant.dishWarnedAt.put(entity.getUUID(), now);
+                        answered = Provocation.puffAt(other, entity);
+                        if (spoiledBully) {
+                            io.github.longshou.mcyukkuri.social.GroupInteractionGoal.shove(entity, other, BodyAbility.shoveSpeed(other, entity) * .35);
+                            GameplayLog.event(other, "spoil", "bowl push target={} bowl={}", entity.getUUID(), targetBlock.toShortString());
+                        }
+                    }
                 }
                 if (answered.equals("flee") || answered.equals("puff_back") || answered.equals("attack")) { stopGoal(); return true; }
                 var waiting = personality.temperament();
@@ -3627,8 +3660,9 @@ public final class YukkuriLife {
             return true;
         }
         entity.getLookControl().setLookAt(guard, 30, 30);
+        boolean guardBully = supply == SupplyGuard.BOWL && guard.pet().spoilStep() == io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.BULLY;
         if (supply.guards(guard.life().personality.temperament(), guard.skills().grade(Ability.FOOD_GUARD), entity.family().careParentOf(guard),
-                supply == SupplyGuard.WATER ? guard.life().dryness : guard.life().nutrition) && away.lengthSqr() < 1.5 * 1.5) {
+                supply == SupplyGuard.WATER ? guard.life().dryness : guard.life().nutrition, guardBully) && away.lengthSqr() < 1.5 * 1.5) {
             var stand = SurfaceApproach.retreatFloor(entity, Vec3.atBottomCenterOf(targetBlock).add(away.normalize().scale(1.75)));
             if (stand != null && SurfaceApproach.retreatResult(entity, stand, guard, 1) != SurfaceApproach.Result.BLOCKED) return true;
         }

@@ -971,6 +971,117 @@ add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马
     smoke=dict(ticks=800, verify_trace=True, verify=_melon_beats,
                expect=[r'pickup item=minecraft:melon_slice count=1 '], forbid=_CARRY_FORBID))
 
+# ---------------------------------------------------------------------------------------------------- gang raids on player yard/field/bowl (MD-77, MD-78)
+_GY = {name: uid('gang_yard_raid', name) for name in ('pet', 'boss', 'mate', 'fed')}
+_GY_TXT = {name: _uuid_text('gang_yard_raid', name) for name in _GY}
+
+
+def _gang_yard_verify(window):
+    for line in re.findall(r'(?m)^.*\[(?:settlement|home-guard)\][^\n]*(?:bandit sign|heard bandit sign|den raid|bandit breakup)[^\n]*$', window):
+        print(f'gang_yard {line.split("]: ", 1)[-1].strip()[:220]}')
+    return None
+
+
+add('gang_yard_raid', 'meadow', '匪帮摸向院子食盆与田地，宠物听见动静', '院外的匪帮会怎样摸过来？',
+    '只有条件没有脚本：院子里有敞开的栅栏门、放满苹果的食盆、成熟小麦田、窝和在家宠物；约 11 格外有三只饿着的匪帮。匪帮踩点、自夸、窸窣声与招呼会被宠物听见。',
+    '约半分钟', [
+        # Open-gated fenced yard around (0, 0, -2) with bowl, ripe wheat field, and pet nest
+        *shed(-1, -3, half=1),
+        *(box(x, 0, -6, x, 0, 2, 'minecraft:oak_fence') for x in (-5, 5)),
+        box(-5, 0, -6, 5, 0, -6, 'minecraft:oak_fence'),
+        box(-5, 0, 2, -2, 0, 2, 'minecraft:oak_fence'),
+        box(2, 0, 2, 5, 0, 2, 'minecraft:oak_fence'),
+        block(-1, 0, -3, 'mcyukkuri:yukkuri_nest[facing=south]'),
+        block(0, 0, 0, 'mcyukkuri:food_bowl'),
+        'item replace block ~0 ~ ~0 container.0 with minecraft:apple 4',
+        box(2, -1, -4, 4, -1, -2, 'minecraft:farmland[moisture=7]'),
+        box(2, 0, -4, 4, 0, -2, 'minecraft:wheat[age=7]'),
+        box(-12, 0, -7, 12, 0, 18, 'minecraft:air', 'replace minecraft:short_grass'),
+        yk('reimu', -1, -2, 'gy_pet', uuid=_GY['pet'], label='在家宠物', grade=1,
+           boldness=62, friendliness=60, self_control=60, attachment=75, nutrition=85, energy=95),
+        *own('gy_pet'),
+        yk('reimu', 0, 7, 'gy_boss', uuid=_GY['boss'], label='匪帮·老大', nutrition=30, energy=100, yaw=180,
+           boldness=82, friendliness=18, self_control=30, lead=True, also=('gy_band',)),
+        yk('marisa', -2, 8, 'gy_mate', uuid=_GY['mate'], label='匪帮·跟班', nutrition=42, energy=100, yaw=180,
+           boldness=65, friendliness=28, self_control=35, also=('gy_band',)),
+        yk('marisa', 2, 8, 'gy_fed', uuid=_GY['fed'], label='匪帮·吃饱', nutrition=88, energy=100, yaw=180,
+           boldness=42, friendliness=45, self_control=45, also=('gy_band',)),
+    ], at_spawn=[
+        home('gy_pet', -1, -3),
+        f'execute positioned ~ ~ ~8 run yukkuri scenario community {sel("gy_boss")} {sel_all("gy_band")} bandits',
+    ], env=DAY, vantage=(0, 14, 180, 10), protagonists=('gy_boss', 'gy_pet'), demo_ticks=1200,
+    reads=[('读宠物', f'yukkuri status {sel("gy_pet")} raw'), ('读老大', f'yukkuri status {sel("gy_boss")} raw')],
+    smoke=dict(ticks=1800, verify=_gang_yard_verify,
+               commands=[
+                   (1, 'yukkuri scenario tool_operator enter'),
+                   (1, 'tp @p[name=MuseumOperator,distance=..32] ~-20 ~ ~-20'),
+                   (2, f'data modify entity {sel("gy_pet")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..48] UUID'),
+               ],
+               expect=[r'\[settlement\][^\n]* bandit sign kind=(?:boast|peep|rustle|call)\b',
+                       r'\[home-guard\][^\n]* heard bandit sign\b'],
+               forbid=[r'\[body\][^\n]* invariant\b']))
+
+_GA = {name: uid('gang_answers', name) for name in ('sealed', 'food', 'scold_b', 'scold_f', 'hit_b', 'hit_f')}
+_GA_TXT = {name: _uuid_text('gang_answers', name) for name in _GA}
+
+
+def _gang_answers_verify(window):
+    for line in re.findall(r'(?m)^.*\[settlement\][^\n]*(?:den raid|bandit breakup|bandit distract)[^\n]*$', window):
+        print(f'gang_ans {line.split("]: ", 1)[-1].strip()[:220]}')
+    return None
+
+
+add('gang_answers', 'meadow', '应对匪帮：关门栅栏、丢食物、喝止与打老大', '怎么赶走或分化来抢的匪帮？',
+    '四组演示玩家的应对：关起的栅栏挡住食盆、在饿着的匪徒旁边丢下西瓜片吸引注意、喝止吓散匪徒、击打老大让胆小跟班与大胆老大先后散开。',
+    '约半分钟', [
+        # West (-12): closed fence around bowl
+        *(box(x, 0, -2, x, 0, 2, 'minecraft:oak_fence') for x in (-14, -10)),
+        box(-14, 0, -2, -10, 0, -2, 'minecraft:oak_fence'),
+        box(-14, 0, 2, -10, 0, 2, 'minecraft:oak_fence'),
+        block(-12, 0, 0, 'mcyukkuri:food_bowl'),
+        'item replace block ~-12 ~ ~0 container.0 with minecraft:apple 4',
+        yk('marisa', -12, 5, 'ga_sealed', uuid=_GA['sealed'], label='被栅栏挡住', nutrition=30, energy=100,
+           boldness=75, friendliness=22, self_control=30, lead=True, also=('ga_b1',)),
+        # Center-west (-4): thrown food distracts hungry bandit
+        block(-4, 0, 0, 'mcyukkuri:food_bowl'),
+        'item replace block ~-4 ~ ~0 container.0 with minecraft:apple 4',
+        yk('reimu', -4, 6, 'ga_food', uuid=_GA['food'], label='被丢食引开', nutrition=28, energy=100,
+           boldness=58, friendliness=25, self_control=30, lead=True, also=('ga_b2',)),
+        # Center-east (4): scold/noise scares off band member
+        block(4, 0, 0, 'mcyukkuri:food_bowl'),
+        'item replace block ~4 ~ ~0 container.0 with minecraft:apple 4',
+        yk('reimu', 4, 5, 'ga_scold_b', uuid=_GA['scold_b'], label='受喝止·大胆', nutrition=45, energy=100,
+           boldness=78, friendliness=20, self_control=30, lead=True, also=('ga_b3',)),
+        yk('marisa', 5, 6, 'ga_scold_f', uuid=_GA['scold_f'], label='受喝止·胆小', nutrition=55, energy=100,
+           boldness=28, friendliness=30, self_control=35, also=('ga_b3',)),
+        # East (12): hitting leader breaks band up in pieces
+        block(12, 0, 0, 'mcyukkuri:food_bowl'),
+        'item replace block ~12 ~ ~0 container.0 with minecraft:apple 4',
+        yk('reimu', 12, 5, 'ga_hit_b', uuid=_GA['hit_b'], label='挨打老大', nutrition=26, energy=100,
+           boldness=86, friendliness=18, self_control=30, lead=True, also=('ga_b4',)),
+        yk('marisa', 13, 6, 'ga_hit_f', uuid=_GA['hit_f'], label='目击跟班', nutrition=52, energy=100,
+           boldness=34, friendliness=30, self_control=35, also=('ga_b4',)),
+        box(-16, 0, -5, 16, 0, 12, 'minecraft:air', 'replace minecraft:short_grass'),
+    ], at_spawn=[
+        f'execute positioned ~-12 ~ ~10 run yukkuri scenario community {sel("ga_sealed")} {sel_all("ga_b1")} bandits',
+        f'execute positioned ~-4 ~ ~10 run yukkuri scenario community {sel("ga_food")} {sel_all("ga_b2")} bandits',
+        f'execute positioned ~4 ~ ~10 run yukkuri scenario community {sel("ga_scold_b")} {sel_all("ga_b3")} bandits',
+        f'execute positioned ~12 ~ ~10 run yukkuri scenario community {sel("ga_hit_b")} {sel_all("ga_b4")} bandits',
+    ], env=DAY, vantage=(0, 16, 180, 12), protagonists=('ga_food', 'ga_hit_f'), demo_ticks=1000,
+    smoke=dict(ticks=1000, verify=_gang_answers_verify,
+               commands=[
+                   (1, 'yukkuri scenario tool_operator enter'),
+                   (110, f'execute at {sel("ga_food")} run summon minecraft:item ~ ~0.2 ~1.2 {{Item:{{id:"minecraft:melon_slice",count:1}}}}'),
+                   (220, f'yukkuri scenario owner_at {sel("ga_scold_f")} watch'),
+                   (222, f'yukkuri scenario care_click {sel("ga_scold_f")} cold'),
+                   (260, f'yukkuri scenario owner_at {sel("ga_hit_b")} watch'),
+                   (262, f'damage {sel("ga_hit_b")} 2 minecraft:generic'),
+                   (320, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[settlement\][^\n]* bandit breakup cause=(?:scold|member_hit|self_hit) choice=(?:RETREAT|FLEE)\b',
+                       r'\[(?:settlement|meal)\][^\n]* (?:den raid distract|pickup) item=minecraft:melon_slice\b'],
+               forbid=[r'\[body\][^\n]* invariant\b']))
+
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)
 # keeps its sister out of the burrow for 600-900 ticks (600 + 3 * (100 - friendliness) = 885) or until it has slept and woken. The owner
 # itself is not part of the scene: it uses its own bed as usual. No dice: the scene is there as soon as the two are in the burrow.

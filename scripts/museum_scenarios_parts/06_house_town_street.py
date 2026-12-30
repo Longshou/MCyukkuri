@@ -1475,6 +1475,48 @@ add('pet_guard_home', 'meadow', '在家护窝与护食：三性格面对闯入�
                        r'\[home-guard\][^\n]* weigh [^\n]*choice=(?:CALL_MASTER|HIDE)\b',
                        r'\[home-guard\][^\n]* weigh [^\n]*choice=JOIN_MEAL\b']))
 
+# ---------------------------------------------------------------------------------------------------- spoiled pet escalation & recovery (MD-79)
+_SP = {name: uid('spoil_recovery', name) for name in ('pet', 'peer')}
+
+
+def _spoil_verify(window):
+    for line in re.findall(r'(?m)^.*\[(?:spoil|meal|request)\][^\n]*(?:day_recovery|brag|bowl push|food_complain|demand_unrewarded|declined)[^\n]*$', window):
+        print(f'spoil {line.split("]: ", 1)[-1].strip()[:220]}')
+    return None
+
+
+add('spoil_recovery', 'meadow', '宠坏分步显现，经管教与数日恢复', '宠坏的宠物怎么一步步变坏又怎么挽回？',
+    '一只原本被宠坏的宠物（挑食、低服从、低友善低自制）站在食盆旁：会顶嘴、炫耀、拒吃普通粮并推开靠近的同伴；随后几天主人不再给多余甜食并推进数个游戏日，宠物逐渐恢复。',
+    '自动推进数日观察状态变化。', [
+        *_hg_cell(0),
+        *(box(x, 0, -3, x, 0, 5, 'minecraft:oak_fence') for x in (-4, 4)),
+        box(-4, 0, 5, 4, 0, 5, 'minecraft:oak_fence'),
+        block(1, 0, 1, 'mcyukkuri:waterer{Water:8}'),
+        block(-1, 0, 1, 'mcyukkuri:yukkuri_toilet'),
+        yk('reimu', 0, 2, 'sp_pet', uuid=_SP['pet'], label='被宠坏的宠物', grade=1,
+           boldness=68, friendliness=18, self_control=20, attachment=55, nutrition=75, energy=95,
+           picky=82, extra='YukkuriPet:{Obedience:-30}'),
+        *own('sp_pet'),
+        yk('marisa', -1.8, 3.0, 'sp_peer', uuid=_SP['peer'], label='同屋同伴', grade=1,
+           boldness=45, friendliness=70, self_control=60, attachment=55, nutrition=35, energy=95),
+        *own('sp_peer'),
+    ], at_spawn=[home('sp_pet', -1, -1), home('sp_peer', -1, -1)],
+    env=DAY, vantage=(0, 10),
+    reads=[('读宠坏宠物', f'yukkuri status {sel("sp_pet")} raw')],
+    smoke=dict(ticks=74000, verify=_spoil_verify,
+               commands=[
+                   (1, 'yukkuri scenario tool_operator enter'),
+                   (2, f'data modify entity {sel("sp_pet")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
+                   (2, f'data modify entity {sel("sp_peer")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
+                   (3, 'tp @p[name=MuseumOperator,distance=..32] ~0.5 ~ ~4.5'),
+                   (24000, 'item replace block ~0 ~ ~1 container.0 with minecraft:apple 8'),
+                   (48000, 'item replace block ~0 ~ ~1 container.0 with minecraft:apple 8'),
+                   (72000, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[spoil\][^\n]* day_recovery before=bully\b',
+                       r'\[spoil\][^\n]* brag step=(?:defiant|bully)\b'],
+               forbid=[r'\[body\][^\n]* invariant\b']))
+
 
 _CONF = 'badge_confiscate'
 _CONF_ACTORS = [

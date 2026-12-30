@@ -257,7 +257,7 @@ public final class GroupInteractionGoal {
     private boolean huntsApart(YukkuriEntity peer) { return entity.profile().dangerToYukkuri()!=peer.profile().dangerToYukkuri(); }
     /** The one shove of every bout, contest blow and jealous push: it sends {@code pushed} off at {@code speed} blocks a step
      *  ({@link BodyAbility#shoveSpeed}). A cue the pushed body reads: it slides off in its own deciding pass (takePush). */
-    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed) { shove(pushed, pusher, speed, ""); }
+    public static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed) { shove(pushed, pusher, speed, ""); }
     /** @param look the face it wears while it is tipped ("": the clip's own) */
     static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed, String look) {
         pushed.groupInteraction().push=new Stagger(pusher.position(),speed,look);
