@@ -1,9 +1,8 @@
 package io.github.longshou.mcyukkuri.pose;
 
 /**
- * Pure stat-driven additive struggling motion while held against will or squeezed. Drives body wriggle,
- * thumb push-back, and appendage whipping (braids, side hair, ears, tails, wings) without disturbing hand
- * contact or the shared {@link SqueezeDeform} silhouette. No Minecraft imports.
+ * How hard and in what rhythm a body struggles while it is held against its will or squeezed: from its own state and temper ({@link #compute}) and
+ * on its own clock ({@link Rhythm}). Which part of the body does it, and how that part moves, is {@link StruggleLimbs}. No Minecraft imports.
  */
 public final class SqueezeStruggle {
     public static final int FLAG_GRIT_TEETH = 1;
@@ -13,9 +12,9 @@ public final class SqueezeStruggle {
     public record Inputs(boolean held, boolean squeezed, boolean alive, boolean dying, boolean sleeping, boolean coldStiff,
                          float fear, float pain, int boldness, int selfControl, float healthRatio, float energyRatio) {}
 
-    /** Computed struggle motion parameters; {@link #intensity()} is 0 when calm, spent, dying, or released. */
-    public record Motion(float intensity, float frequency, boolean stiffen, boolean gritTeeth) {
-        public static final Motion NONE = new Motion(0f, 0f, false, false);
+    /** Strength of the struggle (0 when calm, spent, dying or released) and its temper: a timid body stiffens, a bold one grits its teeth. */
+    public record Motion(float intensity, boolean stiffen, boolean gritTeeth) {
+        public static final Motion NONE = new Motion(0f, false, false);
         public boolean active() { return intensity > 0.02f; }
     }
 
@@ -42,17 +41,12 @@ public final class SqueezeStruggle {
         boolean bold = in.boldness() >= 58 || (in.boldness() - in.selfControl()) >= 15;
         boolean timid = !bold && in.boldness() <= 38;
         float temperAmp = bold ? 1.0f + 0.25f * ((in.boldness() - 50f) / 50f) : timid ? 0.85f : 0.92f;
-        float intensity = Math.clamp(base * temperAmp * strengthFade, 0f, 1f);
-        float freq = 2.0f + 1.5f * intensity + (timid ? 2.2f : 0f);
-        return new Motion(intensity, freq, timid, bold);
+        return new Motion(Math.clamp(base * temperAmp * strengthFade, 0f, 1f), timid, bold);
     }
 
     public static Motion fromSync(float intensity, int flags) {
         if (!Float.isFinite(intensity) || intensity <= 0.02f) return Motion.NONE;
-        float c = Math.clamp(intensity, 0f, 1f);
-        boolean stiffen = (flags & FLAG_STIFFEN) != 0;
-        boolean grit = (flags & FLAG_GRIT_TEETH) != 0;
-        return new Motion(c, 2.0f + 1.5f * c + (stiffen ? 2.2f : 0f), stiffen, grit);
+        return new Motion(Math.clamp(intensity, 0f, 1f), (flags & FLAG_STIFFEN) != 0, (flags & FLAG_GRIT_TEETH) != 0);
     }
 
     public static int styleFlags(Motion m) {
@@ -63,42 +57,50 @@ public final class SqueezeStruggle {
         return Math.round(Math.clamp(Float.isFinite(intensity) ? intensity : 0f, 0f, 1f) * 10f);
     }
 
-    /** Additive body yaw wriggle (degrees), bounded so hands stay seated on flanks. */
-    public static float bodyYawDeg(float seconds, Motion m) {
-        if (!m.active()) return 0f;
-        float amp = (m.stiffen() ? 5.8f : m.gritTeeth() ? 7.5f : 6.4f) * m.intensity();
-        double w = seconds * m.frequency() * Math.PI * 2.0;
-        return amp * (float) (0.7 * Math.sin(w) + 0.3 * Math.sin(w * 2.13 + 0.7));
-    }
-
-    /** Additive body roll tilt (degrees) while wriggling inside the grip. */
-    public static float bodyRollDeg(float seconds, Motion m) {
-        if (!m.active()) return 0f;
-        float amp = (m.stiffen() ? 5.4f : m.gritTeeth() ? 6.5f : 5.8f) * m.intensity();
-        double w = seconds * m.frequency() * Math.PI * 2.0;
-        return amp * (float) Math.sin(w * 0.87 + 1.1);
-    }
-
-    /** Additive body pitch (degrees): bold pushes back against the thumb (+), timid curls inward (-). */
-    public static float bodyPitchDeg(float seconds, Motion m) {
-        if (!m.active()) return 0f;
-        double w = seconds * m.frequency() * Math.PI * 2.0;
-        float pulse = 0.5f + 0.5f * (float) Math.sin(w * 0.65);
-        float base = m.stiffen() ? -2.0f : m.gritTeeth() ? 5.2f : 2.5f;
-        return base * m.intensity() * (0.55f + 0.45f * pulse);
-    }
-
     /**
-     * Additive whip/beat angle (degrees) for one joint of a braid, side lock, ear, tail or wing.
-     * {@code side} is -1 (left) or +1 (right); {@code depth} increases outward so motion propagates root-to-tip.
+     * One body's struggle on its own clock, counted in beats: a few beats of one burst, each of its own size and length, then a short pause. A bold
+     * body beats hard and unevenly, a timid one in short quick jerks with longer pauses; as strength runs out the beats grow smaller, slower and
+     * fewer. Strength follows the state softly, so nothing jumps when the struggle begins, weakens or ends.
      */
-    public static float appendageWaveDeg(float seconds, Motion m, int side, int depth, float baseAmp) {
-        if (!m.active()) return 0f;
-        float s = side < 0 ? -1f : 1f;
-        float styleScale = m.stiffen() ? 0.90f : m.gritTeeth() ? 1.25f : 1.02f;
-        float lag = 0.42f * Math.max(0, depth);
-        double w = seconds * m.frequency() * Math.PI * 2.0 - lag + (side < 0 ? 0.0 : 0.85);
-        float wave = (float) (0.72 * Math.sin(w) + 0.28 * Math.sin(w * 1.9 + 0.4));
-        return s * baseAmp * styleScale * m.intensity() * wave;
+    public static final class Rhythm {
+        /** Seconds in which the strength comes to what the state asks for. */
+        private static final float EASE = 0.14f;
+        private final int seed;
+        private double beats, time = Double.NaN;
+        private float strength;
+        private Motion temper = Motion.NONE;
+
+        public Rhythm(int seed) { this.seed = seed; }
+
+        /** Moves on to {@code now} (seconds) with the struggle the state asks for; whether there is anything to show. */
+        public boolean step(double now, Motion wanted) {
+            float dt = Double.isNaN(time) ? 0 : (float) Math.clamp(now - time, 0, 0.25);
+            time = now;
+            if (wanted.active()) temper = wanted;
+            strength += (wanted.intensity() - strength) * (1 - (float) Math.exp(-dt / EASE));
+            if (strength <= 0.02f && !wanted.active()) { strength = 0; return false; }
+            beats += dt * (temper.stiffen() ? 4.4f : temper.gritTeeth() ? 2.7f : 3.1f) * (0.45f + 0.55f * strength) * (0.78f + 0.44f * chance((long) Math.floor(beats), 3));
+            return true;
+        }
+        public double beats() { return beats; }
+        public float strength() { return strength; }
+        public boolean timid() { return temper.stiffen(); }
+        public boolean bold() { return temper.gritTeeth(); }
+
+        /** The size (0..1) of one beat for one limb: uneven within a burst, next to nothing in the pause after it. */
+        float size(long beat, int limb) {
+            int length = timid() ? 5 : 6, most = timid() ? 3 : bold() ? 5 : 4;
+            long burst = Math.floorDiv(beat, length);
+            int strikes = Math.max(1, Math.round(most * (0.35f + 0.65f * strength)) - (chance(burst, 11) < 0.5f ? 1 : 0));
+            if (Math.floorMod(beat, length) >= strikes) return 0.05f;
+            return (timid() ? 0.5f + 0.3f * chance(beat, limb) : 0.6f + 0.4f * chance(beat, limb)) * (0.4f + 0.6f * strength);
+        }
+        /** A fixed number in 0..1 for this body, one beat and one question. */
+        float chance(long beat, int question) {
+            long h = seed * 0x9E3779B97F4A7C15L + beat * 0xC2B2AE3D27D4EB4FL + question * 0x165667B19E3779F9L;
+            h = (h ^ h >>> 33) * 0xFF51AFD7ED558CCDL;
+            h = (h ^ h >>> 33) * 0xC4CEB9FE1A85EC53L;
+            return ((h ^ h >>> 33) >>> 40) / (float) (1 << 24);
+        }
     }
 }
