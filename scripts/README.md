@@ -21,7 +21,7 @@
 | `<py> scripts/colab_pool.py status\|stop` | 查看 Colab 热池状态或手动停机 |
 | `<py> scripts/event_matrix.py [--colab] [--machine highmem\|l4\|t4] [--preset full\|smoke]` | 多访客成对覆盖矩阵（30 情境 × 25 事件 × 12 体型，冻结逐 tick 步进与真实起始态等待，合并 `behaviour_rules.py` 并去重；精确率 `<80%` 的原因只记为 `hints`）；输出 `total_real_gaps` / `gaps_by_kind` 与 `night_watch` 兼容 JSON，`--rescore` 重评旧结果，`--compare OLD NEW [--compare-out]` 比对两版 |
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`／`--as-played`／`--script`） |
-| `<py> scripts/life_record.py <log> [--json OUT --md OUT]` / `--join <files...>` | 单次流式生成长跑记录（触发／未触发目录／自然场景，`--days` 自动落盘并由 Colab 回传；`--join` 汇总多场） |
+| `<py> scripts/life_record.py <log> [--json OUT --md OUT]` / `--join <files...>` | 单次流式生成长跑记录（触发／未触发目录与拒绝原因统计／自然场景多主体片段匹配，保留无 `uuid=` 的 `GameplayLog.world` 与 `[settlement] event=` 行，支持 `smoke['life']` 覆盖，`--days` 自动落盘并由 Colab 回传；`--join` 汇总多场） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
 | `<py> scripts/behaviour_rules.py <log> [--explain RULE]` | 通用行为规则扫描（仅报告；复用 `smoke_checks.py`/`demo_digest.py`；`--check-moments` 静态校验 `moments.json`） |
@@ -89,6 +89,7 @@
 ## 试玩场生成
 
 - 根目录 `启动动作博物馆.cmd` 调 `launch_museum.ps1`：缺失或过期时经 `build_museum_full.py --install` 整库重建 `.local/experimental-map/museum`，开场前用 `playtest_list.py` 刷游戏内菜单（`playtest.json` 只留待看页未通过的试玩卡即「今天要看的」，`scenes.json` 只留四个「生活区」；审阅页 `/playtest` 仍走 `menu_payload()` 默认模式；其余场景仍留在世界里，用 `/yukkuri go <编号>` 直达）。
+- 根目录 `启动动作博物馆（调试录像）.cmd` 同脚本传 `-DebugRecord`，默认开启调试录像（`trace.jsonl`、`client.jsonl`、`stdout.log`、`stderr.log`、`client.jfr`、`session.txt`），总量限 2 GiB 按最旧清理；代理找上一局用 `<py> scripts/debug_session.py latest`（目录 `.local/experimental-map/play-museum/debug-sessions/<时间>/`）。
 - 地形在 `museum_fields.py`（加工所见 `museum_plant_slice.py`），场景拆在 `scripts/museum_scenarios_parts/` 经 `museum_scenarios.py` 暴露，词汇在 `museum_dsl.py`，动作目录读 `viewer_catalog.json`（`museum_actions.py`）。
 - 编号记 `museum_scene_numbers.json` 只按场地末尾追加；`museum_scenarios.py` 与 `check_museum_pack.py` 离线核对编号、命令树与观察点。
 
@@ -107,6 +108,7 @@
 |`behaviour_rules.py`|General behaviour-rule checker over…|
 |`build_script_index.py`|Generate or verify the script index…|
 |`busy.py`|One place to ask whether the user is…|
+|`debug_session.py`|Prepare, prune, and locate per-session…|
 |`event_matrix.py`|Pairwise event x moment x body headless…|
 |`event_matrix_judge.py`|Judge, compare, and summarize…|
 |`film_stages.py`|Shot-sheet validation, fixed-tripod…|
@@ -326,6 +328,7 @@
 |`test_colab_capture.py`|colab_capture.py unit tests…|
 |`test_colab_pool.py`|colab_pool.py queueing: waiting jobs…|
 |`test_colab_run.py`|Unit tests for colab_run.py and the…|
+|`test_debug_session.py`|Unit tests for debug_session.py session…|
 |`test_demo_digest.py`|Offline unit tests for demo_digest.py…|
 |`test_demo_record.py`|Offline unit tests for demo_record.py…|
 |`test_event_matrix.py`|Unit tests for event_matrix.py and…|

@@ -79,6 +79,7 @@ public final class AquaticLife {
         DomainHooks.reflex(1, (body, presentation) -> new BrimPerformance(body));
         DomainHooks.spawn(AquaticLife::spawned);
         DomainHooks.seatedLeisure(BoatDance::seat);
+        DomainHooks.wayOut(AquaticGoal::leadsOut);
         DomainHooks.escape(y -> { var hat = hat(y); return aboard(y, hat) && afloat(hat); });
         DomainHooks.severanceCues(LeaveBehind::activeVerdict, LeaveBehind::siblingAnswer);
         DomainHooks.homing(new DomainHooks.Homing() {

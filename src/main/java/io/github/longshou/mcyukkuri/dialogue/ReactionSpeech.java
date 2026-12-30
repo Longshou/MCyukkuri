@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.dialogue;
 
 import io.github.longshou.mcyukkuri.mind.Ousting.Answer;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.StruckStance;
 
@@ -65,6 +66,18 @@ public final class ReactionSpeech {
     /** Muffled interjection when the mouth is full of stored food: chatter stays silent; higher-priority speech muffles. */
     public static String mouthMuffled(int basePriority) {
         return basePriority <= 0 ? "" : "mouth_muffle";
+    }
+
+    /** Amphibious bubble speech underwater: frightened and joyful bodies sound distinct from calm ones. */
+    public static String shellUnderwater(boolean frightened, boolean joyful) {
+        if (frightened) return "shell_underwater_fear";
+        if (joyful) return "shell_underwater_joy";
+        return "shell_underwater";
+    }
+
+    /** After a settled forced encounter, a quiet timid victim stays silent; others give one brief closing line. */
+    public static boolean rapemVictimSpeaksAfter(Temperament t) {
+        return !(t.is(Temperament.Gate.TIMID) && t.patient() >= 0.50);
     }
 
     private ReactionSpeech() {}

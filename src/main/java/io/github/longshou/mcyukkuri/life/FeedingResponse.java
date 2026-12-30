@@ -77,6 +77,14 @@ public final class FeedingResponse {
         return ParentMood.WARY;
     }
 
+    /** After watching a friendly human feed her young, a parent thanks or stays wary by ownership and temper. */
+    public static ParentMood parentFollowUp(boolean own, double wariness, Temperament traits) {
+        if (own) return ParentMood.GLAD;
+        if (traits.is(Temperament.Gate.TIMID) || traits.is(Temperament.Gate.WARY) && wariness >= 0.25)
+            return ParentMood.WARY;
+        return ParentMood.GLAD;
+    }
+
     private static double clamp01(double value) { return Math.max(0.0, Math.min(1.0, value)); }
 
     private FeedingResponse() {}

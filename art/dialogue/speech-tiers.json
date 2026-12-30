@@ -18683,111 +18683,6 @@
       "basis": "nov_ch184_L0344_1"
     },
     {
-      "id": "reimu.adult.sc_craving_1",
-      "species": "reimu",
-      "age": "adult",
-      "events": [
-        "craving"
-      ],
-      "japanese": "ゆぅ……すこしだけで いいから……",
-      "chinese": "油呜……一点点粉也好……",
-      "english": "Yuu... just a tiny bit of powder...",
-      "origin": "project-original",
-      "basis": "nov_ch004_L0549_1"
-    },
-    {
-      "id": "marisa.adult.sc_craving_1",
-      "species": "marisa",
-      "age": "adult",
-      "events": [
-        "craving"
-      ],
-      "japanese": "まりさ、がまんできないぜ……こな！",
-      "chinese": "魔理沙忍不住了贼……粉！",
-      "english": "Marisa can't take it, ze... powder!",
-      "origin": "project-original",
-      "basis": "nov_ch042_L0095_1"
-    },
-    {
-      "id": "alice.adult.sc_craving_1",
-      "species": "alice",
-      "age": "adult",
-      "events": [
-        "craving"
-      ],
-      "japanese": "うぅ……こな、ほしいわ。",
-      "chinese": "呜……管不了都会派了，要粉。",
-      "english": "Ugh... forget elegance, want powder.",
-      "origin": "project-original",
-      "basis": "nov_ch299_L0173_1"
-    },
-    {
-      "id": "patchouli.adult.sc_craving_1",
-      "species": "patchouli",
-      "age": "adult",
-      "events": [
-        "craving"
-      ],
-      "japanese": "むきゅ……こな が たりない。",
-      "chinese": "姆啾……脑子在发抖，要粉。",
-      "english": "Mukyu... short on powder.",
-      "origin": "project-original",
-      "basis": "nov_ch042_L0325_1"
-    },
-    {
-      "id": "chen.adult.sc_craving_1",
-      "species": "chen",
-      "age": "adult",
-      "events": [
-        "craving"
-      ],
-      "japanese": "みゃう……ふるえる……こな！",
-      "chinese": "喵呜……抖不停……粉！",
-      "english": "Myau... shaking... powder!",
-      "origin": "project-original",
-      "basis": "nov_ch250_L1215_1"
-    },
-    {
-      "id": "myon.miyo.adult.sc_craving_1",
-      "species": "myon",
-      "age": "adult",
-      "events": [
-        "craving"
-      ],
-      "japanese": "ふるえて……たえられない、みょん……",
-      "chinese": "身体在抖……受不了，咪呦……",
-      "english": "Shaking... can't bear it, myon...",
-      "origin": "project-original",
-      "basis": "nov_ch227_L0107_1",
-      "quirk": "miyo"
-    },
-    {
-      "id": "remilia.adult.sc_craving_1",
-      "species": "remilia",
-      "age": "adult",
-      "events": [
-        "craving"
-      ],
-      "japanese": "うー……こなを もってこい どー！",
-      "chinese": "呜——快把粉粉端上来咚！",
-      "english": "Uuu... bring the powder, do!",
-      "origin": "project-original",
-      "basis": "nov_ch263_L0321_1"
-    },
-    {
-      "id": "flandre.adult.sc_craving_1",
-      "species": "flandre",
-      "age": "adult",
-      "events": [
-        "craving"
-      ],
-      "japanese": "うー……あまい こな ほしい。",
-      "chinese": "呜……想要甜甜的粉粉哦。",
-      "english": "Uuu... want sweet powder.",
-      "origin": "project-original",
-      "basis": "eh02_p003_b01"
-    },
-    {
       "id": "reimu.adult.sc_gulp_sick_1",
       "species": "reimu",
       "age": "adult",
@@ -211020,6 +210915,162 @@
       "japanese": "わから ん みゃ！ にがい の やだ！",
       "chinese": "不懂喵！不要苦！",
       "english": "Dunno mya! No bitter!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.baby.sc_non_yukkuri_wither_1",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "non_yukkuri_wither"
+      ],
+      "japanese": "……れいみゅ……ゆ……",
+      "chinese": "……灵缪……油……",
+      "english": "...Reimyu... yu...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_non_yukkuri_wither_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "non_yukkuri_wither"
+      ],
+      "japanese": "……もう……ゆっくち……",
+      "chinese": "……好累……油库气……",
+      "english": "...so tired... yukkuchi...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_non_yukkuri_wither_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "non_yukkuri_wither"
+      ],
+      "japanese": "……れいむ……まだ……ゆっくり……",
+      "chinese": "……灵梦……还想……慢慢……",
+      "english": "...Reimu... still... slowly...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.baby.sc_non_yukkuri_wither_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "non_yukkuri_wither"
+      ],
+      "japanese": "……まりちゃ……さむい……",
+      "chinese": "……麻里恰……好冷……",
+      "english": "...Maricha... cold...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_non_yukkuri_wither_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "non_yukkuri_wither"
+      ],
+      "japanese": "……うごけない……のじぇ……",
+      "chinese": "……不动了……惹杰……",
+      "english": "...can not move... noje...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_non_yukkuri_wither_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "non_yukkuri_wither"
+      ],
+      "japanese": "……まりさ……ゆっくり……できない……",
+      "chinese": "……魔理沙……油库……不了了……",
+      "english": "...Marisa... can not... slowly...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.baby.sc_shell_underwater_joy_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "shell_underwater_joy"
+      ],
+      "japanese": "ぶくぶく~ ぽこっ♪",
+      "chinese": "咕嘟嘟~ 啵♪",
+      "english": "Blub-blub~ pop♪",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_shell_underwater_joy_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "shell_underwater_joy"
+      ],
+      "japanese": "ぽこぽこ~ きもちい のじぇ♪",
+      "chinese": "啵啵~ 好舒服惹杰♪",
+      "english": "Pop-pop~ comfy noje♪",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_shell_underwater_joy_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater_joy"
+      ],
+      "japanese": "ぶくぅ~ いい みず だぜ♪",
+      "chinese": "咕嘟~ 水真舒服贼♪",
+      "english": "Blub~ nice water daze♪",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.baby.sc_shell_underwater_fear_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "shell_underwater_fear"
+      ],
+      "japanese": "ぐっ！ ぶくっ！ わぁ！",
+      "chinese": "咕！咕嘟！哇！",
+      "english": "Glub! Blub! Wah!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_shell_underwater_fear_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "shell_underwater_fear"
+      ],
+      "japanese": "むぐっ！ こわい ぽこっ！",
+      "chinese": "唔咕！好怕！啵！",
+      "english": "Mgh! Scary! Pop!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_shell_underwater_fear_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater_fear"
+      ],
+      "japanese": "ごぼっ！ おどろいた ぜ！ ぐっ！",
+      "chinese": "咕噜！吓一跳贼！咕！",
+      "english": "Glub! Startled daze! Gl!",
       "origin": "project-original",
       "basis": "P"
     }

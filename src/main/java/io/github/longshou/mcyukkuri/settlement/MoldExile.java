@@ -766,12 +766,17 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         entity.component(YukkuriComponents.MOUTH).spitForAlarm("mold_answer");
         boolean knows = entity.skills().knows(Ability.MOLD_LORE);
         String line = "";
+        boolean spreads = true;
         boolean played;
         if (current.verdict == Verdict.KEEP || current.verdict == Verdict.DRIVE_TEARFUL || current.fond && knows) {
             played = Performances.play(entity, "sad.exile_watch_fond", Facts.of(""));
             line = current.verdict == Verdict.KEEP ? "keep_child" : current.verdict == Verdict.DRIVE_TEARFUL ? "drive_child_tearful"
                     : ReactionSpeech.moldSorrow(Bonds.eitherMate(entity, subject) && !Bonds.directParentChild(entity, subject), youngToProtect(subject));
-        } else if (current.fond) played = Performances.play(entity, "sad.exile_watch_droop", Facts.of(""));
+        } else if (current.fond) {
+            played = Performances.play(entity, "sad.exile_watch_droop", Facts.of(""));
+            line = "mold_worry_unaware";
+            spreads = false;
+        }
         else if (current.driving) {
             played = Performances.play(entity, "anger.mold_drive_puff", Facts.of(""));
             line = knows ? "mold_warn" : "mold_shun_unaware";
@@ -779,7 +784,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (!played) return false;
         if (current.verdict == Verdict.KEEP) subject.moldExile().kept();
         var address = home;
-        if (!line.isEmpty()) entity.speakResolved(line, 2, spoken -> { if (spoken) spread(subject, address); });
+        boolean doSpread = spreads;
+        if (!line.isEmpty()) entity.speakResolved(line, 2, spoken -> { if (spoken && doSpread) spread(subject, address); });
         return true;
     }
 

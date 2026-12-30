@@ -67,6 +67,14 @@ public final class DomainHooks {
     /** Whether this body has such a way off now: it is not held where it sits, and it does not bolt on its own feet. */
     public static boolean escapes(YukkuriEntity body) { return ESCAPES.stream().anyMatch(seat -> seat.test(body)); }
 
+    private static final List<Predicate<YukkuriEntity>> WAYS = new CopyOnWriteArrayList<>();
+
+    /** Where an add-on leads a body out of the place it stands by its own means (her hat set on the water): while that way is open
+     *  its own goal carries it, and the body neither scrapes, leaps nor wades for it. Pure read. */
+    public static void wayOut(Predicate<YukkuriEntity> open) { WAYS.add(open); }
+
+    public static boolean wayOut(YukkuriEntity body) { return WAYS.stream().anyMatch(way -> way.test(body)); }
+
     /** An add-on that runs a parent's severance verdict supplies what the verdict gives off (its spoken beat, its answer to a sibling's plea). */
     public static void severanceCues(Function<YukkuriEntity, SeveranceCues.ActiveVerdict> verdict, Function<YukkuriEntity, SeveranceCues.SiblingAnswerCue> answer) {
         VERDICTS.add(verdict);

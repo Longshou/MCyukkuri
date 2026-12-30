@@ -112,14 +112,12 @@
 
 聚落在死亡过多、断粮或遭捕食种盯上时，由族长决定搬家并进入商议阶段（migrate_discuss），在场成员按性格反对（migrate_object）或顺从同意（migrate_agree）；随后迁移成员在窝点打包食物（migrate_pack）。小家庭或独居个体决定搬家时会回头告别旧家（migrate_look_back），启程时说出发（migrate_set_out），抵达新址安顿下来说到达（migrate_arrive）；而聚落抵达目前走 hello 分支。子油魔理沙（非亚成）在白天晴朗无聊时发起探险召集（explore_rally），出发点头（explore_depart），未带宝物归来时汇报（explore_return）；聚落首领发配给说 ration_give，成年户主领取说 ration_get；有成员排泄且附近有嗯嗯奴隶时，最多一名严厉目击者会喝令奴隶清理（pit_order）。
 
-**事件与台词数**：`explore_depart`（8）、`explore_rally`（11）、`explore_return`（10）、`migrate_agree`（13）、`migrate_arrive`（16）、`migrate_discuss`（17）、`migrate_look_back`（16）、`migrate_object`（14）、`migrate_pack`（13）、`migrate_set_out`（16）、`pit_order`（12）、`ration_get`（14）、`ration_give`（13）
+**事件与台词数**：`explore_depart`（8）、`explore_rally`（11）、`explore_return`（10）、`migrate_agree`（13）、`migrate_arrive`（16）、`migrate_discuss`（17）、`migrate_look_back`（16）、`migrate_object`（14）、`migrate_pack`（13）、`migrate_set_out`（16）、`pit_order`（12）、`pit_slave_submit`（4）、`ration_get`（14）、`ration_give`（13）、`unfair_ration`（4）
 
 **缺口与待补**：
 - 聚落搬到空地时没有“抵达新家”的台词，聚落出发时也没有“出发”的台词：Migration.java 把 migrate_look_back / migrate_set_out / migrate_arrive 都只给了 !isSettlement 分支，聚落抵达新空地反而播 hello。
 - 探险带回宝物抵达家门口时没有归来炫耀台词：ExpeditionDrive.java:877 在 treasure 为真时传空串，玩家可能错过炫耀瞬间的语音。
 - 其他子油目击魔理沙召集探险时，没有回应“一起去/不去”的台词：explore_rally 后直接 recruit()，缺乏同伴间的嘴上呼应或目送。
-- 配给不足或不公平时，没有成员抱怨或羡慕的台词：Rations.java:360 只对成人加压力 unfair_ration (+3)，没有配音演出。
-- 嗯嗯奴隶被喝令清理嗯嗯坑时只有无声动作 sad.pit_mockery：SettlementSociety.java:232 传了空事件名，玩家听不到奴隶委屈或顺从的回应。
 - 聚落商议搬家（migrate_discuss）和反对搬家（migrate_object）在实跑中 0 次触发：smoke 期间聚落迁徙较少进入 DISCUSS 阶段或缺少满足 OBJECTS_TO_MOVE 的成员，需要后续试玩复核实际频度。
 
 
@@ -127,12 +125,11 @@
 
 油库里感染油霉且达到可见等级时，BodyLife:608 按个体是否掌握 MOLD_LORE 播放 mold_self_aware（知情恐惧）或 mold_itch（不知情发痒），仅在口头说出后才记为已察觉并触发一次惊恐情绪。同伴目击发霉者后，MoldExile:760 触发初次惊吓（mold_notice / mold_notice_unaware），并在 MoldExile:776 决定驱离时播报 mold_warn（知情警告传染）或 mold_shun_unaware（不知情嫌脏驱赶）；刻薄且非监护判定时在 MoldExile:789 补一句 mold_scorn（仅知情时发声）。若目击者为亲近亲属且知情，ReactionSpeech.moldSorrow 按是否为伴侣及附近是否有健康幼体分流 mold_sorrow（护幼道歉）与 mold_sorrow_mate（不提孩子的诀别道歉）。被驱逐者若哀求则播 mold_plea（Departure:292 与返回求情 MoldExile:1003 共用），若反抗则播 mold_resist（MoldExile:598）；出发离开时，其亲眼看见离别的幼体或手足播 mold_child_cry（MoldExile:894）。离开途中 Departure:237 会在最后一次回头（lookBacks==0 且非断亲）时播放 mold_leave，更早的回头保持沉默。
 
-**事件与台词数**：`mold_child_cry`（18）、`mold_itch`（13）、`mold_leave`（13）、`mold_notice`（12）、`mold_notice_unaware`（12）、`mold_plea`（13）、`mold_resist`（13）、`mold_scorn`（13）、`mold_self_aware`（13）、`mold_shun_unaware`（13）、`mold_sorrow`（13）、`mold_sorrow_mate`（13）、`mold_warn`（12）
+**事件与台词数**：`mold_child_cry`（18）、`mold_itch`（13）、`mold_leave`（13）、`mold_notice`（12）、`mold_notice_unaware`（12）、`mold_plea`（13）、`mold_resist`（13）、`mold_scorn`（13）、`mold_self_aware`（13）、`mold_shun_unaware`（13）、`mold_sorrow`（13）、`mold_sorrow_mate`（13）、`mold_warn`（12）、`mold_worry_unaware`（4）
 
 **缺口与待补**：
 - 发霉者治愈后回到聚落/重逢（MoldExile.visit）：MoldExile.java:950 已实现治愈回归并重新选择住所或重逢同伴，但没有任何专属台词（如「终于不痒了」「回来啦」）。
 - 被驱逐者回来求情后遭到第二次拒绝并默默撤离：MoldExile.java:1003 复用 mold_plea 求情，撤离时仍走 Departure，但缺少「还是不肯原谅吗」这类二次被拒的失落台词。
-- 不知情亲人目击亲属发霉（fond && !knows）：MoldExile.java:773 只播 sad.exile_watch_droop 动画不说话，玩家看不到亲人困惑又担心的心理表达。
 - 去霉药治好后的舒缓回应：wiki/setting/body.md 提到油霉可用去霉药治好（轻/中可愈，极重无药），但当前发霉章没有「药先生不痒了」或「好起来了」的闭环台词。
 
 
@@ -168,11 +165,10 @@
 
 成油亲油在归巢或开始喂食时清点可见且能认出的亲生／照料孩子（SpeciesLife.java:262，至少2只时触发），或受测宠物回答数数测验（PetStudy.java:84，1只及以上均可能触发）。当数量超过个体当前的计数上限（Skills.speechCap，幼声上限2、帕秋莉初始9、其余初始3并可随智力与练习升至9）时，改为播放 count_children_many。同耳距12格内若有其他油刚报过相同结果则跳过，避免扎堆复读。
 
-**事件与台词数**：`count_children_1`（27）、`count_children_2`（27）、`count_children_3`（18）、`count_children_4`（18）、`count_children_5`（18）、`count_children_6`（18）、`count_children_7`（18）、`count_children_8`（18）、`count_children_9`（18）、`count_children_many`（29）
+**事件与台词数**：`count_children_1`（27）、`count_children_2`（27）、`count_children_3`（18）、`count_children_4`（18）、`count_children_5`（18）、`count_children_6`（18）、`count_children_7`（18）、`count_children_8`（18）、`count_children_9`（18）、`count_children_many`（29）、`count_children_missing`（4）
 
 **缺口与待补**：
 - 实跑中 count_children_5..9 为 0 次，大多数家庭孩子数 ≤4。：高数字句主要服务于高智/练习后的数数测验与大家庭，保留短句即可不必堆砌花样。
-- 数完发现少了孩子时的焦虑/找孩子反应（PetStudy missing 分支）。：代码已传 band="missing"，但台词没有对应差分。
 
 
 ## 数食物数量（1–9与很多）（`count_food`）
@@ -263,9 +259,9 @@
 
 ## 饥饿、营养不良与饥荒（`daily_hunger_famine`）
 
-当油库里饥饿度升高（觅食、窝内空粮、幼体求食、成油提示、被亲油拒喂或茎耗尽）时触发 hungry；此外 LifeDoses 面粉成瘾（第 3 次摄入）与 EgressGoal 受困呼救也误用了 hungry。MalnutritionRule 状态激活/解除时通过 speakCueThen 触发 malnutrition_start / malnutrition_recover。聚落每日检查饥荒等级跃迁到 >=2 时仅由族长触发 famine。向持食玩家讨食太久放弃时触发 forage_gave_up。绝境吃嗯嗯时 PitSlave 同 tick 先播 sad.forage_hungry(hungry) 再播 forage_last_resort（或 _young），导致两句撞槽。
+当油库里饥饿度升高（觅食、窝内空粮、幼体求食、成油提示、被亲油拒喂或茎耗尽）时触发 hungry；此外 EgressGoal 受困呼救误用了 hungry。MalnutritionRule 状态激活/解除时通过 speakCueThen 触发 malnutrition_start / malnutrition_recover。聚落每日检查饥荒等级跃迁到 >=2 时仅由族长触发 famine。向持食玩家讨食太久放弃时触发 forage_gave_up。绝境吃嗯嗯时 PitSlave 同 tick 先播 sad.forage_hungry(hungry) 再播 forage_last_resort（或 _young），导致两句撞槽。
 
-**事件与台词数**：`famine`（14）、`forage_gave_up`（19）、`forage_last_resort`（12）、`forage_last_resort_young`（6）、`hungry`（75）、`malnutrition_recover`（13）、`malnutrition_start`（13）
+**事件与台词数**：`famine`（14）、`famine_over`（4）、`forage_gave_up`（19）、`forage_last_resort`（12）、`forage_last_resort_young`（6）、`hungry`（75）、`malnutrition_recover`（13）、`malnutrition_start`（13）
 
 **细分事件**：
 - `hungry_child_mash`（由 `hungry` 细分，13）：仍处于新生照料期、需糊糊喂养的普通种赤油/子油营养低于45且无需辅助首便时，按120刻周期哭闹讨糊糊（不含捕食种、家油与成油）
@@ -277,11 +273,9 @@
 - `hungry_stranded`（由 `hungry` 细分，20）：仍需糊糊喂养的赤油/早期子油营养低于10时，每1200刻判定是否硬着头皮自行觅食（afraid不敢找 / desperate自己去找；未必与亲油走散）
 
 **缺口与待补**：
-- 饥荒解除（famine_over）：Rations.java:292 只对成员 mind-3 并记日志，没有任何台词或表情演出。
 - 向持食玩家讨食被拒后的普通成员回应：ForageGoal.abandonHolder 触发 forage_gave_up，但旧台词全部写的是「野外草丛找不到食物」，完全不符合实际场景。
 - 聚落普通成员在饥荒爆发时的反应：Rations.java:290 只让族长说 famine，其余成员仅 mind+5 无表情或短语回应。
-- 幼体饿哭/被亲油拒喂/茎耗尽细分：hungry 被 12 处调用混用，玩家看不出「单纯饿了」「被亲油拒喂委屈」「茎生母油耗尽」「受困呼救」与「粉粉成瘾」的区别。
-- Rations.java:292 famine_over 饥荒解除无演出与台词：需确认族长演出与状态表现，留待玩法包处理
+- 幼体饿哭/被亲油拒喂/茎耗尽细分：hungry 被 12 处调用混用，玩家看不出「单纯饿了」「被亲油拒喂委屈」「茎生母油耗尽」与「受困呼救」的区别。
 
 
 ## 日常打招呼与招呼语（`daily_idle_greet`）
@@ -327,7 +321,7 @@
 
 当油库里首次看见玩家手持可食食物（FoodNoticeGoal）或宠物发现食盆刚补粮（PetRequests）时触发发现食反应；玩家右键递食时，按是否畏惧对方、是否想留给饥饿幼体、是否满腹/可疑/挑食/嘴满等条件在 YukkuriInteractions 与 FoodAnswer 中决定拒收或开吃。开吃后经 LifeMeal 播放接食（take_food / receive_mash）、嘴满含糊（mouth_muffle）、吐出（food_spit）与拒吃抱怨（food_complain），并在吞咽刻按味道、偷食、勉强、赌气、中毒/垃圾及宠物甜食计数分流到 food_delight、food_delight_bandit、fed、food_reluctant、food_grudge、bitter、snack_eat 与 snack_greedy。原表中的 chew 无语音调用点，uneasy 实为精神不安呻吟或蹦床受惊停下，均已标注移出进食章。
 
-**事件与台词数**：`bitter`（14）、`fed`（22）、`food_complain`（17）、`food_delight`（29）、`food_delight_bandit`（9）、`food_dreaded`（14）、`food_for_child`（11）、`food_found`（56）、`food_full`（20）、`food_greedy_full`（8）、`food_grudge`（7）、`food_later`（8）、`food_proud`（9）、`food_reluctant`（8）、`food_smells_bad`（10）、`food_spit`（16）、`food_spoilt`（11）、`food_suspicious`（15）、`mouth_muffle`（8）、`receive_mash`（14）、`snack_eat`（13）、`snack_greedy`（9）、`snack_refuse`（7）、`take_food`（24）
+**事件与台词数**：`bitter`（14）、`fed`（22）、`food_complain`（17）、`food_delight`（29）、`food_delight_bandit`（9）、`food_dreaded`（14）、`food_for_child`（11）、`food_found`（56）、`food_full`（20）、`food_greedy_full`（8）、`food_grudge`（7）、`food_later`（8）、`food_proud`（9）、`food_reluctant`（8）、`food_smells_bad`（10）、`food_spit`（16）、`food_spoilt`（11）、`food_suspicious`（15）、`mouth_muffle`（8）、`parent_feed_watch`（4）、`receive_mash`（14）、`snack_eat`（13）、`snack_greedy`（9）、`snack_refuse`（7）、`take_food`（24）
 
 **细分事件**：
 - `bitter_poison`（由 `bitter` 细分，16）：苦/辣/毒食物累积毒素达到生病阈值（>=5且<9）时，当场呕吐并扣血
@@ -343,15 +337,14 @@
 - 口癖冲突备忘：妖梦 kinbao（金寶）：cn/how-they-talk.md 统计指出「金寶」系 ちーんぽ 误译，而 docs/DIALOGUE_STYLE.md、yukkuri-voice 与 characters.md 均要求保留 miyo/kinbao 互斥且用「金寶」。本稿按 characters.md 与 DIALOGUE_STYLE.md 保留「金寶」，请总负责人确认是否需改译。
 - 日常口语高频重复：特殊亚种（水生/螺壳/被炉/灵胖/多毛/家油）：当前章节先覆盖 8 基础种族与 * 兜底；灵胖（贪吃发怒噗噗）和家油（把食盆当世界）在进食场景极具喜剧空间，后续可单独补亚种差分。
 - 吐食区分人递与独食、食盆发现区分饿极与平静：Facts.band 暂不传进选句 variant；本批保持单一事件。
-- 亲油目击友好人类喂幼的专属脸拍与台词：当前仍借用 joy.food_full 脸与 request_thanks 词（警惕与愤怒已拆为 parent_feed_wary / parent_feed_angry）；需补专属脸拍后再拆。
 - uneasy 精神不安与蹦床停下：属其他章节的活事件，不在进食批改动。
 
 
 ## 情绪、撒娇与蹭蹭（`daily_mood_affection`）
 
-本章覆盖油库里在日常生活中的情绪起伏、亲昵蹭蹭与鼓脸发火：躺上好床或水盆补满时触发 mood_good，焦虑者进软窝缓口气触发 mood_ok，嫌床差、精神不安回落或找不到遮蔽时触发 mood_bad；EmotionCourse 的喜悦峰值与回落分别播 glow / glow_hum，精神濒临崩溃时每 1.5-3 分钟嘀咕 edge_mutter。主动找同伴、玩偶或主人贴贴走 want_nuzzle / nuzzle / nuzzle_done；鼓脸威慑与发火走 puff / fume（其中 HabitatSeasonal:131 午睡误传 puff），轮盘等烦转身走 sulk_huff，害怕陌生同伴退避走 peer_retreat_fear，六种局促场合共用 shy；面粉戒断发作播 craving，狼吞虎咽呕吐播 gulp_sick，休闲锻炼开始与完成播 exercise / leisure_done。
+本章覆盖油库里在日常生活中的情绪起伏、亲昵蹭蹭与鼓脸发火：躺上好床或水盆补满时触发 mood_good，焦虑者进软窝缓口气触发 mood_ok，嫌床差、精神不安回落或找不到遮蔽时触发 mood_bad；EmotionCourse 的喜悦峰值与回落分别播 glow / glow_hum，精神濒临崩溃时每 1.5-3 分钟嘀咕 edge_mutter。主动找同伴、玩偶或主人贴贴走 want_nuzzle / nuzzle / nuzzle_done；鼓脸威慑与发火走 puff / fume（其中 HabitatSeasonal:131 午睡误传 puff），轮盘等烦转身走 sulk_huff，害怕陌生同伴退避走 peer_retreat_fear，六种局促场合共用 shy；狼吞虎咽呕吐播 gulp_sick，休闲锻炼开始与完成播 exercise / leisure_done。
 
-**事件与台词数**：`craving`（12）、`edge_mutter`（12）、`exercise`（12）、`fume`（13）、`glow`（11）、`glow_hum`（7）、`gulp_sick`（11）、`leisure_done`（11）、`mood_bad`（18）、`mood_good`（20）、`mood_ok`（11）、`nuzzle`（14）、`nuzzle_done`（12）、`peer_retreat_fear`（11）、`puff`（17）、`shy`（12）、`sulk_huff`（12）、`want_nuzzle`（18）
+**事件与台词数**：`edge_mutter`（12）、`exercise`（12）、`fume`（13）、`glow`（11）、`glow_hum`（7）、`gulp_sick`（11）、`leisure_done`（11）、`mood_bad`（18）、`mood_good`（20）、`mood_ok`（11）、`nuzzle`（14）、`nuzzle_done`（12）、`peer_retreat_fear`（11）、`puff`（17）、`shy`（12）、`sulk_huff`（12）、`want_nuzzle`（18）
 
 **细分事件**：
 - `audience_cheer_dance`（由 `audience_cheer` 细分，13）：围观同伴跳扭屁屁舞喝彩时（熟悉同伴欢呼，不熟同伴平静回应）。
@@ -370,7 +363,6 @@
 - 被夸奖或蹭完脸后的回礼/互动对答：DailyLife:1136 的 nuzzle 在 Care:224 幼体侧有回话，但普通同伴互蹭与主人抚摸结束（nuzzle_done）缺少对方回应节拍。
 - 找到遮蔽失败与床铺太差专属抱怨：目前都回落到通用 mood_bad，玩家听不出油库里是在愁找不到挡雨处还是在嫌弃窝太硬。
 - 午睡放松时的轻声咕哝：HabitatSeasonal:131 误传 puff，缺少真正放松入睡/打盹的轻声台词。
-- 面粉戒断被安抚或熬过戒断期：LifeDoses:81 每 30 秒播一次 craving，但熬过两天戒断解除（sinceFlour>48000）没有任何台词与表情回馈。
 - 跳舞（Kind.DANCE）刻意静音：DailyLife:1134 跳舞时主体静音，仅靠围观反应；若没有围观者则略显安静，可保持现状或仅偶发哼唱。
 - 妖梦 kinbao 口癖在部分低频事件缺独立句：本章在核心事件已拆分 miyo/kinbao，但 mood_ok/glow/edge_mutter/nuzzle/sulk_huff 等低频情绪需注意实装时不可把 miyo 句落到 kinbao 个体。
 - mood_good（好床与水盆补满）拆分：涉及水盆/床铺两处语境细分，留待对应设施章节一起拆。
@@ -505,7 +497,7 @@
 
 当幼体离开亲油视野或不在已知同居/窝内超过宽限期时，孩子会哭喊找亲油（胆大者鼓起勇气自己往回找），亲油察觉少了孩子后从轻声呼唤（child_call_ask）一路升级到大喊（child_call_loud）与带哭腔（child_call_tears）。途中遇见熟识同伴会停步打听，久寻不应会按性格自责或嘴硬埋怨；若隔着玻璃看得见孩子却过不去，会安抚等待或尝试撞玻璃。双方重新看见彼此时各自惊呼扑近，随后按分离时长与性格进入短重逢、泪目庆幸、拥抱安抚或嗔怒训斥，并领回家；若搜寻达上限仍无踪影，亲油会绝望放弃。
 
-**事件与台词数**：`addr_child`（18）、`alone_call`（3）、`child_answer_cry`（26）、`child_answer_here`（30）、`child_call_ask`（48）、`child_call_loud`（33）、`child_call_tears`（23）、`child_lost_brave`（19）、`child_search_ask_peer`（21）、`child_search_blame`（12）、`child_search_grumble`（12）、`child_sees_parent`（35）、`child_spotted`（19）、`disowned_alone`（3）、`give_up_search`（14）、`glass_child_answer`（22）、`glass_ram`（12）、`glass_wait`（12）、`kin_returned`（3）、`lost_parent`（54）、`reunion_brief`（21）、`reunion_child`（21）、`reunion_comfort`（14）、`reunion_home`（12）、`reunion_relief`（19）、`reunion_scold`（14）、`search_family`（13）、`wait_family`（13）
+**事件与台词数**：`addr_child`（18）、`alone_call`（3）、`child_answer_cry`（26）、`child_answer_here`（30）、`child_call_ask`（48）、`child_call_loud`（33）、`child_call_tears`（23）、`child_lost_brave`（19）、`child_search_ask_peer`（21）、`child_search_blame`（12）、`child_search_grumble`（12）、`child_search_start`（5）、`child_sees_parent`（35）、`child_spotted`（19）、`disowned_alone`（3）、`give_up_search`（14）、`glass_child_answer`（22）、`glass_ram`（12）、`glass_wait`（12）、`kin_returned`（3）、`lost_parent`（54）、`reunion_brief`（21）、`reunion_child`（21）、`reunion_comfort`（14）、`reunion_home`（12）、`reunion_relief`（19）、`reunion_scold`（14）、`search_family`（13）、`wait_family`（13）
 
 **细分事件**：
 - `child_lost_brave_water`（由 `child_lost_brave` 细分，20）：任何非成油乘客（不限水生种）在船长失能、滞留水上载体并呼救时触发。
@@ -517,7 +509,6 @@
 - `wait_family_wait_child`（由 `wait_family` 细分，13）：亲油专门停下脚步等走得慢的幼油时触发。
 
 **缺口与待补**：
-- 亲油刚发现少了孩子的那一拍（worry==20，仅一次）：目前与反复巡搜的呼唤共用 child_call_ask，导致最抓人的一惊（「咦？小贝比呢？」）被埋没在重复呼唤里；建议拆出 child_search_start。
 - 隔玻璃告别与彻底放弃断亲的情绪区分：GlassVigil:286 复用 give_up_search，玩家看到亲油明明盯着玻璃对面的孩子却说「找不到、断亲了」。
 - 水生魔理沙的独特水上寻子与放弃口吻：AquaticLife.java:286 复用 child_lost_brave，Count.java:203/213 复用 search_family / give_up_search；当前只有陆地口吻，缺水生/螺壳亚种的贴切短句。
 - 孩子掉下帽檐/尾巴或落单时的身体部位反应：wiki/setting/family.md 定下搬孩子方式（帽檐/尾巴/嘴含），目前只有魔理沙新写了几句帽檐台词，橙的双尾托娃尚缺专属失落/找回句。
@@ -545,11 +536,10 @@
 
 当处于成熟期的爱丽丝因积压（pentUp）过高且性格冲动（Gate.IMPULSIVE）时，会主动进入激动追逐状态（ALICE_WATCH→ALICE_APPROACH），锁定 12 格内其他成年油库里并追逐；被追者与目击的成年油库里先喊 rapem_alarm，逃跑途中 1/3 概率喊 rapem_flee。爱丽丝从背后飞扑压制目标后进入 ALICE_ACT，受害者挣扎喊 rapem_victim，中段爱丽丝喊 rapem_moan，高潮拍 BUILD 时受害者喊 rapem_victim_climax。动作结束后若未结算受害者脱险喊 rapem_victim_safe，爱丽丝随机抛硬币喊 rapem_review_good 或 rapem_review_bad，若已结算且 1/3 概率喊 rapem_buffet 并缩短冷却。
 
-**事件与台词数**：`rapem_act`（4）、`rapem_alarm`（19）、`rapem_buffet`（3）、`rapem_flee`（19）、`rapem_hunt`（4）、`rapem_moan`（3）、`rapem_review_bad`（4）、`rapem_review_good`（4）、`rapem_victim`（19）、`rapem_victim_climax`（11）、`rapem_victim_safe`（12）
+**事件与台词数**：`rapem_act`（4）、`rapem_alarm`（19）、`rapem_buffet`（3）、`rapem_flee`（19）、`rapem_hunt`（4）、`rapem_moan`（3）、`rapem_review_bad`（4）、`rapem_review_good`（4）、`rapem_victim`（19）、`rapem_victim_after`（4）、`rapem_victim_climax`（11）、`rapem_victim_safe`（12）
 
 **缺口与待补**：
 - 妖梦（miyo/kinbao）、蕾米莉亚、芙兰在受害/目击事件中的专属台词缺失：runtime-lines.json 仅覆盖灵梦、魔理沙、爱丽丝、帕秋莉、橙五族，没有 * 通用兜底，后三族完全无专属台词。
-- 受害者被成功结算（settled==true）脱身后的反应缺失：AgitationLife.java:689 仅在 !settled 时触发 rapem_victim_safe，已结算的受害者直接默默 frightenFrom 逃跑，玩家预期至少有哭喊或惊恐。
 - 幼体/子油目击成人被追赶时的反应缺失：AgitationLife.java:507 的目击者筛选限定 other.family().adult()，周围的小贝比目击骚乱毫无反应。
 - 加害方在追逐失败/失去目标进入 RECOVER 时的台词缺失：approach() 超时或失明（第 529/559/566 行）只记录日志并进入 RECOVER，没有喘气/懊恼台词，与 interruptAct() 喊 heat_refuse 不一致。
 - old 台词将発情9（抗拒发情诱惑）误映射到 rapem_victim_safe：灵梦/魔理沙/爱丽丝的 l3655/l3657（「忍耐住了」「没有输给诱惑」）来自八景自抑发情语境，并非脱险庆幸，需彻底替换。
@@ -914,11 +904,10 @@
 
 当油库里精神崩溃进入非油库里症（mind().nonYukkuri()==true）时，MindLife.voice() 会把它的所有常规台词强行替换为 non_yukkuri；未僵直期间还会按 shoutClock 间隔主动尖叫并惊动周围同类（僵直期除临死惨叫外静音）。当聚落成员亲眼目击聚落外的红眼异变来访者时，Migration.sight() 以 OMEN_REPEAT 为冷却触发 fear.omen / red_eye_omen 警戒。当妖梦处于红眼失语状态（redEyeMute==true）时，YukkuriEntity.java:2693 会把除 mouth_muffle 外的一切台词强行替换为无词低哼 redeye_sound（按 natural>=3 选择 urgent 或 calm）。
 
-**事件与台词数**：`non_yukkuri`（36）、`red_eye_omen`（28）、`redeye_sound`（16）
+**事件与台词数**：`non_yukkuri`（36）、`non_yukkuri_wither`（11）、`red_eye_omen`（28）、`redeye_sound`（16）
 
 **缺口与待补**：
 - red_eye_omen 缺少 baby 与 juvenile 档位台词：旧 speech-tiers.json 只为 adult/young 写了 red_eye_omen，赤油/子油在聚落里目击红眼来访者时只能回退或失声；本次已补入 shared * 的 baby/juvenile 句。
-- non_yukkuri 狂暴期与萎缩期没有声音分层：代码已区分 Course.FRENZY 与 Course.WITHERING（shoutInterval 也从 60..130 拉长到 180..360），但台词侧仍共用同一事件池且无 variant 传参。
 - 周围同类听到 non_yukkuri 尖叫后的听觉反应：MindLife.heard() 会抬高听众 unease，但没有对应的恐惧/惊讶台词，玩家只能看到数值变化或同伴被惊动，听不见“谁在乱叫呀”一类反馈。
 
 
@@ -996,10 +985,9 @@
 
 妖梦种发现或拾回楼观剑时播放 kanroken_found；拔剑迎敌及战斗中（1/3 概率）播放 kanroken_draw（配 anger.myon_draw）；楼观剑丢失或损坏时播放 kanroken_lost（配 sad.kanroken_lost）。此外，当两栖油库里（如螺壳魔理沙）身处水中并尝试说普通低优先级台词（natural <= 1，排除 mouth_muffle 与 sleep）时，YukkuriEntity.java:2656 会全局拦截并强制替换为 shell_underwater。
 
-**事件与台词数**：`kanroken_draw`（16）、`kanroken_found`（16）、`kanroken_lost`（12）、`shell_underwater`（8）
+**事件与台词数**：`kanroken_draw`（16）、`kanroken_found`（16）、`kanroken_lost`（12）、`shell_underwater`（8）、`shell_underwater_fear`（7）、`shell_underwater_joy`（7）
 
 **缺口与待补**：
-- 水下想表达情绪时的区别：因为 YukkuriEntity:2656 把所有 natural<=1 台词统一换成同一批 shell_underwater 气泡音，玩家听不出它是在水下开心冒泡还是受惊呛水。
 - 观楼剑与木棍认知的命名统一：course 文档标题仍写作“观楼剑”，但设定卡与用语规范已定稿为“楼观剑”（ろうかんけん），后续文档需同步统一。
 - 妖梦 red_eye_omen / 失语状态下摸到楼观剑：MyonLife 的发现/拔剑/遗失目前只配了正常说话分支，若红眼失语期发生相同动作，由 YukkuriEntity 全局拦成无词短音，无独立演出说明。
 

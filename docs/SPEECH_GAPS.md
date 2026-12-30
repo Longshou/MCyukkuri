@@ -2,18 +2,13 @@
 
 68 章对白接入后仍缺的内容，按玩家体感排序；各章触发与事件见[实装场景对白总表](SPEECH_SCENES.md)。条目由代理对照代码核过，动手前仍须先看真实调用链。
 
-## A 类：此刻没有台词，或说错话/顺序反了（9 项）
+## A 类：此刻没有台词，或说错话/顺序反了（4 项）
 
 | 编号 | 玩家看到或漏掉什么 | 什么时候发生 | 章节 | 证据 | 工作量 |
 | --- | --- | --- | --- | --- | --- |
-| A01 | 亲油发现少了孩子时，只播放普通报数句而不是先惊呼「小贝比呢？」，玩家看不出它发现了走失。 | 宠物数完孩子发现数量不对时 | `count_children / family_child_lost` | `PetStudy.java:86` | 小 |
-| A08 | 嗯嗯奴隶被喝令去清理嗯嗯坑时只有委屈动作没有声音；聚落饥荒解除、以及配给不公时成员也全程无声。 | 嗯嗯奴隶被指派清坑、饥荒解除或配给不公时 | `colony_migrate_explore / daily_hunger_famine` | `SettlementSociety.java:232; Rations.java:292-294,360` | 中 |
-| A11 | 亲油看见友好人类喂自家孩子时，顶着「吃饱」脸拍并借用通用致谢词；而不知情的亲人看见亲属发霉时也全程沉默。 | 友好人类喂幼体、或不知情亲人目击发霉时 | `daily_meal / colony_mold_exile` | `YukkuriInteractions.java:191; MoldExile.java:773` | 小 |
 | A13 | 油库里把食物递给玩偶/朋友、分炖菜、给邻居粮堆送余粮、以及家油搬蛋与存粮等多处共用泛化事件，台词不能准确点名眼前对象。 | 搬蛋、存粮、送余粮、拒收食物等场景 | `house_egg_nest_life / family_care_feed` | `HouseLife.java:791,1198,1244; FoodAnswer.java:14-18` | 中 |
 | A14 | 垃圾头饰被嘲笑后畏缩与怯懦拒戴共用同一批词；头饰被剪/被摘/被抢/够不到、以及碎片拼合与玩家归还也全共用同一批词。 | 头饰破损、被抢被剪、戴垃圾帽被笑、碎片拼合时 | `stray_junk_headwear` | `JunkHeadwear.java:159,194; OperationLife.java:1507; Headwear.java:690` | 中 |
 | A16 | 宠物口令「过来」在开心冲过来和吓得发抖过来时说同一批词；手势引导时「故意抗命」和「没看懂困惑」也共用同一批词。 | 玩家用口令喊宠物过来、或用手势引导时 | `player_voice_cmd` | `PetCommandGoal.java:239-242; PointingAct.java:241,250` | 中 |
-| A19 | 爱丽丝强迫行为结算成功后，受害者脱身时沉默跑开，没有一句收尾。 | 受害者被结算放开时 | `family_forced_mating` | `AgitationLife.java:689-693` | 小 |
-| A25 | 非油库里进入萎缩期奄奄一息时仍走和狂暴期一样的嘶吼事件；两栖水下所有低优先级台词也全被替换成同一批气泡音，听不出开心还是受惊。 | 非油库里萎缩期、或两栖油库里水下发声时 | `rare_non_yukkuri / special_kanroken_shell` | `MindLife.java:1066; YukkuriEntity.java:2679-2681` | 中 |
 | A26 | 重伤持续漏馅时只播通用 `wounded` 不带重伤程度；吃辣/撞玻璃、以及各种不同起因的受惊（35处）也全挤在 `hurt` / `afraid` 里，玩家听不出原因。 | 漏馅扣血、吃辣撞玻璃、遇各类惊吓时 | `combat_hurt_flee / family_alarm_protect` | `BodyLife.java:578; ThreatReaction.java:574` | 大 |
 
 ## B 类：台词已经写了，但正常游玩几乎或永远听不到（7 项）
@@ -28,12 +23,11 @@
 | B07 | 部分旧台词库存在严重「键遮蔽」或不可达标签（如 `player_scold_soothe` 47 键、`player_leash_walk` 21 键、`player_voice_cmd` 17 键、`daily_lane_yield` 8 键、以及 `welcoming`/`insolent`/`careful` 等未发射标签），写了也不会被选中。 | 选句阶段 | `player_scold_soothe / player_leash_walk / player_voice_cmd / family_care_feed` | `art/dialogue/speech-tiers.json & situation.json` | 中 |
 | B08 | 多章宠物互动（被骂/安抚、改名、立家规、吹嘘、盘问、请求、放下/遗弃、被打伤求饶等）虽有固定主人称呼机制，但仍大量缺 `owner_bro`/`owner_sis`/`owner_master` 变体，玩家选好称呼后很多瞬间会退回泛称。 | 选定大哥哥/大姐姐/主人后日常互动时 | `player_* / pet_* / combat_hurt_flee` | `DialogueStyle.java; PetRequests.java:196; Conscience.java` | 大 |
 
-## C 类：设定卡要求、但目前缺少的反应（4 项）
+## C 类：设定卡要求、但目前缺少的反应（3 项）
 
 | 编号 | 玩家看到或漏掉什么 | 什么时候发生 | 章节 | 证据 | 工作量 |
 | --- | --- | --- | --- | --- | --- |
 | C01 | 聚落搬家/议事/分粮、筑巢评价挡雨与漏雨、结界堆细枝与挖洞分工、以及家油在室内筑巢等核心生活设定，目前缺少对应台词事件。 | 野生聚落议事分粮、选址筑巢、家油墙角筑窝时 | `colony_home_forage` | `wiki/setting/colony.md; wiki/setting/nest.md` | 大 |
-| C02 | 【已知待办】油库里吃面粉成瘾后的戒断安抚或熬过两天戒断解除时，目前没有任何松一口气或安抚的台词反馈（已知 TODO，只列此一条）。 | 油库里吃面粉成瘾、以及熬过戒断期解除时 | `daily_mood_affection / daily_hunger_famine` | `LifeDoses.java:70,81-82` | 小 |
 | C03 | 油库里遇到同伴掉水里在岸边追着喊救命、雨停晒干松一口气、以及炎热吐舌找树荫抱怨热等季节天气反应仍缺台词。 | 雨停转晴、天热乘凉、同伴落水时 | `daily_cold_weather` | `wiki/setting/season.md` | 中 |
 | C06 | 赤油刚出生分娩、首次辅助排便、嗯嗯操学自己排便、以及新生儿第一声问候没人理的失落感等育儿设定节点缺少专属一问一答台词。 | 分娩接生、赤油首问候无人理、首次辅助排便/嗯嗯操时 | `family_birth_growth / daily_toilet_leak` | `wiki/setting/birth.md; wiki/setting/family.md; wiki/setting/toilet.md` | 中 |
 
