@@ -45,6 +45,7 @@ import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
+import io.github.longshou.mcyukkuri.pose.HangingCloth;
 import io.github.longshou.mcyukkuri.pose.StruggleLimbs;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.pose.SkinGap;
@@ -742,6 +743,7 @@ public final class YukkuriModel {
     /** How far filling stands in the open mouth, 0..1. */
     private float mouthPool;
     private StruggleLimbs struggleLimbs;
+    private final HangingCloth[] cloths = new HangingCloth[2];
     private static final Map<YukkuriView,StruggleLimbs.Held> struggles=new WeakHashMap<>();
     private boolean struggling;
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
@@ -1709,7 +1711,7 @@ public final class YukkuriModel {
         }
         var says=entity==null?null:bodyMotion(entity,partial);
         if(says!=null)bodyLanguage.lay(says,pose);
-        if(entity!=null||squeezeCollapsed)applyStruggleLayer(entity,stack,partial);
+        if(entity!=null||squeezeCollapsed)applyStruggleLayer(entity,stack,partial,accessory);
         composeWorld();
         bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
         if(care!=null&&care.mouth!=null&&trunk==null&&drawn.pair.approach()!=null){
@@ -2063,7 +2065,7 @@ public final class YukkuriModel {
         var rearTransform=mamuPlacement==null?null:mamuPlacement.transform(
                 AgitationPresentation.organSite(id)==null?new Matrix4f():world[rootBone()]);
         var bodyBuffer=buffer;boolean bellyDrawn=false;
-        boolean hatAway=!accessory||hatProp!=null||brokenHat()!=null;
+        boolean hatAway=headwearAway(accessory);
         var sqFrame=(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
@@ -2286,10 +2288,7 @@ public final class YukkuriModel {
     }
     /** Without its table the quilt hangs on her: drawn in at the top and rounded over her head, its hem where it was. */
     private void wrapQuilt(int vertex,Vector3f point){
-        float up=Math.clamp(vertices[vertex*8+1]/11,0,1),narrow=1-.2f*up*up;
-        point.x*=narrow;point.z=.6f+(point.z-.6f)*narrow;
-        float x=vertices[vertex*8]/9.2f,z=(vertices[vertex*8+2]-.5f)/7.8f;
-        if(up>.95f)point.y+=1.1f*Math.max(0,1-x*x)*Math.max(0,1-z*z)-.12f*(x*x+z*z);
+        HangingCloth.wrap(vertices[vertex*8],vertices[vertex*8+1],vertices[vertex*8+2],point);
     }
 
     /** Whether the wound art draws this triangle of the skin. */
@@ -2382,7 +2381,7 @@ public final class YukkuriModel {
     private static Vector3f axis(Matrix4f home, HandArmMath.Vec v) { return home.transformDirection(new Vector3f(v.x(), v.y(), v.z())).normalize(); }
 
     /** The struggle of a held body over its pose, on its own clock; dead or spent in the hand it hangs limp. */
-    private void applyStruggleLayer(YukkuriView entity, PoseStack stack, float partial) {
+    private void applyStruggleLayer(YukkuriView entity, PoseStack stack, float partial, boolean accessory) {
         if (squeezeCollapsed) {
             struggleLimbs().limp(pose);
             return;
@@ -2398,9 +2397,24 @@ public final class YukkuriModel {
             struggles.remove(entity);
             return;
         }
-        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), struggleArms(entity, stack, partial));
+        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), struggleArms(entity, stack, partial), hangingCloth(accessory));
         struggling = true;
     }
+
+    /** The headwear this frame draws, for the strands to hang clear of: whole, or the quilt of a broken table wrapped round her. */
+    private HangingCloth hangingCloth(boolean accessory) {
+        boolean away = headwearAway(accessory);
+        if (away && !kotatsuWrap) return null;
+        int state = away ? 1 : 0;
+        if (cloths[state] == null) {
+            var ranges = new ArrayList<int[]>();
+            for (var part : parts) if (part.anatomy.isEmpty() && accessoryPart(part) && !(away && TABLE.contains(part.name)))
+                ranges.add(new int[]{part.start, part.count});
+            cloths[state] = HangingCloth.of(restVertices, ranges, away);
+        }
+        return cloths[state];
+    }
+    private boolean headwearAway(boolean accessory) { return !accessory || hatProp != null || brokenHat() != null; }
 
     private void simulateHair(YukkuriView entity,PoseStack stack,float partial){
         if(struggling){

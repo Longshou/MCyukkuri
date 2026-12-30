@@ -166,7 +166,7 @@ public class CareBlock extends Block implements EntityBlock {
         if (kind == Kind.BOWL && FoodTable.bowlFood(stack)) {
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
             if (!(level.getBlockEntity(pos) instanceof CareBlockEntity care)) return ItemInteractionResult.CONSUME;
-            int placed = care.insertFood(stack, player.isSecondaryUseActive());
+            int placed = care.insertFood(stack, player.isSecondaryUseActive(), player);
             if (placed > 0) {
                 if (!player.getAbilities().instabuild) stack.shrink(placed);
                 level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.6f, 1.1f);

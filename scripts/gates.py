@@ -304,7 +304,9 @@ def changed_paths(tree, rev):
     # --no-renames: a rename is a delete plus an add, and rename detection would read blobs a filtered CI clone left out.
     paths = set(git('diff', '--name-only', '--no-renames', base))
     paths.update(git('diff', '--name-only', '--no-renames', 'HEAD'))
-    paths.update(git('ls-files', '--others', '--exclude-standard'))
+    # `git status`, not `ls-files --others`: the latter walks a sparse worktree's 95000 voice files for minutes.
+    paths.update(line[3:] for line in git('--no-optional-locks', 'status', '--porcelain', '--untracked-files=all', '--no-renames')
+                 if line.startswith('?? '))
     return sorted(paths)
 
 

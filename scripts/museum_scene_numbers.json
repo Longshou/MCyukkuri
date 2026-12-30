@@ -454,8 +454,6 @@
     "pet_sandbox_yard": "HS-15",
     "pred_relish_contrast": "PT-12",
     "pred_family_night": "PT-13",
-    "pred_play_contrast": "WT-19",
-    "pred_tease_moves": "WT-20",
     "pred_tease_drop": "WT-21",
     "pred_tease_nip": "WT-22",
     "pred_tease_swat": "WT-23",
@@ -537,6 +535,8 @@
     "egress_wade": "FG-29",
     "cold_stiff_rescue": "FG-30",
     "cold_stiff_call_player": "FG-31",
+    "egress_over": "FG-32",
+    "pet_guard_home": "MD-76",
     "pet_touch": "HS-20"
   }
 }

@@ -7,11 +7,14 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Reason;
+import io.github.longshou.mcyukkuri.motor.WaysOver;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
+import io.github.longshou.mcyukkuri.motor.action.ChargedHop;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
@@ -28,6 +31,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -241,13 +245,15 @@ final class Ferry {
         };
     }
 
-    /** Walk to an admitted takeoff when possible. A corner too narrow to walk onto can still support a hop landing. */
+    /** Walk to an admitted takeoff when possible. A corner too narrow to walk onto can still support a hop landing; where neither a
+     *  walk nor a hop gets her there, the charged jump or a step of earth may ({@link #overAboard}). */
     private static Action boardingApproach(YukkuriEntity body, PlacedHatEntity hat, Beckoning beckoning, Hop.Search search) {
         int range = Math.max(4, (int) Math.ceil(Beckon.reach(body)));
         var edges = Waters.edges(body, hat.position(), range, false);
         var board = new Hop(hat);
         Vec3 strokeStand = null;
         var walkStands = new ArrayList<Vec3>();
+        var lips = new ArrayList<Vec3>();
         Map<Vec3, Boolean> approachable = new HashMap<>();
         for (var edge : edges) {
             var centre = Waters.boardingStand(edge, body);
@@ -269,13 +275,36 @@ final class Ferry {
             if (SurfaceApproach.at(body, lip)) continue;
             var toLip = new Hop(lip);
             if (!board.checkFrom(body, lip, search).ok()) continue;
+            lips.add(lip);
             if (toLip.check(body, search).ok()) return toLip;
             // Too far from the bank corner here: walk to the stand beside it first, and hop there.
             for (var stand : walkStands)
                 if (!SurfaceApproach.at(body, stand) && toLip.checkFrom(body, stand, search).ok()
                         && approachable.computeIfAbsent(stand, s -> SurfaceApproach.canApproach(body, s))) return new Walk(stand);
         }
-        return strokeStand == null ? null : new Walk(strokeStand);
+        if (strokeStand != null) return new Walk(strokeStand);
+        // Drawing the hull in from where she stands is an ordinary way and comes before these.
+        if (!AquaticLife.ashore(body) || beckoning != null && beckoning.near(body, hat)) return null;
+        return overAboard(body, lips, walkStands);
+    }
+
+    /** How many boarding stands a way over is looked for to. */
+    private static final int OVER_STANDS = 2;
+
+    /** The charged jump onto a lip no walk or hop reaches, else the way the shared chooser opens toward a boarding stand: walk to
+     *  where it is done, then do it. Null when her body has none. */
+    private static Action overAboard(YukkuriEntity body, List<Vec3> lips, List<Vec3> stands) {
+        if (BodyAbility.chargeRefusal(body) == null && !body.motor().leapSpent(body.position(), body.life().energy()))
+            for (var lip : lips)
+                if (Hop.ground(body, lip) && ChargedHop.reaches(body, body.position(), lip)) return new ChargedHop(body.position(), lip);
+        for (var stand : stands.subList(0, Math.min(OVER_STANDS, stands.size()))) {
+            var ways = WaysOver.find(body, stand, Set.of());
+            if (!ways.isEmpty()) {
+                var way = ways.getFirst();
+                return SurfaceApproach.arrived(body, way.stand()) ? way.action().get() : new Walk(way.stand());
+            }
+        }
+        return null;
     }
 
     /** The same direct hop, bank walk or supported corner hop that boarding can actually use. */

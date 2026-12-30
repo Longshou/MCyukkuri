@@ -8,6 +8,8 @@
      to a non-pet identity variant such as `wild` or `stray*`).
    - Owner-routed events (`SpeechAddress.ownerEvent` targets) may contain 家伙 / 人类 / 你这 only on `variant="hostile"`
      (which `DialogueStyle.forRelation` unlocks exclusively for `OWNER_HOSTILE`).
+   - 粪人类 / 粪奴隶 may be thrown at the owner too, but only by a rude or crossed speaker: the variants `RUDE_VARIANTS`
+     and the events `RUDE_EVENTS`, which only a defiant one speaks. 你这么 / 你这一回 (so much, this once) are no address and never count.
    - Non-owner events must not declare `variant="hostile"`.
 
 Run: python scripts/check_dialogue_live.py --check
@@ -33,6 +35,9 @@ SPEAKING = re.compile(r'\b(speak\w*|say\w*|showReaction\w*|act|cue\w*|line)\s*\(
 ROUTED_CASE = re.compile(r'case\s+"([a-z0-9_]+)"\s*->\s*"([a-z0-9_]+)"\s*;')
 
 FORBIDDEN_OWNER_TERMS = ('家伙', '人类', '你这')
+RUDE_TERMS = ('粪人类', '粪奴隶')
+RUDE_VARIANTS = frozenset({'cocky', 'insolent', 'proud', 'hostile'})
+RUDE_EVENTS = frozenset({'basket_refuse_defiant'})
 
 # Shared events explicitly NOT addressed to a pet's own owner (stranger/hostile human greetings,
 # shop/exam/elder/stray-only calls, wild-only kin defense, peer/predator/kin-only chatter, ambient self-talk).
@@ -141,6 +146,15 @@ def dead_events(catalog_path=CATALOG):
     return sorted(e for e in catalog_events(catalog_path) if not live(e))
 
 
+def owner_term_hits(text, variant, events):
+    """Terms in `text` that this speaker may not say to its owner."""
+    text = re.sub('你这[么一次回]', '', text)
+    if variant in RUDE_VARIANTS or RUDE_EVENTS.issuperset(events):
+        for term in RUDE_TERMS:
+            text = text.replace(term, '')
+    return [term for term in FORBIDDEN_OWNER_TERMS if term in text]
+
+
 def owner_address_errors(catalog_path=CATALOG, zh_path=ZH_CN):
     """Validate owner-address rules across the runtime catalog."""
     errors = []
@@ -159,9 +173,9 @@ def owner_address_errors(catalog_path=CATALOG, zh_path=ZH_CN):
         ident = entry.get('id', key)
         variant = entry.get('variant')
         text = zh.get(key, '')
-        hits = [term for term in FORBIDDEN_OWNER_TERMS if term in text]
         raw_events = entry.get('events') or entry.get('event') or []
         ev_list = [raw_events] if isinstance(raw_events, str) else raw_events
+        hits = owner_term_hits(text, variant, ev_list) if ev_list else []
         non_pet_variant = variant in ('wild', 'stray') or (isinstance(variant, str) and variant.startswith('stray_'))
 
         for ev in ev_list:

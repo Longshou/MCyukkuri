@@ -1,0 +1,11 @@
+{
+  "builder": "standards/yukkuri-library/drafts/remains/leaf_grave.py",
+  "runtime_model": [
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/leaf_grave.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/leaf_grave_stick.json"
+  ],
+  "runtime_index": "src/main/resources/assets/mcyukkuri/yukkuri_props/index.json",
+  "use": "leaves laid over a dead yukkuri in four loads and the stick that stands at it (not drawn by the game yet)",
+  "origin": "project original; samples the vanilla oak and birch leaves, moss, short grass and stick textures by reference",
+  "standard_status": "pending_user_confirmation"
+}

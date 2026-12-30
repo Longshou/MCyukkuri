@@ -121,6 +121,27 @@ public final class AbilityMath {
         return plainWay ? climbRise : scrambleRise(hopHeight, climbRise);
     }
 
+    /** A charged jump against the ordinary hop: the height of the weakest and of the best spring, and how much farther it carries. */
+    public static final double CHARGE_LOW = 2.4, CHARGE_HIGH = 3.6, CHARGE_REACH = 2.2;
+    /** How much faster than a running hop the coiled spring throws her sideways; without it no arc gets over a lip. */
+    public static final double CHARGE_SPEED = 1.75;
+
+    /** What a charged jump makes: each spring reaches a height somewhere from {@code low} to {@code high} blocks; {@code reach} is the
+     *  level distance it can carry. */
+    public record Charge(double low, double high, double reach) {
+        /** The highest rise a body dares spring for: a timid one only what every spring makes, a bold one up to its best. */
+        public double daring(double courage) { return low + (high - low) * Math.clamp(courage, 0, 1); }
+
+        /** The height of one spring for a draw in {@code [0, 1]}. */
+        public double spring(double draw) { return low + (high - low) * draw; }
+    }
+
+    /** The charged jump of a body whose ordinary hop is {@code hopHeight} by {@code hopReach} (size, energy, health and pain are already in
+     *  them) and whose species strength is {@code might}. */
+    public static Charge charge(double hopHeight, double hopReach, double might) {
+        return new Charge(CHARGE_LOW * hopHeight * might, CHARGE_HIGH * hopHeight * might, CHARGE_REACH * hopReach * might);
+    }
+
     /** Safe vertical ledge drop (blocks) this body can survive without fall damage: scales with size and hop/climb agility, reduced for young, capped at vanilla's 3-block fall line. */
     public static double safeDrop(double size, double hopHeight, double climbRise, boolean adult) {
         double base = 1.9 * Math.max(0.0, size) + 0.75 * Math.max(0.0, hopHeight) + 0.75 * Math.max(0.0, climbRise);

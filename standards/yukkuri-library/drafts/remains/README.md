@@ -11,6 +11,7 @@
 | `export.py` | 复制到 `art/source/remains/` 快照和运行资源，写出 `yukkuri_presentation/remains_forms.json`，登记 `art/runtime-sources.json` 的 `remains_art` |
 | `render.cjs`、`preview.py` | 用运行网格、表情补丁与库内软件渲染器出预览 |
 | `grave_marker.py` | 土冢头端的小石碑：写出 `yukkuri_props/grave_marker.json`、`textures/props/grave_marker.png` 和共享 `yukkuri_props/index.json` 的 `grave_marker` 条目（owner `grave_marker`）；`--preview` 出主仓 `.local/previews/grave-marker/` |
+| `leaf_grave.py` | 盖遗体的叶堆与坟前木棍：写出 `yukkuri_props/leaf_grave.json`、`leaf_grave_stick.json` 和共享 `index.json` 的条目（owner `leaf_grave`） |
 
 九种形态：寿终／未知 `natural`、饿死 `starved`、烧死 `burned`、压死 `crushed`、外伤 `violent`、溺死 `drowned`、冻死 `frozen`、病死 `sick`、献身 `offered`（请吃了我：安详闭眼 N070 `dying_closed`、微淡肤色与去腮红，运行时沿中线一分为二）；另有溶化图集 `dissolving`。泡软不换图集，只叠加姿态与 `soaked` 表层。
 
@@ -25,6 +26,7 @@
 - 色板、形状、比例与纹样均为项目美术设计，不复制外部图片。
 
 - **小石碑**（项目设计）：安葬者做的小标记，方向先由概念图选出石碑与木墓标两款，渲染比较后选石碑（远看最像墓、在草地与土冢上对比清楚）。宽 4、高 6.5（另埋入 1）、厚 2 单位，阶梯圆顶；四个面直接采样原版 `smooth_stone` 贴图内部纹素（每 1/16 格一纹素，不复制原版像素），正面刻字是本项目 32×32 贴图上的四行横线（每 1/16 格两纹素，首行最短像名字），贴在正面前 0.04 单位。摆放与缩放见 `body/GraveBlock`。
+- **叶堆与木棍**（项目设计，用户 12-30「使用树叶或者草掩盖尸体，插木棍立坟」）：叶堆由 2×1×2 单位的方块叠成，直接采样原版橡树与白桦树叶，每面里侧 0.25 单位衬一层苔藓，树叶的透空处看不见遗体；插几片原版矮草。分四层累加（`PropModels.render` 的 `units`）：1 堆在遗体右侧，2 围一圈、脸还露着（盖了一半），3 盖住脸，4 封顶（盖好）。尺寸按成体 `natural` 形态量，随遗体大小缩放；帽尖或蝴蝶结露在外面，认得出是谁。木棍就是原版木棍图标挤出一像素厚，与嘴里叼着的画法同图同大，原点在入土处。
 
 ## 选用范围与边界
 
@@ -35,4 +37,5 @@ python standards/yukkuri-library/drafts/remains/build.py      # --check 只读�
 python standards/yukkuri-library/drafts/remains/export.py     # --check 只读核对
 python standards/yukkuri-library/drafts/remains/preview.py    # 输出主仓 .local/previews/remains/
 python standards/yukkuri-library/drafts/remains/grave_marker.py  # --check 只读核对，--preview 出预览
+python standards/yukkuri-library/drafts/remains/leaf_grave.py    # --check 只读核对
 ```

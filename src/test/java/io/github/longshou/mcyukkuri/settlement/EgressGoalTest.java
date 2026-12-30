@@ -9,19 +9,32 @@ import io.github.longshou.mcyukkuri.settlement.EgressPolicy.StepKind;
 import org.junit.jupiter.api.Test;
 
 class EgressGoalTest {
+    @Test void theChargedJumpAndTheStepOfEarthComeAfterEveryOrdinaryWayAndBeforeCalling() {
+        for (var over : new StepKind[] { StepKind.LEAP, StepKind.EARTH }) {
+            assertEquals(StepKind.EXIT, EgressPolicy.chooseAction(true, true, true, false, false, false, over, true, 20f, 15f, 50, false));
+            assertEquals(StepKind.DIG, EgressPolicy.chooseAction(true, true, false, true, false, false, over, true, 20f, 15f, 50, false));
+            assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, false, over, true, 20f, 10f, 90, false));
+            assertEquals(over, EgressPolicy.chooseAction(true, true, false, false, false, false, over, true, 20f, 15f, 50, false));
+        }
+        // A young one or a carrier cannot build, but can still spring.
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, false, false, false, false, false, StepKind.EARTH, true, 20f, 15f, 50, false));
+        assertEquals(StepKind.LEAP, EgressPolicy.chooseAction(true, false, false, false, false, false, StepKind.LEAP, true, 20f, 15f, 50, false));
+        assertTrue(EgressPolicy.desire(10, 200, StepKind.LEAP) > 0 && EgressPolicy.desire(10, 200, StepKind.EARTH) > 0);
+    }
+
     @Test void prefersWalkableExitThenSoftDigThenCallNeverStone() {
         // Deep cave with walkable ramp/mouth (10d wl01 marisa #250): walk out first even if soft dirt or kin exist.
-        assertEquals(StepKind.EXIT, EgressPolicy.chooseAction(true, true, true, true, false, false, true, 20f, 15f, 50, false));
-        assertEquals(StepKind.EXIT, EgressPolicy.chooseAction(false, false, true, false, false, false, false, 5f, 5f, 50, false));
+        assertEquals(StepKind.EXIT, EgressPolicy.chooseAction(true, true, true, true, false, false, StepKind.NONE, true, 20f, 15f, 50, false));
+        assertEquals(StepKind.EXIT, EgressPolicy.chooseAction(false, false, true, false, false, false, StepKind.NONE, false, 5f, 5f, 50, false));
         // Soft pit without walkable exit: scrape soft earth.
-        assertEquals(StepKind.DIG, EgressPolicy.chooseAction(true, true, false, true, false, false, false, 20f, 20f, 50, false));
+        assertEquals(StepKind.DIG, EgressPolicy.chooseAction(true, true, false, true, false, false, StepKind.NONE, false, 20f, 20f, 50, false));
         // Stone cave with no exit and no soft earth (wl02 H3 c81ce91c): call for help, never dig stone.
-        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, false, true, 20f, 20f, 50, false));
-        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, false, false, 20f, 10f, 50, false));
-        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(false, true, false, true, false, false, true, 20f, 20f, 50, false));
-        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, false, false, true, false, false, true, 20f, 20f, 50, false));
-        assertEquals(StepKind.NONE, EgressPolicy.chooseAction(true, true, false, false, false, false, false, 20f, 20f, 50, false));
-        assertEquals(StepKind.NONE, EgressPolicy.chooseAction(true, true, true, true, false, false, true, 20f, 30f, 50, false));
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, false, StepKind.NONE, true, 20f, 20f, 50, false));
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, false, StepKind.NONE, false, 20f, 10f, 50, false));
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(false, true, false, true, false, false, StepKind.NONE, true, 20f, 20f, 50, false));
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, false, false, true, false, false, StepKind.NONE, true, 20f, 20f, 50, false));
+        assertEquals(StepKind.NONE, EgressPolicy.chooseAction(true, true, false, false, false, false, StepKind.NONE, false, 20f, 20f, 50, false));
+        assertEquals(StepKind.NONE, EgressPolicy.chooseAction(true, true, true, true, false, false, StepKind.NONE, true, 20f, 30f, 50, false));
     }
 
     @Test void exitAndDigOutweighGrazeWhileCallShrinksWithHunger() {
@@ -63,7 +76,7 @@ class EgressGoalTest {
         float nutrition = 22f;
         for (int probe = 0; probe < 10; probe++) {
             boolean exhausted = !EgressPolicy.canCall(calls, nutrition);
-            var step = EgressPolicy.chooseAction(true, false, false, true, true, false, true, 20f, nutrition, 10, exhausted);
+            var step = EgressPolicy.chooseAction(true, false, false, true, true, false, StepKind.NONE, true, 20f, nutrition, 10, exhausted);
             if (step == StepKind.CALL) calls++;
             nutrition = Math.max(0f, nutrition - 2f);
         }
@@ -93,21 +106,21 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.jumpWilling(22f, 60));
         assertTrue(EgressPolicy.jumpWilling(5f, 10));
         // When dig is unavailable, a bold or starving body jumps down safely instead of calling forever.
-        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, false, true, 20f, 18f, 60, false));
-        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, false, true, 20f, 12f, 10, true));
+        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, false, StepKind.NONE, true, 20f, 18f, 60, false));
+        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, false, StepKind.NONE, true, 20f, 12f, 10, true));
         // Low energy with a diggable soft wall waits to recover strength when hungry, exhausted, or alone.
-        assertEquals(StepKind.WAIT_ENERGY, EgressPolicy.chooseAction(true, true, false, true, false, false, false, 3f, 20f, 50, false));
-        assertEquals(StepKind.WAIT_ENERGY, EgressPolicy.chooseAction(true, true, false, true, false, false, true, 3f, 12f, 50, false));
-        assertEquals(StepKind.WAIT_ENERGY, EgressPolicy.chooseAction(true, true, false, true, false, false, true, 3f, 20f, 50, true));
+        assertEquals(StepKind.WAIT_ENERGY, EgressPolicy.chooseAction(true, true, false, true, false, false, StepKind.NONE, false, 3f, 20f, 50, false));
+        assertEquals(StepKind.WAIT_ENERGY, EgressPolicy.chooseAction(true, true, false, true, false, false, StepKind.NONE, true, 3f, 12f, 50, false));
+        assertEquals(StepKind.WAIT_ENERGY, EgressPolicy.chooseAction(true, true, false, true, false, false, StepKind.NONE, true, 3f, 20f, 50, true));
         assertEquals(0.0, EgressPolicy.desire(12f, 100, StepKind.WAIT_ENERGY));
         assertTrue(EgressPolicy.desire(12f, 100, StepKind.JUMP) > EgressPolicy.desire(12f, 100, StepKind.CALL));
         assertTrue(EgressPolicy.desire(12f, 100, StepKind.DIG) > EgressPolicy.desire(12f, 100, StepKind.JUMP));
         // Exhausted calls never emit another CALL.
-        assertEquals(StepKind.NONE, EgressPolicy.chooseAction(true, true, false, false, false, false, true, 20f, 10f, 50, true));
+        assertEquals(StepKind.NONE, EgressPolicy.chooseAction(true, true, false, false, false, false, StepKind.NONE, true, 20f, 10f, 50, true));
         // Last-resort 1-block shallow wade when no exit, dig, or dry drop remains.
-        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, true, 20f, 12f, 50, false));
-        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, true, 20f, 22f, 50, true));
-        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, true, true, 20f, 22f, 50, false));
+        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, StepKind.NONE, true, 20f, 12f, 50, false));
+        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, StepKind.NONE, true, 20f, 22f, 50, true));
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, true, StepKind.NONE, true, 20f, 22f, 50, false));
         assertTrue(EgressPolicy.desire(12f, 100, StepKind.WADE) > EgressPolicy.desire(12f, 100, StepKind.CALL));
         assertTrue(EgressPolicy.desire(12f, 100, StepKind.JUMP) > EgressPolicy.desire(12f, 100, StepKind.WADE));
     }
@@ -195,9 +208,9 @@ class EgressGoalTest {
 
     @Test void anImpassableWayGivesPlaceToTheNext() {
         // The leap is open, so it is taken before the water; once it failed here the crossing is next, then a call.
-        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, true, false, 20f, 10f, 80, false));
-        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, false, 20f, 10f, 80, false));
-        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, false, false, 20f, 10f, 80, false));
+        assertEquals(StepKind.JUMP, EgressPolicy.chooseAction(true, true, false, false, true, true, StepKind.NONE, false, 20f, 10f, 80, false));
+        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, StepKind.NONE, false, 20f, 10f, 80, false));
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, false, StepKind.NONE, false, 20f, 10f, 80, false));
     }
 
     @Test void childrenComeAlongOrAreWeighedAgainstHunger() {
