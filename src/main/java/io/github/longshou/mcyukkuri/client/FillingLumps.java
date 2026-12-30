@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.network.BodyEffectPayload;
@@ -27,12 +28,14 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Filling pressed out of a mouth ({@link Gush}): soft lumps that come through the drawn lips of the body, fall, slide off the hand
- * under it, flop on the ground and sink into the splat each leaves. The body asks here how it lurches and how full its mouth still is.
+ * Filling pressed out of a mouth ({@link Gush}) or a split: soft lumps that come through the drawn lips of the body hanging on each
+ * other, fall, slide off the arm under it, run into one low heap on the ground and sink into their splat; water carries them off.
+ * The body asks here how it lurches and how full its mouth still is.
  */
 final class FillingLumps {
     private static final int MAX_LUMPS = 160;
-    private static final float GRAVITY = .04f, DRAG = .98f;
+    /** How long the paste holds on to what it hangs on: its pull is gone by then. */
+    private static final float HOLD_TICKS = 13;
     /** The speed (blocks a tick) at which a lump slides over a hand. */
     private static final double SLIDE = .02;
 
@@ -55,16 +58,23 @@ final class FillingLumps {
         final Course course;
         final Gush.Lump lump;
         final Vector3f[] shape;
-        final boolean crumb;
         final Quaternionf turn = new Quaternionf(), turnBefore = new Quaternionf();
+        /** What it still hangs on: the lump born after it, or the lips while there is none. */
+        Body behind;
+        boolean parted;
         Vec3 at, before, velocity;
-        long landed = -1;
-        Body(Course course, Gush.Lump lump, boolean crumb) {
-            this.course = course; this.lump = lump; this.crumb = crumb;
+        /** Where its splat is, once it lies. */
+        Vec3 spot;
+        float radius, held, lain, soaked;
+        /** It lies on an arm; it is gone, run into another. */
+        boolean rests, gone;
+        Body(Course course, Gush.Lump lump) {
+            this.course = course; this.lump = lump; radius = lump.radius();
             shape = Gush.shape(lump.shape());
             turn.rotationXYZ((lump.shape() & 7) * .8f, (lump.shape() >> 3 & 7) * .8f, 0);
             turnBefore.set(turn);
         }
+        float left() { return radius * (1 - .7f * soaked); }
     }
 
     private static final Map<Integer, Course> COURSES = new HashMap<>();
@@ -83,8 +93,25 @@ final class FillingLumps {
         var course = new Course(payload.sourceId(), level.getGameTime(), asset, payload.scale(), mouth);
         COURSES.put(payload.sourceId(), course);
         float full = level.getEntity(payload.sourceId()) instanceof LivingEntity body ? body.getMaxHealth() : payload.amount() / .09f;
-        for (var lump : Gush.lumps(31L * payload.sourceId() + payload.startTick(), payload.amount() / full, payload.scale()))
-            if (LUMPS.size() < MAX_LUMPS) LUMPS.add(new Body(course, lump, false));
+        var lumps = Gush.lumps(31L * payload.sourceId() + payload.startTick(), payload.amount() / full, payload.scale());
+        Body before = null;
+        for (var lump : lumps) if (LUMPS.size() < MAX_LUMPS) {
+            var body = new Body(course, lump);
+            if (before != null) before.behind = body;
+            LUMPS.add(before = body);
+        }
+        HandStains.gush(level, payload, asset, lumps);
+    }
+
+    /** One drop of {@code radius} drawn out of a split in the skin of a held body. */
+    static void drop(ClientLevel level, BodyEffectPayload payload, String asset, float radius) {
+        var from = new Vec3(payload.x(), payload.y(), payload.z());
+        var ahead = new Vec3(payload.directionX(), payload.directionY(), payload.directionZ()).normalize();
+        var course = new Course(payload.sourceId(), level.getGameTime(), asset, payload.scale(), new Mouth(from, ahead, new Vec3(-ahead.z, 0, ahead.x), 0));
+        long shape = 31L * payload.sourceId() + payload.startTick();
+        var lump = new Gush.Lump(0, radius, 0, .012f, 0, new Vector3f(-.1f, .05f, .08f), shape);
+        if (LUMPS.size() < MAX_LUMPS) LUMPS.add(new Body(course, lump));
+        HandStains.drop(level, payload, asset, lump);
     }
 
     private static Course course(YukkuriView entity) {
@@ -131,50 +158,84 @@ final class FillingLumps {
         if (LUMPS.isEmpty() && COURSES.isEmpty() || now <= lastTick) return;
         lastTick = now;
         COURSES.values().removeIf(course -> course.age(now) > Gush.OPEN_TICKS + Gush.SLACK_TICKS);
-        var crumbs = new ArrayList<Body>();
-        for (var body : LUMPS) {
+        for (var body : List.copyOf(LUMPS)) {
             body.turnBefore.set(body.turn);
+            if (body.gone) continue;
             if (body.velocity == null) {
-                if (body.course.age(now) >= body.lump.born() + Gush.LIP_TICKS) release(body, crumbs);
-            } else if (body.landed < 0) fall(mc, body, now, crumbs);
+                if (body.course.age(now) >= body.lump.born() + Gush.LIP_TICKS) release(body);
+                continue;
+            }
+            float wash = BodyEffectsRenderer.washing(mc.level, body.at);
+            if (wash > 0) {
+                if (wash > .01f && now % 7 == (body.lump.shape() & 3)) BodyEffectsRenderer.puff(mc.level, body.at, body.radius * 2, body.course.asset);
+                body.soaked = Math.min(1, body.soaked + wash);
+            }
+            if (body.spot == null) fall(mc, body, now, wash > .01f);
+            else {
+                body.lain++;
+                body.before = body.at;
+                body.at = body.at.lerp(body.spot, .2);
+            }
         }
-        for (var crumb : crumbs) if (LUMPS.size() < MAX_LUMPS) LUMPS.add(crumb);
-        LUMPS.removeIf(body -> body.landed >= 0 && now - body.landed > (body.crumb ? 30 : Gush.HEAP_TICKS)
+        LUMPS.removeIf(body -> body.gone || body.soaked >= 1 || body.lain > Gush.HEAP_TICKS
                 || body.at != null && body.at.y < body.course.mouth.at.y - 24);
     }
 
     /** Where a lump is that has not left the lips yet, {@code q} of its way through them. */
     private static Vec3 lip(Body body, float q) {
         var mouth = body.course.mouth;
-        double r = body.lump.radius();
+        double r = body.radius;
         return mouth.at.add(mouth.across.scale(body.lump.across() * Math.max(0, mouth.width - r * .5)))
                 .add(mouth.ahead.scale(r * (q - .35))).add(0, -.35 * r * q * q, 0);
     }
 
-    private static void release(Body body, List<Body> crumbs) {
+    private static void release(Body body) {
         var mouth = body.course.mouth;
         body.at = body.before = lip(body, 1);
-        body.velocity = mouth.ahead.scale(body.lump.push()).add(mouth.across.scale(body.lump.side())).add(0, .006, 0);
-        for (int i = 0; i < 3; i++) crumbs.add(crumb(body, i, body.velocity.scale(.4 + .3 * i)));
+        body.velocity = mouth.ahead.scale(body.lump.push()).add(mouth.across.scale(body.lump.side()));
     }
 
-    private static Body crumb(Body from, int index, Vec3 velocity) {
-        long seed = from.lump.shape() * 31 + index;
-        var lump = new Gush.Lump(0, from.lump.radius() * (.16f + .05f * (seed >> 5 & 3)), 0, 0, 0, new Vector3f(from.lump.spin()).mul(2), seed);
-        var out = new Body(from.course, lump, true);
-        out.at = out.before = from.at;
-        double spread = .006 + from.lump.radius() * .12;
-        out.velocity = velocity.add(((seed >> 7 & 15) / 7.5 - 1) * spread, (seed >> 11 & 15) / 15.0 * spread, ((seed >> 15 & 15) / 7.5 - 1) * spread);
-        return out;
+    /** The lump this one hangs on, null while it is the lips. */
+    private static Body holder(Body body, double now) {
+        return body.behind != null && body.course.age(now) > body.behind.lump.born() ? body.behind : null;
     }
 
-    private static void fall(Minecraft mc, Body body, long now, List<Body> crumbs) {
+    private static void fall(Minecraft mc, Body body, long now, boolean swims) {
         body.before = body.at;
-        double r = body.lump.radius();
-        body.velocity = body.velocity.add(0, -GRAVITY, 0).scale(DRAG);
+        double r = body.radius;
+        if (!body.parted) {
+            var holder = holder(body, now);
+            var on = holder == null ? body.course.mouth.at : holder.velocity == null ? lip(holder, Math.max(0, (holder.course.age(now) - holder.lump.born()) / Gush.LIP_TICKS)) : holder.at;
+            float other = holder == null ? body.radius * .8f : holder.radius;
+            var way = on.subtract(body.at);
+            float apart = (float) way.length();
+            if (Gush.neck(body.radius, other, apart) <= 0 || holder != null && holder.gone) body.parted = true;
+            else if (apart > 1e-4) {
+                if (holder != null && holder.velocity != null && holder.spot == null && apart < .62f * (body.radius + holder.radius)) {
+                    // Pressed together again they are one lump.
+                    into(holder, body);
+                    return;
+                }
+                float hold = Math.max(0, 1 - body.held++ / HOLD_TICKS);
+                var pull = way.scale(Gush.pull(body.radius, other, apart) * hold / apart);
+                body.velocity = body.velocity.add(pull);
+                if (holder != null && holder.velocity != null && holder.spot == null) {
+                    holder.velocity = holder.velocity.subtract(pull);
+                    var even = holder.velocity.subtract(body.velocity).scale(.12 * hold);
+                    body.velocity = body.velocity.add(even);
+                    holder.velocity = holder.velocity.subtract(even);
+                }
+            }
+        }
+        body.velocity = body.velocity.add(0, swims ? -Gush.GRAVITY * .15 : -Gush.GRAVITY, 0).scale(swims ? .8 : Gush.DRAG);
         var next = body.at.add(body.velocity);
-        var hand = PlayerHandPoseClient.activeGripArm(body.course.source);
-        if (hand != null) next = offHand(hand, body, next, r);
+        body.rests = false;
+        for (var arm : PlayerHandPoseClient.armsOn(body.course.source)) next = offHand(arm, body, next, r);
+        if (body.rests) for (var other : LUMPS) if (other != body && other.rests && !other.gone && other.spot == null && other.course == body.course
+                && other.at.distanceTo(body.at) < 1.15 * (body.radius + other.radius)) {
+            into(other, body);
+            return;
+        }
         var spin = body.lump.spin();
         body.turn.premul(new Quaternionf().rotationXYZ(spin.x, spin.y, spin.z));
         var step = next.subtract(body.at);
@@ -184,16 +245,35 @@ final class FillingLumps {
             body.velocity = new Vec3(0, Math.min(0, body.velocity.y), 0);
             return;
         }
-        body.at = hit.getLocation();
-        body.landed = now;
-        if (body.crumb) return;
-        BodyEffectsRenderer.splat(body.course.asset, body.at, body.lump.radius() * 6.4f, now);
-        for (int i = 0; i < 4; i++) {
-            var crumb = crumb(body, 8 + i, new Vec3(0, .03, 0));
-            crumb.at = crumb.before = body.at.add(0, r * .4, 0);
-            crumbs.add(crumb);
-        }
+        land(body, hit.getLocation(), now);
     }
+
+    private static void into(Body lump, Body taken) {
+        float all = Gush.together(taken.radius, lump.radius), part = taken.radius / all;
+        lump.at = lump.at.lerp(taken.at, part * part * part);
+        lump.radius = all;
+        taken.gone = true;
+    }
+
+    /** It flops on the ground, or into the heap it falls on or beside: that takes it in, widens and shifts a little toward it. */
+    private static void land(Body body, Vec3 ground, long now) {
+        var look = HairWoundAssets.lumpLook(body.course.asset);
+        for (var heap : LUMPS) if (heap.spot != null && !heap.gone && Math.abs(heap.spot.y - ground.y) < .1
+                && HairWoundAssets.lumpLook(heap.course.asset).equals(look)
+                && Math.hypot(heap.spot.x - ground.x, heap.spot.z - ground.z) < 1.6 * (heap.radius + body.radius)) {
+            BodyEffectsRenderer.splat(body.course.asset, heap.spot, Math.min(body.radius, heap.radius) * SPLAT, now);
+            float all = Gush.together(heap.radius, body.radius), part = body.radius / all;
+            heap.spot = heap.spot.lerp(ground, .8 * part * part * part);
+            heap.radius = all;
+            heap.lain = Math.min(heap.lain, 24);
+            body.gone = true;
+            return;
+        }
+        body.at = body.before = body.spot = ground;
+        BodyEffectsRenderer.splat(body.course.asset, ground, body.radius * SPLAT, now);
+    }
+    /** The width of the splat of a lump against its radius. */
+    private static final float SPLAT = 5.2f;
 
     /**
      * A lump never goes through the arm under the body: on a face it can lie on it creeps to the lower (else the nearer) edge and
@@ -217,6 +297,7 @@ final class FillingLumps {
             float edge = Math.abs(slope) > .1f ? -Math.signum(slope) : was.get(along) >= 0 ? 1 : -1;
             at.set(was).setComponent(along, was.get(along) + edge * (float) SLIDE);
             body.velocity = Vec3.ZERO;
+            body.rests = true;
         } else {
             var into = new Vec3(out);
             body.velocity = body.velocity.subtract(into.scale(Math.min(0, body.velocity.dot(into))));
@@ -225,51 +306,88 @@ final class FillingLumps {
         return hand.origin.add(new Vec3(hand.turn.transform(at)));
     }
 
+    private static float through(Body body, double now) { return Math.clamp((body.course.age(now) - body.lump.born()) / Gush.LIP_TICKS, 0, 1); }
+
+    private static Vec3 place(Body body, double now, float partial) {
+        return body.velocity == null ? lip(body, through(body, now)) : body.before.lerp(body.at, partial);
+    }
+
     static void render(ClientLevel level, PoseStack stack, Vec3 camera, float partial, MultiBufferSource buffers) {
         double now = level.getGameTime() + (double) partial;
         var turn = new Quaternionf();
         var size = new Vector3f();
         for (var body : LUMPS) {
-            float r = body.lump.radius(), ground = Float.NEGATIVE_INFINITY;
-            Vec3 at;
+            float ground = Float.NEGATIVE_INFINITY, r = body.left();
+            if (body.velocity == null && body.course.age(now) <= body.lump.born()) continue;
+            var at = place(body, now, partial);
             if (body.velocity == null) {
-                float q = (body.course.age(now) - body.lump.born()) / Gush.LIP_TICKS;
-                if (q < 0) continue;
-                q = Math.min(1, q);
-                at = lip(body, q);
-                float grown = .25f + .75f * q;
-                size.set(1.05f, .72f + .28f * grown, 1.1f).mul(grown * r);
-            } else if (body.landed < 0) {
-                at = body.before.lerp(body.at, partial);
-                size.set(.94f, 1.1f, .94f).mul(r);
-            } else {
-                at = body.at;
-                Gush.heap((float) (now - body.landed), size).mul(r);
+                float grown = .25f + .75f * through(body, now);
+                size.set(1.05f, .72f + .28f * grown, 1.1f).mul(r *= grown);
+            } else if (body.spot == null) size.set(body.rests ? 1.2f : .96f, body.rests ? .72f : 1.06f, body.rests ? 1.2f : .96f).mul(r);
+            else {
+                Gush.heap(body.lain + partial, size).mul(r);
                 ground = .002f;
-                if (body.crumb) size.y = r * .5f;
             }
-            body.turnBefore.slerp(body.turn, body.landed < 0 ? partial : 1, turn);
+            body.turnBefore.slerp(body.turn, partial, turn);
             stack.pushPose();
             stack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-            draw(body.course.asset, body.shape, body.lump.shape(), turn, size, ground, stack.last(), LevelRenderer.getLightColor(level, BlockPos.containing(at.x, at.y + .05, at.z)), buffers);
+            int light = LevelRenderer.getLightColor(level, BlockPos.containing(at.x, at.y + .05, at.z));
+            draw(body.course.asset, body.shape, turn, size, ground, stack.last(), light, buffers);
+            if (body.velocity != null && !body.parted) {
+                var holder = holder(body, now);
+                var on = holder == null ? body.course.mouth.at : place(holder, now, partial);
+                float other = holder == null ? body.radius * .8f : holder.velocity == null ? holder.radius * (.25f + .75f * through(holder, now)) : holder.left();
+                var way = on.subtract(at).toVector3f();
+                if (body.spot != null) way.y -= size.y * .5f;
+                float thin = Gush.neck(r, other, way.length());
+                if (thin > 0) neck(body.course.asset, way, r, other, thin, body.spot == null ? 0 : size.y * .5f, stack.last(), light, buffers);
+            }
             stack.popPose();
+        }
+    }
+
+    private static final int NECK_SIDES = 10, NECK_RINGS = 7;
+
+    /** The paste between two lumps {@code way} apart: thick where it comes out of either, {@code thin} in the middle. */
+    private static void neck(String asset, Vector3f way, float from, float to, float thin, float lift, PoseStack.Pose pose, int light, MultiBufferSource buffers) {
+        var out = buffer(asset, buffers);
+        var along = new Vector3f(way).normalize();
+        var side = new Vector3f(Math.abs(along.y) < .9f ? 0 : 1, Math.abs(along.y) < .9f ? 1 : 0, 0).cross(along).normalize();
+        var other = new Vector3f(along).cross(side);
+        for (int ring = 0; ring < NECK_RINGS - 1; ring++) for (int i = 0; i < NECK_SIDES; i++) for (int corner = 0; corner < 4; corner++) {
+            float t = (ring + (corner == 0 || corner == 3 ? 0 : 1)) / (NECK_RINGS - 1f), away = (2 * t - 1) * (2 * t - 1);
+            float r = Math.min(thin, .9f * Math.min(from, to)) * (1 - away) + .9f * (from + (to - from) * t) * away;
+            double angle = (i + (corner < 2 ? 0 : 1)) * 2 * Math.PI / NECK_SIDES;
+            var round = new Vector3f(side).mul((float) Math.cos(angle)).fma((float) Math.sin(angle), other);
+            out.addVertex(pose.pose(), way.x * t + round.x * r, way.y * t + round.y * r + lift, way.z * t + round.z * r).setColor(255, 255, 255, 255)
+                    .setUv(tone(round), .5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
         }
     }
 
     /** One small bit of the filling of {@code asset} in the air, {@code radius} in blocks; {@code seed} keeps its shape. */
     static void bit(String asset, int seed, float radius, PoseStack.Pose pose, int light, MultiBufferSource buffers) {
-        draw(asset, BITS[seed & BITS.length - 1], seed, new Quaternionf().rotationXYZ(seed, seed * .7f, 0), new Vector3f(.94f, 1.1f, .94f).mul(radius),
+        draw(asset, BITS[seed & BITS.length - 1], new Quaternionf().rotationXYZ(seed, seed * .7f, 0), new Vector3f(.94f, 1.1f, .94f).mul(radius),
                 Float.NEGATIVE_INFINITY, pose, light, buffers);
     }
     private static final Vector3f[][] BITS = {Gush.shape(1), Gush.shape(2), Gush.shape(3), Gush.shape(4)};
 
+    private static VertexConsumer buffer(String asset, MultiBufferSource buffers) {
+        return buffers.getBuffer(RenderType.entityCutoutNoCull(MCYukkuri.id("textures/props/" + HairWoundAssets.lumpLook(asset) + ".png")));
+    }
+
     /**
-     * In the four painted tones of the filling (textures/props/core_filling_<palette>.png), lit from above as every prop is painted. The
-     * tones follow the round of the lump, not its single facets, and carry all of the shading: soft paste, not a cut stone.
+     * The tone of filling that looks this way, lit from above as every prop is painted: the ramp from deep to wet in the right half of
+     * textures/props/core_filling_<palette>.png. It carries all of the shading and follows the round of the paste: soft, not a cut stone.
+     * One small wet glint sits on the side of the light.
      */
-    private static void draw(String asset, Vector3f[] shape, long seed, Quaternionf turn, Vector3f size, float ground, PoseStack.Pose pose, int light,
+    private static float tone(Vector3f normal) {
+        float glint = -.42f * normal.x + .85f * normal.y + .32f * normal.z;
+        return .5f + .499f * Math.clamp(.38f + .27f * normal.y + 9 * Math.max(0, glint - .955f), 0, 1);
+    }
+
+    private static void draw(String asset, Vector3f[] shape, Quaternionf turn, Vector3f size, float ground, PoseStack.Pose pose, int light,
                              MultiBufferSource buffers) {
-        var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(MCYukkuri.id("textures/props/" + HairWoundAssets.lumpLook(asset) + ".png")));
+        var buffer = buffer(asset, buffers);
         var points = new Vector3f[shape.length];
         var round = new Vector3f[shape.length];
         for (int i = 0; i < points.length; i++) {
@@ -285,21 +403,12 @@ final class FillingLumps {
             normal.set(b).sub(a).cross(edge.set(c).sub(a));
             for (int corner = 0; corner < 3; corner++) round[facets[f + corner]].add(normal);
         }
-        for (int f = 0; f < facets.length; f += 3) {
-            Vector3f a = points[facets[f]], b = points[facets[f + 1]], c = points[facets[f + 2]];
-            normal.set(round[facets[f]]).add(round[facets[f + 1]]).add(round[facets[f + 2]]);
-            if (normal.lengthSquared() < 1e-20f) continue;
-            normal.normalize();
-            float lit = normal.y * .85f + Math.abs(normal.x * .35f + normal.z * .4f) * .5f;
-            // Bits of bean break the even tone; 0 deep, 1 lit, 2 wet, 3 base in the strip.
-            boolean bean = (f * 7 + seed & 63) < 5;
-            int tone = lit > .84f ? 2 : lit > 0 ? bean ? 3 : 1 : lit > -.45f ? 3 : 0;
-            float u = (tone + .5f) / 16;
-            for (int corner = 0; corner < 4; corner++) {
-                var p = corner == 0 ? a : corner == 1 ? b : c;
-                buffer.addVertex(pose.pose(), p.x, p.y, p.z).setColor(255, 255, 255, 255).setUv(u, .5f)
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-            }
+        for (var n : round) if (n.lengthSquared() > 1e-20f) n.normalize();
+        for (int f = 0; f < facets.length; f += 3) for (int corner = 0; corner < 4; corner++) {
+            int i = facets[f + Math.min(corner, 2)];
+            var p = points[i];
+            buffer.addVertex(pose.pose(), p.x, p.y, p.z).setColor(255, 255, 255, 255).setUv(tone(round[i]), .5f)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
         }
     }
 }

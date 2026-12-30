@@ -13,7 +13,7 @@ class GushTest {
 
     @Test void lumpsFollowWhatTheBodyLostAndHowBigItIs() {
         var usual = Gush.lumps(1, .09f, .55f);
-        assertEquals(10, usual.size());
+        assertEquals(6, usual.size());
         assertTrue(Gush.lumps(1, .03f, .55f).size() < usual.size() && Gush.lumps(1, .14f, .55f).size() > usual.size());
         assertTrue(volume(Gush.lumps(1, .14f, .55f)) > volume(usual) && volume(usual) > volume(Gush.lumps(1, .03f, .55f)));
         assertTrue(volume(Gush.lumps(1, .09f, 1)) > 4 * volume(usual) && volume(usual) > 4 * volume(Gush.lumps(1, .09f, .2f)));
@@ -32,6 +32,16 @@ class GushTest {
         assertEquals(0, Gush.pool(Gush.OPEN_TICKS), 1e-3f);
         assertEquals(0, Gush.heave(Gush.OPEN_TICKS + Gush.SLACK_TICKS), 0);
         assertTrue(Gush.heave(1.4f) > .9f && Gush.heave(4.5f) < .2f);
+    }
+
+    @Test void lumpsHangTogetherByAThickNeckThatPartsLate() {
+        float touching = Gush.neck(.04f, .03f, .06f), drawn = Gush.neck(.04f, .03f, .13f);
+        assertTrue(touching > .024f && touching < .03f, "short and thick at first: " + touching);
+        assertTrue(drawn > .004f && drawn < touching);
+        assertEquals(0, Gush.neck(.04f, .03f, .07f * Gush.PARTS_AT), 1e-6f);
+        assertEquals(0, Gush.pull(.04f, .03f, .05f));
+        assertTrue(Gush.pull(.04f, .03f, .1f) > 0);
+        assertEquals(2, Math.pow(Gush.together(1, 1), 3), 1e-4);
     }
 
     @Test void aLumpIsAClosedBallThatSinksToNothing() {

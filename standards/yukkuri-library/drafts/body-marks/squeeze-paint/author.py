@@ -1,4 +1,4 @@
-"""Pixel textures of filling: skin split by a squeeze with its irregular edge, filling at and in the mouth, splats on the ground.
+"""Pixel textures of filling: skin split by a squeeze with its irregular edge, filling at and in the mouth, on a hand, splats on the ground.
 
 One index drawing per picture, coloured with every filling palette of hair_wounds.json, written to
 textures/filling/<palette>/<name>.png. Colours are opaque or absent, as on the faces. Run: <py> author.py
@@ -151,17 +151,17 @@ bllllllblllllb
 
 
 def splat(size, seed, arms):
-    """Seen from above: an uneven blot with a darker rim, a wet glint and thrown specks."""
+    """Seen from above: a soft uneven blot of paste with a darker rim and a wet glint."""
     import math
     rng = random.Random(f'splat-{seed}')
     cells, centre = grid(size, size), (size-1)/2
-    waves = [(rng.uniform(.03, .07), rng.choice((3, 5, 7)), rng.uniform(0, 6.3)) for _ in range(3)]
-    spikes = [(rng.uniform(0, 6.283), rng.uniform(.1, .24)) for _ in range(arms)]
+    waves = [(rng.uniform(.03, .06), rng.choice((2, 3, 5)), rng.uniform(0, 6.3)) for _ in range(3)]
+    spikes = [(rng.uniform(0, 6.283), rng.uniform(.08, .18)) for _ in range(arms)]
     def edge(angle):
         r = .68+sum(a*math.sin(n*angle+p) for a, n, p in waves)
         for at, far in spikes:
             away = abs((angle-at+math.pi) % (2*math.pi)-math.pi)
-            r += far*max(0, 1-away/.34)
+            r += far*max(0, 1-(away/.6)**2)
         return min(.98, r)*centre
     for y in range(size):
         for x in range(size):
@@ -173,14 +173,33 @@ def splat(size, seed, arms):
     for k in range(lit):
         put(cells, round(centre-size*.17)+k, round(centre-size*.16)-k//2, 'g' if 0 < k < lit-1 else 'l')
         put(cells, round(centre-size*.17)+k, round(centre-size*.16)-k//2+1, 'g')
-    for _ in range(size//3):
-        a = rng.uniform(0, 6.283); r = rng.uniform(.8, .97)*centre
-        put(cells, round(centre+math.cos(a)*r), round(centre+math.sin(a)*r), 'd', over=False)
-    for _ in range(size//4):    # bits of bean in it
-        a = rng.uniform(0, 6.283); r = rng.uniform(.1, .45)*centre
-        x, y = round(centre+math.cos(a)*r), round(centre+math.sin(a)*r)
-        if cells[y][x] in 'bl':
-            cells[y][x] = rng.choice('db')
+    return cells
+
+
+def smear(seed):
+    """Paste wiped and run on a hand, the fingers down: a thick patch, thin places that show the skin, short runs of uneven length."""
+    rng = random.Random(f'hand-{seed}')
+    width, height = 16, 16
+    cells = grid(width, height)
+    low = [9+rng.randint(-1, 1) for _ in range(width)]
+    for at in rng.sample(range(3, 13), 4):
+        long = rng.randint(2, 5)
+        for x, less in ((at, 0), (at+1, rng.randint(1, 2))):
+            low[x] = max(low[x], min(height-1, 10+long-less))
+    for x in range(width):
+        side = abs(x-7.5)/7.5
+        top = round(2+5*side**2.2+rng.uniform(-.7, .7))
+        end = round(low[x]-4*side**3)
+        for y in range(top, end+1):
+            rim = y == top or y == end or side > .86
+            cells[y][x] = CLEAR if rim and rng.random() < .25 else 'd' if rim else 'b' if y > end-3 or rng.random() < .12 else 'l'
+    for _ in range(3):                      # wiped thin
+        x, y = rng.randint(3, 11), rng.randint(4, 8)
+        for k in range(rng.randint(2, 4)):
+            put(cells, x+k, y-k//2, CLEAR if k else 'b')
+    x, y = rng.randint(4, 8), rng.randint(4, 6)
+    for k in range(3):
+        put(cells, x+k, y-k//2, 'g')
     return cells
 
 
@@ -189,6 +208,8 @@ def pictures():
     for n, (size, arms) in enumerate(((13, 2), (17, 3), (23, 4), (29, 5)), 1):
         for seed in 'ab':
             out[f'splat_{n}{seed}'] = splat(size, f'{n}{seed}', arms)
+    for seed in 'ab':
+        out[f'hand_{seed}'] = smear(seed)
     for grade in (1, 2, 3):
         for seed in 'ab':
             out[f'crack_{grade}{seed}'] = crack(grade, seed)

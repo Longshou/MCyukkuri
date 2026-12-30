@@ -1041,6 +1041,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public float keptGrip(){ return level().isClientSide ? sync().keptGrip() : (body != null ? body.keptGrip() : 0f); }
     public float keptClamp(){ return level().isClientSide ? sync().keptClamp() : (body != null ? body.keptClamp() : 0f); }
     public float squeezeCheekFill(){ return level().isClientSide ? sync().squeezeCheekFill() : (body != null ? body.squeezeCheekFill() : 0f); }
+    @Override public boolean mouthSmearGoes(){ return sync().mouthSmearGoes(); }
     public float squeezeMouthSmear(){ return level().isClientSide ? sync().squeezeMouthSmear() : (body != null ? body.squeezeMouthSmear() : 0f); }
     public float squeezeStruggle(){ return level().isClientSide ? sync().squeezeStruggle() : (body != null ? body.squeezeStruggle() : 0f); }
     public int squeezeStruggleFlags(){ return level().isClientSide ? sync().squeezeStruggleFlags() : (body != null ? body.squeezeStruggleFlags() : 0); }

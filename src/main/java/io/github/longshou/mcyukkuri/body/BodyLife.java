@@ -198,7 +198,7 @@ public final class BodyLife {
         return severity;
     }
     /** After a gush the filling left at the mouth runs over the chin for the last {@code STAIN_RUN_TICKS} of {@code STAIN_TICKS}, then dries away. */
-    private static final int STAIN_TICKS=34,STAIN_RUN_TICKS=22,STAIN_DRY_TICKS=1200;
+    private static final int STAIN_TICKS=34,STAIN_RUN_TICKS=22,STAIN_DRY_TICKS=1200,STAIN_WASH_TICKS=60,STAIN_RAIN_TICKS=500;
     private int stainRun;
     public List<BodyWound> wounds(){return List.copyOf(wounds);}
     public List<SqueezeMarks.Mark> squeezeMarks(){return squeezeMarks;}
@@ -799,8 +799,10 @@ public final class BodyLife {
             if(--dying==0)finishDying();else if(dying%20==0)entity.syncBody();return;
         }
         if(squeezeMouthSmear>0f&&stainRun==0){
-            squeezeMouthSmear=Math.max(0f,squeezeMouthSmear-1f/STAIN_DRY_TICKS);
-            if(ticks%20==0||squeezeMouthSmear==0f)syncSqueezeMarksNow();
+            // Water washes it off soon, rain slowly.
+            boolean dipped=entity.isInWaterOrBubble();
+            squeezeMouthSmear=Math.max(0f,squeezeMouthSmear-1f/(dipped?STAIN_WASH_TICKS:entity.isInWaterOrRain()?STAIN_RAIN_TICKS:STAIN_DRY_TICKS));
+            if(dipped||ticks%20==0||squeezeMouthSmear==0f)syncSqueezeMarksNow();
         }
         if(entity.inert())return;if(ticks++%200==0)WoundSurface.warm(entity.subspecies().assetId());
         int previousToxin=toxin;

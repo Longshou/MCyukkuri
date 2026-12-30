@@ -104,6 +104,7 @@ final class YukkuriSync {
     private static final EntityDataAccessor<CompoundTag> SQUEEZE_MARKS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private List<SqueezeMarks.Mark> squeezeMarksCache=List.of();
     private float keptGripCache,keptClampCache,cheekFillCache,struggleCache,mouthSmearCache;
+    private boolean mouthSmearGoes;
     private int struggleFlagsCache;
     private static final EntityDataAccessor<Integer> WOUND=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> WOUNDS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
@@ -283,6 +284,8 @@ final class YukkuriSync {
     float squeezeStruggle(){return struggleCache;}
     int squeezeStruggleFlags(){return struggleFlagsCache;}
     float squeezeMouthSmear(){return mouthSmearCache;}
+    /** Client: the filling at the mouth is coming off again, not running down. */
+    boolean mouthSmearGoes(){return mouthSmearGoes;}
     void syncSqueezeMarks(CompoundTag marks){
         if(owner.level().isClientSide)return;
         owner.getEntityData().set(SQUEEZE_MARKS,marks);
@@ -701,7 +704,9 @@ final class YukkuriSync {
             float ng=SqueezeMarksTags.readKeptGrip(tag),nc=SqueezeMarksTags.readKeptClamp(tag);
             boolean keptChanged=SqueezeMarks.keptVisualChanged(keptGripCache,keptClampCache,ng,nc);
             keptGripCache=ng;keptClampCache=nc;cheekFillCache=SqueezeMarksTags.readCheekFill(tag);
-            mouthSmearCache=SqueezeMarksTags.readMouthSmear(tag);
+            float smear=SqueezeMarksTags.readMouthSmear(tag);
+            if(smear!=mouthSmearCache)mouthSmearGoes=smear<mouthSmearCache;
+            mouthSmearCache=smear;
             struggleCache=SqueezeMarksTags.readStruggle(tag);struggleFlagsCache=SqueezeMarksTags.readStruggleFlags(tag);
             if(keptChanged)owner.refreshDimensions();
         }

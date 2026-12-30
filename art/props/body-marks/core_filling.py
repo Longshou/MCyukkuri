@@ -85,6 +85,11 @@ def strip(leak):
     image = Image.new("RGBA", (16, 1), (*leak["deep"], 255))
     for index, key in enumerate(SWATCH_KEYS):
         image.putpixel((index, 0), (*leak[key], 255))
+    ramp = [leak[key] for key in ("deep", "base", "lit", "gloss")]  # right half: deep to wet, for paste shaded by its own round
+    for x in range(8):
+        at = x * 3 / 7
+        low, share = min(int(at), 2), at - min(int(at), 2)
+        image.putpixel((8 + x, 0), (*(round(a + (b - a) * share) for a, b in zip(ramp[low], ramp[low + 1])), 255))
     return image
 
 

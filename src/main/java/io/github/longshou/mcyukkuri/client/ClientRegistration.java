@@ -65,6 +65,7 @@ public final class ClientRegistration {
         ShearSiteClient.hook(modBus);
         KotatsuTable.hook(modBus);
         PlayerHandPoseClient.hook(modBus);
+        HandStains.hook(modBus);
         PointingClient.hook();
         if (Boolean.getBoolean("mcyukkuri.clientProfile")) {
             NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ClientProfile::tick);

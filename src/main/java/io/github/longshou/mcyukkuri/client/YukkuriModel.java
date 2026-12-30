@@ -2483,7 +2483,7 @@ public final class YukkuriModel {
                     ?WoundRenderer.render(entity,expression,soleOpacity,world,stack,buffer,buffers,light,overlay,drawEvidence,
                             squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed,squeezeCollapseGrounded):null;
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
-                woundDisplay.render(world,pregnancyBelly,stain,mouthPool,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
+                woundDisplay.render(world,pregnancyBelly,stain,entity.mouthSmearGoes(),mouthPool,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
 
             if(leakOpacity>0&&!ExcitedLeak.FLOW_FACE.equals(expression))
                 renderLeakStream(stack,buffers,light,overlay,leakOpacity);
@@ -2600,7 +2600,7 @@ public final class YukkuriModel {
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
             if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay,
                     squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed,squeezeCollapseGrounded);
-            if(woundDisplay!=null)woundDisplay.render(world,0,hasRealCracks?1:0,0,stack,buffers,light,overlay);
+            if(woundDisplay!=null)woundDisplay.render(world,0,hasRealCracks?1:0,false,0,stack,buffers,light,overlay);
             // Taken last: the body and wound passes above still write into their own buffers.
             if(look.overlay()!=null&&!hasRealCracks)renderRemainsSkin(stack,buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
             if(accessory)renderBadge(in.medal(),stack,buffers,light,overlay);

@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.network.BodyEffectPayload;
 import io.github.longshou.mcyukkuri.network.PuddlePayload;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook.Kind;
+import io.github.longshou.mcyukkuri.pose.Gush;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -27,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
@@ -49,6 +51,9 @@ public final class BodyEffectsRenderer {
     private static final ArrayDeque<DissolvePuff> DISSOLVES = new ArrayDeque<>();
     private static final RenderType URINE = RenderType.entityTranslucent(MCYukkuri.id(Kind.PUDDLE.texture));
     private static ClientLevel clientLevel;
+    /** The radius of a loose bit of filling against its size. */
+    private static final float BIT = .106f;
+    private static final int CELLS = 9;
 
     private static final class Fragment {
         Vec3 position;
@@ -66,13 +71,13 @@ public final class BodyEffectsRenderer {
         final Kind kind;
         final RenderType layer;
         /** The filling it is of; only the same fillings run into each other. */
-        final String folder;
+        final String folder, asset;
         final Vec3 position;
         final float yaw;
-        float size, shown;
+        float size, shown, washed;
         long born;
-        Trace(Kind kind, RenderType layer, String folder, Vec3 position, float size, float yaw, long born) {
-            this.kind = kind; this.layer = layer; this.folder = folder; this.position = position; this.size = size; this.yaw = yaw; this.born = born;
+        Trace(Kind kind, RenderType layer, String folder, String asset, Vec3 position, float size, float yaw, long born) {
+            this.kind = kind; this.layer = layer; this.folder = folder; this.asset = asset; this.position = position; this.size = size; this.yaw = yaw; this.born = born;
             shown = size * .55f;
         }
     }
@@ -172,21 +177,16 @@ public final class BodyEffectsRenderer {
         }
         var origin = new Vec3(payload.x(), payload.y(), payload.z());
         long nowTick = mc.level.getGameTime();
-        boolean smallGripped = payload.scale() < 0.45f && PlayerHandPoseClient.activeGripArm(payload.sourceId()) != null;
-        Vec3 camPos = smallGripped ? mc.gameRenderer.getMainCamera().getPosition() : Vec3.ZERO;
-        Vec3 toCam = smallGripped ? camPos.subtract(origin) : Vec3.ZERO;
-        double toCamLen = smallGripped ? Math.hypot(toCam.x, toCam.z) : 0.0;
-        double cx = toCamLen > 1e-4 ? toCam.x / toCamLen : 0.0, cz = toCamLen > 1e-4 ? toCam.z / toCamLen : 0.0;
-        for (var shard : BodyEffectLook.shards(payload.sourceId(), payload.startTick(), payload.reason(),
-                payload.amount(), payload.scale(), direction, 64 - FRAGMENTS.size())) {
-            var vel = shard.velocity();
-            if (smallGripped && toCamLen > 1e-4) {
-                // Keep baby lumps at the hand's distance or beyond — never flying toward the camera lens.
-                double toward = vel.x() * cx + vel.z() * cz;
-                if (toward > 0.0) vel = new Vec(vel.x() - cx * toward, vel.y(), vel.z() - cz * toward);
-            }
-            FRAGMENTS.addLast(new Fragment(origin, vel, shard.size(), asset, nowTick));
+        var shards = BodyEffectLook.shards(payload.sourceId(), payload.startTick(), payload.reason(),
+                payload.amount(), payload.scale(), direction, 64 - FRAGMENTS.size());
+        // Out of a body held in the hands it does not burst: it is pressed out as one drop.
+        if (mc.level.getEntity(payload.sourceId()) instanceof YukkuriEntity held && held.contactOperator() >= 0) {
+            float all = 0;
+            for (var shard : shards) all = Gush.together(all, shard.size() * BIT);
+            FillingLumps.drop(mc.level, payload, asset, Math.min(all, .055f * payload.scale()));
+            return;
         }
+        for (var shard : shards) FRAGMENTS.addLast(new Fragment(origin, shard.velocity(), shard.size(), asset, nowTick));
     }
 
     public static void tick(ClientTickEvent.Post event) {
@@ -217,7 +217,13 @@ public final class BodyEffectsRenderer {
             }
         }
         FillingLumps.tick(mc, now);
-        TRACES.removeIf(trace -> now - trace.born >= trace.kind.lifetime);
+        HandStains.tick(mc.level, now);
+        for (var trace : TRACES) {
+            float wash = trace.kind == Kind.FILLING ? washing(mc.level, trace.position.add(0, .03, 0)) : 0;
+            if (wash > .01f && now % 9 == (trace.position.hashCode() & 3)) puff(mc.level, trace.position.add(0, .08, 0), trace.shown * .8f, trace.asset);
+            trace.washed += wash;
+        }
+        TRACES.removeIf(trace -> trace.washed >= 1 || now - trace.born >= trace.kind.lifetime);
         for (var trace : TRACES) trace.shown += (trace.size - trace.shown) * .12f;
         for (var puddle : PUDDLES.values()) {
             puddle.shown += (puddle.size - puddle.shown) * .12f;
@@ -233,6 +239,28 @@ public final class BodyEffectsRenderer {
             }
         }
         emitUnderwaterBubbles(mc.level, now);
+    }
+
+    /** The share of filling lying at {@code at} that comes off in a tick: soon gone under water, slowly in the rain. */
+    static float washing(ClientLevel level, Vec3 at) {
+        var block = BlockPos.containing(at);
+        var fluid = level.getFluidState(block);
+        if (fluid.is(FluidTags.WATER) && at.y < block.getY() + fluid.getHeight(level, block)) return 1 / 45f;
+        return level.isRainingAt(block.above()) ? 1 / 500f : 0;
+    }
+    /** When in 0..1 of its going this bit of a picture comes off. */
+    static float holds(int seed, int cell) {
+        int h = (seed * 31 + cell) * 0x9E3779B9;
+        h ^= h >>> 15; h *= 0x85EBCA6B; h ^= h >>> 13;
+        return (h & 0xFFFF) / 65536f;
+    }
+    /** A little filling of {@code asset} let go into the water. */
+    static void puff(ClientLevel level, Vec3 at, float width, String asset) {
+        var colour = HairWoundAssets.coreColourFor(asset);
+        var dust = new DustParticleOptions(new Vector3f(colour).div(255), .45f);
+        var rng = level.random;
+        for (int i = 0; i < 2; i++) level.addParticle(dust, at.x + (rng.nextDouble() - .5) * width, at.y + rng.nextDouble() * .06,
+                at.z + (rng.nextDouble() - .5) * width, 0, .01, 0);
     }
 
     /** Soft rising bubbles for amphibious bodies living underwater (faster bursts while speaking muffled lines). */
@@ -271,10 +299,11 @@ public final class BodyEffectsRenderer {
                 && BodyEffectLook.absorbs(new Vec(trace.position.x, trace.position.y, trace.position.z), trace.size, place, size)) {
             trace.size = BodyEffectLook.absorbedSize(trace.size, size);
             trace.born = now;
+            trace.washed = 0;
             return;
         }
         var picture = HairWoundAssets.filling(asset, BodyEffectLook.splat(size, (hash & 1) == 0));
-        add(new Trace(Kind.FILLING, RenderType.entityCutoutNoCull(picture), folder, at, size, (hash >> 1 & 255) * Mth.TWO_PI / 256, now));
+        add(new Trace(Kind.FILLING, RenderType.entityCutoutNoCull(picture), folder, asset, at, size, (hash >> 1 & 255) * Mth.TWO_PI / 256, now));
     }
 
     private static void addPuddle(Vec3 at, float width, float yaw, long now) {
@@ -284,7 +313,7 @@ public final class BodyEffectsRenderer {
             trace.born = now;
             return;
         }
-        add(new Trace(Kind.PUDDLE, URINE, "", at, BodyEffectLook.traceSize(width), yaw, now));
+        add(new Trace(Kind.PUDDLE, URINE, "", null, at, BodyEffectLook.traceSize(width), yaw, now));
     }
 
     private static void add(Trace trace) {
@@ -329,7 +358,7 @@ public final class BodyEffectsRenderer {
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(fragment.position));
             pose.pushPose();
             pose.translate(fragment.position.x - camera.x, fragment.position.y - camera.y, fragment.position.z - camera.z);
-            FillingLumps.bit(fragment.asset, (int) (fragment.size * 4096), fragment.size * .106f, pose.last(), light, buffers);
+            FillingLumps.bit(fragment.asset, (int) (fragment.size * 4096), fragment.size * BIT, pose.last(), light, buffers);
             pose.popPose();
         }
         buffers.endBatch();
@@ -342,17 +371,17 @@ public final class BodyEffectsRenderer {
     private static void renderGround(ClientLevel level, PoseStack pose, Vec3 camera, MultiBufferSource.BufferSource buffers) {
         int rank = 0;
         for (var p : PUDDLES.values())
-            lay(URINE, p.shownAt, rank++, BodyEffectLook.halfX(p.shown), BodyEffectLook.halfZ(p.shown), p.yaw, UrinePuddleMath.alpha(p.lifeLeft), level, pose, camera, buffers);
+            lay(URINE, p.shownAt, rank++, BodyEffectLook.halfX(p.shown), BodyEffectLook.halfZ(p.shown), p.yaw, UrinePuddleMath.alpha(p.lifeLeft), 0, level, pose, camera, buffers);
         long now = level.getGameTime();
         for (var trace : TRACES) {
             long age = now - trace.born;
             boolean filling = trace.kind == Kind.FILLING;
             float size = filling ? trace.shown * BodyEffectLook.dried(age) : trace.shown, half = BodyEffectLook.halfX(size);
-            lay(trace.layer, trace.position, rank++, half, filling ? half : BodyEffectLook.halfZ(size), trace.yaw, filling ? 255 : trace.kind.alpha(age), level, pose, camera, buffers);
+            lay(trace.layer, trace.position, rank++, half, filling ? half : BodyEffectLook.halfZ(size), trace.yaw, filling ? 255 : trace.kind.alpha(age), trace.washed, level, pose, camera, buffers);
         }
     }
 
-    private static void lay(RenderType layer, Vec3 at, int rank, float halfX, float halfZ, float yaw, int alpha, ClientLevel level,
+    private static void lay(RenderType layer, Vec3 at, int rank, float halfX, float halfZ, float yaw, int alpha, float washed, ClientLevel level,
                             PoseStack pose, Vec3 camera, MultiBufferSource.BufferSource buffers) {
         if (alpha == 0 || halfX < .005f) return;
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(at.x, at.y + .02, at.z));
@@ -360,9 +389,13 @@ public final class BodyEffectsRenderer {
         pose.translate(at.x - camera.x, at.y + BodyEffectLook.FLOOR_LIFT + rank * BodyEffectLook.LAYER_STEP - camera.y, at.z - camera.z);
         pose.mulPose(Axis.YP.rotation(yaw));
         var out = buffers.getBuffer(layer);
-        for (int corner = 0; corner < 4; corner++) {
-            float x = corner < 2 ? -1 : 1, z = corner == 0 || corner == 3 ? -1 : 1;
-            out.addVertex(pose.last().pose(), x * halfX, 0, z * halfZ).setColor(255, 255, 255, alpha).setUv(.5f + .5f * x, .5f + .5f * z)
+        // Washed, it comes apart: bit after bit is gone, and what is left drifts from the middle.
+        int cells = washed > 0 ? CELLS : 1, seed = Double.hashCode(at.x) ^ Double.hashCode(at.z);
+        for (int cell = 0; cell < cells * cells; cell++) for (int corner = 0; corner < 4; corner++) {
+            if (washed > 0 && holds(seed, cell) < washed) break;
+            float u = (cell % cells + (corner < 2 ? 0 : 1)) / (float) cells, v = (cell / cells + (corner == 0 || corner == 3 ? 0 : 1)) / (float) cells;
+            float x = 2 * u - 1 + washed * .5f * (2 * (cell % cells + .5f) / cells - 1), z = 2 * v - 1 + washed * .5f * (2 * (cell / cells + .5f) / cells - 1);
+            out.addVertex(pose.last().pose(), x * halfX, 0, z * halfZ).setColor(255, 255, 255, alpha).setUv(u, v)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose.last(), 0, 1, 0);
         }
         pose.popPose();
@@ -371,6 +404,6 @@ public final class BodyEffectsRenderer {
 
     public static void unload(LevelEvent.Unload event) { if (event.getLevel() == clientLevel) clear(); }
     private static void resetFor(ClientLevel level) { if (clientLevel != level) { clear(); clientLevel = level; } }
-    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); PUDDLES.clear(); DISSOLVES.clear(); FillingLumps.clear(); clientLevel = null; }
+    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); PUDDLES.clear(); DISSOLVES.clear(); FillingLumps.clear(); HandStains.clear(); clientLevel = null; }
     private BodyEffectsRenderer() {}
 }

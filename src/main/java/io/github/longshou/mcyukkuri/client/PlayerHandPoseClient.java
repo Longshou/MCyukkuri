@@ -6,8 +6,10 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.network.HandPayload;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -48,21 +50,20 @@ public final class PlayerHandPoseClient {
         public static final Pose NONE = new Pose(HandArmMath.Mode.NONE, -1, 1f, 0f, 0f);
     }
 
-    /** World-space placement of the single active first-person gripping arm, cached in AFTER_ENTITIES for AFTER_PARTICLES. */
+    /** World-space placement of a first-person arm that holds a body, cached in AFTER_ENTITIES for AFTER_PARTICLES. */
     static final class GripArm {
-        final int bodyId;
         final net.minecraft.world.phys.Vec3 origin;
         final Quaternionf turn;
         final float halfX, halfZ, tipY;
-        GripArm(int bodyId, net.minecraft.world.phys.Vec3 origin, Quaternionf turn, float halfX, float halfZ, float tipY) {
-            this.bodyId = bodyId; this.origin = origin; this.turn = turn;
+        GripArm(net.minecraft.world.phys.Vec3 origin, Quaternionf turn, float halfX, float halfZ, float tipY) {
+            this.origin = origin; this.turn = turn;
             this.halfX = halfX; this.halfZ = halfZ; this.tipY = tipY;
         }
     }
-    private static GripArm lastGripArm;
-    static GripArm activeGripArm(int bodyId) {
-        return lastGripArm != null && lastGripArm.bodyId == bodyId ? lastGripArm : null;
-    }
+    private static int armsBody = -1;
+    private static List<GripArm> armsOnBody = List.of();
+    /** The first-person arms that hold this body now, none for another's hands. */
+    static List<GripArm> armsOn(int bodyId) { return bodyId == armsBody ? armsOnBody : List.of(); }
 
     /** True while drawing first-person hands through {@link PlayerRenderer} so the third-person model mixin leaves arm angles zeroed. */
     public static boolean renderingFirstPerson;
@@ -299,7 +300,7 @@ public final class PlayerHandPoseClient {
     /** Draws held/squeezed first-person arms in world space with real depth buffer and world FOV so hand and deformed body meet exactly. */
     private static void renderHeldArmsInWorld(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
-        lastGripArm = null;
+        armsOnBody = List.of();
         var mc = Minecraft.getInstance();
         var player = mc.player;
         if (player == null || mc.level == null || player.isSpectator() || !mc.options.getCameraType().isFirstPerson()) return;
@@ -352,6 +353,8 @@ public final class PlayerHandPoseClient {
         var poseStack = event.getPoseStack();
         poseStack.pushPose();
         poseStack.mulPose(camRot);
+        armsBody = body.getId();
+        armsOnBody = new ArrayList<>(2);
         for (var goal : goals) {
             boolean right = goal.right();
             var arm = ARMS[right ? 1 : 0];
@@ -368,42 +371,15 @@ public final class PlayerHandPoseClient {
             arm.away = true;
             boolean main = right != leftMain;
             drawArm(player, renderer, poseStack, buffers, light, right, slim, arm, main ? player.getMainHandItem() : player.getOffhandItem());
-            if (goals.size() == 1) {
-                var pivotWorld = new Vector3f(arm.pivot);
-                camRot.transform(pivotWorld);
-                var turnWorld = new Quaternionf(camRot).mul(arm.turn);
-                lastGripArm = new GripArm(body.getId(), camPos.add(pivotWorld.x, pivotWorld.y, pivotWorld.z),
-                        turnWorld, armHalfX, armHalfZ, HandArmMath.ARM_TIP_BLOCKS);
-            }
-            if (goals.size() == 1 && body.squeezeMouthSmear() > 0.02f) {
-                drawHandSmear(poseStack, buffers, light, arm, body.assetId(), body.squeezeMouthSmear(), armHalfX, armHalfZ);
-            }
+            var pivotWorld = camRot.transform(new Vector3f(arm.pivot));
+            armsOnBody.add(new GripArm(camPos.add(pivotWorld.x, pivotWorld.y, pivotWorld.z), new Quaternionf(camRot).mul(arm.turn),
+                    armHalfX, armHalfZ, HandArmMath.ARM_TIP_BLOCKS));
         }
         poseStack.popPose();
         var skin = player.getSkin().texture();
         buffers.endBatch(RenderType.entitySolid(skin));
         buffers.endBatch(RenderType.entityTranslucent(skin));
-    }
-
-    /** The filling left on the hand under a body whose mouth is stained. */
-    private static void drawHandSmear(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,
-                                      int light, Swinging arm, String assetId, float smear, float halfX, float halfZ) {
-        var layer = RenderType.entityCutoutNoCull(HairWoundAssets.filling(assetId, "splat_2a"));
-        var out = buffers.getBuffer(layer);
-        float s = Math.clamp(smear * 1.6f, 0f, 1f);
-        float tipY = HandArmMath.ARM_TIP_BLOCKS;
-        poseStack.pushPose();
-        poseStack.translate(arm.pivot.x, arm.pivot.y, arm.pivot.z);
-        poseStack.mulPose(arm.turn);
-        var m = poseStack.last().pose();
-        // One splat on the cap of the hand, where the lumps slide over it.
-        float r = Math.min(Math.min(halfX, halfZ) * 0.90f, 0.092f) * s, yTop = tipY + 0.002f;
-        for (int corner = 0; corner < 4; corner++) {
-            float x = corner == 0 || corner == 3 ? -1 : 1, z = corner < 2 ? -1 : 1;
-            out.addVertex(m, x * r, yTop, z * r).setColor(255, 255, 255, 255).setUv(.5f + .5f * x, .5f + .5f * z).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
-        }
-        poseStack.popPose();
-        buffers.endBatch(layer);
+        HandStains.flush(player.getId(), buffers);
     }
 
     private static void drawArm(Player player, PlayerRenderer renderer, PoseStack poseStack,

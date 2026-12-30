@@ -7,20 +7,21 @@ import org.joml.Vector3f;
 
 /**
  * How filling is pressed out of a mouth: three heaves, each pushing a few soft lumps through the lips while the cheeks empty a step.
- * Everything follows from what the body really lost and how big it is; ages are in ticks from the moment it lost it. No Minecraft imports.
+ * The paste holds together: a lump hangs by a thick short neck on the one behind it, draws it out and parts late. Everything follows from what the body really lost and how big it is; ages are in ticks from the moment it lost it. No Minecraft imports.
  */
 public final class Gush {
     /** The mouth is forced open this long; then it hangs slack for {@link #SLACK_TICKS}. */
     public static final int OPEN_TICKS = 20, SLACK_TICKS = 20;
     /** How long a lump takes through the lips. */
-    public static final float LIP_TICKS = 2.6f;
+    public static final float LIP_TICKS = 3.2f;
+    public static final float GRAVITY = .04f, DRAG = .98f;
     private static final float[] HEAVES = {0, 6, 12};
     /** The share of its filling a body loses in an ordinary gush (SqueezeMarks.vomitLossUnits at full force and health). */
     private static final float USUAL_SHARE = .09f;
-    private static final int USUAL_LUMPS = 10;
+    private static final int USUAL_LUMPS = 6;
     /** Lump radii against the body's scale (blocks), the big ones first, and the heave each leaves on. */
-    private static final float[] RADII = {.0727f, .0636f, .0568f, .05f, .0409f, .0386f, .0386f, .0341f, .0318f, .0295f};
-    private static final int[] HEAVE_OF = {1, 0, 2, 1, 0, 1, 2, 0, 2, 1};
+    private static final float[] RADII = {.076f, .067f, .061f, .053f, .047f, .043f};
+    private static final int[] HEAVE_OF = {1, 0, 2, 1, 0, 2};
 
     /** {@code across}: its place between the corners of the mouth, -1..1; {@code push}, {@code side}: blocks a tick; {@code spin}: radians a tick. */
     public record Lump(float born, float radius, float across, float push, float side, Vector3f spin, long shape) {}
@@ -30,20 +31,33 @@ public final class Gush {
     /** The lumps of a gush of {@code share} of all the filling a body of {@code scale} holds: more of them for more filling, bigger from a bigger body. */
     public static List<Lump> lumps(long seed, float share, float scale) {
         var random = new Random(seed);
-        int count = Math.clamp(Math.round(USUAL_LUMPS * share / USUAL_SHARE), 3, 16);
+        int count = Math.clamp(Math.round(USUAL_LUMPS * share / USUAL_SHARE), 3, 9);
         float size = scale * Math.clamp((float) Math.cbrt(share / USUAL_SHARE * USUAL_LUMPS / count), .75f, 1.15f);
         float force = Math.clamp((float) Math.sqrt(share / USUAL_SHARE), .7f, 1.4f) * (float) Math.sqrt(scale / .55f);
         var perHeave = new int[HEAVES.length];
         var out = new ArrayList<Lump>(count);
         for (int i = 0; i < count; i++) {
             int kind = i % RADII.length, heave = HEAVE_OF[kind], place = perHeave[heave]++;
-            float across = place == 0 ? (random.nextFloat() - .5f) * .5f : (random.nextBoolean() ? 1 : -1) * (.35f + .3f * random.nextFloat());
-            out.add(new Lump(HEAVES[heave] + place * 1.3f, RADII[kind] * size * (.92f + .16f * random.nextFloat()), across,
-                    (.016f + .018f * random.nextFloat()) * force, (float) random.nextGaussian() * .008f * force,
-                    new Vector3f(-.15f - .35f * random.nextFloat(), .4f * random.nextFloat() - .2f, .6f * random.nextFloat() - .3f), random.nextLong()));
+            float across = place == 0 ? (random.nextFloat() - .5f) * .5f : (random.nextBoolean() ? 1 : -1) * (.2f + .25f * random.nextFloat());
+            out.add(new Lump(HEAVES[heave] + place * 1.8f, RADII[kind] * size * (.92f + .16f * random.nextFloat()), across,
+                    (.014f + .012f * random.nextFloat()) * force, (float) random.nextGaussian() * .004f * force,
+                    new Vector3f(-.08f - .16f * random.nextFloat(), .2f * random.nextFloat() - .1f, .3f * random.nextFloat() - .15f), random.nextLong()));
         }
+        out.sort(java.util.Comparator.comparingDouble(Lump::born));
         return out;
     }
+
+    /** How far apart two lumps hang on each other, against their radii together, before the neck between them parts. */
+    public static final float PARTS_AT = 2.4f;
+    /** The thinnest place of the neck between two lumps {@code apart}, 0 once it has parted. */
+    public static float neck(float a, float b, float apart) {
+        float drawn = (apart / (a + b) - .7f) / (PARTS_AT - .7f);
+        return drawn >= 1 ? 0 : Math.min(a, b) * (.86f - .66f * ease(Math.max(0, drawn)));
+    }
+    /** The pull (blocks a tick, each tick) of two lumps on each other that hang together {@code apart}. */
+    public static float pull(float a, float b, float apart) { return .28f * Math.max(0, apart - .8f * (a + b)); }
+    /** Two lumps run into one. */
+    public static float together(float a, float b) { return (float) Math.cbrt(a * a * a + b * b * b); }
 
     /** How hard the body lurches, 0..1: once on each heave. */
     public static float heave(float age) {
@@ -66,8 +80,8 @@ public final class Gush {
     /** A lump's width and height against its round self {@code age} ticks after it hit the ground: it flops, quivers, sinks and is gone at {@link #HEAP_TICKS}. */
     public static Vector3f heap(float age, Vector3f out) {
         float s = age / 20, sunk = ease((s - .4f) / 1.8f), gone = ease((age - HEAP_TICKS * .4f) / (HEAP_TICKS * .6f));
-        float wide = 1.32f + .18f * ease(s / .15f) + .2f * sunk;
-        float high = (.4f + .3f * (float) (Math.exp(-s * 9) * Math.cos(s * 26)) - .17f * sunk) * (1 - gone);
+        float wide = 1.3f + .2f * ease(s / .2f) + .25f * sunk;
+        float high = (.34f + .26f * (float) (Math.exp(-s * 8) * Math.cos(s * 22)) - .16f * sunk) * (1 - gone);
         return out.set(wide, high, wide);
     }
     public static final int HEAP_TICKS = 260;
@@ -121,8 +135,8 @@ public final class Gush {
         var sharp = new float[8];
         for (int i = 0; i < folds.length; i++) {
             folds[i] = new Vector3f((float) random.nextGaussian(), (float) random.nextGaussian(), (float) random.nextGaussian()).normalize();
-            high[i] = .16f + .22f * random.nextFloat();
-            sharp[i] = 3 + 4 * random.nextFloat();
+            high[i] = .05f + .11f * random.nextFloat();
+            sharp[i] = 2 + 2 * random.nextFloat();
         }
         float longer = 1 + .25f * random.nextFloat(), mean = 0;
         var out = new Vector3f[BALL.length];

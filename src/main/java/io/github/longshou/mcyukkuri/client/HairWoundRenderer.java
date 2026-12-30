@@ -160,7 +160,9 @@ final class HairWoundRenderer {
     /** {@code skin}: it lies on the skin of the body, on the one model triangle its corners name. {@code from}: the share of what {@code shows} it at which it is out. */
     private record Triangle(Corner a,Corner b,Corner c,float red,float green,float blue,float inset,boolean skin,SkinInk.Shows shows,float from) {
         Triangle(Corner a,Corner b,Corner c,float red,float green,float blue){this(a,b,c,red,green,blue,0,false,SkinInk.Shows.ALWAYS,0);}
-        boolean out(float stain,float pool){return switch(shows){case ALWAYS->true;case STAIN->stain>=from;case POOL->pool>=from;};}
+        /** Filling runs down strip by strip; as it goes ({@code goes}) it loosens bit by bit all over. */
+        boolean out(float stain,boolean goes,float pool){return switch(shows){case ALWAYS->true;case POOL->pool>=from;
+            case STAIN->goes?BodyEffectsRenderer.holds(0,Float.hashCode(a.rest.x+b.rest.x+c.rest.x)*31+Float.hashCode(a.rest.y+b.rest.y+c.rest.y))<stain:stain>=from;};}
         Corner corner(int i){return i==0?a:i==1?b:c;}
     }
     /** A triangle of a wound as it lies on the skin of a pregnant body, and how far each of its corners is pressed in there. */
@@ -831,14 +833,14 @@ final class HairWoundRenderer {
         private static float share(OnBelly on,int piece,int corner,float x,float y,float z){
             int at=(piece*3+corner)*3;var own=on.laid.own();return own[at]*x+own[at+1]*y+own[at+2]*z;
         }
-        /** {@code stain}, {@code pool}: how much of the filling at the mouth and in it is out, 0..1. */
-        void render(Matrix4f[] world,float pregnancy,float stain,float pool,PoseStack stack,MultiBufferSource buffers,int light,int overlay){
+        /** {@code stain}, {@code pool}: how much of the filling at the mouth and in it is out, 0..1; {@code goes}: what is at it comes off again. */
+        void render(Matrix4f[] world,float pregnancy,float stain,boolean goes,float pool,PoseStack stack,MultiBufferSource buffers,int light,int overlay){
             this.world=world;pregnancyAmount=pregnancy;unroot=mesh.unroot(world,pregnancy);
             if(cavity!=null)cavity.render(world,null,pregnancy,model.bowing(),stack,model.evidenceBuffers("body",buffers),light,overlay);
             for(var entry:layers.entrySet()){
                 var buffer=buffers.getBuffer(RenderType.entityTranslucent(entry.getKey()));
                 // The face of a pregnant body rises further than its skin; the marks are drawn on the skin under it.
-                for(var tri:entry.getValue())if(tri.out(stain,pool)&&!model.woundPregnancyFace(triangleParts.get(tri.a.triangle)))emit(tri,stack,buffer,light,overlay,true,true);
+                for(var tri:entry.getValue())if(tri.out(stain,goes,pool)&&!model.woundPregnancyFace(triangleParts.get(tri.a.triangle)))emit(tri,stack,buffer,light,overlay,true,true);
             }
             if(!lids.isEmpty()){
                 var buffer=buffers.getBuffer(RenderType.entityCutout(MCYukkuri.id("textures/props/body_cavity_white.png")));

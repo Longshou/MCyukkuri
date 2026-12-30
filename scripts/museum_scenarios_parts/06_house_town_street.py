@@ -4934,18 +4934,23 @@ _sr_cmds = [
     *_sr_squeeze_phase(20, -18, 'sr_baby', 2.0, hold_ticks=400, put_down_directly=True),
     # Bay 2: half-grown Reimu (two hands) -> struggle, splits 1-3 on the skin, paste lumps, stained chin, splats, saved alive.
     *_sr_squeeze_phase(600, -6, 'sr_teen', 2.0, hold_ticks=260),
+    # Still in bay 2: look at the stained hand, then step into the basin in the corner; the stain comes off in the water.
+    (1085, 'execute positioned ~-7.4 ~0.0 ~1.4 run yukkuri scenario tool_operator move'),
+    (1087, 'execute positioned ~-8.2 ~-1.0 ~3.0 run yukkuri scenario tool_operator look_pos'),
+    (1130, 'execute positioned ~-8.0 ~-1.0 ~2.0 run yukkuri scenario tool_operator move'),
+    (1132, 'execute positioned ~-8.0 ~-0.4 ~3.5 run yukkuri scenario tool_operator look_pos'),
     # Bay 3: grown Marisa with hat (two hands) -> braid thrash, splits 1-3 on the skin, paste lumps, stained chin, splats, saved alive.
-    *_sr_squeeze_phase(1000, 6, 'sr_grown', 2.0, hold_ticks=320),
+    *_sr_squeeze_phase(1250, 6, 'sr_grown', 2.0, hold_ticks=320),
     # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).
-    (1490, _sr_roll_spawn),
-    (1493, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
-    (1495, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (1498, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
-    (1543, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (1563, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
-    (1605, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
-    (1607, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
-    (1715, 'yukkuri scenario tool_operator leave'),
+    (1740, _sr_roll_spawn),
+    (1743, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
+    (1745, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (1748, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (1793, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (1813, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (1855, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
+    (1857, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
+    (1965, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -4978,11 +4983,14 @@ def _squeeze_roll_check(window):
 
 
 add('squeeze_roll', 'meadow', '挤压裂痕、吐馅、致死塌陷与推滚：幼体、半大与成体', '捏的形变、裂痕、吐馅、致死与推滚',
-    '四间互相隔开的测试间（70 视野、平视正常持握距离）：第一间在亲油旁久捏幼体灵梦直至越过致死线，看脸皮上的裂痕渗馅、鼓腮后分三下挤出馅块、嘴角到下巴沾馅、爆裂塌陷闭眼瘫软挂在手里、提示已死并放下成单一遗体；'
-    '第二间久捏半大灵梦、第三间久捏戴帽成体魔理沙，看甩辫挣扎、裂痕逐级加深渗馅与一次次挤出馅块，放下后仍活着可照料；'
+    '四间互相隔开的测试间（70 视野、平视正常持握距离）：第一间在亲油旁久捏幼体灵梦直至越过致死线，看脸皮上横着的裂痕渗馅、鼓腮后分三下挤出连着的馅团、嘴角到下巴沾馅、爆裂塌陷闭眼瘫软挂在手里、提示已死并放下成单一遗体；'
+    '第二间久捏半大灵梦、第三间久捏戴帽成体魔理沙，看甩辫挣扎、竖着的裂痕逐级加深渗馅与一次次挤出馅团，放下后仍活着可照料；手上沾的馅放下后还在，半大那间墙角有水池，站进去就洗掉；'
     '最后转到白地毯独立滚道，放倒另一只魔理沙并推滚过台阶抵墙翻正。',
-    '约 78 秒', [
+    '约 91 秒', [
         *_sr_bay(-18), *_sr_bay(-6), *_sr_bay(6),
+        # A basin a block deep in the corner of bay 2, to wash the hands in.
+        box(-10, -2, 1, -7, -2, 4, 'minecraft:smooth_stone'),
+        box(-9, -1, 2, -8, -1, 3, 'minecraft:water'),
         # Bay 4: carpeted upper platform (x=15..18, y=1.0625) dropping onto lower carpet course (x=19..20, y=0.0625) into brick wall (x=21).
         box(13, -1, -3, 23, -1, 5, 'minecraft:smooth_stone'),
         box(13, 0, -3, 23, 4, 5, 'minecraft:air'),
@@ -5001,7 +5009,7 @@ add('squeeze_roll', 'meadow', '挤压裂痕、吐馅、致死塌陷与推滚：�
            boldness=80, attachment=90, intelligence=60, self_control=35, extra=_CALM),
         *own('sr_baby'), *own('sr_teen'), *own('sr_grown')],
     env=DAY, vantage=(18.9, 2.8, 180, 10, 1.45),
-    smoke=dict(ticks=1735, commands=_sr_cmds, verify=_squeeze_roll_check,
+    smoke=dict(ticks=1985, commands=_sr_cmds, verify=_squeeze_roll_check,
                allow_fate=[dict(kind='death', who=f'uuid={_sr_baby} ',
                                 why='bay 1 squeezes baby reimu until state-driven squeeze death burst and puts down the single crushed remains')],
                expect=[r'\[interaction\][^\n]*squeeze started;',
