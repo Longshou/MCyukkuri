@@ -437,7 +437,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         if (yielded) { shelter(); return; }
         // Said once, and only to one still in the way.
         if (elapsed == LOOK && (stranger(home, intruder) || offending(home, intruder))) {
-            Performances.play(body, "anger.territory_warn", Facts.of("puff"));
+            Performances.play(body, "anger.territory_warn", Facts.of("puff_territory"));
             GameplayLog.event(body, "home-claim", "territory warn target={} site={} esteem={} wariness={} resolve={}",
                     intruder.getUUID(), home.site, contact.esteem(), contact.wariness(), courage);
         }
@@ -471,7 +471,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
                 SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), peer.position()));
                 if (!chaseWarned && body.distanceToSqr(peer) >= 2.25) {
                     chaseWarned = true;
-                    Performances.play(body, "anger.territory_warn", Facts.of("puff"));
+                    Performances.play(body, "anger.territory_warn", Facts.of("puff_territory"));
                 }
             } else if (move == IntentRunner.Result.RUNNING) {
                 chaseWarned = false;

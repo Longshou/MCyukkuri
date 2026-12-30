@@ -153,7 +153,7 @@ public final class Contempt {
     }
 
     private static int mock(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
-        if (!Performances.play(observer, "anger.junk_mock", Facts.of("puff"))) return IDLE_WAIT;
+        if (!Performances.play(observer, "anger.junk_mock", Facts.of("puff_mock"))) return IDLE_WAIT;
         observer.getLookControl().setLookAt(target, 30, 30);
         var relations = YukkuriWorldData.get(level);
         int before = relations.affinity(observer.getUUID(), target.getUUID());

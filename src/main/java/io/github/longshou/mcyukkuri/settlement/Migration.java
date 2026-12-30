@@ -444,7 +444,7 @@ final class Migration {
                         .max(Comparator.comparingDouble(m -> m.distanceToSqr(Vec3.atBottomCenterOf(group.migrateTo)))).orElse(caller);
                 group.migrateRegroupAt = last.blockPosition();
                 setLeg(data, group, Leg.REGROUP, now, reason);
-                Performances.play(caller, "sad.migrate_wait_family", Facts.of("wait_family"));
+                Performances.play(caller, "sad.migrate_wait_family", Facts.of("wait_family_regroup"));
             }
             case DETOUR -> setLeg(data, group, Leg.PICK_SITE, now, reason);
             case REPLACEMENT -> setLeg(data, group, Leg.PICK_NEARBY, now, reason);

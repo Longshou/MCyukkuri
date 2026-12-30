@@ -250,7 +250,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         var home = homePos();
         if (home == null || entity.blockPosition().distSqr(home) > 36) return;
         entity.getNavigation().stop();
-        Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
+        Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san_admire"));
     }
 
     @Override protected boolean eligible() {
@@ -605,7 +605,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         toy = null; claimTicks = 0; itemStand.clear(); elapsed = 0;
         playTicks = 40 + entity.getRandom().nextInt(40) + (int) (40 * curious());
         SurfaceApproach.stopWalking(entity);
-        Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
+        Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san_play"));
     }
 
     /** It holds the thing a while, then lays it down on free floor beside itself. */

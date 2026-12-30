@@ -1160,7 +1160,7 @@ public final class YukkuriSocial implements MotorOwner {
                 greeted = true;
                 boolean afraid = personality().fear(target.getUUID()) > BondLevels.FEAR_AT_15;
                 String tone = SocialDisposition.tone(entity, target);
-                var facts = Facts.of(afraid ? "peer_retreat_fear" : "shy").to(target).reason("peer_stranger").phase("draw_back").tone(tone);
+                var facts = Facts.of(afraid ? "peer_retreat_fear" : "shy_stranger").to(target).reason("peer_stranger").phase("draw_back").tone(tone);
                 if (afraid) entity.mind().felt(EmotionEvent.FRIGHTENED);
                 if (afraid) Performances.play(entity, "fear.peer_retreat", facts);
                 else Performances.play(entity, "fear.peer_retreat_shy", facts);

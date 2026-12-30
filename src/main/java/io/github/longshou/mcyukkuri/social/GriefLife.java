@@ -369,7 +369,7 @@ public final class GriefLife {
             if (first) {
                 decision = "taunting";
                 // The one who draws the predator off says so ("I'll lead it away, run!"); a taunt it ignores is only the puff at it.
-                Performances.play(entity, "sad.protect_taunt", Facts.of(diverts ? "sacrifice" : "protect_taunt"));
+                Performances.play(entity, "sad.protect_taunt", Facts.of(diverts ? "sacrifice" : "protect_taunt_predator"));
                 GameplayLog.event(entity,"grief","protection taunt predator={} child={} distance={}",challenger.getUUID(),protectedChild==null?null:protectedChild.getUUID(),entity.distanceTo(challenger));
             }
             if (diverts) {

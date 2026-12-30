@@ -256,7 +256,8 @@ def _splice_situation_text(raw_text: str, drop_line_ids: set[str],
 
 
 def plan_and_validate(chapters: list[dict], tiers_doc: dict, runtime_doc: dict,
-                      sit_doc: dict, banned: list[tuple[str, str]]) -> tuple[dict, list[str]]:
+                      sit_doc: dict, banned: list[tuple[str, str]],
+                      add_only: bool = False) -> tuple[dict, list[str]]:
     errors: list[str] = []
     speech_lines = tiers_doc.get('lines', [])
     runtime_lines = runtime_doc.get('lines', [])
@@ -318,18 +319,38 @@ def plan_and_validate(chapters: list[dict], tiers_doc: dict, runtime_doc: dict,
                 if len(evs) == 1:
                     touched_events.add(evs[0])
 
-    # 1. Every old runtime line of every touched event must be judged
-    unjudged = []
-    for oid, (src, row) in sorted(existing_by_id.items()):
-        if src == 'situation_ref':
-            continue
-        evs = [row.get('event')] if src == 'situation' else list(row.get('events') or [])
-        if any(e in touched_events for e in evs) and oid not in verdicts:
-            unjudged.append(f'{oid} ({src}, events={evs})')
-    if unjudged:
-        preview = ', '.join(unjudged[:10])
-        more = f' (+{len(unjudged) - 10} more)' if len(unjudged) > 10 else ''
-        errors.append(f'Unjudged old line(s) for touched event(s): {preview}{more}')
+    # 1. Every old runtime line of every touched event must be judged (unless --add-only)
+    if not add_only:
+        unjudged = []
+        for oid, (src, row) in sorted(existing_by_id.items()):
+            if src == 'situation_ref':
+                continue
+            evs = [row.get('event')] if src == 'situation' else list(row.get('events') or [])
+            if any(e in touched_events for e in evs) and oid not in verdicts:
+                unjudged.append(f'{oid} ({src}, events={evs})')
+        if unjudged:
+            preview = ', '.join(unjudged[:10])
+            more = f' (+{len(unjudged) - 10} more)' if len(unjudged) > 10 else ''
+            errors.append(f'Unjudged old line(s) for touched event(s): {preview}{more}')
+
+    # Index existing exact (event, species, age, quirk, variant, zh) tuples for duplicate skipping in --add-only mode
+    existing_exact: set[tuple[str, str, str, str, str, str]] = set()
+    if add_only:
+        for row in (*speech_lines, *runtime_lines):
+            rsp = row.get('species', '*')
+            rag = row.get('age', '*')
+            rqk = row.get('quirk') or ''
+            rvar = row.get('variant') or ''
+            rvar = '' if rvar == 'plain' else rvar
+            rzh = row.get('chinese', '')
+            for rev in row.get('events') or []:
+                existing_exact.add((rev, rsp, rag, rqk, rvar, rzh))
+        for row in sit_lines:
+            if not row.get('shared_runtime'):
+                continue
+            rvar = row.get('variant') or ''
+            rvar = '' if rvar == 'plain' else rvar
+            existing_exact.add((row.get('event', ''), '*', '*', '', rvar, row.get('zh', '')))
 
     # Validate incoming lines
     used_ids = set(existing_by_id.keys())
@@ -337,6 +358,7 @@ def plan_and_validate(chapters: list[dict], tiers_doc: dict, runtime_doc: dict,
     new_tiers_lines: list[dict] = []
     new_sit_lines: list[dict] = []
     new_sit_events_needed: dict[str, bool] = {}  # event -> has_shared_line
+    skipped_dups = 0
 
     for ch_name, line in incoming_lines:
         ev = line.get('event')
@@ -372,6 +394,13 @@ def plan_and_validate(chapters: list[dict], tiers_doc: dict, runtime_doc: dict,
         for word, src in banned:
             if word in zh:
                 errors.append(f'{ch_name}: banned word {word!r} ({src}) in zh={zh!r} (event={ev})')
+
+        if add_only:
+            dedup_key = (ev, sp, '*' if sp == '*' else ag, qk, '' if var == 'plain' else var, zh)
+            if dedup_key in existing_exact:
+                skipped_dups += 1
+                continue
+            existing_exact.add(dedup_key)
 
         if sp == '*':
             prefix = f'sc_{ev}' + (f'_{var}' if var else '')
@@ -503,6 +532,7 @@ def plan_and_validate(chapters: list[dict], tiers_doc: dict, runtime_doc: dict,
         'new_tiers_lines': new_tiers_lines,
         'new_sit_lines': new_sit_lines,
         'new_sit_events': new_sit_events,
+        'skipped_dups': skipped_dups,
     }
     return plan, errors
 
@@ -536,6 +566,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('chapters', nargs='+', type=Path, help='Chapter JSON file(s) to apply')
     parser.add_argument('--check', action='store_true', help='Validate and report without modifying any file')
+    parser.add_argument('--add-only', action='store_true', help='Allow unjudged existing lines and skip exact duplicates')
     parser.add_argument('--tiers', type=Path, default=SPEECH_TIERS)
     parser.add_argument('--runtime', type=Path, default=RUNTIME_LINES)
     parser.add_argument('--situation', type=Path, default=SITUATION)
@@ -555,7 +586,7 @@ def main(argv: list[str] | None = None) -> int:
     sit_doc = json.loads(args.situation.read_text(encoding='utf-8'))
     banned = load_banned_words(args.glossary)
 
-    plan, errors = plan_and_validate(chapters, tiers_doc, runtime_doc, sit_doc, banned)
+    plan, errors = plan_and_validate(chapters, tiers_doc, runtime_doc, sit_doc, banned, add_only=args.add_only)
     if errors:
         for err in errors:
             print(f'REFUSE: {err}', file=sys.stderr)
@@ -566,7 +597,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f'{action}: chapters={plan["chapters"]} events={len(plan["touched_events"])} '
         f'added_tiers={len(plan["new_tiers_lines"])} added_shared={len(plan["new_sit_lines"])} '
-        f'new_events={len(plan["new_sit_events"])} '
+        f'new_events={len(plan["new_sit_events"])} skipped_dups={plan["skipped_dups"]} '
         f'dropped={len(plan["drop_ids"])} '
         f'(tiers={plan["drop_tiers_count"]}, runtime={plan["drop_runtime_count"]}, sit={plan["drop_situation_count"]}) '
         f'verdicts={plan["verdict_counts"]}'

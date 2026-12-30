@@ -214,7 +214,7 @@ public final class WildEvents {
         }
         if(separated && s.phase!=Phase.SEPARATED) {
             data.phase(s,Phase.SEPARATED);s.result="member_captured_or_dead";
-            for(var e:loaded)Performances.playNoticed(e, "sad.family_captured", Facts.of("search_family"));
+            for(var e:loaded)Performances.playNoticed(e, "sad.family_captured", Facts.of("search_family_captured"));
         }
         // Badge arcs keep their own (action-tolerant) safety checks: they play actions that the generic test would read as danger.
         if(s.kind==Kind.BADGE_ARC && s.phase!=Phase.SEPARATED){BadgeArcs.advance(level,s,loaded);return;}

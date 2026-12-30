@@ -1401,7 +1401,7 @@ public final class FamilyLife {
             else if(brood.emptyAt<0)brood.emptyAt=elapsed;
             if(!stemWarningBroods.contains(brood.id)&&stemDepletionWarning()){
                 stemWarningBroods.add(brood.id);
-                entity.speakCue("hungry"); // a starving cry for help, not a wound
+                entity.speakCue("hungry_stem"); // a starving cry for help, not a wound
                 for(var player:level().getEntitiesOfClass(ServerPlayer.class,entity.getBoundingBox().inflate(12)))
                     player.displayClientMessage(Component.translatable("stem.mcyukkuri.help",entity.getName()),true);
                 GameplayLog.event(entity,"family","stem depletion warning brood={} elapsed={} duration={} nutrition={} health={}",
@@ -1671,7 +1671,7 @@ public final class FamilyLife {
             // The bounce is this body's own small-hop impulse (Gesture HOP_SMALL), thrown from its own decision tick.
             double lift=Gesture.smallHopImpulse(entity);var motion=entity.getDeltaMovement();
             if(lift>0)entity.motor().run(BIRTH_BODY,new Launch(new Vec3(motion.x,lift,motion.z),"birth_impact"));
-            entity.mind().felt(EmotionEvent.WOUND_DISTRESS);Performances.play(entity, "sad.newborn_dropped", Facts.of("wounded"));
+            entity.mind().felt(EmotionEvent.WOUND_DISTRESS);Performances.play(entity, "sad.newborn_dropped", Facts.of("wounded_dropped"));
             if(stemChoicePending)wakesAt=level().getGameTime()+20;
             BirthStaging.caption(parent,"漏接：新生儿重重摔在地上，弹了一下，受了摔伤哭了起来（进入伤势系统，不致命，可照料）");return;
         }
@@ -1689,7 +1689,7 @@ public final class FamilyLife {
         boolean wounded=entity.body().woundAt(BodyPart.SIDE,"dent",2);
         BirthStaging.thud(entity);BirthStaging.whimper(entity);
         entity.mind().felt(EmotionEvent.WOUND_DISTRESS);
-        Performances.play(entity,"sad.newborn_dropped",Facts.of("wounded"));
+        Performances.play(entity,"sad.newborn_dropped",Facts.of("wounded_coat_crush"));
         if(mother!=null&&mother.isAlive()&&!mother.life().isSleeping()){
             mother.mind().felt(EmotionEvent.FRIGHTENED);
             BirthStaging.sweat(mother);
@@ -1871,7 +1871,7 @@ public final class FamilyLife {
         Performances.play(entity, "joy.family_together", Facts.of(""));
         entity.speakCueTo("stem_foster_accept", null, 2, child);
         child.getLookControl().setLookAt(entity, 30, 30);
-        Performances.play(child, "joy.wild_kin", Facts.of("caregiver"));
+        Performances.play(child, "joy.wild_kin", Facts.of("caregiver_foster"));
         GameplayLog.event(child, "family", "stem birth choice outcome=foster child={} foster={} owner={} identity={} score={}",
                 child.getUUID(), entity.getUUID(), Custody.view(child).owner(), child.status().identity().id(),
                 String.format(Locale.ROOT, "%.2f", score));
@@ -1916,7 +1916,7 @@ public final class FamilyLife {
         if(age==24&&baby.family().bumped()){
             entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.newborn_hurt_turn", Facts.of("newborn_hurt_fear"));BirthStaging.sweat(entity);BirthStaging.caption(entity,"母油见孩子摔伤，惊慌地转向它");
         }
-        if(age==88){Performances.play(entity, "joy.family_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);if(baby.family().bumped())BirthStaging.caption(entity,"母油蹭脸安抚摔伤的孩子，随后轻舔");}
+        if(age==88){Performances.play(entity, "joy.family_nuzzle", Facts.of("nuzzle_comfort_child"));BirthStaging.affection(entity);if(baby.family().bumped())BirthStaging.caption(entity,"母油蹭脸安抚摔伤的孩子，随后轻舔");}
         if(age>=88&&rubsNewborn(baby))entity.careApproach().tick(baby,CareAct.Work.RUB);
         if(age==116){Performances.play(entity, "joy.home_glad", Facts.of(""));BirthStaging.affection(entity);}
     }
@@ -1981,7 +1981,7 @@ public final class FamilyLife {
             SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(baby,20,20);turnTo(baby);
         }
         comfortNear++;
-        if(comfortNear==10){Performances.play(entity, "joy.comfort_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);BirthStaging.caption(entity,"蹭脸安抚");}
+        if(comfortNear==10){Performances.play(entity, "joy.comfort_nuzzle", Facts.of("nuzzle_comfort_child"));BirthStaging.affection(entity);BirthStaging.caption(entity,"蹭脸安抚");}
         if(comfortNear==70){Performances.play(entity, "joy.home_glad", Facts.of(""));BirthStaging.affection(entity);BirthStaging.caption(entity,"轻轻舔舐安抚");}
         if(comfortNear>=130||rub==CareApproach.Result.CONTACT&&entity.careApproach().actOver()){comfortTicks=0;comfortNear=0;entity.careApproach().cancel();}
     }
@@ -2614,7 +2614,7 @@ public final class FamilyLife {
                 if(child==null)yield false;
                 task=Task.WAIT_CHILD;target=child;taskTicks=0;
                 var matter="wait_child:"+child.getUUID();
-                if(!entity.speechMatterOpened(matter,1) && Performances.play(entity, "sad.wait_child", Facts.of("wait_family").to(child)))
+                if(!entity.speechMatterOpened(matter,1) && Performances.play(entity, "sad.wait_child", Facts.of("wait_family_wait_child").to(child)))
                     entity.openSpeechMatter(matter,1);
                 yield true;
             }

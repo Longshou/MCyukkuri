@@ -224,7 +224,7 @@ final class FamilySeparation {
                 hungerDecision=1200;
                 float score=.55f*p.boldness()+.30f*p.intelligence()+.15f*(100-p.selfControl());
                 desperate=score>=45;
-                Performances.play(e, "sad.infant_starvation", Facts.of("hungry").band(desperate?"desperate":"afraid"));
+                Performances.play(e, "sad.infant_starvation", Facts.of("hungry_stranded").band(desperate?"desperate":"afraid").tone(desperate?"proud":"timid"));
                 BirthStaging.caption(e,desperate?"饿极了，离开窝边自己寻找食物":"饿极了仍不敢独自找食物，继续呼唤亲油");
                 GameplayLog.event(e,"family","infant starvation decision accepted={} score={} threshold=45 nutrition={}",desperate,score,e.life().nutrition());
             }
@@ -415,7 +415,7 @@ final class FamilySeparation {
                 if (o.level().getEntity(id) instanceof YukkuriEntity child && child.isAlive())
                     Bonds.sever(o.level(), e.getUUID(), e, child, "search_abandoned");
                 else FamilyData.get(o.level()).dismissChild(e, id, "search_abandoned");
-                Performances.play(e, "sad.search_abandoned", Facts.of("give_up_search"));
+                Performances.play(e, "sad.search_abandoned", Facts.of("give_up_search_abandon"));
                 BirthStaging.caption(e,"搜寻太久，母油放弃寻找；断亲是双方的，孩子也不再认母油");
                 if (o.searchingFor(id)) o.stop();
             }

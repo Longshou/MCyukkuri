@@ -378,7 +378,7 @@ public final class WeatherReaction {
                         y.mind().felt(EmotionEvent.CHILLED); // fire once per cold/wet spell; continuous exposure is sampled in MindLife
                     }
                     String runFace = storm ? "surprise" : BanditLook.restCondition(y) != null ? EcologyPresentation.bandHurryFace(y) : RainShelter.face(y);
-                    String runLine = stage == Stage.FLOOD ? "afraid" : RainShelter.line();
+                    String runLine = stage == Stage.FLOOD ? "afraid_flood" : RainShelter.line();
                     y.showReaction(runFace, runLine, FaceRules.Tier.MEDIUM);
                     y.beat("rain_run", runLine);
                 }
@@ -610,7 +610,7 @@ public final class WeatherReaction {
         GameplayLog.limited(y, "weather", "flood.hold", 400,
                 "flood flight ended reason={} stallTicks={} at={} water={} count={}",
                 reason, floodProgress.stallTicks(), y.blockPosition().toShortString(), water.toShortString(), floodRefusedCount);
-        y.showReaction("afraid", "afraid", FaceRules.Tier.MEDIUM);
+        y.showReaction("afraid", "afraid_flood", FaceRules.Tier.MEDIUM);
         y.family().carry().endFlight();
         end();
     }

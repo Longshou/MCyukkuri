@@ -521,7 +521,7 @@ final class FamilyTether {
                 || traits.is(Temperament.Gate.TIMID) || traits.is(Temperament.Gate.ATTACHED) ? "teary" : "open_smile";
         double distance = round(Math.sqrt(e.distanceToSqr(parent)));
         boolean shown = e.showWithDeferredLine(YukkuriAction.GREET, YukkuriAction.GREET.durationTicks(),
-                face, "wait_family", FaceRules.Tier.MEDIUM, 2,
+                face, "wait_family_see_off", FaceRules.Tier.MEDIUM, 2,
                 result -> GameplayLog.event(e, "family",
                         "tether young watches a caregiver leave parent={} distance={} face={} spoken={}",
                         id, distance, face, result.spoken()));

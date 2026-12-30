@@ -157,6 +157,12 @@ public final class SpeechTiming {
         return "fear.human_retreat".equals(semantic) ? 3 : "fear.human_watch".equals(semantic) ? 1 : 2;
     }
 
+    /** Morning rested wake uses {@code awake_morning} during Minecraft morning (23000..23999 or 0..5999); otherwise {@code awake}. */
+    public static String awakeEvent(long dayTime) {
+        long t = Math.floorMod(dayTime, 24000L);
+        return (t < 6000L || t >= 23000L) ? "awake_morning" : "awake";
+    }
+
     /** Resolves the episode matter key and severity shared by every speech path (returns null for ungated events). */
     public static Matter matterFor(String semantic, String event, String listenerId, String reason, String phase,
                                    int coldSeverity, int hungrySeverity) {
@@ -171,10 +177,10 @@ public final class SpeechTiming {
         String rsn = reason == null ? "" : reason;
         String ph = phase == null ? "" : phase;
         boolean hasListener = listenerId != null && !listenerId.isEmpty();
-        if ("sad.cold_complaint".equals(sem) || sem.isEmpty() && "cold".equals(ev)) {
+        if ("sad.cold_complaint".equals(sem) || sem.isEmpty() && NativeDialogue.isColdEvent(ev)) {
             return new Matter("cold", Math.max(1, coldSeverity));
         }
-        if ("hungry".equals(ev) && (sem.isEmpty() || "sad.forage_hungry".equals(sem) || "sad.child_hungry".equals(sem)
+        if (NativeDialogue.isHungryEvent(ev) && (sem.isEmpty() || "sad.forage_hungry".equals(sem) || "sad.child_hungry".equals(sem)
                 || "sad.infant_starvation".equals(sem) || "sad.house_hungry".equals(sem)
                 || "sad.quarrel_child_hungry".equals(sem))) {
             return new Matter("hungry", Math.max(1, hungrySeverity));
@@ -192,10 +198,10 @@ public final class SpeechTiming {
         }
         if ("sad.child_lost".equals(sem) || "sad.child_missing".equals(sem)
                 || "fear.lost_parent".equals(sem) || "sad.search_lost_parent".equals(sem)
-                || sem.isEmpty() && "lost_parent".equals(ev)) {
+                || sem.isEmpty() && NativeDialogue.isLostParentEvent(ev)) {
             return new Matter("lost_parent", 1);
         }
-        if ("protect_taunt".equals(ev) || "kin_stand".equals(ev) || "kin_beg".equals(ev)
+        if (NativeDialogue.isProtectTauntEvent(ev) || "kin_stand".equals(ev) || "kin_beg".equals(ev)
                 || "anger.protect_taunt".equals(sem)) {
             int sev = "kin_stand".equals(ev) ? 3 : "kin_beg".equals(ev) ? 1 : 2;
             return new Matter(hasListener ? "protect:" + listenerId : "protect", sev);

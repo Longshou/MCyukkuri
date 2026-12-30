@@ -198,7 +198,7 @@ public enum JunkHeadwear {
     }
 
     private static void lowerEyes(YukkuriEntity animal, boolean mocked) {
-        if (mocked) Performances.play(animal, "shy.junk_mocked_lower_eyes", Facts.of("shy"));
+        if (mocked) Performances.play(animal, "shy.junk_mocked_lower_eyes", Facts.of("shy_junk_mocked"));
         else Performances.play(animal, "shy.junk_removed_lower_eyes", Facts.of("shy"));
     }
 

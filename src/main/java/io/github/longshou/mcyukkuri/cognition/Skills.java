@@ -94,7 +94,7 @@ public final class Skills {
         if (ability == Ability.MOLD_LORE) return;
         // "Praise me" is said to someone: not by an owner-less settler, and not over the relief line the same toilet visit just spoke.
         boolean praise = entity.pet().owner() != null;
-        if (ability == Ability.TOILET && entity.reactingTo("toilet_done")) {
+        if (ability == Ability.TOILET && io.github.longshou.mcyukkuri.dialogue.NativeDialogue.isToiletDone(entity.reactionEvent())) {
             // the relief reaction keeps its face and line; only the sparkle below marks the grade
         } else if (!BodyAbility.canShowJoy(entity)) {
             // asleep, going under or spent: the sparkle and message below mark the grade; no pleased face over a collapsing body

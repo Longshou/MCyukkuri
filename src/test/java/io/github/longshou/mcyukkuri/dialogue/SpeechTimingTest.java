@@ -303,4 +303,60 @@ class SpeechTimingTest {
         assertTrue(timing.allowsMatter(ownerLost.key(), ownerLost.severity()));
         assertEquals(NativeDialogue.priority("lost_parent"), NativeDialogue.priority("owner_lost"));
     }
+
+    @Test void secondRoundHelpersAndSplitEventFamiliesStayConsistent() {
+        // Morning rested wake uses awake_morning in MC morning (23000..23999, 0..5999) and awake otherwise.
+        assertEquals("awake_morning", SpeechTiming.awakeEvent(0L));
+        assertEquals("awake_morning", SpeechTiming.awakeEvent(5999L));
+        assertEquals("awake_morning", SpeechTiming.awakeEvent(23000L));
+        assertEquals("awake_morning", SpeechTiming.awakeEvent(24000L + 100L));
+        assertEquals("awake", SpeechTiming.awakeEvent(6000L));
+        assertEquals("awake", SpeechTiming.awakeEvent(13000L));
+        assertEquals("awake", SpeechTiming.awakeEvent(22999L));
+
+        assertTrue(NativeDialogue.isToiletDone("toilet_done"));
+        assertTrue(NativeDialogue.isToiletDone("toilet_done_boat"));
+        assertFalse(NativeDialogue.isToiletDone("toilet_accident"));
+
+        assertTrue(NativeDialogue.isWaitFamily("wait_family"));
+        assertTrue(NativeDialogue.isWaitFamily("wait_family_regroup"));
+        assertTrue(NativeDialogue.isWaitFamily("wait_family_see_off"));
+        assertTrue(NativeDialogue.isWaitFamily("wait_family_wait_child"));
+        assertFalse(NativeDialogue.isWaitFamily("wait_turn_food"));
+
+        assertTrue(NativeDialogue.isColdEvent("cold"));
+        assertTrue(NativeDialogue.isColdEvent("cold_ask_warm"));
+        assertFalse(NativeDialogue.isColdEvent("cold_stiff"));
+
+        for (String ev : new String[]{"hungry", "hungry_child_mash", "hungry_stem", "hungry_stranded",
+                "hungry_quarrel", "hungry_pet_refuse", "hungry_empty_nest", "hungry_pet_cmd_cancel"}) {
+            assertTrue(NativeDialogue.isHungryEvent(ev), ev);
+            var m = SpeechTiming.matterFor("", ev, null, "", "", 1, 2);
+            assertTrue(m != null, ev);
+            assertEquals("hungry", m.key(), ev);
+            assertEquals(2, m.severity(), ev);
+        }
+        assertEquals("hungry", SpeechTiming.matterFor("sad.infant_starvation", "hungry_stranded", null, "", "", 1, 3).key());
+        assertEquals("hungry", SpeechTiming.matterFor("sad.child_hungry", "hungry_child_mash", null, "", "", 1, 1).key());
+        assertEquals("hungry", SpeechTiming.matterFor("sad.house_hungry", "hungry_empty_nest", null, "", "", 1, 1).key());
+        assertEquals("hungry", SpeechTiming.matterFor("sad.quarrel_child_hungry", "hungry_quarrel", null, "", "", 1, 1).key());
+        assertEquals(null, SpeechTiming.matterFor("anger.request_voice", "cold_ask_warm", "owner1", true, "", "", 2, 1));
+        assertEquals("cold", SpeechTiming.matterFor("", "cold_ask_warm", null, "", "", 2, 1).key());
+        assertEquals("lost_parent", SpeechTiming.matterFor("", "lost_parent_moved_on", null, "", "", 1, 1).key());
+        assertEquals("protect:p1", SpeechTiming.matterFor("", "protect_taunt_predator", "p1", "", "", 1, 1).key());
+        assertEquals("protect:p1", SpeechTiming.matterFor("", "protect_taunt_peer", "p1", "", "", 1, 1).key());
+
+        assertTrue(NativeDialogue.everyday("hello_shop"));
+        assertTrue(NativeDialogue.everyday("hello_newborn"));
+        assertTrue(NativeDialogue.everyday("peer_badge_greet"));
+        assertEquals(NativeDialogue.priority("afraid"), NativeDialogue.priority("afraid_flood"));
+        assertEquals(NativeDialogue.priority("wounded"), NativeDialogue.priority("wounded_coat_crush"));
+        assertEquals(NativeDialogue.priority("sleep"), NativeDialogue.priority("sleep_carrier"));
+        assertEquals(NativeDialogue.priority("awake"), NativeDialogue.priority("awake_morning"));
+        assertEquals(NativeDialogue.priority("give_up_search"), NativeDialogue.priority("give_up_search_abandon"));
+        assertEquals(NativeDialogue.priority("protect_taunt"), NativeDialogue.priority("protect_taunt_predator"));
+        assertEquals(NativeDialogue.priority("kin_lift_tense"), NativeDialogue.priority("kin_lift_tense_down"));
+        assertEquals(NativeDialogue.priority("kin_comfort_come"), NativeDialogue.priority("kin_comfort_come_cowed"));
+        assertEquals(NativeDialogue.priority("call_aboard"), NativeDialogue.priority("care_ashore"));
+    }
 }
