@@ -2790,7 +2790,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                                 asked.relation(),
                                 asked.relation() != null && asked.relation().owner() ? SpeechAddress.ownerTerm(getUUID(), asked.listenerId()) : null,
                                 asked.style() != null),
-                recentSpeech, nearbySpeech(now), RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ event.hashCode()));
+                asked.style() != null, recentSpeech, nearbySpeech(now), RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ event.hashCode()));
         if (line == null && !babbles) return lost(asked, rank, "no_line");
         int duration = babbles ? 40 : line.ticksFor(variant.dialogueSpecies(), tier);
         if (at > now) {

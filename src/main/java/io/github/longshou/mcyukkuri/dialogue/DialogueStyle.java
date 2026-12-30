@@ -19,6 +19,25 @@ public final class DialogueStyle {
             "to_human", "to_peer", "to_predator", "to_kin", "to_mother", "to_father", "to_mate",
             "clever", "simple");
 
+    /** Tempers and owner names that colour a line without changing what it says. */
+    private static final Set<String> TEMPERS = Set.of(
+            "warm", "polite", "timid", "cocky", "proud", "welcoming", "fond", "clever", "simple", "pet", "wild", "stray",
+            "owner_bro", "owner_sis", "owner_master");
+
+    private static final Set<String> STANCES = Set.of("insolent", "careful", "wary", "hostile");
+
+    /** Whether the chain holds a settled stance against the listener: such a speaker never slips into the plain friendly lines early. */
+    static boolean takesStance(List<String> order) { return order.stream().anyMatch(STANCES::contains); }
+
+    /**
+     * Whether few lines of {@code style} may be joined by the next styles of the chain; what is happening right now
+     * ({@code hurt_bad}, {@code again}, whom it speaks to) keeps to its own lines.
+     */
+    static boolean sharesTurn(String style) {
+        int cut = style.startsWith("pet_") || style.startsWith("wild_") || style.startsWith("stray_") ? style.indexOf('_') + 1 : 0;
+        return TEMPERS.contains(style.substring(cut));
+    }
+
     public static List<String> preferences(Temperament t, Identity identity, boolean subdued, boolean joy, boolean angry,
                                            float unease, String species) {
         boolean isTimid = !angry && (subdued || unease >= 55f || t.is(Gate.TIMID));
