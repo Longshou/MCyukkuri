@@ -1,19 +1,16 @@
-"""Builds the loose body-filling prop drawn at a mouth, a wound or a leak outlet, and the floor splat it leaves: a compact,
-glossy lump and a flat splat in the colour of the leaking species' filling.
+"""Builds the loose body-filling prop drawn at a mouth, a wound or a leak outlet: a compact, glossy lump in the colour of the
+leaking species' filling. The splat it leaves is drawn by standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py.
 
 The colours are the `leak` swatches of the filling palettes in standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json
 (the single table that also colours the wound cavity); one swatch strip per palette, `core_filling.png` is the generic palette.
-The splat is the shape of the pale ground puddle (faces.py puddle) in neutral grey, tinted at draw time with the palette's lit
-swatch, so a filling splat no longer looks like urine. Project-original shape and colours; no external reference image.
+Project-original shape and colours; no external reference image.
 Outputs (format 1 prop):
   src/main/resources/assets/mcyukkuri/yukkuri_props/core_filling.json
   src/main/resources/assets/mcyukkuri/yukkuri_props/body-index.json
   src/main/resources/assets/mcyukkuri/textures/props/core_filling.png and core_filling_<palette>.png
-  src/main/resources/assets/mcyukkuri/textures/effects/leak_splat.png
 Run with the bundled Pillow:  python art/props/body-marks/core_filling.py [--check]
 """
 import hashlib
-import importlib.util
 import io
 import json
 import math
@@ -25,7 +22,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "src/main/resources/assets/mcyukkuri"
 RECIPE = ROOT / "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json"
-FACES = ROOT / "standards/yukkuri-library/expressions/derived/faces.py"
 # Strip order in a palette's `leak` entry: 0 filling deep, 1 filling lit, 2 gloss, 3 thin coat of ordinary filling at the base.
 SWATCH_KEYS = ("deep", "lit", "gloss", "base")
 RINGS, SEGMENTS = 9, 16
@@ -73,7 +69,6 @@ def build():
         ASSETS / "yukkuri_props/core_filling.json": (json.dumps(mesh, separators=(",", ":")) + "\n").encode(),
         ASSETS / "yukkuri_props/body-index.json": (json.dumps(index, separators=(",", ":")) + "\n").encode(),
         ASSETS / "textures/props/core_filling.png": png(strip(palettes["generic"]["leak"])),
-        ASSETS / "textures/effects/leak_splat.png": png(splat()),
     }
     for name, palette in palettes.items():
         outputs[ASSETS / f"textures/props/core_filling_{name}.png"] = png(strip(palette["leak"]))
@@ -90,20 +85,11 @@ def strip(leak):
     image = Image.new("RGBA", (16, 1), (*leak["deep"], 255))
     for index, key in enumerate(SWATCH_KEYS):
         image.putpixel((index, 0), (*leak[key], 255))
-    return image
-
-
-def splat():
-    """The ground puddle's shape in neutral grey: rim darker, body and highlights white, alpha as in the puddle."""
-    spec = importlib.util.spec_from_file_location("derived_faces", FACES)
-    faces = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(faces)
-    puddle = faces.puddle()
-    image = Image.new("RGBA", puddle.size)
-    for y in range(puddle.height):
-        for x in range(puddle.width):
-            r, g, b, a = puddle.getpixel((x, y))
-            image.putpixel((x, y), (0, 0, 0, 0) if a == 0 else (176, 176, 176, a) if (r, g, b, a) == faces.WET_EDGE else (255, 255, 255, a))
+    ramp = [leak[key] for key in ("deep", "base", "lit", "gloss")]  # right half: deep to wet, for paste shaded by its own round
+    for x in range(8):
+        at = x * 3 / 7
+        low, share = min(int(at), 2), at - min(int(at), 2)
+        image.putpixel((8 + x, 0), (*(round(a + (b - a) * share) for a, b in zip(ramp[low], ramp[low + 1])), 255))
     return image
 
 

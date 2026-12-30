@@ -151,6 +151,8 @@
   "hand.mcyukkuri.end.aim": "aim at it and press %s",
   "hand.mcyukkuri.held": "%s is in your hands",
   "hand.mcyukkuri.held.end": "set down",
+  "hand.mcyukkuri.held_dead": "%s (dead) is in your hands",
+  "hand.mcyukkuri.held_dead.end": "set down",
   "hand.mcyukkuri.pressed": "You press %s down",
   "hand.mcyukkuri.pressed.end": "let go",
   "hand.mcyukkuri.come": "%s is coming",

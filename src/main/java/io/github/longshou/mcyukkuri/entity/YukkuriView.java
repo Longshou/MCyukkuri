@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
 import io.github.longshou.mcyukkuri.body.BodyWound;
+import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatView;
@@ -189,6 +190,16 @@ public interface YukkuriView {
     boolean visibleSyndromePrevention();
     List<BodyWound> visibleWounds();
     List<BodyWound> visibleMarks();
+    default List<SqueezeMarks.Mark> visibleSqueezeMarks() { return List.of(); }
+    default float keptGrip() { return 0f; }
+    default float keptClamp() { return 0f; }
+    default float squeezeCheekFill() { return 0f; }
+    default float squeezeStruggle() { return 0f; }
+    default int squeezeStruggleFlags() { return 0; }
+    default float squeezeMouthSmear() { return 0f; }
+    /** Whether the filling at its mouth is coming off again. */
+    default boolean mouthSmearGoes() { return false; }
+    default int contactOperator() { return -1; }
     String contactPose();
     /** True when an empty hand may reach for her kotatsu stew pot (not pinned, on a table, carried, or frozen stiff). */
     default boolean kotatsuPotAccessible() {

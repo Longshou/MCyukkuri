@@ -4880,3 +4880,149 @@ add('hand_point', 'meadow', '指路与手臂：停稳一秒才认、教看手势
                        r'\[command\][^\n]*point lowered -> STAY ',
                        r'\[command\][^\n]*ended kind=STAY reason=released '],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
+
+# ====================================================================================================== squeeze life, death & ground roll (MD-74)
+_sr_baby = _uuid_text('squeeze_roll', 'baby')
+_sr_teen = _uuid_text('squeeze_roll', 'teen')
+_sr_grown = _uuid_text('squeeze_roll', 'grown')
+_sr_kin = _uuid_text('squeeze_roll', 'kin')
+_sr_roll = _uuid_text('squeeze_roll', 'roll')
+
+
+def _sr_bay(cx):
+    """Isolated 8x8 open-top smooth-stone bay (3-block walls) so no other body is in sight or greets during a squeeze."""
+    return [
+        box(cx - 4, -1, -4, cx + 4, -1, 4, 'minecraft:smooth_stone'),
+        box(cx - 3, 0, -3, cx + 3, 3, 3, 'minecraft:air'),
+        box(cx - 4, 0, -4, cx + 4, 2, -4, 'minecraft:smooth_stone'),
+        box(cx - 4, 0, 4, cx + 4, 2, 4, 'minecraft:smooth_stone'),
+        box(cx - 4, 0, -4, cx - 4, 2, 4, 'minecraft:smooth_stone'),
+        box(cx + 4, 0, -4, cx + 4, 2, 4, 'minecraft:smooth_stone'),
+    ]
+
+
+def _sr_squeeze_phase(t0, cx, role, look_dist, hold_ticks=32, put_down_directly=False):
+    """First-person friendly sequence at normal level gaze (pitch=0): lift -> squeeze -> ease/put-down."""
+    target = sel(role)
+    cmds = [
+        (t0 - 2, f'execute positioned ~{cx} ~0 ~0 run tp {target} ~ ~ ~ 90 0'),
+        (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
+        (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
+        # After a bay cut (>7m) FirstPersonDirector turns at 13 deg/tick; give 18t so crosshair always lands on target before opening the wheel.
+        (t0 + 20, f'yukkuri scenario care_click {target} lift'),
+        # Wheel takes ~35-45t; wait until body is held, then look level (pitch=0) at the game's own held distance.
+        (t0 + 76, f'execute at @p rotated ~ 0 positioned ^ ^0 ^{look_dist} run yukkuri scenario tool_operator look_pos'),
+        (t0 + 90, f'yukkuri scenario care_click {target} hand_squeeze'),
+    ]
+    if put_down_directly:
+        cmds.append((t0 + 90 + hold_ticks, f'yukkuri scenario care_click {target} hand_end'))
+    else:
+        cmds += [
+            (t0 + 90 + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
+            (t0 + 90 + hold_ticks + 30, f'yukkuri scenario care_click {target} hand_end'),
+        ]
+    return cmds
+
+
+_sr_roll_spawn = yk('marisa', 17.2, -0.5, 'sr_roll', dy=1.0625, uuid=uid('squeeze_roll', 'roll'), stage='adult', label='成体·推滚', yaw=90,
+                    boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM)
+
+_sr_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_owner_assign('sr_baby', 'sr_teen', 'sr_grown'),
+    # Bay 1: baby Reimu (one hand) + mother watching -> splits 1-3, paste lumps, burst death collapse, dead hint, put down remains.
+    *_sr_squeeze_phase(20, -18, 'sr_baby', 2.0, hold_ticks=400, put_down_directly=True),
+    # Bay 2: half-grown Reimu (two hands) -> struggle, splits 1-3 on the skin, paste lumps, stained chin, splats, saved alive.
+    *_sr_squeeze_phase(600, -6, 'sr_teen', 2.0, hold_ticks=260),
+    # Still in bay 2: look at the stained hand, then step into the basin in the corner; the stain comes off in the water.
+    (1085, 'execute positioned ~-7.4 ~0.0 ~1.4 run yukkuri scenario tool_operator move'),
+    (1087, 'execute positioned ~-8.2 ~-1.0 ~3.0 run yukkuri scenario tool_operator look_pos'),
+    (1130, 'execute positioned ~-8.25 ~-1.0 ~2.75 run yukkuri scenario tool_operator move'),
+    (1132, 'execute positioned ~-8.25 ~-0.5 ~3.7 run yukkuri scenario tool_operator look_pos'),
+    # Bay 3: grown Marisa with hat (two hands) -> braid thrash, splits 1-3 on the skin, paste lumps, stained chin, splats, saved alive.
+    *_sr_squeeze_phase(1250, 6, 'sr_grown', 2.0, hold_ticks=320),
+    # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).
+    (1740, _sr_roll_spawn),
+    (1743, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
+    (1745, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (1748, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (1793, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (1813, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    (1855, 'execute positioned ~19.4 ~0.0 ~2.05 run yukkuri scenario tool_operator move'),
+    (1857, 'execute positioned ~19.0 ~0.5 ~-0.5 run yukkuri scenario tool_operator look_pos'),
+    (1965, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _squeeze_roll_check(window):
+    for label, uid_text in (('baby', _sr_baby), ('teen', _sr_teen), ('grown', _sr_grown)):
+        if not re.search(rf'\[interaction\][^\n]*uuid={uid_text} [^\n]*squeeze started;', window):
+            return f'{label} must enter GRIP squeeze'
+        if not re.search(rf'\[interaction\][^\n]*uuid={uid_text} [^\n]*let go;', window):
+            return f'{label} must be released/put down cleanly'
+    for label, uid_text in (('teen', _sr_teen), ('grown', _sr_grown)):
+        if not re.search(rf'\[interaction\][^\n]*uuid={uid_text} [^\n]*squeeze eased;', window):
+            return f'{label} must ease out of GRIP squeeze for spring rebound'
+        if not re.search(rf'\[interaction\][^\n]*uuid={uid_text} [^\n]*squeeze tear;', window):
+            return f'{label} sustained squeeze must open vertical skin clefts'
+        if not re.search(rf'\[body\][^\n]*uuid={uid_text} [^\n]*squeeze_vomit ', window):
+            return f'{label} sustained squeeze must spit filling from mouth'
+    if not re.search(rf'\[body\][^\n]*uuid={_sr_baby} [^\n]*squeeze death burst;', window):
+        return 'baby bay must cross state-driven squeeze death burst'
+    if not re.search(rf'\[body\][^\n]*uuid={_sr_baby} [^\n]*death settled into remains; [^\n]*internal=squeeze category=crushed', window):
+        return 'dead squeezed baby must settle into one crushed remains with squeeze cause'
+    if not re.search(rf'\[interaction\][^\n]*uuid={_sr_roll} [^\n]*roll started; [^\n]*from_supine=true [^\n]*start_angle=90\b', window):
+        return 'roll Marisa must hand over from SUPINE into ROLL at start_angle=90 with zero snap'
+    m = re.search(rf'\[motor\][^\n]*uuid={_sr_roll} [^\n]*operation roll settled reason=upright ticks=(\d+) angle=(-?\d+) turns=([-\d.]+)', window)
+    if not m:
+        return 'roll Marisa must settle upright through BodyRoll'
+    end_angle = int(m.group(2))
+    if abs(end_angle) % 360 != 0 or abs(float(m.group(3))) < 0.9:
+        return f'roll must complete at least ~1 turn and finish upright at a multiple of 360, got angle={end_angle} turns={m.group(3)}'
+    return None
+
+
+add('squeeze_roll', 'meadow', '挤压裂痕、吐馅、致死塌陷与推滚：幼体、半大与成体', '捏的形变、裂痕、吐馅、致死与推滚',
+    '四间互相隔开的测试间（70 视野、平视正常持握距离）：第一间在亲油旁久捏幼体灵梦直至越过致死线，看脸皮上横着的裂痕渗馅、鼓腮后分三下挤出连着的馅团、嘴角到下巴沾馅、爆裂塌陷闭眼瘫软挂在手里、提示已死并放下成单一遗体；'
+    '第二间久捏半大灵梦、第三间久捏戴帽成体魔理沙，看甩辫挣扎、竖着的裂痕逐级加深渗馅与一次次挤出馅团，放下后仍活着可照料；手上沾的馅放下后还在，半大那间墙角有水池，站进去就洗掉；'
+    '最后转到白地毯独立滚道，放倒另一只魔理沙并推滚过台阶抵墙翻正。',
+    '约 91 秒', [
+        *_sr_bay(-18), *_sr_bay(-6), *_sr_bay(6),
+        # A basin a block deep in the corner of bay 2, to wash the hands in.
+        box(-10, -2, 1, -7, -2, 4, 'minecraft:smooth_stone'),
+        box(-9, -1, 2, -8, -1, 3, 'minecraft:water'),
+        # Bay 4: carpeted upper platform (x=15..18, y=1.0625) dropping onto lower carpet course (x=19..20, y=0.0625) into brick wall (x=21).
+        box(13, -1, -3, 23, -1, 5, 'minecraft:smooth_stone'),
+        box(13, 0, -3, 23, 4, 5, 'minecraft:air'),
+        box(13, 0, -3, 13, 2, 5, 'minecraft:smooth_stone'),
+        box(15, 0, -2, 18, 0, 3, 'minecraft:smooth_stone'),
+        box(15, 1, -2, 18, 1, 1, 'minecraft:white_carpet'),
+        box(19, 0, -2, 20, 0, 1, 'minecraft:white_carpet'),
+        box(21, 0, -2, 21, 1, 1, 'minecraft:stone_bricks'),
+        yk('reimu', -18.0, 0.0, 'sr_baby', uuid=uid('squeeze_roll', 'baby'), stage='baby', label='幼体·挤压致死', lead=True, yaw=90,
+           boldness=20, attachment=90, intelligence=60, self_control=80, kin=kin_of(Mother=uid('squeeze_roll', 'kin')), extra=_CALM),
+        yk('reimu', -16.2, 0.0, 'sr_kin', uuid=uid('squeeze_roll', 'kin'), stage='adult', label='亲油·目睹', yaw=90,
+           boldness=40, attachment=95, intelligence=60, self_control=60, extra=_CALM),
+        yk('reimu', -6.0, 0.0, 'sr_teen', uuid=uid('squeeze_roll', 'teen'), stage='teen', label='半大·裂口吐馅', yaw=90,
+           boldness=75, attachment=90, intelligence=60, self_control=35, extra=_CALM),
+        yk('marisa', 6.0, 0.0, 'sr_grown', uuid=uid('squeeze_roll', 'grown'), stage='adult', label='成体·裂口吐馅', yaw=90,
+           boldness=80, attachment=90, intelligence=60, self_control=35, extra=_CALM),
+        *own('sr_baby'), *own('sr_teen'), *own('sr_grown')],
+    env=DAY, vantage=(18.9, 2.8, 180, 10, 1.45),
+    smoke=dict(ticks=1985, commands=_sr_cmds, verify=_squeeze_roll_check,
+               allow_fate=[dict(kind='death', who=f'uuid={_sr_baby} ',
+                                why='bay 1 squeezes baby reimu until state-driven squeeze death burst and puts down the single crushed remains')],
+               expect=[r'\[interaction\][^\n]*squeeze started;',
+                       rf'\[interaction\][^\n]*uuid={_sr_teen} [^\n]*squeeze tear;',
+                       rf'\[body\][^\n]*uuid={_sr_teen} [^\n]*squeeze_vomit ',
+                       rf'\[interaction\][^\n]*uuid={_sr_grown} [^\n]*squeeze tear;',
+                       rf'\[body\][^\n]*uuid={_sr_grown} [^\n]*squeeze_vomit ',
+                       rf'\[body\][^\n]*uuid={_sr_baby} [^\n]*squeeze death burst;',
+                       rf'\[body\][^\n]*uuid={_sr_baby} [^\n]*death settled into remains; [^\n]*internal=squeeze category=crushed',
+                       rf'\[interaction\][^\n]*uuid={_sr_roll} [^\n]*roll started; [^\n]*from_supine=true [^\n]*start_angle=90\b',
+                       rf'\[motor\][^\n]*uuid={_sr_roll} [^\n]*operation roll settled reason=upright '],
+               forbid=[r'\[body\][^\n]* invariant\b',
+                       rf'\[body\][^\n]*uuid={_sr_teen} [^\n]*death settled\b',
+                       rf'\[body\][^\n]*uuid={_sr_grown} [^\n]*death settled\b',
+                       rf'\[body\][^\n]*uuid={_sr_roll} [^\n]*death settled\b',
+                       rf'\[threat\][^\n]*uuid={_sr_roll} [^\n]*struck ']))

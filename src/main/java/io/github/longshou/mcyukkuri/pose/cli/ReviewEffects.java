@@ -139,7 +139,7 @@ final class ReviewEffects {
             var trace = new JsonObject();
             trace.add("position", gson.toJsonTree(at));
             trace.addProperty("halfX", BodyEffectLook.halfX(size));
-            trace.addProperty("halfZ", BodyEffectLook.halfZ(size));
+            trace.addProperty("halfZ", puddle ? BodyEffectLook.halfZ(size) : BodyEffectLook.halfX(size));
             trace.addProperty("tick", deposit.tick());
             trace.addProperty("until", deposit.tick() + kind.lifetime);
             traces.add(trace);

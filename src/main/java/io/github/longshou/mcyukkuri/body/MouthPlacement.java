@@ -33,6 +33,8 @@ public final class MouthPlacement {
     public static Vector3f anchor(YukkuriView view){
         return new Vector3f(ANCHORS.getOrDefault(view.assetId(),ANCHORS.get(view.getVariant().assetId())));
     }
+    /** The same for a body model id; null for a model without one. */
+    public static Vector3f anchor(String model){var mouth=ANCHORS.get(model);return mouth==null?null:new Vector3f(mouth);}
     public static Vec3 position(YukkuriEntity entity){
         var point=new Vector3f(ANCHORS.getOrDefault(entity.subspecies().assetId(),ANCHORS.get(entity.getVariant().assetId())));
         swell(entity,point);

@@ -7,7 +7,7 @@ import java.util.function.Predicate;
 
 /** Rest-surface triangle and barycentric coordinates survive movement and save/reload. */
 public record BodyWound(UUID id, WoundKind kind, int triangle, float u, float v, int severity, float size,
-                        int emitted, long lastRelease, int peakSeverity, WoundShape shape, float points) {
+                        int emitted, long lastRelease, int peakSeverity, WoundShape shape, float points, float crackAngle) {
     /** Shared surface site for injury rules, rendering and model migration. */
     public record Site(int triangle, float u, float v) {
         public boolean validNumbers() {
@@ -29,15 +29,18 @@ public record BodyWound(UUID id, WoundKind kind, int triangle, float u, float v,
     /** Accepted-loss points at which a wound reaches the grade: 1, 3, 5 (bands match a single hit, ceil(loss/2)). */
     public static float minPoints(int severity){return severity>=3?5:severity==2?3:1;}
     public static int gradeOf(float points){return Math.clamp((int)Math.ceil(points/2),1,3);}
+    public BodyWound(UUID id,WoundKind kind,int triangle,float u,float v,int severity,float size,int emitted,long lastRelease,int peakSeverity,WoundShape shape,float points) {
+        this(id,kind,triangle,u,v,severity,size,emitted,lastRelease,peakSeverity,shape,points,Float.NaN);
+    }
     /** Derived points: the minimum for the grade (explicit-severity creation, scenes, bites, thermal, scars). */
     public BodyWound(UUID id,WoundKind kind,int triangle,float u,float v,int severity,float size,int emitted,long lastRelease,int peakSeverity,WoundShape shape) {
-        this(id,kind,triangle,u,v,severity,size,emitted,lastRelease,peakSeverity,shape,0);
+        this(id,kind,triangle,u,v,severity,size,emitted,lastRelease,peakSeverity,shape,0,Float.NaN);
     }
     public BodyWound(UUID id,WoundKind kind,int triangle,float u,float v,int severity,float size,int emitted,long lastRelease) {
-        this(id,kind,triangle,u,v,severity,size,emitted,lastRelease,severity,WoundShape.defaultFor(kind),0);
+        this(id,kind,triangle,u,v,severity,size,emitted,lastRelease,severity,WoundShape.defaultFor(kind),0,Float.NaN);
     }
     public BodyWound(UUID id,WoundKind kind,int triangle,float u,float v,int severity,float size,int emitted,long lastRelease,int peakSeverity) {
-        this(id,kind,triangle,u,v,severity,size,emitted,lastRelease,peakSeverity,WoundShape.defaultFor(kind),0);
+        this(id,kind,triangle,u,v,severity,size,emitted,lastRelease,peakSeverity,WoundShape.defaultFor(kind),0,Float.NaN);
     }
     /** String boundary retained for NBT, commands and status tools. */
     public BodyWound(UUID id, String kind, int triangle, float u, float v, int severity, float size,
@@ -45,15 +48,18 @@ public record BodyWound(UUID id, WoundKind kind, int triangle, float u, float v,
         this(id, WoundKind.parse(kind), triangle, u, v, severity, size, emitted, lastRelease);
     }
     public Site origin(){return new Site(triangle,u,v);}
+    /** True for a deformation-derived squeeze crack (drawn strictly on skin along {@link #crackAngle()}). */
+    public boolean squeezeCrack(){return kind==WoundKind.TEAR&&Float.isFinite(crackAngle);}
     /** Health lost per wound-leak pulse, before the whole body's loss cap. */
     public float leakLoss() { return kind == WoundKind.TEAR && severity >= 2 ? (severity == 2 ? .5f : 1) : 0; }
     /** Setting a grade resets the accumulated points to that grade's minimum, so healing and bumps stay coherent. */
-    public BodyWound withSeverity(int value){int s=Math.clamp(value,1,3);return new BodyWound(id,kind,triangle,u,v,s,size,emitted,lastRelease,peakSeverity,shape,minPoints(s));}
+    public BodyWound withSeverity(int value){int s=Math.clamp(value,1,3);return new BodyWound(id,kind,triangle,u,v,s,size,emitted,lastRelease,peakSeverity,shape,minPoints(s),crackAngle);}
+
     /** A repeat hit merged into this wound: add its loss; grade is the larger of the current one and the points band. */
     public BodyWound struck(float loss,int hitSeverity,boolean bump){float p=points+Math.max(0,loss);int s=Math.min(3,Math.max(Math.max(severity,hitSeverity),gradeOf(p))+(bump?1:0));
-        return new BodyWound(id,kind,triangle,u,v,s,size,emitted,lastRelease,peakSeverity,shape,Math.max(p,minPoints(s)));}
+        return new BodyWound(id,kind,triangle,u,v,s,size,emitted,lastRelease,peakSeverity,shape,Math.max(p,minPoints(s)),crackAngle);}
     public BodyWound heal(){return withSeverity(severity-1);}
-    public BodyWound released(long tick){return new BodyWound(id,kind,triangle,u,v,severity,size,emitted+1,tick,peakSeverity,shape,points);}
+    public BodyWound released(long tick){return new BodyWound(id,kind,triangle,u,v,severity,size,emitted+1,tick,peakSeverity,shape,points,crackAngle);}
     /** Selects the next eligible wound to mend: highest actively leaking loss first, then earliest (oldest) entry. */
     public static int nextHealIndex(List<BodyWound> wounds, Predicate<BodyWound> eligible) {
         int best = -1;

@@ -38,6 +38,13 @@ import io.github.longshou.mcyukkuri.pose.LipGrip;
 import io.github.longshou.mcyukkuri.pose.ReproductionPose;
 import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.pose.Rig.Bone;
+import io.github.longshou.mcyukkuri.body.SqueezeMarks;
+import io.github.longshou.mcyukkuri.body.SqueezeMarksTags;
+import io.github.longshou.mcyukkuri.body.WoundShape;
+import io.github.longshou.mcyukkuri.interaction.HandArmMath;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
+import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
+import io.github.longshou.mcyukkuri.pose.StruggleLimbs;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.pose.SkinGap;
 import io.github.longshou.mcyukkuri.pose.SkinLight;
@@ -92,12 +99,16 @@ import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -545,6 +556,11 @@ public final class YukkuriModel {
     private final float[][] pose;
     private final Vector3f[] triangle = {new Vector3f(), new Vector3f(), new Vector3f()};
     private final Vector3f second = new Vector3f(), normal = new Vector3f(), edge = new Vector3f();
+    private final Vector3f sqA = new Vector3f(), sqB = new Vector3f(), sqC = new Vector3f();
+    private final Vector3f sqWP0 = new Vector3f(), sqWP1 = new Vector3f(), sqWP2 = new Vector3f();
+    private final Vector3f sqLayerDir = new Vector3f(), sqVNorm = new Vector3f();
+    private final Vector3f[] sqCorners = {new Vector3f(), new Vector3f(), new Vector3f()};
+    private final Vector3f[] sqCornerNormals = {new Vector3f(), new Vector3f(), new Vector3f()};
     private final Matrix4f featureParentInverse = new Matrix4f();
     private final float[] triangleUv = new float[6];
 
@@ -717,6 +733,48 @@ public final class YukkuriModel {
     }
     /** Wear bits (YukkuriView.visibleWear) of the body being drawn, set by the renderer until renderLiving ends. */
     private int wear;
+    private SqueezeDeform.State squeezeState = SqueezeDeform.State.NONE;
+    private SqueezeDeform.Frame squeezeFrame;
+    private boolean squeezeCollapsed;
+    private boolean squeezeCollapseGrounded;
+    private float squeezeCheekFill;
+    /** How far filling stands in the open mouth, 0..1. */
+    private float mouthPool;
+    private StruggleLimbs struggleLimbs;
+    private static final Map<YukkuriView,StruggleLimbs.Held> struggles=new WeakHashMap<>();
+    private boolean struggling;
+    void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
+    void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
+    void setSqueezeCollapsed(boolean collapsed) { setSqueezeCollapsed(collapsed, false); }
+    void setSqueezeCollapsed(boolean collapsed, boolean grounded) { squeezeCollapsed = collapsed; squeezeCollapseGrounded = collapsed && grounded; }
+    void setSqueezeCheekFill(float fill) { squeezeCheekFill = Float.isFinite(fill) ? Math.clamp(fill, 0f, 1f) : 0f; }
+    void setMouthPool(float fill) { mouthPool = Math.clamp(fill, 0f, 1f); }
+    /** Filling is on its way out of this mouth. */
+    boolean gushing() { return mouthPool > 0 || squeezeState.heave() > 0; }
+    void clearSqueeze() { squeezeState = SqueezeDeform.State.NONE; squeezeCollapsed = false; squeezeCollapseGrounded = false; squeezeCheekFill = mouthPool = 0f; }
+    SqueezeDeform.State squeezeState() { return squeezeState; }
+    SqueezeDeform.Frame squeezeFrame() {
+        if (squeezeFrame == null) {
+            bodyCenterX();
+            squeezeFrame = remainsSkinFrame == null ? SqueezeDeform.Frame.STANDARD
+                    : new SqueezeDeform.Frame(remainsSkinFrame[2], remainsSkinFrame[5] * 0.5f);
+        }
+        return squeezeFrame;
+    }
+    private void applySqueeze(Vector3f target) {
+        if (squeezeState.active()) squeezeState.warp(squeezeFrame(), target);
+        if (squeezeCheekFill > 0.02f) SqueezeDeform.applyCheekPuff(squeezeFrame(), squeezeCheekFill, target);
+        if (squeezeCollapsed) SqueezeDeform.applyCollapse(squeezeFrame(), target, squeezeCollapseGrounded);
+    }
+    boolean squeezeCollapsed() { return squeezeCollapsed; }
+    /** Applies squeeze warp and death collapse without altering the accepted living subdivided cheek-puff silhouette. */
+    void applyWarpAndCollapse(SqueezeDeform.Frame frame, Vector3f target) {
+        if (squeezeState.active()) squeezeState.warp(frame, target);
+        if (squeezeCollapsed) {
+            if (squeezeCheekFill > 0.02f) SqueezeDeform.applyCheekPuff(frame, squeezeCheekFill, target);
+            SqueezeDeform.applyCollapse(frame, target, squeezeCollapseGrounded);
+        }
+    }
     /** The posed skin of a worn wrap is prepared: overWear vertices are lifted over it as they are skinned. */
     private boolean wearClear;
     /** The raincoat's cloth, fitted once to this model; active snapshot for the body being drawn; scratch for non-entity bakes. */
@@ -817,6 +875,7 @@ public final class YukkuriModel {
         Skin.blend(point, new Vector3f(), bind, world);
         int feature = featureBones[v];
         if (feature >= 0) featureTransforms[feature].transformPosition(point);
+        applySqueeze(point);
         var m0 = world[bind.first()].get3x3(new Matrix3f());
         if (bind.weight() > 0) {
             var m1 = world[bind.second()].get3x3(new Matrix3f());
@@ -1649,6 +1708,7 @@ public final class YukkuriModel {
         }
         var says=entity==null?null:bodyMotion(entity,partial);
         if(says!=null)bodyLanguage.lay(says,pose);
+        if(entity!=null||squeezeCollapsed)applyStruggleLayer(entity,stack,partial);
         composeWorld();
         bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
         if(care!=null&&care.mouth!=null&&trunk==null&&drawn.pair.approach()!=null){
@@ -1808,7 +1868,7 @@ public final class YukkuriModel {
         }
         int flags=(showNativeAcc?1:0)|(prop?2:0)|(wearClear?4:0);
         int farKey=flags|(puffAmount>0?8:0)|(retention>0?16:0)|(hairLoss<<5)|(Math.round(pregnancyBelly*16)<<16);
-        boolean dynamicDeform=wallTurns!=null&&wallTurns.turned()||pressingDish||woundDisplay!=null||softSkin!=null;
+        boolean dynamicDeform=wallTurns!=null&&wallTurns.turned()||pressingDish||woundDisplay!=null||softSkin!=null||squeezeState.active()||squeezeCheekFill>0.02f||squeezeCollapsed;
         long frame=PoseNeighbors.frame;
         double now=(entity.level().getGameTime()+(double)partial)/20.0;
         var entry=raincoatFits.get(entity);
@@ -1828,7 +1888,7 @@ public final class YukkuriModel {
         float scale=Math.max(.05f,entity.getScale()*entity.growthScale());
         float farDist=RaincoatShell.FAR_DISTANCE*scale;
         boolean far=cameraDistanceSquared(stack)>farDist*farDist;
-        if(far&&entry!=null&&entry.model==this&&entry.farKey==farKey&&softSkin==null&&woundDisplay==null
+        if(far&&entry!=null&&entry.model==this&&entry.farKey==farKey&&softSkin==null&&woundDisplay==null&&!squeezeState.active()
                 &&!Double.isNaN(entry.buildTime)&&now>=entry.buildTime&&now<entry.nextRefresh){
             entry.lastFrame=frame;
             entry.snapshot.bindCarry(world[rootBone()],coatCarry);
@@ -1925,6 +1985,7 @@ public final class YukkuriModel {
             var belly=Belly.of(id);
             bellySkin().pose(pregnancyBelly,this::skinBase,(point,rest,first)->{
                 belly.swell(point,rest,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN,bowing);
+                applySqueeze(point);
                 clearOver(first,point);
             },(point,rest,first)->belly.swell(rootInverse.transformPosition(point),rest,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN),this::woundVertexNormal);
             bellySkin().press(softSkin);bellySkin().lie(this::patched,pregnantSurface);
@@ -1936,6 +1997,7 @@ public final class YukkuriModel {
                 AgitationPresentation.organSite(id)==null?new Matrix4f():world[rootBone()]);
         var bodyBuffer=buffer;boolean bellyDrawn=false;
         boolean hatAway=!accessory||hatProp!=null||brokenHat()!=null;
+        var sqFrame=(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
             boolean isAcc=accessoryPart(part);
@@ -1981,12 +2043,83 @@ public final class YukkuriModel {
                 if(part.face&&vertices[first*8+7]>=-.15f)continue;
                 if(projectFace){
                     float[] uv=triangleUv;
-                    for(int corner=0;corner<3;corner++){skinBase(first+corner,triangle[corner]);swell(first+corner,restPoint,triangle[corner]);uv[corner*2]=vertices[(first+corner)*8+3];uv[corner*2+1]=vertices[(first+corner)*8+4];}
+                    for(int corner=0;corner<3;corner++){skinBase(first+corner,triangle[corner]);swell(first+corner,restPoint,triangle[corner]);applySqueeze(triangle[corner]);uv[corner*2]=vertices[(first+corner)*8+3];uv[corner*2+1]=vertices[(first+corner)*8+4];}
                     PregnancyFaces.render(triangle,uv,delivery,stack,buffer,light,overlay,pregnantSurface,layerLift);continue;
                 }
                 if(belly)continue;
-                for (int corner = 0; corner < 3; corner++) skin(first + corner, triangle[corner]);
                 boolean wrap=kotatsuWrap&&isAcc;
+                boolean sqSubdiv=sqFrame!=null&&!wrap&&!rearAnatomy&&curled==null&&(!hatPart||hatDamageDraw.fit()>=.999f);
+                if(sqSubdiv){
+                    float maxEdge=bodySurface(part.name)||part.face?SqueezeDeform.skinSubdivEdge(sqFrame):SqueezeDeform.otherSubdivEdge(sqFrame);
+                    for(int corner=0;corner<3;corner++)skinUnwarped(first+corner,triangle[corner]);
+                    var p0=triangle[0];var p1=triangle[1];var p2=triangle[2];
+                    float maxEdgeSq=maxEdge*maxEdge;
+                    if(p0.distanceSquared(p1)>maxEdgeSq||p1.distanceSquared(p2)>maxEdgeSq||p2.distanceSquared(p0)>maxEdgeSq){
+                        var outBuf=buffer;
+                        int triStart=first;
+                        int rCol=tint>>16&255,gCol=tint>>8&255,bCol=tint&255;
+                        int uv0=triStart*8+3,uv1=(triStart+1)*8+3,uv2=(triStart+2)*8+3;
+                        float u0=vertices[uv0],v0=vertices[uv0+1],u1=vertices[uv1],v1=vertices[uv1+1],u2=vertices[uv2],v2=vertices[uv2+1];
+                        boolean hasLayerDir=false;
+                        if(lifted==null&&layerLift>0){
+                            applyWarpAndCollapse(sqFrame,sqWP0.set(p0));
+                            applyWarpAndCollapse(sqFrame,sqWP1.set(p1));
+                            applyWarpAndCollapse(sqFrame,sqWP2.set(p2));
+                            sqLayerDir.set(sqWP1).sub(sqWP0).cross(edge.set(sqWP2).sub(sqWP0));
+                            if(sqLayerDir.lengthSquared()>1.0e-16f){sqLayerDir.normalize(layerLift);hasLayerDir=true;}
+                        }
+                        final boolean applyLayer=hasLayerDir;
+                        boolean smoothSub=lifted==null;
+                        if(smoothSub){
+                            for(int corner=0;corner<3;corner++){
+                                int vertex=triStart+corner;
+                                var angled=puffAmount>0&&puffSkinNormals!=null&&puffSkinNormals.has(vertex)?puffSkinNormals
+                                        :skinNormals!=null&&skinNormals.has(vertex)?skinNormals:null;
+                                if(angled!=null)sqCornerNormals[corner].set(angled.normal(vertex));
+                                else if(houseNormals!=null&&houseNormals.groups[vertex]>=0)sqCornerNormals[corner].set(houseNormals.normals[houseNormals.groups[vertex]]);
+                                else{smoothSub=false;break;}
+                                if(puffNormals!=null&&puffAmount>0&&puffNormals.groups[vertex]>=0)
+                                    sqCornerNormals[corner].lerp(puffNormals.normals[puffNormals.groups[vertex]],puffAmount).normalize();
+                            }
+                        }
+                        final boolean useSmooth=smoothSub;
+                        SqueezeDeform.subdivideByEdge(p0,p1,p2,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
+                                (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
+                                    sqA.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
+                                    sqB.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
+                                    sqC.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
+                                    applyWarpAndCollapse(sqFrame,sqA);
+                                    applyWarpAndCollapse(sqFrame,sqB);
+                                    applyWarpAndCollapse(sqFrame,sqC);
+                                    if(lifted!=null){sqA.fma(cardLift,lifted);sqB.fma(cardLift,lifted);sqC.fma(cardLift,lifted);}
+                                    else if(applyLayer){sqA.add(sqLayerDir);sqB.add(sqLayerDir);sqC.add(sqLayerDir);}
+                                    clearOver(triStart,sqA);clearOver(triStart,sqB);clearOver(triStart,sqC);
+                                    normal.set(sqB).sub(sqA);edge.set(sqC).sub(sqA);normal.cross(edge);
+                                    if(normal.lengthSquared()<1.0e-16f)return;
+                                    normal.normalize();
+                                    float ua=u0*a0+u1*a1+u2*a2,va=v0*a0+v1*a1+v2*a2;
+                                    float ub=u0*b0+u1*b1+u2*b2,vb=v0*b0+v1*b1+v2*b2;
+                                    float uc=u0*c0+u1*c1+u2*c2,vc=v0*c0+v1*c1+v2*c2;
+                                    if(bound>=0){observe.add(bound,sqA);observe.add(bound,sqB);observe.add(bound,sqC);}
+                                    sqCorners[0].set(sqA);sqCorners[1].set(sqB);sqCorners[2].set(sqC);
+                                    for(int corner=0;corner<4;corner++){
+                                        int idx=Math.min(corner,2);
+                                        var pt=sqCorners[idx];
+                                        float u=idx==0?ua:idx==1?ub:uc,v=idx==0?va:idx==1?vb:vc;
+                                        if(lifted!=null)sqVNorm.set(lifted);
+                                        else if(useSmooth){
+                                            float w0=idx==0?a0:idx==1?b0:c0,w1=idx==0?a1:idx==1?b1:c1,w2=idx==0?a2:idx==1?b2:c2;
+                                            sqVNorm.set(sqCornerNormals[0]).mul(w0).fma(w1,sqCornerNormals[1]).fma(w2,sqCornerNormals[2]);
+                                            if(sqVNorm.lengthSquared()>1.0e-16f)sqVNorm.normalize();else sqVNorm.set(normal);
+                                        }else sqVNorm.set(normal);
+                                        transform.transformNormal(sqVNorm,transformedNormal);
+                                        outBuf.addVertex(transform.pose(),pt.x/16,pt.y/16,pt.z/16).setColor(rCol,gCol,bCol,255).setUv(u,v).setOverlay(overlay).setLight(light).setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+                                    }
+                                });
+                        continue;
+                    }
+                }
+                for (int corner = 0; corner < 3; corner++) skin(first + corner, triangle[corner]);
                 if(wrap)for(int corner=0;corner<3;corner++)wrapQuilt(first+corner,triangle[corner]);
                 if(rearAnatomy)for(int corner=0;corner<3;corner++)rearTransform.transformPosition(triangle[corner]);
                 if(curled!=null)for(int corner=0;corner<3;corner++)curled.transformPosition(triangle[corner]);
@@ -2003,7 +2136,7 @@ public final class YukkuriModel {
                 normal.normalize();
                 // An affine, flat pair has the same source diagonal as a native quad.
                 // Keep nonlinear pregnancy/puff/delivery and damaged hats on their original triangles.
-                int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&!wrap&&woundDisplay==null&&!pressingDish?quadFourth[first]:-1;
+                int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&!wrap&&woundDisplay==null&&!pressingDish&&!squeezeState.active()&&!squeezeCollapsed?quadFourth[first]:-1;
                 if(fourth>=0){skin(fourth,fourthCorner);if(curled!=null)curled.transformPosition(fourthCorner);
                     if(rearAnatomy)rearTransform.transformPosition(fourthCorner);}
                 int rotation=fourth>=0?quadRotation[first]:0;
@@ -2133,7 +2266,7 @@ public final class YukkuriModel {
                 :ChenBodyLanguage.feeling(sampledClip,face.family(),face.tags(),face.intensity(),nature);
         if(entity.visibleStiff()){bodyLanguage.hold(motion,now,feeling);return motion;}
         String contact=entity.contactPose();
-        boolean free=wear==0&&(contact.equals("NONE")||contact.equals("SLIDE"))&&!clipsWithTails.computeIfAbsent(sampledClip,this::movesTails);
+        boolean free=wear==0&&(contact.equals("NONE")||contact.equals("SLIDE")||entity.squeezeStruggle()>0.02f)&&!clipsWithTails.computeIfAbsent(sampledClip,this::movesTails);
         bodyLanguage.step(motion,now,feeling,free&&carryCurlLeft==0,free&&carryCurlRight==0);
         return motion;
     }
@@ -2142,7 +2275,73 @@ public final class YukkuriModel {
                 &&Arrays.stream(track.keys).anyMatch(key->Math.abs(key[1])+Math.abs(key[2])+Math.abs(key[3])>1));
     }
 
+    private StruggleLimbs struggleLimbs() {
+        if (struggleLimbs == null) struggleLimbs = new StruggleLimbs(id, bones, restVertices, bindings, bodyCenterY() * 16f);
+        return struggleLimbs;
+    }
+
+    /** The arms of the one who holds it, as {@link PlayerHandPoseClient} draws them in first person, in this body's drawn model units. */
+    private List<StruggleLimbs.ArmBox> struggleArms(YukkuriView entity, PoseStack stack, float partial) {
+        String contact = entity.contactPose();
+        if (!contact.equals("GRIP") && !contact.equals("LIFT") || !(entity.level().getEntity(entity.contactOperator()) instanceof Player holder)) return List.of();
+        float scale = Math.max(0.05f, entity.growthScale() * entity.getScale()), units = 16f / scale;
+        boolean leftMain = holder.getMainArm() == HumanoidArm.LEFT;
+        float halfX = holder instanceof AbstractClientPlayer skin && skin.getSkin().model() == PlayerSkin.Model.SLIM ? HandArmMath.ARM_HALF_SLIM : HandArmMath.ARM_HALF;
+        // From model units to the holder's view: x to its right, y up, z toward it.
+        var eye = holder.getEyePosition(partial);
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(eye);
+        var view = new Matrix4f().rotationY((holder.getViewYRot(partial) - 180f) * Mth.DEG_TO_RAD).rotateLocalX(holder.getViewXRot(partial) * Mth.DEG_TO_RAD)
+                .translate((float) camera.x, (float) camera.y, (float) camera.z).mul(stack.last().pose());
+        var middle = view.transformPosition(new Vector3f(0f, bodyCenterY() * 16f, 0f));
+        var right = view.transformDirection(new Vector3f(1f, 0f, 0f)).normalize();
+        var up = view.transformDirection(new Vector3f(0f, 1f, 0f)).normalize();
+        var back = view.transformDirection(new Vector3f(0f, 0f, 1f)).normalize();
+        if (right.x < 0f) right.negate();
+        if (back.z > 0f) back.negate();
+        var mode = contact.equals("GRIP") ? HandArmMath.Mode.SQUEEZE : HandArmMath.Mode.HOLD;
+        float pressure = squeezeState.mode() == SqueezeDeform.Mode.GRIP ? squeezeState.gripTotal() : squeezeState.clampTotal();
+        var home = view.invert(new Matrix4f());
+        var out = new ArrayList<StruggleLimbs.ArmBox>(2);
+        for (var arm : HandArmMath.firstPersonInFrame(mode, scale, leftMain, vec(middle), vec(right), vec(up), vec(back),
+                bodyHalfWidth() * scale, bodyHalfHeight() * scale, bodyHalfDepth() * scale, pressure, halfX, HandArmMath.ARM_HALF)) {
+            var axes = arm.basis();
+            out.add(new StruggleLimbs.ArmBox(home.transformPosition(new Vector3f(arm.pivotX(), arm.pivotY(), arm.pivotZ())),
+                    new Matrix3f(axis(home, axes.x()), axis(home, axes.y()), axis(home, axes.z())),
+                    halfX * units, HandArmMath.ARM_TIP_BLOCKS * units, HandArmMath.ARM_HALF * units));
+        }
+        return out;
+    }
+    private static HandArmMath.Vec vec(Vector3f v) { return new HandArmMath.Vec(v.x, v.y, v.z); }
+    private static Vector3f axis(Matrix4f home, HandArmMath.Vec v) { return home.transformDirection(new Vector3f(v.x(), v.y(), v.z())).normalize(); }
+
+    /** The struggle of a held body over its pose, on its own clock; dead or spent in the hand it hangs limp. */
+    private void applyStruggleLayer(YukkuriView entity, PoseStack stack, float partial) {
+        if (squeezeCollapsed) {
+            struggleLimbs().limp(pose);
+            return;
+        }
+        if (entity.isDeadOrDying()) return;
+        var wanted = SqueezeStruggle.fromSync(entity.squeezeStruggle(), entity.squeezeStruggleFlags());
+        var held = struggles.get(entity);
+        if (held == null) {
+            if (!wanted.active()) return;
+            struggles.put(entity, held = new StruggleLimbs.Held(entity.getId()));
+        }
+        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted)) {
+            struggles.remove(entity);
+            return;
+        }
+        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), struggleArms(entity, stack, partial));
+        struggling = true;
+    }
+
     private void simulateHair(YukkuriView entity,PoseStack stack,float partial){
+        if(struggling){
+            // The strokes carry their own lag and weight, and the simulation knows no hands.
+            var track=hairTracks.get(entity);
+            if(track!=null){for(var state:track.states)state.reset();track.time=Double.NaN;}
+            return;
+        }
         if(hairSims==null){
             int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
             for(int i=0;i<n;i++){names[i]=parts.get(i).name;starts[i]=parts.get(i).start;counts[i]=parts.get(i).count;}
@@ -2205,7 +2404,9 @@ public final class YukkuriModel {
         var mouth=LivingPresentation.variants.get(id);if(mouth==null)return new Vector3f();
         var point=new Vector3f(mouth.x()*16,mouth.y()*16,mouth.z()*16);
         Belly.of(id).swell(point,pregnancyBelly,0,Belly.Layer.FACE);
-        (bowing==null?world[rootBone()]:bowing.face(world[rootBone()],point.y)).transformPosition(point);return point;
+        (bowing==null?world[rootBone()]:bowing.face(world[rootBone()],point.y)).transformPosition(point);
+        applySqueeze(point);
+        return point;
     }
 
     /** Squared distance from the camera to the entity origin: the render pose is camera-relative. */
@@ -2224,13 +2425,16 @@ public final class YukkuriModel {
             boolean floorBurn=(entity.visibleSigns()&BodySigns.FOOT_BURNED)!=0;
             var injuries=entity.visibleWounds();
             var marks=entity.visibleMarks();
+            var squeezeMarks=entity.profile().houseBody()?List.<SqueezeMarks.Mark>of():entity.visibleSqueezeMarks();
             var contactWound=entity.contactWound();
             List<BodyWound> wounds=injuries;
             for(var mark:marks)if(mark.kind()==WoundKind.SCAR){
                 if(wounds==injuries)wounds=new ArrayList<>(injuries);
                 wounds.add(mark);
             }
-            boolean compatible=(drawingSurfaceMarks||leakOpacity>0||contactWound!=null||floorBurn||!wounds.isEmpty())
+            float stain=entity.squeezeMouthSmear();
+            boolean mouthInk=stain>.02f||mouthPool>0;
+            boolean compatible=(drawingSurfaceMarks||leakOpacity>0||contactWound!=null||floorBurn||mouthInk||!wounds.isEmpty()||!squeezeMarks.isEmpty())
                     &&woundGeometryCompatible();
             if((drawingSurfaceMarks||leakOpacity>0)&&!compatible){
                 leakOpacity=0;
@@ -2253,9 +2457,9 @@ public final class YukkuriModel {
             // Pieces licked together sit on the head as a cracked hat before they knit, though the owner is not yet recognised.
             boolean pieces=hatDamageDraw.level()==3;
             long perfStart=WoundLod.start();
-            if(compatible&&HairWoundAssets.model(id)!=null&&(!wounds.isEmpty()||floorBurn))
+            if(compatible&&HairWoundAssets.model(id)!=null&&(!wounds.isEmpty()||floorBurn||mouthInk))
                 woundDisplay=HairWoundRenderer.prepare(entity,this,id,expression,wounds,entity.visibleSigns(),health,hairLoss,
-                        hatProp==null&&(accessory||pieces||hatMotion.equals("HAT_REMOVE")),headwear,cameraDistanceSquared(stack));
+                        hatProp==null&&(accessory||pieces||hatMotion.equals("HAT_REMOVE")),headwear,mouthInk,cameraDistanceSquared(stack));
             if(woundDisplay!=null)WoundLod.time(WoundLod.PREPARE,perfStart);
             // Taking the cap buffer here would end the body's buffer before any body vertices are written.
             hatDamageDraw.deferCaps();
@@ -2271,14 +2475,16 @@ public final class YukkuriModel {
             // The shared per-asset model keeps the last capture; every mouth-held prop, including a Myon's
             // free-mouth stick sword, must refresh it or it renders at a stale/root origin under the body.
             if(!entity.getMouthItem().isEmpty()||!entity.getMouthBodyFood().isEmpty()||!entity.getCarriedItem().isEmpty()
-                    ||entity.visibleKanroken()||mouthHolding)captureMouthAttachment();
+                    ||entity.visibleKanroken()||mouthHolding||gushing())captureMouthAttachment();
             long surfaceStart=woundDisplay==null?0:WoundLod.start();
             // The puff uses a different skin mesh; keep its clip instead of pinning the body to the sole decal.
             int soleOpacity=ExcitedLeak.soleOpacity(leakOpacity,puffAmount,entity.contactPose().equals("FIXED")||entity.contactPose().equals("SUPINE"));
             var contact=compatible&&(drawingSurfaceMarks||soleOpacity>0||contactWound!=null)
-                    ?WoundRenderer.render(entity,expression,soleOpacity,world,stack,buffer,buffers,light,overlay,drawEvidence):null;
+                    ?WoundRenderer.render(entity,expression,soleOpacity,world,stack,buffer,buffers,light,overlay,drawEvidence,
+                            squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed,squeezeCollapseGrounded):null;
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
-                woundDisplay.render(world,pregnancyBelly,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
+                woundDisplay.render(world,pregnancyBelly,stain,entity.mouthSmearGoes(),mouthPool,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
+
             if(leakOpacity>0&&!ExcitedLeak.FLOW_FACE.equals(expression))
                 renderLeakStream(stack,buffers,light,overlay,leakOpacity);
             hatDamageDraw.drawCaps(evidenceBuffers("hat",buffers));
@@ -2291,7 +2497,7 @@ public final class YukkuriModel {
             if ((wear & CareWearRenderer.RAINCOAT) == 0) { raincoatFits.remove(entity); activeCoat = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggling=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
@@ -2340,7 +2546,13 @@ public final class YukkuriModel {
     // ==== remains ====
     /** The remains data a frame reads, derived once per synced snapshot (RemainsRenderer caches it per entity). */
     record RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
-                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){
+                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk,
+                         float keptGrip,float keptClamp,List<BodyWound> wounds){
+        RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
+                      int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){
+            this(rotStage,packedSigns,fullness,subspeciesFlags,accessory,headwear,hairLoss,medal,wear,junk,0f,0f,List.of());
+        }
+        boolean hasSqueezeShape(){return keptGrip>0.005f||keptClamp>0.005f||!wounds.isEmpty();}
         /** The mesh-shaping inputs alone: the same value for every corpse that bakes to the same mesh (fullness only scales the pose). */
         RemainsInputs shape(){return new RemainsInputs(rotStage,packedSigns,1,subspeciesFlags,accessory,headwear,hairLoss,medal,wear&CareWearRenderer.RAINCOAT,junk);}
     }
@@ -2349,33 +2561,48 @@ public final class YukkuriModel {
         var body=data.getCompound("Body");
         // Remains never draw the dead body's own wounds or marks: the death cause picks one fixed look (RemainsAssets), so a corpse
         // is a static mesh baked once (RemainsBake). Only the rot stage adds mould, as one fixed sign set per stage (no per-corpse seed).
+        // Exception: squeezed remains carry their killing shape, deformation-derived TEAR cracks and DENT bruises.
         // Decay shows as mould patches (stale: middle tier, rotten: terminal) over the discoloured, sagging body (RemainsRenderer squashes it).
         int rotStage=RemainsRot.stage(data);
         int packedSigns=BodySigns.pack(rotStage==2?8:rotStage==1?4:0,false,false,false);
         float foodCapacity=CorpseFood.capacity(data);
         float fullness=foodCapacity<=0?0:Math.clamp(CorpseFood.remaining(data)/foodCapacity,0,1);
+        float keptGrip=SqueezeMarksTags.readKeptGrip(body),keptClamp=SqueezeMarksTags.readKeptClamp(body);
+        List<BodyWound> squeezeWounds=List.of();
+        if(keptGrip>0.005f||keptClamp>0.005f){
+            var mesh=WoundSurface.get(id);
+            squeezeWounds=WoundTags.read(body).stream()
+                    .filter(w->mesh.valid(w)&&(w.squeezeCrack()||(w.kind()==WoundKind.DENT&&w.shape()==WoundShape.BLUNT)))
+                    .toList();
+        }
         return new RemainsInputs(rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
                 !data.contains("Accessory")||data.getBoolean("Accessory"),data.getInt("Headwear"),body.getInt("HairLoss"),data.getInt("Medal"),
-                0,JunkHeadwear.read(data));
+                0,JunkHeadwear.read(data),keptGrip,keptClamp,squeezeWounds);
     }
     void renderRemains(Object key,RemainsInputs in,RemainsAssets.Look look,PoseStack stack,VertexConsumer buffer,
                               MultiBufferSource buffers,int light,int overlay){
         String face=look.face();
         boolean house=id.startsWith("house_");
-        var wounds=List.<BodyWound>of();int packedSigns=in.packedSigns();float fullness=in.fullness();
+        var wounds=in.wounds();int packedSigns=in.packedSigns();float fullness=in.fullness();
         var signs=WoundRenderer.signs(key,REMAINS_SEED,id,packedSigns,0,wounds);
-        drawingSurfaceMarks=!signs.isEmpty()&&woundGeometryCompatible();
-        drawingWoundedBody=false;
+        boolean compatible=woundGeometryCompatible();
+        drawingSurfaceMarks=(!signs.isEmpty()||!wounds.isEmpty())&&compatible;
+        drawingWoundedBody=!wounds.isEmpty()&&compatible&&HairWoundAssets.model(id)!=null;
+        boolean hasRealCracks=wounds.stream().anyMatch(BodyWound::squeezeCrack);
         setCarrying(false);setPregnancy(0,0);setDelivery(null);setExpression(face);setWear(in.wear()&~CareWearRenderer.RAINCOAT);
         hatScale=HatScale.factor(in.subspeciesFlags());
         hatProp=SubspeciesLife.Kind.values()[in.subspeciesFlags()&15].hatProp();
         boolean accessory=in.accessory();
         int headwear=in.headwear();hatDamageDraw.visual(headwear);
         try{
+            if(drawingWoundedBody)woundDisplay=HairWoundRenderer.prepare(key,this,id,face,wounds,packedSigns,fullness,in.hairLoss(),
+                    hatProp==null&&accessory,headwear,hasRealCracks,0f);
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
-            if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay);
+            if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,buffer,buffers,light,overlay,
+                    squeezeState,(squeezeState.active()||squeezeCollapsed)?squeezeFrame():null,squeezeCollapsed,squeezeCollapseGrounded);
+            if(woundDisplay!=null)woundDisplay.render(world,0,hasRealCracks?1:0,false,0,stack,buffers,light,overlay);
             // Taken last: the body and wound passes above still write into their own buffers.
-            if(look.overlay()!=null)renderRemainsSkin(stack,buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
+            if(look.overlay()!=null&&!hasRealCracks)renderRemainsSkin(stack,buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
             if(accessory)renderBadge(in.medal(),stack,buffers,light,overlay);
             if(accessory)renderReplacementHat(stack,buffers,light,overlay);
             renderJunkHat(in.junk(),stack,buffers,light,overlay);
@@ -2471,11 +2698,24 @@ public final class YukkuriModel {
     private void renderReplacementHat(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
         String broken=brokenHat();
         if(broken!=null){
+            if(squeezeState.active()||squeezeCollapsed){
+                PropModels.renderWarped(broken,8,0,crownMatrix(brokenHatBone()),stack,evidenceBuffers("hat",buffers),
+                        light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed,squeezeCollapseGrounded);
+                return;
+            }
             stack.pushPose();applyCrownFrame(stack,brokenHatBone());
             PropModels.render(broken,8,stack,evidenceBuffers("hat",buffers),light,overlay);
             stack.popPose();return;
         }
         if(hatProp==null)return;
+        if(squeezeState.active()||squeezeCollapsed){
+            var m=crownMatrix(hatFollowBone());
+            var seat=HatGeometry.anchor();float fit=hatDamageDraw.fit();
+            m.translate(seat.x,seat.y,seat.z).scale(fit,fit,fit).translate(-seat.x,-seat.y,-seat.z);
+            PropModels.renderWarped(hatProp,8,hatDamageDraw.level(),m,stack,evidenceBuffers("hat",buffers),
+                    light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed,squeezeCollapseGrounded);
+            return;
+        }
         stack.pushPose();
         applyHatFrame(stack);
         var seat=HatGeometry.anchor().div(16);float fit=hatDamageDraw.fit();
@@ -2511,6 +2751,12 @@ public final class YukkuriModel {
         String prop="junk_"+junk.id();
         var seat=PropModels.anchor(prop,id);
         if(seat==null)throw new IllegalStateException("No junk headwear seat for "+id);
+        if(squeezeState.active()||squeezeCollapsed){
+            var m=crownMatrix(featuresBone()).scale(16f).mul(seat.matrix()).scale(1f/16f);
+            PropModels.renderWarped(prop,0,0,m,stack,evidenceBuffers("hat",buffers),
+                    light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed,squeezeCollapseGrounded);
+            return;
+        }
         stack.pushPose();
         applyCrownFrame(stack,featuresBone());
         stack.mulPose(seat.matrix());
@@ -2535,6 +2781,21 @@ public final class YukkuriModel {
     float bodyCenterY(){
         bodyCenterX();
         return remainsSkinFrame==null?0f:(remainsSkinFrame[4]+remainsSkinFrame[5]/2)/16f;
+    }
+    /** Half-width of the rest bodySurface bounds, in model blocks. */
+    float bodyHalfWidth(){
+        bodyCenterX();
+        return remainsSkinFrame==null?SqueezeDeform.REF_W/16f:remainsSkinFrame[2]/16f;
+    }
+    /** Half-height of the rest bodySurface bounds, in model blocks. */
+    float bodyHalfHeight(){
+        bodyCenterX();
+        return remainsSkinFrame==null?SqueezeDeform.REF_CY/16f:remainsSkinFrame[5]*0.5f/16f;
+    }
+    /** Half-depth of the rest bodySurface bounds, in model blocks. */
+    float bodyHalfDepth(){
+        bodyCenterX();
+        return remainsSkinFrame==null?SqueezeDeform.REF_CY/16f:remainsSkinFrame[3]/16f;
     }
     /**
      * The remains skin overlay: a cylindrical map over the rest skin (u around the body with the face at .5, v from the top to
@@ -2666,9 +2927,15 @@ public final class YukkuriModel {
         skinBase(index,target);
         skinOver(index,target);
     }
+    /** Unwarped posed vertex (bones + pregnancy swell) before squeeze deformation, used for adaptive squeeze subdivision. */
+    private void skinUnwarped(int index, Vector3f target) {
+        skinBase(index,target);
+        swell(index,restPoint.set(restVertices[index*8],restVertices[index*8+1],restVertices[index*8+2]),target);
+    }
     /** What the belly, a wrap, a wall and a dish do to a skinned point of this vertex's part. */
     private void skinOver(int index,Vector3f target){
         swell(index,restPoint.set(restVertices[index*8],restVertices[index*8+1],restVertices[index*8+2]),target);
+        applySqueeze(target);
         clearOver(index,target);
     }
     private void clearOver(int index,Vector3f target){
@@ -2758,16 +3025,25 @@ public final class YukkuriModel {
     List<Part> woundParts(){return parts;}
     HairWoundRenderer.Topology woundTopology(){return woundTopology;}
     boolean woundVisible(Part part,int hairLoss,boolean accessory){return !hairHidden(part,hairLoss)&&((accessory&&hatProp==null)||!accessoryPart(part));}
-    /** Reprojected fragment retains the original triangle's exact blended bone binding. */
-    void woundSkin(int triangle,float a,float b,float c,Vector3f rest,Vector3f target){
+    /** Reprojected fragment retains the original triangle's exact blended bone binding, without squeeze warp. */
+    void woundSkinUnwarped(int triangle,float a,float b,float c,Vector3f rest,Vector3f target){
         if(retention>0){retain(triangle,retainedRest.set(rest));rest=retainedRest;}
         Skin.fragment(triangle,a,b,c,rest,target,second,bindings,world,featureBones,featureTransforms);
         swell(triangle,rest,target);
+    }
+    /** Applies post-squeeze clearances to a wound fragment matching {@link #woundSkin}. */
+    void woundFinishSkin(int triangle,Vector3f target){
         if(hatDamageDraw.fit()<.999f&&woundAccessoryVertex(triangle))target.sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
         if(wearClear&&overWearVertex(triangle)&&(retention<=0||rigidGroups()[triangle]!=1))CareWearRenderer.clearHair(target);
         if(coated)raincoat.clear(activeCoat,triangle,target);
         if(wallTurns!=null)wallTurns.apply(triangle,target);
         if(pressingDish)dishFit.press(target, hairVertex(triangle));
+    }
+    /** Reprojected fragment retains the original triangle's exact blended bone binding. */
+    void woundSkin(int triangle,float a,float b,float c,Vector3f rest,Vector3f target){
+        woundSkinUnwarped(triangle,a,b,c,rest,target);
+        applySqueeze(target);
+        woundFinishSkin(triangle,target);
     }
     private boolean woundAccessoryVertex(int vertex){
         if(woundAccessoryVertices==null){woundAccessoryVertices=new boolean[bindings.length];

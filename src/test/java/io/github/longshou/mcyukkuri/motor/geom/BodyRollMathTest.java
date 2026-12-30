@@ -87,6 +87,13 @@ final class BodyRollMathTest {
         // Carrying forward momentum past 120 deg completes the turn forward rather than reversing.
         assertEquals(360f, BodyRollMath.nearestUprightTarget(150f, 15f), 1e-4f);
         assertEquals(0f, BodyRollMath.nearestUprightTarget(90f, 15f), 1e-4f);
+
+        // Effective diameter blends width and height; slope arc distance respects sign and ignores sudden teleports.
+        assertEquals(0.64f, BodyRollMath.effectiveDiameter(0.75, 0.53), 1e-4f);
+        assertEquals(0.5f, BodyRollMath.slopeArcDistance(0.3, -0.4), 1e-4f);
+        assertEquals(-0.5f, BodyRollMath.slopeArcDistance(-0.3, -0.4), 1e-4f);
+        assertEquals(0.2f, BodyRollMath.slopeArcDistance(0.2, -1.0), 1e-4f);
+        assertEquals(-90f, BodyRollMath.signedGroundRollDelta(-Math.PI * 0.64 * 0.25, 0.64), 1e-3f);
     }
 
     @Test

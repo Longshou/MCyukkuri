@@ -116,10 +116,11 @@ final class HandArmMathTest {
         float holdTipX = twoHold.get(0).pivotX() + twoHold.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS;
         float squeezeTipX = twoSqueeze.get(0).pivotX() + twoSqueeze.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS;
         assertTrue(squeezeTipX < holdTipX, "squeeze pulls the right-hand tip closer inward");
-        float half = 2f / 16f;
-        assertTrue(holdTipX - half >= 0.3f * 0.85f, "the hand lies outside the face it carries");
+        float holdExtX = HandArmMath.flatArmSupportAlong(twoHold.get(0).basis(), new HandArmMath.Vec(1f, 0f, 0f), HandArmMath.ARM_HALF, HandArmMath.ARM_HALF);
+        assertEquals(0.3f, holdTipX - holdExtX, 0.01f, "the hand inner face kisses the carried flank");
         float underY = one.get(0).pivotY() + one.get(0).dirY() * HandArmMath.ARM_TIP_BLOCKS;
-        assertTrue(underY + half <= held.y() - 0.12f * 0.9f, "a small one sits on the hand, not behind it");
+        float oneExtY = HandArmMath.flatArmSupportAlong(one.get(0).basis(), new HandArmMath.Vec(0f, 1f, 0f), HandArmMath.ARM_HALF, HandArmMath.ARM_HALF);
+        assertEquals(held.y() - 0.12f, underY + oneExtY, 0.01f, "a small one sits right on the hand");
 
         var place = new HandArmMath.Vec(0f, 0f, -6f);
         var point = HandArmMath.firstPerson(HandArmMath.Mode.POINT, 1.0, true, place, 0.3f, 0.3f, 0f);
@@ -142,5 +143,185 @@ final class HandArmMathTest {
         assertTrue(a.right() && a.dirY() > 0.5f, "raised from the shoulder");
         assertTrue(Math.abs(a.pivotY() - b.pivotY()) > 0.01f, "waves");
         assertTrue(HandArmMath.thirdPerson(HandArmMath.Mode.BECKON, 1.0, 0f, 0f, false, false, 0f, 0f, 0f).right().xRot() < -1.8f);
+    }
+
+    @Test void firstPersonArmsClearDeformedSkinAcrossAllPressures() {
+        double[][] sizes = {
+                {0.10, 0.08, 0.07}, {0.15, 0.12, 0.10}, {0.22, 0.17, 0.15}, {0.26, 0.20, 0.17},
+                {0.35, 0.27, 0.23}, {0.41, 0.31, 0.27}, {0.42, 0.32, 0.28}, {0.58, 0.44, 0.38},
+                {0.80, 0.60, 0.52}, {1.00, 0.75, 0.65}, {1.20, 0.90, 0.78}, {1.50, 1.12, 0.95},
+        };
+        float[] pitchesDeg = {-60f, -30f, 0f, 30f, 60f};
+        float[] pressures = {-0.3f, 0f, 0.25f, 0.5f, 0.75f, 1f, 1.08f};
+        float[] armHalfXs = {HandArmMath.ARM_HALF, HandArmMath.ARM_HALF_SLIM};
+        float[] leanDegs = {0f, 35f, 55f};
+        for (var s : sizes) {
+            double ws = s[0];
+            float hw = (float) s[1] * 0.5f, hh = (float) s[2] * 0.5f, hd = hw * 0.8f;
+            for (float pitchDeg : pitchesDeg) {
+                float pitchRad = (float) Math.toRadians(pitchDeg);
+                for (float leanDeg : leanDegs) {
+                    float lr = (float) Math.toRadians(leanDeg);
+                    var rightVec = new HandArmMath.Vec(1f, 0f, 0f);
+                    var upVec = new HandArmMath.Vec(0f, (float) Math.cos(lr), (float) Math.sin(lr));
+                    var backVec = new HandArmMath.Vec(0f, (float) Math.sin(lr), (float) -Math.cos(lr));
+                    for (boolean leftMain : new boolean[]{false, true}) {
+                        var off = HandArmMath.heldBodyOffset(hw, hh, pitchRad, ws, leftMain, false);
+                        // Convert head-frame offset into camera space (+X right, +Y up, -Z forward).
+                        var center = new HandArmMath.Vec(off.x(), off.y(), -off.forward());
+                        for (float armHalfX : armHalfXs) {
+                            for (float p : pressures) {
+                                for (var mode : new HandArmMath.Mode[]{HandArmMath.Mode.HOLD, HandArmMath.Mode.SQUEEZE}) {
+                                    var arms = HandArmMath.firstPersonInFrame(mode, ws, leftMain, center,
+                                            rightVec, upVec, backVec, hw, hh, hd, p, armHalfX, HandArmMath.ARM_HALF);
+                                    if (!off.twoHands()) {
+                                        assertEquals(1, arms.size());
+                                        var arm = arms.get(0);
+                                        var b = arm.basis();
+                                        assertTrue(b != null, "GRIP arm must provide flat-face basis");
+                                        // Verify JOML Matrix3f quaternion matches basis columns identically.
+                                        var q = new org.joml.Quaternionf().setFromNormalized(new org.joml.Matrix3f(
+                                                b.x().x(), b.x().y(), b.x().z(),
+                                                b.y().x(), b.y().y(), b.y().z(),
+                                                b.z().x(), b.z().y(), b.z().z()));
+                                        assertEquals(0f, Math.abs(b.x().x() * upVec.x() + b.x().y() * upVec.y() + b.x().z() * upVec.z()), 1e-4f,
+                                                "GRIP flat face must align local X perpendicular to bodyUp");
+                                        var grip = HandArmMath.singleGripPoint(center, upVec, backVec, hh, hd, p);
+                                        float maxTipUp = -Float.MAX_VALUE;
+                                        for (float sx : new float[]{-armHalfX, armHalfX}) {
+                                            for (float sz : new float[]{-HandArmMath.ARM_HALF, HandArmMath.ARM_HALF}) {
+                                                var c = q.transform(new org.joml.Vector3f(sx, HandArmMath.ARM_TIP_BLOCKS, sz));
+                                                float proj = (arm.pivotX() + c.x - grip.x()) * upVec.x()
+                                                        + (arm.pivotY() + c.y - grip.y()) * upVec.y()
+                                                        + (arm.pivotZ() + c.z - grip.z()) * upVec.z();
+                                                if (proj > maxTipUp) maxTipUp = proj;
+                                            }
+                                        }
+                                        assertEquals(0f, maxTipUp, 0.005f,
+                                                "single-hand gap >= 0.005 at ws=" + ws + " pitch=" + pitchDeg + " lean=" + leanDeg + " p=" + p);
+                                    } else {
+                                        assertEquals(2, arms.size());
+                                        for (var arm : arms) {
+                                            float side = arm.right() ? 1f : -1f;
+                                            var b = arm.basis();
+                                            assertTrue(b != null, "CLAMP arm must provide flat-face basis");
+                                            assertTrue(side * (arm.pivotX() + arm.dirX() * HandArmMath.ARM_TIP_BLOCKS - center.x()) > 0f,
+                                                    "CLAMP arm must stay on its matching side (no X-crossing)");
+                                            var q = new org.joml.Quaternionf().setFromNormalized(new org.joml.Matrix3f(
+                                                    b.x().x(), b.x().y(), b.x().z(),
+                                                    b.y().x(), b.y().y(), b.y().z(),
+                                                    b.z().x(), b.z().y(), b.z().z()));
+                                            assertEquals(0f, Math.abs(b.z().x() * rightVec.x() + b.z().y() * rightVec.y() + b.z().z() * rightVec.z()), 1e-4f,
+                                                    "CLAMP flat face must align local Z perpendicular to bodyRight");
+                                            var grip = HandArmMath.clampGripPoint(center, rightVec, upVec, backVec, hw, hh, hd, arm.right(), p, HandArmMath.ARM_HALF);
+                                            float minTipOut = Float.MAX_VALUE;
+                                            for (float sx : new float[]{-armHalfX, armHalfX}) {
+                                                for (float sz : new float[]{-HandArmMath.ARM_HALF, HandArmMath.ARM_HALF}) {
+                                                    var c = q.transform(new org.joml.Vector3f(sx, HandArmMath.ARM_TIP_BLOCKS, sz));
+                                                    float proj = side * ((arm.pivotX() + c.x - grip.x()) * rightVec.x()
+                                                            + (arm.pivotY() + c.y - grip.y()) * rightVec.y()
+                                                            + (arm.pivotZ() + c.z - grip.z()) * rightVec.z());
+                                                    if (proj < minTipOut) minTipOut = proj;
+                                                }
+                                            }
+                                            assertEquals(0f, minTipOut, 0.005f,
+                                                    "two-hand gap >= 0.005 at ws=" + ws + " pitch=" + pitchDeg + " lean=" + leanDeg + " p=" + p);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test void squeezeContactRaysFollowHandModeHandednessAndPitch() {
+        var gripR = HandArmMath.squeezeContactRays(io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.GRIP, 6.4f, 4.8f, 4.8f, false, 0f);
+        var gripL = HandArmMath.squeezeContactRays(io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.GRIP, 6.4f, 4.8f, 4.8f, true, 0f);
+        assertEquals(2, gripR.size());
+        assertEquals("thumb", gripR.get(0).slot());
+        assertEquals("finger", gripR.get(1).slot());
+        assertEquals(-gripR.get(0).origin().x(), gripL.get(0).origin().x(), 1e-5f, "GRIP thumb mirrors with leftMain");
+        assertTrue(gripR.get(0).origin().y() > gripR.get(1).origin().y(), "thumb presses above opposing finger");
+
+        var gripLow = HandArmMath.squeezeContactRays(io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.GRIP, 6.4f, 4.8f, 4.8f, false, 0.6f);
+        assertTrue(gripLow.get(0).origin().y() > gripR.get(0).origin().y(), "pitch shifts hand contact height");
+
+        var clamp = HandArmMath.squeezeContactRays(io.github.longshou.mcyukkuri.pose.SqueezeDeform.Mode.CLAMP, 6.4f, 4.8f, 4.8f, false, 0f);
+        assertEquals(2, clamp.size());
+        assertEquals("right_palm", clamp.get(0).slot());
+        assertEquals("left_palm", clamp.get(1).slot());
+        assertTrue(clamp.get(0).origin().x() > 0f && clamp.get(1).origin().x() < 0f, "CLAMP presses opposing flanks");
+    }
+
+    @Test void browMouthChinFitInsideFov60To110AcrossPitchesAndBabyMouthStaysClear() {
+        double[][] cases = {
+                {0.25, 0.10, 0.075},  // baby Reimu (1-hand)
+                {0.62, 0.25, 0.19},   // half-grown Reimu (2-hand)
+                {1.00, 0.40, 0.30},   // grown Marisa (2-hand)
+        };
+        float[] fovs = {60f, 70f, 90f, 110f};
+        float[] pitchesDeg = {-30f, -15f, 0f, 20f, 40f};
+        float[] pressures = {0f, 0.5f, 1.0f};
+        for (var c : cases) {
+            double ws = c[0];
+            float hw = (float) c[1], hh = (float) c[2];
+            for (float fov : fovs) {
+                double tanHalf = Math.tan(Math.toRadians(fov * 0.5));
+                for (float pitchDeg : pitchesDeg) {
+                    float pitchRad = (float) Math.toRadians(pitchDeg);
+                    double cp = Math.cos(pitchRad), sp = Math.sin(pitchRad);
+                    var off = HandArmMath.heldBodyOffset(hw, hh, pitchRad, ws, false, false);
+                    double dotF = off.y() * (-sp) + off.z() * cp;
+                    double dotU = off.y() * cp + off.z() * sp;
+                    for (float p : pressures) {
+                        double stretchY = off.twoHands() ? (1.0 + 0.62 * p) : Math.max(0.45, 1.0 - 0.52 * p);
+                        double brow = (dotU + 0.80 * hh * stretchY * cp) / (Math.max(0.05, dotF - 0.80 * hh * stretchY * sp) * tanHalf);
+                        double mouth = (dotU - 0.48 * hh * stretchY * cp) / (Math.max(0.05, dotF + 0.48 * hh * stretchY * sp) * tanHalf);
+                        double chin = (dotU - 1.00 * hh * stretchY * cp) / (Math.max(0.05, dotF + 1.00 * hh * stretchY * sp) * tanHalf);
+                        assertTrue(brow <= 0.90 && chin >= -0.82 && mouth > chin && brow > mouth,
+                                "face clipped at ws=" + ws + " fov=" + fov + " pitch=" + pitchDeg + " p=" + p
+                                        + " brow=" + brow + " mouth=" + mouth + " chin=" + chin);
+                    }
+                    if (!off.twoHands()) {
+                        // Single-hand arm sits strictly beneath the pinched underside so front mouth stays unobstructed.
+                        var center = new HandArmMath.Vec(off.x(), off.y(), -off.forward());
+                        var up = new HandArmMath.Vec(0f, 1f, 0f);
+                        var back = new HandArmMath.Vec(0f, 0f, -1f);
+                        var arm = HandArmMath.firstPersonInFrame(HandArmMath.Mode.SQUEEZE, ws, false, center,
+                                new HandArmMath.Vec(1f, 0f, 0f), up, back, hw, hh, hw * 0.8f, 1f,
+                                HandArmMath.ARM_HALF, HandArmMath.ARM_HALF).get(0);
+                        float tipY = arm.pivotY() + arm.dirY() * HandArmMath.ARM_TIP_BLOCKS;
+                        float topExt = HandArmMath.flatArmSupportAlong(arm.basis(), up, HandArmMath.ARM_HALF, HandArmMath.ARM_HALF);
+                        float gripY = HandArmMath.singleGripPoint(center, up, back, hh, hw * 0.8f, 1f).y();
+                        assertTrue(tipY + topExt <= gripY + 0.01f,
+                                "single-hand wrist rises above underside grip at ws=" + ws + " pitch=" + pitchDeg);
+                        if (pitchDeg == 0f) {
+                            // At level FOV 70 gaze, no front-side corner of the single-hand wrist may rise above the baby's chin line.
+                            float chinZ = center.z() + hw * 0.8f * 1.08f;
+                            double chinAng = gripY / (-chinZ);
+                            var b = arm.basis();
+                            for (float sx : new float[]{-HandArmMath.ARM_HALF, 0f, HandArmMath.ARM_HALF}) {
+                                for (float sz : new float[]{-HandArmMath.ARM_HALF, 0f, HandArmMath.ARM_HALF}) {
+                                    for (int k = 0; k <= 10; k++) {
+                                        float sy = HandArmMath.ARM_TIP_BLOCKS * k / 10f;
+                                        float vx = arm.pivotX() + sx * b.x().x() + sy * b.y().x() + sz * b.z().x();
+                                        float vy = arm.pivotY() + sx * b.x().y() + sy * b.y().y() + sz * b.z().y();
+                                        float vz = arm.pivotZ() + sx * b.x().z() + sy * b.y().z() + sz * b.z().z();
+                                        if (vz < -0.05f && Math.abs(vx - center.x()) <= 0.10f && vz >= center.z() - hw * 0.16f) {
+                                            double occ = vy / (-vz);
+                                            assertTrue(occ <= chinAng + 0.005,
+                                                    "wrist blocks baby chin at p=1 occ=" + occ + " chin=" + chinAng);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
