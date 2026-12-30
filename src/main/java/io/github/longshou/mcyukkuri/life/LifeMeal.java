@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 
@@ -990,7 +991,7 @@ final class LifeMeal {
                 }
                 boolean softened = glad && !face.equals(liked ? "sparkle" : "happy");
                 // A tearful swallow only sniffs a small "tasty" through its tears; a treat keeps its line.
-                String line = guilty ? "" : chastened && finishFace.equals("pursed") ? "meal_chastened_sigh" : harmful ? "hurt" : waste ? "eat_waste" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
+                String line = guilty ? "" : chastened && finishFace.equals("pursed") ? "meal_chastened_sigh" : harmful ? ReactionSpeech.harmfulMeal(spicy, toxic > 0) : waste ? "eat_waste" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
                         : guarded || defiant ? "" : grass && !liked ? "bitter"
                         : banditMeal && pleasant && fedLine.equals("fed") ? "food_delight_bandit"
                         : treat != null ? treat

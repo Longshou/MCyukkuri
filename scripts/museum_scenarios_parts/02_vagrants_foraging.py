@@ -1326,6 +1326,113 @@ add('cold_stiff_rewarm_fire', 'forage', '流浪：篮子端起冻僵的放到篝
                        rf'\[choreo\][^\n]* uuid={_cf_lift} [^\n]* beat=stiff_lift face=frozen line=none'],
                verify=_cs_rewarm_verify))
 
+# Conditions-only rescue: a frozen child, a kind adult stranger, a cold adult stranger, and a sibling too small to carry.
+_cr_mom_id = uid('cold_stiff_rescue', 'mom')
+_cr_child = _uuid_text('cold_stiff_rescue', 'frozen_child')
+_cr_sib = _uuid_text('cold_stiff_rescue', 'small_sibling')
+_cr_kind = _uuid_text('cold_stiff_rescue', 'kind_stranger')
+_cr_cold = _uuid_text('cold_stiff_rescue', 'cold_stranger')
+
+
+def _cs_rescue_verify(log):
+    stiff = re.search(rf'\[temperature\][^\n]* uuid={_cr_child} [^\n]* stiff begin ', log)
+    kind_go = re.search(rf'\[cold_rescue\][^\n]* uuid={_cr_kind} [^\n]* rescue begin child={_cr_child} ', log)
+    cold_go = re.search(rf'\[cold_rescue\][^\n]* uuid={_cr_cold} [^\n]* rescue begin child={_cr_child} ', log)
+    pickup = re.search(rf'\[family\][^\n]* uuid={_cr_kind} [^\n]* carry pickup [^\n]*purpose=RESCUE_COLD child={_cr_child} ', log)
+    warmed = re.search(rf'\[temperature\][^\n]* uuid={_cr_child} [^\n]* stiff end reason=warmed ', log)
+    if cold_go:
+        return 'the cold stranger started rescuing the frozen child'
+    if not (stiff and kind_go):
+        return f'missing core step: stiff={bool(stiff)} kind_go={bool(kind_go)} pickup={bool(pickup)} warmed={bool(warmed)}'
+    if not (pickup and warmed):
+        return f'rescue did not finish warming: pickup={bool(pickup)} warmed={bool(warmed)}'
+    return None
+
+
+add('cold_stiff_rescue', 'forage', '流浪：冻僵的孩子，善良陌生人去救，冷漠陌生人不救，小兄妹太小不会搬', '流浪：谁来救冻僵的孩子',
+    '雪夜里一只赤油冻僵在篝火外，旁边有一只搬不动它的子油兄妹、一只善良的陌生魔理沙成油，和一只冷漠的陌生爱丽丝成油。'
+    '全程只给初始条件：子油会求救，善良的陌生人权衡后抱起孩子送到火边解冻，冷漠的不去救。',
+    '约 6 秒冻僵，之后自然发生救援与解冻', [
+        _CS_FIELD,
+        block(0, 0, -5, 'minecraft:campfire[lit=true]'),
+        yk('reimu', 0, 2, 'frozen_child', uuid=uid('cold_stiff_rescue', 'frozen_child'), stage='baby',
+           nutrition=60, energy=80, rest_wait=2400, yaw=180, label='冻僵赤油', lead=True,
+           kin=f'Mother:{uuid_nbt(_cr_mom_id)}'),
+        set_status('frozen_child', 'needs.cold_exposure', 2390),
+        yk('reimu', -2, 2, 'small_sibling', uuid=uid('cold_stiff_rescue', 'small_sibling'), stage='child',
+           nutrition=75, energy=95, rest_wait=2400, friendliness=85, attachment=85, boldness=65, yaw=-90, label='子油兄妹',
+           kin=f'Mother:{uuid_nbt(_cr_mom_id)}'),
+        yk('marisa', -7, 1, 'kind_stranger', uuid=uid('cold_stiff_rescue', 'kind_stranger'), stage='adult',
+           nutrition=80, energy=95, rest_wait=2400, friendliness=95, attachment=75, boldness=65, yaw=-90, label='善良陌生魔理沙'),
+        yk('alice', 7, 1, 'cold_stranger', uuid=uid('cold_stiff_rescue', 'cold_stranger'), stage='adult',
+           nutrition=80, energy=95, rest_wait=2400, friendliness=10, attachment=10, boldness=40, yaw=90, label='冷漠陌生爱丽丝'),
+    ], give=['minecraft:spyglass'], env={'time': 'night'}, spot='street', vantage=(0, 14, 180, 20),
+    note='待验证：新场景（条件驱动），需三组种子实测。',
+    reads=[('读冻僵赤油', f'yukkuri status {sel("frozen_child")} raw'),
+           ('读子油兄妹', f'yukkuri status {sel("small_sibling")} raw'),
+           ('读善良陌生魔理沙', f'yukkuri status {sel("kind_stranger")} raw'),
+           ('读冷漠陌生爱丽丝', f'yukkuri status {sel("cold_stranger")} raw')],
+    smoke=dict(ticks=1600,
+               readout=[f'yukkuri status {sel("frozen_child")} raw', f'yukkuri status {sel("kind_stranger")} raw'],
+               forbid=[r'\[body\][^\n]* invariant\b', rf'\[temperature\][^\n]* uuid={_cr_child} [^\n]* freeze death'],
+               expect=[rf'\[temperature\][^\n]* uuid={_cr_child} [^\n]* stiff begin ',
+                       rf'\[cold_rescue\][^\n]* uuid={_cr_kind} [^\n]* rescue begin child={_cr_child} ',
+                       rf'\[temperature\][^\n]* uuid={_cr_child} [^\n]* stiff end reason=warmed '],
+               verify=_cs_rescue_verify))
+
+# Scripted player answering a small sibling's call for help: carry frozen child in basket to fire, caller follows and is relieved.
+_cp_mom_id = uid('cold_stiff_call_player', 'mom')
+_cp_child = _uuid_text('cold_stiff_call_player', 'p_child')
+_cp_sib = _uuid_text('cold_stiff_call_player', 'p_sibling')
+
+
+def _cs_call_player_verify(log):
+    stiff = re.search(rf'\[temperature\][^\n]* uuid={_cp_child} [^\n]* stiff begin ', log)
+    called = re.search(rf'\[cold_rescue\][^\n]* uuid={_cp_sib} [^\n]* call begin child={_cp_child} reason=stage ', log)
+    spoke = re.search(rf'\[cold_rescue\][^\n]* uuid={_cp_sib} [^\n]* call speak child={_cp_child} ', log)
+    carried = re.search(rf'\[carrier\][^\n]* action=capture result=committed target={_cp_child} [^\n]*stiff=true', log)
+    follow = re.search(rf'\[cold_rescue\][^\n]* uuid={_cp_sib} [^\n]* caller follows player [^\n]*child={_cp_child}', log)
+    warmed = re.search(rf'\[temperature\][^\n]* uuid={_cp_child} [^\n]* stiff end reason=warmed ', log)
+    relieved = re.search(rf'\[cold_rescue\][^\n]* uuid={_cp_sib} [^\n]* end [^\n]*child={_cp_child} [^\n]*result=helped(?:_by_player)?\b', log)
+    if not (stiff and called and spoke and carried and follow and warmed and relieved):
+        return (f'missing step: stiff={bool(stiff)} called={bool(called)} spoke={bool(spoke)} '
+                f'carried={bool(carried)} follow={bool(follow)} warmed={bool(warmed)} relieved={bool(relieved)}')
+    return None
+
+
+add('cold_stiff_call_player', 'forage', '流浪：小兄妹向玩家求救，玩家用篮子抱孩子到火边，它跟着并安心', '流浪：向玩家求救并获救',
+    '雪夜里一只赤油冻僵在篝火外，旁边搬不动它的子油兄妹会跑向你、转向你呼救、往孩子方向跑几步再回头等你。'
+    '用运输篮端起赤油放到篝火边，子油会跟过来并在孩子回暖后安心。',
+    '约 6 秒冻僵后子油求救，端到火边后解冻安心', [
+        _CS_FIELD,
+        block(0, 0, -6, 'minecraft:campfire[lit=true]'),
+        yk('reimu', 0, 2, 'p_child', uuid=uid('cold_stiff_call_player', 'p_child'), stage='baby',
+           nutrition=60, energy=80, rest_wait=2400, yaw=180, label='冻僵赤油', lead=True,
+           kin=f'Mother:{uuid_nbt(_cp_mom_id)}'),
+        set_status('p_child', 'needs.cold_exposure', 2390),
+        yk('reimu', -2, 2, 'p_sibling', uuid=uid('cold_stiff_call_player', 'p_sibling'), stage='child',
+           nutrition=75, energy=95, rest_wait=2400, friendliness=85, attachment=85, boldness=65, yaw=0, label='求救子油',
+           kin=f'Mother:{uuid_nbt(_cp_mom_id)}'),
+    ], give=['minecraft:spyglass', 'mcyukkuri:yukkuri_carrier'], env={'time': 'night'}, spot='street', vantage=(0, 12, 180, 18),
+    note='待验证：新场景（脚本玩家呼救），尚未在游戏里实测。',
+    reads=[('读冻僵赤油', f'yukkuri status {sel("p_child")} raw'),
+           ('读求救子油', f'yukkuri status {sel("p_sibling")} raw')],
+    smoke=dict(ticks=1500,
+               commands=[(5, 'execute positioned ~-3 ~ ~5 run yukkuri scenario tool_operator enter'),
+                         (6, 'yukkuri scenario tool_operator give "mcyukkuri:yukkuri_carrier"'),
+                         (300, f'execute at {sel("p_child")} positioned ~0 ~ ~1 run yukkuri scenario tool_operator move'),
+                         (305, f'yukkuri scenario tool_operator use_on {sel("p_child")}'),
+                         (380, 'execute positioned ~1 ~ ~-5 run yukkuri scenario tool_operator move'),
+                         (385, 'yukkuri scenario tool_operator release ~1 ~-1 ~-6'),
+                         (900, 'yukkuri scenario tool_operator leave')],
+               readout=[f'yukkuri status {sel("p_child")} raw', f'yukkuri status {sel("p_sibling")} raw'],
+               forbid=[r'\[body\][^\n]* invariant\b', rf'\[temperature\][^\n]* uuid={_cp_child} [^\n]* freeze death'],
+               expect=[rf'\[temperature\][^\n]* uuid={_cp_child} [^\n]* stiff begin ',
+                       rf'\[cold_rescue\][^\n]* uuid={_cp_sib} [^\n]* call begin child={_cp_child} reason=stage ',
+                       rf'\[cold_rescue\][^\n]* uuid={_cp_sib} [^\n]* caller follows player ',
+                       rf'\[temperature\][^\n]* uuid={_cp_child} [^\n]* stiff end reason=warmed '],
+               verify=_cs_call_player_verify))
+
 # Hungry stray on a bare stone terrace enclosed by tall stone walls, separated from food on the far bank by a 2-block shallow water strip.
 # Proves EgressGoal plans a multi-step shallow route via WadeAcross, actually crosses to the dry far bank, and does not stall in water.
 _ew_wader = _uuid_text('egress_wade', 'wader')

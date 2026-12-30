@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.body;
 
+import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.RemainsStem;
@@ -861,7 +862,7 @@ public final class BodyLife {
                     for(var cut:leaking)emitWound("leak",loss*cut.leakLoss()/total,cut);
                     GameplayLog.event(entity,"body","wound leak outlets={} health={} -> {} loss={}",leaking.size(),before,entity.getHealth(),loss);
                     if(entity.isAlive()&&!life.isSleeping()&&life.mealTicks()==0&&!entity.isPanicking()&&!entity.hasReaction())
-                        Performances.play(entity, "sad.wound_leak", Facts.of("wounded_leak"));
+                        Performances.play(entity, "sad.wound_leak", Facts.of(ReactionSpeech.woundLeak(healthRatio(), total)));
                 }
                 if(!entity.isAlive())return;
             }

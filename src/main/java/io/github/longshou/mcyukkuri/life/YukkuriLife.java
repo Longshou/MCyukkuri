@@ -1340,8 +1340,8 @@ public final class YukkuriLife {
     }
     /** A step of a juice soak: cleaner, and the marks fade a grade now and then. Orange juice is not water, so it does not wet the body. */
     public void juiceSoakStep(boolean washMarks){hygiene=Math.min(100,hygiene+JuiceTub.HYGIENE_STEP);if(washMarks)entity.status().marks().washed();}
-    /** A finished shake throws water off the body; dirty, matted skin retains more dampness (MoldContagion#shakeKeep). */
-    public float shakeOff(){float before=wetness;wetness=wetness*io.github.longshou.mcyukkuri.body.MoldContagion.shakeKeep(hygiene);return before;}
+    /** A finished shake throws half the water off the body (project design); returns the wetness before. */
+    public float shakeOff(){float before=wetness;wetness=wetness/2;return before;}
     public long ageTicks() { return ageTicks; }
     public GlobalPos home(){ return home.home(); }
     public boolean naturalHome(){ return home.naturalHome(); }
@@ -1874,7 +1874,7 @@ public final class YukkuriLife {
             } else {
                 if (entity.isInWaterOrBubble()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(8));
                 else if (rainOnBody()) wetness = Math.min(100, wetness + rainWetGain());
-                else wetness = Math.max(0, wetness - io.github.longshou.mcyukkuri.body.MoldContagion.dryRate(hygiene));
+                else wetness = Math.max(0, wetness - 3);
                 if (!entity.isInWaterOrBubble() && wetness >= YukkuriConfig.WET_DAMAGE_THRESHOLD.get() && ageTicks % 100 == 0) {
                     float before = entity.getHealth();
                     boolean accepted = entity.hurt(soaking(), 1);
@@ -2559,9 +2559,9 @@ public final class YukkuriLife {
     /** O(1) read of food already held in the body's own mouth right now. */
     boolean mouthHasFood() { return meal.ownLoadFeeds(); }
 
-    /** O(1) read of food already held in the mouth or stored in a usable home shelter (no scan, no budget, no log). */
+    /** O(1) read of food already held in the mouth, actively pursued by foraging, or stored in a usable home shelter (no scan, no budget, no log). */
     public boolean hasImmediateOtherFood() {
-        if (meal.ownLoadFeeds()) return true;
+        if (meal.ownLoadFeeds() || entity.forage().perceivedFood()) return true;
         var shelter = entity.habitat().shelter();
         return shelter != null && shelter.usable(entity) && shelter.hasFoodFor(entity);
     }

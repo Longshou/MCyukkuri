@@ -757,12 +757,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
     }
 
-    /** Scales fluid travel input so amphibious bodies walk calmly across the bed at ~half their land pace (vanilla 0.02 accel / 0.8 drag). */
+    /** Scales fluid travel input so amphibious bodies walk calmly across the bed at ~half their land pace (compensating for vanilla's 0.003 horizontal stop). */
     private Vec3 calmWaterMove(Vec3 input) {
         double len = Math.hypot(input.x, input.z);
         if (len <= 1e-6) return input;
-        double desired = BodyAbility.groundTravel(this, Math.max(0.2, moveControl.getSpeedModifier())) * 0.5;
-        double factor = Math.min(0.95, desired * 10.0) / len;
+        double desired = BodyAbility.expectedTravelPace(this, Math.max(0.2, moveControl.getSpeedModifier()));
+        // LivingEntity.aiStep() zeroes |vx| and |vz| below 0.003 before travel, dropping slow bodies' steady-state carry every tick.
+        double cur = Math.hypot(getDeltaMovement().x, getDeltaMovement().z);
+        double need = Math.max(0.0, desired - cur);
+        double factor = Math.min(0.95, need * 50.0) / len;
         return new Vec3(input.x * factor, input.y, input.z * factor);
     }
 
@@ -821,6 +824,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public Kindness kindness() { return goals.kindness(); }
     public ForageGoal forage() { return goals.forage(); }
     public io.github.longshou.mcyukkuri.settlement.EgressGoal egress() { return goals.egress(); }
+    public io.github.longshou.mcyukkuri.family.ColdRescueGoal coldRescue() { return goals == null ? null : goals.coldRescue(); }
     public boolean temptingFood() { return goals.tempting(); }
     public HomeTerritoryGoal homeTerritory() { return goals.homeTerritory(); }
     public HomeClaimGoal homeClaim() { return goals.homeClaim(); }

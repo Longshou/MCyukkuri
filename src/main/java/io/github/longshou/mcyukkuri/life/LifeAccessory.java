@@ -58,7 +58,7 @@ final class LifeAccessory {
         o.entity().headwear().detachReassembly();
         custody.lose("taken", false); clearConfiscation(); o.personality().accessoryTaken(player);
         GameplayLog.event(o.entity(), "headwear", "taken player={} token={}", player, token);
-        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_LOST, player); Performances.play(o.entity(), "fear.accessory_lost", Facts.of("lost_accessory")); return token;
+        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_LOST, player); Performances.play(o.entity(), "fear.accessory_lost", Facts.of("accessory_taken")); return token;
     }
 
     boolean returnAccessory(UUID owner, UUID token, UUID player) {
@@ -72,7 +72,7 @@ final class LifeAccessory {
         o.entity().settlement().society().restored("accessory");
         GameplayLog.event(o.entity(), "headwear", "returned player={} token={}", player, token);
         // Taken back by its own braid (no player) the hat was never lost: the おかざり回収 line and relief are for one given back.
-        if (player != null) { o.personality().accessoryReturned(player); o.entity().mind().feltBy(EmotionEvent.ACCESSORY_RETURNED, player); Performances.play(o.entity(), "joy.jewel_restored", Facts.of("returned_accessory")); }
+        if (player != null) { o.personality().accessoryReturned(player); o.entity().mind().feltBy(EmotionEvent.ACCESSORY_RETURNED, player); Performances.play(o.entity(), "joy.jewel_restored", Facts.of("accessory_returned_player")); }
         return true;
     }
     /** Transfer a compatible loose physical accessory. */
@@ -86,7 +86,7 @@ final class LifeAccessory {
         if (custody.worn()) o.entity().settlement().society().restored("accessory");
         GameplayLog.event(o.entity(),"headwear","received loose accessory item={} state={} damage={} player={}",
                 stack.getItem(),o.entity().headwear().stateId(),o.entity().headwear().damage(),player);
-        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_RETURNED, player);Performances.play(o.entity(), "joy.jewel_restored", Facts.of("returned_accessory"));
+        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_RETURNED, player);Performances.play(o.entity(), "joy.jewel_restored", Facts.of(player != null ? "accessory_returned_player" : "returned_accessory"));
         return true;
     }
 
@@ -122,7 +122,7 @@ final class LifeAccessory {
         if (custody.lost()) return matchesAccessory(owner, token);
         if (!custody.matches(owner, token)) return false;
         custody.lose(cause, true); o.personality().accessoryTaken(player);
-        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_LOST, player); Performances.play(o.entity(), "fear.accessory_lost", Facts.of("lost_accessory")); return true;
+        o.entity().mind().feltBy(EmotionEvent.ACCESSORY_LOST, player); Performances.play(o.entity(), "fear.accessory_lost", Facts.of("accessory_taken")); return true;
     }
     /** Only a recorded transfer or loss ends custody while the owner was unloaded. */
     void tick() {
