@@ -43,7 +43,7 @@ public final class PinBehavior {
         if (stats.fear() >= 35f || dreadScore >= 40f) {
             boolean highDread = dreadScore >= 65f;
             String face = highDread ? "teary_frown" : "teary";
-            String line = stats.fear() >= 35f ? "afraid" : "";
+            String line = stats.fear() >= 35f ? "afraid_human" : "";
             String clip = highDread ? "tremble" : "droop";
             float relief = stats.fear() < 50f ? 2f : 0f;
             return new Outcome(Kind.WARY, face, line, clip, relief);

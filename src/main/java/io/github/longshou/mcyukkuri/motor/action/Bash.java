@@ -137,7 +137,7 @@ public final class Bash implements Action {
                     pane.getZ()+.5, 6, .1, .1, .1, 0);
             float before = body.getHealth();
             body.hurtInternal(body.damageSources().generic(), (float) resistance);
-            Performances.play(body, "sad.pane_bash", Facts.of("hurt"));
+            Performances.play(body, "sad.pane_bash", Facts.of("hurt_glass"));
             GameplayLog.event(body, "action", "hit id=bash block={} hits={} progress={} health={} -> {} contactGap={} strokeTravel={}",
                     pane, hits(), damage.broken(), before, body.getHealth(),frame.gap(),frame.travel());
             if (damage.broken() >= 1) {
