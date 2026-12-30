@@ -12,7 +12,7 @@
 | A13 | 油库里把食物递给玩偶/朋友、分炖菜、给邻居粮堆送余粮、以及家油搬蛋与存粮等多处共用泛化事件，台词不能准确点名眼前对象。 | 搬蛋、存粮、送余粮、拒收食物等场景 | `house_egg_nest_life / family_care_feed` | `HouseLife.java:791,1198,1244; FoodAnswer.java:14-18` | 中 |
 | A14 | 垃圾头饰被嘲笑后畏缩与怯懦拒戴共用同一批词；头饰被剪/被摘/被抢/够不到、以及碎片拼合与玩家归还也全共用同一批词。 | 头饰破损、被抢被剪、戴垃圾帽被笑、碎片拼合时 | `stray_junk_headwear` | `JunkHeadwear.java:159,194; OperationLife.java:1507; Headwear.java:690` | 中 |
 | A16 | 宠物口令「过来」在开心冲过来和吓得发抖过来时说同一批词；手势引导时「故意抗命」和「没看懂困惑」也共用同一批词。 | 玩家用口令喊宠物过来、或用手势引导时 | `player_voice_cmd` | `PetCommandGoal.java:239-242; PointingAct.java:241,250` | 中 |
-| A19 | 爱丽丝强迫发情行为结束后，评价好坏是抛硬币随机决定的，完全不管是否成功结算或体力耗尽；若结算成功，受害者脱身后反而沉默跑开。 | 爱丽丝强迫行为结束、或受害者被结算放开时 | `family_forced_mating` | `AgitationLife.java:627,689-693` | 小 |
+| A19 | 爱丽丝强迫行为结算成功后，受害者脱身时沉默跑开，没有一句收尾。 | 受害者被结算放开时 | `family_forced_mating` | `AgitationLife.java:689-693` | 小 |
 | A25 | 非油库里进入萎缩期奄奄一息时仍走和狂暴期一样的嘶吼事件；两栖水下所有低优先级台词也全被替换成同一批气泡音，听不出开心还是受惊。 | 非油库里萎缩期、或两栖油库里水下发声时 | `rare_non_yukkuri / special_kanroken_shell` | `MindLife.java:1066; YukkuriEntity.java:2679-2681` | 中 |
 | A26 | 重伤持续漏馅时只播通用 `wounded` 不带重伤程度；吃辣/撞玻璃、以及各种不同起因的受惊（35处）也全挤在 `hurt` / `afraid` 里，玩家听不出原因。 | 漏馅扣血、吃辣撞玻璃、遇各类惊吓时 | `combat_hurt_flee / family_alarm_protect` | `BodyLife.java:578; ThreatReaction.java:574` | 大 |
 
@@ -37,7 +37,7 @@
 | C03 | 油库里遇到同伴掉水里在岸边追着喊救命、雨停晒干松一口气、以及炎热吐舌找树荫抱怨热等季节天气反应仍缺台词。 | 雨停转晴、天热乘凉、同伴落水时 | `daily_cold_weather` | `wiki/setting/season.md` | 中 |
 | C06 | 赤油刚出生分娩、首次辅助排便、嗯嗯操学自己排便、以及新生儿第一声问候没人理的失落感等育儿设定节点缺少专属一问一答台词。 | 分娩接生、赤油首问候无人理、首次辅助排便/嗯嗯操时 | `family_birth_growth / daily_toilet_leak` | `wiki/setting/birth.md; wiki/setting/family.md; wiki/setting/toilet.md` | 中 |
 
-## D 类：小问题 / 细枝末节（简表，9 项）
+## D 类：小问题 / 细枝末节（简表，8 项）
 
 - **D01**（小｜`town_exam`｜`ExamSession.java:416`）：高阶徽章（银/金/钻）考过时与铜章同句，且代码枚举名仍叫 PLATINUM 与设定「钻石」不统一。
 - **D02**（中｜`combat_hurt_flee / social_doll_play / water_boat_voyage`｜`Rescue.java:227; KeepsakeLife.java:588`）：带伤求饶、抢玩偶、留岸等双向互动中，旁观亲族或对方缺少一句简短对答（如「加油/谢谢/别怕」）。
@@ -45,6 +45,5 @@
 - **D04**（中｜`family_alarm_protect / family_child_lost / family_sever_exile / colony_mold_exile`｜`ThreatReaction.java:573; DialogueStyle.java:17; MoldExile.java:894`）：孩子呼唤亲油的多处调用点（警报应答、走失寻亲、断亲、驱逐）未传入对方性别，台词不能自然喊「麻麻/拔拔」。
 - **D05**（中｜`colony_home_forage / colony_hunt_bandit / rare_non_yukkuri / player_insolent_human`｜`art/dialogue/speech-tiers.json`）：幼体/宝宝在聚落惩戒、巢穴恐慌、嚣张讨骂、哀悼、无帽鄙夷、红眼异变等场景仍回退 young/adult 档。
 - **D06**（小｜`town_shop`｜`ShopDates.java:65; ShopTrade.java:446`）：相亲告别时玩家的宠物沉默，且不区分是否已怀胎；卖给鬼威惨商店时宠物本身缺少恐惧差分。
-- **D07**（小｜`daily_meal / daily_mood_affection / family_death_mourn / player_gentle_touch`｜`docs/DIALOGUE_STYLE.md`）：妖梦口癖「金寶」与「咪呦」在历史文档与部分低频事件里口径不一，需负责人拍板是否统一改译。
 - **D08**（小｜`water_left_ashore`｜`LeaveBehind.java:273; WaitAnswer.java:16`）：水生魔理沙的留岸再次提醒对「沉稳」孩子缺少递进句，且对「最后警告」没有专属回应。
 - **D09**（中｜`daily_idle_greet / daily_mood_affection / player_pet_requests`｜`GreetingReflex.java:47; WheelWaitMath.java:215; NestComfort.java:57,61`）：宽泛通用事件（`hello`/`heard`/`shy`/`nuzzle`/`puff`/`mood_good`/`mood_bad`/`request_sulk`）仍被多处无关场景共用，台词只能写得泛化。
