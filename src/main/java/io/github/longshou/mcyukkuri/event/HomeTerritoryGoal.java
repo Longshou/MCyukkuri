@@ -68,7 +68,10 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     private Seen seen;
     /** Food taken from a heap it keeps: this stand comes before anybody at its door, and {@code pileMode} is the stand having the body. */
     private PileStand stand;
-    private boolean pileMode, chaseLogged, chaseWarned;
+    private HomeGuard guard;
+    private boolean pileMode, guardMode, chaseLogged, chaseWarned;
+    private BlockPos learnedBowl, seenBowl;
+    private UUID welcomedPeer;
     private YukkuriEntity child;
     private RamPerson ram;
     private boolean nestVisit;
@@ -288,7 +291,23 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         if (body.groupInteraction().active() || !available(false) || !body.onGround()) { seen = null; return; }
         var current = home();
         if (current == null || home == null || !current.site.equals(home.site)) intruder = null;
-        if (current == null || !nearHome(current, body)) { offence = null; seen = null; return; }
+        if (current == null || !nearHome(current, body)) { offence = null; seen = null; seenBowl = null; return; }
+        if (body.pet().isPet() && body.pet().owner() != null) {
+            seenBowl = HomeGuard.learnAndReadBowl(body, current.site);
+            if (welcomedPeer != null && (!(body.level() instanceof net.minecraft.server.level.ServerLevel server)
+                    || !(server.getEntity(welcomedPeer) instanceof YukkuriEntity w)
+                    || !HomeGuard.isIntruder(body, current.site, seenBowl, w))) {
+                welcomedPeer = null;
+            }
+            var petIntruder = HomeGuard.findIntruder(body, current.site, seenBowl, welcomedPeer);
+            if (petIntruder != null) {
+                seen = new Seen(current, petIntruder, false);
+                return;
+            }
+        } else {
+            seenBowl = null;
+            welcomedPeer = null;
+        }
         if (offence != null && !offending(current, offence.actor)) offence = null;
         LivingEntity candidate;
         if (offence != null) candidate = offence.actor;
@@ -306,9 +325,14 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
 
     @Override protected List<Desire> wants() {
         if (guarding()) return active || body.onGround() ? List.of(offer("pile", stand.site(), stand.thief(), 95)) : List.of();
+        if (active && guardMode) return stillValid() ? List.of(offer("pet_guard", home.site, intruder.getUUID(), 88)) : List.of();
         if (active) return stillValid() ? List.of(offer(nestVisit ? "nest" : "guard", home.site, intruder.getUUID(), 85)) : List.of();
         if (seen == null || !body.onGround() || !seen.intruder.isAlive() || seen.intruder.isRemoved()
-                || seen.intruder.level() != body.level() || !visit(seen.home, seen.intruder)) return List.of();
+                || seen.intruder.level() != body.level()) return List.of();
+        boolean petGuard = body.pet().isPet() && body.pet().owner() != null && seen.intruder instanceof YukkuriEntity peer
+                && !peer.getUUID().equals(welcomedPeer) && HomeGuard.isIntruder(body, seen.home.site, seenBowl, peer);
+        if (petGuard) return List.of(offer("pet_guard", seen.home.site, seen.intruder.getUUID(), 88));
+        if (!visit(seen.home, seen.intruder)) return List.of();
         return List.of(offer(seen.nest ? "nest" : "guard", seen.home.site, seen.intruder.getUUID(), 85));
     }
 
@@ -332,7 +356,21 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         }
         if (seen == null) return false;
         var current = home();
-        if (current == null || !current.site.equals(seen.home.site) || !visit(current, seen.intruder)) { seen = null; return false; }
+        if (current == null || !current.site.equals(seen.home.site)) { seen = null; return false; }
+        if ("pet_guard".equals(offer.desire().intentId()) && seen.intruder instanceof YukkuriEntity peer
+                && HomeGuard.isIntruder(body, current.site, seenBowl, peer)) {
+            home = current;
+            intruder = peer;
+            learnedBowl = seenBowl;
+            seen = null;
+            HomeClaim.interruptDeclaration(body);
+            active = true; guardMode = true; elapsed = 0;
+            guard = new HomeGuard(body, home.site, home.refuge, learnedBowl, peer, refugeTravel);
+            EcologyMovement.halt(body);
+            guard.begin();
+            return true;
+        }
+        if (!visit(current, seen.intruder)) { seen = null; return false; }
         home = current;
         intruder = seen.intruder;
         nestVisit = seen.nest;
@@ -351,6 +389,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     @Override public boolean stillValid() {
         if (!active || body.groupInteraction().active() || pileMode != guarding() || !available(pileMode)) return false;
         if (pileMode) return true;
+        if (guardMode) return guard != null && guard.stillValid();
         var current = home();
         return current != null && current.site.equals(home.site) && visit(home, intruder) && elapsed < (nestVisit ? (aside != null ? NEST_VISIT : LOOK + PUFF + 1) : VISIT)
                 && !(intruder instanceof YukkuriEntity peer && (SocialDisposition.caringContact(body, peer) || FamilyNest.sameNest(body, peer)));
@@ -360,6 +399,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
 
     @Override public ExecutorGate.Step advance() {
         if (pileMode) stand.tick();
+        else if (guardMode) guard.tick();
         else step();
         return stillValid() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
     }
@@ -544,12 +584,19 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
 
     @Override public void end(String reason) {
         if (pileMode) endStand();
+        else if (guardMode) {
+            if (guard != null) {
+                if (guard.joined() && guard.lead() != null) welcomedPeer = guard.lead().getUUID();
+                guard.end();
+            }
+            guard = null; intruder = null;
+        }
         else endVisit();
         chaseWalk.stop();
         body.motor().cancel(this, "territory_ended");
         refugeTravel.stop();
         SurfaceApproach.stopWalking(body);
-        active = false; pileMode = false; chaseLogged = false; chaseWarned = false; ram = null; child = null; aside = null;
+        active = false; pileMode = false; guardMode = false; learnedBowl = null; chaseLogged = false; chaseWarned = false; ram = null; child = null; aside = null;
     }
 
     /** A stand cut short (it fled, fell asleep, was picked up) is taken up again where it was, as long as it still matters. */

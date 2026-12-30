@@ -546,7 +546,9 @@ def changed_files(rev):
     def git(*args):
         return subprocess.check_output(['git', *args], cwd=ROOT).decode('utf-8').split('\0')
     return set(git('diff', '--name-only', '-z', rev, '--')+
-               git('ls-files', '--others', '--exclude-standard', '-z'))-{''}
+               # `git status`, not `ls-files --others`: the latter walks a sparse worktree's 95000 voice files for minutes.
+               [entry[3:] for entry in git('--no-optional-locks', 'status', '--porcelain', '-z', '--untracked-files=all', '--no-renames')
+                if entry.startswith('?? ')])-{''}
 
 
 def affected(rows, files):

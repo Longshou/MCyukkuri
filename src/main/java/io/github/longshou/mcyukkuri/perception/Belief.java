@@ -1,11 +1,15 @@
 package io.github.longshou.mcyukkuri.perception;
 
+import java.util.UUID;
+
 /** What a body believes about a fixture it knows of: pure state rules; {@link FixtureBelief} holds them. */
 public final class Belief {
     public enum State { FULL, EMPTY, UNKNOWN }
 
-    /** The last look: when, and whether the fixture held what the body wants. */
-    public record Entry(long tick, boolean stocked) {}
+    /** The last look: when, whether the fixture held what the body wants, and who was seen/heard stocking it (if known). */
+    public record Entry(long tick, boolean stocked, UUID filler) {
+        public Entry(long tick, boolean stocked) { this(tick, stocked, null); }
+    }
 
     /** Ticks an "empty" look stays believed: long when content, short when the need is pressing. */
     private static final int DECAY_CALM = 2400, DECAY_URGENT = 300;

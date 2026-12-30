@@ -391,7 +391,9 @@ def changed_files(tree):
     """Every file this package changed: committed since origin/main, plus uncommitted and untracked files."""
     paths = set(git(tree, 'diff', '--name-only', 'origin/main...HEAD').splitlines())
     paths |= set(git(tree, 'diff', '--name-only', 'HEAD').splitlines())
-    paths |= set(git(tree, 'ls-files', '--others', '--exclude-standard').splitlines())
+    # `git status`, not `ls-files --others`: the latter walks a sparse worktree's 95000 voice files for minutes.
+    paths |= {line[3:] for line in git(tree, '--no-optional-locks', 'status', '--porcelain', '--untracked-files=all',
+                                       '--no-renames').splitlines() if line.startswith('?? ')}
     return {path for path in paths if path}
 
 

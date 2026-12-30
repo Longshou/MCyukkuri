@@ -831,9 +831,17 @@ def linear(t, keys):
     return keys[-1][1]
 
 
+def turned(degrees):
+    """Rows of the turn Rz Ry Rx."""
+    (sx, cx), (sy, cy), (sz, cz) = ((math.sin(math.radians(d)), math.cos(math.radians(d))) for d in degrees)
+    return [[cz*cy, cz*sy*sx-sz*cx, cz*sy*cx+sz*sx], [sz*cy, sz*sy*sx+cz*cx, sz*sy*cx-cz*sx], [-sy, cy*sx, cy*cx]]
+
+
 def scene_take(take, clips, times, args, views, stage):
     """The frames of one take of a staged scene, a list per camera: several bodies, each through its own chain of clips on its own clock (`steps`:
-    [clip, seconds] or [clip, seconds, from]), and the props they carry or that lie on the ground."""
+    [clip, seconds] or [clip, seconds, from]), and the props they carry or that lie on the ground. An actor with `remains` (a form of
+    remains_forms.json) lies dead in that form. A prop with `poses` ([seconds, [x, y, z, pitch, yaw, roll, size]], turned in the game's ZYX
+    order) moves by them; `unit` draws only the parts of that one unit."""
     assets = ROOT/'src/main/resources/assets/mcyukkuri'
     library = read(assets/'yukkuri_presentation/face_library.json')
     actors, textures = [], []
@@ -877,6 +885,14 @@ def scene_take(take, clips, times, args, views, stage):
         a.update(clip=schedule[0], clipSchedule=schedule, clipTimes=clocks)
         if any(blends):
             a['blendSchedule'] = blends
+        if 'remains' in spec:
+            form = read(assets/'yukkuri_presentation/remains_forms.json')['forms'][spec['remains']]
+            a.update(face=form['face'], slots=[len(textures)], form=[*form['scale'], form.get('roll', 0)])
+            textures.append((assets/'textures/entity'/model/f'remains_{spec["remains"]}.png', None, [0, 0], [1, 1]))
+            if 'track' in spec:
+                a['track'] = [linear(t, spec['track']) for t in times]
+            actors.append(a)
+            continue
         if 'faces' in spec:   # [seconds, face], drafts included, on the clock of the scene
             a['faceTrack'] = [[face for at, face in spec['faces'] if at <= t][-1] for t in times]
             faces |= set(a['faceTrack'])
@@ -906,8 +922,16 @@ def scene_take(take, clips, times, args, views, stage):
         actors.append(a)
     for prop in take.get('props', []):
         path, slots = prop_images(prop['mesh'])
+        shown = lambda t: prop.get('from', 0) <= t < prop.get('until', math.inf)
+        if 'poses' in prop:
+            rows = []
+            for t in times:
+                x, y, z, *turn, size = linear(t, prop['poses'])
+                rows.append([[*(size*v for v in line), at] for line, at in zip(turned(turn), (x, y, z))] if size and shown(t) else None)
+            actors.append(dict(id=prop['mesh'], prop=True, path=path, clip=None, offset=[0, 0, 0], slots=slots, scale=1, yaw=0, rows=rows, unit=prop.get('unit')))
+            continue
         actors.append(dict(id=prop['mesh'], prop=True, path=path, clip=None, offset=prop['at'], slots=slots, scale=1, yaw=prop.get('yaw', 0),
-                           sizes=[prop.get('size', 1) if prop.get('from', 0) <= t < prop.get('until', math.inf) else 0 for t in times]))
+                           sizes=[prop.get('size', 1) if shown(t) else 0 for t in times]))
     cameras = [dict(az=math.radians(v['angle'][0]), el=math.radians(v['angle'][1]), center=v['center'], radius=v['radius']) for v in views]
     return raster(ROOT, actors, textures, times, stage, args.size, [0, 0], args.node,
                   dict(camera=cameras[0], views=cameras, floor=take.get('floor', [-48, 48, -48, 48]), step=1/args.fps, clocks=times))   # one clock through all its clips, so the hair swings on from one into the next

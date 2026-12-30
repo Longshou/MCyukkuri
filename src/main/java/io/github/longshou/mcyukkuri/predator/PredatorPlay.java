@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -87,6 +88,9 @@ final class PredatorPlay {
     /** The lift-and-drop after a snatch: -1 outside it, the stage (0 climb, 1 hover, 2 drop clip), the prey's own ground and the taunting hover left. */
     private int liftTicks = -1, liftStage, liftHover;
     private double liftGround;
+    /** Visible stop beat after a non-lethal play stop (tired sleepy, soaked confused_small). */
+    private String stopCueFace = "";
+    private int stopCueTicks;
 
     PredatorPlay(YukkuriEntity animal, PredatorLife life) { this.animal = animal; this.life = life; }
 
@@ -95,8 +99,10 @@ final class PredatorPlay {
     void reset() {
         playful = false; playStarted = false; playNips = 0; nipTicks = -1; nipDealt = false; nipWatchTicks = -1;
         playMove = lastPlayMove = null; skimHeading = null; swatTicks = -1; swatHit = false; pinGrounded = false;
-        nipSide = 0; nipAhead = null;
+        nipSide = 0; nipAhead = null; stopCueFace = ""; stopCueTicks = 0;
     }
+    /** Brief visible stop-reason face after a non-lethal play stop (water, energy). */
+    String stopFace() { return stopCueTicks > 0 ? stopCueFace : ""; }
     /** True while the whole pursuit reads as play. */
     boolean playing() { return playful; }
     /** The one amused face the whole tease holds while any of its beats is on. */
@@ -121,6 +127,7 @@ final class PredatorPlay {
     /** The passive clock: a nip clip started just before an interruption still runs its own beat. */
     void tickNip() {
         if (nipTicks >= 0 && ++nipTicks >= ClipMarkers.of(NIP_CLIP).length()) nipTicks = -1;
+        if (stopCueTicks > 0 && --stopCueTicks == 0) stopCueFace = "";
     }
     /** True while the hunter hangs back watching the prey it has just nipped. */
     boolean watching() { return nipWatchTicks > 0; }
@@ -136,6 +143,7 @@ final class PredatorPlay {
     }
     /** Takes this approach pass when the playful hunter has already picked a level move for it; false for the stoop. */
     boolean approachMove(YukkuriEntity target, boolean cooled, double horizontal) {
+        if (playful && animal.life().nutrition() < playFloor()) endPlay("hunger");
         if (playful && playMove == null) choosePlayMove(target);
         if (playMove == PredatorPlayMove.Move.NIP) { nipApproach(target, cooled, horizontal); return true; }
         if (playMove == PredatorPlayMove.Move.SWAT) { skimApproach(target, cooled, horizontal); return true; }
@@ -324,7 +332,8 @@ final class PredatorPlay {
         else life.directFlight(life.withdrawGoal, .75);
         if (--nipWatchTicks > 0) return;
         life.withdrawGoal = null;
-        if (playStarted && life.ticks >= playUntil) endPlay("budget");
+        if (playful && animal.life().nutrition() < playFloor()) endPlay("hunger");
+        else if (playStarted && life.ticks >= playUntil) endPlay("budget");
         if (playful) choosePlayMove(target);
         life.setPass(playMove == PredatorPlayMove.Move.NIP ? PredatorLife.Pass.APPROACH : PredatorLife.Pass.WITHDRAW);
     }
@@ -340,15 +349,16 @@ final class PredatorPlay {
     private void choosePlayMove(YukkuriEntity target) {
         var p = animal.life().personality();
         boolean swat = swatFeasible(target), pin = pinFeasible(target), lift = liftFeasible(target);
+        boolean adult = animal.family().adult(), elder = animal.family().elder();
         double satiety = Temperament.ramp(animal.life().nutrition(), playFloor(), life.huntLine());
         var flavour = animal.getVariant() == YukkuriVariant.FLANDRE ? PredatorPlayMove.Flavour.INNOCENT : PredatorPlayMove.Flavour.HAUGHTY;
         PredatorPlayMove.Move previous = lastPlayMove;
         playMove = PredatorPlayMove.choose(flavour, previous, swat, pin, lift,
-                p.boldness(), p.friendliness(), p.selfControl(), satiety, animal.getRandom().nextDouble());
+                p.boldness(), p.friendliness(), p.selfControl(), satiety, adult, elder, animal.getRandom().nextDouble());
         lastPlayMove = playMove;
         skimHeading = null;
-        GameplayLog.event(animal, "predator", "play move chosen move={} swat={} pin={} lift={} last={} flavour={} boldness={} friendliness={} self_control={} satiety={}",
-                playMove, swat, pin, lift, previous, flavour, p.boldness(), p.friendliness(), p.selfControl(), satiety);
+        GameplayLog.event(animal, "predator", "play move chosen move={} swat={} pin={} lift={} last={} flavour={} boldness={} friendliness={} self_control={} satiety={} adult={} elder={}",
+                playMove, swat, pin, lift, previous, flavour, p.boldness(), p.friendliness(), p.selfControl(), satiety, adult, elder);
     }
     /** The swat needs the prey clear of water and one body's height of open air above it. */
     private boolean swatFeasible(YukkuriEntity target) {
@@ -502,11 +512,12 @@ final class PredatorPlay {
         Vec3 apart = target.position().subtract(animal.position());
         double reach = (animal.getBbWidth() + target.getBbWidth()) * .5 + WING_REACH;
         boolean alongside = apart.y <= animal.getBbHeight() && apart.y + target.getBbHeight() >= -WING_REACH;
-        if (apart.horizontalDistanceSqr() > reach * reach || !alongside || !life.seesPrey(target)) {
+        if (apart.horizontalDistanceSqr() > reach * reach || !alongside || !life.seesPrey(target)
+                || animal.getRandom().nextDouble() < PredatorPlayMove.youngClumsyWhiff(animal.family().adult())) {
             if (last) {
                 swatHit = true;
-                GameplayLog.event(animal, "predator", "swat whiffed prey={} distance={} reach={} rise={}",
-                        target.getUUID(), Math.sqrt(apart.horizontalDistanceSqr()), reach, apart.y);
+                GameplayLog.event(animal, "predator", "swat whiffed prey={} distance={} reach={} rise={} adult={}",
+                        target.getUUID(), Math.sqrt(apart.horizontalDistanceSqr()), reach, apart.y, animal.family().adult());
             }
             return false;
         }
@@ -764,7 +775,8 @@ final class PredatorPlay {
         var p = animal.life().personality();
         double patience = Temperament.ramp(p.selfControl(), 25, 85);
         double warmth = Temperament.ramp((p.boldness() + p.friendliness()) / 2.0, 30, 80);
-        return life.huntLine() - (PLAY_SPAN_BASE + PLAY_SPAN_PATIENT * patience + PLAY_SPAN_WARMTH * warmth);
+        double ageScale = PredatorPlayMove.agePlaySpan(animal.family().adult(), animal.family().elder());
+        return life.huntLine() - (PLAY_SPAN_BASE + PLAY_SPAN_PATIENT * patience + PLAY_SPAN_WARMTH * warmth) * ageScale;
     }
     /** How many hunt-elapsed {@link PredatorLife#ticks} a decided play lasts before the next landed hit is the real kill. */
     private int playBudget() {
@@ -772,7 +784,24 @@ final class PredatorPlay {
         double patience = Temperament.ramp(p.selfControl(), 25, 85);
         double warmth = Temperament.ramp((p.boldness() + p.friendliness()) / 2.0, 30, 80);
         double satiety = Temperament.ramp(animal.life().nutrition(), playFloor(), life.huntLine());
-        return (int) Math.round((PLAY_TICKS_BASE + PLAY_TICKS_PATIENT * patience + PLAY_TICKS_WARMTH * warmth) * (.5 + .5 * satiety));
+        double ageScale = PredatorPlayMove.ageBudgetScale(animal.family().adult(), animal.family().elder());
+        return (int) Math.round((PLAY_TICKS_BASE + PLAY_TICKS_PATIENT * patience + PLAY_TICKS_WARMTH * warmth) * (.5 + .5 * satiety) * ageScale);
+    }
+    /** Logs and (for water/energy) shows a short visible face cue when play stops so the player sees why it ended. */
+    private void showStopCue(String reason) {
+        String face = switch (reason) {
+            case "energy" -> "sleepy";
+            case "water" -> "confused_small";
+            case "hunger" -> StateOverrides.activity("hunt.stare");
+            case "wounded_finish", "budget" -> StateOverrides.activity("hunt.tease");
+            default -> "";
+        };
+        if ("energy".equals(reason) || "water".equals(reason)) {
+            stopCueFace = face;
+            stopCueTicks = 40;
+        }
+        if (!face.isEmpty())
+            GameplayLog.event(animal, "predator", "play stop cue reason={} face={}", reason, face);
     }
     /** Decided once, as a predation pursuit begins (never a retaliation), from the hunter's own hunger: a not-very-hungry
      *  hunter (nutrition at or above {@link #playFloor()}) means to play with this catch, so the whole pursuit reads as play
@@ -785,8 +814,8 @@ final class PredatorPlay {
         playStarted = false;
         playStart = life.ticks;
         if (playful || rearing)
-            GameplayLog.event(animal, "predator", "play intended={} nutrition={} floor={} rearing={}",
-                    playful, animal.life().nutrition(), floor, rearing);
+            GameplayLog.event(animal, "predator", "play intended={} nutrition={} floor={} rearing={} adult={} elder={}",
+                    playful, animal.life().nutrition(), floor, rearing, animal.family().adult(), animal.family().elder());
     }
     /** Starts the play budget clock on the first landed playful contact of whichever move opened play. */
     private void beginPlayClock(PredatorPlayMove.Move firstMove) {
@@ -836,6 +865,7 @@ final class PredatorPlay {
             return;
         }
         GameplayLog.event(animal,"predator","play ended reason={} nips={} ticks={}", reason, playNips, life.ticks - playStart);
+        showStopCue(reason);
         if (resetNips) playNips = 0;
         playful = false;
     }

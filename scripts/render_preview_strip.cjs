@@ -163,7 +163,15 @@ const posed=(clock,frame)=>{
   }
   if(a.pose)a.pose.approach=a.tends!=null?approach(a,actors[a.tends],frame):null;
   const raw=a.pose?a.pose.frame(clip,t):a.model.vertices;
-  const parts=a.pose?[{start:0,count:raw.length/8,slot:a.faceSlots?a.faceSlots[selectedFace]:a.slots[a.face?phase:0]}]:a.model.parts.map((p,i)=>({...p,slot:a.slots[i]}));
+  // A dead body in one of the remains forms: squashed, then tilted about its ground contact (RemainsRenderer.drawPose).
+  if(a.form){
+   const [sx,sy,sz,roll]=a.form,q=roll*Math.PI/180,c=Math.cos(q),s=Math.sin(q);
+   for(let k=0;k<raw.length;k+=8){
+    const x=raw[k]*sx,y=raw[k+1]*sy,nx=raw[k+5]/sx,ny=raw[k+6]/sy,nz=raw[k+7]/sz,n=Math.hypot(nx,ny,nz)||1;
+    raw[k]=x*c-y*s;raw[k+1]=x*s+y*c;raw[k+2]*=sz;raw[k+5]=(nx*c-ny*s)/n;raw[k+6]=(nx*s+ny*c)/n;raw[k+7]=nz/n;
+   }
+  }
+  const parts=a.rows?[]:a.pose?[{start:0,count:raw.length/8,slot:a.faceSlots?a.faceSlots[selectedFace]:a.slots[a.face?phase:0]}]:a.model.parts.map((p,i)=>({...p,slot:a.slots[i]}));
   for(const p of parts){
    const out=p.translucent?translucent:vertices;
    for(let i=p.start;i<p.start+p.count;i++){
@@ -187,6 +195,7 @@ const posed=(clock,frame)=>{
     (p.translucent?translucent:vertices).push(...v);
    }
   });
+  if(a.rows?.[frame])placed({...a.model,parts:a.unit==null?a.model.parts:a.model.parts.map(p=>p.unit===a.unit?p:{...p,count:0})},a.slots,a.rows[frame]);   // a prop that moves in a staged scene
   if(a.pose&&a.hat)placed(a.hat.model,a.hat.slots,a.pose.hatRows);
   if(a.pose&&a.held)placed(a.held.model,a.held.slots,a.pose.heldRows);
   // Props of a staged scene carried by this body: at a rest point of its root (which moves with the pose) or on its `mouth`, each frame its own size (0: not there; upright: in the world, else of the body).
