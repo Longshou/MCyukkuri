@@ -242,18 +242,31 @@ final class FillingLumps {
             body.turnBefore.slerp(body.turn, body.landed < 0 ? partial : 1, turn);
             stack.pushPose();
             stack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-            draw(body, turn, size, ground, stack.last(), LevelRenderer.getLightColor(level, BlockPos.containing(at.x, at.y + .05, at.z)), buffers);
+            draw(body.course.asset, body.shape, body.lump.shape(), turn, size, ground, stack.last(), LevelRenderer.getLightColor(level, BlockPos.containing(at.x, at.y + .05, at.z)), buffers);
             stack.popPose();
         }
     }
 
-    /** Flat facets in the four painted tones of the filling (textures/props/core_filling_<palette>.png), lit from above as every prop is painted. */
-    private static void draw(Body body, Quaternionf turn, Vector3f size, float ground, PoseStack.Pose pose, int light, MultiBufferSource buffers) {
-        var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(MCYukkuri.id("textures/props/" + HairWoundAssets.lumpLook(body.course.asset) + ".png")));
-        var points = new Vector3f[body.shape.length];
+    /** One small bit of the filling of {@code asset} in the air, {@code radius} in blocks; {@code seed} keeps its shape. */
+    static void bit(String asset, int seed, float radius, PoseStack.Pose pose, int light, MultiBufferSource buffers) {
+        draw(asset, BITS[seed & BITS.length - 1], seed, new Quaternionf().rotationXYZ(seed, seed * .7f, 0), new Vector3f(.94f, 1.1f, .94f).mul(radius),
+                Float.NEGATIVE_INFINITY, pose, light, buffers);
+    }
+    private static final Vector3f[][] BITS = {Gush.shape(1), Gush.shape(2), Gush.shape(3), Gush.shape(4)};
+
+    /**
+     * In the four painted tones of the filling (textures/props/core_filling_<palette>.png), lit from above as every prop is painted. The
+     * tones follow the round of the lump, not its single facets, and carry all of the shading: soft paste, not a cut stone.
+     */
+    private static void draw(String asset, Vector3f[] shape, long seed, Quaternionf turn, Vector3f size, float ground, PoseStack.Pose pose, int light,
+                             MultiBufferSource buffers) {
+        var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(MCYukkuri.id("textures/props/" + HairWoundAssets.lumpLook(asset) + ".png")));
+        var points = new Vector3f[shape.length];
+        var round = new Vector3f[shape.length];
         for (int i = 0; i < points.length; i++) {
-            points[i] = turn.transform(new Vector3f(body.shape[i])).mul(size);
+            points[i] = turn.transform(new Vector3f(shape[i])).mul(size);
             if (ground >= 0) points[i].y = Math.max(points[i].y + size.y * .62f, ground);
+            round[i] = new Vector3f();
         }
         var facets = Gush.facets();
         var normal = new Vector3f();
@@ -261,17 +274,22 @@ final class FillingLumps {
         for (int f = 0; f < facets.length; f += 3) {
             Vector3f a = points[facets[f]], b = points[facets[f + 1]], c = points[facets[f + 2]];
             normal.set(b).sub(a).cross(edge.set(c).sub(a));
-            if (normal.lengthSquared() < 1e-16f) continue;
+            for (int corner = 0; corner < 3; corner++) round[facets[f + corner]].add(normal);
+        }
+        for (int f = 0; f < facets.length; f += 3) {
+            Vector3f a = points[facets[f]], b = points[facets[f + 1]], c = points[facets[f + 2]];
+            normal.set(round[facets[f]]).add(round[facets[f + 1]]).add(round[facets[f + 2]]);
+            if (normal.lengthSquared() < 1e-20f) continue;
             normal.normalize();
             float lit = normal.y * .85f + Math.abs(normal.x * .35f + normal.z * .4f) * .5f;
             // Bits of bean break the even tone; 0 deep, 1 lit, 2 wet, 3 base in the strip.
-            boolean bean = (f * 7 + body.lump.shape() & 63) < 7;
-            int tone = lit > .93f ? 2 : lit > .3f ? bean ? 3 : 1 : lit > -.25f ? bean ? 0 : 3 : 0;
+            boolean bean = (f * 7 + seed & 63) < 5;
+            int tone = lit > .84f ? 2 : lit > 0 ? bean ? 3 : 1 : lit > -.45f ? 3 : 0;
             float u = (tone + .5f) / 16;
             for (int corner = 0; corner < 4; corner++) {
                 var p = corner == 0 ? a : corner == 1 ? b : c;
                 buffer.addVertex(pose.pose(), p.x, p.y, p.z).setColor(255, 255, 255, 255).setUv(u, .5f)
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
             }
         }
     }

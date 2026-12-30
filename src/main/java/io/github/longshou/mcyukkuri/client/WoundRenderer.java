@@ -454,7 +454,7 @@ final class WoundRenderer {
             }
             SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
         }
-        // Wet filling remains at an open outlet; squeeze clefts draw their own crisp filling & lower bead in SqueezeCleftRenderer.
+        // Wet filling remains at an open outlet; a crack from squeezing has its own drawn on the skin (HairWoundRenderer).
         if(healthFraction>0)for(int i=0;i<wounds.size();i++){var w=wounds.get(i);if(w.kind()==WoundKind.TEAR&&!w.squeezeCrack()&&BodySigns.open(w)&&mesh.valid(w)
                 &&(geometry.cavity==null||!geometry.cavity.opening.contains(mesh.anchor(w)))){
             var hit=mesh.displaySite(w).hit();pointNormal(geometry,hit,geometry.na);point(geometry,hit,.09f,geometry.na,geometry.a);stack.pushPose();stack.translate(geometry.a.x/16,geometry.a.y/16,geometry.a.z/16);float s=house?.035f:.10f;

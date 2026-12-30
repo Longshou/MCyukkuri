@@ -72,8 +72,6 @@ public final class Gush {
     }
     public static final int HEAP_TICKS = 260;
 
-    /** How wide the splat under a heap has run by then, against its full width. */
-    public static float spread(float age) { return .5f + .25f * ease(age / 3) + .25f * ease((age - 6) / 38); }
 
     public static float ease(float q) {
         q = Math.clamp(q, 0, 1);
@@ -123,8 +121,8 @@ public final class Gush {
         var sharp = new float[8];
         for (int i = 0; i < folds.length; i++) {
             folds[i] = new Vector3f((float) random.nextGaussian(), (float) random.nextGaussian(), (float) random.nextGaussian()).normalize();
-            high[i] = .25f + .3f * random.nextFloat();
-            sharp[i] = 4 + 5 * random.nextFloat();
+            high[i] = .16f + .22f * random.nextFloat();
+            sharp[i] = 3 + 4 * random.nextFloat();
         }
         float longer = 1 + .25f * random.nextFloat(), mean = 0;
         var out = new Vector3f[BALL.length];

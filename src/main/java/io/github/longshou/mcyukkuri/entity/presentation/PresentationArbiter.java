@@ -459,6 +459,9 @@ public final class PresentationArbiter {
             clearPreemptionState();
             overrideNow=true;
             var pose=e.operations().pose();
+            // A mouth its own filling is pressed into can show no other answer.
+            String pressed=e.operations().pressedMouth();
+            if(!pressed.isEmpty())return physical(pressed);
             String answer=state.reactionFace();
             // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
             if(!answer.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,GRIP,SLIDE->true;default->false;})return physicalFace(reaction(answer));

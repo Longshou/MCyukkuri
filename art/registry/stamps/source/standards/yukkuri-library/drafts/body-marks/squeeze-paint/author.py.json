@@ -1,0 +1,32 @@
+{
+  "format": 2,
+  "id": "source:standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py",
+  "path": "standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py",
+  "args": [],
+  "code": {
+    "standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py": "71d66f7a124d9064e89f9ef43991088c9da34023"
+  },
+  "inputs": {
+    "files": {
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f",
+      "standards/yukkuri-library/drafts/body-marks/squeeze-paint/draw.py": "6bb0513f058b62b23be103df6dac8a5428f0840d"
+    }
+  },
+  "outputs": {
+    "buckets": {
+      "src/main/resources/assets/mcyukkuri/textures/": "b008044f2cdf69109acd008f4ba1618bc401191471c00d87e157a236d0079df7"
+    }
+  },
+  "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hair_wounds.json"
+  ],
+  "reads": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hair_wounds.json": "e71f879e3a4ac64c0799881189a11efc3b037488"
+    }
+  },
+  "listed": {},
+  "producers": {
+    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py": "acfecdc7730b1027"
+  }
+}

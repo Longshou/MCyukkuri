@@ -949,7 +949,8 @@ public final class BodyLife {
         boolean continuousLoss=LEAK.equals(cause)||"squeeze_vomit".equals(cause)||"mold".equals(cause)||"burn".equals(cause);
         boolean throttledSqueeze="squeeze".equals(cause);
         long now=entity.level().getGameTime();
-        boolean mute=continuousLoss||(throttledSqueeze&&now-lastHurtFlashTick<FLASH_COOLDOWN_TICKS);
+        // No red flash covers the filling while it comes out of the mouth.
+        boolean mute=continuousLoss||throttledSqueeze&&(stainRun>0||now-lastHurtFlashTick<FLASH_COOLDOWN_TICKS);
         if(dying==0&&!settled&&entity.operations().squeezing()
                 &&("squeeze".equals(cause)||"squeeze_vomit".equals(cause)||LEAK.equals(cause))
                 &&amount>=entity.getHealth()-0.05f){

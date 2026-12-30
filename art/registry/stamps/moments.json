@@ -11,7 +11,7 @@
     "scripts/export_moments.py": "6e14f8720537cac8cbff3c64a3095bd1c976cf8c",
     "scripts/face_catalog_data.py": "333ebe7765de14a46fa9043b56ebaec0d346e136",
     "scripts/face_usage.py": "329d2b7aaaeb7f1643619917e7ecf154e9b6b492",
-    "scripts/pose_check.py": "ebdd705b7f567a635dcf13c4f32b7d5bad09f3bf",
+    "scripts/pose_check.py": "137cf0b8482325038c677a0928becbef61ae5a2e",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
@@ -24,9 +24,10 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/HairParts.java": "bc53245443d1b1b89c4d8f2179b3dfd17dc85d74",
     "src/main/java/io/github/longshou/mcyukkuri/body/ModelFingerprint.java": "8f2824c61bb00e89d648e8a5525d56a2a83221a4",
     "src/main/java/io/github/longshou/mcyukkuri/body/SkinDecal.java": "cd8c60db493dfb8e94e3a146f8b8f1443a5e884d",
+    "src/main/java/io/github/longshou/mcyukkuri/body/SkinInk.java": "f33587f87ac0382c4144b72ad5c190dc38baa6f8",
     "src/main/java/io/github/longshou/mcyukkuri/body/SqueezeMarks.java": "f9bdca97db4bb0ba21882af770edab002e8c626c",
     "src/main/java/io/github/longshou/mcyukkuri/body/SurfaceMark.java": "06c8d95ed1b9e2896ca9fbf96d03f9cc7347dd89",
-    "src/main/java/io/github/longshou/mcyukkuri/body/WoundInk.java": "17849702d3ea5e7895bd95977512805f0874550d",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundInk.java": "2d7a5ac91192c7e394ad3506b4ad72cbc51f76e9",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundKind.java": "46f3df5b07eb543722287e47ed5e0e45ec7e4e35",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundMotion.java": "6bca79685c0d83eab277e51c549729acba953cb2",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundProfiles.java": "79e914df40ba0892552540ffa03e1232193b1af1",
@@ -54,7 +55,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/BirthCourse.java": "585b98ce6b795c6fdbe84180f3df081368e945f0",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BirthOpening.java": "3dcd56c541c3a057fc787e8bb83553965971f590",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BirthWay.java": "5721d0b1b232818846cad48aee947c6ddf63ce5a",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/BodyEffectLook.java": "0f250e6b95eb194ca3dd4d18be037e55857908cd",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/BodyEffectLook.java": "56f9484e37ebda875d7f5622bdfc4bb422ee2d4c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BraidClearance.java": "72d6cfc3520ac75c7ea61787266d0fdbc58120be",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BrimTip.java": "b0b99df6e395728bc05239f1b438d3505ae4f659",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ClipBlend.java": "4134957580ef1c1e9d91267c97445098d5bf6a91",
@@ -65,6 +66,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/DishFit.java": "4a63e7ca73890c8260e838b352115ef0a43dbfe3",
     "src/main/java/io/github/longshou/mcyukkuri/pose/EmoteCue.java": "3aaa741e8443d1d6b468187f09786804cea56422",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Fine.java": "ba8a3ac6d14561339c905464cf3531744d2795bd",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Gush.java": "d6811165f3c16563f962e6b5465ae7987acdb79f",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HairLod.java": "7bdafdab5d717003beb078f9ae36418ff4b1880c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java": "c8df1971db781193f997f5848c401a4dd1dd8004",
     "src/main/java/io/github/longshou/mcyukkuri/pose/IceShell.java": "cbe6e6337fa368814087c409f0893541af57228f",
@@ -85,7 +87,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/SoftSkin.java": "9b9f2aee635657d64305b2515101341778a35d1a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Splice.java": "54c4a1032abff18b69670434a0bd8631246362a0",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SplitMesh.java": "3b0304fd5eaeb1fc35633fc5105816eb9ce27225",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/SqueezeDeform.java": "d4febb76f14cdeae5a7c0b952b240d0136118bde",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/SqueezeDeform.java": "426f1279754d39b1cb8ca5bd187d25cafe9193c2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SqueezeStruggle.java": "47ff89990682fc985aba7e7c56ab75e0c54f72c9",
     "src/main/java/io/github/longshou/mcyukkuri/pose/TrunkBow.java": "c37e0118f8b661cc149beb79140db6ae667f70f7",
     "src/main/java/io/github/longshou/mcyukkuri/pose/WallYield.java": "080c5e812c4367bf7908335b2a4207b0ccdea9e3",
@@ -97,10 +99,10 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "b2798e15b9b25295477db5a706fccbcd97702938",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "3f9f8e813b8b9663be7a2f924c3e631e97260d2a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "64d230013297466632b841f7307b7e50ca4cd1d3",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "dbeb510181d76b76ca4c42e0eac837d292993ef4",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewActor.java": "10a48da5e8827808e64a79ace9a7d019b6dcd7cf",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "0290d86d887f98a87f4d2b85762d88a4c9a2f5d9",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "8cc86491e417e37329badcab445a0bd4178a8205",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "2906ad42039dc256ce0eef7f5e459f9034e89594",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "29681d44eba919332cf469dff3156becfc51295c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewPair.java": "915321938b0213016ec28cdbd4b312685f4c2286",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d"
   },
@@ -140,7 +142,7 @@
       "standards/yukkuri-library/presentation/emotions.json": "4ecd7388916d447314e1a198d636f089e24e4ac7",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
       "standards/yukkuri-library/presentation/moments.json": "aa0d88b25cfed5979f996eb68f85c880fb985f13",
-      "standards/yukkuri-library/presentation/state_overrides.json": "e6c31dde6e730786043bac1e1160e18a459b99fd",
+      "standards/yukkuri-library/presentation/state_overrides.json": "216f5612c8d53269c7fa2426964994c84b57c10a",
       "standards/yukkuri-library/presentation/transitions.json": "48d637418e6c6becbda5aa0bc71dccd48ef2e560"
     }
   },
@@ -149,7 +151,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "e49505a1ff2f0148b81c7bdd42b1df19bcadd016",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "08981bec615d3db8fc023bbac5a8b60e5ead2532",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "c9163285d1cbb0af833deddd0896e91c919188e2"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "e96a6bf1ad7b3117b1ae40a8baec75e714ef0fa6"
     }
   },
   "read_patterns": [
@@ -237,7 +239,7 @@
       "standards/yukkuri-library/expressions/presets/": "a5411b358c506af08a07e7884a91cf6e14ec091ed108e4adc78706ab309b729f",
       "standards/yukkuri-library/motions/": "f0e42a63207136b3c38b20205a28e2d79355fcc464d18fd90fcabbee664ae9c6",
       "standards/yukkuri-library/motions/variants/lore/": "54ce65f15c6f6f5743775151bb0e99a960cc4cc93c8bbea979ceaac880a5b1e1",
-      "standards/yukkuri-library/presentation/": "5e5f23dca3633aa9a04d756625b8cf5062b8fe43c82b96afaa33262d76c2ae07"
+      "standards/yukkuri-library/presentation/": "a86bc2d7962244476b5a099fa38fb310eeecc3db6d2299c2ae4c255cc0e8c30b"
     }
   },
   "listed": {

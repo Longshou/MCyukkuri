@@ -329,8 +329,7 @@ public final class BodyEffectsRenderer {
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(fragment.position));
             pose.pushPose();
             pose.translate(fragment.position.x - camera.x, fragment.position.y - camera.y, fragment.position.z - camera.z);
-            pose.scale(fragment.size, fragment.size, fragment.size);
-            PropModels.renderAs("core_filling", HairWoundAssets.lumpLook(fragment.asset), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+            FillingLumps.bit(fragment.asset, (int) (fragment.size * 4096), fragment.size * .106f, pose.last(), light, buffers);
             pose.popPose();
         }
         buffers.endBatch();

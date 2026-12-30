@@ -4,9 +4,7 @@
   "path": "art/props/body-marks/core_filling.py",
   "args": [],
   "code": {
-    "art/props/body-marks/core_filling.py": "287f99736ded8c23b79fc9401421525499550907",
-    "standards/yukkuri-library/expressions/derived/faces.py": "34c615f7636fd360d56d2c5be7997b4dd48de2fa",
-    "standards/yukkuri-library/tools/face_palette.py": "000ed1471537683edf92699032215e82c26cc545"
+    "art/props/body-marks/core_filling.py": "196b7d1b1533571e5d083883f1b6567bff503fd7"
   },
   "inputs": {
     "files": {
@@ -19,7 +17,6 @@
   },
   "outputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/textures/effects/leak_splat.png": "672323c96c3ebb9ab80c8892c2293d3039a03bfd",
       "src/main/resources/assets/mcyukkuri/textures/props/core_filling.png": "9b933771e93477990ded16e290ade7f6593de9e5",
       "src/main/resources/assets/mcyukkuri/textures/props/core_filling_black_bean.png": "8eb6e5428fe5e9f5d44920eeaf7c8d380e645c5e",
       "src/main/resources/assets/mcyukkuri/textures/props/core_filling_chocolate.png": "73c6982500a2c202b95a9c32d51231a76d9a4d27",

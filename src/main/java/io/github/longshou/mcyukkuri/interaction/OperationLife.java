@@ -275,6 +275,12 @@ public final class OperationLife {
     public boolean heldBy(Player player){return table==null&&pose!=Pose.NONE&&remaining==OperationRules.UNTIL_LET_GO&&player.getUUID().equals(operator);}
     /** Whether the hand that has it now has squeezed it. */
     public boolean squeezedInHand(){return inHand()&&squeezed;}
+    /** What the filling pressed up by the hand does to its mouth, a state of the face table: gathering in the cheeks, coming out, or out ("" none of it). */
+    public String pressedMouth(){
+        if(limpInHand)return "";
+        if(gushFaceTicks>0)return gushFaceTicks>Gush.SLACK_TICKS?"operation.gushing":"operation.gushed";
+        return SqueezeMarks.cheekFillFor(vomitBuildup)>=.35f?"operation.cheeks_full":"";
+    }
     /** Whether the hand is actively squeezing a living body (not yet burst/limp). */
     public boolean squeezing(){return pose==Pose.GRIP&&!limpInHand;}
     /** Whether a burst squeeze victim is hanging limp in the hand awaiting put-down. */
@@ -1049,7 +1055,7 @@ public final class OperationLife {
                 entity.body().setSqueezeStruggle(sm.intensity(), SqueezeStruggle.styleFlags(sm));
                 if (pose == Pose.GRIP && entity.isAlive() && !entity.body().dying()) {
                     boolean glazing = SqueezeMarks.isSqueezeGlazing(healthRatio, entity.body().wounds());
-                    if (gushFaceTicks == 0 && SqueezeMarks.cheekFillFor(vomitBuildup) < 0.35f && squeezeTicks % 16 == 0) {
+                    if (squeezeTicks % 16 == 0) {
                         if (glazing) entity.showReaction("glazed_teary", "", FaceRules.Tier.SHORT, actor);
                         else if (sm.active()) entity.showReaction(sm.gritTeeth() ? "squeezed_frown" : "squeezed_sob", "", FaceRules.Tier.SHORT, actor);
                     }
@@ -1128,7 +1134,7 @@ public final class OperationLife {
                     }
                     // Hard pressure pushes filling up into the cheeks, holds back briefly, then gushes out the mouth (repeats while pressed).
                     if (!limpInHand && entity.isAlive() && !entity.profile().houseBody() && squeezeTicks >= 10) {
-                        if (gushFaceTicks > 0 && --gushFaceTicks == Gush.SLACK_TICKS) entity.showReaction("teary_frown", "", FaceRules.Tier.SHORT, actor);
+                        if (gushFaceTicks > 0) gushFaceTicks--;
                         float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                         float vomitTrait = io.github.longshou.mcyukkuri.entity.SpeciesTraits.of(entity.getVariant()).vomit();
                         // Nothing gathers behind a mouth that is still emptying.
@@ -1142,12 +1148,9 @@ public final class OperationLife {
                             if (lost > 0f && !entity.body().dying()) {
                                 gushFaceTicks = Gush.OPEN_TICKS + Gush.SLACK_TICKS;
                                 entity.body().setSqueezeCheekFill(0f);
-                                entity.showReaction("squeezed_sob", "", FaceRules.Tier.SHORT, actor);
                                 GameplayLog.event(entity, "interaction", "squeeze vomit; actor={} lost={} health={} trait={} force={}",
                                         operator, round2(lost), round2(entity.getHealth()), round2(vomitTrait), round2(force));
                             }
-                        } else if (cheekFill >= 0.35f && gushFaceTicks == 0 && squeezeTicks % 8 == 0) {
-                            entity.showReaction("mouth_full_worried", "", FaceRules.Tier.SHORT, actor);
                         }
                     }
                     if (!limpInHand && entity.isAlive() && !entity.body().dying()
