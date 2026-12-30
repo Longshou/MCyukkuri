@@ -5,8 +5,9 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 
 /**
  * Being left alone (docs/features/behavior-and-mind.md 情绪链): babies and juveniles with no kin, peaceful yukkuri or
- * kind human seen or heard near grow restless within a few game hours, keep growing, and reach 非油症 after about three
- * to five days (shifted by character). Subadults fade smoothly to zero; grown ones suffer nothing at all from living alone.
+ * kind human seen or heard near grow restless within a few game hours, keep growing, and seek company. Target unease levels
+ * and push rates live in {@link UneaseLevels} (juveniles stop around 50-65; only the most clinging and timid few babies
+ * approach the break after many days alone; grown ones suffer nothing from living alone).
  *
  * <p>Company eases unease at once and heals the accumulated loneliness more slowly than it builds, rather than clearing it
  * in a single glimpse. Pure math with no Minecraft types.
@@ -23,13 +24,8 @@ public final class Loneliness {
     public static final double SIGHT = 16;
     /** Recent CompanionMemory window (30 s) so a parent briefly out of sight behind a corner still counts as known nearby. */
     public static final long MEMORY_TICKS = 600L;
-    /**
-     * Unease per awake minute (before MindLife's base -1/min ease) at the detached/bold and attached/timid ends.
-     * Calibrated on real 24000-tick game days including sleep (~45.8% night sleep -> ~13000 awake ticks/day):
-     * needy/impulsive breaks in ~3.05-3.51 days, mid in ~3.47-3.92 days, detached/stoic in ~4.50-4.96 days
-     * (depending on dawn/dusk start; house yukkuris with shorter nights run ~3.30-5.38 days).
-     */
-    public static final float LEAST = 2.95f, MOST = 3.80f;
+    /** Base juvenile/subadult loneliness rate before {@link UneaseLevels#push} scales it toward {@link UneaseLevels#lonelyLevel}. */
+    public static final float JUVENILE_RATE = 6.0f;
     /** Immediate relief per minute while recovering from loneliness with a peaceful peer/human or kin/owner near. */
     public static final float EASE_PEACEFUL = 1.0f, EASE_KIN = 1.6f;
     /** How much faster company heals accumulated alone ticks (relative to elapsed sample time). */
@@ -64,14 +60,14 @@ public final class Loneliness {
         return Math.round(GRACE_MAX - (GRACE_MAX - GRACE_MIN) * need(temperament));
     }
 
-    /** Full young loneliness rate per minute (before MindLife's base -1/min ease). */
+    /** Base rate per minute for non-adult loneliness (adults are always 0); actual push scales toward {@link UneaseLevels#lonelyLevel}. */
     public static float ratePerMinute(Temperament temperament) {
-        return LEAST + (MOST - LEAST) * need(temperament);
+        return JUVENILE_RATE;
     }
 
     /** Effective loneliness rate per minute scaled by age weight (0 for adults). */
     public static float ratePerMinute(Temperament temperament, long age) {
-        return ratePerMinute(temperament) * ageWeight(age);
+        return JUVENILE_RATE * ageWeight(age);
     }
 
     /** Extra soothing relief per minute while recovering from prior loneliness with company near. */

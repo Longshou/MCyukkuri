@@ -1397,20 +1397,27 @@ public final class Cannibalism extends DriveGoal {
                 var p = entity.life().personality();
                 float biteMag = GriefMath.offerBite(p.attachment(), p.selfControl());
                 if (entity.mind().feeling().kind() == EmotionCourse.Kind.GRIEF && parent.equals(entity.mind().feeling().about())) {
-                    if (biteMag > 0) entity.mind().impulse(Sweetness.Channel.LOSS, biteMag, null, "offering",
+                    if (biteMag > 0) entity.mind().impulse(Sweetness.Channel.LOSS, biteMag, null, "cannibal_guilt",
                             GriefMath.offerBiteId(parent), GriefMath.LOSS_TAU, 100);
                 } else {
                     UUID deadPartner = data.hasUUID("Partner") ? data.getUUID("Partner") : null;
-                    float total = entity.mind().deathMag(parent, deadPartner) + biteMag;
-                    if (total > 0) entity.mind().impulse(Sweetness.Channel.LOSS, total, null, "offering",
-                            GriefMath.kinLossId(parent), GriefMath.LOSS_TAU, 100);
+                    float bond = Bonds.bondStrength(entity, parent, deadPartner);
+                    entity.mind().emotionalBlow(bond, 1.15f, 1f, 1f, false, "offering", GriefMath.kinLossId(parent), null);
+                    if (biteMag > 0) entity.mind().impulse(Sweetness.Channel.LOSS, biteMag, null, "cannibal_guilt",
+                            GriefMath.offerBiteId(parent), GriefMath.LOSS_TAU, 100);
                 }
                 Performances.play(entity, "sad.offer_eat_kin", Facts.of("offer_eat"));
             } else {
-                boolean isKin = kin(data.hasUUID("Identity") ? data.getUUID("Identity") : body.getUUID(),
-                        data.hasUUID("Partner") ? data.getUUID("Partner") : null);
-                entity.mind().impulse(Sweetness.Channel.LOSS, 25 + stage * 5, null, "cannibal_guilt",
-                        "cannibal:" + body.getUUID(), GriefMath.LOSS_TAU, 100);
+                UUID dead = data.hasUUID("Identity") ? data.getUUID("Identity") : body.getUUID();
+                UUID deadPartner = data.hasUUID("Partner") ? data.getUUID("Partner") : null;
+                boolean isKin = kin(dead, deadPartner);
+                if (isKin) {
+                    float bond = Bonds.bondStrength(entity, dead, deadPartner);
+                    entity.mind().emotionalBlow(bond, 1f, 1f, 1f, false, "cannibal_kin", "cannibal:" + body.getUUID(), null);
+                } else {
+                    entity.mind().impulse(Sweetness.Channel.LOSS, 25 + stage * 5, null, "cannibal_guilt",
+                            "cannibal:" + body.getUUID(), GriefMath.LOSS_TAU, 100);
+                }
                 Performances.play(entity, "sad.eat_kin", Facts.of(isKin ? "eat_kin" : "eat_corpse"));
             }
         }
@@ -1455,6 +1462,7 @@ public final class Cannibalism extends DriveGoal {
         Performances.play(entity, "sad.corpse_eater_unwilling", facts);
         String face = Performances.face("sad.corpse_eater_unwilling", facts);
         entity.beat("corpse_witness", "corpse_eater_unwilling");
+        entity.mind().witnessedKinEaten(corpseData(watched), eater);
         // A block of recoil from what it sees, then it stands and stares.
         var route = entity.status().reactions().threat().flight().retreatRoute(eater.position(), 1);
         boolean back = route != null && SurfaceApproach.startRetreat(entity, route, 1);

@@ -1402,6 +1402,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      * a short easing-only sadness; cold survivors react with brief distaste/hmph and no grief course (letting stench drive them off).
      */
     public void bereave(EmotionEvent loss, UUID lost, BlockPos where) {
+        bereave(loss, lost, where, false);
+    }
+
+    /** Same as {@link #bereave(EmotionEvent, UUID, BlockPos)}, with {@code tortured} amplifying the emotional blow when witnessed. */
+    public void bereave(EmotionEvent loss, UUID lost, BlockPos where, boolean tortured) {
         if (level().isClientSide) return;
         component(YukkuriComponents.MOUTH).spitForAlarm("bereave");
         UUID lostPartner = null;
@@ -1419,19 +1424,26 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                     Math.round(closeness * 100) / 100f, Performances.face("anger.kin_died_cold", cold), lost);
             return;
         }
+        float bond = Bonds.bondStrength(this, lost, lostPartner);
+        float livingBy = switch (lost == null ? io.github.longshou.mcyukkuri.mind.GriefVow.Lost.OTHER : Bonds.lostRelation(this, lost, lostPartner)) {
+            case PARTNER, MOTHER, FATHER -> 1.15f;
+            case CHILD -> 1.0f;
+            case OTHER -> .85f;
+        };
+        float tortureMult = tortured ? 1.45f : 1f;
+        String eventId = lost == null ? null : GriefMath.kinLossId(lost);
+        String act = loss == EmotionEvent.BIRTH_LOSS ? "birth_lost" : "family_died";
         if (band == EmotionCourse.GriefBand.BRIEF) {
             Performances.play(this, "sad.kin_died_brief", Facts.of("kin_died_brief"));
-            float mag = mind.deathMag(lost, lostPartner);
-            if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
+            var felt = mind.emotionalBlow(bond, livingBy, tortureMult, 1f, false, act, eventId, null);
             mind.feeling().mourn(lost, where);
-            GameplayLog.event(this, "emotion", "bereave band=brief closeness={} mag={} lost={}",
-                    Math.round(closeness * 100) / 100f, Math.round(mag * 10) / 10f, lost);
+            GameplayLog.event(this, "emotion", "bereave band=brief closeness={} bond={} felt={} tortured={} lost={}",
+                    Math.round(closeness * 100) / 100f, Math.round(bond * 100) / 100f, Math.round(felt.felt() * 10) / 10f, tortured, lost);
             return;
         }
         startReaction("surprise", "birth_lost", 100, FaceRules.Tier.MEDIUM, 100, presentation.lead("surprise"));
         faceBound = true;
-        float mag = mind.deathMag(lost, lostPartner);
-        if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
+        mind.emotionalBlow(bond, livingBy, tortureMult, 1f, false, act, eventId, null);
         sayAfter(asked("family_died", null, 0, null, null), 32);
         mind.feeling().mourn(lost, where);
     }

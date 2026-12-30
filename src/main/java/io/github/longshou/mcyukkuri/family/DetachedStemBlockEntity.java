@@ -110,8 +110,7 @@ public final class DetachedStemBlockEntity extends BlockEntity {
             if(!player.getAbilities().instabuild)player.setItemInHand(InteractionHand.OFF_HAND,ItemUtils.createFilledResult(offhand,player,new ItemStack(Items.GLASS_BOTTLE)));
         }else if(bottle&&!player.getAbilities().instabuild)offhand.shrink(1);
         mother.family().detached(brood.id);mother.life().personality().confiscated(player.getUUID());
-        float stemMag = mother.mind().deathMag(null, null);
-        if (stemMag > 0) mother.mind().felt(EmotionEvent.FAMILY_DEATH, stemMag, GriefMath.stemLossId(brood.id));
+        mother.mind().emotionalBlow(.9f, 1f, 1f, 1f, false, "family_died", GriefMath.stemLossId(brood.id), player.getUUID());
         Performances.play(mother, "fear.stem_detached", Facts.of("stem_detached"));
         mother.mind().feeling().mourn(null,destination);holder.sync();
         GameplayLog.world(server,"family","stem cut brood={} mother={} bottled={} juice={} progress={} pos={}",

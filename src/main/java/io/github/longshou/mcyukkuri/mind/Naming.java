@@ -53,9 +53,6 @@ public final class Naming {
             "flandre", List.of("flandre", "芙兰", "芙蘭", "フランドール", "ふらん"),
             "myon", List.of("myon", "youmu", "妖梦", "妖夢", "みょん", "ミョン", "ようむ"));
 
-    /** Naming by itself never lifts unease past this, five short of the body's own breaking point, so it cannot start the fatal sickness. */
-    public static float ceiling(YukkuriEntity y) { return y.mind().breakpoint() - 5; }
-
     /** Vanilla applies the tag after this event, inside Mob.interact; this only reacts (server side). */
 
     public static void nameTag(PlayerInteractEvent.EntityInteract event) {
@@ -129,8 +126,7 @@ public final class Naming {
         } else {
             delta = Math.min(30, 12 + 6 * (count - 1)) * soften;
         }
-        // Never fatal, not even through the sickness: naming alone stops short of the breaking point.
-        delta = Math.max(0, Math.min(delta, ceiling(y) - mind.unease()));
+        // Never fatal: MindLife.add pushes toward UneaseLevels.level("renamed"), strictly below the breaking point.
         mind.add(delta, "renamed");
         GreetingReflex.drainEnergy(y, call.energyCost());
         if (namer != null && (call.closenessDelta() != 0 || call.fearGain() != 0)) {

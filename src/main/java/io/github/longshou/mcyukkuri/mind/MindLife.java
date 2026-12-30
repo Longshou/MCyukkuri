@@ -49,6 +49,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -91,7 +92,7 @@ public final class MindLife {
     private static final int MINUTE = 1200 / SAMPLE;
 
     private final YukkuriEntity entity;
-    private float unease, sweetness, sampleRate;
+    private float unease, sweetness, sampleRate, lossLoad;
     private int breakingTicks, courseTicks, namings, shoutClock, moanClock, witherClock, poseTicks;
     /** Steady comfort paid out between two sampler steps outside it ({@link #soothe}); the next step counts it with its own causes. Transient. */
     private float soothed;
@@ -156,6 +157,46 @@ public final class MindLife {
     public int stressView() { return Math.round(unease); }
     /** Accumulated sweetening of the filling, 0-100: rises only in distress, falls only by the comfort the body feels (the sampler and {@link #add}). */
     public float sweetness() { return sweetness; }
+    /** Sustained unhealed emotional loss load (0..{@link UneaseLevels#MAX_LOSS_LOAD}) feeding {@code loss_grief}. */
+    public float lossLoad() { return lossLoad; }
+    /** Trait and life-stage snapshot used by {@link UneaseLevels}. */
+    public UneaseLevels.Traits traits() {
+        var p = entity.life().personality();
+        var st = entity.family().stage();
+        return new UneaseLevels.Traits(p.selfControl(), p.boldness(), p.attachment(),
+                st == FamilyLife.Stage.BABY, st == FamilyLife.Stage.JUVENILE, st == FamilyLife.Stage.ADULT);
+    }
+    /** True when this body believes it has a living carer (owner, foster parent, or non-gone/non-severed parent). */
+    public boolean hasLivingCarer() {
+        if (entity.pet().isPet()) return true;
+        var fam = entity.family();
+        var foster = fam.fosterParent();
+        if (foster != null && !fam.absenceGone(foster)) return true;
+        return (fam.mother() != null || fam.father() != null) && !fam.disowned() && !fam.orphaned();
+    }
+    /** Whether this body is unable to live on its own and its carer is gone (never true for a healthy adult or from hunger/luck). */
+    public float helplessness(boolean carerGoneOverride) {
+        boolean carerGone = carerGoneOverride || !hasLivingCarer();
+        boolean baby = entity.family().stage() == FamilyLife.Stage.BABY;
+        boolean crippled = entity.body().footBurned();
+        boolean blind = entity.hasEffect(MobEffects.BLINDNESS);
+        boolean heldFast = Pin.predatorHeld(entity) != null || ParentCarry.predatorHeld(entity) != null
+                || switch (entity.operations().pose()) {
+                    case PIN, FIXED, HOOK -> true;
+                    case BOX -> !entity.operations().calmInBox();
+                    default -> false;
+                };
+        return UneaseLevels.helplessness(baby, crippled, blind, heldFast, carerGone);
+    }
+    private UneaseLevels.LossContext lossContext(Loneliness.Company nearCompany) {
+        var fam = entity.family();
+        boolean hasYoung = fam.hasDependentYoung();
+        boolean hasKinLeft = hasYoung || nearCompany == Loneliness.Company.KIN || fam.hasLivingKnownKin();
+        boolean hasNewCarer = entity.pet().isPet()
+                || fam.fosterParent() != null && !fam.absenceGone(fam.fosterParent())
+                || (fam.orphaned() || fam.disowned()) && nearCompany != Loneliness.Company.NONE;
+        return new UneaseLevels.LossContext(helplessness(false), hasKinLeft, hasYoung, hasNewCarer, comforted());
+    }
     /** The unease this body breaks at, 88-96 by its current self-control (Sweetness#breakpoint); never stored. */
     public float breakpoint() { return Sweetness.breakpoint(entity.life().personality().selfControl()); }
     /** On the edge: not broken, and within {@link #EDGE} of its breaking point or past it while the onset clock runs. */
@@ -202,12 +243,17 @@ public final class MindLife {
     }
 
     /**
-     * A felt pressure or a one-off comfort (pet systems, naming, gameplay events). Relief works at half strength once the mind has broken.
+     * A felt pressure or a one-off comfort (pet systems, naming, gameplay events). Every positive push follows the one rule
+     * ({@link UneaseLevels#push}) toward its cause's target level. Relief works at half strength once the mind has broken.
      * A relief is comfort the body feels: it takes {@link Sweetness#FALL} sweetness per point when it leaves the body out of distress
      * ({@link #relieved}). A write that is no comfort (a command, a scene) goes through {@link #set}.
      */
     public void add(float delta, String cause) {
         if (entity.level().isClientSide) return;
+        if (delta > 0) delta = UneaseLevels.push(delta, unease, UneaseLevels.level(cause, traits()));
+        addRaw(delta, cause);
+    }
+    private void addRaw(float delta, String cause) {
         if (delta < 0 && nonYukkuri()) delta *= .5f;
         unease = Math.clamp(unease + delta, 0f, 100f);
         if (cause != null && Math.abs(delta) >= 1) note(cause + (delta > 0 ? " +" : " ") + Math.round(delta * 10) / 10f);
@@ -245,7 +291,11 @@ public final class MindLife {
     }
     /** The pit role's own dirt/contempt/waste pressure stays visible without sweetening on its own; other causes still add normally. */
     public void addSlavePressure(float delta, String cause) {
-        if (entity.settlement().society().pitPressureProtected() && delta > 0) delta = Math.min(delta, Math.max(0, UNEASY - unease));
+        if (entity.settlement().society().pitPressureProtected() && delta > 0) {
+            float lvl = Math.min(UNEASY, UneaseLevels.level(cause, traits()));
+            addRaw(UneaseLevels.push(delta, unease, lvl), cause);
+            return;
+        }
         add(delta, cause);
     }
     /** A direct write that is no felt comfort (status command, scene setup): sweetness does not move. */
@@ -256,7 +306,7 @@ public final class MindLife {
         switch (what) {
             case "frenzy" -> { unease = 100; begin(); }
             case "withering" -> { unease = 100; begin(); courseTicks = frenzyTicks(); course = Course.WITHERING; }
-            case "recover" -> { course = Course.NONE; courseTicks = 0; breakingTicks = 0; unease = Math.min(unease, RECOVERED); }
+            case "recover" -> { course = Course.NONE; courseTicks = 0; breakingTicks = 0; lossLoad = 0; unease = Math.min(unease, RECOVERED); }
             default -> { return false; }
         }
         return true;
@@ -273,14 +323,80 @@ public final class MindLife {
     public void feltSlavePressure(EmotionEvent event) { felt(event, true, false, 100); }
     /** {@link #feltSlavePressure(EmotionEvent)} with an explicit magnitude and event identity for same-event dedupe. */
     public void feltSlavePressure(EmotionEvent event, float mag, String eventId) { felt(event, mag, eventId, true, false, 100, false, null); }
-    /** Unease magnitude of losing {@code lost} (null: unborn stem brood) from this body's stats and {@link Bonds#closeness}. */
+    /** Unease magnitude of losing {@code lost} (null: unborn stem brood) from this body's stats, bond and helplessness. */
     public float deathMag(UUID lost, UUID lostPartner) {
-        if (lostPartner == null && lost != null && entity.level() instanceof ServerLevel server) {
-            var person = FamilyData.get(server).person(lost);
-            if (person != null) lostPartner = person.partner();
-        }
         var p = entity.life().personality();
-        return GriefMath.deathMag(p.attachment(), p.selfControl(), p.boldness(), Bonds.closeness(entity, lost, lostPartner));
+        return UneaseLevels.emotionalBlow(Bonds.bondStrength(entity, lost, lostPartner),
+                p.attachment(), p.selfControl(), p.boldness(), deathLivingBy(lost, lostPartner), helplessness(false), 1f);
+    }
+    private float deathLivingBy(UUID lost, UUID lostPartner) {
+        if (lost == null || !(entity.level() instanceof ServerLevel)) return 1f;
+        var rel = Bonds.lostRelation(entity, lost, lostPartner);
+        return switch (rel) {
+            case PARTNER, MOTHER, FATHER -> 1.15f;
+            case CHILD -> 1.0f;
+            case OTHER -> .85f;
+        };
+    }
+    /**
+     * An emotional blow (loss of kin/owner, abandonment/exile, witnessed torture or eating of kin):
+     * goes through {@link Sweetness.Channel#LOSS} for event dedupe and mild repeat damping, adds to the sustained {@code lossLoad}
+     * (which presses for days until healed by kin, young, new carer, comfort or time), and applies the immediate shock toward
+     * the emotional ceiling (the one path allowed past {@link Sweetness#BREAK_LOW}).
+     */
+    public Sweetness.Felt emotionalBlow(float bond, float livingBy, float torture, float scale, boolean carerGoneOverride,
+                                        String act, String eventId, UUID actor) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || entity.body().dying()) return Sweetness.Felt.ZERO;
+        var p = entity.life().personality();
+        float h = helplessness(carerGoneOverride);
+        float mag = UneaseLevels.emotionalBlow(bond, p.attachment(), p.selfControl(), p.boldness(), livingBy, h, torture) * Math.max(0f, scale);
+        if (mag <= 0f) return Sweetness.Felt.ZERO;
+        long now = entity.level().getGameTime();
+        var felt = math.impulse(Sweetness.Channel.LOSS, now, mag, actor, false, act, eventId, GriefMath.LOSS_TAU, EVENT_DEDUPE_TTL);
+        if (felt.felt() <= 0f) return felt;
+        lossLoad = Math.min(UneaseLevels.MAX_LOSS_LOAD, lossLoad + felt.felt());
+        float shockLvl = Math.max(UneaseLevels.LOSS_SHOCK_FLOOR, lossLoad * 1.08f);
+        float delta = UneaseLevels.push(felt.felt() * UneaseLevels.LOSS_SHOCK_SHARE, unease, shockLvl);
+        addRaw(delta, act);
+        GameplayLog.event(entity, "mind", "emotional blow act={} bond={} helpless={} torture={} mag={} felt={} lossLoad={} delta={} unease={} event={}",
+                act, round(bond), round(h), round(torture), round(mag), round(felt.felt()), round(lossLoad), round(delta), round(unease), eventId);
+        if (felt.hope() >= BETRAYED_HOPE) { betrayedHope = felt.hope(); betrayer = actor; betrayedAt = now; }
+        return felt;
+    }
+    /** Witnessing a close kin tortured by a human, predator or while held fast/pinned. */
+    public void witnessedKinTorture(YukkuriEntity victim, Entity attacker, float loss) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || entity.body().dying()) return;
+        float bond = Bonds.bondStrength(entity, victim.getUUID(), victim.family().partner());
+        if (bond < .45f) return;
+        float livingBy = deathLivingBy(victim.getUUID(), victim.family().partner());
+        float severity = .32f + .28f * Sweetness.ramp(loss, .5f, 3f);
+        long now = entity.level().getGameTime();
+        String eventId = "witness_torture:" + victim.getUUID() + ":" + (now / 100L);
+        emotionalBlow(bond, livingBy, 1.35f, severity, false, "kin_tortured", eventId, attacker == null ? null : attacker.getUUID());
+    }
+    /** Witnessing a recognized kin's remains being eaten (credited once per corpse). */
+    public void witnessedKinEaten(CompoundTag remainsData, Entity eater) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || entity.body().dying()) return;
+        if (!remainsData.hasUUID("Identity")) return;
+        UUID dead = remainsData.getUUID("Identity");
+        UUID deadPartner = remainsData.hasUUID("Partner") ? remainsData.getUUID("Partner") : null;
+        float bond = Bonds.bondStrength(entity, dead, deadPartner);
+        if (bond < .45f) return;
+        float livingBy = deathLivingBy(dead, deadPartner);
+        emotionalBlow(bond, livingBy, 1.25f, .65f, false, "kin_eaten", "witness_eaten:" + dead, eater == null ? null : eater.getUUID());
+    }
+    /** Losing a bonded owner in sight (custody release already cleared {@code isPet()}). */
+    public void ownerDied(UUID ownerId) {
+        float trust = entity.life().personality().trust(ownerId);
+        float bond = .45f + .55f * Sweetness.ramp(trust, 0, 100);
+        emotionalBlow(bond, 1.2f, 1f, 1f, true, "owner_died", GriefMath.kinLossId(ownerId), ownerId);
+    }
+    /** Being cast out or abandoned by its own parent or household. */
+    public void castOut(UUID driver, boolean byGuardian) {
+        float bond = byGuardian ? .9f : .55f;
+        float livingBy = byGuardian ? 1.15f : 1f;
+        long bucket = entity.level().getGameTime() / 2400L;
+        emotionalBlow(bond, livingBy, 1f, 1f, byGuardian, "cast_out", "cast_out:" + driver + ":" + bucket, driver);
     }
     /**
      * A real wound on the body, graded by health {@code loss}. One still fighting on answers it with anger instead of taking fright
@@ -443,8 +559,9 @@ public final class MindLife {
         long now = entity.level().getGameTime();
         var felt = math.impulseWithFactor(now, magnitude, factor, actor, eventId, EVENT_DEDUPE_TTL);
         if (felt.felt() <= 0) return felt;
-        float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
-        add(delta, act);
+        float lvl = Math.min(ceiling, UneaseLevels.level(act, traits()));
+        float delta = UneaseLevels.push(felt.felt(), unease, lvl);
+        addRaw(delta, act);
         GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={} act={} actor={} event={}", channel, magnitude, round(felt.felt()),
                 round(felt.h()), round(felt.f()), round(felt.hope()), round(unease), act, actor, eventId);
         if (felt.hope() >= BETRAYED_HOPE) { betrayedHope = felt.hope(); betrayer = actor; betrayedAt = now; }
@@ -458,8 +575,10 @@ public final class MindLife {
         // felt.hope() is the hope this shock used up: 0.5 or more is the betrayal of the hand that had just comforted it.
         var felt = math.impulse(channel, now, magnitude, actor, byActor, act, eventId, tau, EVENT_DEDUPE_TTL);
         if (felt.felt() <= 0) return felt;
-        float delta = Math.min(felt.felt(), Math.max(0, ceiling - unease));
-        if (slavePressure) addSlavePressure(delta, act); else add(delta, act);
+        float lvl = Math.min(ceiling, UneaseLevels.level(act, traits()));
+        if (slavePressure && entity.settlement().society().pitPressureProtected()) lvl = Math.min(lvl, UNEASY);
+        float delta = UneaseLevels.push(felt.felt(), unease, lvl);
+        addRaw(delta, act);
         GameplayLog.event(entity, "mind", "shock ch={} mag={} felt={} h={} f={} hope={} unease={} act={} actor={} event={}", channel, magnitude, round(felt.felt()),
                 round(felt.h()), round(felt.f()), round(felt.hope()), round(unease), act, actor, eventId);
         if (felt.hope() >= BETRAYED_HOPE) { betrayedHope = felt.hope(); betrayer = actor; betrayedAt = now; }
@@ -707,11 +826,17 @@ public final class MindLife {
         var life = entity.life();
         var identity = YukkuriStatus.identity(entity);
         boolean pitPressure = entity.settlement().society().pitPressureProtected();
-        if (life.nutrition() < 10) put("starving", 3); else if (life.nutrition() < 25) put("hungry", 1.5f);
+        var traits = traits();
+        var nearCompany = company();
+        var lossCtx = lossContext(nearCompany);
+        lossLoad = UneaseLevels.decayLossLoad(lossLoad, SAMPLE, lossCtx);
+        float effLossLevel = UneaseLevels.lossLevel(lossLoad, lossCtx);
+        if (lossLoad > 0.5f) put("loss_grief", UneaseLevels.lossRate(effLossLevel));
+        if (life.nutrition() < 10) put("starving", 8f); else if (life.nutrition() < 25) put("hungry", 2f);
         int hurt = entity.body().condition().painSeverity();
-        if (hurt > 0) put("injury", Math.min(3, .5f * hurt));
-        if (entity.body().healthRatio() <= .6f) put("health_loss", 1.5f);
-        if (entity.body().condition().hasSicknessPressure()) put("sickness", .5f);
+        if (hurt > 0) put("injury", Math.min(5f, 1.5f * hurt));
+        if (entity.body().healthRatio() <= .6f) put("health_loss", 2.5f);
+        if (entity.body().condition().hasSicknessPressure()) put("sickness", 1.5f);
         float malUnease = entity.conditions().effects().unease();
         if (malUnease > 0f) put("malnutrition", malUnease);
         // Missing, broken, lost or merely torn accessory: the rate and its name come from headwear.Headwear (package 6).
@@ -720,7 +845,7 @@ public final class MindLife {
         if (entity.isPanicking()) put("panic", 2);
         var threat = entity.status().reactions().threat().stage();
         if (threat != ThreatReaction.Stage.NONE) put("threat", 1.5f);
-        if (life.temperature().cold()) put("cold", 1);
+        if (life.temperature().cold()) put("cold", 1.5f);
         if (life.wetness() >= 60) put("soaked", 1);
         // Rain wetting presses only when water reaches skin; thunder frightens outdoors regardless of a raincoat.
         var openSky = Sky.open(entity.level(), entity.blockPosition());
@@ -729,7 +854,7 @@ public final class MindLife {
             if (openSky.wet()) put("rain", 2.5f);
             else if (entity.habitat().leaking()) put("rain", 2.5f);
         }
-        if (entity.habitat().vagrant()) put("homeless", .3f);
+        if (entity.habitat().vagrant()) put("homeless", .5f);
         // Operation tools (OperationLife): a binding it cannot leave presses on it for the whole hold; the sling soothes a fed
         // one and troubles a hungry one; a calm one dozes in the box. Hair cut off by shears stays missing.
         boolean hungry = life.nutrition() < OperationLife.SLING_HUNGER;
@@ -748,7 +873,7 @@ public final class MindLife {
         if (entity.settlement().groupId() != null && entity.settlement().society().dejected()
                 && !pitPressure) put("shunned", 1);
         surroundings(identity);
-        alone();
+        alone(nearCompany, traits);
         float longing = DomainHooks.longing(entity);
         if (longing > 0) put("away_from_home", longing);
         // reliefs
@@ -764,10 +889,16 @@ public final class MindLife {
         if (comforted()) put("comfort", -6);
         float rate = 0, comfort = soothed;
         for (var e : causes.entrySet()) {
-            rate += e.getValue() < 0 && nonYukkuri() ? e.getValue() * .5f : e.getValue();
+            float val = e.getValue();
+            float applied;
+            if (val < 0) applied = nonYukkuri() ? val * .5f : val;
+            else if (e.getKey().equals("lonely_sleep")) applied = val;
+            else if (e.getKey().equals("loss_grief")) applied = UneaseLevels.push(val, unease, effLossLevel);
+            else applied = UneaseLevels.push(val, unease, UneaseLevels.level(e.getKey(), traits));
+            rate += applied;
             // The comfort it really feels this step: every cause but the base ease and an ordinary sleep (dozing in an empty box is no happiness),
             // with hunger, cold and the other pressures set against it.
-            if (!e.getKey().equals("ease") && !e.getKey().equals("sleep")) comfort -= e.getValue() * PER_SAMPLE;
+            if (!e.getKey().equals("ease") && !e.getKey().equals("sleep")) comfort -= applied * PER_SAMPLE;
         }
         soothed = 0;
         sampleRate = rate;
@@ -836,13 +967,13 @@ public final class MindLife {
         if (identity.free()) {
             if (strangers >= 10) put("crowded", 2); else if (strangers >= 6) put("crowded", 1);
         }
-        if (corpse) put("corpse", 1);
+        if (corpse) put("corpse", 1.5f);
         // The smell carries farther than sight and needs no line of sight; what counts as a corpse (sight too) is body/RemainsRot.reeks, and only the part above what the body bears is felt.
         float stench = RemainsRot.feltPressure(entity, entity.position());
-        if (stench > 0) put("stench", stench);
+        if (stench > 0) put("stench", stench * 1.3f);
         // Droppings lying on the ground (life/Poops) smell like loose ones within three blocks.
         if (!waste && !Poops.near(level, entity.blockPosition(), 3, 2).isEmpty()) waste = true;
-        if (waste && !entity.settlement().society().pitPressureProtected()) put("waste", .5f);
+        if (waste && !entity.settlement().society().pitPressureProtected()) put("waste", .8f);
     }
 
     /**
@@ -850,7 +981,7 @@ public final class MindLife {
      * kind human or own owner seen or heard near grows restless after a few game hours, calls/whimpers, and reaches
      * 非油症 after about three to five days shifted by character. Company eases immediately and heals slowly.
      */
-    private void alone() {
+    private void alone(Loneliness.Company company, UneaseLevels.Traits traits) {
         long age = entity.family().age();
         float ageWeight = Loneliness.ageWeight(age);
         if (ageWeight <= 0f) {
@@ -859,7 +990,6 @@ public final class MindLife {
         }
         var temp = entity.life().personality().temperament();
         int grace = Loneliness.graceTicks(temp);
-        var company = company();
         if (entity.life().isSleeping()) {
             if (company == Loneliness.Company.NONE) {
                 lonelySleepHold = aloneTicks > grace;
@@ -886,7 +1016,7 @@ public final class MindLife {
         }
         aloneTicks = Math.min(1_000_000, aloneTicks + SAMPLE);
         if (aloneTicks <= grace) return;
-        float rate = Loneliness.ratePerMinute(temp, age);
+        float rate = UneaseLevels.lonelyRate(traits, aloneTicks, grace, ageWeight);
         put("lonely", rate);
         float aloneness = Loneliness.aloneness(aloneTicks, grace);
         if (!lonely) {
@@ -1044,6 +1174,7 @@ public final class MindLife {
                 course = Course.NONE; courseTicks = 0; breakingTicks = 0; frenzyRecovery = 0;
                 frenzyCompany = Loneliness.Company.NONE; rigid = false; poseTicks = 0;
                 unease = Math.min(unease, RECOVERED);
+                lossLoad = Math.min(lossLoad * .5f, 65f);
                 aloneTicks = Loneliness.afterFrenzyRecovery(aloneTicks, Loneliness.graceTicks(personality.temperament()));
                 lonely = false;
                 GameplayLog.event(entity, "mind", "non-yukkuri recovered from frenzy ticks={} unease={} company={} comforted={}",
@@ -1095,8 +1226,8 @@ public final class MindLife {
         long now = entity.level().getGameTime();
         if (heardUntil > now) return;
         heardUntil = now + 200;
-        float before = unease, room = Math.max(0, UNEASY - unease);
-        if (room > 0) add(Math.min(1.5f, room), null);
+        float before = unease, delta = UneaseLevels.push(1.5f, unease, UNEASY);
+        if (delta > 0) addRaw(delta, null);
         GameplayLog.event(entity, "mind", "heard non-yukkuri scream unease {} -> {}", round(before), round(unease));
     }
 
@@ -1111,6 +1242,7 @@ public final class MindLife {
         tag.putFloat("Unease", unease); tag.putFloat("Sweetness", sweetness);
         tag.putString("Course", course.name()); tag.putInt("CourseTicks", courseTicks); tag.putInt("BreakingTicks", breakingTicks);
         if (preventionUntil > 0) tag.putLong("PreventionUntil", preventionUntil);
+        if (lossLoad > 0) tag.putFloat("LossLoad", lossLoad);
         if (aloneTicks > 0) tag.putInt("AloneTicks", aloneTicks);
         if (lonely) tag.putBoolean("Lonely", true);
         tag.putInt("Namings", namings); tag.putString("GivenName", givenName); tag.putBoolean("Migrated", true);
@@ -1129,6 +1261,7 @@ public final class MindLife {
         preventionUntil = tag.getLong("PreventionUntil");
         if (tag.getBoolean("Migrated")) {
             unease = Math.clamp(tag.getFloat("Unease"), 0f, 100f); sweetness = Math.clamp(tag.getFloat("Sweetness"), 0f, 100f);
+            lossLoad = Math.clamp(tag.getFloat("LossLoad"), 0f, UneaseLevels.MAX_LOSS_LOAD);
             try { course = Course.valueOf(tag.getString("Course")); } catch (IllegalArgumentException ex) { course = Course.NONE; }
             courseTicks = Math.max(0, tag.getInt("CourseTicks")); breakingTicks = Math.max(0, tag.getInt("BreakingTicks"));
             aloneTicks = Loneliness.ageWeight(entity.family().age()) > 0f ? Math.max(0, tag.getInt("AloneTicks")) : 0;

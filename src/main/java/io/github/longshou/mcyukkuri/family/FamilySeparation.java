@@ -184,8 +184,8 @@ final class FamilySeparation {
         return e.status().identity()==Identity.STOCK && e.level() instanceof ServerLevel level
                 && ShopRegistry.get(level).shopAt(level, e.position())!=null;
     }
-    private void pressure(float perSecond,float ceiling,String cause){
-        o.entity().mind().add(Math.max(0,Math.min(perSecond,ceiling-o.entity().mind().unease())),cause);
+    private void pressure(float perSecond,String cause){
+        o.entity().mind().add(Math.max(0f,perSecond),cause);
     }
     static boolean inDanger(YukkuriEntity e) {
         return e.isPanicking() || e.mind().feeling().terrified()
@@ -282,8 +282,8 @@ final class FamilySeparation {
                 GameplayLog.event(e,"family","child separation notice apart={} grace={}",lostTicks,grace);
             }
             lastLostStage=lostStage;
-            if(lost)pressure(.2f,KinReunion.lostParentCeiling(p.boldness()),"lost_parent");
-            else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,KinReunion.separateNestCeiling(p.selfControl()),"separate_nest");
+            if(lost)pressure(.07f,"lost_parent");
+            else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.05f,"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             boolean hiding = e.status().reactions().threat().hiding() || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE;
@@ -400,7 +400,7 @@ final class FamilySeparation {
             var knownAt = count.memory().entry(id).lastPos();
             if (knownAt != null) episode.maxDistance = Math.max(episode.maxDistance, e.position().distanceTo(knownAt));
             if (inDanger(e)) episode.danger = true;
-            pressure(.12f, e.settlement().society().slave() ? MindLife.UNEASY : e.mind().breakpoint() - 10, "missing_child");
+            pressure(.12f, "missing_child");
             if (episode.worry == 20) {
                 if (!e.speechMatterOpened("child_search:" + id, 1)
                         && Performances.play(e, "sad.child_search_start", Facts.of("child_call_ask")))
