@@ -93,7 +93,7 @@ def compiler_scope(root, aquatic_shared):
     library = root/'standards/yukkuri-library'
     contact, lore = library/'motions/variants/contact-safe', library/'motions/variants/lore'
     presentation = root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation'
-    per_clip = [lore/name for name in ('author.py', 'hat.py', 'aquatic_tools.py', 'braid_keys.py')]
+    per_clip = [lore/name for name in ('author.py', 'hat.py', 'stick.py', 'aquatic_tools.py', 'braid_keys.py')]
     shared = [contact/'author.py', contact/'braid_chain.py', library/'motion_library.py',
               root/'scripts/motion_compile_cache.py', root/'scripts/placement_fit.py',
               library/'body-standard/features/marisa-single-braid/check_runtime_clearance.py',

@@ -364,11 +364,14 @@
           ],
           "registry": [
             "remains_art",
-            "grave_marker"
+            "grave_marker",
+            "leaf_grave"
           ],
           "ids": [
             "burial_mound",
             "grave_marker",
+            "leaf_grave",
+            "leaf_grave_stick",
             "yukkuri_remains"
           ]
         }
