@@ -8,8 +8,8 @@ public final class HairParts {
         return 4|(x<0?1:2);
     }
 
-    /** Reimu's side lock is cut off as one piece: its red sleeve goes with the hair it holds. */
-    private static boolean sideLock(String name){return name.startsWith("tied_lock_")||name.startsWith("lock_tip_")||name.startsWith("cuff_");}
+    /** Reimu's side lock is cut off as one piece: its red sleeve and the hair behind its root go with it. */
+    private static boolean sideLock(String name){return name.startsWith("tied_lock_")||name.startsWith("lock_tip_")||name.startsWith("cuff_")||name.startsWith("forehead_root_");}
 
     private HairParts(){}
 }
