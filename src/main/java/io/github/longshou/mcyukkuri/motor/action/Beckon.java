@@ -43,7 +43,7 @@ public final class Beckon implements Action {
      *  out, ends the session and leaves the hat to the other ways. */
     private static final double PROGRESS = .03;
     /** The braid's share of stick pace; twice the stick's energy per tick of the stroke. */
-    private static final double BRAID = .35;
+    public static final double BRAID = io.github.longshou.mcyukkuri.life.WaterEscapeTime.BECKON_PACE_SHARE;
     private static final float COST = 1f / 40;
     /** How near (blocks) the host's brim comes to the water she strokes to lie at the bank on her side; how far past the body's
      *  front the braid strokes, and the farthest short of its length it looks for water there. */

@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.Encounter;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -18,6 +19,7 @@ import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.motor.AbilityModifier;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Outcome;
@@ -107,11 +109,12 @@ public final class EscapeWater implements Intent {
         GameplayLog.event(body, "water", "escape start at={} support={}", GameplayLog.at(body.position()), support());
         var hat = PlacedHatEntity.find(body);
         var nearest = stands();
-        GameplayLog.event(body, "water", "own hat ways own_hat={} right_own_hat={} hat_boat={} hat_distance={} bank_distance={}",
+        GameplayLog.event(body, "water", "own hat ways own_hat={} right_own_hat={} hat_boat={} hat_distance={} bank_distance={} air={}/{}",
                 readout(hat(hat, false)), readout(hat(hat, true)),
                 boatSpot() == null ? readout(boatRefusal()) : "available",
                 hat == null ? "none" : String.format(Locale.ROOT, "%.1f", hat.distanceTo(body)),
-                nearest.isEmpty() ? "none" : String.format(Locale.ROOT, "%.1f", Math.sqrt(body.distanceToSqr(nearest.getFirst()))));
+                nearest.isEmpty() ? "none" : String.format(Locale.ROOT, "%.1f", Math.sqrt(body.distanceToSqr(nearest.getFirst()))),
+                body.getAirSupply(), body.getMaxAirSupply());
     }
 
     /** The world its runs are keyed on: where the body and its own hat are, and nearby bodies that could block a landing. */
@@ -159,32 +162,53 @@ public final class EscapeWater implements Intent {
         boolean assisted = rescueApproach() != null;
         Edge bank = assisted ? null : climbable();
         boolean refuge = assisted || nearest() != null;
+        double swimSpeed = Math.max(1e-4, BodyAbility.of(body).swimSpeed());
+        int climbTicks = ClipMarkers.of("water_hat_climb").ticks("pull_end", 31);
+        var beckonMarkers = ClipMarkers.of(YukkuriAction.WATER_BECKON.id());
+        int beckonLen = Math.max(1, beckonMarkers.length());
+        double beckonDuty = Math.clamp((beckonMarkers.ticks("stroke", beckonLen) - beckonMarkers.ticks("contact", 0)) / (double) beckonLen, 0.1, 1.0);
+        int rightTicks = ClipMarkers.of("water_hat_right").length();
+        double hatDist = hat == null ? Double.POSITIVE_INFINITY : hat.distanceTo(body);
+        double beckonTicks = hat == null ? Double.POSITIVE_INFINITY
+                : WaterEscapeTime.hatTicks(hatDist, swimSpeed, true, hat.capsized(), beckonDuty, climbTicks, rightTicks, 60);
+        double swimHatTicks = hat == null ? Double.POSITIVE_INFINITY
+                : WaterEscapeTime.hatTicks(hatDist, swimSpeed, false, hat.capsized(), beckonDuty, climbTicks, rightTicks, 60);
+        double bankTicks = bank == null ? Double.POSITIVE_INFINITY
+                : WaterEscapeTime.bankTicks(body.position().distanceTo(bank.front()), bank.front().distanceTo(bank.edge()), swimSpeed, climbTicks);
+        int air = body.getAirSupply(), maxAir = body.getMaxAirSupply();
         // Its own hat afloat within a braid's beckoning reach: one paddling session draws it in before the last stretch is swum.
-        // If that session stalls or ends without bringing the hat in, swim straight to it instead of giving up on the hat.
-        int stroke = allowBeckon && !beckonFailed && hat != null && new Beckon(hat).check(body).ok() ? 1 : 0;
-        Feasibility swimUpright = beckonFailed ? hat(hat, false) : Feasibility.of(Reason.NO_CONTACT, 0, "beckon_first");
-        Feasibility swimCapsized = beckonFailed ? hat(hat, true) : Feasibility.of(Reason.NO_CONTACT, 0, "beckon_first");
-        return List.of(
-                new Way("own_hat", hat(hat, false), AT_HAT, toHat(hat, false, stroke)),
-                new Way("swim_own_hat", swimUpright, SWIM_HAT, toHat(hat, false, 0)),
-                new Way("right_own_hat", hat(hat, true), AT_HAT, toHat(hat, true, stroke)),
-                new Way("swim_right_own_hat", swimCapsized, SWIM_HAT, toHat(hat, true, 0)),
-                new Way("hat_boat", boat == null ? boatRefusal() : Feasibility.pass(), AT_HAT, i -> {
+        // If that session stalls, ends without bringing the hat in, or air runs too short for it, swim straight to it instead.
+        boolean canBeckon = allowBeckon && !beckonFailed && hat != null && new Beckon(hat).check(body).ok();
+        boolean skipBeckonForAir = canBeckon && WaterEscapeTime.preferFaster(swimHatTicks, beckonTicks, air, maxAir);
+        int stroke = canBeckon && !skipBeckonForAir ? 1 : 0;
+        Feasibility swimUpright = beckonFailed || skipBeckonForAir ? hat(hat, false) : Feasibility.of(Reason.NO_CONTACT, 0, "beckon_first");
+        Feasibility swimCapsized = beckonFailed || skipBeckonForAir ? hat(hat, true) : Feasibility.of(Reason.NO_CONTACT, 0, "beckon_first");
+        boolean hatUsable = hat(hat, false).ok() || hat(hat, true).ok();
+        double preferredHatTicks = canBeckon ? beckonTicks : swimHatTicks;
+        boolean bankFirst = bank != null && hatUsable && WaterEscapeTime.preferFaster(bankTicks, preferredHatTicks, air, maxAir);
+        Method ownHat = new Way("own_hat", hat(hat, false), AT_HAT, toHat(hat, false, stroke));
+        Method swimOwnHat = new Way("swim_own_hat", swimUpright, SWIM_HAT, toHat(hat, false, 0));
+        Method rightOwnHat = new Way("right_own_hat", hat(hat, true), AT_HAT, toHat(hat, true, stroke));
+        Method swimRightOwnHat = new Way("swim_right_own_hat", swimCapsized, SWIM_HAT, toHat(hat, true, 0));
+        Method hatBoat = new Way("hat_boat", boat == null ? boatRefusal() : Feasibility.pass(), AT_HAT, i -> {
                     var placed = i == 0 ? null : PlacedHatEntity.find(body);
                     return i == 0 ? new Step.Do(new PlaceProp(new HatProp(body, true, true), boat, body.getYRot()))
                             : placed == null ? null
                             : i == 1 ? new Step.Do(Swim.to(() -> placed.isRemoved() ? null : ContactGeometry.nearestRim(body, placed).orElse(null), HAT_SWIM))
                             : i == 2 ? new Step.Do(Climb.onto(placed)) : null;
-                }),
-                new Way("bank", bank == null ? Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge") : Feasibility.pass(), AT_BANK, i -> switch (i) {
+                });
+        Method bankWay = new Way("bank", bank == null ? Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge") : Feasibility.pass(), AT_BANK, i -> switch (i) {
                     case 0 -> { tried.add(bank.stand()); yield new Step.Do(Swim.to(bank::front, 0, () -> rescueApproach() != null)); }
                     case 1 -> new Step.Do(Swim.to(bank::edge, 40, () -> rescueApproach() != null));
                     case 2 -> new Step.Do(Climb.onto((climbing = bank).edge(), bank.land()));
                     case 3 -> new Step.Wait(() -> body.isInWaterOrBubble() || satisfied(), 20, "water_contact");
                     default -> null;
-                }),
-                new Way("struggle", refuge ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_bank"), PRESSING,
-                        i -> i > 0 && body.isInWaterOrBubble() && better(hat) ? null : press()));
+                });
+        Method struggle = new Way("struggle", refuge ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_bank"), PRESSING,
+                        i -> i > 0 && body.isInWaterOrBubble() && better(hat) ? null : press());
+        return bankFirst
+                ? List.of(bankWay, ownHat, swimOwnHat, rightOwnHat, swimRightOwnHat, hatBoat, struggle)
+                : List.of(ownHat, swimOwnHat, rightOwnHat, swimRightOwnHat, hatBoat, bankWay, struggle);
     }
 
     /** The one way onto its own hat: an optional beckon ({@code stroke} 1), the swim to the rim, righting a capsized hat and letting it

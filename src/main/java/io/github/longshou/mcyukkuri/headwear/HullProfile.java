@@ -82,6 +82,18 @@ public abstract class HullProfile {
         double lowest = body.columns().stream().mapToDouble(BodyFootprint.Column::bottom).min().orElseThrow();
         return turnSupport(x, z, envelope) - (floor() - lowest) <= margin;
     }
+    /** On a round/seated hull, wall-escape may only land where the rider can stand AND turn (level floor, or the captain's seat);
+     *  land cradles keep their curved hollow walkable. */
+    public boolean escapeTargetOk(double unit, double seatLift, boolean isCaptain, boolean fromCabin,
+                                  double x, double y, double z, BodyFootprint body, BodyFootprint envelope, double margin) {
+        if (!seated()) return true;
+        double marginUnits = margin / unit;
+        if (isCaptain) return HullBounds.onCaptainSeat(x, z, unit, margin) && turnable(x, z, body, envelope, marginUnits);
+        if (fromCabin) return inOpening(x, z) && y - (floor() + seatLift) <= marginUnits && turnable(x, z, body, envelope, marginUnits);
+        double brimLow = rimY() - (HullBounds.BRIM - HullBounds.EDGE) / HullBounds.UNIT - marginUnits;
+        double turnY = turnSupport(x, z, envelope);
+        return Math.hypot(x, z) >= mouth(0) && y >= brimLow && Double.isFinite(turnY) && turnY - y <= marginUnits;
+    }
     /** Flat circular sweep used by birth trajectories and solid objects. */
     public double footprint(double x, double z, double r) {
         double height = surface(x, z);
