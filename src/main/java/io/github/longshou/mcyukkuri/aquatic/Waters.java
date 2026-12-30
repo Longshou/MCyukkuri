@@ -319,10 +319,41 @@ final class Waters {
         return berth(body, Set.of());
     }
 
+    /** A refused berth cached with the local scene hash so it is not re-evaluated or re-logged until something changes. */
+    private record RefusedBerth(int scene) {}
+
     /** As {@link #berth(YukkuriEntity)}, skipping any bank stands in {@code skip}. */
     static Edge berth(YukkuriEntity body, Set<BlockPos> skip) {
-        return kept(body.level(), key(body.level(), "berth", body.blockPosition(), bodyKey(body), Set.copyOf(skip)),
-                () -> findBerth(body, skip));
+        var skipCopy = Set.copyOf(skip);
+        var key = key(body.level(), "berth", body.blockPosition(), bodyKey(body), skipCopy);
+        long now = body.level().getGameTime();
+        int scene = berthScene(body, skipCopy);
+        synchronized (CACHE) {
+            var k = CACHE.get(key);
+            if (k != null) {
+                if (k.value() instanceof RefusedBerth refused && refused.scene() == scene) return null;
+                if (k.value() instanceof Edge edge && now >= k.tick() && now - k.tick() < KEEP) return edge;
+            }
+        }
+        var found = findBerth(body, skipCopy);
+        synchronized (CACHE) { CACHE.put(key, new Kept(now, found != null ? found : new RefusedBerth(scene))); }
+        return found;
+    }
+
+    /** Lightweight hash of the local blocks, fluids, hats, and nearby bodies affecting berth admission. */
+    private static int berthScene(YukkuriEntity body, Set<BlockPos> skip) {
+        var level = body.level();
+        var at = body.blockPosition();
+        int h = java.util.Objects.hash(at, bodyKey(body), skip);
+        for (var p : BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 1, 2))) {
+            if (!level.hasChunkAt(p)) continue;
+            h = 31 * h + level.getBlockState(p).hashCode();
+        }
+        for (var hat : level.getEntitiesOfClass(PlacedHatEntity.class, body.getBoundingBox().inflate(9, 3, 9)))
+            h += java.util.Objects.hash(hat.getId(), hat.blockPosition(), Math.round(hat.getYRot() / 5));
+        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(3, 2, 3), e -> e != body && e.isAlive() && !e.isPassenger()))
+            h += java.util.Objects.hash(other.getId(), other.blockPosition());
+        return h;
     }
 
     private static Edge findBerth(YukkuriEntity body, Set<BlockPos> skip) {
@@ -367,22 +398,32 @@ final class Waters {
     /** How far (blocks) an owner ashore looks for water to set out from when none is within her berth reach. */
     static final int FAR = 32;
 
-    /** The nearest roomy bank edge within {@link #FAR} blocks that {@code body} can walk to and whose water carries a hull, not one
-     *  it already stands at or is in {@code tried}, or null: where an owner too far from any water heads to set out. Kept per
-     *  8-block cell for 200 ticks. */
-    static Edge farShore(YukkuriEntity body, Set<BlockPos> tried) {
+    /** The nearest roomy bank edge within {@link #FAR} blocks that {@code body} can walk to, whose water carries a hull,
+     *  that is not known bare and from which she can actually board — never walking to a barren spit or unboardable shore. */
+    static Edge farShore(YukkuriEntity body, Set<BlockPos> tried, Predicate<BlockPos> isBare) {
         var at = body.blockPosition();
-        return kept(body.level(), key(body.level(), "far", at.getX() >> 3, at.getZ() >> 3, bodyKey(body), Set.copyOf(tried)), 200,
-                () -> findFarShore(body, tried));
+        var cached = kept(body.level(), key(body.level(), "far", at.getX() >> 3, at.getZ() >> 3, bodyKey(body), Set.copyOf(tried)), 200,
+                () -> findFarShore(body, tried, isBare));
+        if (cached != null && isBare.test(cached.stand())) return findFarShore(body, tried, isBare);
+        return cached;
     }
 
-    private static Edge findFarShore(YukkuriEntity body, Set<BlockPos> tried) {
+    private static Edge findFarShore(YukkuriEntity body, Set<BlockPos> tried, Predicate<BlockPos> isBare) {
         int asked = 0;
+        var stops = HullSurface.hopStops(body, HatScale.of(body));
+        var form = HatGeometry.wornForm(body);
+        float scale = HatScale.of(body);
         for (var e : edges(body, body.position(), FAR, true)) {
             var stand = e.stand(body.getBbWidth());
-            if (tried.contains(e.stand()) || stand.distanceToSqr(body.position()) < 9 || !floats(e, body)) continue;
+            if (tried.contains(e.stand()) || isBare.test(e.stand()) || stand.distanceToSqr(body.position()) < 9 || !floats(e, body)) continue;
             if (asked++ >= ASKED) break;
-            if (SurfaceApproach.canApproach(body, stand)) return e;
+            if (!SurfaceApproach.canApproach(body, stand)) continue;
+            var hatPos = hatAt(e, body);
+            if (!PlacedHatBehavior.waterFits(body.level(), hatPos, form, scale)) continue;
+            var frame = HullAfloat.frame(body.level(), hatPos, scale, e.yaw() + (float) HullBounds.BOARDING_YAW);
+            if (Hop.entry(body, boardingStand(e, body), frame, stops) != null
+                    || Hop.entry(body, Hop.bankStand(e.edge(), e.normal(), hatPos), frame, stops) != null)
+                return e;
         }
         return null;
     }

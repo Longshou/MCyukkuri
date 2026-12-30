@@ -313,4 +313,22 @@ class WaterHomeTest {
         assertTrue(WaterHome.rockThrowsRider(true, false, 84, 90, 68, 0, 0));
         assertTrue(WaterHome.rockThrowsRider(true, true, 84, 90, 68, 0, 0));
     }
+
+    @Test void voyageMustEndWhenEnergyHungerOrHeavyLoadOutweighsMarginToShore() {
+        double speed = 0.04, cost = 1.0 / 80.0;
+        // Fed, rested, light load: voyage continues.
+        assertFalse(WaterHome.voyageMustEnd(60f, 80, 4, speed, cost, false, false));
+        // Hungry with food right in reach and plenty of strength: stay and eat first.
+        assertFalse(WaterHome.voyageMustEnd(8f, 80, 4, speed, cost, true, false));
+        // Starving without food in reach: must end voyage urgently.
+        assertTrue(WaterHome.voyageMustEnd(8f, 80, 4, speed, cost, false, false));
+        // Low energy relative to bank distance: must end voyage urgently even while fed.
+        assertTrue(WaterHome.voyageMustEnd(60f, 6.0, 8, speed, cost, true, false));
+        // Heavy load while hungry or tiring ends voyage urgently; light hungry body close to bank stays ordinary.
+        assertTrue(WaterHome.voyageMustEnd(18f, 80, 4, speed, cost, false, true));
+        assertTrue(WaterHome.voyageMustEnd(60f, 12.0, 4, speed, cost, false, true));
+        assertFalse(WaterHome.voyageMustEnd(25f, 80, 4, speed, cost, false, false));
+        // Long voyage with no food in reach relative to remaining nutrition ends before starvation.
+        assertTrue(WaterHome.voyageMustEnd(18f, 80, 16, speed, cost, false, false));
+    }
 }

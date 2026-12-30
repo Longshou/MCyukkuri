@@ -586,9 +586,9 @@ final class Ashore implements Intent {
             return List.of(Ferry.hopAshore(owner));
         }
         if (!AquaticLife.ashore(owner)) return null;
-        if (held != null) return List.of(() -> new Step.Do(new Release(held)));
+        if (held != null) return List.of(() -> new Step.Do(new Release(held).withBesideFallback()));
         for (var passenger : owner.getPassengers()) if (passenger instanceof YukkuriEntity child)
-            return List.of(() -> new Step.Do(new Release(child)));
+            return List.of(() -> new Step.Do(new Release(child).withBesideFallback()));
         if (hat.upsideDown()) return fromBank(hat, () -> new Right(hat, "reclaim"), () -> new Step.Wait(hat::steady, 60, "hat_settles"));
         if (AquaticLife.afloat(hat) && dependent != null) {
             // This pickup is for carrying it ashore. Do not go for it only to be unable to carry the same child.
