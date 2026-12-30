@@ -312,7 +312,7 @@ public final class Penance {
 
     /** The mutterer gives its reason, still bracing, and apologises small: it is afraid of the owner's answer even if it will not say so. */
     private void excuse() {
-        enter(Phase.EXCUSE, "excuse", YukkuriAction.BRACE, "down_angry", "rule_excuse", 50);
+        enter(Phase.EXCUSE, "excuse", YukkuriAction.BRACE, "down_angry", "rule_excuse_defiant", 50);
     }
 
     /** The apology goes on: a guilty pet swears never again with its face hidden, a wary one gives its small reason. */

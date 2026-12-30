@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.intent.Chooser;
@@ -949,12 +950,16 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
 
     private void visit() {
         if (home.colony() && reunionPeer() != null) {
+            entity.forceReaction("closed_smile", "mold_cured_return", FaceRules.Tier.MEDIUM);
             end();
             return;
         }
         if (!arrivedAtHome()) return;
         var den = home.colony() ? null : ShelterBlock.shelter(level(), home.den());
-        if (den != null && entity.habitat().choose(den)) end();
+        if (den != null && entity.habitat().choose(den)) {
+            entity.forceReaction("closed_smile", "mold_cured_return", FaceRules.Tier.MEDIUM);
+            end();
+        }
         else fail("no_admission");
     }
 
@@ -1000,7 +1005,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private boolean pleadToReturn() {
         if (!Performances.play(entity, "sad.exile_return_plea", Facts.of(""))) return false;
         var address = home;
-        entity.speakResolved("mold_plea", 2, spoken -> {
+        entity.speakResolved("mold_return_plea", 2, spoken -> {
             GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", spoken);
             if (spoken) spread(entity, address);
         });

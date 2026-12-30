@@ -295,7 +295,7 @@ public final class NativeDialogue {
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
             case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "nuzzle", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
                     "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
-                    "first_sail_hello", "owner_reunion", "succession_hello", "migrant_hello", "settlement_hello",
+                    "first_sail_hello", "owner_reunion", "succession_hello", "settlement_hello",
                     "pair_formed", "own_name_ack", "exam_intro", "audience_cheer", "settlement_welcome", "junk_greeting",
                     "thing_snatch", "hat_stores_refuse", "kotatsu_stew_refuse", "greet_after_wail", "lesson_wait_start",
                     "keepsake_pickup", "shard_partial", "den_evicted_shrug", "dish_guard_claim",
@@ -442,7 +442,10 @@ public final class NativeDialogue {
                  "vow_partner_young", "vow_to_mother", "vow_to_father", "vow_blame_parent", "vow_for_child",
                  "parting_gaze", "parting_over",
                  "mold_notice", "mold_warn", "mold_scorn", "mold_sorrow", "mold_plea", "mold_resist", "mold_leave", "mold_child_cry" -> 2;
-            case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "ration_give", "ration_get", "rule_blocked",
+            case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "hunt_cancel", "hunt_empty", "ration_give", "ration_get", "rule_blocked",
+                 "food_refused", "food_withdrawn", "reconcile_refuse", "rule_excuse_defiant",
+                 "kin_lift_peer_calm", "kin_lift_peer_tense", "wash_refused_guarded",
+                 "eat_corpse", "corpse_guard_flee", "mold_cured_return", "mold_return_plea",
                  "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack",
                  "migrate_look_back", "migrate_set_out", "migrate_arrive", "shard_gathered", "accessory_mended",
                  "hatless_scorn", "hatless_jeer", "hatless_shoo", "hatless_whisper", "hatless_answer", "hatless_monster",
