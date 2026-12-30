@@ -24,6 +24,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -90,7 +91,7 @@ public final class ForageGoal extends DriveGoal {
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
     private int sweepRetry;
     /** Plants that failed pathing recently, rotated out so starving scans work through later candidates instead of the same first eight. */
-    private static final int UNREACHABLE_TTL = 600, UNREACHABLE_MAX = 64;
+    private static final int UNREACHABLE_MAX = 64;
     private final java.util.LinkedHashMap<BlockPos, Long> unreachablePlants = new java.util.LinkedHashMap<>();
     private final HungerFace.Hold faceHold = new HungerFace.Hold();
     private final GoTo.Travel targetWalk = new GoTo.Travel(), holderWalk = new GoTo.Travel();
@@ -107,6 +108,8 @@ public final class ForageGoal extends DriveGoal {
     }
     /** True while this search actually perceives a specific food target (claimed plant or visible food holder). */
     public boolean perceivedFood() { return running && (target != null || attendingHolder); }
+    /** World stand of the currently claimed plant target, or null when no plant target is held. */
+    @Nullable public Vec3 perceivedFoodSpot() { return running && target != null ? Vec3.atBottomCenterOf(stand != null ? stand : target) : null; }
     /** Horizontal/3D distance to the currently targeted plant, or Infinity when no plant target is held. */
     public double targetDistance() { return running && target != null ? Math.sqrt(entity.blockPosition().distSqr(stand != null ? stand : target)) : Double.POSITIVE_INFINITY; }
     /** Distance from the currently targeted plant back to known warmth (for finishing food two steps away). */
@@ -121,8 +124,10 @@ public final class ForageGoal extends DriveGoal {
     public void forgetFruitless() { fruitless.forget(); sweepRetry = 0; unreachablePlants.clear(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
     private void markUnreachable(BlockPos pos, long now) {
         var key = pos.immutable();
+        double dist = Math.sqrt(entity.blockPosition().distSqr(key));
+        long ttl = HungerDrive.unreachableTtl(dist, BodyAbility.expectedTravelPace(entity, searchSpeed()));
         unreachablePlants.remove(key);
-        unreachablePlants.put(key, now + UNREACHABLE_TTL);
+        unreachablePlants.put(key, now + ttl);
         while (unreachablePlants.size() > UNREACHABLE_MAX) {
             var it = unreachablePlants.keySet().iterator();
             it.next();
@@ -240,9 +245,10 @@ public final class ForageGoal extends DriveGoal {
         return baseEligible() && !searchedOut() && (target != null || known != null || level().getGameTime() >= scanAfter);
     }
 
-    /** This body's proactive forage threshold: cleverer bodies and parents with dependent young look before getting slow. */
+    /** This body's proactive forage threshold: cleverer bodies, parents with dependent young and slower bodies look before getting weak. */
     private float seekThreshold() {
-        return Math.min(70f, HungerDrive.seekThreshold(entity.life().personality().intelligence(), entity.family().hasDependentYoung())
+        return Math.min(70f, HungerDrive.seekThreshold(entity.life().personality().intelligence(),
+                entity.family().hasDependentYoung(), BodyAbility.expectedTravelPace(entity, 1.0))
                 + entity.conditions().effects().hungerBonus());
     }
     @Override protected List<Desire> wants() {
@@ -576,12 +582,11 @@ public final class ForageGoal extends DriveGoal {
                 }
                 target = pos; stand = at; break;
             }
-            if (entity.life().reachable(at, false)) { target = pos; stand = at; break; }
+            if (entity.life().reachable(at, false) && targetWalk.admits(entity, standVec)) { target = pos; stand = at; break; }
             failed.add(pos);
             markUnreachable(pos, nowTick);
         }
         if (target == null && dashPos != null) { target = dashPos; stand = dashStand; }
-        if (target == null && tests == 0 && skippedUnreachable > 0) unreachablePlants.clear();
         int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear, coldSkipped = skippedCold, unreachSkipped = skippedUnreachable;
         GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} ordered={} tested={} skippedCold={} skippedNear={} skippedUnreach={} reach={}",
                 () -> new Object[]{found.size(), ordered.size(), testedCount, coldSkipped, skipped, unreachSkipped, reach});
@@ -645,7 +650,7 @@ public final class ForageGoal extends DriveGoal {
                 emptyReportedAt = elapsed;
                 walkStart = entity.position();
                 GameplayLog.event(entity,"forage","food found target={} elapsed={}",target,elapsed);
-                searchSpot = null; return;
+                searchSpot = null; entity.getNavigation().stop(); return;
             }
             if ((attendingHolder || elapsed % 10 == 3) && attendFood()) return;
             boolean wetHere = Sky.open(level(), entity.blockPosition()).wet();
@@ -802,7 +807,7 @@ public final class ForageGoal extends DriveGoal {
                 markUnreachable(target, level().getGameTime());
                 target = null;
                 targetWalk.stop();
-                scanAfter = level().getGameTime();
+                scanAfter = level().getGameTime() + 20;
             }
         }
     }

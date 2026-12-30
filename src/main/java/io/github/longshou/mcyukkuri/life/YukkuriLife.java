@@ -1306,7 +1306,7 @@ public final class YukkuriLife {
         float fatigue = Math.max(0, (25 - energy) / 25);
         float hunger = Math.max(0, (20 - nutrition) / 20);
         float bowel = constipated() ? .35f + .40f * Math.max(0, dryness - 70) / 30 : 0;
-        float drugDistress = (spicyTicks() > 0 ? .40f : 0) + (doses.withdrawing() ? .25f : 0);
+        float drugDistress = spicyTicks() > 0 ? .40f : 0;
         return Math.min(1, injury + fatigue + hunger + bowel + drugDistress);
     }
     public void drink(float relief){ doses.drink(relief); }
@@ -1325,10 +1325,7 @@ public final class YukkuriLife {
      * The chance grows with bowel fullness; {@code force} skips the roll (status tool, scenes).
      */
     public boolean involuntaryRelease(String cause, boolean force){ return doses.involuntaryRelease(cause, force); }
-    public boolean addicted(){ return doses.addicted(); }
-    public int flourDoses(){ return doses.flourDoses(); }
-    public int sinceFlour(){ return doses.sinceFlour(); }
-    /** Wheat flour powder: filling, but a throat-drying habit; three doses close together and the body wants more (komicolle 11518847). */
+    /** Wheat flour powder: filling, but dries the throat. */
     public boolean takeFlour(){ return doses.takeFlour(); }
     private void emotionTick(){ doses.emotionTick(); }
     public boolean spray(){ return doses.spray(); }
@@ -1343,8 +1340,8 @@ public final class YukkuriLife {
     }
     /** A step of a juice soak: cleaner, and the marks fade a grade now and then. Orange juice is not water, so it does not wet the body. */
     public void juiceSoakStep(boolean washMarks){hygiene=Math.min(100,hygiene+JuiceTub.HYGIENE_STEP);if(washMarks)entity.status().marks().washed();}
-    /** A finished shake throws water off the body; dirty, matted skin retains more dampness (MoldContagion#shakeKeep). */
-    public float shakeOff(){float before=wetness;wetness=wetness*io.github.longshou.mcyukkuri.body.MoldContagion.shakeKeep(hygiene);return before;}
+    /** A finished shake throws half the water off the body (project design); returns the wetness before. */
+    public float shakeOff(){float before=wetness;wetness=wetness/2;return before;}
     public long ageTicks() { return ageTicks; }
     public GlobalPos home(){ return home.home(); }
     public boolean naturalHome(){ return home.naturalHome(); }
@@ -1877,7 +1874,7 @@ public final class YukkuriLife {
             } else {
                 if (entity.isInWaterOrBubble()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(8));
                 else if (rainOnBody()) wetness = Math.min(100, wetness + rainWetGain());
-                else wetness = Math.max(0, wetness - io.github.longshou.mcyukkuri.body.MoldContagion.dryRate(hygiene));
+                else wetness = Math.max(0, wetness - 3);
                 if (!entity.isInWaterOrBubble() && wetness >= YukkuriConfig.WET_DAMAGE_THRESHOLD.get() && ageTicks % 100 == 0) {
                     float before = entity.getHealth();
                     boolean accepted = entity.hurt(soaking(), 1);
@@ -2562,9 +2559,9 @@ public final class YukkuriLife {
     /** O(1) read of food already held in the body's own mouth right now. */
     boolean mouthHasFood() { return meal.ownLoadFeeds(); }
 
-    /** O(1) read of food already held in the mouth or stored in a usable home shelter (no scan, no budget, no log). */
+    /** O(1) read of food already held in the mouth, actively pursued by foraging, or stored in a usable home shelter (no scan, no budget, no log). */
     public boolean hasImmediateOtherFood() {
-        if (meal.ownLoadFeeds()) return true;
+        if (meal.ownLoadFeeds() || entity.forage().perceivedFood()) return true;
         var shelter = entity.habitat().shelter();
         return shelter != null && shelter.usable(entity) && shelter.hasFoodFor(entity);
     }
@@ -4755,6 +4752,13 @@ public final class YukkuriLife {
     public Path dryTravelPath(Set<BlockPos> targets) {
         var navigation = (YukkuriGroundNavigation)entity.getNavigation();
         return dryTravel(navigation.createTravelPath(targets));
+    }
+
+    /** Full route allowing water nodes for amphibious bodies. Planning leaves the actor's current movement alone. */
+    public Path travelPath(Set<BlockPos> targets) {
+        var navigation = (YukkuriGroundNavigation)entity.getNavigation();
+        var route = navigation.createTravelPath(targets);
+        return route != null && route.canReach() ? route : null;
     }
 
     public boolean dryRouteFrom(BlockPos from, Set<BlockPos> targets) {

@@ -106,6 +106,14 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         return attribute == 0 ? 0 : Gait.travel(attribute * request, groundPaceFactor(body));
     }
 
+    /** Honest expected horizontal travel pace (blocks/tick) at {@code request}, matching the frail cap, crawling gait and amphibious bed. */
+    public static double expectedTravelPace(YukkuriEntity body, double request) {
+        double req = frail(body) && !runsOnAdrenaline(body) ? Math.min(request, 1) : request;
+        return body.crawler() || body.isCrawling()
+                ? body.crawlSpeed() * body.species().stride(req)
+                : groundTravel(body, req) * (body.profile().amphibious() && body.isInWaterOrBubble() ? 0.5 : 1.0);
+    }
+
     public static double flightPace(YukkuriEntity body, double request) {
         if (frail(body) && !runsOnAdrenaline(body)) request = Math.min(request, 1);
         return Gait.flight(body.getAttributeValue(Attributes.FLYING_SPEED), request, growthPace(body), temperament(body))

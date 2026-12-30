@@ -264,7 +264,8 @@ public final class TraceRecorder {
         RING_PEOPLE.clear();
         RING_LEVELS.clear();
         PlaytestMarkService.reset();
-        ringEnabled = System.getProperty(VIEWER_PROP) != null;
+        DebugRecord.serverStart(event.getServer().getWorldData().getLevelName());
+        ringEnabled = System.getProperty(VIEWER_PROP) != null || DebugRecord.active();
         RANDOM_SEEDED.clear();
         modeStartedNanos = System.nanoTime();
         modeTicks = modeWorkNanos = modeRecorderNanos = modeBytes = 0;
@@ -273,6 +274,7 @@ public final class TraceRecorder {
 
     public static void stopping(ServerStoppingEvent event) {
         PlaytestMarkService.flushAll(event.getServer());
+        DebugRecord.serverStop();
         costSummary();
         stopWatchdog();
         mode = Mode.OFF;
@@ -402,6 +404,7 @@ public final class TraceRecorder {
         String actualField = field == null ? inferField(level) : field;
         SceneWindow window = new SceneWindow(scene, actualField, level.getGameTime(), box);
         WINDOWS.put(level.dimension(), window);
+        DebugRecord.area(scene, actualField, level.getGameTime());
         ACTORS.clear();
         PEOPLE.clear();
         JsonObject body = new JsonObject();
@@ -1701,6 +1704,7 @@ public final class TraceRecorder {
                 window == null ? null : window.scene(), uuid, kind, body);
         String line = GSON.toJson(envelope);
         MCYukkuri.LOGGER.info("[trace] {}", line);
+        DebugRecord.traceLine(line);
         modeBytes += line.getBytes(StandardCharsets.UTF_8).length + 1L;
     }
 

@@ -82,7 +82,8 @@ public final class PetStudy {
         int length = ClipMarkers.of("think").length();
         UUID caption = Staging.card((ServerLevel)pet.level(), pet.position().add(0, pet.getBbHeight() + .65, 0), answer, length + 30, 1.2f);
         String base = exercise.source().equals("young") ? SpeechCount.CHILDREN : SpeechCount.FOOD;
-        String event = done ? count == 0 ? "exam_answer" : SpeechCount.event(base, count, cap) : "exam_unsure";
+        String event = missing ? "count_children_missing"
+                : done ? count == 0 ? "exam_answer" : SpeechCount.event(base, count, cap) : "exam_unsure";
         if (done && !missing) Performances.play(pet, "joy.study_answer", Facts.of(event));
         else Performances.play(pet, "sad.study_unsure", Facts.of(event).band(missing ? "missing" : "confused"));
         GameplayLog.event(pet, "lesson", "study answered skill={} source={} count={} success={} missing={}",

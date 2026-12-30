@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.pet;
 
+import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
@@ -236,10 +237,10 @@ public final class PetCommandGoal extends DriveGoal {
     private void arrive() {
         SurfaceApproach.halt(pet);
         switch (arrival) {
-            case EAGER -> beat(hopOk ? YukkuriAction.JOY_JUMP : YukkuriAction.GREET, "happy", "cmd_come");
-            case PLAIN -> beat(YukkuriAction.GREET, "closed_smile", "cmd_come");
-            case WARY -> beat(YukkuriAction.SHY, "teary", "cmd_come");
-            case AFRAID -> beat(YukkuriAction.TREMBLE, "afraid", "cmd_come");
+            case EAGER -> beat(hopOk ? YukkuriAction.JOY_JUMP : YukkuriAction.GREET, "happy", ReactionSpeech.cmdCome(true, false));
+            case PLAIN -> beat(YukkuriAction.GREET, "closed_smile", ReactionSpeech.cmdCome(false, false));
+            case WARY -> beat(YukkuriAction.SHY, "teary", ReactionSpeech.cmdCome(false, false));
+            case AFRAID -> beat(YukkuriAction.TREMBLE, "afraid", ReactionSpeech.cmdCome(false, true));
         }
         commands().end("arrived");
     }

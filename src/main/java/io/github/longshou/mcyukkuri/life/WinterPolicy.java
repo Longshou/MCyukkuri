@@ -1,8 +1,8 @@
 package io.github.longshou.mcyukkuri.life;
 
 /**
- * Pure-Java winter weighing rules shared by thermal refuge, foraging, wintering stay, huddling, nest lining, and
- * stiffened-baby rescue. Contains no Minecraft imports so every rule is covered directly by unit tests.
+ * Pure-Java winter weighing rules shared by thermal refuge, foraging, wintering stay, huddling, and nest lining.
+ * Contains no Minecraft imports so every rule is covered directly by unit tests.
  */
 public final class WinterPolicy {
     /** Clear daytime band warm enough for short cold-weather foraging (avoids pre-dawn and dusk chill). */
@@ -78,11 +78,5 @@ public final class WinterPolicy {
         int missing = INSULATED_LINING - Math.max(0, lining);
         double boost = 48.0 + 6.0 * missing + (hasYoung ? 14.0 : 0.0);
         return Math.max(base, boost);
-    }
-
-    /** Whether an adult kin rescues a cold-stiffened dependent within reach before its own exposure nears stiffening. */
-    public static boolean kinRescuesStiff(boolean adult, boolean sees, double dist, double maxReach,
-                                           boolean caresForOrKin, double ownExposureShare) {
-        return adult && sees && dist <= maxReach && caresForOrKin && ownExposureShare < 0.90;
     }
 }

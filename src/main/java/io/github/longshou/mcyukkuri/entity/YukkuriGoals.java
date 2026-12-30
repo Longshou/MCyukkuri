@@ -92,16 +92,20 @@ final class YukkuriGoals {
     private WildLookAroundGoal wildLook;
     private Kindness kindness;
     private ForageGoal forage;
+    private io.github.longshou.mcyukkuri.settlement.EgressGoal egress;
     private HomeTerritoryGoal homeTerritory;
     private HomeClaimGoal homeClaim;
     private TemptGoal tempt;
     private FoodNoticeGoal foodNotice;
     private HookRescueGoal hookRescue;
+    private io.github.longshou.mcyukkuri.family.ColdRescueGoal coldRescue;
     private LeaveHostGoal leaveHost;
     RoamingGoal roaming() { return roaming; }
     WildLookAroundGoal wildLook() { return wildLook; }
     Kindness kindness() { return kindness; }
     ForageGoal forage() { return forage; }
+    io.github.longshou.mcyukkuri.settlement.EgressGoal egress() { return egress; }
+    io.github.longshou.mcyukkuri.family.ColdRescueGoal coldRescue() { return coldRescue; }
     HomeTerritoryGoal homeTerritory() { return homeTerritory; }
     HomeClaimGoal homeClaim() { return homeClaim; }
     boolean tempting() { return tempt != null && tempt.isRunning() || foodNotice != null && foodNotice.active(); }
@@ -138,6 +142,8 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.SOCIAL, new AccessoryGoal()));
         var hookRescue = this.hookRescue = new HookRescueGoal(owner);
         executor(hookRescue);
+        var coldRescue = this.coldRescue = new io.github.longshou.mcyukkuri.family.ColdRescueGoal(owner);
+        executor(coldRescue);
         executor(owner.kinProtection());
         // A parent pleading for its young in a hand, going to lick it when let go and huddling home with it.
         executor(presentationGoals.bind(PresentationGoals.KIN, owner.kinWitness()));
@@ -331,7 +337,8 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.FORAGE_TRIP, owner.forageTrip()));
         forage = new ForageGoal(owner);
         executor(presentationGoals.bind(PresentationGoals.FORAGE, forage));
-        executor(new io.github.longshou.mcyukkuri.settlement.EgressGoal(owner));
+        egress = new io.github.longshou.mcyukkuri.settlement.EgressGoal(owner);
+        executor(egress);
         owner.createTreasure();
         executor(presentationGoals.bind(PresentationGoals.TREASURE, owner.treasure()));
         owner.createCannibalism();

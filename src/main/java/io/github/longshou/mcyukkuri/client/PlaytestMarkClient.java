@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.network.PlaytestMarkPayload;
+import io.github.longshou.mcyukkuri.status.DebugRecord;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -93,6 +94,7 @@ final class PlaytestMarkClient {
     static void hookMonitoring() {
         if (monitoringHooked) return;
         monitoringHooked = true;
+        if (DebugRecord.active()) DRAWN.setSink(DebugRecord::clientLine);
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Post.class, PlaytestMarkClient::onFrameEnd);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, PlaytestMarkClient::monitorTick);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> clear());
@@ -187,6 +189,7 @@ final class PlaytestMarkClient {
                 bubbleText, bubbleLines, bubbleCut), nowNs);
         for (String line : faults) {
             MCYukkuri.LOGGER.warn(line);
+            DebugRecord.clientFault(line);
         }
     }
 
@@ -209,7 +212,10 @@ final class PlaytestMarkClient {
             String uuid = key != null ? key.uuid : id.toString();
             String line = DRAWN.checkBubbleCut(uuid, entity.getId(), entity.getVariant().assetId(), tick,
                     p.x, p.y, p.z, entity.getAnimationId(), dialogueKey, totalLines);
-            if (line != null) MCYukkuri.LOGGER.warn(line);
+            if (line != null) {
+                MCYukkuri.LOGGER.warn(line);
+                DebugRecord.clientFault(line);
+            }
         }
     }
 

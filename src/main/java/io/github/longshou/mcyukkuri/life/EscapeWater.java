@@ -184,7 +184,7 @@ public final class EscapeWater implements Intent {
         Feasibility swimUpright = beckonFailed || skipBeckonForAir ? hat(hat, false) : Feasibility.of(Reason.NO_CONTACT, 0, "beckon_first");
         Feasibility swimCapsized = beckonFailed || skipBeckonForAir ? hat(hat, true) : Feasibility.of(Reason.NO_CONTACT, 0, "beckon_first");
         boolean hatUsable = hat(hat, false).ok() || hat(hat, true).ok();
-        double preferredHatTicks = canBeckon ? beckonTicks : swimHatTicks;
+        double preferredHatTicks = stroke > 0 ? beckonTicks : swimHatTicks;
         boolean bankFirst = bank != null && hatUsable && WaterEscapeTime.preferFaster(bankTicks, preferredHatTicks, air, maxAir);
         Method ownHat = new Way("own_hat", hat(hat, false), AT_HAT, toHat(hat, false, stroke));
         Method swimOwnHat = new Way("swim_own_hat", swimUpright, SWIM_HAT, toHat(hat, false, 0));

@@ -291,6 +291,7 @@ public final class Rations {
             for (var m : members) m.mind().add(5, "famine");
         } else if (famine < 2 && before >= 2) {
             commons.note(now, "famine_over", leader == null ? null : leader.getUUID(), "days " + daysText);
+            if (leader != null) Performances.play(leader, "bittersweet.alarm_relief", Facts.of("famine_over"));
             for (var m : members) m.mind().add(-3, "famine_over");
         }
         String relief = CommunityRules.rule(group, Commons.SHARE_BY_MOUTH) ? relieve(level, group, leader, homes, stock) : "no share rule";
@@ -357,7 +358,19 @@ public final class Rations {
         commons.rationDay = day; commons.rationTime = now; commons.rationGiven = given;
         if (leader != null && given > 0) Performances.play(leader, "joy.ration_give", Facts.of("ration_give"));
         for (var h : list) if (h.quota > 0) for (var m : h.people) m.mind().add(-2, "ration");
-        if (unfair) for (var h : homes.values()) if (!h.leaders) for (var m : h.people) if (m.family().adult()) m.mind().add(3, "unfair_ration");
+        if (unfair) {
+            boolean voiced = false;
+            for (var h : homes.values()) {
+                if (h.leaders) continue;
+                for (var m : h.people) {
+                    if (!m.family().adult()) continue;
+                    m.mind().add(3, "unfair_ration");
+                    if (!voiced && !m.life().isSleeping() && !m.inert() && m.isAlive()) {
+                        voiced = Performances.play(m, "anger.request_sulk", Facts.of("unfair_ration"));
+                    }
+                }
+            }
+        }
         String summary = "relief " + given + "/" + wanted + " to " + list.size() + " short households"
                 + (winter ? " winter" : "") + (unfair ? " unfair" : "");
         commons.note(now, "ration", leader == null ? null : leader.getUUID(), summary);

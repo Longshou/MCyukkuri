@@ -156,6 +156,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         return presentation.bind(new PresentationGoals.Source<AquaticGoal>(DOMAIN, (e, g) -> g.activity(), PresentationGoals.Actions.ORDINARY), goal);
     }
 
+    /** Her way out over the water is open: she is setting out or would now, or takes her hat up to set it down again. */
+    static boolean leadsOut(YukkuriEntity body) {
+        return body.drive().offering(DOMAIN, "set_out") || body.drive().offering(DOMAIN, "resolve_own_hat");
+    }
+
     static double num(String key, double fallback) { return DriveWeights.of(DOMAIN, key, fallback); }
 
     private Drive drive() { return body.drive(); }
@@ -855,7 +860,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                     asleep || noRoom && hungerSeek == 0 || searching || birth || nursery || overladen || feedDue || wetHeld(rain, dusk, soaked));
             // Setting out begins with gathering her young: one she sees strayed from her side pulls the same way, not to a walk home first.
             if (floor(setOut) > 0 && body.family().strayInSight()) setOut += num("stray_pull", 25);
-            var world = setOutFacts(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery, overladen, landFood, hereEmpty, elsewhere, feedDue);
+            var world = setOutFacts(body.blockPosition(), regionOrEmpty(hat), stick, nearStick, young.size(), noRoom, searching, birth,
+                    nursery, overladen, landFood, hereEmpty, elsewhere, feedDue);
             boolean setOutFailed = drive().refused(key("set_out"), world);
             if (usable && boardable && !setOutFailed && !reclaimFailed) {
                 var berth = hat == null ? Waters.berth(body) : null;
@@ -882,18 +888,29 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             }
             // While she makes do by the water the failed trip is not taken up again at every block she walks.
             boolean makingDo = atWaterSide();
-            if (usable && boardable && !makingDo) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
-                    "wish=%.0f pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b",
-                    wish, pull, hunger, landFood, weather, breed, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen),
-                    () -> new SetOut(body, this::leftAshore, () -> pressure)));
+            // Shut in on foot, the water is her way out: it is worth what getting out is worth, and as pressing. Nothing that holds
+            // her ashore is overridden by it.
+            double escape = floor(setOut) > 0 ? body.egress().shutInWant() : 0;
+            double leave = Math.max(floor(setOut), escape);
+            if (usable && boardable && !makingDo) {
+                var offer = Desire.of(DOMAIN, "set_out", leave, world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
+                        "wish=%.0f pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b shut_in=%.0f",
+                        wish, pull, hunger, landFood, weather, breed, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen, escape),
+                        () -> new SetOut(body, this::leftAshore, () -> pressure));
+                out.add(escape > 0 ? offer.as(Tier.URGENT) : offer);
+            }
             // Newborns ashore go through family loading, never the solo reclaim that may finish aboard without them.
             boolean reclaiming = hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
                     && (leavingWater || !AquaticLife.afloat(hat) || floor(setOut) > 0 && !boardable || setOutFailed);
-            double reclaimScore = reclaiming ? floor(reclaimWant(hat)) : 0;
-            if (reclaiming && reclaimScore > 0)
-                out.add(Desire.of(DOMAIN, "resolve_own_hat", reclaimScore, reclaimWorld,
+            // Shut in with a hull she cannot board where it lies, taking it up to set it down again is the same way out.
+            double shutOut = reclaiming && !boardable ? escape : 0;
+            double reclaimScore = reclaiming ? Math.max(floor(reclaimWant(hat)), shutOut) : 0;
+            if (reclaiming && reclaimScore > 0) {
+                var offer = Desire.of(DOMAIN, "resolve_own_hat", reclaimScore, reclaimWorld,
                         () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), formOrNone(h)); },
-                        () -> "hat=" + form(hat) + " streak=" + reclaimStreak, () -> Ashore.reclaim(body)));
+                        () -> "hat=" + form(hat) + " streak=" + reclaimStreak, () -> Ashore.reclaim(body));
+                out.add(shutOut > 0 ? offer.as(Tier.URGENT) : offer);
+            }
             // The way to her hull failed: she still wants the water, and goes to sit by it.
             if (makingDo || setOutFailed || reclaimFailed || !usable) offerWaterSide(out, reclaiming && !reclaimFailed && reclaimScore > 0);
             var strandedKin = saving || birth || !steadyFooting() ? null : AquaticLife.seenStrandedPassenger(body);
@@ -1230,10 +1247,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         return new BoatFood(catchable, waterPlant);
     }
 
-    private static List<Object> setOutFacts(BlockPos at, boolean stick, boolean nearStick, int youngCount, boolean noRoom,
-                                            boolean searching, boolean birth, boolean nursery, boolean overladen,
+    /** Where she and her hull are, four cells wide each: a way aboard that failed is not tried again for a step or two. */
+    private static List<Object> setOutFacts(BlockPos at, List<Integer> hull, boolean stick, boolean nearStick, int youngCount,
+                                            boolean noRoom, boolean searching, boolean birth, boolean nursery, boolean overladen,
                                             boolean landFood, boolean hereEmpty, boolean elsewhere, boolean feedDue) {
-        return List.of(at, stick, nearStick, youngCount, noRoom, searching, birth, nursery, overladen, landFood, hereEmpty, elsewhere, feedDue);
+        return List.of(at.getX() >> 2, at.getY(), at.getZ() >> 2, hull, stick, nearStick, youngCount, noRoom, searching, birth, nursery, overladen, landFood, hereEmpty, elsewhere, feedDue);
     }
 
     /** Pure live fact reader for {@code set_out}, sampled once at refusal independent of offer eligibility. */
@@ -1262,7 +1280,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                         ? Waters.unbareBank(hat, body, p -> body.forageTrip().pilfer().isBare(p, now)) != null
                         : Waters.unbareShore(body, p -> body.forageTrip().pilfer().isBare(p, now))));
         boolean feedDue = feedDue(body, hat);
-        return setOutFacts(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery,
+        return setOutFacts(body.blockPosition(), regionOrEmpty(hat), stick, nearStick, young.size(), noRoom, searching, birth, nursery,
                 overladen, landFood, hereEmpty, elsewhere, feedDue);
     }
 
@@ -1424,6 +1442,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     /** Food of hers lying on dry ground within her meal search (the life meal's own reach and acceptance, which is what feeds her
      *  ashore): what landing, or staying on the bank, can really give her. */
     static Vec3 foodAshore(YukkuriEntity body, boolean walkable) {
+        if (walkable) {
+            var chosen = body.forage().perceivedFoodSpot();
+            if (chosen != null) return chosen;
+        }
         int reach = (int) Math.round(TravelRange.search(body, 8));
         var spots = new ArrayList<Vec3>();
         for (var item : body.level().getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(reach),

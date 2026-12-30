@@ -597,7 +597,7 @@ public final class BadgeArcs {
                     else if (t >= 160) next(s);
                 } else {
                     if (t == 1) { if (sub.level() instanceof ServerLevel && sub.isAlive()) sub.mind().felt(EmotionEvent.FRIGHTENED); PetScenes.act(sub,
-                            "tremble", "cry", "afraid", 70, o); }
+                            "tremble", "cry", "afraid_peer", 70, o); }
                     if (t >= 60) { quiet(sub); next(s); }
                 }
             }
@@ -637,7 +637,7 @@ public final class BadgeArcs {
                 if (t == 1) {
                     if (!BadgeSocial.snatchEnabled() || !knockOff(level, sub, o)) { end(level, s, Phase.INTERRUPTED, "nothing_to_take"); return; }
                     PetScenes.act(o, "snatch_pull", "angry", null, 30, sub);
-                    sub.mind().felt(EmotionEvent.ACCESSORY_LOST); Performances.play(sub, "sad.accessory_snatched", Facts.of("lost_accessory"));
+                    sub.mind().felt(EmotionEvent.ACCESSORY_LOST); Performances.play(sub, "sad.accessory_snatched", Facts.of("accessory_snatched"));
                 }
                 if (t >= 30) { quiet(o); next(s); }
             }

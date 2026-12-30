@@ -137,6 +137,12 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
     /** The key of the currently committed choice, or null. */
     public DriveMath.Key activeKey() { var h = chooser.held(); return h == null ? null : h.key(); }
 
+    /** Pure read: whether this choice is under way, or the last evaluation found it open to compete. */
+    public boolean offering(String domain, String intentId) {
+        var key = new DriveMath.Key(domain, intentId, null);
+        return key.equals(activeKey()) || chooser.ranked().stream().anyMatch(offer -> offer.key().equals(key));
+    }
+
     /** The running {@link Intent} if committed work belongs to {@code domain}, else null. */
     public Intent running(String domain) {
         var h = chooser.held();

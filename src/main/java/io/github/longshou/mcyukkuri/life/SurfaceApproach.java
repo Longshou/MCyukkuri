@@ -633,7 +633,8 @@ public final class SurfaceApproach {
         var door = bed == null ? null : NestDoorway.stand(actor, bed, stand);
         var goal = BlockPos.containing(stand);
         // No route goes through the cell of a small nest's doorway: the way ends where the step to the doorway is taken from.
-        var path = actor.life().dryTravelPath(door == null ? Set.of(goal) : lastNodes(actor, door, null, false));
+        var goals = door == null ? Set.of(goal) : lastNodes(actor, door, null, false);
+        var path = actor.profile().amphibious() ? actor.life().travelPath(goals) : actor.life().dryTravelPath(goals);
         // A raised fixture (toilet, waterer) is not pathfindable as a ground node; route the long leg to its dry neighbours,
         // and let the final short leg step onto the fixture itself.
         if (path == null && door == null && !actor.level().getBlockState(goal).isPathfindable(PathComputationType.LAND)) {
@@ -642,7 +643,7 @@ public final class SurfaceApproach {
                 var side = goal.relative(dir);
                 if (actor.life().dryStand(side)) near.add(side);
             }
-            if (!near.isEmpty()) path = actor.life().dryTravelPath(near);
+            if (!near.isEmpty()) path = actor.profile().amphibious() ? actor.life().travelPath(near) : actor.life().dryTravelPath(near);
         }
         if (path == null) return null;
         for (int i = 1; i + 1 < path.getNodeCount(); i++) {
@@ -1320,8 +1321,7 @@ public final class SurfaceApproach {
     /** The request brings the body nothing nearer, as the driver judges a {@link Walk}; the navigation's own rounds past a body have their own end. */
     private boolean nothingNearer(YukkuriEntity actor,double speed){
         left(actor,current.goal,current.progress);
-        double req=BodyAbility.frail(actor)&&!BodyAbility.runsOnAdrenaline(actor)?Math.min(speed,1):speed;
-        double pace=actor.crawler()||actor.isCrawling()?actor.crawlSpeed()*actor.species().stride(req):BodyAbility.groundTravel(actor,req);
+        double pace=BodyAbility.expectedTravelPace(actor,speed);
         return current.progress.stuck(actor.level().getGameTime(),
                 actor.getNavigation() instanceof YukkuriGroundNavigation ground&&ground.passing(),
                 RouteProgress.epsilon(pace,RouteProgress.DEFAULT_WINDOW));

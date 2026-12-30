@@ -687,7 +687,7 @@ public final class Headwear implements MotorOwner {
         if (!entity.life().wearAccessory()) return false;
         shattered = false; lost = false; shardsTotal = shardsHeld = 0; reassembly = 0; shardToken = null; mend = 0;
         damage = TORN; // the seams still show; it mends from here as a worn hat
-        entity.mind().felt(EmotionEvent.ACCESSORY_RETURNED); Performances.play(entity, "joy.jewel_returned", Facts.of("returned_accessory"));
+        entity.mind().felt(EmotionEvent.ACCESSORY_RETURNED); Performances.play(entity, "joy.jewel_returned", Facts.of("accessory_reassembled"));
         GameplayLog.event(entity, "headwear", "accessory reassembled damage={}", damage);
         return true;
     }
