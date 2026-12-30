@@ -152,14 +152,12 @@ public final class NativeDialogue {
         return new Resolved(sharedEvent, safe);
     }
 
-    /** Prefer a line neighbours haven't just said, then a fresh line in this voice, then the least recently spoken. */
-    public static Line select(List<Line> choices, String style, List<String> recent, Set<String> nearby, RandomSource random) {
-        return select(choices, style == null ? List.of("plain") : List.of(style, "plain"), recent, nearby, random);
-    }
-
-    /** Prefer a line neighbours haven't just said, then a fresh line matching the ordered style chain (own lines weighted 2:1 over shared), then the least recently spoken. */
-    public static Line select(List<Line> choices, List<String> styleOrder, List<String> recent, Set<String> nearby, RandomSource random) {
-        return selectLine(choices, styleOrder, recent, nearby, random::nextInt);
+    /**
+     * Prefer a line neighbours haven't just said, then a fresh line matching the ordered style chain (own lines weighted 2:1 over shared), then the least recently spoken.
+     * {@code beat}: the style names the face or act already chosen, so only its own lines are said while any is fresh.
+     */
+    public static Line select(List<Line> choices, List<String> styleOrder, boolean beat, List<String> recent, Set<String> nearby, RandomSource random) {
+        return selectLine(choices, styleOrder, beat, recent, nearby, random::nextInt);
     }
 
     static boolean isAddressCarrying(List<Line> choices) {
@@ -173,6 +171,13 @@ public final class NativeDialogue {
     }
 
     static Line selectLine(List<Line> choices, List<String> styleOrder, List<String> recent, Set<String> nearby, IntUnaryOperator nextInt) {
+        return selectLine(choices, styleOrder, false, recent, nearby, nextInt);
+    }
+
+    /** How much likelier a line of the speaker's own temper is than a plain one sharing its turn. */
+    private static final int TEMPER_WEIGHT = 3;
+
+    static Line selectLine(List<Line> choices, List<String> styleOrder, boolean beat, List<String> recent, Set<String> nearby, IntUnaryOperator nextInt) {
         if (choices.isEmpty()) return null;
         boolean addressCarrying = isAddressCarrying(choices);
         List<Line> allowed = choices.stream().filter(line -> {
@@ -185,11 +190,12 @@ public final class NativeDialogue {
         if (candidates.isEmpty()) candidates = allowed;
         var fresh = candidates.stream().filter(line -> !recent.contains(line.key())).toList();
         if (fresh.isEmpty()) return Collections.min(candidates, Comparator.comparingInt(line -> recent.indexOf(line.key())));
-        List<Line> pool = List.of();
+        // A temper with only a line or two would say the same words every time: it shares its turn with the next styles, down to plain.
+        boolean shares = !beat && !DialogueStyle.takesStance(styleOrder);
+        List<Line> pool = new ArrayList<>();
         for (String style : styleOrder) {
-            pool = fresh.stream().filter(line -> style.equals(line.variant())
-                    || ("plain".equals(style) && line.variant() == null)).toList();
-            if (!pool.isEmpty()) break;
+            for (Line line : fresh) if (style.equals(variantKey(line.variant()))) pool.add(line);
+            if (!pool.isEmpty() && (!shares || pool.size() >= SHARED_FILL_BELOW || !DialogueStyle.sharesTurn(style))) break;
         }
         if (pool.isEmpty()) pool = fresh.stream().filter(line -> line.variant() == null).toList();
         if (pool.isEmpty()) {
@@ -197,22 +203,18 @@ public final class NativeDialogue {
             pool = fresh;
         }
         if (pool.size() == 1) return pool.getFirst();
-        boolean hasOwn = false, hasShared = false;
         int total = 0;
+        for (Line line : pool) total += weight(line);
+        int pick = nextInt.applyAsInt(total);
         for (Line line : pool) {
-            boolean shared = "*".equals(line.species());
-            hasShared |= shared;
-            hasOwn |= !shared;
-            total += shared ? 1 : 2;
+            pick -= weight(line);
+            if (pick < 0) return line;
         }
-        if (hasOwn && hasShared) {
-            int pick = nextInt.applyAsInt(total);
-            for (Line line : pool) {
-                pick -= "*".equals(line.species()) ? 1 : 2;
-                if (pick < 0) return line;
-            }
-        }
-        return pool.get(nextInt.applyAsInt(pool.size()));
+        return pool.getLast();
+    }
+
+    private static int weight(Line line) {
+        return ("*".equals(line.species()) ? 1 : 2) * ("plain".equals(variantKey(line.variant())) ? 1 : TEMPER_WEIGHT);
     }
     /** Whether this exact tier (no fallback) has a line for the event. */
     public static boolean has(String species, String tier, String quirk, String event) { return EVENTS.containsKey(indexKey(species, tier, quirk, event)); }
@@ -305,7 +307,7 @@ public final class NativeDialogue {
             case "pile_thief_seen", "pile_call_others", "cold_rescue_call" -> 3;
             case "pile_shout_yukkuri", "pile_shout_human", "pile_press_yukkuri", "pile_press_human", "pile_scold_away", "pile_look_after",
                  "pile_plead_yukkuri", "pile_plead_human", "pile_whimper", "pile_mourn", "pile_friend_took",
-                 "cold_rescue_go", "cold_rescue_relieved" -> 2;
+                 "cold_rescue_go", "cold_rescue_relieved", "home_guard_join" -> 2;
             // What a body answers to food held out to it, or put into its hat.
             case "food_full", "food_later", "food_suspicious", "food_greedy_full", "food_for_child", "food_take_for_child", "food_found_bowl", "food_spoilt", "food_proud", "food_smells_bad",
                  "hat_food_full", "hat_food_stored", "dose_refuse" -> 2;

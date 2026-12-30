@@ -138,7 +138,7 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         var kind = cue.need == Cue.Need.WATER ? PetRequests.Kind.WATER : PetRequests.Kind.FOOD;
         for (var witness : witnesses) {
             var body = witness.body();
-            body.component(YukkuriComponents.FIXTURE_BELIEF).noticed(this);
+            body.component(YukkuriComponents.FIXTURE_BELIEF).noticed(this, actor == null ? null : actor.getUUID());
             GameplayLog.event(body, "perception", "noticed cue={} via={} at={}", cue, witness.via(), worldPosition.toShortString());
             body.pet().care().requests().witnessed(kind, actor, witness.via());
         }
@@ -279,7 +279,8 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         return false;
     }
     /** Inserts one portion (or up to a stack when {@code all}) into the bowl; returns the number placed. */
-    int insertFood(ItemStack stack, boolean all) {
+    int insertFood(ItemStack stack, boolean all) { return insertFood(stack, all, null); }
+    int insertFood(ItemStack stack, boolean all, Entity actor) {
         if (kind() != CareBlock.Kind.BOWL || !FoodTable.bowlFood(stack)) return 0;
         boolean stocked = hasFood();
         int left = all ? stack.getCount() : 1;
@@ -300,7 +301,7 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         }
         if (placed > 0) {
             changed();
-            if (!stocked && hasFood()) announce(Cue.FOOD_IN_BOWL, null);
+            if (!stocked && hasFood()) announce(Cue.FOOD_IN_BOWL, actor);
         }
         return placed;
     }

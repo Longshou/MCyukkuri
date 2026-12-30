@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.item.SwaddleStyle;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Feedback;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -69,6 +70,8 @@ public final class PetCare {
     private SwaddleStyle swaddleStyle = SwaddleStyle.KNIT;
     /** The habit was just done and the pet has not yet looked up for a word about it. */
     private boolean habitAsks;
+    /** Non-null when the open habit window came from a home-guard encounter: true reinforces obedience on praise. */
+    private Boolean guardPraiseWorthy;
     /** The last wheel click this pet answered (not saved): the same click again close behind it continues a run. */
     private long clickAt = Long.MIN_VALUE / 2;
     private CareAction clickAction;
@@ -377,6 +380,14 @@ public final class PetCare {
         habitLeft = HABIT_WINDOW;
         habitAsks = true;
     }
+    /** Opens the existing teaching feedback window after a home-guard response so owner praise/scolding counts. */
+    public void guardFeedback(boolean praiseWorthy) {
+        if (animal.level().isClientSide || !animal.isAlive() || !animal.pet().isPet() || animal.pet().lessons().awaitingFeedback()) return;
+        rollDay();
+        habitLeft = HABIT_WINDOW * 2;
+        habitAsks = true;
+        guardPraiseWorthy = praiseWorthy;
+    }
     /** It looks up at its owner and waits for a word about what it has just done; false while another beat of its own still runs or it cannot see its owner. */
     boolean askWord(UUID owner) {
         var to = level().getPlayerByUUID(owner);
@@ -386,7 +397,7 @@ public final class PetCare {
         return true;
     }
     private Vec3 markPos() { return animal.position().add(0, animal.getBbHeight() + .6, 0); }
-    private void closeHabit() { habitLeft = 0; habitAsks = false; }
+    private void closeHabit() { habitLeft = 0; habitAsks = false; guardPraiseWorthy = null; }
     /**
      * The owner's reaction after a care action succeeded (OperationLife and the empty-hand talk). Gentle care inside the habit window is praise
      * (a little stress relief); a reprimand or a flick teaches nothing and only stresses the pet.
@@ -473,7 +484,9 @@ public final class PetCare {
             return false;
         }
         habits++;
-        animal.life().personality().experienced(Trait.ATTACHMENT, 1, "habit_praise");
+        boolean teachPraise = Boolean.TRUE.equals(guardPraiseWorthy);
+        animal.life().personality().experienced(Trait.ATTACHMENT, 1, teachPraise ? "guard_praise" : "habit_praise");
+        if (teachPraise) animal.pet().feedback(player.getUUID(), Feedback.PRAISE);
         if (sleeping) animal.mind().felt(EmotionEvent.PRAISED, null);
         else {
             animal.playAction("joy_jump");

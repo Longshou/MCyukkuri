@@ -740,8 +740,7 @@ public final class Hop implements Action {
         }
         var before = body.position();
         var base = body.getBoundingBox();
-        if (delta.y < 0) Motor.move(body, new Vec3(delta.x, 0, delta.z), "hop_flight");
-        Motor.move(body, delta.y < 0 ? new Vec3(0, delta.y, 0) : delta, "hop_flight");
+        advance(body, delta, "hop_flight");
         if (aboard) {
             // The flight stays in the host's live frame when clear or only grazing a bank lip (see TakeoffLip);
             // a deeper obstruction or barrier along the step leaves the rider at the collision-stopped position.
@@ -759,6 +758,18 @@ public final class Hop implements Action {
             return new Running(SETTLE, TravelMode.PASS);
         }
         return new Running(flight.size() - air, TravelMode.CONSUMED);
+    }
+
+    /** One tick's step of a flight: across a bank before it drops, the two legs the sweep checked. */
+    static void advance(YukkuriEntity body, Vec3 delta, String cause) {
+        if (delta.y < 0) Motor.move(body, new Vec3(delta.x, 0, delta.z), cause);
+        Motor.move(body, delta.y < 0 ? new Vec3(0, delta.y, 0) : delta, cause);
+    }
+
+    /** The sweep every free hop is admitted by, for another flight: whether {@code points} from {@code from} toward {@code to} meet no
+     *  block, host surface or body. */
+    static boolean sweeps(YukkuriEntity body, Vec3 from, Vec3 to, List<Vec> points) {
+        return new Hop(to).clear(body, from, null, hosts(body, from, to), points, 0, body.yBodyRot);
     }
 
     /** The carried young keeps its seat through the free flight; the sample is traced only. */

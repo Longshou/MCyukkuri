@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -485,6 +486,8 @@ final class StruckResponse implements MotorOwner {
             if (body.level().getGameTime() < tauntPauseUntil) return YukkuriAction.PUFF_TEARY;
             return body.status().reactions().threat().cornered(actor) ? YukkuriAction.TREMBLE : YukkuriAction.RUN;
         }
+        // Keep the grounded plea/brace clip out of mid-air knock-tumbles; BodyRoll hands off to supine_slide on touchdown.
+        if (body.component(YukkuriComponents.BODY_ROLL).tumbling()) return YukkuriAction.IDLE;
         return stance == StruckStance.FREEZE && body.level().getGameTime() - start >= YukkuriAction.BRACE.durationTicks()
                 ? YukkuriAction.TREMBLE : body.reactionAction();
     }

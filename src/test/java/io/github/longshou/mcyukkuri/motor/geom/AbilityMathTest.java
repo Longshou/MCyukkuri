@@ -30,6 +30,17 @@ class AbilityMathTest {
         assertEquals(.75, AbilityMath.scrambleRise(0, .75), EPS);
     }
 
+    @Test void aChargedJumpIsARangeThatClearsTwoBlocksOnlyForTheFitAndBold() {
+        var adultV = adult(AbilityMath.Inputs.ADULT);
+        var fit = AbilityMath.charge(adultV.hopHeight(), adultV.hopReach(), 1);
+        assertTrue(fit.low() < 2 && fit.high() > 2 && fit.low() > adultV.hopHeight());
+        assertTrue(fit.daring(0) < 2 && fit.daring(1) > 2);
+        assertTrue(fit.spring(0) == fit.low() && fit.spring(1) == fit.high());
+        assertTrue(fit.reach() > adultV.hopReach());
+        var feeble = AbilityMath.charge(adultV.hopHeight() * .5, adultV.hopReach() * .5, 1);
+        assertTrue(feeble.high() < 2);
+    }
+
     @Test void aShallowStandKeepsTheFullBlockBankOutOfThePick() {
         var adultV = adult(AbilityMath.Inputs.ADULT);
         double hop = adultV.hopHeight(), climb = adultV.climbRise();
