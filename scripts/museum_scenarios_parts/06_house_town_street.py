@@ -4809,25 +4809,6 @@ add('pet_touch', 'house', '你的手碰到它：摸、擦、喂、弹', '手碰�
                 r'\[wash\][^\n]*stage=ease ', r'\[meal\][^\n]* swallowed item=mcyukkuri:sweet_candy '],
         forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
 
-#TEMP-BEGIN
-_T2 = ('t2_bare', 't2_chen', 't2_young', 't2_patch')
-_T2_BONDS = [close(n, 40) for n in _T2]
-_t2_cmds, _t2_end = _touch_course(40, *((n, ('rub', 80), ('owner_wet_cloth', 60)) for n in _T2))
-add('pet_touch2', 'house', '临时：别的长相', '临时别的长相', '临时', '临时', [
-        *_TOUCH_PENS,
-        _touched('marisa', -6, 't2_bare', 'pet_touch2', accessory=False, lead=True, hygiene=40),
-        _touched('chen', -2, 't2_chen', 'pet_touch2', hygiene=40),
-        _touched('marisa', 2, 't2_young', 'pet_touch2', stage='child', hygiene=40),
-        _touched('patchouli', 6, 't2_patch', 'pet_touch2', hygiene=40),
-        *(cmd for n in _T2 for cmd in own(n)), *for_visitor(_T2_BONDS)], env=DAY, vantage=(0, 8),
-    smoke=dict(ticks=_t2_end + 20, commands=[(1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_T2), *for_operator(20, _T2_BONDS), *_t2_cmds]))
-_t3_cmds, _t3_end = _touch_course(40, ('t3_rem', ('lift', 80), ('hand_stroke', 70), ('release', 60), ('take_accessory', 60), ('return_accessory', 60)))
-add('pet_touch3', 'house', '临时：捕食种', '临时捕食种', '临时', '临时', [
-        *_TOUCH_PENS,
-        _touched('remilia', 2, 't3_rem', 'pet_touch3', lead=True, hygiene=40, nutrition=95),
-        *own('t3_rem'), *for_visitor([close('t3_rem', 40)])], env=DAY, vantage=(0, 8),
-    smoke=dict(ticks=_t3_end + 20, commands=[(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('t3_rem'), *for_operator(20, [close('t3_rem', 40)]), *_t3_cmds]))
-#TEMP-END
 
 # ====================================================================================================== pointing for pets & player arm (MD-73)
 _hp_untaught = _uuid_text('hand_point', 'untaught')

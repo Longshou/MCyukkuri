@@ -1750,7 +1750,7 @@ public final class OperationLife {
         if(WornHatGeometry.ornament(entity.assetId())==null)return;
         hatMotion=returning?"HAT_RETURN":"HAT_REMOVE";hatTicks=HAT_TICKS;
         entity.syncHatMotion(hatMotion,0);
-        if(!inHand())HandHold.touch(entity,player,HandTouch.Kind.DRESS,returning?.3f:-.2f,ItemStack.EMPTY);
+        if(!inHand())HandHold.touch(entity,player,HandTouch.Kind.DRESS,returning?.3f:-.2f,returning?new ItemStack(ModItems.accessoryFor(entity)):ItemStack.EMPTY);
         if(pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN)end();
         if(!active())begin(player,returning?Pose.HAT_RETURN:Pose.HAT_REMOVE,HAT_TICKS,null);
         GameplayLog.event(entity,"headwear","hat motion={} player={} hold={}",hatMotion,player.getUUID(),pose());

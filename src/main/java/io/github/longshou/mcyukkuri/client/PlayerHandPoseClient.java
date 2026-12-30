@@ -445,8 +445,11 @@ public final class PlayerHandPoseClient {
             }
             if (away > 0 || took < 1) {
                 var tip = arm.turn.transform(new Vector3f(0, HandArmMath.ARM_TIP_BLOCKS, 0)).add(arm.pivot);
-                // One hand under a body far down comes to the near side of it, not through it.
-                if (goals.size() == 1) tip.fma(-away * modelHalfD, new Vector3f(centerCam).normalize());
+                // One hand takes a body from beside it, over the ground, and is under it only once it is up: so the little one stays to be seen.
+                if (goals.size() == 1) {
+                    var beside = invCam.transform(new Vector3f(-Mth.cos(yaw), 0, -Mth.sin(yaw))).mul(right ? 1 : -1);
+                    tip.fma(away * (modelHalfW + HandArmMath.ARM_HALF), beside).fma(away * 2 * HandArmMath.ARM_HALF, invCam.transform(new Vector3f(0, 1, 0)));
+                }
                 arm.pivot.lerp(new Vector3f((right ? 1 : -1) * .45f, -.55f, -.1f), away);
                 var side = rest(right, right != leftMain && player.getMainHandItem().isEmpty(), 0);
                 var sideTip = side.turn.transform(new Vector3f(0, HandArmMath.ARM_TIP_BLOCKS, 0)).add(side.pivot);

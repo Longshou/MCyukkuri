@@ -537,8 +537,6 @@
     "egress_wade": "FG-29",
     "cold_stiff_rescue": "FG-30",
     "cold_stiff_call_player": "FG-31",
-    "pet_touch": "HS-20",
-    "pet_touch2": "HS-21",
-    "pet_touch3": "HS-22"
+    "pet_touch": "HS-20"
   }
 }
