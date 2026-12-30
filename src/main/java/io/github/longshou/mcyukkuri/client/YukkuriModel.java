@@ -44,7 +44,7 @@ import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
-import io.github.longshou.mcyukkuri.pose.StruggleClearance;
+import io.github.longshou.mcyukkuri.pose.StruggleLimbs;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.pose.SkinGap;
 import io.github.longshou.mcyukkuri.pose.SkinLight;
@@ -738,8 +738,9 @@ public final class YukkuriModel {
     private boolean squeezeCollapsed;
     private boolean squeezeCollapseGrounded;
     private float squeezeCheekFill;
-    private StruggleClearance struggleClearance;
-    private boolean struggleCleared;
+    private StruggleLimbs struggleLimbs;
+    private static final Map<YukkuriView,StruggleLimbs.Held> struggles=new WeakHashMap<>();
+    private boolean struggling;
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
     void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
     void setSqueezeCollapsed(boolean collapsed) { setSqueezeCollapsed(collapsed, false); }
@@ -1702,7 +1703,7 @@ public final class YukkuriModel {
         }
         var says=entity==null?null:bodyMotion(entity,partial);
         if(says!=null)bodyLanguage.lay(says,pose);
-        if(entity!=null||squeezeCollapsed)applyStruggleLayer(entity,partial);
+        if(entity!=null||squeezeCollapsed)applyStruggleLayer(entity,stack,partial);
         composeWorld();
         bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
         if(care!=null&&care.mouth!=null&&trunk==null&&drawn.pair.approach()!=null){
@@ -2269,88 +2270,69 @@ public final class YukkuriModel {
                 &&Arrays.stream(track.keys).anyMatch(key->Math.abs(key[1])+Math.abs(key[2])+Math.abs(key[3])>1));
     }
 
-    private StruggleClearance struggleClearance() {
-        if (struggleClearance == null) {
-            int n = parts.size();
-            var names = new String[n];
-            var starts = new int[n];
-            var counts = new int[n];
-            var anats = new String[n];
-            for (int i = 0; i < n; i++) {
-                var p = parts.get(i);
-                names[i] = p.name;
-                starts[i] = p.start;
-                counts[i] = p.count;
-                anats[i] = p.anatomy;
-            }
-            struggleClearance = StruggleClearance.of(bones, restVertices, bindings, defaultPose, names, starts, counts, anats);
-        }
-        return struggleClearance;
+    private StruggleLimbs struggleLimbs() {
+        if (struggleLimbs == null) struggleLimbs = new StruggleLimbs(id, bones, restVertices, bindings, bodyCenterY() * 16f);
+        return struggleLimbs;
     }
 
-    /** Exact HandArmMath first-person arm boxes in drawn model units (matching PlayerHandPoseClient). */
-    private List<StruggleClearance.ArmBox> struggleArms(YukkuriView entity) {
+    /** The arms of the one who holds it, as {@link PlayerHandPoseClient} draws them in first person, in this body's drawn model units. */
+    private List<StruggleLimbs.ArmBox> struggleArms(YukkuriView entity, PoseStack stack, float partial) {
         String contact = entity.contactPose();
-        if (!contact.equals("GRIP") && !contact.equals("LIFT")) return List.of();
-        float renderScale = Math.max(0.05f, entity.growthScale() * entity.getScale());
-        float hwB = bodyHalfWidth() * renderScale;
-        float hhB = bodyHalfHeight() * renderScale;
-        float hdB = bodyHalfDepth() * renderScale;
-        boolean leftMain = false, slim = false, crouching = false;
-        float pitchRad = 0f;
-        int opId = entity.contactOperator();
-        if (opId >= 0 && entity.level().getEntity(opId) instanceof Player p) {
-            leftMain = p.getMainArm() == HumanoidArm.LEFT;
-            slim = p instanceof AbstractClientPlayer acp && acp.getSkin().model() == PlayerSkin.Model.SLIM;
-            crouching = p.isCrouching();
-            pitchRad = p.getXRot() * Mth.DEG_TO_RAD;
-        }
-        float armHalfX = slim ? HandArmMath.ARM_HALF_SLIM : HandArmMath.ARM_HALF;
-        float armHalfZ = HandArmMath.ARM_HALF;
+        if (!contact.equals("GRIP") && !contact.equals("LIFT") || !(entity.level().getEntity(entity.contactOperator()) instanceof Player holder)) return List.of();
+        float scale = Math.max(0.05f, entity.growthScale() * entity.getScale()), units = 16f / scale;
+        boolean leftMain = holder.getMainArm() == HumanoidArm.LEFT;
+        float halfX = holder instanceof AbstractClientPlayer skin && skin.getSkin().model() == PlayerSkin.Model.SLIM ? HandArmMath.ARM_HALF_SLIM : HandArmMath.ARM_HALF;
+        // From model units to the holder's view: x to its right, y up, z toward it.
+        var eye = holder.getEyePosition(partial);
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(eye);
+        var view = new Matrix4f().rotationY((holder.getViewYRot(partial) - 180f) * Mth.DEG_TO_RAD).rotateLocalX(holder.getViewXRot(partial) * Mth.DEG_TO_RAD)
+                .translate((float) camera.x, (float) camera.y, (float) camera.z).mul(stack.last().pose());
+        var middle = view.transformPosition(new Vector3f(0f, bodyCenterY() * 16f, 0f));
+        var right = view.transformDirection(new Vector3f(1f, 0f, 0f)).normalize();
+        var up = view.transformDirection(new Vector3f(0f, 1f, 0f)).normalize();
+        var back = view.transformDirection(new Vector3f(0f, 0f, 1f)).normalize();
+        if (right.x < 0f) right.negate();
+        if (back.z > 0f) back.negate();
         var mode = contact.equals("GRIP") ? HandArmMath.Mode.SQUEEZE : HandArmMath.Mode.HOLD;
-        float squeezeP = squeezeState.mode() == SqueezeDeform.Mode.GRIP ? squeezeState.gripTotal() : squeezeState.clampTotal();
-        var off = HandArmMath.heldBodyOffset(hwB, hhB, pitchRad, renderScale, leftMain, crouching);
-        var centerCam = new HandArmMath.Vec(off.x(), off.y(), -off.forward());
-        var arms = HandArmMath.firstPersonInFrame(mode, renderScale, leftMain,
-                centerCam, new HandArmMath.Vec(1f, 0f, 0f), new HandArmMath.Vec(0f, 1f, 0f), new HandArmMath.Vec(0f, 0f, -1f),
-                hwB, hhB, hdB, squeezeP, armHalfX, armHalfZ);
-        float invS = 16f / renderScale;
-        float cy = bodyCenterY() * 16f;
-        var out = new ArrayList<StruggleClearance.ArmBox>(arms.size());
-        for (var arm : arms) {
-            var b = arm.basis();
-            var origin = new Vector3f(
-                    -(arm.pivotX() - centerCam.x()) * invS,
-                    (arm.pivotY() - centerCam.y()) * invS + cy,
-                    -(arm.pivotZ() - centerCam.z()) * invS);
-            var basis = new Matrix3f(
-                    -b.x().x(), b.x().y(), -b.x().z(),
-                    -b.y().x(), b.y().y(), -b.y().z(),
-                    -b.z().x(), b.z().y(), -b.z().z());
-            out.add(new StruggleClearance.ArmBox(origin, basis, armHalfX * invS, HandArmMath.ARM_TIP_BLOCKS * invS, armHalfZ * invS));
+        float pressure = squeezeState.mode() == SqueezeDeform.Mode.GRIP ? squeezeState.gripTotal() : squeezeState.clampTotal();
+        var home = view.invert(new Matrix4f());
+        var out = new ArrayList<StruggleLimbs.ArmBox>(2);
+        for (var arm : HandArmMath.firstPersonInFrame(mode, scale, leftMain, vec(middle), vec(right), vec(up), vec(back),
+                bodyHalfWidth() * scale, bodyHalfHeight() * scale, bodyHalfDepth() * scale, pressure, halfX, HandArmMath.ARM_HALF)) {
+            var axes = arm.basis();
+            out.add(new StruggleLimbs.ArmBox(home.transformPosition(new Vector3f(arm.pivotX(), arm.pivotY(), arm.pivotZ())),
+                    new Matrix3f(axis(home, axes.x()), axis(home, axes.y()), axis(home, axes.z())),
+                    halfX * units, HandArmMath.ARM_TIP_BLOCKS * units, HandArmMath.ARM_HALF * units));
         }
         return out;
     }
+    private static HandArmMath.Vec vec(Vector3f v) { return new HandArmMath.Vec(v.x, v.y, v.z); }
+    private static Vector3f axis(Matrix4f home, HandArmMath.Vec v) { return home.transformDirection(new Vector3f(v.x(), v.y(), v.z())).normalize(); }
 
-    /** Additive struggle layer over the squeeze pose: body wriggle + squeeze/arm-bounded appendage thrashing. */
-    private void applyStruggleLayer(YukkuriView entity, float partial) {
+    /** The struggle of a held body over its pose, on its own clock; dead or spent in the hand it hangs limp. */
+    private void applyStruggleLayer(YukkuriView entity, PoseStack stack, float partial) {
         if (squeezeCollapsed) {
-            struggleClearance().applyCollapsed(pose);
+            struggleLimbs().limp(pose);
             return;
         }
         if (entity.isDeadOrDying()) return;
-        float strength = entity.squeezeStruggle();
-        if (strength <= 0.02f) return;
-        var motion = SqueezeStruggle.fromSync(strength, entity.squeezeStruggleFlags());
-        if (!motion.active()) return;
-        float seconds = (float) ((entity.level().getGameTime() + partial) / 20.0) + (entity.getId() & 15) * 0.37f;
-        struggleClearance().apply(pose, world, composer, seconds, motion, squeezeState, squeezeFrame(), struggleArms(entity));
-        struggleCleared = true;
+        var wanted = SqueezeStruggle.fromSync(entity.squeezeStruggle(), entity.squeezeStruggleFlags());
+        var held = struggles.get(entity);
+        if (held == null) {
+            if (!wanted.active()) return;
+            struggles.put(entity, held = new StruggleLimbs.Held(entity.getId()));
+        }
+        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted)) {
+            struggles.remove(entity);
+            return;
+        }
+        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), struggleArms(entity, stack, partial));
+        struggling = true;
     }
 
     private void simulateHair(YukkuriView entity,PoseStack stack,float partial){
-        if(struggleCleared){
-            // Un-squeezed HairSim rings/inertia would drag struggling locks back into the hands or squeezed bulge.
+        if(struggling){
+            // The strokes carry their own lag and weight, and the simulation knows no hands.
             var track=hairTracks.get(entity);
             if(track!=null){for(var state:track.states)state.reset();track.time=Double.NaN;}
             return;
@@ -2514,7 +2496,7 @@ public final class YukkuriModel {
             if ((wear & CareWearRenderer.RAINCOAT) == 0) { raincoatFits.remove(entity); activeCoat = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggleCleared=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggling=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
