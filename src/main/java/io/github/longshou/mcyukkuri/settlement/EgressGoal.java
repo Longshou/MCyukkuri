@@ -1,8 +1,10 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
@@ -13,11 +15,13 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.action.WadeAcross;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -55,6 +59,9 @@ import net.neoforged.neoforge.event.EventHooks;
  * walk out a reachable cave mouth or slope first, otherwise scrape one soft earth block toward nearly-level open ground
  * (using the same {@link Burrowing#soft} and scrape timing as shelter digging), drop safely down a short dry ledge (2-3 blocks),
  * wait for energy to recover when a soft wall is diggable, or call for help so kin and caring residents in earshot can come.
+ * A way another domain carries ({@link DomainHooks#wayOut}: a hull set on the water) is one of these ways: while it is open nothing
+ * here moves the body, and being shut in adds to what that way is worth ({@link #shutInWant}). Young beside a parent follow it down
+ * a drop, are taken up and carried, or are weighed against its hunger.
  * On open ground with a reachable open-sky probe nobody is treated as shut in. Never digs stone and never teleports.
  */
 public final class EgressGoal extends DriveGoal implements MotorOwner {
@@ -84,6 +91,10 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     private final Set<StepAttempt> triedSteps = new HashSet<>();
     private final Set<BlockPos> triedJumps = new HashSet<>();
     private final Set<BlockPos> triedWades = new HashSet<>();
+    /** Cells this body scraped away here: the only level ground worth walking on toward a blocked aim. */
+    private final Set<BlockPos> opened = new HashSet<>();
+    /** Young a lift failed on here: not tried again from this place. */
+    private final Set<UUID> untaken = new HashSet<>();
     private record StepAttempt(BlockPos from, BlockPos to) {}
     private record WadePlan(BlockPos edge, List<BlockPos> shallowSteps, BlockPos farBank, BlockPos startBank) {}
 
@@ -109,6 +120,10 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Nullable private BlockPos aimCell;
     @Nullable private Hop activeHop;
     @Nullable private WadeAcross activeWade;
+    @Nullable private Action activeLift;
+    @Nullable private UUID lifting;
+    @Nullable private UUID walkedTo;
+    private final List<YukkuriEntity> takenUp = new ArrayList<>();
     private boolean wadeWalkingToBank;
     private int workTicks;
     private boolean finished;
@@ -121,8 +136,17 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
 
     @Override public String ownerId() { return "egress"; }
     @Override public boolean active() {
-        return activeKind == EgressPolicy.StepKind.JUMP && activeHop != null
+        return activeKind == EgressPolicy.StepKind.JUMP && (activeHop != null || activeLift != null)
                 || activeKind == EgressPolicy.StepKind.WADE && activeWade != null;
+    }
+
+    /** How hard being shut in on foot presses on this body to leave by any way (0 when it is not, or while this goal already has
+     *  it on a way of its own): added to the worth of a way another goal carries. */
+    public double shutInWant() {
+        if (committed() || !baseCanRun()) return 0;
+        float nutrition = entity.life().nutrition();
+        if (!EgressPolicy.shouldAttemptEgress(entity.forage().fruitlessSearch(), stuckTicks, nutrition, probeFoundBlocked)) return 0;
+        return EgressPolicy.desire(nutrition, stuckTicks, EgressPolicy.StepKind.EXIT);
     }
 
     private ServerLevel level() { return (ServerLevel) entity.level(); }
@@ -146,6 +170,8 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             triedSteps.clear();
             triedJumps.clear();
             triedWades.clear();
+            opened.clear();
+            untaken.clear();
             impossibleAims.clear();
             impossibleAimsAt = null;
             persistentAim = null;
@@ -254,11 +280,30 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 y -> y != entity && y.isAlive() && entity.life().canRecognize(y)).isEmpty();
     }
 
-    private boolean hasStrandedDependentNear() {
-        if (!entity.family().adult()) return false;
-        return !level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6, 3, 6),
-                y -> y != entity && y.isAlive() && y.getVehicle() != entity && !y.isPassenger()
-                        && entity.family().caresFor(y) && y.childhood().shouldStayWithParents()).isEmpty();
+    /** The young of hers on their own feet beside her: a way down or across must bring them or leave them. */
+    private List<YukkuriEntity> youngBeside() {
+        if (!entity.family().adult()) return List.of();
+        return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6, 3, 6),
+                y -> y != entity && y.isAlive() && !y.isPassenger()
+                        && entity.family().caresFor(y) && y.childhood().shouldStayWithParents());
+    }
+
+    private static boolean follows(YukkuriEntity young, int drop) {
+        return EgressPolicy.followsDown(ParentCarry.needsCarry(young), BodyAbility.of(young).safeDrop(false), drop);
+    }
+
+    private boolean canTake(YukkuriEntity young) {
+        return !untaken.contains(young.getUUID()) && ParentCarry.capacityProblem(entity, young) == null;
+    }
+
+    private boolean goesFrom(boolean anyLeftBehind) {
+        return EgressPolicy.goesFromYoung(anyLeftBehind, entity.life().nutrition(), entity.life().personality().attachment());
+    }
+
+    /** Whether she takes this leap with the young beside her: each follows, or is one she can carry, or her hunger outweighs it. */
+    private boolean leaps(BlockPos land) {
+        int drop = entity.blockPosition().getY() - land.getY();
+        return goesFrom(youngBeside().stream().anyMatch(y -> !follows(y, drop) && !canTake(y)));
     }
 
     private void refreshProbe() {
@@ -290,7 +335,6 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         // Re-check a kept aim first before rotating bearings so digging climbs steadily toward one daylight exit.
         int maxDrop = EgressPolicy.safeDropHeight(BodyAbility.of(entity).safeDrop(entity.family().adult()),
                 entity.life().nutrition(), entity.life().personality().boldness());
-        boolean strandedDep = hasStrandedDependentNear();
         float nutrition = entity.life().nutrition();
         if (foundExit == null && persistentAim != null && !impossibleAims.contains(persistentAim)) {
             boolean aimLoaded = level.hasChunkAt(persistentAim);
@@ -300,8 +344,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 BlockPos keepStep = findClimbStep(level, here, persistentAim);
                 BlockPos keepDig = pickSoftBlock(level, here, persistentAim, triedDigs, false, entity.position(), EgressPolicy.stairSpan(entity.getBbWidth()));
                 if (keepDig == null) keepDig = pickSoftBlock(level, here, persistentAim, triedDigs, true, entity.position(), EgressPolicy.stairSpan(entity.getBbWidth()));
-                BlockPos keepJump = maxDrop >= 2 && !strandedDep
-                        ? findJumpDown(level, here, persistentAim, maxDrop, triedJumps) : null;
+                BlockPos keepJump = findJumpDown(level, here, persistentAim, maxDrop, triedJumps);
                 WadePlan keepWade = findShallowWade(level, here, persistentAim, triedWades);
                 boolean hasOption = keepStep != null || keepDig != null || keepJump != null || keepWade != null;
                 if (EgressPolicy.keepPersistentAim(true, true, false, hasOption)) {
@@ -433,13 +476,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         cachedDig = dig;
         persistentAim = cachedAim != null && (climbStep != null || dig != null) ? cachedAim : null;
-        BlockPos jump = null;
-        if (maxDrop >= 2 && !strandedDep) {
-            jump = findJumpDown(level, here, cachedAim, maxDrop, triedJumps);
-        } else if (maxDrop >= 2 && strandedDep) {
-            GameplayLog.limited(entity, "egress", "jump_skip_dep", 400,
-                    "skipping jump down with dependent young beside her nutrition={}", Math.round(nutrition));
-        }
+        BlockPos jump = findJumpDown(level, here, cachedAim, maxDrop, triedJumps);
         cachedJump = jump;
         cachedWade = findShallowWade(level, here, cachedAim, triedWades);
         if (climbStep == null && dig == null && jump == null && cachedWade == null) probeRound++;
@@ -700,7 +737,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             if (d.getStepX() * dx + d.getStepZ() * dz <= 0) continue;
             var flat = here.relative(d);
             if (horizontalDistSqr(flat, aim) < hereDist && !triedSteps.contains(new StepAttempt(here, flat))
-                    && safeLanding(level, flat) && entity.life().reachable(flat, false)) {
+                    && openedHere(flat) && safeLanding(level, flat) && entity.life().reachable(flat, false)) {
                 return flat.immutable();
             }
             if (wide) {
@@ -709,12 +746,16 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 var side = cw.getStepX() * dx + cw.getStepZ() * dz >= ccw.getStepX() * dx + ccw.getStepZ() * dz ? cw : ccw;
                 var diag = flat.relative(side);
                 if (horizontalDistSqr(diag, aim) < hereDist && !triedSteps.contains(new StepAttempt(here, diag))
-                        && safeLanding(level, diag) && entity.life().reachable(diag, false)) {
+                        && openedHere(diag) && safeLanding(level, diag) && entity.life().reachable(diag, false)) {
                     return diag.immutable();
                 }
             }
         }
         return null;
+    }
+
+    private boolean openedHere(BlockPos cell) {
+        return EgressPolicy.levelStepLeads(opened.contains(cell) || opened.contains(cell.above()));
     }
 
     private static boolean shallowWater(ServerLevel level, BlockPos pos) {
@@ -872,8 +913,18 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             return EgressPolicy.StepKind.NONE;
         long sinceCall = lastCallAt <= 0 ? Long.MAX_VALUE : level().getGameTime() - lastCallAt;
         boolean callsExhausted = !EgressPolicy.canCall(callsAtAnchor, nutrition, heardSomeoneNew(), sinceCall);
+        boolean walkOut = cachedExit != null && !cachedExitIsStep;
+        if (EgressPolicy.leaveToOtherWay(DomainHooks.wayOut(entity), walkOut)) return EgressPolicy.StepKind.NONE;
+        boolean jump = cachedJump != null && leaps(cachedJump);
+        // No young follows through water, and none is carried into it.
+        boolean wade = cachedWade != null && goesFrom(!youngBeside().isEmpty());
+        if (cachedJump != null && !jump || cachedWade != null && !wade) {
+            GameplayLog.limited(entity, "egress", "stay_young", 400,
+                    "staying with young jump={} wade={} young={} nutrition={}", cachedJump != null && !jump,
+                    cachedWade != null && !wade, youngBeside().size(), Math.round(nutrition));
+        }
         var kind = EgressPolicy.chooseAction(EventHooks.canEntityGrief(level(), entity), canDigBody(),
-                cachedExit != null, cachedDig != null, cachedJump != null, cachedWade != null, hasNearbyKin(),
+                cachedExit != null, cachedDig != null, jump, wade, hasNearbyKin(),
                 entity.life().energy(), nutrition, entity.life().personality().boldness(), callsExhausted);
         reopenIfStalled(kind == EgressPolicy.StepKind.NONE || kind == EgressPolicy.StepKind.WAIT_ENERGY);
         if (kind == EgressPolicy.StepKind.WAIT_ENERGY) return EgressPolicy.StepKind.NONE;
@@ -929,6 +980,9 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         activeWadePlan = kind == EgressPolicy.StepKind.WADE ? cachedWade : null;
         activeHop = null;
         activeWade = null;
+        activeLift = null;
+        walkedTo = null;
+        takenUp.clear();
         if (activeKind == EgressPolicy.StepKind.EXIT) {
             exitIsStep = cachedExitIsStep;
             exitFrom = entity.blockPosition().immutable();
@@ -949,22 +1003,13 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             return true;
         }
         if (activeKind == EgressPolicy.StepKind.JUMP) {
-            if (jumpCell == null || !safeLanding(level(), jumpCell) || hasStrandedDependentNear()) {
+            if (jumpCell == null || !safeLanding(level(), jumpCell)) {
                 cachedJump = null;
                 return false;
             }
-            var hop = new Hop(Vec3.atBottomCenterOf(jumpCell));
-            if (!entity.motor().run(this, hop)) {
-                triedJumps.add(jumpCell);
-                cachedJump = null;
-                return false;
-            }
-            activeHop = hop;
             workTicks = 0;
             finished = false;
-            GameplayLog.event(entity, "egress", "jumping drop={} nutrition={} bold={}",
-                    jumpCell, Math.round(entity.life().nutrition()), entity.life().personality().boldness());
-            return true;
+            return takeUpOrLeap();
         }
         if (activeKind == EgressPolicy.StepKind.WADE) {
             if (activeWadePlan == null || !shallowWater(level(), activeWadePlan.edge())) {
@@ -998,7 +1043,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Override public boolean stillValid() {
         if (finished) return false;
         if (activeKind == EgressPolicy.StepKind.JUMP) {
-            return entity.isAlive() && activeHop != null;
+            return activeHop != null ? entity.isAlive() : activeLift != null && baseCanRun();
         }
         if (activeKind == EgressPolicy.StepKind.WADE) {
             return wadeWalkingToBank
@@ -1017,6 +1062,45 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     && entity.distanceToSqr(Vec3.atCenterOf(digCell)) <= 9.0;
         }
         return activeKind == EgressPolicy.StepKind.CALL;
+    }
+
+    /** At the ledge: take up the next young that cannot come down by itself, else leap. False when neither begins. */
+    private boolean takeUpOrLeap() {
+        int drop = entity.blockPosition().getY() - jumpCell.getY();
+        for (var young : youngBeside()) {
+            if (follows(young, drop) || !canTake(young)) continue;
+            var pickup = entity.family().carry().pickup(young, null);
+            // One walk to its side; a lift that asks to walk again cannot be made from here.
+            boolean walk = pickup instanceof Walk;
+            if (walk && young.getUUID().equals(walkedTo) || !entity.motor().run(this, pickup)) {
+                untaken.add(young.getUUID());
+                continue;
+            }
+            walkedTo = walk ? young.getUUID() : null;
+            lifting = young.getUUID();
+            if (!walk) takenUp.add(young);
+            activeLift = pickup;
+            GameplayLog.event(entity, "egress", "taking up young={} drop={} nutrition={}",
+                    young.getUUID(), jumpCell, Math.round(entity.life().nutrition()));
+            return true;
+        }
+        if (!leaps(jumpCell)) {
+            // More young than she can hold at once: those that found no hold are no load she can take from here.
+            for (var young : youngBeside()) if (!follows(young, drop)) untaken.add(young.getUUID());
+            cachedJump = null;
+            return false;
+        }
+        var hop = new Hop(Vec3.atBottomCenterOf(jumpCell));
+        if (!entity.motor().run(this, hop)) {
+            triedJumps.add(jumpCell);
+            cachedJump = null;
+            return false;
+        }
+        activeHop = hop;
+        GameplayLog.event(entity, "egress", "jumping drop={} carrying={} nutrition={} bold={}",
+                jumpCell, entity.family().carry().riders().size(), Math.round(entity.life().nutrition()),
+                entity.life().personality().boldness());
+        return true;
     }
 
     private boolean startWadeAcross() {
@@ -1057,6 +1141,15 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Override public Step advance() {
         if (activeKind == EgressPolicy.StepKind.JUMP) {
             workTicks++;
+            if (activeLift != null) {
+                if (entity.motor().current() == activeLift) return Step.RUNNING;
+                if (!(entity.motor().last() instanceof Outcome.Done)) untaken.add(lifting);
+                activeLift = null;
+                if (takeUpOrLeap()) return Step.RUNNING;
+                nextProbeAt = level().getGameTime() + 40;
+                finished = true;
+                return Step.DONE;
+            }
             if (activeHop != null && entity.motor().current() == activeHop) return Step.RUNNING;
             boolean ok = entity.motor().last() instanceof Outcome.Done;
             if (jumpCell != null) triedJumps.add(jumpCell);
@@ -1127,12 +1220,14 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 if (EgressPolicy.stepReached(entity.onGround(), entity.getX(), entity.getY(), entity.getZ(),
                         exitCell.getX(), exitCell.getY(), exitCell.getZ())) {
                     lastProgressAt = level().getGameTime();
-                    entity.forage().forgetFruitless();
                     cachedExit = null;
                     cachedExitIsStep = false;
                     exitFrom = null;
-                    probeFoundBlocked = false;
-                    nextProbeAt = level().getGameTime() + 10;
+                    // Still on the way: weigh the next cell now, so nothing else leads it back down between two steps.
+                    nextProbeAt = level().getGameTime();
+                    refreshProbe();
+                    // The climb that arrives on open ground is where the food search starts over.
+                    if (!probeFoundBlocked) entity.forage().forgetFruitless();
                     GameplayLog.event(entity, "egress", "stepped up cell={} aim={} nutrition={} ticks={}",
                             exitCell, persistentAim, Math.round(entity.life().nutrition()), workTicks);
                     finished = true;
@@ -1223,6 +1318,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         if (workTicks < Burrowing.digTicks(state)) return Step.RUNNING;
         level.destroyBlock(cell, false, entity);
+        opened.add(cell);
         entity.life().forgetReach();
         // Digging neither spends nor resets the call count at this anchor; calls track help requests independently.
         entity.life().spendEnergy(1.2f);
@@ -1241,6 +1337,12 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Override public void end(String reason) {
         if (activeHop != null && entity.motor().current() == activeHop) entity.motor().cancel(this, reason);
         if (activeWade != null && entity.motor().current() == activeWade) entity.motor().cancel(this, reason);
+        if (activeLift != null && entity.motor().current() == activeLift) entity.motor().cancel(this, reason);
+        // Whoever she took up is set down by the family carry, wherever she now stands.
+        for (var young : takenUp) if (young.getVehicle() == entity) entity.family().carry().finish(young, "egress_" + reason);
+        takenUp.clear();
+        activeLift = null;
+        lifting = null;
         if (activeKind == EgressPolicy.StepKind.EXIT && !"done".equals(reason)) {
             if (exitFrom != null && exitCell != null) triedSteps.add(new StepAttempt(exitFrom, exitCell));
             cachedExit = null;

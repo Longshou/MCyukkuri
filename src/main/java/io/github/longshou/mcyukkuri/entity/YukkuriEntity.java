@@ -820,6 +820,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public YukkuriSocial social() { return social; }
     public Kindness kindness() { return goals.kindness(); }
     public ForageGoal forage() { return goals.forage(); }
+    public io.github.longshou.mcyukkuri.settlement.EgressGoal egress() { return goals.egress(); }
     public boolean temptingFood() { return goals.tempting(); }
     public HomeTerritoryGoal homeTerritory() { return goals.homeTerritory(); }
     public HomeClaimGoal homeClaim() { return goals.homeClaim(); }
@@ -2714,10 +2715,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             if (event.isEmpty()) return said(asked, false);
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
             natural = NativeDialogue.priority(event);
-        } else if (!babbles && !redEyeMute && profile().amphibious() && isInWaterOrBubble() && natural <= 1
-                && !"shell_underwater".equals(event) && !"mouth_muffle".equals(event) && !"sleep".equals(event)) {
-            // Amphibious bodies speaking ordinary lines underwater emit their own muffled bubbly lines instead.
-            event = "shell_underwater";
+        } else if (!babbles && !redEyeMute && profile().amphibious() && isInWaterOrBubble()
+                && ((natural <= 1 && !"mouth_muffle".equals(event) && !"sleep".equals(event)) || "shell_underwater".equals(event))
+                && !"shell_underwater_joy".equals(event) && !"shell_underwater_fear".equals(event)) {
+            // Amphibious bodies speaking ordinary lines underwater emit muffled bubbly lines that differ by joy/fright.
+            var feeling = mind.feeling();
+            boolean frightened = isPanicking() || fleeing() || feeling.kind() == EmotionCourse.Kind.TERROR;
+            boolean joyful = feeling.kind() == EmotionCourse.Kind.JOY;
+            event = ReactionSpeech.shellUnderwater(frightened, joyful);
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
             natural = NativeDialogue.priority(event);
         }

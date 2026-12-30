@@ -97,6 +97,8 @@ final class SetOut implements Intent {
     private UUID called;
     /** The young she already called this setting out: one call is her try, answered or not, so no round is repeated. */
     private final Set<UUID> callTried = new HashSet<>();
+    /** True after a pre-hat gather call is logged until {@code set_out gathered} closes it (for berth and far-shore gathers alike). */
+    private boolean gatherOpen;
     /** When she stops waiting for her mouth and gives the order to stay as it is (game time; 0 before she first had to wait). */
     private long orderBy;
     /** The far shore she is heading for, or null. */
@@ -503,8 +505,12 @@ final class SetOut implements Intent {
                 && owner.family().carry().fallsBehind(y, y.position().distanceTo(stand))).findFirst().orElse(null);
         if (slow != null && (waited.isEmpty() || !callable(slow))) return List.of(() -> lift(slow));
         if (waited.isEmpty()) {
-            if (berth != null && !callTried.isEmpty()) GameplayLog.event(owner, "aquatic", "set_out gathered children={}",
-                    dependentAshore(null).stream().map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
+            if (gatherOpen) {
+                gatherOpen = false;
+                var children = berth != null ? dependentAshore(null) : strays(owner);
+                GameplayLog.event(owner, "aquatic", "set_out gathered children={}",
+                        children.stream().map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
+            }
             return null;
         }
         var lookAt = waited.getFirst().position();
@@ -753,7 +759,10 @@ final class SetOut implements Intent {
     /** The shared family call speaks its own line and is over with its answer or its round: a young out of earshot is never called. */
     private Step call(YukkuriEntity child, Supplier<List<YukkuriEntity>> waited) {
         var id = child.getUUID();
-        if (AquaticLife.hat(owner) == null) GameplayLog.event(owner, "aquatic", "set_out gather start child={} at={}", id, GameplayLog.at(child.position()));
+        if (AquaticLife.hat(owner) == null) {
+            gatherOpen = true;
+            GameplayLog.event(owner, "aquatic", "set_out gather start child={} at={}", id, GameplayLog.at(child.position()));
+        }
         callTried.add(id);
         called = id;
         owner.family().beginBeckon(id);

@@ -188,7 +188,20 @@ final class YukkuriInteractions {
             switch (mood) {
                 case GLAD -> {
                     parent.life().personality().relationshipChanged(feeder.getUUID(), 3, 0);
-                    Performances.play(parent, "joy.food_full", Facts.of("request_thanks_child_fed").to(feeder));
+                    Performances.play(parent, "neutral.human_look", Facts.of("parent_feed_watch").to(feeder));
+                    var followUp = FeedingResponse.parentFollowUp(parent.pet().owned(feeder), contact.wariness(),
+                            parent.life().personality().temperament());
+                    long after = parent.level().getGameTime() + 30;
+                    io.github.longshou.mcyukkuri.pet.PetScenes.await(parent, after, after + 20, expired -> {
+                        if (!parent.isAlive() || parent.isRemoved() || parent.life().isSleeping() || parent.isPanicking()
+                                || !feeder.isAlive() || parent.distanceToSqr(feeder) > 144) return true;
+                        parent.getLookControl().setLookAt(feeder, 25, 25);
+                        if (followUp == FeedingResponse.ParentMood.WARY)
+                            Performances.play(parent, "fear.food_suspicious", Facts.of("parent_feed_wary").to(feeder));
+                        else
+                            Performances.play(parent, "joy.request_thanks", Facts.of("request_thanks_child_fed").to(feeder));
+                        return true;
+                    });
                 }
                 case WARY -> Performances.play(parent, "fear.food_suspicious", Facts.of("parent_feed_wary").to(feeder));
                 case ANGRY -> {

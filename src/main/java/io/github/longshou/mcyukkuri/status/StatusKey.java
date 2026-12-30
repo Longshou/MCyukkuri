@@ -223,7 +223,6 @@ public enum StatusKey {
     }),
     /** Write-only: let go by itself, as in sudden fright ({@code force} skips the bowel roll). */
     LEAK("needs", "leak", 0, null, (y, raw) -> y.life().involuntaryRelease("status", true) ? null : "nothing released (bowel under 15, on cooldown, or blocked)"),
-    FLOUR_ADDICTION("health", "flour_addiction", 0, y -> y.life().addicted(), null),
     MALNOURISHED("health", "malnutrition_active", 0, YukkuriEntity::malnourished, null),
     MALNUTRITION("health", "malnutrition", 0, y -> y.conditions().load(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID), (y, raw) -> {
         Float v = number(raw);
