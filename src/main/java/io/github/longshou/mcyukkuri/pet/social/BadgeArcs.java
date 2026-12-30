@@ -241,7 +241,7 @@ public final class BadgeArcs {
         String reply, face, line;
         if (wariness >= .5 || envy && confidence < .4 && !kind) {
             holder.mind().felt(EmotionEvent.FRIGHTENED);
-            face = "cry"; line = "afraid";
+            face = "cry"; line = "afraid_peer";
             PetScenes.act(holder, "tremble", face, line, 60, peer);
             reply = "scared";
         } else if (kind) {
@@ -459,7 +459,7 @@ public final class BadgeArcs {
                     String face, line;
                     if (wariness >= .5 || SocialDisposition.confidence(esteem) < .35 && !p.temperament().is(Gate.PATIENT)) {
                         s.result = "flee"; sub.mind().felt(EmotionEvent.FRIGHTENED);
-                        face = "cry"; line = "afraid";
+                        face = "cry"; line = "afraid_peer";
                         PetScenes.act(sub, "tremble", face, line, 60, o);
                     } else if (SocialDisposition.insistence(p, esteem, wariness, bond) >= .2) {
                         s.result = "retort";

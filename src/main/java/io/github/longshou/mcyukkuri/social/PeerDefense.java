@@ -124,7 +124,7 @@ public final class PeerDefense extends Goal {
                 boolean flinch = answer == PuffAnswer.Answer.FLINCH;
                 if (jeer) jeerFlinch(entity.mind().feeling().terrified()
                         && (!flinch || entity.getRandom().nextDouble() >= Temperament.ramp(p.selfControl(), 30, 70)));
-                else answerFace("puff_" + result, YukkuriAction.STARTLE, flinch ? "surprise" : "cry", flinch && eatingCarrion ? "corpse_eater_ashamed" : "afraid");
+                else answerFace("puff_" + result, YukkuriAction.STARTLE, flinch ? "surprise" : "cry", flinch && eatingCarrion ? "corpse_eater_ashamed" : "afraid_peer");
                 // Only a body that was eating or going to eat a yukkuri's flesh is cut off from it: every other flinch is the startle alone.
                 if (flinch && entity.cannibalism().eatingFlesh()) shrinkFromFlesh(source, p.boldness());
                 return result;
@@ -133,7 +133,7 @@ public final class PeerDefense extends Goal {
                 // The fright shows at once, over any face it was holding (a smug hold must not ride the flight).
                 // A guard that flees gives its watch up with its own words; a carrion eater is ashamed to have been caught.
                 if (guarding) entity.cannibalism().guardYielded(source);
-                answerFace("puff_flee", YukkuriAction.STARTLE, "surprise", guarding ? "corpse_guard_flee" : eatingCarrion ? "corpse_eater_ashamed" : "afraid");
+                answerFace("puff_flee", YukkuriAction.STARTLE, "surprise", guarding ? "corpse_guard_flee" : eatingCarrion ? "corpse_eater_ashamed" : "afraid_peer");
                 var fix = perceivedFix(source);
                 stop(); entity.cannibalism().driven(source); entity.life().interrupt(); entity.fleeFrom(fix); return result;
             }

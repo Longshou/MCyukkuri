@@ -906,7 +906,7 @@ public final class WoundComfort implements CareGoal.Work {
         }
         // A refused start keeps the hesitation already served: the next scan tries again rather than waiting it all over.
         if (!begin(parent, true)) return false;
-        entity.speak("kin_comfort_come");
+        entity.speak("kin_comfort_come_cowed");
         approachCowed(parent);
         return true;
     }

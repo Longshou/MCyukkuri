@@ -456,7 +456,7 @@ public final class HomeClaim {
     }
     private static void quarrel(ServerLevel level, List<YukkuriEntity> alive) {
         var relations=YukkuriWorldData.get(level);
-        for (var y:alive) if (!y.family().adult()) Performances.playNoticed(y, "sad.quarrel_child_hungry", Facts.of("hungry"));
+        for (var y:alive) if (!y.family().adult()) Performances.playNoticed(y, "sad.quarrel_child_hungry", Facts.of("hungry_quarrel"));
         var adults=alive.stream().filter(y -> y.family().adult()).toList();
         if (adults.isEmpty()) return;
         var a=adults.get(ModRandom.world(level).nextInt(adults.size()));

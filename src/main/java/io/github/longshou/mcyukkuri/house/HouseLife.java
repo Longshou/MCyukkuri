@@ -433,7 +433,7 @@ public final class HouseLife implements EcologyRoutine {
             // No food in the nest and none in reach: a hungry resident goes out and looks farther rather than lying in its nest.
             // A resident with no nest of its own keeps its own plan without one (a den's corner, or nothing to fetch).
             if (value != null && value.usable(entity) && outingAllowed() && scoutAllowed()) {
-                later(() -> Performances.play(entity, "sad.house_hungry", Facts.of("hungry")));
+                later(() -> Performances.play(entity, "sad.house_hungry", Facts.of("hungry_empty_nest")));
                 clearSource();
                 if (physicallyInside()) return propose(Phase.LEAVE);
                 scoutTarget = null; return propose(Phase.SCOUT);
@@ -893,7 +893,7 @@ public final class HouseLife implements EcologyRoutine {
             if (sleepTicks >= 20 || entity.life().mayLieDown()) sleepTicks++;
             else sleepTicks = 0;
             if (sleepTicks == 20) {
-                entity.speak("sleep");
+                entity.speak("sleep_corner");
                 GameplayLog.event(entity,"sleep","begin source=corner site={} energy={} nutrition={}",den==null?null:den.site(),entity.life().energy(),entity.life().nutrition());
             }
             if (sleepTicks >= 20) entity.life().restInHouse();

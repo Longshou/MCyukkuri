@@ -142,6 +142,17 @@
 
 **事件与台词数**：`bout_fear`（9）、`hair_cut_fear`（11）、`hook_rescue_start`（9）、`hurt`（22）、`hurt_defy`（14）、`hurt_endure`（12）、`hurt_flee`（23）、`hurt_freeze`（13）、`hurt_plea`（17）、`hurt_tame_plea`（12）、`plea_sad`（10）、`plea_spare`（17）、`plea_spare_owner`（17）、`treatment_panic`（9）、`witnessed_attack`（12）、`wounded`（28）、`wounded_owner`（17）
 
+**细分事件**：
+- `plea_sad_reserve_lost`（由 `plea_sad` 细分，3）：橱窗里的商品油（依恋且熟稔）被熟客取消订金或预留过期时。
+- `plea_sad_shop`（由 `plea_sad` 细分，16）：橱窗里的商品油向顾客卖力恳求后，对方未预留就离开时。
+- `plea_spare_home`（由 `plea_spare` 细分，9）：野生非捕食种成体巢穴被挑战者抢走（且未恐慌），性格偏胆小恋家时在离巢前哀求告别。
+- `plea_spare_pinned`（由 `plea_spare` 细分，13）：非捕食种、非家油油库里被捕食者按住无法移动，按间隔挣扎喊话。
+- `wounded_coat_crush`（由 `wounded` 细分，11）：新生儿出生时母体未脱雨衣，被压扁受伤。
+- `wounded_dropped`（由 `wounded` 细分，14）：新生儿出生漏接摔到地面（非垫子、帽兜或水中）。
+- `wounded_fall`（由 `wounded` 细分，17）：没有攻击者，自己从高处坠落受伤留在原地。
+- `wounded_leak`（由 `wounded` 细分，18）：清醒、未进食、未恐慌且无其他反应时，开放伤口持续漏馅并掉血。
+- `wounded_pin`（由 `wounded` 细分，15）：拔出体内的针后，因低血量或高痛压（非恐惧分支）触发疼痛反应。
+
 **缺口与待补**：
 - 带伤求饶时的种族/亲疏应答（plea_spare / hurt_plea）：course 记录显示本组几乎所有事件 other_side_answers 均为「无」，亲族或伴侣目击求饶时缺少安慰/护卫对答。
 - 被钩救者（victim）的回应：hook_rescue_start 只有救援方开口，被钩住的亲族没有对应的呼救/安心回应。
@@ -224,6 +235,9 @@
 
 **事件与台词数**：`cold`（44）、`fire_fear`（14）、`rain_run`（54）、`shelter_removed_fear`（14）、`sole_burned`（14）、`stench`（28）、`thunder`（34）
 
+**细分事件**：
+- `cold_ask_warm`（由 `cold` 细分，21）：宠物感到冷时，主动向饲主请求取暖（WARM）。
+
 **缺口与待补**：
 - 雨停了/天晴松一口气：WeatherReaction 只在下雨启动躲雨时触发 rain_run，缺少雨停安全后走出屋檐的轻快台词（setting/season.md 提到雨停需晒干再出门）。
 - 同伴掉进水里岸边喊救命：setting/season.md 写明陆生油掉水里时同伴在岸边追着喊，目前日常天气章节只有自身躲雨 rain_run，无岸边呼救/担忧句。
@@ -253,6 +267,15 @@
 
 **事件与台词数**：`famine`（14）、`forage_gave_up`（19）、`forage_last_resort`（12）、`forage_last_resort_young`（6）、`hungry`（75）、`malnutrition_recover`（13）、`malnutrition_start`（13）
 
+**细分事件**：
+- `hungry_child_mash`（由 `hungry` 细分，13）：仍处于新生照料期、需糊糊喂养的普通种赤油/子油营养低于45且无需辅助首便时，按120刻周期哭闹讨糊糊（不含捕食种、家油与成油）
+- `hungry_empty_nest`（由 `hungry` 细分，3）：家油成油营养低于30、窝里和附近都没食物且精力够出门时，离开窝去远处侦察觅食
+- `hungry_pet_cmd_cancel`（由 `hungry` 细分，8）：宠物营养低于30时，因饿中途放弃正在执行的指点指令
+- `hungry_pet_refuse`（由 `hungry` 细分，16）：宠物营养低于30时，拒绝开始训练课程
+- `hungry_quarrel`（由 `hungry` 细分，12）：围住的窝里没食物且有成员营养低于30、触发窝址争执（COLLAPSING）时，在场所有非成油幼体喊饿劝架（本人营养未必低于30）
+- `hungry_stem`（由 `hungry` 细分，10）：头上有快生茎的普通种成油母体，预计剩余养分与体力不够支撑茎成熟（营养未必归零），每窝触发一次求救警告
+- `hungry_stranded`（由 `hungry` 细分，20）：仍需糊糊喂养的赤油/早期子油营养低于10时，每1200刻判定是否硬着头皮自行觅食（afraid不敢找 / desperate自己去找；未必与亲油走散）
+
 **缺口与待补**：
 - 饥荒解除（famine_over）：Rations.java:292 只对成员 mind-3 并记日志，没有任何台词或表情演出。
 - 向持食玩家讨食被拒后的普通成员回应：ForageGoal.abandonHolder 触发 forage_gave_up，但旧台词全部写的是「野外草丛找不到食物」，完全不符合实际场景。
@@ -266,6 +289,13 @@
 本章节涵盖油库里在日常中最常出现的打招呼、自报家门、探头看家、听闻动静、忙碌拒绝搭话与排队等待轮次。主要在三种情况下触发：一是与人类或同伴照面、进入橱窗或执行打招呼反射时（hello、peer、known_peer、peer_stranger_greet），设定上油库里被打招呼必须本能回礼，不会因此害羞或脸红；二是从巢口走到外面探头张望（house_peek）、被叫本名或求偶/考试报名字（introduced）、以及听到声音或消息（heard）；三是忙于其他事拒绝温柔搭话（busy）或排队等待巢、食物、床、牵绳与玩耍（wait_turn）。idle 在代码中无直接语音调用点，本批不保留新台词。
 
 **事件与台词数**：`busy`（14）、`heard`（13）、`hello`（85）、`house_peek`（14）、`introduced`（19）、`known_peer`（39）、`peer`（44）、`peer_stranger_greet`（44）、`wait_turn`（14）
+
+**细分事件**：
+- `hello_newborn`（由 `hello` 细分，16）：刚出生的小油库里在具备 young tier hello 时，以 hello 说出人生第一句话。
+- `hello_shop`（由 `hello` 细分，32）：商店橱窗里的油库里（POLITE模式）注意到来客时礼貌打招呼。
+- `peer_badge_greet`（由 `peer` 细分，13）：两只油库里（至少一方戴徽章、非敌对、低警觉）主动打招呼，对方徽章等级不高于己方（己方更高时鞠躬，同级时问好）。
+- `wait_turn_bed`（由 `wait_turn` 细分，15）：成年油库里找床位时发现已被占住或争不过对方，只能无奈让开。
+- `wait_turn_food`（由 `wait_turn` 细分，17）：地面食物份量不够时，排在更饿或先吃的同伴后面暂时等待。
 
 **缺口与待补**：
 - idle 闲置自言自语（62 条旧台词全部不可听见）：idle 在 Java 代码中没有任何语音调用点（全为动作/状态字符串），玩家永远听不到那 62 条旧闲置台词。若需要日常安静时的轻声哼歌/自言自语，需接入低优先级（0）的闲置语音调用。
@@ -299,6 +329,9 @@
 
 **事件与台词数**：`bitter`（14）、`fed`（22）、`food_complain`（17）、`food_delight`（29）、`food_delight_bandit`（9）、`food_dreaded`（14）、`food_for_child`（11）、`food_found`（56）、`food_full`（20）、`food_greedy_full`（8）、`food_grudge`（7）、`food_later`（8）、`food_proud`（9）、`food_reluctant`（8）、`food_smells_bad`（10）、`food_spit`（16）、`food_spoilt`（11）、`food_suspicious`（15）、`mouth_muffle`（8）、`receive_mash`（14）、`snack_eat`（13）、`snack_greedy`（9）、`snack_refuse`（7）、`take_food`（24）
 
+**细分事件**：
+- `bitter_poison`（由 `bitter` 细分，16）：苦/辣/毒食物累积毒素达到生病阈值（>=5且<9）时，当场呕吐并扣血
+
 **缺口与待补**：
 - 走投无路吃嗯嗯大声诉苦（waste）：wiki/setting/food.md 已定要求正常油在绝境吃嗯嗯时边吃边大声诉苦；当前 LifeMeal.java:992 仅回落到 bitter，没有独立诉苦台词。
 - 吐出食物未区分苦/辣/酸/腐坏原因：wiki/setting/food.md 区分辣的痛口干、腐坏恶心有毒、苦的当场吐；当前 LifeMeal.java:1189 全部走统一 food_spit，玩家听不出到底哪一种难吃。
@@ -320,6 +353,19 @@
 
 **事件与台词数**：`craving`（12）、`edge_mutter`（12）、`exercise`（12）、`fume`（13）、`glow`（11）、`glow_hum`（7）、`gulp_sick`（11）、`leisure_done`（11）、`mood_bad`（18）、`mood_good`（20）、`mood_ok`（11）、`nuzzle`（14）、`nuzzle_done`（12）、`peer_retreat_fear`（11）、`puff`（17）、`shy`（12）、`sulk_huff`（12）、`want_nuzzle`（18）
 
+**细分事件**：
+- `audience_cheer_dance`（由 `audience_cheer` 细分，13）：围观同伴跳扭屁屁舞喝彩时（熟悉同伴欢呼，不熟同伴平静回应）。
+- `fume_ousted`（由 `fume` 细分，9）：被玩家、人类居民或聚落同伴赶出窝/领地，嘴硬哼一声转身离开时。
+- `mood_bad_no_cover`（由 `mood_bad` 细分，13）：白天流浪的野生油库里找不到山洞或屋顶遮蔽处（或在无遮蔽空地筑巢）时，环顾四周发愁。
+- `nuzzle_comfort_child`（由 `nuzzle` 细分，11）：亲油贴近蹭脸安抚新生、刚摔伤、呛水后喘气或发冷的孩子时。
+- `puff_mock`（由 `puff` 细分，15）：性格凶狠的油库里看见非同伙戴着破烂头饰时，歪嘴嗤笑嘲讽对方。
+- `puff_protect`（由 `puff` 细分，17）：目击亲近的同伴（非婴儿）被欺负后，成年油库里上前对着欺负者鼓气警告。
+- `puff_territory`（由 `puff` 细分，15）：陌生或冒犯者进入自己家或领地范围（以及追赶闯入油库里受阻）时，成年油库里生气警告驱赶。
+- `shy_junk_mocked`（由 `shy` 细分，9）：戴着凑合的破烂头饰（非宠物、中等自尊的成年或亚成年）被同伴嘲笑后低下眼睛时。
+- `shy_quarrel`（由 `shy` 细分，9）：窝主霸占窝把亲属拦在外面发作时，排在后面的成年亲属缩在一旁不敢插嘴时。
+- `shy_stranger`（由 `shy` 细分，13）：对陌生或尚不放心的同伴戒备、在对方凑近时害羞退缩时。
+- `uneasy_distress`（由 `uneasy` 细分，12）：不安积累到崩溃边缘，开始低落呻吟或恍惚自语。
+
 **缺口与待补**：
 - 被夸奖或蹭完脸后的回礼/互动对答：DailyLife:1136 的 nuzzle 在 Care:224 幼体侧有回话，但普通同伴互蹭与主人抚摸结束（nuzzle_done）缺少对方回应节拍。
 - 找到遮蔽失败与床铺太差专属抱怨：目前都回落到通用 mood_bad，玩家听不出油库里是在愁找不到挡雨处还是在嫌弃窝太硬。
@@ -339,6 +385,13 @@
 
 **事件与台词数**：`awake`（39）、`sleep`（47）、`wake_call`（23）、`wake_dazed`（14）、`wake_defy`（18）、`wake_failed`（11）、`wake_grumpy`（15）、`wake_peer_grumpy`（18）、`wake_shout`（18）、`wake_sorry`（20）、`wake_startle`（12）、`wake_startle_peer`（16）、`wake_stay`（18）
 
+**细分事件**：
+- `awake_morning`（由 `awake` 细分，20）：睡足醒来且当前为早晨白天时（当前三处源码在任意时段睡足醒来都会发 awake，接入时须按白天早晨分流）。
+- `sleep_carrier`（由 `sleep` 细分，16）：浮在水面载体（船/帽船，由 MooredRest/NightRest/RestAboard 调用 askCarrierRest）上休息入睡时。
+- `sleep_corner`（由 `sleep` 细分，16）：室内/洞穴油库里没有窝可逃时，在入口角落（entranceCell）蜷缩休息入睡。
+- `sleep_cover`（由 `sleep` 细分，16）：在屋外临时遮蔽物（长凳/屋檐/树荫等 FoundShelter）下且未淋雨时入睡。
+- `wake_dazed_alarm`（由 `wake_dazed` 细分，16）：睡梦中被同伴警报声或附近巨响吵醒，尚未完全惊醒（非 snapped）而迷糊警戒。
+
 **缺口与待补**：
 - 刚自然睡醒但很饿或很冷：awake 只判 rested，不区分醒来时是否饥饿/受冷，玩家看到它精神喊醒来下一秒就哭饿。
 - 挨打惊醒的痛呼差分：StruckResponse:130 走 wake_dazed，目前没有独立挨打醒来台词，只能说迷糊泛句。
@@ -353,6 +406,11 @@
 油库里在日常中会对宝物/纪念物拟人称呼（发现、夜里看守、把玩、放回窝里，以及从同伴手里抢走宝物时触发 thing_san）；幼小孤单的灵梦或魔理沙会在没有清醒同伴时对着玩偶小声倾诉（doll_talk）；看到或推动玩具时触发 toy。身上裹着叶衣或布包巾需要排便时先触发 wrap_ask，排不出卡住后反复触发 wrap_stuck（实跑高频）；刚被裹上时触发 swaddle_on，而成长后的宠物穿布包巾时还会按性格与花边风格分支出得意/炫耀（swaddle_proud / swaddle_show）或害羞/退缩（swaddle_ashamed / swaddle_shrink）。
 
 **事件与台词数**：`doll_talk`（13）、`swaddle_ashamed`（29）、`swaddle_on`（29）、`swaddle_proud`（22）、`swaddle_show`（18）、`swaddle_shrink`（18）、`thing_san`（51）、`toy`（32）、`wrap_ask`（34）、`wrap_stuck`（36）
+
+**细分事件**：
+- `thing_san_admire`（由 `thing_san` 细分，15）：夜间非宠物油油库里看着自己窝边的宝物（1–3件）欣喜欣赏时。
+- `thing_san_keepsake`（由 `thing_san` 细分，6）：非幼崽的灵梦或魔理沙把喜欢的玩偶衔回并放在窝边时。
+- `thing_san_play`（由 `thing_san` 细分，12）：幼体/子油/亚成体从窝边藏宝处叼起一件宝物开始摆弄玩耍时。
 
 **缺口与待补**：
 - 抢夺宝物时的得意/嚣张台词（TreasureLife:928）：与捡宝、夜里看宝、玩耍、存窝共用 thing_san，无法单独表达“抢到手了”的情绪。
@@ -371,6 +429,9 @@
 
 **事件与台词数**：`leak`（48）、`need_toilet`（89）、`need_toilet_urine`（35）、`pee_leak_ashamed`（11）、`pee_leak_cry`（8）、`pee_leak_joy`（8）、`pee_leak_shrug`（10）、`pee_parent_comfort`（10）、`pee_puddle_disgust`（14）、`pee_sibling_laugh`（7）、`pee_sibling_shrink`（8）、`pee_taunt`（9）、`toilet_accident`（34）、`toilet_done`（40）
 
+**细分事件**：
+- `toilet_done_boat`（由 `toilet_done` 细分，14）：乘船时在船边朝水面排泄结束时
+
 **缺口与待补**：
 - 嗯嗯操 / 学会自己排便的演出台词：wiki/setting/toilet.md 常见写法提到「嗯嗯操」（甩屁屁、打滚、唱歌帮幼体学会自己排），当前没有对应事件与台词。
 - 长辈训斥漏尿者（ADMONISH）的专用台词：UrinePuddles.java:300 已实现 ADMONISH 动作但误用 scolded，缺专属责备漏尿者的台词。
@@ -385,6 +446,14 @@
 当油库里亲眼看见捕食者（蕾米莉亚或芙兰）时，若有亲属关系在场则进入家族警报：亲油喊出 `family_alarm_call`，孩子应答 `family_alarm_answer`，逃跑途中各说一次 `family_alarm_flee`，等恐惧峰值退去且四周恢复安静后以 `family_alarm_calm` 解除。遇险护幼时，非捕食种亲油会站出来鼓脸威慑（`protect_taunt`），若成功挑衅引走捕食者则触发 `sacrifice` 与捕食者的 `protect_angered`，被护的孩子按亲密度与性格进入 `protect_child_worry`、`protect_child_selfish` 或 `protect_child_flee`；在宠物罚站/责备场景中，不敢鼓脸的亲油挡在孩子前说 `protect_shield`，敢含泪鼓脸的非捕食种说 `protect_threat`。此外，放哨时远距骤见捕食者会触发 `watch_startle`，面对饲主动作畏惧时触发 `afraid_owner`，而泛用 `afraid` 则被 22 个文件的受惊场景共同调用。
 
 **事件与台词数**：`afraid`（47）、`afraid_owner`（42）、`family_alarm_answer`（23）、`family_alarm_call`（28）、`family_alarm_calm`（29）、`family_alarm_flee`（29）、`protect_angered`（6）、`protect_child_flee`（9）、`protect_child_selfish`（8）、`protect_child_worry`（10）、`protect_shield`（10）、`protect_taunt`（26）、`protect_threat`（8）、`sacrifice`（8）、`watch_startle`（9）
+
+**细分事件**：
+- `afraid_flood`（由 `afraid` 细分，57）：暴雨涨水或水漫上来时，被迫逃离低处。
+- `afraid_lesson`（由 `afraid` 细分，57）：因正在惊慌（isPanicking）或对玩家畏惧过高（tooScared），训练课无法开始。
+- `afraid_peer`（由 `afraid` 细分，57）：被其他油库里噗咕威吓，或在徽章社交中因警惕/嫉妒而退缩发抖。
+- `afraid_threat`（由 `afraid` 细分，57）：面对危险敌对者、天敌或攻击者时惊慌避退。
+- `protect_taunt_peer`（由 `protect_taunt` 细分，16）：面对欺负幼油（isBaby()）的同类油库里时，噗咕威慑并护在前面。
+- `protect_taunt_predator`（由 `protect_taunt` 细分，15）：面对掠食者威胁孩子时挺身威慑挑衅（仅在未能引走对方 !diverts 时发 protect_taunt；成功引走时发 sacrifice）。
 
 **缺口与待补**：
 - 孩子听见亲油警报时喊麻麻/拔拔：当前 `ThreatReaction.java:573` 未传 `to_mother` / `to_father`，台词按红线省去亲属称呼，亲情张力略弱。
@@ -402,6 +471,9 @@
 成油通过自然交配爽爽或人类人工辅助后进入孕期，触发期待宝宝（expecting）；穿雨衣的宠物需要脱衣时会向饲主发出 UNCOAT 请求（raincoat_birth_ask，不一定只为分娩）。活产母油进入第一拍用力分娩触发 birth；落地后新生赤油触发 newborn（分继续睡 sleeps_on 与醒来 wakes），家窝蛋槽孵化出的室油赤油触发 hatched。若新生儿落地磕伤，亲油/母油在 greet 或 postpartum beat 触发 newborn_hurt_fear。迟归父油发现宝宝已出生依次触发 late_birth_surprise 及 overjoyed/sorry/boast 之一。成长到子油或成油时触发 grown，变成大肥形态时触发 deibu_developed；caregiver 则被 8 个子系统广泛复用。
 
 **事件与台词数**：`birth`（15）、`caregiver`（29）、`deibu_developed`（12）、`expecting`（23）、`grown`（12）、`hatched`（9）、`late_birth_boast`（8）、`late_birth_overjoyed`（8）、`late_birth_sorry`（8）、`late_birth_surprise`（8）、`newborn`（13）、`newborn_hurt_fear`（22）、`raincoat_birth_ask`（17）
+
+**细分事件**：
+- `caregiver_foster`（由 `caregiver` 细分，22）：新生的茎果/小贝比被其他成油（未必是雌性母油）收养时，小贝比回应新养育者。
 
 **缺口与待补**：
 - 新生儿落地（newborn）与家窝蛋孵化（hatched）实跑 0 次：当前冒烟或运行日志中未触发到这两个事件，无法在实机确认其表现和音色是否贴合。
@@ -434,6 +506,15 @@
 当幼体离开亲油视野或不在已知同居/窝内超过宽限期时，孩子会哭喊找亲油（胆大者鼓起勇气自己往回找），亲油察觉少了孩子后从轻声呼唤（child_call_ask）一路升级到大喊（child_call_loud）与带哭腔（child_call_tears）。途中遇见熟识同伴会停步打听，久寻不应会按性格自责或嘴硬埋怨；若隔着玻璃看得见孩子却过不去，会安抚等待或尝试撞玻璃。双方重新看见彼此时各自惊呼扑近，随后按分离时长与性格进入短重逢、泪目庆幸、拥抱安抚或嗔怒训斥，并领回家；若搜寻达上限仍无踪影，亲油会绝望放弃。
 
 **事件与台词数**：`addr_child`（18）、`alone_call`（3）、`child_answer_cry`（26）、`child_answer_here`（30）、`child_call_ask`（48）、`child_call_loud`（33）、`child_call_tears`（23）、`child_lost_brave`（19）、`child_search_ask_peer`（21）、`child_search_blame`（12）、`child_search_grumble`（12）、`child_sees_parent`（35）、`child_spotted`（19）、`disowned_alone`（3）、`give_up_search`（14）、`glass_child_answer`（22）、`glass_ram`（12）、`glass_wait`（12）、`kin_returned`（3）、`lost_parent`（54）、`reunion_brief`（21）、`reunion_child`（21）、`reunion_comfort`（14）、`reunion_home`（12）、`reunion_relief`（19）、`reunion_scold`（14）、`search_family`（13）、`wait_family`（13）
+
+**细分事件**：
+- `child_lost_brave_water`（由 `child_lost_brave` 细分，20）：任何非成油乘客（不限水生种）在船长失能、滞留水上载体并呼救时触发。
+- `give_up_search_abandon`（由 `give_up_search` 细分，12）：搜寻太久仍未找到，亲油彻底放弃搜寻并断亲时触发。
+- `lost_parent_moved_on`（由 `lost_parent` 细分，23）：亲油失联很久进入 MOVED_ON 阶段时触发（:165 为幼油在家定期想念，:465 为幼油或成油在多种亲油缺席时进入该阶段）。
+- `search_family_captured`（由 `search_family` 细分，13）：野外事件中成员被捕获或死亡导致事件分离（SEPARATED）时，在场其余成员的反应。
+- `wait_family_regroup`（由 `wait_family` 细分，20）：远行或迁徙途中发现同伴掉队，停步回头等同伴跟上时触发（已剔除 ExpeditionDrive.java:852 警报受惊折返）。
+- `wait_family_see_off`（由 `wait_family` 细分，27）：目送出门远行的亲油或看护者离开时触发（FamilyTether.java:528 为 beat 日志，已改引 :523 发声调用）。
+- `wait_family_wait_child`（由 `wait_family` 细分，13）：亲油专门停下脚步等走得慢的幼油时触发。
 
 **缺口与待补**：
 - 亲油刚发现少了孩子的那一拍（worry==20，仅一次）：目前与反复巡搜的呼唤共用 child_call_ask，导致最抓人的一惊（「咦？小贝比呢？」）被埋没在重复呼唤里；建议拆出 child_search_start。
@@ -545,6 +626,9 @@
 
 **事件与台词数**：`hatless_answer`（18）、`hatless_jeer`（18）、`hatless_monster`（14）、`hatless_sanction`（12）、`hatless_sanction_drive`（12）、`hatless_scorn`（27）、`hatless_shoo`（16）、`hatless_whisper`（15）
 
+**细分事件**：
+- `unrecognized_intruder`（由 `unrecognized` 细分，19）：聚落（NO_HATLESS）中温厚性格（Gate.KINDLY）成员在领地内发现未识别的无帽油库里。
+
 **缺口与待补**：
 - 受辱方害怕逃走（LEAVE）与麻木垂头（NUMB）无台词：ScornLadder.java:130 和 146 返回空事件，玩家看到它被打哭逃走却听不到任何呜咽或讨饶。
 - 重伤无帽者被误认怪物（grotesque）时的专属惊叫 vs 制裁宣判共用 hatless_monster：一个是惊恐逃跑，一个是凶狠带头驱赶；拆开后语气更贴合。
@@ -639,6 +723,11 @@
 
 **事件与台词数**：`gentle`（83）、`gentle_owner_flinch`（23）、`gentle_owner_torn`（26）、`pet_praised`（74）、`treated`（23）、`treated_owner`（42）、`wash_refuse`（25）、`washed`（27）
 
+**细分事件**：
+- `treated_mold`（由 `treated` 细分，20）：用除霉剂清除霉菌时（非主人治疗；晚期霉菌走部分缓解分支）。
+- `treated_scar`（由 `treated` 细分，20）：用面粉糊消除已愈合的旧疤痕时（非主人治疗）。
+- `treated_wound`（由 `treated` 细分，25）：用橙汁治疗伤口、修复灼伤脚底或回满生命时（非主人治疗）。
+
 **缺口与待补**：
 - 湿布擦身 GUARDED 拒擦（sad.wash_refused_guarded）：YukkuriLife.java:2014 传空事件名，玩家擦身被戒备拒绝时没有任何台词。
 - 湿布擦身 FLINCH 与 EASE 中间阶段：WashProgression.java:93,95 仅播放动作表情，台词为空；缺少「好凉别碰」「慢慢习惯了」的过渡短声。
@@ -688,6 +777,10 @@
 
 **事件与台词数**：`kin_beg`（13）、`kin_beside`（14）、`kin_charge`（5）、`kin_charge_more`（4）、`kin_comfort_come`（7）、`kin_comfort_pressed`（5）、`kin_comfort_received`（7）、`kin_grip_cry`（16）、`kin_held_creep`（5）、`kin_held_fear`（6）、`kin_held_follow`（5）、`kin_held_plead`（6）、`kin_held_ram`（6）、`kin_held_scold`（6）、`kin_held_weep`（6）、`kin_huddle`（16）、`kin_lift_attack`（12）、`kin_lift_calm`（14）、`kin_lift_dare_not`（12）、`kin_lift_follow`（13）、`kin_lift_plead`（13）、`kin_lift_protest`（14）、`kin_lift_tense`（13）、`kin_plea_cry`（12）、`kin_plea_cry_more`（4）、`kin_plea_kowtow`（5）、`kin_plea_kowtow_more`（4）、`kin_plea_nuzzle`（6）、`kin_plea_nuzzle_more`（4）、`kin_released_sob`（7）、`kin_reunion`（13）、`kin_stand`（18）
 
+**细分事件**：
+- `kin_comfort_come_cowed`（由 `kin_comfort_come` 细分，21）：幼油自己虽心存畏惧，仍决定上前安慰受惊畏缩的亲油时触发。
+- `kin_lift_tense_down`（由 `kin_lift_tense` 细分，13）：被抓起的幼油刚被放回地面（put_down/ended），且亲油（parent）仍未放松（!calm）时触发。
+
 **缺口与待补**：
 - 非父母家人看到幼体被安全放下后的松一口气：KinWitness.java:751 对非父母传空事件名 ""，伴侣/手足全程紧张却在放下后毫无反馈。
 - 被抓住的油库里（kin_grip_cry）与亲油抗议/求情（kin_lift_protest / kin_lift_plead）的直接一问一答：目前双方各自独立触发事件，没有针对彼此台词的回应链（如孩子喊「救命」后父母接「马上就来」）。
@@ -717,6 +810,10 @@
 当宠物油库里有未满足的需求（饿、渴、嘴馋、无聊、白天晴天想散步且饲主拿着牵绳）时，会在饲主 16 格内并有视线时主动提出请求，每项请求弹出图标牌并说话（ask_food / ask_water / ask_snack / ask_play / ask_walk），满足后说 request_thanks，当天当面落空 3 次则嘟嘴赌气说 request_sulk。此外，饥饿的野生或流浪油靠近拿着食物的非饲主人类时，会按嚣张度分流说出 human_food_ask 或 human_food_demand；徽章冲突收场或被抢家后，宠物会跑回饲主身边汇报（pet_report_owner / pet_report_hurt 经 SpeechAddress 路由为 pet_report_calm_owner / pet_report_hurt_owner）；流浪油向玩家求收留时每 130 ticks 重复 wild_plea_keep；人类喂药但 beginDose 失败时触发 disgust.dose_refuse（dose_refuse）。
 
 **事件与台词数**：`ask_food`（30）、`ask_play`（20）、`ask_snack`（18）、`ask_walk`（15）、`ask_water`（22）、`dose_refuse`（15）、`human_food_ask`（22）、`human_food_demand`（17）、`pet_report_calm_owner`（23）、`pet_report_hurt`（10）、`pet_report_hurt_owner`（23）、`pet_report_owner`（10）、`request_sulk`（16）、`request_thanks`（18）、`wild_plea_keep`（15）
+
+**细分事件**：
+- `request_thanks_child_fed`（由 `request_thanks` 细分，11）：成年亲油亲眼看见玩家喂了自己孩子并感到高兴时。
+- `request_thanks_wash`（由 `request_thanks` 细分，13）：被玩家用湿布擦干净并心怀感激时。
 
 **缺口与待补**：
 - 宠物请求落空后的 3 次渐变过程：PetRequests.java 仅在 ignoredNear >= 3（SULK_AT）时才播一次 request_sulk，前 2 次落空完全没有委屈或催促反馈。
@@ -1021,6 +1118,9 @@
 水生魔理沙在岸上找不到水边时想回水边（want_water_home），靠岸时会招呼岸上的幼体上帽船（call_aboard），幼体划着自己的小帽并排随行时呼应（convoy_call）。帽船摇晃时乘员受惊（boat_rock_startle），超载险情后亲油按依恋与苛刻分别叹重或抱怨（hull_feels_heavy_warm / cold）；往帽内粮仓存粮及装满时反馈（hat_food_stored / hat_food_full）。任何非水生油落水或水生油体力耗尽时呼救（water_help），帽子/蝴蝶结漂远、够不到或找回时依次出声（hat_drifting / hat_out_of_reach / hat_recovered）。落水者会放帽当浮板、游向浮帽、抓缘拉升、滑落或成功上岸（self_rescue_*）；水生亲油或同伴会主动发起辫子或嘴部救援并在救上帽船或救上岸时收尾（braid_rescue_*）。
 
 **事件与台词数**：`boat_rock_startle`（23）、`braid_rescue_grip`（4）、`braid_rescue_mouth_grip`（18）、`braid_rescue_offer`（11）、`braid_rescue_safe`（11）、`braid_rescue_safe_ashore`（4）、`call_aboard`（9）、`convoy_call`（16）、`hat_drifting`（10）、`hat_food_full`（3）、`hat_food_stored`（4）、`hat_out_of_reach`（10）、`hat_recovered`（8）、`hull_feels_heavy_cold`（5）、`hull_feels_heavy_warm`（5）、`self_rescue_climb`（4）、`self_rescue_grip`（8）、`self_rescue_hat`（6）、`self_rescue_hat_seek`（8）、`self_rescue_safe`（21）、`self_rescue_slip`（4）、`want_water_home`（16）、`water_help`（31）
+
+**细分事件**：
+- `care_ashore`（由 `call_aboard` 细分，14）：在岸边催促还在水里的幼油快点上岸（Ashore.java）。
 
 **缺口与待补**：
 - 帽船储粮（hat_food_stored / hat_food_full）实跑 0 次：实跑统计中从未触发玩家/个体往水生魔理沙帽船存粮；建议核查交互入口是否显眼、帽内粮仓教程/提示是否清晰。

@@ -748,7 +748,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             GameplayLog.event(body, "kin", "lift ended parent={} child={} reaction={} via={} tone={} by={}",
                     body.getId(), kin.getUUID(), id(reaction), via, tone, actor.getUUID());
             Performances.play(body, calm ? "joy.kin_lift_calm" : "task.child_lift_tense",
-                    Facts.of(!parent ? (calm ? "kin_lift_peer_calm" : "kin_lift_peer_tense") : calm ? "kin_lift_calm" : "kin_lift_tense")
+                    Facts.of(!parent ? (calm ? "kin_lift_peer_calm" : "kin_lift_peer_tense") : calm ? "kin_lift_calm" : "kin_lift_tense_down")
                             .to(actor).reason("put_down").phase("ended").tone(tone));
             end();
             return;

@@ -219,9 +219,32 @@ public final class NativeDialogue {
     /** Small talk and lane manners: what a body says when nothing else fills its heart ({@code YukkuriEntity#strongMoment} silences them). */
     public static boolean everyday(String event) {
         return switch (event) {
-            case "yield_way", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup", "hello", "peer", "known_peer", "house_peek" -> true;
+            case "yield_way", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup",
+                 "hello", "hello_shop", "hello_newborn", "peer", "peer_badge_greet", "known_peer", "house_peek" -> true;
             default -> false;
         };
+    }
+    public static boolean isToiletDone(String event) {
+        return "toilet_done".equals(event) || "toilet_done_boat".equals(event);
+    }
+    public static boolean isWaitFamily(String event) {
+        return "wait_family".equals(event) || "wait_family_regroup".equals(event)
+                || "wait_family_see_off".equals(event) || "wait_family_wait_child".equals(event);
+    }
+    public static boolean isColdEvent(String event) {
+        return "cold".equals(event) || "cold_ask_warm".equals(event);
+    }
+    public static boolean isHungryEvent(String event) {
+        return "hungry".equals(event) || "hungry_child_mash".equals(event) || "hungry_stem".equals(event)
+                || "hungry_stranded".equals(event) || "hungry_quarrel".equals(event)
+                || "hungry_pet_refuse".equals(event) || "hungry_empty_nest".equals(event)
+                || "hungry_pet_cmd_cancel".equals(event);
+    }
+    public static boolean isLostParentEvent(String event) {
+        return "lost_parent".equals(event) || "lost_parent_moved_on".equals(event);
+    }
+    public static boolean isProtectTauntEvent(String event) {
+        return "protect_taunt".equals(event) || "protect_taunt_predator".equals(event) || "protect_taunt_peer".equals(event);
     }
     /** One-shot rescue, help, alarm, and kin-distress calls that may enter the post-line speech gap (periodic repeats like {@code water_help} keep it). */
     public static boolean ignoresGap(String event) {
@@ -275,7 +298,7 @@ public final class NativeDialogue {
             // A child missing, seen again and pressed close: the shout and the cries break in, the calls and the words after take their turn.
             case "child_call_tears", "child_spotted", "child_sees_parent", "child_answer_cry" -> 3;
             case "child_call_ask", "child_call_loud", "child_search_ask_peer", "child_search_blame", "child_search_grumble",
-                 "child_answer_here", "child_lost_brave", "reunion_relief", "reunion_brief", "reunion_child",
+                 "child_answer_here", "child_lost_brave", "child_lost_brave_water", "reunion_relief", "reunion_brief", "reunion_child",
                  "reunion_scold", "reunion_comfort", "reunion_home", "kin_returned" -> 2;
             // Somebody at the food pile: the gasp breaks in, what is said to the thief and over the food keeps its turn.
             case "pile_thief_seen", "pile_call_others" -> 3;
@@ -286,9 +309,13 @@ public final class NativeDialogue {
                  "hat_food_full", "hat_food_stored", "dose_refuse" -> 2;
             // A call a body in danger must hear: an alarm, and the rescuer's call to the young she goes for (it finds her by it).
             case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer" -> 4;
-            case "wounded", "wounded_owner", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
-                    "hurt_plea", "plea_spare", "plea_spare_owner", "afraid", "afraid_owner", "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "owner_lost", "birth", "non_yukkuri", "renamed_upset",
-                    "dying", "dying_kin", "kin_dying", "stem_detached", "owner_died", "sacrifice", "protect_taunt", "protect_shield", "protect_threat", "protect_peer",
+            case "wounded", "wounded_owner", "wounded_leak", "wounded_dropped", "wounded_fall", "wounded_pin", "wounded_coat_crush",
+                    "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
+                    "hurt_plea", "plea_spare", "plea_spare_owner", "plea_spare_pinned", "plea_spare_home",
+                    "afraid", "afraid_owner", "afraid_flood", "afraid_peer", "afraid_threat", "afraid_lesson",
+                    "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "lost_parent_moved_on", "owner_lost", "birth", "non_yukkuri", "renamed_upset",
+                    "dying", "dying_kin", "kin_dying", "stem_detached", "owner_died", "sacrifice",
+                    "protect_taunt", "protect_taunt_predator", "protect_taunt_peer", "protect_shield", "protect_threat", "protect_peer",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
                     "offer_hesitate", "offer_refuse_corpse", "offer_witness_plea",
                     "boat_rock_startle", "water_help", "hull_feels_heavy_warm", "hull_feels_heavy_cold",
@@ -312,17 +339,18 @@ public final class NativeDialogue {
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
                  "play_too_big_bold", "play_too_big_vain", "play_too_big_timid", "play_too_big_parent" -> 2;
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "nuzzle", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
+            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory",
+                    "treated", "treated_owner", "treated_wound", "treated_scar", "treated_mold", "newborn", "hatched", "awake", "awake_morning", "lesson_learned",
                     "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
                     "first_sail_hello", "owner_reunion", "succession_hello", "settlement_hello",
-                    "pair_formed", "own_name_ack", "exam_intro", "audience_cheer", "settlement_welcome", "junk_greeting",
+                    "pair_formed", "own_name_ack", "exam_intro", "audience_cheer", "audience_cheer_dance", "settlement_welcome", "junk_greeting",
                     "thing_snatch", "hat_stores_refuse", "kotatsu_stew_refuse", "greet_after_wail", "lesson_wait_start",
                     "keepsake_pickup", "shard_partial", "den_evicted_shrug", "dish_guard_claim",
                     "share_child", "share_doll", "share_stew", "share_nest", "share_surplus",
                     "child_lost_call", "land_beside_child", "await_adoption", "wild_adopted", "care_answer", "kin_welcome_back",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
-                    "glass_wait", "glass_child_answer", "glass_ram", "glass_farewell", "search_family", "call_aboard" -> 2;
-            case "give_up_search" -> 3;
+                    "glass_wait", "glass_child_answer", "glass_ram", "glass_farewell", "search_family", "search_family_captured", "call_aboard", "care_ashore" -> 2;
+            case "give_up_search", "give_up_search_abandon" -> 3;
             // A parent's plea or charge for its young in a person's hand, the young's wail and sob, and the parent's first words on reaching it:
             // cries of the moment, never swallowed by chatter.
             case "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge", "kin_grip_cry", "kin_reunion", "kin_stand", "kin_beg" -> 3;
@@ -331,15 +359,15 @@ public final class NativeDialogue {
             case "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more", "kin_released_sob" -> 4;
             // The huddle and the gentle lift, the owner's return (welcome or holding back), the jealous crowd, the apology and its answer, and
             // the young comforting its cowed parent: beats of a scene, in turn with the others nearby.
-            case "kin_huddle", "kin_lift_calm", "kin_lift_tense", "owner_welcome_leap", "owner_welcome_calm", "owner_welcome_hang_back",
+            case "kin_huddle", "kin_lift_calm", "kin_lift_tense", "kin_lift_tense_down", "owner_welcome_leap", "owner_welcome_calm", "owner_welcome_hang_back",
                  "owner_welcome_torn", "gentle_owner_torn", "gentle_owner_flinch",
                  "owner_welcome_aloof", "jealous_puff", "jealous_shove", "jealous_gave_up", "quarrel_apology", "quarrel_apology_answered",
-                 "kin_comfort_come", "kin_comfort_pressed", "kin_comfort_received", "kin_beside" -> 2;
+                 "kin_comfort_come", "kin_comfort_come_cowed", "kin_comfort_pressed", "kin_comfort_received", "kin_beside" -> 2;
             // A discipline beat's own words come in the same tick as the scold's generic answer (rank 2) and must replace it.
             case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
             // Peer-wake call/shout breaks in on and replaces any running blocked-lane complaint (rank 2); a peer startled awake cries out at once.
             case "wake_call", "wake_shout", "wake_startle_peer", "wake_startle_alarm", "wake_startle_approach",
-                 "wake_dazed", "wake_dazed_hit", "wake_dazed_touch", "stuck_help", "owner_grip_release", "owner_abandoned" -> 3;
+                 "wake_dazed", "wake_dazed_alarm", "wake_dazed_hit", "wake_dazed_touch", "stuck_help", "owner_grip_release", "owner_abandoned" -> 3;
             // The wail of a blow on a cowed pet, and the betrayal a tick after the hand that comforted it struck, replace the struck cry and the
             // discipline beat of the same blow (said at rank 3).
             case "flick_cry_out", "betrayed" -> 4;
@@ -364,7 +392,7 @@ public final class NativeDialogue {
                  "predator_restrain", "predator_obey", "predator_defy", "predator_screech",
                  // Badge social arcs: every beat's line must stay in step with its animation, so none may be swallowed by the quiet-gap rule.
                  "badge_envy", "badge_admire", "badge_glance", "badge_ask", "badge_show_kind", "badge_show_kind_owner", "badge_pull_back", "badge_envy_snark", "badge_humble",
-                 "badge_thanks", "badge_mock", "badge_retort", "badge_plaza_retort", "pet_report_hurt", "pet_report_hurt_owner", "plea_sad",
+                 "badge_thanks", "badge_mock", "badge_retort", "badge_plaza_retort", "pet_report_hurt", "pet_report_hurt_owner", "plea_sad", "plea_sad_shop", "plea_sad_reserve_lost",
                  "badge_pity", "elder_warn", "elder_kind", "caught_guilty", "scolded",
                  "pet_stray_disgust", "stray_shun_retort",
                  "exam_answer_owner", "exam_answer_owner_becoming",
@@ -392,16 +420,16 @@ public final class NativeDialogue {
                  "wake_failed", "wake_sorry", "wake_peer_grumpy", "wake_stay", "wake_defy",
                  "soothe_dazed", "soothe_teary_smile", "soothe_nuzzle", "soothe_recovered",
                  // Treats, requests to the owner, mood, walks on the lead and the swaddle answer something the owner just did or ask for something now.
-                 "snack_eat", "snack_greedy", "snack_refuse", "ask_food", "ask_water", "ask_snack", "ask_play", "ask_walk", "request_thanks", "request_sulk", "mood_good",
+                 "snack_eat", "snack_greedy", "snack_refuse", "ask_food", "ask_water", "ask_snack", "ask_play", "ask_walk", "request_thanks", "request_thanks_wash", "request_thanks_child_fed", "request_sulk", "mood_good",
                  "ask_repeat_worry", "ask_repeat_fear",
                  "human_food_ask", "human_food_demand", "food_complain", "food_delight", "food_delight_bandit", "food_grudge",
-                 "food_reluctant", "food_spit", "uneasy", "bitter", "glow",
-                         "mood_ok", "mood_bad", "harness_tug", "walk_enjoy", "swaddle_on",
+                 "food_reluctant", "food_spit", "uneasy", "uneasy_distress", "bitter", "bitter_poison", "glow",
+                         "mood_ok", "mood_bad", "mood_bad_no_cover", "harness_tug", "walk_enjoy", "swaddle_on",
                          "lead_pet_on", "lead_hurry", "lead_alarm", "lead_relief", "lead_struggle", "lead_struggle_tired",
                          "lead_spent", "lead_stranger_on", "lead_stranger_off", "lead_stranger_look",
                          "wait_impatient", "wait_quiet", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup" -> 2; // all leash and lane-wait lines rank 2: they never block or cut a hurt or distress line (rank 3)
             // These lines answer an event as it happens.
-            case "thing_san", "treasure_stolen", "narrate_steal_bold", "narrate_hide", "doll_talk",
+            case "thing_san", "thing_san_keepsake", "thing_san_play", "thing_san_admire", "treasure_stolen", "narrate_steal_bold", "narrate_hide", "doll_talk",
                  "contest_faceoff", "contest_tussle", "contest_won_food", "contest_won_bed", "contest_won_toy", "contest_lost",
                  "contest_yield_polite", "contest_thanks", "contest_yield_complain", "contest_puff", "contest_puff_raid", "contest_puff_fold", "contest_threat",
                  "contest_won_doll",
@@ -471,7 +499,7 @@ public final class NativeDialogue {
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).
             case "mouth_muffle" -> 2;
-            case "sleep", "house_peek", "peer", "known_peer" -> 0;
+            case "sleep", "sleep_carrier", "sleep_cover", "sleep_corner", "house_peek", "peer", "peer_badge_greet", "known_peer" -> 0;
             // Ambient restlessness during a still-running period yields to everything else.
             case "heat_want" -> 0;
             default -> event.startsWith("count_children_") || event.startsWith("count_stock_") ? 2 : 1;

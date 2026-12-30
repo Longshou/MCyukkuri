@@ -368,7 +368,7 @@ public final class ShopWindow implements MotorOwner {
         var personality = entity.life().personality();
         if (!personality.temperament().is(Gate.ATTACHED) || personality.relation(buyer).closeness() < BondLevels.TRUST_FAMILIAR) return false;
         entity.playAction("droop");
-        Performances.play(entity, "sad.plea_sad", Facts.of("plea_sad"));
+        Performances.play(entity, "sad.plea_sad", Facts.of("plea_sad_reserve_lost"));
         return true;
     }
 
@@ -470,7 +470,7 @@ public final class ShopWindow implements MotorOwner {
                 entity.speakTo("shop_appeal", customer);
                 if (!toGlass() && !startGlassPress()) beginPerformance(now);
             }
-            case POLITE -> { entity.speak("hello"); beginPerformance(now); }
+            case POLITE -> { entity.speak("hello_shop"); beginPerformance(now); }
             case PROUD -> { if (BadgeSocial.visibleRank(entity).id() > 0) entity.speak("badge_proud"); beginPerformance(now); }
             case SHY -> { entity.speak("shy"); if (!retreat()) beginPerformance(now); }
             case SULK -> { entity.speak("request_sulk"); beginPerformance(now); }
@@ -569,7 +569,7 @@ public final class ShopWindow implements MotorOwner {
             rejections = Math.min(REJECTIONS, rejections + 1);
             forgiveAt = now + FORGIVE_TICKS;
             logEnd(reason, now, false);
-            entity.speak("plea_sad");
+            entity.speak("plea_sad_shop");
             after = After.LETDOWN;
             afterUntil = now + LETDOWN_TICKS;
         } else if (mode == Mode.PROUD && performStart >= sessionStart && reason.equals("customer_left")) {

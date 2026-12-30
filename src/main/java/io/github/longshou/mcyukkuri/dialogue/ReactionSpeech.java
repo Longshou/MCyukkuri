@@ -8,7 +8,7 @@ import io.github.longshou.mcyukkuri.status.StruckStance;
 public final class ReactionSpeech {
     public static String struck(StruckStance stance, boolean hurt, boolean trustedKeeper, boolean willStrike) {
         return switch (stance) {
-            case FLEE -> hurt ? "hurt_flee" : "afraid";
+            case FLEE -> hurt ? "hurt_flee" : "afraid_threat";
             case FREEZE -> "hurt_freeze";
             case PUFF_FIGHT -> willStrike && hurt ? "hurt_defy" : "puff";
             case PLEAD -> !hurt ? "plea_spare" : trustedKeeper ? "hurt_tame_plea" : "hurt_plea";
@@ -45,7 +45,7 @@ public final class ReactionSpeech {
         return switch (answer) {
             case CURSE -> byGuardian ? "child_curse_parent" : "driven_curse";
             case FAREWELL -> byGuardian ? "sever_farewell" : "driven_farewell";
-            case SHRUG -> byGuardian ? "sever_cold_leave" : "fume";
+            case SHRUG -> byGuardian ? "sever_cold_leave" : "fume_ousted";
         };
     }
 

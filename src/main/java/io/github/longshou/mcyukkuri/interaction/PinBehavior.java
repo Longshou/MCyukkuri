@@ -37,7 +37,7 @@ public final class PinBehavior {
         if (health < 0.55f || painPressure >= 48f) {
             String face = stats.selfControl() >= 65 ? "teary_pant" : "cry";
             String clip = stats.weak() ? "droop" : "startle";
-            return new Outcome(Kind.PAIN, face, "wounded", clip, 0f);
+            return new Outcome(Kind.PAIN, face, "wounded_pin", clip, 0f);
         }
         float dreadScore = stats.fear() + (stats.unease() - 50f) * 0.35f - stats.trust() * 0.25f;
         if (stats.fear() >= 35f || dreadScore >= 40f) {

@@ -16,10 +16,44 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CHAPTERS_DIR = Path('F:/yukkuri/.local/voice-corpus/scenes/lines')
+DEFAULT_MORE_DIR = Path('F:/yukkuri/.local/voice-corpus/scenes/more')
 DEFAULT_OUT = ROOT / 'docs/SPEECH_SCENES.md'
 
 
-def render(chapters: list[dict]) -> str:
+def load_more_splits(more_dir: Path | None) -> tuple[dict[str, list[dict]], dict[str, int]]:
+    """Load split definitions from second-round packs (grouped by `from` event) and line counts per new event."""
+    by_from: dict[str, list[dict]] = {}
+    counts: dict[str, int] = Counter()
+    if not more_dir or not more_dir.is_dir():
+        return by_from, counts
+    for path in sorted(more_dir.glob('*.json')):
+        if path.name.endswith('.facts.json'):
+            continue
+        doc = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(doc, dict) or not str(doc.get('chapter', '')).startswith('more_'):
+            continue
+        for ln in doc.get('lines') or []:
+            ev = ln.get('event')
+            if ev:
+                counts[ev] += 1
+        for sp in doc.get('splits') or []:
+            src = sp.get('from', '')
+            if src and sp.get('event'):
+                by_from.setdefault(src, []).append(sp)
+    # care_ashore is an already-wired AquaticLife/Ashore call shipped in elders.json without a split record.
+    if 'care_ashore' in counts and not any(s.get('event') == 'care_ashore' for v in by_from.values() for s in v):
+        by_from.setdefault('call_aboard', []).append({
+            'event': 'care_ashore',
+            'from': 'call_aboard',
+            'when_zh': '在岸边催促还在水里的幼油快点上岸（Ashore.java）。',
+        })
+    return by_from, counts
+
+
+def render(chapters: list[dict], more_splits: dict[str, list[dict]] | None = None,
+           more_counts: dict[str, int] | None = None) -> str:
+    more_splits = more_splits or {}
+    more_counts = more_counts or {}
     lines = [
         '# 实装场景对白总表',
         '',
@@ -48,11 +82,32 @@ def render(chapters: list[dict]) -> str:
         new_lines = ch.get('lines') or []
         gaps = ch.get('gaps') or []
         by_event = Counter(ln.get('event', '') for ln in new_lines if ln.get('event'))
+        ch_splits: list[dict] = []
+        seen_split_evs: set[str] = set()
+        fallback_from = {
+            'daily_mood_affection': ('uneasy', 'audience_cheer'),
+            'hatless_sanction': ('unrecognized',),
+        }
+        for ev in sorted(set(by_event) | set(fallback_from.get(cid, ()))):
+            for sp in more_splits.get(ev, ()):
+                sev = sp.get('event', '')
+                if sev and sev not in seen_split_evs:
+                    seen_split_evs.add(sev)
+                    ch_splits.append(sp)
         lines.extend(['', f'## {title}（`{cid}`）', ''])
         if trigger:
             lines.extend([trigger, ''])
         if by_event:
             lines.append('**事件与台词数**：' + '、'.join(f'`{ev}`（{n}）' for ev, n in sorted(by_event.items())))
+            lines.append('')
+        if ch_splits:
+            lines.append('**细分事件**：')
+            for sp in sorted(ch_splits, key=lambda s: s.get('event', '')):
+                sev = sp.get('event', '')
+                src = sp.get('from', '')
+                when = (sp.get('when_zh') or '').strip()
+                n = more_counts.get(sev, 0)
+                lines.append(f'- `{sev}`（由 `{src}` 细分，{n}）：{when}')
             lines.append('')
         if gaps:
             lines.append('**缺口与待补**：')
@@ -71,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument('--write', action='store_true')
     mode.add_argument('--check', action='store_true')
     parser.add_argument('--dir', type=Path, default=DEFAULT_CHAPTERS_DIR)
+    parser.add_argument('--more-dir', type=Path, default=DEFAULT_MORE_DIR)
     parser.add_argument('--out', type=Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
 
@@ -79,7 +135,8 @@ def main(argv: list[str] | None = None) -> int:
         for path in sorted(args.dir.glob('*.json')):
             chapters.append(json.loads(path.read_text(encoding='utf-8')))
 
-    rendered = render(chapters)
+    more_splits, more_counts = load_more_splits(args.more_dir)
+    rendered = render(chapters, more_splits, more_counts)
     if args.write:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(rendered, encoding='utf-8', newline='\n')

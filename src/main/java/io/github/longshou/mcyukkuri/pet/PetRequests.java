@@ -197,7 +197,7 @@ public final class PetRequests {
         String event = switch (kind) {
             case FOOD -> "ask_food";
             case WATER -> "ask_water";
-            case WARM -> "cold";
+            case WARM -> "cold_ask_warm";
             case NUZZLE -> "want_nuzzle";
             case PLAY -> "ask_play";
             case SNACK -> "ask_snack";

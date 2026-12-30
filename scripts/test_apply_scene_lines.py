@@ -159,6 +159,34 @@ class ApplySceneLinesTest(unittest.TestCase):
                            '--situation', str(sp), '--glossary', str(gp), str(cp)])
             self.assertEqual(rc, 1)
 
+    def test_add_only_skips_exact_duplicates_and_unjudged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tp, rp, sp, gp = write_fixture(root)
+            chapter = {
+                'chapter': 'more_demo',
+                'title_zh': '补充',
+                'lines': [
+                    {'event': 'ev_a', 'species': 'reimu', 'age': 'adult',
+                     'zh': '喂', 'ja': 'おーい', 'en': 'Hey', 'source_id': 'P'},
+                    {'event': 'ev_a', 'species': 'reimu', 'age': 'adult',
+                     'zh': '新句子哟', 'ja': 'あたらしい よ', 'en': 'New line', 'source_id': 'P'},
+                    {'event': 'ev_a', 'species': '*', 'age': '*',
+                     'zh': '在哪呀', 'ja': 'どこ', 'en': 'Where?', 'source_id': 'P'},
+                ],
+                'old': [],
+            }
+            cp = root / 'more.json'
+            cp.write_text(json.dumps(chapter, ensure_ascii=False), encoding='utf-8')
+            rc = asl.main(['--add-only', '--tiers', str(tp), '--runtime', str(rp),
+                           '--situation', str(sp), '--glossary', str(gp), str(cp)])
+            self.assertEqual(rc, 0)
+            t_out = json.loads(tp.read_text(encoding='utf-8'))['lines']
+            self.assertEqual(len(t_out), 2)
+            self.assertEqual({r['chinese'] for r in t_out}, {'喂', '新句子哟'})
+            s_out = json.loads(sp.read_text(encoding='utf-8'))['lines']
+            self.assertEqual(len(s_out), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

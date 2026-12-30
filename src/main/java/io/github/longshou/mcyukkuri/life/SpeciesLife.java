@@ -284,12 +284,12 @@ public final class SpeciesLife {
         if (t == 1 || t % 400 == 3) speed();
         if (t % 10 == 4) urgencySpeed();
         boolean panic = entity.isPanicking();
-        if (panic && !wasPanicking) { vomit(.25f, "fright", false); speakNarration("afraid"); }
+        if (panic && !wasPanicking) { vomit(.25f, "fright", false); speakNarration("afraid_threat"); }
         wasPanicking = panic;
         var stage = entity.status().reactions().threat().stage();
         if (stage != lastStage) {
             if (stage == ThreatReaction.Stage.HIDE) narrate("hide");
-            else if (stage == ThreatReaction.Stage.RETREAT) speakNarration(entity.getHealth() < entity.getMaxHealth() ? "hurt_flee" : "afraid");
+            else if (stage == ThreatReaction.Stage.RETREAT) speakNarration(entity.getHealth() < entity.getMaxHealth() ? "hurt_flee" : "afraid_threat");
             else if (stage == ThreatReaction.Stage.WATCH && lastStage == ThreatReaction.Stage.NONE) greetPredator();
             lastStage = stage;
         }

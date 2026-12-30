@@ -220,7 +220,7 @@ final class Care implements Intent {
                 if (meeting.tick(child, CareAct.Work.RUB) == CareApproach.Result.FAILED)
                     return Outcome.of(Reason.NO_CONTACT, 0, "comfort_refused");
                 if (meeting.contactTicks() == 10) {
-                    Performances.play(parent, "joy.care_nuzzle", Facts.of("nuzzle"));
+                    Performances.play(parent, "joy.care_nuzzle", Facts.of("nuzzle_comfort_child"));
                     Performances.play(child, "joy.care_answer", Facts.of("care_answer"));
                 }
                 if (meeting.acting() && meeting.actOver()) {

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ReactionSpeechTest {
     @Test void theChosenResponseDeterminesTheLine() {
         assertEquals("hurt_flee", ReactionSpeech.struck(FLEE, true, false, false));
-        assertEquals("afraid", ReactionSpeech.struck(FLEE, false, false, false));
+        assertEquals("afraid_threat", ReactionSpeech.struck(FLEE, false, false, false));
         assertEquals("hurt_freeze", ReactionSpeech.struck(FREEZE, true, false, false));
         assertEquals("hurt_defy", ReactionSpeech.struck(PUFF_FIGHT, true, false, true));
         assertEquals("puff", ReactionSpeech.struck(PUFF_FIGHT, true, false, false));
@@ -72,7 +72,7 @@ class ReactionSpeechTest {
         assertEquals("child_curse_parent", ReactionSpeech.ousted(Answer.CURSE, true));
         assertEquals("driven_farewell", ReactionSpeech.ousted(Answer.FAREWELL, false));
         assertEquals("sever_farewell", ReactionSpeech.ousted(Answer.FAREWELL, true));
-        assertEquals("fume", ReactionSpeech.ousted(Answer.SHRUG, false));
+        assertEquals("fume_ousted", ReactionSpeech.ousted(Answer.SHRUG, false));
         assertEquals("sever_cold_leave", ReactionSpeech.ousted(Answer.SHRUG, true));
     }
 }

@@ -201,7 +201,7 @@ final class BoatToilet implements Intent {
                 ToiletContact.stream(body, at.add(a.x(), a.y(), a.z()), at.add(b.x(), b.y(), b.z()), amount / (path.size() - 1));
             }
             life.personality().relieveFear();
-            Performances.play(body, "joy.toilet_relief", Facts.of("toilet_done"));
+            Performances.play(body, "joy.toilet_relief", Facts.of("toilet_done_boat"));
             GameplayLog.event(body, "needs", "relieved source=boat kind=URINE pressure={} -> {} lands={}", before, life.urine(), plan.lands());
             return true;
         }

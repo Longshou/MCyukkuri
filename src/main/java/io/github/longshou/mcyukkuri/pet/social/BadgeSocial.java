@@ -278,7 +278,7 @@ public final class BadgeSocial {
             PetScenes.act(o, antagonistic ? "ignore" : "beg", antagonistic ? "envy" : "open_smile",
                     antagonistic ? "badge_envy" : "badge_admire", 80, peer);
         } else if (mine > theirs && antagonistic) PetScenes.act(o, "proud", "smug", "badge_proud", 80, peer);
-        else PetScenes.act(o, mine > theirs ? "bow" : "greet", "closed_smile", "peer", 80, peer);
+        else PetScenes.act(o, mine > theirs ? "bow" : "greet", "closed_smile", "peer_badge_greet", 80, peer);
         nudge(YukkuriWorldData.get(level), o.getUUID(), peer.getUUID(), antagonistic && mine != theirs ? -1 : 1);
         if (antagonistic && mine != theirs) o.life().deferSocial(200);
         budget().commit(viewerId, 1, o.getUUID(), peer.getUUID());

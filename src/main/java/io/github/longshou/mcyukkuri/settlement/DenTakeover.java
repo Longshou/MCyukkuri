@@ -230,7 +230,7 @@ public final class DenTakeover {
         if (notifyLoserFarewell && !loser.isPanicking()) {
             var p = loser.life().personality();
             if (EmptyNestBalance.pleadsOnLoss(p.boldness(), p.attachment(), p.friendliness()))
-                Performances.play(loser, "sad.home_farewell", Facts.of("plea_spare"));
+                Performances.play(loser, "sad.home_farewell", Facts.of("plea_spare_home"));
             else if (EmptyNestBalance.scoundrelScore(p.friendliness(), p.selfControl(), p.boldness()) >= 0.25
                     || p.boldness() >= 65)
                 Performances.play(loser, "anger.curse_stamp", Facts.of("contest_yield_complain"));

@@ -76,8 +76,8 @@ public final class RumpShow {
             boolean known = data.affinity(watcher.getUUID(), dancer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if (watcher != companion && !known) continue;
             // It smiles at every beat and says its word once a dance.
-            if (known) Performances.play(watcher, "joy.known_rump", Facts.of(watchers.add(watcher.getUUID()) ? "audience_cheer" : ""));
-            else Performances.play(watcher, "neutral.peer_answer", Facts.of(watchers.add(watcher.getUUID()) ? "audience_cheer" : ""));
+            if (known) Performances.play(watcher, "joy.known_rump", Facts.of(watchers.add(watcher.getUUID()) ? "audience_cheer_dance" : ""));
+            else Performances.play(watcher, "neutral.peer_answer", Facts.of(watchers.add(watcher.getUUID()) ? "audience_cheer_dance" : ""));
             level.sendParticles(ParticleTypes.NOTE, watcher.getX(), watcher.getEyeY() + .1, watcher.getZ(), 1, .05, .05, .05, 0);
         }
         return false;

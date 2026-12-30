@@ -1341,7 +1341,7 @@ public final class SettlementLife {
         long now = level().getGameTime();
         if (now - lastWaitLook >= 400) {
             lastWaitLook = now;
-            Performances.play(entity, "sad.migrate_wait_family", Facts.of("wait_family"));
+            Performances.play(entity, "sad.migrate_wait_family", Facts.of("wait_family_regroup"));
         }
         return true;
     }

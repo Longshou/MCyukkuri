@@ -571,7 +571,7 @@ public final class ThreatReaction {
         String event = switch (role) {
             case PARENT -> "family_alarm_call";
             case CHILD -> "family_alarm_answer";
-            case NONE -> "afraid";
+            case NONE -> "afraid_threat";
         };
         familyAlarmActive = role != AlarmRole.NONE;
         familyFleeSpoken = false;
@@ -761,7 +761,7 @@ public final class ThreatReaction {
             response.clear("struck");
             y.setPanicTicks(0);
             boolean bold = y.life().personality().boldness() >= 50;
-            if (Performances.play(y, bold ? "sad.wound_ache" : "sad.newborn_dropped", Facts.of("wounded"))) y.childhood().cryOut();
+            if (Performances.play(y, bold ? "sad.wound_ache" : "sad.newborn_dropped", Facts.of("wounded_fall"))) y.childhood().cryOut();
             GameplayLog.event(y, "threat", "struck stance=STAY cause=fall loss={} boldness={}", loss, y.life().personality().boldness());
             return;
         }

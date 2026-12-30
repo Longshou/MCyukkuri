@@ -632,7 +632,7 @@ public final class ExpeditionDrive extends DriveGoal {
         body.family().headcount().sawOut(caller);
         var t = traits();
         boolean shown = t.is(Gate.ATTACHED) || !t.is(Gate.BOLDISH)
-                ? Performances.play(body, "fear.explore_family_watch", Facts.of("wait_family").band(t.is(Gate.TIMID) ? "timid" : "").to(caller))
+                ? Performances.play(body, "fear.explore_family_watch", Facts.of("wait_family_see_off").band(t.is(Gate.TIMID) ? "timid" : "").to(caller))
                 : Performances.play(body, "joy.farewell_bless", Facts.of("farewell_bless").to(caller));
         if (shown) GameplayLog.event(body, "explore", "see-off captain={} member={} via={}", caller.getUUID(), body.getUUID(),
                 Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL));
@@ -703,7 +703,7 @@ public final class ExpeditionDrive extends DriveGoal {
             case WAIT -> {
                 SurfaceApproach.stopWalking(body);
                 Motor.face(body, SurfaceApproach.yaw(body.position(), last.at));
-                if (since == LOOK_TICKS && !seen) Performances.play(body, "fear.explore_regroup", Facts.of("wait_family"));
+                if (since == LOOK_TICKS && !seen) Performances.play(body, "fear.explore_regroup", Facts.of("wait_family_regroup"));
                 if (since < ExpeditionRecruit.waitsFor(traits())) return true;
                 if (seen) return goesOn(heed);
                 if (body.position().distanceTo(last.at) > ExpeditionRecruit.searchReach(heed)) {

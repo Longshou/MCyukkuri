@@ -215,7 +215,7 @@ public final class ChildhoodLife implements CareGoal.Work {
         observeMovement();
         if (entity.tickCount % 120 == 0 && childAvailable(entity)) {
             if (needsAssistedFirstToilet()) Performances.play(entity, "sad.child_need_toilet", Facts.of("need_toilet"));
-            else if (entity.family().needsMash() && entity.life().nutrition() < 45) Performances.play(entity, "sad.child_hungry", Facts.of("hungry"));
+            else if (entity.family().needsMash() && entity.life().nutrition() < 45) Performances.play(entity, "sad.child_hungry", Facts.of("hungry_child_mash"));
         }
     }
 
