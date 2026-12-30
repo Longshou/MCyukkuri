@@ -331,12 +331,12 @@ public final class StruggleLimbs {
     /** How much of a strike one of a pair takes: the first is both's, then they take turns. */
     private float mine(SqueezeStruggle.Rhythm r, int which, int strike) { return limbs.size() < 2 || strike == 0 || leads(r, which) == ((strike & 1) == 0) ? 1 : .6f; }
 
-    /** A hanging strand: held up through the burst, and struck from its tip. */
+    /** A hanging strand: held up through the burst, and struck from its tip. A timid one keeps it down at its face, and only the end jerks out. */
     private void strand(Limb limb, int which, SqueezeStruggle.Rhythm r) {
         var b = r.burst();
         boolean cheek = limb.kind == StruggleOrgans.Kind.CHEEK_LOCK;
         int n = limb.bones.length;
-        float pace = b.pace(), clock = r.clock() - after(r, which), hard = force(r) * limb.lash.size, lift = HELD * hard * (r.timid() ? .85f : 1), out = 0, fore = 0, high = 0, whipOut = 0, whipFore = 0;
+        float pace = b.pace(), clock = r.clock() - after(r, which), hard = force(r) * limb.lash.size, lift = HELD * hard * (r.timid() ? .5f : 1), jerk = r.timid() ? 1.65f : 1, out = 0, fore = 0, high = 0, whipOut = 0, whipFore = 0;
         float way = b.at().length == 0 ? 1 : b.way()[0], gather = gathered(r, r.clock()) * DRAWN * (.5f + .5f * r.strength()) * limb.lash.size;
         float quiver = r.timid() ? 3 * raised(b, clock, 1) * (float) Math.sin(r.seconds() * Math.PI * 2 * 8 + which) : 0;
         for (int k = 0; k < n; k++) {
@@ -349,7 +349,7 @@ public final class StruggleLimbs {
                 float since = (here - b.at()[i]) / pace;
                 if (since <= 0 || since > .5f) continue;
                 float size = b.size()[i], force = hard * mine(r, which, i), lean = (float) Math.toRadians(b.way()[i] * (10 + 24 * r.chance(b.number(), 50 + i)));
-                float above = (limb.share[k] * mix(BENT, BENT_MOST, size) + (k == 0 ? 3 + 4 * size : 0)) * force * bend(since - ALONE), end = mix(WHIP, WHIP_MOST, size) * force * whip(since);
+                float above = (limb.share[k] * mix(BENT, BENT_MOST, size) + (k == 0 ? 3 + 4 * size : 0)) * force * bend(since - ALONE), end = mix(WHIP, WHIP_MOST, size) * jerk * force * whip(since);
                 float straight = (float) Math.cos(lean), aside = (float) Math.sin(lean);
                 bent += above * straight; across += above * aside;
                 tip += end * straight; side += end * aside;
