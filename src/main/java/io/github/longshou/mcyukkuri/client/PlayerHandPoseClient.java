@@ -91,6 +91,10 @@ public final class PlayerHandPoseClient {
     private static HandArmMath.Mode firstMode = HandArmMath.Mode.NONE;
     /** Since when the arms have this mode, when they were drawn last and how many ticks went by since. */
     private static float firstSince, drawnAt, step;
+    /** Ticks a body has to come up; then the hand goes under it, even if something keeps the body short of its place (a fence between). */
+    private static final float COMES_UP = 10, GOES_UNDER = 5;
+    /** How far the hand is under a body it took from beside. */
+    private static float under;
 
     /** How far another player's arms have come into the pose they were last given. */
     private static final class Raised {
@@ -420,9 +424,12 @@ public final class PlayerHandPoseClient {
         float away = Mth.clamp(place.distance((float) bodyCenterWorld.x, (float) bodyCenterWorld.y, (float) bodyCenterWorld.z) / COMING, 0, 1);
         // The hand event of the first frame comes after this one: until it has seen the hold, the hands are still at the player's side.
         boolean known = firstMode == HandArmMath.Mode.HOLD || firstMode == HandArmMath.Mode.SQUEEZE;
-        float took = known ? Mth.clamp((mc.level.getGameTime() % 1_000_000 + partialTick - firstSince) / TAKE_HOLD, 0, 1) : 0;
+        float time = mc.level.getGameTime() % 1_000_000 + partialTick, holds = known ? time - firstSince : 0;
+        float took = Mth.clamp(holds / TAKE_HOLD, 0, 1);
+        under = holds <= 0 ? 0 : Mth.clamp(under + Mth.clamp(time - drawnAt, 0, GOES_UNDER) / GOES_UNDER * (holds > COMES_UP && !body.lowered() ? 1 : -1), 0, 1);
         away = away * away * (3 - 2 * away);
         took = took * took * (3 - 2 * took);
+        float beside = away * (1 - under * under * (3 - 2 * under));
 
         var buffers = mc.renderBuffers().bufferSource();
         int light = mc.getEntityRenderDispatcher().getPackedLightCoords(player, partialTick);
@@ -449,8 +456,8 @@ public final class PlayerHandPoseClient {
                 var tip = arm.turn.transform(new Vector3f(0, HandArmMath.ARM_TIP_BLOCKS, 0)).add(arm.pivot);
                 // One hand takes a body from beside it, over the ground, and is under it only once it is up: so the little one stays to be seen.
                 if (goals.size() == 1) {
-                    var beside = invCam.transform(new Vector3f(-Mth.cos(yaw), 0, -Mth.sin(yaw))).mul(right ? 1 : -1);
-                    tip.fma(away * (modelHalfW + HandArmMath.ARM_HALF), beside).fma(away * 2 * HandArmMath.ARM_HALF, invCam.transform(new Vector3f(0, 1, 0)));
+                    var aside = invCam.transform(new Vector3f(-Mth.cos(yaw), 0, -Mth.sin(yaw))).mul(right ? 1 : -1);
+                    tip.fma(beside * (modelHalfW + HandArmMath.ARM_HALF), aside).fma(beside * 2 * HandArmMath.ARM_HALF, invCam.transform(new Vector3f(0, 1, 0)));
                 }
                 arm.pivot.lerp(new Vector3f((right ? 1 : -1) * .45f, -.55f, -.1f), away);
                 var side = rest(right, right != leftMain && player.getMainHandItem().isEmpty(), 0);
