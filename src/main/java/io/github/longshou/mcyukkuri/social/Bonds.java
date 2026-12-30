@@ -147,6 +147,29 @@ public final class Bonds {
         }
     }
 
+    /** Relational bond strength (0-1) without multiplying empathy a second time (used by {@link io.github.longshou.mcyukkuri.mind.UneaseLevels#emotionalBlow}). */
+    public static float bondStrength(YukkuriEntity observer, UUID lost, UUID lostPartner) {
+        if (lost == null) return .9f;
+        if (lostPartner == null && observer.level() instanceof ServerLevel server) {
+            var person = FamilyData.get(server).person(lost);
+            if (person != null) lostPartner = person.partner();
+        }
+        Lost relation = lostRelation(observer, lost, lostPartner);
+        boolean otherKin = false;
+        if (relation == Lost.OTHER) {
+            otherKin = corpseKin(observer, lost, lostPartner);
+            if (!otherKin) {
+                var data = FamilyData.get((ServerLevel) observer.level());
+                var me = data.person(observer.getUUID());
+                var them = data.person(lost);
+                otherKin = me != null && me.foster() != null && lost.equals(me.foster().parent())
+                        || them != null && them.foster() != null && observer.getUUID().equals(them.foster().parent());
+            }
+        }
+        int affinity = YukkuriWorldData.get((ServerLevel) observer.level()).affinity(observer.getUUID(), lost);
+        return Closeness.bondStrength(relation, otherKin, affinity);
+    }
+
     /**
      * How close the lost one was, 0-1: relational bond scaled by affinity and the observer's empathy ({@link Closeness}).
      * A null {@code lost} (unborn stem / unknown) stays .9. Shared by mind/EmotionCourse, mind/MindLife (deathMag),

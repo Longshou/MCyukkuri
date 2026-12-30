@@ -208,13 +208,13 @@ final class OfferingAttendance implements TableauAttendee {
             e.life().interrupt();
             Performances.play(e, weeps ? "sad.offering_child_refused" : "sad.offering_child_asks", Facts.of(weeps ? "offer_refuse" : ""));
             e.beat("self_offer_child_ask", weeps ? "offer_refuse" : "");
-            loss(e, p, GriefMath.offerAskMag(e.mind().deathMag(p.getUUID(), p.family().partner())));
+            loss(e, p, GriefMath.offerAskMag(1f));
         }
         if (offer.insisting() && !insistSeen) {
             insistSeen = true;
             Performances.play(e, weeps ? "sad.offering_child_insist" : "sad.offering_child_asks", Facts.of(weeps ? "offer_refuse" : ""));
             e.beat("self_offer_child_insist", weeps ? "offer_refuse" : "");
-            loss(e, p, GriefMath.offerInsistMag(e.mind().deathMag(p.getUUID(), p.family().partner())));
+            loss(e, p, GriefMath.offerInsistMag(1f));
         }
         if (offer.cracked() && !crackSeen) {
             crackSeen = true;
@@ -225,8 +225,10 @@ final class OfferingAttendance implements TableauAttendee {
         }
     }
 
-    private static void loss(YukkuriEntity e, YukkuriEntity p, float mag) {
-        if (mag > 0) e.mind().impulse(Sweetness.Channel.LOSS, mag, null, "offering", GriefMath.kinLossId(p.getUUID()), GriefMath.LOSS_TAU, 100);
+    private static void loss(YukkuriEntity e, YukkuriEntity p, float scale) {
+        float bond = io.github.longshou.mcyukkuri.social.Bonds.bondStrength(e, p.getUUID(), p.family().partner());
+        if (bond > 0 && scale > 0)
+            e.mind().emotionalBlow(bond, 1.15f, 1f, scale, false, "offering", GriefMath.kinLossId(p.getUUID()), null);
     }
 
     private void tickOnlooker(YukkuriEntity e, YukkuriEntity p) {

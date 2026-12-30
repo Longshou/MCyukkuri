@@ -118,9 +118,10 @@ public final class GriefLife {
             int m = 0;
             for (var other : kin) {
                 if (m++ >= 4) break;
-                float mag = GriefMath.dyingMag(other.mind().deathMag(dying.getUUID(), dying.family().partner()), other.getUUID().equals(recipient));
-                if (mag > 0) other.mind().impulse(Sweetness.Channel.LOSS, mag, null, "kin_dying",
-                        GriefMath.kinLossId(dying.getUUID()), GriefMath.LOSS_TAU, 100);
+                float bond = Bonds.bondStrength(other, dying.getUUID(), dying.family().partner());
+                float scale = GriefMath.dyingMag(1f, other.getUUID().equals(recipient));
+                if (bond > 0 && scale > 0) other.mind().emotionalBlow(bond, 1.1f, 1f, scale, false, "kin_dying",
+                        GriefMath.kinLossId(dying.getUUID()), null);
                 other.mind().feeling().dyingKin(dying.getUUID());
                 if (!other.getUUID().equals(recipient) && !other.mind().feeling().coldTo(dying.getUUID()))
                     other.showReactionDelayed(other.mind().feeling().sorrowFace(), "kin_dying", 100, 50 + m * 6);
@@ -137,9 +138,10 @@ public final class GriefLife {
         int n = 0;
         for (var other : kin) {
             if (n++ >= 4) break;
-            float mag = GriefMath.dyingMag(other.mind().deathMag(dying.getUUID(), dying.family().partner()), false);
-            if (mag > 0) other.mind().impulse(Sweetness.Channel.LOSS, mag, null, "kin_dying",
-                    GriefMath.kinLossId(dying.getUUID()), GriefMath.LOSS_TAU, 100);
+            float bond = Bonds.bondStrength(other, dying.getUUID(), dying.family().partner());
+            float scale = GriefMath.dyingMag(1f, false);
+            if (bond > 0 && scale > 0) other.mind().emotionalBlow(bond, 1.1f, 1f, scale, false, "kin_dying",
+                    GriefMath.kinLossId(dying.getUUID()), null);
             other.mind().feeling().dyingKin(dying.getUUID());
             other.woundComfort().noticeDying();
             // A body cold toward the dying one shows no sorrow (G6); its own bereave beat follows at the death.

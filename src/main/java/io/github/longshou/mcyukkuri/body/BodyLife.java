@@ -23,7 +23,10 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
-import io.github.longshou.mcyukkuri.mind.Naming;
+import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.interaction.OperationLife;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
+import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
@@ -482,7 +485,14 @@ public final class BodyLife {
                 GroupInteractionGoal.noticeScuffle(witness, peer, EmotionEvent.WITNESSED_WOUND);
                 continue;
             }
-            if (!witness.mind().feltWitnessed(EmotionEvent.WITNESSED_WOUND, entity, attacker, loss, byHuman ? Naming.ceiling(witness) : 100))
+            boolean heldOrTortured = byHuman
+                    || attacker instanceof YukkuriEntity hunter && hunter.profile().dangerToYukkuri()
+                    || entity.operations().pose() == OperationLife.Pose.PIN
+                    || entity.operations().pose() == OperationLife.Pose.FIXED
+                    || entity.operations().pose() == OperationLife.Pose.HOOK
+                    || Pin.predatorHeld(entity) != null || ParentCarry.predatorHeld(entity) != null;
+            if (heldOrTortured) witness.mind().witnessedKinTorture(entity, attacker, loss);
+            if (!witness.mind().feltWitnessed(EmotionEvent.WITNESSED_WOUND, entity, attacker, loss, 100))
                 continue;
             Performances.play(witness, "fear.wound_witnessed", Facts.of(""));
         }
