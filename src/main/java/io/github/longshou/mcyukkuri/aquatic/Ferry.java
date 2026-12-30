@@ -193,8 +193,8 @@ final class Ferry {
         }
         var hop0 = new Hop(hat);
         var ready0 = hop0.check(body, Hop.Search.admission());
-        boolean canWalk0 = boardingApproach(body, hat, beckoning, Hop.Search.admission()) != null;
         boolean canBeckon0 = beckoning != null && drawnToBank(ready0) && beckoning.near(body, hat);
+        boolean canWalk0 = boardingApproach(body, hat, beckoning, Hop.Search.admission(), canBeckon0) != null;
         if (WatersKeys.boardStep(ready0.ok(), canWalk0, canBeckon0, hop0.blockedByBody(body)) == WatersKeys.BoardStep.FAIL) {
             GameplayLog.limited(body, "aquatic", "board.no_stand", 200,
                     "board none reason=no_dry_hop_stand hat={} hop={} detail={} carrying={}", hat.getUUID(), ready0.reason(), ready0.detail(),
@@ -229,8 +229,8 @@ final class Ferry {
         var search = Hop.Search.admission();
         var ready = hop.check(body, search);
         if (ready.ok()) return null;
-        var move = boardingApproach(body, hat, beckoning, search);
         boolean canBeckon = beckoning != null && drawnToBank(ready) && beckoning.near(body, hat);
+        var move = boardingApproach(body, hat, beckoning, search, canBeckon);
         return switch (WatersKeys.boardStep(ready.ok(), move != null, canBeckon, hop.blockedByBody(body))) {
             case READY -> null;
             case APPROACH -> act(move);
@@ -247,7 +247,7 @@ final class Ferry {
 
     /** Walk to an admitted takeoff when possible. A corner too narrow to walk onto can still support a hop landing; where neither a
      *  walk nor a hop gets her there, the charged jump or a step of earth may ({@link #overAboard}). */
-    private static Action boardingApproach(YukkuriEntity body, PlacedHatEntity hat, Beckoning beckoning, Hop.Search search) {
+    private static Action boardingApproach(YukkuriEntity body, PlacedHatEntity hat, Beckoning beckoning, Hop.Search search, boolean mayBeckon) {
         int range = Math.max(4, (int) Math.ceil(Beckon.reach(body)));
         var edges = Waters.edges(body, hat.position(), range, false);
         var board = new Hop(hat);
@@ -265,7 +265,8 @@ final class Ferry {
                 boolean reachable = !SurfaceApproach.at(body, stand) && board.checkFrom(body, stand, search).ok();
                 if (!reachable && (strokeStand != null || beckoning == null
                         || !beckoning.nearFrom(body, hat, stand, SurfaceApproach.yaw(stand, hat.position())))) continue;
-                if (!approachable.computeIfAbsent(stand, s -> SurfaceApproach.canApproach(body, s))) continue;
+                if (!approachable.computeIfAbsent(stand, s -> SurfaceApproach.why(body, s) == null
+                        && SurfaceApproach.occupant(body, s) == null && SurfaceApproach.canApproach(body, s))) continue;
                 if (reachable) return new Walk(stand);
                 strokeStand = stand;
             }
@@ -280,11 +281,12 @@ final class Ferry {
             // Too far from the bank corner here: walk to the stand beside it first, and hop there.
             for (var stand : walkStands)
                 if (!SurfaceApproach.at(body, stand) && toLip.checkFrom(body, stand, search).ok()
-                        && approachable.computeIfAbsent(stand, s -> SurfaceApproach.canApproach(body, s))) return new Walk(stand);
+                        && approachable.computeIfAbsent(stand, s -> SurfaceApproach.why(body, s) == null
+                        && SurfaceApproach.occupant(body, s) == null && SurfaceApproach.canApproach(body, s))) return new Walk(stand);
         }
         if (strokeStand != null) return new Walk(strokeStand);
-        // Drawing the hull in from where she stands is an ordinary way and comes before these.
-        if (!AquaticLife.ashore(body) || beckoning != null && beckoning.near(body, hat)) return null;
+        // Drawing the hull in from where she stands is an ordinary way and comes before these, but only when beckoning can actually run.
+        if (!AquaticLife.ashore(body) || mayBeckon) return null;
         return overAboard(body, lips, walkStands);
     }
 
@@ -312,7 +314,9 @@ final class Ferry {
         return Waters.boardable(body, hat, () -> {
             // One decision: the hull's place for this young is searched once, not again from every bank stand.
             var search = Hop.Search.admission();
-            return new Hop(hat).check(body, search).ok() || boardingApproach(body, hat, new Beckoning(), search) != null;
+            var ready = new Hop(hat).check(body, search);
+            var beckon = new Beckoning();
+            return ready.ok() || boardingApproach(body, hat, beckon, search, drawnToBank(ready) && beckon.near(body, hat)) != null;
         });
     }
 
