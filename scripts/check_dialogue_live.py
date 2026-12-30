@@ -13,6 +13,7 @@
 Run: python scripts/check_dialogue_live.py --check
 """
 import argparse
+from collections import Counter
 import json
 import re
 import sys
@@ -192,6 +193,7 @@ SPECIES_PROFILES = (
     ('patchouli', ('',)), ('myon', ('miyo', 'kinbao')), ('remilia', ('',)), ('flandre', ('',)),
 )
 AGE_TIERS = ('baby', 'juvenile', 'young', 'adult')
+SHARED_FILL_BELOW = 3
 
 
 def _variant_key(variant):
@@ -243,8 +245,8 @@ def unreachable_lines(catalog_path=CATALOG):
                     elif not shared:
                         pool = spec
                     else:
-                        covered = {_variant_key(ln.get('variant')) for ln in spec}
-                        pool = spec + [ln for ln in shared if _variant_key(ln.get('variant')) not in covered]
+                        own_counts = Counter(_variant_key(ln.get('variant')) for ln in spec)
+                        pool = spec + [ln for ln in shared if own_counts[_variant_key(ln.get('variant'))] < SHARED_FILL_BELOW]
                     for ln in pool:
                         reachable.add(ln.get('id', ln.get('key', '')))
 
