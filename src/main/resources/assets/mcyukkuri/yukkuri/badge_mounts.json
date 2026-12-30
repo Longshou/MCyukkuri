@@ -1012,7 +1012,7 @@
       "diameter": 0.11875
     },
     "reimu_ribbon": {
-      "model_sha256": "2e7a05264f2f05f066cdbde4164f7ee64844aadcba9edaf358d50e7d86d2f0c2",
+      "model_sha256": "826ce9d0e40d1e7ea7ef05fa115f673da9317f9e770978e237d7b19357e0fa28",
       "part": "bow_outer_1",
       "triangle": 9960,
       "weights": [

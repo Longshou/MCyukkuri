@@ -9,7 +9,7 @@
   },
   "inputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "4d2ff9b0d391f922a978545eb919790b93e2e287",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "2bc724be417c99c026cce92cb414e02ed6ddfcb3",
       "standards/yukkuri-library/presentation/placement-fit/README.md": "c11382d4612c26f7d7dbc0fb0254231c665aacac",
       "standards/yukkuri-library/presentation/placement-fit/SIDE-LOCKS.md": "d935aabd9d55927ec19857f255f963b5c308632f",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "ad06279cbb46595cf8a368563a42867edeaafaaa",

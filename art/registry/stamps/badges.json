@@ -45,7 +45,7 @@
       "art/props/badges/badge_handbook.png": "71476e9d89431412af5eca820a7c4899290acac6",
       "src/main/resources/assets/mcyukkuri/models/item/badge_handbook.json": "ded78a3eceb32a590edeb0c988df7631629f9672",
       "src/main/resources/assets/mcyukkuri/textures/item/badge_handbook.png": "71476e9d89431412af5eca820a7c4899290acac6",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "4d2ff9b0d391f922a978545eb919790b93e2e287",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "2bc724be417c99c026cce92cb414e02ed6ddfcb3",
       "src/main/resources/data/mcyukkuri/recipe/badge_handbook.json": "46d2d30bc01dcbd548b0fff288495664d6042315"
     }
   },
@@ -147,7 +147,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_shell.json": "b70c91c75edd1422ab4d567c39e411e4d97e5492",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/myon_hairband.json": "d7efa13b9e1b27dc221bf45656a7a5f41db35370",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/patchouli_bonnet.json": "48eefda079cba77051f464e5df628d316cb6a929",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/reimu_ribbon.json": "68ee70cee8bf17d64d779963218215a90085ad10",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/reimu_ribbon.json": "a044a448d84d72af9a81f0f9a6cbbb569a3c8588",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/remilia_bonnet.json": "2f975a5c98f7ddb834872b6bee3b7283af12cdd3",
       "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "e3c0922f1d78c7086905ede531778a44429cce50"
     }
@@ -156,10 +156,10 @@
   "producers": {
     "accessories": "d434b58bc2632472",
     "alice-appearance": "a6d23c47c44d55bf",
-    "peripheral-assets": "76e46e255a921fc8",
+    "peripheral-assets": "f279320e0e6e46ba",
     "predator-assets": "8cdc23fc46bb9b9c",
     "rare-forms": "794045e65c7ee003",
-    "subspecies": "1f34c54fc3824ee3"
+    "subspecies": "a7b87bd84e03ce7b"
   },
   "output_slices": {
     "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "1fa66f064f494db7525bcefa7b672b106309bb78ada97755f3dc9dc33e83f98f",
