@@ -29,7 +29,7 @@
 
 - 树冠住处与初飞（捕食种林地，`pred_birth`、`pred_family_night`、`pred_spawn_nest`、`pred_build_nest`、`pred_nest_feeding`）：已接入待自动测。2×2 枝巢选址、入口与喂食已统一，飞不回的幼体由亲油叼回；`pred_family_night` 冒烟 3/3 通过（顶棚遮雨、栖枝避开醒者、调整场景精力与时长）。
 - 栖枝选址的帽子净空（捕食种林地，`pred_family_night`、`pred_build_nest`）：已接入待自动测。选址与占用同用带帽身高；`pred_build_nest` 1/1 通过，`pred_family_night` 冒烟 3/3 通过。
-- 戏弄猎物（天气与捕食种，`pred_play_contrast` WT-19、`pred_tease_moves` WT-20、`pred_tease_nip`）：部分接入（`pred_tease_swat`、`pred_tease_drop`、`pred_tease_pin` 已通过，`pred_tease_nip` 试玩通过，余两场待接全）。
+- 戏弄猎物（天气与捕食种，`pred_tease_swat`、`pred_tease_drop`、`pred_tease_pin`、`pred_tease_nip`）：已接入待自动测。同一招不连着用，随年纪与饥饿换招，玩腻了会放走；四场冒烟各 2/2 通过，林地两天里捕食种一直吃饱，还没在自然生活里见到。
 - 晚上活动、白天休息（捕食种林地，`pred_family_night`、`pred_noon_shade`）：已接入待自动测。看白天不理树下子油、切黄昏后醒来出猎育雏、雨天露天捕食种飞去遮蔽或缓气再飞。
 
 ### 社会与争抢
