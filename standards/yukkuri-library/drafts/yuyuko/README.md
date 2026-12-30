@@ -1,6 +1,6 @@
 # 幽幽子种成体
 
-用户选定 A 版。用 Blockbench 打开对应模型，隐藏帽子整组能看到完整发顶。两版共用圆身和脸，方便同角度看轮廓。
+用户选定 A 版。卷度集中在发束中段，两侧波峰错开，后发从中间分向两边，发梢只轻微外翻。用 Blockbench 打开对应模型，隐藏帽子整组能看到完整发顶。两版共用圆身和脸，方便同角度看轮廓。
 
 | 造型 | 模型 | 帽子组 |
 | --- | --- | --- |
@@ -25,4 +25,4 @@
 
 [制作入口](author.py)用[成体装配工具](../adult_study.py)复用标准爱丽丝的圆身、弧面脸、骨架和表情槽。在 `output/<造型名>/` 中，模型内嵌同名常态图集，另有可替换的 `open_drool.png`、`chewing_closed.png` 和 `satisfied.png`。权重和基础片段见同目录的 `animation-rig.json` 与 `runtime.model.json`。
 
-[出图入口](render.py)用[离线对照工具](../adult_sheets.py)输出成体、侧背与帽冠、摘帽和进食表情四张对照图到 `.local/previews/yuyuko-pair/`。
+[出图入口](render.py)用[离线对照工具](../adult_sheets.py)输出成体、侧背与帽冠、摘帽和进食表情四张对照图到 `.local/previews/yuyuko-pair/`。加 `--before-rev d10bb73672` 另出 A 版卷发精修前后对照。

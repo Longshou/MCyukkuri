@@ -1,4 +1,5 @@
 """Render both adults at the same scale, paired by camera and expression."""
+import argparse
 from math import pi
 from author import FORMS, OUT
 from adult_sheets import ROOT, sheet
@@ -13,6 +14,14 @@ def compare(title, views):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--before-rev')
+    args = parser.parse_args()
+    if args.before_rev:
+        sheet(OUTPUT/'00-A版卷发精修.png', '幽幽子种', 'YUYUKO    /    A 版卷发精修',
+              [('A  初版', OUT / FORMS[0], args.before_rev), ('A  精修', OUT / FORMS[0], None)],
+              [('正面', 'neutral', True, 0, .04), ('斜前', 'neutral', True, -.62, .18),
+               ('斜后', 'neutral', True, 2.53, .21)], 9.85, 7.30, '#994661')
     compare('01-成体对照', [('正面', 'neutral', True, 0, .04), ('斜前', 'neutral', True, .68, .19),
                          ('正侧', 'neutral', True, pi/2, .06)])
     compare('02-后发与帽冠', [('背面', 'neutral', True, pi, .11), ('斜后', 'neutral', True, 2.45, .22),
