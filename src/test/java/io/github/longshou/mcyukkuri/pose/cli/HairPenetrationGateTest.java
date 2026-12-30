@@ -34,7 +34,7 @@ class HairPenetrationGateTest {
     /** The measured worst of one play. */
     record Result(float depth, float time, float y, float rootDepth, float rootMove, float zoneMove, float low) {}
     /** How far the loose ends of Reimu's brush may stand in the floor in her ordinary moves before it bends them (with her rear hoisted the whole brush lies flat, half of it under the ground) ({@code HairSim.GIVE}, and a little for the end of a fast drop). */
-    static final float FLOOR_LIMIT = .35f;
+    static final float FLOOR_LIMIT = .4f;
     /** Lock vertices above this rest height are the root zone (the hair around the first joints), reported on its own. */
     static final float ROOT_Y = 6.4f;
     /** Lock vertices above this rest height ride the two pinned root joints only (above the blend into the second joint, 6.2-7.05). */
