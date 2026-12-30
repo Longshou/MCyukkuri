@@ -62,6 +62,6 @@
 
 ## 7. 审查与合入
 
-- **仅两类改动需要异模型审查**：**存档格式**（NBT／序列化结构、`YukkuriVersion`、`YukkuriVariant` ordinal 等）与**共享选择核心重写**（`Drive`／`Chooser`／`DriveGoal`／`ExecutorGate` 核心仲裁逻辑）；其余由作者自查、用户试玩。
+- **仅两类改动需要异模型审查**：**存档格式**（NBT／序列化结构、`YukkuriVersion`、`YukkuriVariant` ordinal 等）与**共享选择核心重写**（`Drive`／`Chooser`／`DriveGoal`／`ExecutorGate` 核心仲裁逻辑）；其余由作者自查，玩法随生活区长跑检验。
 - 审查者先 `git fetch -q origin && git rebase origin/main`，只看净差异与 11 条红线／守恒／兄弟调用方，仅对三类退回（`CHANGES NEEDED`）：本包新增底线问题、玩家一眼可见缺陷、明显违反第 1 节红线。1–2 行小问题直接修完给 `APPROVE AFTER MY FIXES`，报告写 `<包名>-review.md`。
 - 合入在主检出执行 `<py> scripts/pkg.py land <名> [--scene ID ...]`：自动同步 `origin/main`，复用 tree 哈希已过的门禁（主线不重叠只跑快门禁，推送后由远端 Build 证明），必要时跑 `--scene`，推送（断网自动重试），快进主检出并清理工作树与登记。

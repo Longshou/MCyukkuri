@@ -34,8 +34,9 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-STATUSES = ('已接入待试玩', '部分接入', '复测失败', '数值通过·演出待补')
-RANK = {'复测失败': 0, '已接入待试玩': 1, '部分接入': 2, '数值通过·演出待补': 3}
+# `已接入待试玩` now comes only from playtest cards the user asked for; the TODO itself waits for the life-area runs.
+STATUSES = ('已接入待试玩', '已接入待自动测', '部分接入', '复测失败', '数值通过·演出待补')
+RANK = {'复测失败': 0, '已接入待试玩': 1, '已接入待自动测': 2, '部分接入': 3, '数值通过·演出待补': 4}
 FIX_COMMIT = re.compile(r'\b[0-9a-f]{7,12}\b')
 CLAUSE = re.compile(r'[。；\n]')
 MENU = ('复测失败', '已接入待试玩')

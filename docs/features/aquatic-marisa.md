@@ -4,7 +4,7 @@
 
 ## 水生魔理沙
 
-设定来源：`wiki/hakkei-reference/lore/species/marisa/aquatic-marisa.md`、N09／L25、N13、EH22 第 5、6 页。本节只写已接入（多数待试玩）的内容，试玩状态见[待办](../TODO.md)；数值为项目设计。
+设定来源：`wiki/hakkei-reference/lore/species/marisa/aquatic-marisa.md`、N09／L25、N13、EH22 第 5、6 页。本节只写已接入（多数待自动测）的内容，检验状态见[待办](../TODO.md)；数值为项目设计。
 
 - 水生只与水生配对。
 - 漂浮不免除水伤：身体泡在水里每 60 tick 扣 1 生命（普通种每 20 tick）。

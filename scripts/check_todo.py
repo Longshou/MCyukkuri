@@ -7,7 +7,7 @@ Checks:
   a `<!-- long-ok: <reason> -->` marker with a non-empty reason; a nested bullet is capped on its own
   (the marker on its parent round does not exempt it).
 - Every entry bullet uses only one of the six status words defined in `docs/roles/lead.md`.
-- Every `已接入待试玩` entry names at least one backticked scene id that exists in `scripts/museum_scenarios*`.
+- Every `已接入待自动测` entry names at least one backticked scene id that exists in `scripts/museum_scenarios*`.
 
 Usage:
     <py> scripts/check_todo.py [--check] [path]
@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_TODO = ROOT / 'docs/TODO.md'
 
 MAX_ENTRY_CHARS = 1500
-VALID_STATUSES = ('未做', '部分接入', '已接入待试玩', '复测失败', '数值通过·演出待补', '已完成')
+VALID_STATUSES = ('未做', '部分接入', '已接入待自动测', '复测失败', '数值通过·演出待补', '已完成')
 VALID_STATUS_SET = set(VALID_STATUSES)
 
 FENCE = re.compile(r'^\s*(```|~~~)')
@@ -154,7 +154,7 @@ def check_text(text: str, valid_scenes: set[str], label: str = 'docs/TODO.md') -
                 f'slim it or add <!-- long-ok: reason -->',
             ))
 
-    # 3 & 4. Per-bullet status validation and scene-id requirement for 已接入待试玩 entries.
+    # 3 & 4. Per-bullet status validation and scene-id requirement for 已接入待自动测 entries.
     bullet_indices: list[tuple[int, int, str]] = []
     for idx, line in enumerate(lines, 1):
         m = BULLET.match(line)
@@ -180,7 +180,7 @@ def check_text(text: str, valid_scenes: set[str], label: str = 'docs/TODO.md') -
             ))
             continue
 
-        if status == '已接入待试玩':
+        if status == '已接入待自动测':
             # Collect this bullet plus any indented continuation lines and nested child bullets.
             scope = [body]
             for next_line in lines[idx:]:
@@ -195,7 +195,7 @@ def check_text(text: str, valid_scenes: set[str], label: str = 'docs/TODO.md') -
                 problems.append((
                     label,
                     idx,
-                    '已接入待试玩 entry must name at least one backticked scene id from scripts/museum_scenarios*',
+                    '已接入待自动测 entry must name at least one backticked scene id from scripts/museum_scenarios*',
                 ))
 
     return problems

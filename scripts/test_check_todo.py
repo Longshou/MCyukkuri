@@ -23,14 +23,14 @@ class CheckTodoTests(unittest.TestCase):
 
 - 项一：未做。
 - 项二：部分接入（缺收尾）。
-- 项三：已接入待试玩（PD-48 `hat_ferry`）。
+- 项三：已接入待自动测（PD-48 `hat_ferry`）。
 - 项四：复测失败（现象见反馈）。
 - 项五：数值通过·演出待补（待补动作）。
 - 项六：已完成（待删）。
 - 美术：某整理：未做（余下待接）。
-  - 某子项：已接入待试玩（PD-04 `cargo`）。
+  - 某子项：已接入待自动测（PD-04 `cargo`）。
 - **2026-12-08 反馈**（版本 abc123456）：
-  - 反馈子项：已接入待试玩（MD-38 `pile_guard`）。
+  - 反馈子项：已接入待自动测（MD-38 `pile_guard`）。
 """
         self.assertEqual(self.check(doc), [])
 
@@ -84,17 +84,17 @@ class CheckTodoTests(unittest.TestCase):
 
     def test_ready_entry_without_backticked_scene_fails(self):
         # Bare scene id without backticks must still fail.
-        problems = self.check('- 某功能：已接入待试玩（看 hat_ferry）。\n')
+        problems = self.check('- 某功能：已接入待自动测（看 hat_ferry）。\n')
         self.assertEqual(len(problems), 1)
         self.assertIn('backticked scene id', problems[0][2])
 
     def test_ready_entry_with_unknown_backticked_scene_fails(self):
-        problems = self.check('- 某功能：已接入待试玩（`no_such_scene`）。\n')
+        problems = self.check('- 某功能：已接入待自动测（`no_such_scene`）。\n')
         self.assertEqual(len(problems), 1)
         self.assertIn('backticked scene id', problems[0][2])
 
     def test_ready_entry_scene_on_continuation_line_passes(self):
-        doc = '- 某功能：已接入待试玩。\n  场景 `hat_ferry`。\n'
+        doc = '- 某功能：已接入待自动测。\n  场景 `hat_ferry`。\n'
         self.assertEqual(self.check(doc), [])
 
     def test_in_progress_section_heading_fails(self):
