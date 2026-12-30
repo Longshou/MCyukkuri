@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.BodyFootprint;
 import io.github.longshou.mcyukkuri.motor.geom.FloorSearch;
 import io.github.longshou.mcyukkuri.motor.geom.GridPath;
@@ -312,24 +313,27 @@ public final class Floor {
         if (host.holdsSeat(body, from)) return null;
         double unit = host.frame().unit();
         var container = host.container();
-        if (!container.floor().contains(from.x * unit, from.z * unit)
-                || from.y * unit <= container.floorY() + Occupancy.MARGIN) return null;
-        var toward = new Vec3(-from.x, 0, -from.z);
+        boolean needsLevel = host.needsLevelFloor(body, from);
+        if (!needsLevel && (!container.floor().contains(from.x * unit, from.z * unit)
+                || from.y * unit <= container.floorY() + Occupancy.MARGIN)) return null;
+        var toward = host.levelTarget(body).subtract(from).multiply(1, 0, 1);
         double distance = toward.length();
-        if (distance == 0) return null;
+        if (distance < 1e-6) return null;
         var next = from.add(toward.scale(Math.min(distance, BodyAbility.of(body).walkSpeed() / unit) / distance));
         var height = support.apply(next);
-        return height.isEmpty() || height.getAsDouble() >= from.y ? null : new Vec3(next.x, height.getAsDouble(), next.z);
+        if (height.isEmpty()) return null;
+        return (needsLevel ? height.getAsDouble() <= from.y + 1e-6 : height.getAsDouble() < from.y)
+                ? new Vec3(next.x, height.getAsDouble(), next.z) : null;
     }
 
     public static void settle(SurfaceHost host) {
         if (host.capsized()) return;
         for (var passenger : host.entity().getPassengers()) if (passenger instanceof YukkuriEntity body) {
-            // A body between the legs of its own hop stands where the leg came down: the next takeoff was admitted from there.
-            if (!standing(body) || body.motor().current() instanceof Hop) continue;
+            // A body between the legs of its own hop or mid-walk stands where its own action placed it.
+            if (!standing(body) || body.motor().current() instanceof Hop || body.motor().current() instanceof Walk) continue;
             var spot = host.riders().spot(body.getUUID()); var from = spot.local();
             var next = downhill(host, body, from, at -> host.support(at, body));
-            if (next == null || !host.room(body, from) || !host.room(body, next) || !Motor.clearSpot(host, body, next)) continue;
+            if (next == null || !host.room(body, from) || !host.room(body, next) || !Motor.clearStep(host, body, next)) continue;
             Motor.spot(host, body, next, spot.yaw(), "settle");
             GameplayLog.limited(host.entity(), "hat", "settle." + body.getUUID(), 100,
                     "settled rider={} from={} to={}", body.getUUID(), from, next);

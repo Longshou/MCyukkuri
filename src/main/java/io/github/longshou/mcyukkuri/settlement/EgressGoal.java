@@ -1169,11 +1169,16 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             if (workTicks >= EXIT_TIMEOUT_TICKS || entity.getNavigation().isDone()
                     || !exitIsStep && entity.distanceToSqr(Vec3.atBottomCenterOf(exitCell)) <= 4.0) {
                 if (exitFrom != null) triedSteps.add(new StepAttempt(exitFrom, exitCell));
+                if (!exitIsStep && exitFrom != null && entity.blockPosition().distSqr(exitFrom) <= 1) {
+                    impossibleAims.add(exitCell);
+                    impossibleAimsAt = entity.blockPosition();
+                }
                 cachedExit = null;
                 cachedExitIsStep = false;
                 exitFrom = null;
-                probeFoundBlocked = false;
-                nextProbeAt = level().getGameTime() + 20;
+                // Carry egress straight into its next step instead of clearing probeFoundBlocked and yielding to graze for 20 ticks.
+                nextProbeAt = level().getGameTime();
+                refreshProbe();
                 finished = true;
                 return Step.DONE;
             }

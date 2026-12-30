@@ -78,28 +78,53 @@ public final class HungerDrive {
 
     /**
      * A food search that came up empty (no reachable food in the scan, every sweep destination refused), kept as the conditions it
-     * ran under rather than a time: it stands while a new search would be the same one, i.e. until the body has moved
-     * {@link #REJECT_MOVED} blocks off that ground or hunger has widened the search. Not saved.
+     * ran under and weighted by hunger: the hungrier the body grows, the less trust an empty search holds, so a starving body
+     * never freezes after reach and attempt counts saturate. Not saved.
      */
     public static final class FruitlessSearch {
-        private boolean held;
+        private boolean held, everEmpty;
         private double x, z;
         private int reach, attempts;
+        private float nutrition;
+        private long at;
 
-        public void remember(double x, double z, int reach, int attempts) {
-            held = true; this.x = x; this.z = z; this.reach = reach; this.attempts = attempts;
+        /** Ticks an empty search stays trusted before a hungry body reopens it: ~1850t at urgent (bold=50) down to 200t at starvation. */
+        public static long trustTicks(float nutrition, int boldness) {
+            float p = Math.clamp(nutrition / URGENT, 0f, 1f);
+            double cautious = 1.0 - 0.5 * Math.clamp(boldness, 0, 100) / 100.0;
+            return Math.round(200 + 2200 * p * p * cautious);
         }
 
-        public void forget() { held = false; }
+        public void remember(double x, double z, int reach, int attempts) {
+            remember(x, z, reach, attempts, URGENT, 0);
+        }
+
+        public void remember(double x, double z, int reach, int attempts, float nutrition, long now) {
+            held = true; everEmpty = true; this.x = x; this.z = z; this.reach = reach; this.attempts = attempts;
+            this.nutrition = nutrition; this.at = now;
+        }
+
+        public void forget() { held = false; everEmpty = false; }
 
         /** Pure read of whether an empty-search memory currently stands (no mutation). */
         public boolean held() { return held; }
+
+        /** True after an empty search until {@link #forget()}: lets a starving body accept last-resort food while retrying. */
+        public boolean everEmpty() { return everEmpty; }
 
         /** True while the remembered search would run unchanged here: near where it failed, no more destinations to try and less
          *  than {@code widening} blocks more reach. A narrower search (a body that ate a little) is inside the failed one. */
         public boolean stands(double x, double z, int reach, int attempts, double widening) {
             if (held && (Math.hypot(x - this.x, z - this.z) > REJECT_MOVED || attempts > this.attempts || reach >= this.reach + widening))
                 held = false;
+            return held;
+        }
+
+        /** Same as {@link #stands(double, double, int, int, double)}, with trust fading faster the hungrier the body gets. */
+        public boolean stands(double x, double z, int reach, int attempts, double widening,
+                              float nutrition, long now, int boldness) {
+            if (!stands(x, z, reach, attempts, widening)) return false;
+            if (now - this.at >= trustTicks(Math.min(nutrition, this.nutrition), boldness)) held = false;
             return held;
         }
     }

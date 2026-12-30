@@ -2325,6 +2325,8 @@ public final class YukkuriLife {
      *  none): the chooser's own rule read backwards, so nothing is looked for that would not be gone to. 0 when none can. */
     private int reachOf(Want want, Want doing) {
         int search = TravelRange.search(entity, 8);
+        if (want == Want.MEAL && nutrition < HungerDrive.STARVING && entity.forage().desperateForWaste())
+            search = (int) Math.round(search * HungerDrive.reachScale(nutrition));
         if (doing == null) return search;
         double over = doing == want ? 0 : strength(want) / strength(doing) - 1;
         // To an errand that hopes for food somewhere, the food it sees is never out of the way.

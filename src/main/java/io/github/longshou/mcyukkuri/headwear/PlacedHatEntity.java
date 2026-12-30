@@ -335,6 +335,14 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     @Override public boolean holdsSeat(YukkuriEntity body, Vec3 local) {
         return profile().seated() && body != null && body.getUUID().equals(ownerYukkuri()) && HullSurface.onCaptainSeat(this, local);
     }
+    @Override public boolean needsLevelFloor(YukkuriEntity body, Vec3 local) {
+        if (!profile().seated() || local == null || !profile().inOpening(local.x, local.z) || holdsSeat(body, local)) return false;
+        double floorTop = profile().floor() + behavior().seatLift(this, body) + Occupancy.MARGIN / unit();
+        return local.y > floorTop || !turnable(local, body);
+    }
+    @Override public Vec3 levelTarget(YukkuriEntity body) {
+        return profile().seated() && body.getUUID().equals(ownerYukkuri()) ? Floor.point(HullBounds.HOME.scale(1 / unit())) : Vec3.ZERO;
+    }
     @Override public boolean insideFloor(YukkuriEntity body, Vec3 local) {
         if (local == null || !profile().inOpening(local.x, local.z)) return false;
         if (holdsSeat(body, local)) {
@@ -1167,12 +1175,57 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
             if (carrier.motor().current() instanceof Grab grab) lifted.add(grab.target());
         return lifted;
     }
-    /** A standing rider whose box ended up inside a block (room lost to terrain, growth or a moved host) moves one ordinary step
-     *  per tick toward the nearest clear supported spot on this hat, never teleporting. */
+    private record BlockHit(BlockPos pos, String block, AABB blockBox, AABB riderBox, Vec3 away) {}
+    private BlockHit blockHit(YukkuriEntity y, Vec3 worldAt) {
+        var box = y.getBoundingBox().move(worldAt.subtract(y.position()));
+        var check = box.deflate(0.001);
+        BlockPos hitPos = null;
+        String hitBlock = "none";
+        AABB hitBox = null;
+        double ax = 0, az = 0, worst = 0;
+        var level = level();
+        var center = position();
+        for (var pos : BlockPos.betweenClosed(
+                BlockPos.containing(check.minX, check.minY, check.minZ),
+                BlockPos.containing(check.maxX, check.maxY, check.maxZ))) {
+            var state = level.getBlockState(pos);
+            var shape = state.getCollisionShape(level, pos);
+            if (shape.isEmpty()) continue;
+            for (var localBox : shape.toAabbs()) {
+                var b = localBox.move(pos);
+                double ox = Math.min(check.maxX, b.maxX) - Math.max(check.minX, b.minX);
+                double oy = Math.min(check.maxY, b.maxY) - Math.max(check.minY, b.minY);
+                double oz = Math.min(check.maxZ, b.maxZ) - Math.max(check.minZ, b.minZ);
+                if (ox <= 0 || oy <= 0 || oz <= 0) continue;
+                double pen = Math.min(ox, Math.min(oy, oz));
+                if (pen > worst) {
+                    worst = pen;
+                    hitPos = pos.immutable();
+                    hitBlock = state.toString();
+                    hitBox = b;
+                }
+                if (ox < oz) {
+                    double sign = center.x < (b.minX + b.maxX) * 0.5 ? -1 : 1;
+                    ax = sign * Math.max(Math.abs(ax), ox);
+                } else {
+                    double sign = center.z < (b.minZ + b.maxZ) * 0.5 ? -1 : 1;
+                    az = sign * Math.max(Math.abs(az), oz);
+                }
+            }
+        }
+        return hitPos == null ? null : new BlockHit(hitPos, hitBlock, hitBox, box, new Vec3(ax, 0, az));
+    }
+    private static String fmtBox(AABB b) {
+        return String.format(Locale.ROOT, "[%.3f,%.3f,%.3f..%.3f,%.3f,%.3f]", b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+    }
+    /** A standing rider whose box ended up inside a block (room lost to terrain, growth or a moved host) eases a floating hull
+     *  away from the block through its ordinary movement, or moves one ordinary step per tick toward the nearest clear supported
+     *  turnable spot on this hat (her seat for a seated hull's captain), never teleporting. */
     private void escapeBlocked() {
         if (upsideDown() || getPassengers().isEmpty()) return;
         var lifted = liftedRiders();
         double unit = unit(), reach = 2 * Math.hypot(profile().brim()[0], profile().brim()[1]);
+        boolean afloat = behavior().afloat(this);
         var pose = frame();
         for (var p : getPassengers()) {
             if (!(p instanceof YukkuriEntity y) || !Floor.standing(y) || lifted.contains(y)
@@ -1180,14 +1233,29 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
                     || !(Attach.of(y) instanceof AttachState.OnHost on) || on.host() != this) continue;
             var spot = riders.spot(y.getUUID());
             var from = spot.local();
-            if (Motor.clearAt(y, pose.toWorld(from))) continue;
+            var worldAt = pose.toWorld(from);
+            if (Motor.clearAt(y, worldAt)) continue;
+            var hit = blockHit(y, worldAt);
+            if (afloat && hit != null && hit.away().horizontalDistanceSqr() > 1e-8 && behavior().easeFromBlock(this, hit.away())) {
+                GameplayLog.limited(this, "hat", "wall_escape_hull." + y.getUUID(), 100,
+                        "hull eased away from block rider={} block={} state={} blockBox={} riderBox={} push={}",
+                        y.getUUID(), hit.pos(), hit.block(), fmtBox(hit.blockBox()), fmtBox(hit.riderBox()), GameplayLog.at(hit.away()));
+                continue;
+            }
             double speed = y.crawler() ? y.crawlSpeed() : BodyAbility.of(y).walkSpeed();
             if (speed <= 0) continue;
             var bodyShape = shape(y);
+            var envelope = profile().seated() ? BodyFootprint.envelope(y.assetId(), y.getBbWidth() / unit, tallOf(y), 0) : null;
+            boolean isCaptain = y.getUUID().equals(ownerYukkuri());
+            boolean fromCabin = insideFloor(y, from) || from.y < profile().rimY() - Occupancy.MARGIN / unit;
+            double seatLift = behavior().seatLift(this, y);
             FloorSearch.Surface surface = (x, z, fp) -> {
                 var h = support(new Vec3(x, 0, z), fp);
                 if (h.isEmpty()) return Double.NaN;
-                return Motor.clearAt(y, pose.toWorld(new Vec3(x, h.getAsDouble(), z))) ? h.getAsDouble() : Double.NaN;
+                var at = new Vec3(x, h.getAsDouble(), z);
+                if (!profile().escapeTargetOk(unit, seatLift, isCaptain, fromCabin, at.x, at.y, at.z, bodyShape, envelope, Occupancy.MARGIN))
+                    return Double.NaN;
+                return Motor.clearAt(y, pose.toWorld(at)) ? h.getAsDouble() : Double.NaN;
             };
             var targets = FloorSearch.spots(surface, container().floorY() / unit, Occupancy.MARGIN / unit,
                     bodyShape, Floor.others(this, y), Floor.vec(from), reach, false, ROOM_SLACK, 1);
@@ -1195,7 +1263,9 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
                     bodyShape, List.of(), Floor.vec(from), reach, false, ROOM_SLACK, 1);
             if (targets.isEmpty()) {
                 GameplayLog.limited(this, "hat", "wall_escape_none." + y.getUUID(), 100,
-                        "rider blocked with no clear spot on hat rider={} at={}", y.getUUID(), from);
+                        "rider blocked with no clear spot on hat rider={} at={} block={} state={} blockBox={} riderBox={}",
+                        y.getUUID(), from, hit == null ? "none" : hit.pos(), hit == null ? "none" : hit.block(),
+                        hit == null ? "none" : fmtBox(hit.blockBox()), hit == null ? "none" : fmtBox(hit.riderBox()));
                 continue;
             }
             var target = targets.getFirst();
@@ -1209,13 +1279,17 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
                 var h = support(candidate, y);
                 if (h.isEmpty()) continue;
                 candidate = new Vec3(candidate.x, h.getAsDouble(), candidate.z);
+                if (!profile().escapeTargetOk(unit, seatLift, isCaptain, fromCabin, candidate.x, candidate.y, candidate.z, bodyShape, envelope, Occupancy.MARGIN))
+                    continue;
                 if (Motor.clearStep(this, y, candidate)) { moved = candidate; break; }
             }
             if (moved == null) continue;
             Motor.spot(this, y, moved, spot.yaw(), "wall_escape");
             Vec3 to = moved;
             GameplayLog.limited(this, "hat", "wall_escape." + y.getUUID(), 100,
-                    "rider moved toward clear spot rider={} from={} to={} target={}", y.getUUID(), from, to, target);
+                    "rider moved toward clear spot rider={} from={} to={} target={} block={} state={} blockBox={} riderBox={}",
+                    y.getUUID(), from, to, target, hit == null ? "none" : hit.pos(), hit == null ? "none" : hit.block(),
+                    hit == null ? "none" : fmtBox(hit.blockBox()), hit == null ? "none" : fmtBox(hit.riderBox()));
         }
     }
     /** Ticks a rider must have been pressed on, already at the rim, before the press pushes it off; ticks before contact may

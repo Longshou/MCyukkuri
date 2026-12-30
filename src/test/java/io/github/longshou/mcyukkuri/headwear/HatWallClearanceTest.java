@@ -86,4 +86,32 @@ class HatWallClearanceTest {
         double dist = Math.hypot(target.x() - trapped.x(), target.z() - trapped.z());
         assertTrue(dist > 0.5 && dist < 8.0, "expected short escape distance in hat units, got " + dist);
     }
+
+    @Test void seatedHullNeverEscapesCaptainOrCabinRiderOntoSlopedWall() {
+        var hull = HullProfile.of(HullProfile.BASIN);
+        double unit = HullBounds.UNIT, margin = 0.02;
+        double adultW = 0.80 / unit, adultH = 0.60 / unit;
+        var body = BodyFootprint.of("marisa", adultW, adultH, 0);
+        var env = BodyFootprint.envelope("marisa", adultW, adultH, 0);
+        double seatX = HullBounds.HOME.x() / unit, seatZ = HullBounds.HOME.z() / unit;
+        double seatY = hull.support(seatX, seatZ, body);
+        // The captain's seat is level and turnable; the sloped wall point from pond 1553958081 (2.78,-0.93,1.07) is rejected.
+        assertTrue(hull.escapeTargetOk(unit, 0, true, true, seatX, seatY, seatZ, body, env, margin),
+                "captain seat should be valid escape target");
+        double wallX = 2.78033, wallZ = 1.06633, wallY = hull.support(wallX, wallZ, body);
+        assertFalse(hull.escapeTargetOk(unit, 0, true, true, wallX, wallY, wallZ, body, env, margin),
+                "captain must never be moved onto sloped wall");
+        assertFalse(hull.escapeTargetOk(unit, HullBounds.SEAT_LIFT, false, true, wallX, wallY, wallZ, body, env, margin),
+                "cabin rider must never be moved onto sloped wall");
+        // A young brim rider keeps a valid brim stop and is never moved down onto the inner sloped wall.
+        var youngW = 0.25 / unit;
+        var youngH = 0.20 / unit;
+        var youngBody = BodyFootprint.of("marisa", youngW, youngH, 0);
+        var youngEnv = BodyFootprint.envelope("marisa", youngW, youngH, 0);
+        var brim = HullBounds.brimPlaces("marisa", 0.25, 0.20, HullBounds.SCALE, 0).getFirst();
+        assertTrue(hull.escapeTargetOk(unit, HullBounds.SEAT_LIFT, false, false, brim.x(), brim.y() + HullBounds.SEAT_LIFT, brim.z(),
+                youngBody, youngEnv, margin), "brim seat should stay valid for brim rider");
+        assertFalse(hull.escapeTargetOk(unit, HullBounds.SEAT_LIFT, false, false, wallX, hull.support(wallX, wallZ, youngBody), wallZ,
+                youngBody, youngEnv, margin), "brim rider must never descend onto sloped inner wall");
+    }
 }

@@ -204,7 +204,9 @@ final class LifeMeal {
         if (food.isEmpty() || Consumables.oral(food)) return false;
         if (Consumables.kind(food) == Consumables.Kind.SPICY) return true;
         if (e.getVariant().isPredator() && !InfantFood.preyBite(food).isEmpty()) return true;
-        if (food.is(ModItems.WASTE.get())) return e.settlement().duties().pit().eatsWaste();
+        if (food.is(ModItems.WASTE.get()))
+            return e.settlement().duties().pit().eatsWaste()
+                    || e.life().nutrition() < Toxins.STARVING && e.forage().desperateForWaste();
         if (food.is(ModItems.FOOD_SCRAP.get())) return e.profile().houseBody();
         var entry = FoodTable.entry(food, e);
         if (entry.toxinDose() > 0) return o.nutrition() < Toxins.STARVING;
