@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.network.BodyEffectPayload;
+import io.github.longshou.mcyukkuri.pose.ArmStain;
 import io.github.longshou.mcyukkuri.pose.Gush;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,8 +37,6 @@ final class FillingLumps {
     private static final int MAX_LUMPS = 160;
     /** How long the paste holds on to what it hangs on: its pull is gone by then. */
     private static final float HOLD_TICKS = 13;
-    /** The speed (blocks a tick) at which a lump slides over a hand. */
-    private static final double SLIDE = .02;
 
     /** Where the drawn mouth is and which way it faces; from the body effect until the body has been drawn. */
     private record Mouth(Vec3 at, Vec3 ahead, Vec3 across, double width) {}
@@ -66,8 +65,14 @@ final class FillingLumps {
         /** Where its splat is, once it lies. */
         Vec3 spot;
         float radius, held, lain, soaked;
-        /** It lies on an arm; it is gone, run into another. */
-        boolean rests, gone;
+        /** The arm it sticks to or hangs from, where on it, and where it was there a tick ago; {@code hook}: the place it hangs from. */
+        HandStains.Arm arm;
+        ArmStain.Crawl on;
+        final Vector3f was = new Vector3f();
+        Vector3f hook;
+        /** Ticks until it can stick to an arm again; it is gone, run into another. */
+        int free;
+        boolean gone;
         Body(Course course, Gush.Lump lump) {
             this.course = course; this.lump = lump; radius = lump.radius();
             shape = Gush.shape(lump.shape());
@@ -100,7 +105,6 @@ final class FillingLumps {
             if (before != null) before.behind = body;
             LUMPS.add(before = body);
         }
-        HandStains.gush(level, payload, asset, lumps);
     }
 
     /** One drop of {@code radius} drawn out of a split in the skin of a held body. */
@@ -111,7 +115,6 @@ final class FillingLumps {
         long shape = 31L * payload.sourceId() + payload.startTick();
         var lump = new Gush.Lump(0, radius, 0, .012f, 0, new Vector3f(-.1f, .05f, .08f), shape);
         if (LUMPS.size() < MAX_LUMPS) LUMPS.add(new Body(course, lump));
-        HandStains.drop(level, payload, asset, lump);
     }
 
     private static Course course(YukkuriView entity) {
@@ -162,7 +165,7 @@ final class FillingLumps {
             body.turnBefore.set(body.turn);
             if (body.gone) continue;
             if (body.velocity == null) {
-                if (body.course.age(now) >= body.lump.born() + Gush.LIP_TICKS) release(body);
+                if (body.course.age(now) >= body.lump.born() + Gush.LIP_TICKS) release(mc.level, body);
                 continue;
             }
             float wash = BodyEffectsRenderer.washing(mc.level, body.at);
@@ -170,7 +173,8 @@ final class FillingLumps {
                 if (wash > .01f && now % 7 == (body.lump.shape() & 3)) BodyEffectsRenderer.puff(mc.level, body.at, body.radius * 2, body.course.asset);
                 body.soaked = Math.min(1, body.soaked + wash);
             }
-            if (body.spot == null) fall(mc, body, now, wash > .01f);
+            if (body.on != null) crawl(mc.level, body, now);
+            else if (body.spot == null) fall(mc, body, now, wash > .01f);
             else {
                 body.lain++;
                 body.before = body.at;
@@ -189,10 +193,71 @@ final class FillingLumps {
                 .add(mouth.ahead.scale(r * (q - .35))).add(0, -.35 * r * q * q, 0);
     }
 
-    private static void release(Body body) {
+    private static void release(ClientLevel level, Body body) {
         var mouth = body.course.mouth;
         body.at = body.before = lip(body, 1);
         body.velocity = mouth.ahead.scale(body.lump.push()).add(mouth.across.scale(body.lump.side()));
+        // Out of a split under the hand it wells up against the hand.
+        if (mouth.width == 0) for (var arm : HandStains.armsOn(level, body.course.source)) {
+            var crawl = ArmStain.Crawl.nearest(arm.box, arm.local(body.at), body.radius / arm.scale);
+            if (arm.world(crawl.at).distanceTo(body.at) < body.radius + .05) { stick(body, arm, crawl); return; }
+        }
+    }
+
+    private static void stick(Body body, HandStains.Arm arm, ArmStain.Crawl on) {
+        body.arm = arm;
+        body.on = on.drifting(((body.lump.shape() >> 9 & 15) / 7.5f - 1) * .55f);
+        body.was.set(on.at);
+        body.hook = null;
+        body.velocity = Vec3.ZERO;
+        body.at = body.before = lying(body, on.at);
+    }
+    /** The middle of a lump that lies on its arm at {@code place}. */
+    private static Vec3 lying(Body body, Vector3f place) {
+        return body.arm.world(new Vector3f(place).fma(body.radius * (.8f - .45f * body.on.flat()) / body.arm.scale, body.on.normal));
+    }
+
+    /** It sticks to the arm: it creeps on slower and slower, leaves some of itself on the way, runs into its neighbours and drops off late, on a neck. */
+    private static void crawl(ClientLevel level, Body body, long now) {
+        var arm = body.arm;
+        if (!arm.there(now)) {
+            body.on = null;
+            body.parted = true;
+            return;
+        }
+        body.was.set(body.on.at);
+        body.on.creep(arm.box, arm.localWay(new Vector3f(0, -1, 0)), arm.localWay(body.course.mouth.ahead.toVector3f()));
+        body.radius = body.on.left() * arm.scale;
+        float wide = body.on.left() * (.9f + .5f * body.on.flat());
+        int steps = 1 + (int) (body.was.distance(body.on.at) / (wide * .5f));
+        for (int i = 1; i <= steps; i++) HandStains.smear(arm, body.course.asset, new Vector3f(body.was).lerp(body.on.at, i / (float) steps), wide, now);
+        body.before = body.at;
+        body.at = lying(body, body.on.at);
+        if (!body.parted) {
+            var holder = holder(body, now);
+            if (holder != null && holder.gone || Gush.neck(body.radius, hookRadius(body, holder), (float) hook(body, holder, now, 1).distanceTo(body.at)) <= 0) body.parted = true;
+        }
+        for (var other : LUMPS) if (other != body && other.on != null && !other.gone && other.arm == arm && other.on.at.distance(body.on.at) < 1.2f * (body.on.left() + other.on.left())) {
+            other.on = other.on.with(Gush.together(body.on.left(), other.on.left()));
+            body.gone = true;
+            return;
+        }
+        if (!body.on.lets()) return;
+        body.hook = new Vector3f(body.on.at);
+        body.velocity = new Vec3(arm.worldWay(body.on.normal)).scale(.008);
+        body.on = null;
+        body.behind = null;
+        body.parted = false;
+        body.held = 0;
+        body.free = 12;
+    }
+
+    /** What a lump hangs on: the arm it has just let go of, the lump behind it or the lips. */
+    private static Vec3 hook(Body body, Body holder, double now, float partial) {
+        return body.hook != null ? body.arm.world(body.hook) : holder == null ? body.course.mouth.at : place(holder, now, partial);
+    }
+    private static float hookRadius(Body body, Body holder) {
+        return holder == null ? body.radius * .8f : holder.radius;
     }
 
     /** The lump this one hangs on, null while it is the lips. */
@@ -205,13 +270,12 @@ final class FillingLumps {
         double r = body.radius;
         if (!body.parted) {
             var holder = holder(body, now);
-            var on = holder == null ? body.course.mouth.at : holder.velocity == null ? lip(holder, Math.max(0, (holder.course.age(now) - holder.lump.born()) / Gush.LIP_TICKS)) : holder.at;
-            float other = holder == null ? body.radius * .8f : holder.radius;
-            var way = on.subtract(body.at);
+            float other = hookRadius(body, holder);
+            var way = hook(body, holder, now, 1).subtract(body.at);
             float apart = (float) way.length();
             if (Gush.neck(body.radius, other, apart) <= 0 || holder != null && holder.gone) body.parted = true;
             else if (apart > 1e-4) {
-                if (holder != null && holder.velocity != null && holder.spot == null && apart < .62f * (body.radius + holder.radius)) {
+                if (holder != null && holder.velocity != null && holder.spot == null && holder.on == null && apart < .62f * (body.radius + holder.radius)) {
                     // Pressed together again they are one lump.
                     into(holder, body);
                     return;
@@ -229,12 +293,10 @@ final class FillingLumps {
         }
         body.velocity = body.velocity.add(0, swims ? -Gush.GRAVITY * .15 : -Gush.GRAVITY, 0).scale(swims ? .8 : Gush.DRAG);
         var next = body.at.add(body.velocity);
-        body.rests = false;
-        for (var arm : PlayerHandPoseClient.armsOn(body.course.source)) next = offHand(arm, body, next, r);
-        if (body.rests) for (var other : LUMPS) if (other != body && other.rests && !other.gone && other.spot == null && other.course == body.course
-                && other.at.distanceTo(body.at) < 1.15 * (body.radius + other.radius)) {
-            into(other, body);
-            return;
+        if (body.free > 0) body.free--;
+        else for (var arm : HandStains.armsOn(mc.level, body.course.source)) {
+            var crawl = ArmStain.Crawl.meet(arm.box, arm.local(body.at), arm.local(next), body.radius / arm.scale);
+            if (crawl != null) { stick(body, arm, crawl); return; }
         }
         var spin = body.lump.spin();
         body.turn.premul(new Quaternionf().rotationXYZ(spin.x, spin.y, spin.z));
@@ -275,41 +337,10 @@ final class FillingLumps {
     /** The width of the splat of a lump against its radius. */
     private static final float SPLAT = 5.2f;
 
-    /**
-     * A lump never goes through the arm under the body: on a face it can lie on it creeps to the lower (else the nearer) edge and
-     * falls beside it; a steep face only holds it out.
-     */
-    private static Vec3 offHand(PlayerHandPoseClient.GripArm hand, Body body, Vec3 next, double r) {
-        var back = new Quaternionf(hand.turn).conjugate();
-        var at = back.transform(next.subtract(hand.origin).toVector3f());
-        float margin = (float) r * .7f;
-        var reach = new Vector3f(hand.halfX + margin, hand.tipY + margin, hand.halfZ + margin);
-        if (Math.abs(at.x) >= reach.x || Math.abs(at.z) >= reach.z || at.y >= reach.y || at.y <= 0) return next;
-        var was = back.transform(body.at.subtract(hand.origin).toVector3f());
-        // The face it came in by: 0 a side, 1 the end of the arm, 2 the front or back.
-        float x = Math.abs(was.x) - reach.x, y = was.y - reach.y, z = Math.abs(was.z) - reach.z;
-        int face = x >= y && x >= z ? 0 : y >= z ? 1 : 2;
-        float side = face == 1 || was.get(face) >= 0 ? 1 : -1;
-        var out = hand.turn.transform(new Vector3f().setComponent(face, side));
-        if (out.y > .3f) {
-            int along = face == 0 ? 2 : 0;
-            float slope = hand.turn.transform(new Vector3f().setComponent(along, 1)).y;
-            float edge = Math.abs(slope) > .1f ? -Math.signum(slope) : was.get(along) >= 0 ? 1 : -1;
-            at.set(was).setComponent(along, was.get(along) + edge * (float) SLIDE);
-            body.velocity = Vec3.ZERO;
-            body.rests = true;
-        } else {
-            var into = new Vec3(out);
-            body.velocity = body.velocity.subtract(into.scale(Math.min(0, body.velocity.dot(into))));
-        }
-        at.setComponent(face, side * (reach.get(face) + .001f));
-        return hand.origin.add(new Vec3(hand.turn.transform(at)));
-    }
-
     private static float through(Body body, double now) { return Math.clamp((body.course.age(now) - body.lump.born()) / Gush.LIP_TICKS, 0, 1); }
 
     private static Vec3 place(Body body, double now, float partial) {
-        return body.velocity == null ? lip(body, through(body, now)) : body.before.lerp(body.at, partial);
+        return body.velocity == null ? lip(body, through(body, now)) : body.on != null ? lying(body, new Vector3f(body.was).lerp(body.on.at, partial)) : body.before.lerp(body.at, partial);
     }
 
     static void render(ClientLevel level, PoseStack stack, Vec3 camera, float partial, MultiBufferSource buffers) {
@@ -323,7 +354,10 @@ final class FillingLumps {
             if (body.velocity == null) {
                 float grown = .25f + .75f * through(body, now);
                 size.set(1.05f, .72f + .28f * grown, 1.1f).mul(r *= grown);
-            } else if (body.spot == null) size.set(body.rests ? 1.2f : .96f, body.rests ? .72f : 1.06f, body.rests ? 1.2f : .96f).mul(r);
+            } else if (body.on != null) {
+                float flat = body.on.flat();
+                size.set(1 + .4f * flat, 1 - .5f * flat, 1 + .4f * flat).mul(r);
+            } else if (body.spot == null) size.set(.96f, 1.06f, .96f).mul(r);
             else {
                 Gush.heap(body.lain + partial, size).mul(r);
                 ground = .002f;
@@ -332,10 +366,10 @@ final class FillingLumps {
             stack.pushPose();
             stack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
             int light = LevelRenderer.getLightColor(level, BlockPos.containing(at.x, at.y + .05, at.z));
-            draw(body.course.asset, body.shape, turn, size, ground, stack.last(), light, buffers);
+            draw(body.course.asset, body.shape, turn, size, body.on == null ? UPRIGHT : new Quaternionf().rotationTo(new Vector3f(0, 1, 0), body.arm.worldWay(body.on.normal)), ground, stack.last(), light, buffers);
             if (body.velocity != null && !body.parted) {
                 var holder = holder(body, now);
-                var on = holder == null ? body.course.mouth.at : place(holder, now, partial);
+                var on = hook(body, holder, now, partial);
                 float other = holder == null ? body.radius * .8f : holder.velocity == null ? holder.radius * (.25f + .75f * through(holder, now)) : holder.left();
                 var way = on.subtract(at).toVector3f();
                 if (body.spot != null) way.y -= size.y * .5f;
@@ -366,7 +400,7 @@ final class FillingLumps {
 
     /** One small bit of the filling of {@code asset} in the air, {@code radius} in blocks; {@code seed} keeps its shape. */
     static void bit(String asset, int seed, float radius, PoseStack.Pose pose, int light, MultiBufferSource buffers) {
-        draw(asset, BITS[seed & BITS.length - 1], new Quaternionf().rotationXYZ(seed, seed * .7f, 0), new Vector3f(.94f, 1.1f, .94f).mul(radius),
+        draw(asset, BITS[seed & BITS.length - 1], new Quaternionf().rotationXYZ(seed, seed * .7f, 0), new Vector3f(.94f, 1.1f, .94f).mul(radius), UPRIGHT,
                 Float.NEGATIVE_INFINITY, pose, light, buffers);
     }
     private static final Vector3f[][] BITS = {Gush.shape(1), Gush.shape(2), Gush.shape(3), Gush.shape(4)};
@@ -385,13 +419,16 @@ final class FillingLumps {
         return .5f + .499f * Math.clamp(.38f + .27f * normal.y + 9 * Math.max(0, glint - .955f), 0, 1);
     }
 
-    private static void draw(String asset, Vector3f[] shape, Quaternionf turn, Vector3f size, float ground, PoseStack.Pose pose, int light,
+    private static final Quaternionf UPRIGHT = new Quaternionf();
+
+    /** {@code size} is measured from the skin or the ground it lies on, which looks the way {@code tilt} turns up. */
+    private static void draw(String asset, Vector3f[] shape, Quaternionf turn, Vector3f size, Quaternionf tilt, float ground, PoseStack.Pose pose, int light,
                              MultiBufferSource buffers) {
         var buffer = buffer(asset, buffers);
         var points = new Vector3f[shape.length];
         var round = new Vector3f[shape.length];
         for (int i = 0; i < points.length; i++) {
-            points[i] = turn.transform(new Vector3f(shape[i])).mul(size);
+            points[i] = tilt.transform(turn.transform(new Vector3f(shape[i])).mul(size));
             if (ground >= 0) points[i].y = Math.max(points[i].y + size.y * .62f, ground);
             round[i] = new Vector3f();
         }

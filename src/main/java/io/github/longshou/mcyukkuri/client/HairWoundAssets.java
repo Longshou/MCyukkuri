@@ -30,6 +30,8 @@ final class HairWoundAssets {
     private static final int[] DRAIN_TINT={0xF0EEF0,0xDEDCE0,0xCCCAD2};
     static final class Palette {
         final Vector3f core, deep;
+        /** Loose filling: its dark rim, thin, thick. */
+        final Vector3f[] tones;
         final float[][] cavityColours,coreColours;
         /** Prop look of a loose filling lump (textures/props/core_filling_<palette>.png) and the folder of the pictures of filling on skin and ground. */
         final String lump,name;
@@ -37,6 +39,7 @@ final class HairWoundAssets {
             core=vector(data.getAsJsonArray("core_color"));
             var leak=data.getAsJsonObject("leak");
             deep=vector(leak.getAsJsonArray("deep"));
+            tones=new Vector3f[]{deep,vector(leak.getAsJsonArray("base")),vector(leak.getAsJsonArray("lit"))};
             this.name=name;lump="core_filling_"+name;
             cavityColours=rows(data.getAsJsonArray("cavity_controls"));
             coreColours=rows(data.getAsJsonArray("core_levels"));
@@ -134,6 +137,7 @@ final class HairWoundAssets {
     static float[] coreColoursFor(String id,int ring){float[] row=palette(id).coreColours[ring];return new float[]{row[3],row[4],row[5]};}
     static Vector3f coreColourFor(String id){return palette(id).core;}
     /** Deep dense central-core filling RGB from the species filling palette ({@code leak.deep}). */
+    static Vector3f[] fillingTones(String id){return palette(id).tones;}
     static Vector3f deepFillingFor(String id){return palette(id).deep;}
     /** The filling of the species with this model id (null: unknown source, the generic filling): its lump prop look and a picture of it on skin or ground. */
     static String lumpLook(String id){return palette(id).lump;}

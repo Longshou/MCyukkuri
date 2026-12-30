@@ -1,4 +1,4 @@
-"""Pixel textures of filling: skin split by a squeeze with its irregular edge, filling at and in the mouth, on a hand, splats on the ground.
+"""Pixel textures of filling: skin split by a squeeze with its irregular edge, filling at and in the mouth, splats on the ground.
 
 One index drawing per picture, coloured with every filling palette of hair_wounds.json, written to
 textures/filling/<palette>/<name>.png. Colours are opaque or absent, as on the faces. Run: <py> author.py
@@ -176,40 +176,11 @@ def splat(size, seed, arms):
     return cells
 
 
-def smear(seed):
-    """Paste wiped and run on a hand, the fingers down: a thick patch, thin places that show the skin, short runs of uneven length."""
-    rng = random.Random(f'hand-{seed}')
-    width, height = 16, 16
-    cells = grid(width, height)
-    low = [9+rng.randint(-1, 1) for _ in range(width)]
-    for at in rng.sample(range(3, 13), 4):
-        long = rng.randint(2, 5)
-        for x, less in ((at, 0), (at+1, rng.randint(1, 2))):
-            low[x] = max(low[x], min(height-1, 10+long-less))
-    for x in range(width):
-        side = abs(x-7.5)/7.5
-        top = round(2+5*side**2.2+rng.uniform(-.7, .7))
-        end = round(low[x]-4*side**3)
-        for y in range(top, end+1):
-            rim = y == top or y == end or side > .86
-            cells[y][x] = CLEAR if rim and rng.random() < .25 else 'd' if rim else 'b' if y > end-3 or rng.random() < .12 else 'l'
-    for _ in range(3):                      # wiped thin
-        x, y = rng.randint(3, 11), rng.randint(4, 8)
-        for k in range(rng.randint(2, 4)):
-            put(cells, x+k, y-k//2, CLEAR if k else 'b')
-    x, y = rng.randint(4, 8), rng.randint(4, 6)
-    for k in range(3):
-        put(cells, x+k, y-k//2, 'g')
-    return cells
-
-
 def pictures():
     out = dict(PICTURES)
     for n, (size, arms) in enumerate(((13, 2), (17, 3), (23, 4), (29, 5)), 1):
         for seed in 'ab':
             out[f'splat_{n}{seed}'] = splat(size, f'{n}{seed}', arms)
-    for seed in 'ab':
-        out[f'hand_{seed}'] = smear(seed)
     for grade in (1, 2, 3):
         for seed in 'ab':
             out[f'crack_{grade}{seed}'] = crack(grade, seed)

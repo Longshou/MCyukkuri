@@ -1,127 +1,195 @@
 package io.github.longshou.mcyukkuri.pose;
 
-import java.util.List;
+
 import org.joml.Vector3f;
 
 /**
- * Filling on the skin of a player's arm. The arm is the plain box of the player model; its sides are unrolled into one strip
- * ({@code around} it, {@code along} it from the shoulder), and what reaches past the end of the arm folds over onto it. So a stain
- * lies on the arm's own surface and bends over its edges. Lengths are in blocks. No Minecraft imports.
+ * Filling smeared on a player's arm: the skin of the arm, the plain box of the player model, as one sheet of texels that a lump
+ * colours where it lies ({@link #smear}). Arm space: blocks from the middle of the shoulder end, {@code +y} toward the hand. A lump
+ * that touches the arm sticks to it and creeps down over it and round its edges ({@link Crawl}). No Minecraft imports.
  */
-public record ArmStain(float around, float along, float radius) {
+public final class ArmStain {
+    /** Texels to a block, four to each pixel of the player's skin each way. */
+    public static final int FINE = 64;
+    /** The sheet: the four sides beside each other, the shoulder end at the top; under them the end of the arm. */
+    public static final int WIDE = 64, HIGH = 64;
+
     /** The box of an arm: half its two widths and how far its end is from the shoulder. */
     public record Box(float halfX, float halfZ, float end) {
-        float girth() { return 4 * (halfX + halfZ); }
+        private float half(int axis) { return axis == 0 ? halfX : halfZ; }
+        int across(int side) { return Math.round(2 * FINE * (side % 2 == 0 ? halfX : halfZ)); }
+        int left(int side) { int x = 0; for (int i = 0; i < side; i++) x += across(i); return x; }
+        int rows() { return Math.round(FINE * end); }
     }
 
-    /** One flat piece of a stain on a face of the arm: its corners, their place in the picture (0..1), the way the face looks. */
+    /** One face of the arm on the sheet: its corners, the texels they lie on, the way it looks. */
     @FunctionalInterface
-    public interface Piece { void lay(Vector3f[] corners, float[] u, float[] v, Vector3f normal); }
+    public interface Face { void lay(Vector3f[] corners, int u0, int v0, int u1, int v1, Vector3f normal); }
 
-    /** The stain a lump of {@code lump} leaves where it touches the arm at {@code touch} (arm space, the end of the arm at {@code +y}). */
-    public static ArmStain at(Box box, Vector3f touch, float lump) {
-        float x = Math.clamp(touch.x, -box.halfX, box.halfX), z = Math.clamp(touch.z, -box.halfZ, box.halfZ);
-        // The side it is nearest to; over the end of the arm it is as far past the edge as it is in from that side.
-        float[] deep = {box.halfZ + z, box.halfX - x, box.halfZ - z, box.halfX + x};
-        int side = 0;
-        for (int i = 1; i < 4; i++) if (deep[i] < deep[side]) side = i;
-        float around = switch (side) {
-            case 0 -> box.halfX + x;
-            case 1 -> 2 * box.halfX + box.halfZ + z;
-            case 2 -> 3 * box.halfX + 2 * box.halfZ - x;
-            default -> 4 * box.halfX + 3 * box.halfZ - z;
-        };
-        float along = touch.y >= box.end - .004f ? box.end + deep[side] : Math.max(0, touch.y);
-        return new ArmStain(around, along, Math.clamp(lump * 1.4f, .04f, .08f));
-    }
+    public final Box box;
+    private final Vector3f[] places = new Vector3f[WIDE * HIGH];
+    /** How much filling has gone over a texel, 0 none; when last; how far the washing had come then. */
+    private final float[] thick = new float[WIDE * HIGH], fresh = new float[WIDE * HIGH];
+    private final long[] since = new long[WIDE * HIGH];
+    private float washed;
 
-    /** Whether filling at {@code other} runs into this stain. */
-    public boolean meets(Box box, ArmStain other) {
-        float girth = box.girth(), a = Math.abs(around - other.around);
-        a = Math.min(a, girth - a);
-        float reach = Math.max(radius, other.radius) * .8f;
-        return a * a + (along - other.along) * (along - other.along) < reach * reach;
-    }
-
-    /** This stain with another run into it: most of that lies on what is there already. */
-    public ArmStain with(ArmStain other) {
-        return new ArmStain(around, along, Math.min(.11f, (float) Math.sqrt(radius * radius + .3f * other.radius * other.radius)));
-    }
-
-    /**
-     * Lays the part {@code u0..u1}, {@code v0..v1} of its picture on the arm, moved {@code down} toward the hand; {@code v} runs from the
-     * shoulder to the end of the arm.
-     */
-    public void lay(Box box, float u0, float u1, float v0, float v1, float down, Piece out) {
-        float girth = box.girth();
-        float left = around + (2 * u0 - 1) * radius, right = around + (2 * u1 - 1) * radius;
-        float high = along + (2 * v0 - 1) * radius + down, low = along + (2 * v1 - 1) * radius + down;
-        if (right <= left || low <= high || right - left > girth) return;
-        float turn = (float) Math.floor(left / girth) * girth;
-        float start = turn;
-        for (int face = 0; face < 8 && start < right; face++) {
-            float wide = 2 * ((face & 1) == 0 ? box.halfX : box.halfZ), s0 = Math.max(left, start), s1 = Math.min(right, start + wide);
-            if (s1 > s0) {
-                float a0 = s0 - start - wide / 2, a1 = s1 - start - wide / 2;
-                float ua = u0 + (u1 - u0) * (s0 - left) / (right - left), ub = u0 + (u1 - u0) * (s1 - left) / (right - left);
-                strip(box, face & 3, a0, a1, ua, ub, high, low, v0, v1, false, out);
-                strip(box, face & 3, a0, a1, ua, ub, high, low, v0, v1, true, out);
+    public ArmStain(Box box) {
+        this.box = box;
+        faces(box, (corners, u0, v0, u1, v1, normal) -> {
+            for (int v = v0; v < v1; v++) for (int u = u0; u < u1; u++) {
+                float a = (u - u0 + .5f) / (u1 - u0), b = (v - v0 + .5f) / (v1 - v0);
+                places[v * WIDE + u] = new Vector3f(corners[0]).lerp(corners[1], a).add(new Vector3f(corners[3]).sub(corners[0]).mul(b));
             }
-            start += wide;
+        });
+    }
+
+    /** The five faces: corners in the order left top, right top, right bottom, left bottom of their part of the sheet. */
+    public static void faces(Box box, Face out) {
+        float x = box.halfX, z = box.halfZ, y = box.end;
+        float[][] round = {{-x, -z}, {x, -z}, {x, z}, {-x, z}};
+        for (int side = 0; side < 4; side++) {
+            float[] a = round[side], b = round[(side + 1) % 4];
+            var normal = new Vector3f(side == 1 ? 1 : side == 3 ? -1 : 0, 0, side == 0 ? -1 : side == 2 ? 1 : 0);
+            out.lay(new Vector3f[]{new Vector3f(a[0], 0, a[1]), new Vector3f(b[0], 0, b[1]), new Vector3f(b[0], y, b[1]), new Vector3f(a[0], y, a[1])},
+                    box.left(side), 0, box.left(side) + box.across(side), box.rows(), normal);
+        }
+        out.lay(new Vector3f[]{new Vector3f(-x, y, -z), new Vector3f(x, y, -z), new Vector3f(x, y, z), new Vector3f(-x, y, z)},
+                0, box.rows(), box.across(0), box.rows() + box.across(1), new Vector3f(0, 1, 0));
+    }
+
+    /** Filling lies on the arm at {@code at}, spread out to {@code radius}: more of it the longer it stays. */
+    public void smear(Vector3f at, float radius, long now) {
+        for (int i = 0; i < places.length; i++) {
+            if (places[i] == null) continue;
+            float far = places[i].distance(at) / radius;
+            // The rim is ragged, the same way each time it goes over a texel.
+            if (far > .82f + .4f * hash(i)) continue;
+            if (!stained(i, now)) thick[i] = 0;
+            thick[i] = Math.min(1, thick[i] + .12f + .3f * Math.max(0, .75f - far));
+            since[i] = now;
+            fresh[i] = washed;
         }
     }
 
-    private static void strip(Box box, int face, float a0, float a1, float ua, float ub, float high, float low, float v0, float v1, boolean past, Piece out) {
-        float deepest = box.end + ((face & 1) == 0 ? box.halfZ : box.halfX);
-        float y0 = past ? Math.max(high, box.end) : Math.max(high, 0), y1 = past ? Math.min(low, deepest) : Math.min(low, box.end);
-        if (y1 <= y0) return;
-        float va = v0 + (v1 - v0) * (y0 - high) / (low - high), vb = v0 + (v1 - v0) * (y1 - high) / (low - high);
-        out.lay(new Vector3f[]{point(box, face, a0, y0), point(box, face, a1, y0), point(box, face, a1, y1), point(box, face, a0, y1)},
-                new float[]{ua, ub, ub, ua}, new float[]{va, va, vb, vb}, past ? new Vector3f(0, 1, 0) : normal(face));
-    }
+    /** Water has carried off this further share of what is on the arm. */
+    public void wash(float share) { washed += share; }
 
-    private static Vector3f normal(int face) {
-        return switch (face) { case 0 -> new Vector3f(0, 0, -1); case 1 -> new Vector3f(1, 0, 0); case 2 -> new Vector3f(0, 0, 1); default -> new Vector3f(-1, 0, 0); };
+    private static final int LIFE = 4800, DRY = 1200;
+    private boolean stained(int i, long now) {
+        if (thick[i] <= 0) return false;
+        // It comes off in small flakes, not in single texels.
+        float holds = .04f + .96f * hash((i / WIDE / 2) * WIDE + i % WIDE / 2 + 7919);
+        return washed - fresh[i] + Math.max(0, now - since[i] - LIFE / 2f) / (LIFE / 2f) < holds;
     }
-
-    /** {@code a}: along the face from its middle; a {@code y} past the end lies that far in over the end of the arm. */
-    private static Vector3f point(Box box, int face, float a, float y) {
-        float in = Math.max(0, y - box.end), at = Math.min(y, box.end);
-        return switch (face) {
-            case 0 -> new Vector3f(a, at, -box.halfZ + in);
-            case 1 -> new Vector3f(box.halfX - in, at, a);
-            case 2 -> new Vector3f(-a, at, box.halfZ - in);
-            default -> new Vector3f(-box.halfX + in, at, -a);
-        };
+    public boolean clean(long now) {
+        for (int i = 0; i < thick.length; i++) if (stained(i, now)) return false;
+        return true;
     }
-
-    /** An arm as it holds a body: where its shoulder end is and its three directions, {@code y} toward the hand. */
-    public record Placed(boolean right, Vector3f shoulder, Vector3f x, Vector3f y, Vector3f z) {
-        private Vector3f local(Vector3f point) {
-            var d = new Vector3f(point).sub(shoulder);
-            return new Vector3f(d.dot(x), d.dot(y), d.dot(z));
+    /** What is seen at a texel of the sheet: 0 the bare skin, 1 the dark rim, 2 a thin smear, 3 thick paste. */
+    public int tone(int u, int v, long now) {
+        int i = v * WIDE + u;
+        if (places[i] == null || !stained(i, now)) return 0;
+        int bare = 0;
+        for (int[] step : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int x = u + step[0], y = v + step[1];
+            if (x >= 0 && x < WIDE && y >= 0 && y < HIGH && places[y * WIDE + x] != null && !stained(y * WIDE + x, now)) bare++;
         }
+        // Paste that has dried is dull all over.
+        return bare > 0 && hash(i + 31) < .75f ? 1 : thick[i] > .3f + .3f * hash(i + 97) && now - since[i] < DRY ? 3 : 2;
     }
-    /** Where a falling lump touches an arm first: which arm, where on it (arm space) and after how many ticks. */
-    public record Touch(boolean right, Vector3f at, int after) {}
+    /** The same for the texel under a place on the arm. */
+    public int tone(Vector3f at, long now) {
+        int best = -1;
+        for (int i = 0; i < places.length; i++) if (places[i] != null && (best < 0 || places[i].distanceSquared(at) < places[best].distanceSquared(at))) best = i;
+        return tone(best % WIDE, best / WIDE, now);
+    }
 
-    /** The first arm a lump of {@code radius} falls on that leaves {@code from} with {@code velocity} (blocks a tick); null when it passes them all. */
-    public static Touch fall(Box box, List<Placed> arms, Vector3f from, Vector3f velocity, float radius) {
-        var at = new Vector3f(from);
-        var speed = new Vector3f(velocity);
-        float near = radius + .045f;            // it clings to the chin and spreads as it brushes past
-        for (int tick = 0; tick < 16; tick++) {
-            for (int part = 0; part < 4; part++) {
-                for (var arm : arms) {
-                    var p = arm.local(at);
-                    if (Math.abs(p.x) < box.halfX + near && Math.abs(p.z) < box.halfZ + near && p.y > 0 && p.y < box.end + near)
-                        return new Touch(arm.right, p, tick);
+    private static float hash(int i) {
+        int h = i * 0x9E3779B9;
+        h ^= h >>> 15; h *= 0x85EBCA6B; h ^= h >>> 13;
+        return (h & 0xFFFF) / 65536f;
+    }
+
+    /** A lump stuck to an arm: where it touches the skin and which face that is on. */
+    public static final class Crawl {
+        /** How long it can hold on. */
+        private static final int HOLDS = 38;
+        public final Vector3f at, normal;
+        private final float first;
+        /** How far aside of straight down it goes, so that no two go the same way. */
+        private float drift;
+        private int age;
+        private boolean lets;
+
+        private Crawl(Vector3f at, Vector3f normal, float radius) { this.at = at; this.normal = normal; first = radius; }
+
+        /** Where a lump of {@code radius} that goes from {@code was} to {@code next} meets the arm; null when it does not. */
+        public static Crawl meet(Box box, Vector3f was, Vector3f next, float radius) {
+            float near = radius * .75f, dx = Math.abs(next.x) - box.halfX, dz = Math.abs(next.z) - box.halfZ, dy = next.y - box.end;
+            if (dx >= near || dz >= near || dy >= near || next.y <= 0) return null;
+            // The face it came in by.
+            float x = Math.abs(was.x) - box.halfX, z = Math.abs(was.z) - box.halfZ, y = was.y - box.end;
+            var normal = y >= x && y >= z ? new Vector3f(0, 1, 0) : x >= z ? new Vector3f(Math.signum(was.x), 0, 0) : new Vector3f(0, 0, Math.signum(was.z));
+            return on(box, next, normal, radius);
+        }
+        /** A lump put on the nearest place of the arm. */
+        public static Crawl nearest(Box box, Vector3f point, float radius) {
+            float x = Math.abs(point.x) - box.halfX, z = Math.abs(point.z) - box.halfZ, y = point.y - box.end;
+            return on(box, point, y >= x && y >= z ? new Vector3f(0, 1, 0) : x >= z ? new Vector3f(Math.signum(point.x), 0, 0) : new Vector3f(0, 0, Math.signum(point.z)), radius);
+        }
+        private static Crawl on(Box box, Vector3f point, Vector3f normal, float radius) {
+            var at = new Vector3f(Math.clamp(point.x, -box.halfX, box.halfX), Math.clamp(point.y, 0, box.end), Math.clamp(point.z, -box.halfZ, box.halfZ));
+            if (normal.y != 0) at.y = box.end; else if (normal.x != 0) at.x = normal.x * box.halfX; else at.z = normal.z * box.halfZ;
+            return new Crawl(at, normal, radius);
+        }
+
+        /**
+         * One tick further over the skin: quick for a moment, then slower and slower, down along it and, where that is no steep way, on in
+         * the direction {@code ahead} it came with; round an edge onto the next face, but not onto one that looks down. {@code down}: straight down in arm space.
+         */
+        public void creep(Box box, Vector3f down, Vector3f ahead) {
+            age++;
+            var way = new Vector3f(down).fma(-down.dot(normal), normal);
+            float steep = way.length();
+            if (steep < .7f) way.add(new Vector3f(ahead).fma(-ahead.dot(normal), normal).mul(1.5f));
+            if (way.lengthSquared() < 1e-6f) { lets = true; return; }
+            way.normalize();
+            way.fma(drift, new Vector3f(normal).cross(way)).normalize();
+            float left = (.0035f + .011f * (float) Math.exp(-age / 5f)) * (.6f + .7f * Math.max(.35f, steep)) * (.5f + first / .035f * .5f);
+            for (int turns = 0; turns < 3 && left > 0; turns++) {
+                // How far it is to the edge it creeps to.
+                float edge = Float.POSITIVE_INFINITY;
+                int axis = -1;
+                for (int i = 0; i < 3; i++) {
+                    if (normal.get(i) != 0 || Math.abs(way.get(i)) < 1e-4f) continue;
+                    float bound = i == 1 ? way.y > 0 ? box.end : 0 : Math.signum(way.get(i)) * box.half(i);
+                    float far = (bound - at.get(i)) / way.get(i);
+                    if (far < edge) { edge = far; axis = i; }
                 }
-                at.fma(.25f, speed);
+                if (edge > left) { at.fma(left, way); return; }
+                at.fma(Math.max(0, edge), way);
+                left -= edge;
+                var next = new Vector3f().setComponent(axis, Math.signum(way.get(axis)));
+                if (axis == 1 && way.y < 0 || next.dot(down) > .55f) { lets = true; return; }
+                normal.set(next);
+                way.set(down).fma(-down.dot(normal), normal);
+                if (way.length() < .1f) return;
+                way.normalize();
             }
-            speed.y -= Gush.GRAVITY;
-            speed.mul(Gush.DRAG);
         }
-        return null;
+        public Crawl drifting(float aside) { drift = aside; return this; }
+        /** It loses its hold: too little is left of it, or it hangs under the arm. */
+        public boolean lets() { return lets || age >= HOLDS; }
+        /** What the smear has not taken of it yet. */
+        public float left() { return first * (float) Math.cbrt(1 - .6f * Math.min(1, age / (float) HOLDS)); }
+        /** How flat it has settled, 0..1. */
+        public float flat() { return Gush.ease(age / 5f); }
+        /** More has run into it: it holds on a little longer. */
+        public Crawl with(float radius) {
+            var out = new Crawl(at, normal, radius);
+            out.age = Math.min(age, 8);
+            out.drift = drift;
+            return out;
+        }
     }
 }

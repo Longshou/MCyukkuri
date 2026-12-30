@@ -6,10 +6,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.network.HandPayload;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -50,23 +48,10 @@ public final class PlayerHandPoseClient {
         public static final Pose NONE = new Pose(HandArmMath.Mode.NONE, -1, 1f, 0f, 0f);
     }
 
-    /** World-space placement of a first-person arm that holds a body, cached in AFTER_ENTITIES for AFTER_PARTICLES. */
-    static final class GripArm {
-        final net.minecraft.world.phys.Vec3 origin;
-        final Quaternionf turn;
-        final float halfX, halfZ, tipY;
-        GripArm(net.minecraft.world.phys.Vec3 origin, Quaternionf turn, float halfX, float halfZ, float tipY) {
-            this.origin = origin; this.turn = turn;
-            this.halfX = halfX; this.halfZ = halfZ; this.tipY = tipY;
-        }
-    }
-    private static int armsBody = -1;
-    private static List<GripArm> armsOnBody = List.of();
-    /** The first-person arms that hold this body now, none for another's hands. */
-    static List<GripArm> armsOn(int bodyId) { return bodyId == armsBody ? armsOnBody : List.of(); }
-
     /** True while drawing first-person hands through {@link PlayerRenderer} so the third-person model mixin leaves arm angles zeroed. */
     public static boolean renderingFirstPerson;
+    /** True while a first-person arm that holds a body is drawn where it is in the world. */
+    static boolean holdsInWorld;
 
     private static final Set<Integer> TRACKED_YUKKURI = new HashSet<>();
     private static final Map<Integer, Pose> HELD = new HashMap<>();
@@ -300,7 +285,6 @@ public final class PlayerHandPoseClient {
     /** Draws held/squeezed first-person arms in world space with real depth buffer and world FOV so hand and deformed body meet exactly. */
     private static void renderHeldArmsInWorld(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
-        armsOnBody = List.of();
         var mc = Minecraft.getInstance();
         var player = mc.player;
         if (player == null || mc.level == null || player.isSpectator() || !mc.options.getCameraType().isFirstPerson()) return;
@@ -353,8 +337,6 @@ public final class PlayerHandPoseClient {
         var poseStack = event.getPoseStack();
         poseStack.pushPose();
         poseStack.mulPose(camRot);
-        armsBody = body.getId();
-        armsOnBody = new ArrayList<>(2);
         for (var goal : goals) {
             boolean right = goal.right();
             var arm = ARMS[right ? 1 : 0];
@@ -370,16 +352,16 @@ public final class PlayerHandPoseClient {
             }
             arm.away = true;
             boolean main = right != leftMain;
-            drawArm(player, renderer, poseStack, buffers, light, right, slim, arm, main ? player.getMainHandItem() : player.getOffhandItem());
-            var pivotWorld = camRot.transform(new Vector3f(arm.pivot));
-            armsOnBody.add(new GripArm(camPos.add(pivotWorld.x, pivotWorld.y, pivotWorld.z), new Quaternionf(camRot).mul(arm.turn),
-                    armHalfX, armHalfZ, HandArmMath.ARM_TIP_BLOCKS));
+            holdsInWorld = true;
+            try {
+                drawArm(player, renderer, poseStack, buffers, light, right, slim, arm, main ? player.getMainHandItem() : player.getOffhandItem());
+            } finally { holdsInWorld = false; }
         }
         poseStack.popPose();
         var skin = player.getSkin().texture();
         buffers.endBatch(RenderType.entitySolid(skin));
         buffers.endBatch(RenderType.entityTranslucent(skin));
-        HandStains.flush(player.getId(), buffers);
+        HandStains.flush(player, buffers);
     }
 
     private static void drawArm(Player player, PlayerRenderer renderer, PoseStack poseStack,

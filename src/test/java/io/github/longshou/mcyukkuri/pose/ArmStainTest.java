@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,70 +16,114 @@ class ArmStainTest {
     private static final ArmStain.Box WIDE = new ArmStain.Box(HandArmMath.ARM_HALF, HandArmMath.ARM_HALF, HandArmMath.ARM_TIP_BLOCKS);
     private static final ArmStain.Box SLIM = new ArmStain.Box(HandArmMath.ARM_HALF_SLIM, HandArmMath.ARM_HALF, HandArmMath.ARM_TIP_BLOCKS);
 
-    private static double area(ArmStain stain, ArmStain.Box box) {
-        var sum = new double[1];
-        stain.lay(box, 0, 1, 0, 1, 0, (corner, u, v, normal) -> {
-            for (var p : corner) {
-                // Never off the skin of the arm.
-                float x = box.halfX() - Math.abs(p.x), z = box.halfZ() - Math.abs(p.z), y = box.end() - p.y;
-                assertTrue(x > -1e-5 && z > -1e-5 && y > -1e-5, "" + p);
-                assertEquals(0, Math.min(x, Math.min(y, z)), 1e-5);
-            }
-            var a = new Vector3f(corner[1]).sub(corner[0]);
-            var b = new Vector3f(corner[3]).sub(corner[0]);
-            assertTrue(Math.abs(a.dot(normal)) < 1e-5 && Math.abs(b.dot(normal)) < 1e-5);
-            sum[0] += a.cross(b).length();
-        });
-        return sum[0];
+    private static int stained(ArmStain skin, long now) {
+        int n = 0;
+        for (int v = 0; v < ArmStain.HIGH; v++) for (int u = 0; u < ArmStain.WIDE; u++) if (skin.tone(u, v, now) > 0) n++;
+        return n;
     }
 
-    @Test void aStainLiesOnTheArmAndBendsOverItsEdges() {
+    @Test void theSheetCoversTheWholeArmOnce() {
         for (var box : List.of(WIDE, SLIM)) {
-            for (var touch : new Vector3f[]{new Vector3f(0, .4f, -.13f), new Vector3f(.12f, .4f, .12f), new Vector3f(-.12f, .3f, -.12f), new Vector3f(.2f, .35f, 0)}) {
-                var stain = ArmStain.at(box, touch, .04f);
-                assertEquals(4 * stain.radius() * stain.radius(), area(stain, box), 1e-5, "nothing is lost where it bends");
-            }
-            assertTrue(area(ArmStain.at(box, new Vector3f(0, .63f, -.1f), .04f), box) > .01, "over the end of the arm");
+            var seen = new boolean[ArmStain.WIDE * ArmStain.HIGH];
+            ArmStain.faces(box, (corners, u0, v0, u1, v1, normal) -> {
+                assertTrue(u1 <= ArmStain.WIDE && v1 <= ArmStain.HIGH);
+                assertEquals(corners[0].distance(corners[1]) * ArmStain.FINE, u1 - u0, 1e-3);
+                assertEquals(corners[0].distance(corners[3]) * ArmStain.FINE, v1 - v0, 1e-3);
+                for (int v = v0; v < v1; v++) for (int u = u0; u < u1; u++) {
+                    assertFalse(seen[v * ArmStain.WIDE + u]);
+                    seen[v * ArmStain.WIDE + u] = true;
+                }
+                for (var p : corners) assertEquals(normal.y != 0 ? box.end() : normal.x != 0 ? box.halfX() : box.halfZ(), p.dot(normal), 1e-6);
+            });
         }
     }
 
-    @Test void moreFillingMakesAWiderStain() {
-        var one = ArmStain.at(WIDE, new Vector3f(0, .5f, -.13f), .03f);
-        var beside = ArmStain.at(WIDE, new Vector3f(.03f, .5f, -.13f), .03f);
-        var far = ArmStain.at(WIDE, new Vector3f(0, .1f, -.13f), .03f);
-        assertTrue(one.meets(WIDE, beside) && !one.meets(WIDE, far));
-        assertTrue(one.with(beside).radius() > one.radius());
-        assertTrue(ArmStain.at(WIDE, new Vector3f(0, .5f, -.13f), .05f).radius() > one.radius());
-    }
-
-    /** The arms round a body of this scale and half size, as the game places them, and the middle of the body. */
-    private static List<ArmStain.Placed> arms(float scale, float half, Vector3f middle) {
-        var at = HandArmMath.heldBodyOffset(half, half * .75f, 0, scale, false, false);
-        middle.set(at.x(), at.y(), -at.z());
-        var out = new ArrayList<ArmStain.Placed>();
-        for (var arm : HandArmMath.firstPersonInFrame(HandArmMath.Mode.SQUEEZE, scale, false, new HandArmMath.Vec(middle.x, middle.y, middle.z),
-                new HandArmMath.Vec(1, 0, 0), new HandArmMath.Vec(0, 1, 0), new HandArmMath.Vec(0, 0, -1), half, half * .75f, half * .8f, 1, WIDE.halfX(), WIDE.halfZ()))
-            out.add(new ArmStain.Placed(arm.right(), new Vector3f(arm.pivotX(), arm.pivotY(), arm.pivotZ()), vector(arm.basis().x()), vector(arm.basis().y()), vector(arm.basis().z())));
-        return out;
+    private record Arm(boolean right, Vector3f shoulder, Vector3f x, Vector3f y, Vector3f z) {
+        Vector3f way(Vector3f v) { return new Vector3f(v.dot(x), v.dot(y), v.dot(z)); }
+        Vector3f local(Vector3f p) { return way(new Vector3f(p).sub(shoulder)); }
     }
     private static Vector3f vector(HandArmMath.Vec v) { return new Vector3f(v.x(), v.y(), v.z()); }
 
-    @Test void fillingStainsTheHandItReallyFallsOn() {
-        var middle = new Vector3f();
-        // A baby over one hand: what comes out of its mouth falls on that hand.
-        var one = arms(.25f, .1f, middle);
-        assertEquals(1, one.size());
-        var touch = ArmStain.fall(WIDE, one, new Vector3f(middle).add(0, -.035f, .085f), new Vector3f(0, 0, .008f), .016f);
-        assertNotNull(touch);
-        assertTrue(touch.right() && touch.at().y > .3f, "on the hand: " + touch);
-        // Between two hands it falls past them, but a split at the flank wets the hand beside it.
-        var two = arms(.7f, .28f, middle);
-        assertEquals(2, two.size());
-        assertNull(ArmStain.fall(WIDE, two, new Vector3f(middle).add(0, -.08f, .23f), new Vector3f(0, 0, .02f), .04f));
-        for (int side : new int[]{-1, 1}) {
-            var flank = ArmStain.fall(WIDE, two, new Vector3f(middle).add(side * .17f, -.03f, .19f), new Vector3f(side * .006f, 0, .01f), .03f);
-            assertNotNull(flank);
-            assertEquals(side > 0, flank.right());
+    /** The arms round a body of this scale and half size as the game places them, seen from the holder ({@code +z} toward the eyes). */
+    private static List<Arm> arms(float scale, float half, Vector3f middle) {
+        var at = HandArmMath.heldBodyOffset(half, half * .75f, 0, scale, false, false);
+        middle.set(at.x(), at.y(), -at.z());
+        return HandArmMath.firstPersonInFrame(HandArmMath.Mode.SQUEEZE, scale, false, at(middle), new HandArmMath.Vec(1, 0, 0), new HandArmMath.Vec(0, 1, 0),
+                new HandArmMath.Vec(0, 0, -1), half, half * .75f, half * .8f, 1, WIDE.halfX(), WIDE.halfZ()).stream()
+                .map(arm -> new Arm(arm.right(), new Vector3f(arm.pivotX(), arm.pivotY(), arm.pivotZ()), vector(arm.basis().x()), vector(arm.basis().y()), vector(arm.basis().z()))).toList();
+    }
+    private static HandArmMath.Vec at(Vector3f v) { return new HandArmMath.Vec(v.x, v.y, v.z); }
+
+    /** Lets it creep until it drops: at every tick the texel under it must be stained, and every texel must be one it was over. */
+    private static ArmStain creep(Arm arm, ArmStain.Crawl lump) {
+        var skin = new ArmStain(WIDE);
+        Vector3f down = arm.way(new Vector3f(0, -1, 0)), ahead = arm.way(new Vector3f(0, 0, 1));
+        float before = lump.left(), first = Float.NaN, last = 0;
+        int ticks = 0;
+        var path = new ArrayList<Vector3f>();
+        for (; !lump.lets(); ticks++) {
+            var was = new Vector3f(lump.at);
+            path.add(was);
+            lump.creep(WIDE, down, ahead);
+            skin.smear(lump.at, lump.left() * 1.4f, ticks);
+            assertTrue(skin.tone(lump.at, ticks) > 0, "stained where it lies, tick " + ticks);
+            assertTrue(WIDE.end() - lump.at.y < 1e-5 || WIDE.halfX() - Math.abs(lump.at.x) < 1e-5 || WIDE.halfZ() - Math.abs(lump.at.z) < 1e-5, "it lies on the skin");
+            assertTrue(lump.left() < before, "it leaves some of itself");
+            before = lump.left();
+            last = was.distance(lump.at);
+            if (Float.isNaN(first)) first = last;
         }
+        assertTrue(ticks > 10, "it holds on for a while: " + ticks);
+        assertTrue(last < first, "slower and slower");
+        assertTrue(skin.tone(lump.at, ticks) > 0, "stained where it drops off");
+        // One smear with no gap from where it fell to where it left.
+        for (int i = 1; i < path.size(); i++) for (float share = 0; share < 1; share += .25f)
+            assertTrue(skin.tone(new Vector3f(path.get(i - 1)).lerp(path.get(i), share), ticks) > 0, "gap at tick " + i);
+        return skin;
+    }
+
+    @Test void aLumpStainsTheEndAndTheFrontOfTheHandItCreepsOver() {
+        var middle = new Vector3f();
+        var arm = arms(.22f, .088f, middle).getFirst();
+        var over = new Vector3f(middle).add(0, -.02f, .04f);
+        var lump = ArmStain.Crawl.meet(WIDE, arm.local(over), arm.local(new Vector3f(over).add(0, -.06f, 0)), .016f);
+        assertNotNull(lump);
+        var start = new Vector3f(lump.at);
+        assertEquals(1, lump.normal.y, "it falls on the end of the arm");
+        var skin = creep(arm, lump);
+        // It has gone over the edge toward the holder and down the front.
+        assertEquals(0, lump.normal.y);
+        assertTrue(arm.way(new Vector3f(0, 0, 1)).dot(lump.normal) > .9f);
+        assertTrue(skin.tone(start, 0) > 0 && lump.at.y < WIDE.end() - .02f);
+
+    }
+
+    @Test void aSplitAtTheFlankWetsTheHandBesideIt() {
+        var middle = new Vector3f();
+        for (var arm : arms(.7f, .28f, middle)) {
+            float side = arm.right() ? 1 : -1;
+            var lump = ArmStain.Crawl.nearest(WIDE, arm.local(new Vector3f(middle).add(side * .17f, 0, .12f)), .03f).drifting(side * .5f);
+            assertTrue(arm.way(new Vector3f(-side, 0, 0)).dot(lump.normal) > .7f, "on the side toward the body");
+            assertTrue(stained(creep(arm, lump), 38) > 20);
+        }
+        assertNull(ArmStain.Crawl.meet(WIDE, new Vector3f(0, .3f, .4f), new Vector3f(0, .3f, .3f), .03f));
+    }
+
+    @Test void aSmearFlakesOffInWaterAndWithTheTime() {
+        var skin = new ArmStain(WIDE);
+        skin.smear(new Vector3f(0, .5f, .125f), .08f, 0);
+        int all = stained(skin, 0);
+        assertTrue(all > 40);
+        assertEquals(all, stained(skin, 2000));
+        int less = stained(skin, 3600);
+        assertTrue(less > 0 && less < all);
+        assertTrue(skin.clean(4800));
+        skin.wash(.5f);
+        int washed = stained(skin, 0);
+        assertTrue(washed > 0 && washed < all);
+        skin.smear(new Vector3f(0, .5f, .125f), .08f, 1);
+        assertEquals(all, stained(skin, 1), "new filling stays");
+        skin.wash(1);
+        assertTrue(skin.clean(1));
     }
 }
