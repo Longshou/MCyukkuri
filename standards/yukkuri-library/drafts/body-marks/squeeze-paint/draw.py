@@ -212,3 +212,86 @@ def cracks(body, mode, way, grades, seeds='ab'):
                 size = [im.width*CRACK_TEXEL/2, im.height*CRACK_TEXEL/2]
             out.append(dict(tear=i, mode=mode, radius=size, lift=LIFT, picture=picture(body.id, name)))
     return out
+
+
+def on_ink(vertices, row, cell):
+    """Where one pixel of a laid picture ended up: the point the drops leave from."""
+    with Image.open(row['picture']) as im:
+        u, v = (cell[0]+.5)/im.width, (cell[1]+.5)/im.height
+    best, least = None, 1e9
+    for i in range(0, len(vertices), 3):
+        a, b, c = vertices[i:i+3]
+        m = np.array([[b[3]-a[3], c[3]-a[3]], [b[4]-a[4], c[4]-a[4]]])
+        if abs(np.linalg.det(m)) < 1e-12:
+            continue
+        p, q = np.linalg.solve(m, [u-a[3], v-a[4]])
+        out = max(0, -p, -q, p+q-1)
+        if out < least:
+            best, least = a[:3]+p*(b[:3]-a[:3])+q*(c[:3]-a[:3]), out
+    return best
+
+
+# One gush as the game would play it, 20 ticks a second: when each piece leaves, from which pixel, sideways and forward push, picture.
+GRAVITY, DRAG = .30, .97     # model units per tick, for a body of scale 1
+GUSHES = {
+    1: [(0, (6, 8), .05, .10, 'drop'), (4, (2, 5), -.13, .08, 'drop_small'), (6, (11, 5), .17, .12, 'drop'), (10, (6, 8), -.04, .16, 'drop_small'),
+        (13, (3, 5), -.10, .10, 'drop'), (17, (10, 6), .08, .06, 'drop_small'), (22, (6, 8), 0, .08, 'drop')],
+    2: [(0, (6, 7), .06, .28, 'lump'), (2, (2, 5), -.18, .12, 'drop'), (4, (11, 5), .24, .16, 'drop'), (6, (5, 7), -.12, .34, 'lump_small'),
+        (9, (10, 6), .13, .10, 'drop_small'), (11, (3, 5), -.22, .22, 'drop'), (13, (8, 6), .10, .30, 'lump_small'), (16, (6, 8), -.03, .12, 'drop_small'),
+        (19, (3, 5), -.12, .10, 'drop'), (23, (6, 8), .04, .10, 'drop')],
+    3: [(2, (4, 22), .03, .04, 'drop'), (8, (4, 22), -.05, .05, 'drop_small'), (13, (4, 22), .06, .03, 'drop'), (19, (4, 22), -.02, .04, 'drop_small'),
+        (25, (4, 22), 0, .04, 'drop')],
+}
+SPLATS = {'drop_small': ('splat_1', 1.7), 'drop': ('splat_2', 2.7), 'lump_small': ('splat_2', 3.1), 'lump': ('splat_3', 4.6)}
+
+
+def gush(scene, body, way, tick, sources, scale, view, ground=0, seed=0):
+    """The drops of one gush at `tick`, from the lip to the ground; returns how many splats lie there. A splat keeps the height it landed at."""
+    landed = []
+    texel = .2*scale
+    for n, (start, cell, side, ahead, kind) in enumerate(GUSHES[way]):
+        age = tick-start
+        if age < -3:
+            continue
+        origin = np.array(sources(cell))
+        if age < 0:        # it gathers on the lip before it lets go
+            scene.card(origin-[0, 0, .1*scale], picture(body.id, 'bead' if age < -1 else 'hang'), texel*(.6+.15*(3+age)), view, anchor=.8)
+            continue
+        at, speed = origin-[0, .3*scale, .15*scale], np.array([-side, 0, -ahead])*scale
+        for step in range(1, age+1):
+            speed = speed*DRAG-[0, GRAVITY*scale/4, 0]
+            if at[1]+speed[1] <= ground:
+                at = at+speed*(at[1]-ground)/-speed[1]
+                landed.append((start+step, n, at, kind))
+                break
+            at = at+speed
+        else:
+            stretch = min(1.35, 1+.25*abs(speed[1])/scale/1.2) if kind.startswith('drop') else 1
+            scene.card(at, picture(body.id, 'hang' if age < 2 and kind == 'drop' else kind), texel*(1 if kind.startswith('drop') else min(1, .55+.12*age)), view, stretch)
+    for order, (when, n, at, kind) in enumerate(sorted(landed, key=lambda row: row[:2])):
+        name, size = SPLATS[kind]
+        grown = min(1, .55+.15*(tick-when))
+        scene.flat([at[0], ground+(.05+order*.03)*scale, at[2]], picture(body.id, f'{name}{"ab"[(n+seed) % 2]}'), size*scale*grown, (n*67+seed*31) % 360)
+        if tick-when < 3:
+            scene.card([at[0], ground+.1*scale, at[2]-.3*scale], picture(body.id, 'crown'), texel*(.6+.2*(tick-when)), view, anchor=0)
+    return len(landed)
+
+
+POOL = (0, 1.62)
+
+
+def gush_scene(body, way, tick, scale, mode, view, up, ink=(), pressure=1, kept=0):
+    """The held body at `tick` of a gush: cheeks full before it, mouth open while it comes, corners stained after it."""
+    scene, squeeze = Scene(), dict(mode=mode, pressure=pressure, **{f'kept{mode.title()}': kept})
+    face = 'mouth_full_worried' if tick < -2 else 'squeezed_sob' if tick < 21 else 'squeezed_frown'
+    pool = decal(body.id, 'pool', *POOL)
+    marks = stain(body, face, 3 if way == 3 else 1, min(1, .55+.05*tick) if way != 3 else 1) if tick >= 5 or way == 3 and tick >= 0 else []
+    if face == 'squeezed_sob':
+        marks = marks+[pool]
+    offset = (0, up, 0)
+    parts, _ = scene.body(body, offset=offset, scale=scale, face=face, squeeze=squeeze, ink=[*ink, *marks], cheek=.85 if tick < -2 else 0)
+    source = stain(body, 'squeezed_sob', 3)[1] if way == 3 else pool
+    laid = body.draw(face='squeezed_sob', scale=scale, squeeze=squeeze, ink=[source])[1][0]
+    laid[:, :3] += offset
+    gush(scene, body, way, tick, lambda cell: on_ink(laid, source, cell), scale, view)
+    return scene, parts

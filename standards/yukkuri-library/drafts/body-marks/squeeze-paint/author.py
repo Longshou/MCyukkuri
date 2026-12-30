@@ -47,10 +47,10 @@ def fringe(cells, rng, points, reach, bare=(1, 4)):
     for side in (-1, 1):
         i = rng.randint(0, 4)
         while i < len(points):
-            length, peak = rng.randint(4, 8), rng.randint(1, reach)
+            length, peak = rng.randint(4, 8)+reach, rng.randint(min(2, reach-1), reach)
             for k, (x, y) in enumerate(points[i:i+length]):
                 swell = min(k, length-1-k)
-                wide = min(peak, 1+swell-(rng.random() < .3 and swell > 1))
+                wide = min(peak, 1+swell)-(rng.random() < .3 and swell > 1)
                 for step in range(1, wide+1):
                     put(cells, x+side*step, y, 'l' if step < wide else 'm', over=False)
             i += length+rng.randint(*bare)
@@ -58,13 +58,13 @@ def fringe(cells, rng, points, reach, bare=(1, 4)):
 
 def split(cells, rng, x, top, bottom, lean, reach, gape=0):
     points = path(rng, x, top, bottom, lean)
-    fringe(cells, rng, points, reach)
+    fringe(cells, rng, points, reach, (1, 3))
     for i, (px, py) in enumerate(points):
         middle = min(i, len(points)-1-i)/max(1, len(points)*.5)
         open_ = round(gape*min(1, middle*1.6))
         put(cells, px, py, 'k')
         for k in range(1, open_+1):
-            put(cells, px+k, py, 'k' if k == open_ else 'd')
+            put(cells, px+k, py, 'b' if k == 1 else 'l')
         put(cells, px+open_+1, py, 't', over=False)
     return points
 
@@ -153,18 +153,15 @@ m..mlllllbbbb.
 '''),
     # Filling that has risen into the open mouth and comes over the lower lip.
     'pool': blob('''
-....bb....bbb...
-..blllbbblllbbb.
-.blllllblllllbbb
-bbllgglllllbblbb
-bblllllllbbllbbd
-dbbllbbllllllbbd
-.dbbbbblllllbbd.
-..d.bbbbllbbd...
-.....bbbbbd.....
-......bbb.......
-......dbb.......
-.......d........
+....ll...lll..
+..llgglllllll.
+.lllllllgglll.
+lllglllllllllb
+bllllllblllllb
+.bb.lllb.lbbb.
+.....llb..b...
+.....glb......
+......b.......
 '''),
     # Runs from one corner down over the chin: thin, uneven, with beads on the way.
     'chin': blob('''
@@ -227,21 +224,21 @@ lgb
 .b.
 '''),
     'lump': blob('''
+...lll...
+.lllgglb.
+llgglllbl
+lllllllll
+lblllgllb
+llllblllb
+.bllllbb.
 ...bbb...
-.bblbbbb.
-bblgbbdbb
-bbbbbbbbd
-bdbbblbbd
-bbbbbbbdd
-.dbbdbdd.
-...ddd...
 '''),
     'lump_small': blob('''
-..bb..
-blgbb.
-bbbbdb
-bbdbbd
-.dbdd.
+..ll..
+lggll.
+llllbl
+lbllll
+.blbb.
 '''),
     'crown': blob('''
 b.....b.....b
@@ -259,8 +256,8 @@ def splat(size, seed, arms):
     import math
     rng = random.Random(f'splat-{seed}')
     cells, centre = grid(size, size), (size-1)/2
-    waves = [(rng.uniform(.03, .08), rng.randint(2, 5), rng.uniform(0, 6.3)) for _ in range(3)]
-    spikes = [(rng.uniform(0, 6.283), rng.uniform(.1, .26)) for _ in range(arms)]
+    waves = [(rng.uniform(.03, .07), rng.choice((3, 5, 7)), rng.uniform(0, 6.3)) for _ in range(3)]
+    spikes = [(rng.uniform(0, 6.283), rng.uniform(.1, .24)) for _ in range(arms)]
     def edge(angle):
         r = .68+sum(a*math.sin(n*angle+p) for a, n, p in waves)
         for at, far in spikes:
