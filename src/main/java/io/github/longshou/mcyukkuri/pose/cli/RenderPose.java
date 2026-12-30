@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pose.cli;
 
 import com.google.gson.*;
+import io.github.longshou.mcyukkuri.body.SkinInk;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.SurfaceMark;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
@@ -67,6 +68,8 @@ final class RenderPose implements Overlays.Contact {
     private final SqueezeDeform.Frame squeezeFrame;
     private SqueezeDeform.State squeezeState=SqueezeDeform.State.NONE;
     private List<SqueezeMarks.Mark> squeezeMarks=List.of();
+    /** The squeeze and the full cheeks as one, for the body and the ink on it. */
+    private SkinInk.Bend bend;
     /** Limbs that give way to the request's "wall" (faces around the body axis in blocks, after its yaw), built on first use. */
     private WallYield wallYield;
     private boolean wallYieldBuilt;
@@ -315,7 +318,10 @@ final class RenderPose implements Overlays.Contact {
     }
     private Vector3f skin(int i){return skin(i,world);}
     private Vector3f skin(int i,Matrix4f[] bones){var p=new Vector3f();Skin.base(i,p,scratch,source,bindings,bones,retention>0?retain:null,puff,offsets,features,featureTransforms);return p;}
-    private Vector3f deformed(int i){var p=belly>0?grown(i):skin(i);if(squeezeState.active())squeezeState.warp(squeezeFrame,p);return p;}
+    private Vector3f deformed(int i){var p=belly>0?grown(i):skin(i);bend.apply(p);return p;}
+    /** The three corners of the drawn triangle that starts at vertex {@code first}, before or after the squeeze. */
+    Vector3f[] corners(int first,boolean squeezed){return squeezed?new Vector3f[]{deformed(first),deformed(first+1),deformed(first+2)}
+            :new Vector3f[]{skin(first),skin(first+1),skin(first+2)};}
     public float minimumY(){float min=Float.POSITIVE_INFINITY;for(var raw:data.getAsJsonArray("parts")){
         var p=raw.getAsJsonObject();if(OfflineModel.group(p.get("name").getAsString()).equals("body"))for(int i=start(p);i<start(p)+count(p);i++)min=Math.min(min,skin(i).y);
     }return min;}
@@ -396,6 +402,7 @@ final class RenderPose implements Overlays.Contact {
             float kc=sq.has("keptClamp")?sq.get("keptClamp").getAsFloat():0f;
             squeezeState=new SqueezeDeform.State(mode,pressure,kg,kc);
         }
+        bend=new SkinInk.Bend(squeezeState,squeezeFrame,request.has("cheekFill")?request.get("cheekFill").getAsFloat():0);
         if(request.has("squeezeMarks")&&request.get("squeezeMarks").isJsonArray()){
             var parsed=new ArrayList<SqueezeMarks.Mark>();
             for(var raw:request.getAsJsonArray("squeezeMarks")){
@@ -485,7 +492,7 @@ final class RenderPose implements Overlays.Contact {
         Matrix4f wallToLocal=new Matrix4f(localToWall).invert();
         boolean coated=request.has("raincoat")&&!request.get("raincoat").isJsonNull()&&raincoat(request.getAsJsonObject("raincoat"));
         boolean packed = request.has("vertexFormat") && request.get("vertexFormat").getAsString().equals("float32le");
-        JsonObject squeezeParts=squeezeState.active()?new JsonObject():null;
+        JsonObject squeezeParts=bend.active()?new JsonObject():null;
         for(int pi=0;pi<data.getAsJsonArray("parts").size();pi++){
             var part=data.getAsJsonArray("parts").get(pi).getAsJsonObject();
             String organ=part.has("anatomy")?part.get("anatomy").getAsString():"";
@@ -565,9 +572,9 @@ final class RenderPose implements Overlays.Contact {
                                 sa.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
                                 sb.set(p0.x*b0+p1.x*b1+p2.x*b2,p0.y*b0+p1.y*b1+p2.y*b2,p0.z*b0+p1.z*b1+p2.z*b2);
                                 sc.set(p0.x*c0+p1.x*c1+p2.x*c2,p0.y*c0+p1.y*c1+p2.y*c2,p0.z*c0+p1.z*c1+p2.z*c2);
-                                squeezeState.warp(squeezeFrame,sa);
-                                squeezeState.warp(squeezeFrame,sb);
-                                squeezeState.warp(squeezeFrame,sc);
+                                bend.apply(sa);
+                                bend.apply(sb);
+                                bend.apply(sc);
                                 if(applyLayer){sa.add(cardDir);sb.add(cardDir);sc.add(cardDir);}
                                 sa.mul(scale);sb.mul(scale);sc.mul(scale);
                                 if(sqTurn!=null){sqTurn.transformPosition(sa);sqTurn.transformPosition(sb);sqTurn.transformPosition(sc);}
@@ -679,6 +686,11 @@ final class RenderPose implements Overlays.Contact {
                 arr.add(mark);
             }
             out.add("squeezeMarks",arr);
+        }
+        if (request.has("ink")) {
+            var arr = new JsonArray();
+            for (var raw : request.getAsJsonArray("ink")) arr.add(vertexData(ReviewMarks.ink(this, raw.getAsJsonObject(), bend, scale, turn), packed));
+            out.add("ink", arr);
         }
         if (packed) return new Drawn(out,output,true);
         var matrices=new JsonArray();for(var m:world){var flat=new JsonArray();for(var row:Authoring.rows(m))for(var x:row.getAsJsonArray())flat.add(x);matrices.add(flat);}out.add("world",matrices);

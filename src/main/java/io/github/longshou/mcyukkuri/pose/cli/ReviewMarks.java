@@ -6,6 +6,7 @@ import static io.github.longshou.mcyukkuri.body.WoundInk.C;
 
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.BodyWound;
+import io.github.longshou.mcyukkuri.body.SkinInk;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.SurfaceMark;
 import io.github.longshou.mcyukkuri.body.SurfaceMark.NormalKey;
@@ -177,6 +178,60 @@ final class ReviewMarks {
             }
             return Arrays.copyOf(result, at);
         }
+    }
+
+    /**
+     * Pixel ink on the skin and the face cards of the posed, squeezed body ({@link SkinInk}). "radius" is half its size in model units,
+     * "roll" its turn in degrees; it lies at "at" (x, y seen from the front) or, with "tear", where the squeeze splits the skin next.
+     */
+    static float[] ink(RenderPose actor, JsonObject spec, SkinInk.Bend bend, float scale, Matrix4f turn) {
+        var mesh = WoundSurface.get(actor.data.get("id").getAsString());
+        BodyWound.Site site;
+        if (spec.has("tear")) {
+            var hard = new SqueezeDeform.State(SqueezeDeform.Mode.valueOf(spec.get("mode").getAsString()), 1, 0, 0);
+            site = SqueezeMarks.pickTearSites(mesh, hard, bend.frame(), false, SqueezeMarks.MAX_SQUEEZE_TEARS).get(spec.get("tear").getAsInt()).site();
+        } else {
+            var at = spec.getAsJsonArray("at");
+            var hit = mesh.ray(new Vector3f(at.get(0).getAsFloat(), at.get(1).getAsFloat(), -24), new Vector3f(0, 0, 1), null, List.of());
+            site = new BodyWound.Site(hit.triangle(), hit.u(), hit.v());
+        }
+        var radius = spec.getAsJsonArray("radius");
+        var plane = new WoundInk.Plane(mesh, site, spec.has("roll") ? (float) Math.toRadians(spec.get("roll").getAsFloat()) : 0,
+                radius.get(0).getAsFloat(), radius.get(1).getAsFloat());
+        float lift = spec.get("lift").getAsFloat();
+        var model = GeometryJson.read("yukkuri_presentation/hair_wounds.json").data().getAsJsonObject("models").getAsJsonObject(mesh.assetId);
+        String body = model.get("body_part").getAsString();
+        var out = new ArrayList<Float>();
+        for (var raw : actor.data.getAsJsonArray("parts")) {
+            var part = raw.getAsJsonObject();
+            String name = part.get("name").getAsString();
+            boolean card = name.startsWith("face_");
+            if (!name.equals(body) && !card) continue;
+            int start = part.get("start").getAsInt(), end = start + part.get("count").getAsInt();
+            var layer = new Vector3f();
+            float up = Skin.faceLayerLift(name);
+            if (up > 0) {
+                for (int i = start; i < end; i += 3) if (actor.source[i * 8 + 7] < -.15f) {
+                    var p = actor.corners(i, true);
+                    layer.add(p[1].sub(p[0], new Vector3f()).cross(p[2].sub(p[0], new Vector3f())));
+                }
+                if (layer.lengthSquared() > 1e-16f) layer.normalize(up);
+            }
+            for (int i = start; i < end; i += 3) {
+                if (card && actor.source[i * 8 + 7] >= -.15f) continue;
+                var rest = new Vector3f[]{A.point(actor.source, i), B.point(actor.source, i), C.point(actor.source, i)};
+                if (card && !SkinInk.onSkin(mesh, rest)) continue;
+                SkinInk.paint(plane, rest, actor.corners(i, false), bend, layer, lift, (point, u, v, normal) -> {
+                            point.mul(scale);
+                            var lit = new Vector3f(normal);
+                            if (turn != null) { turn.transformPosition(point); turn.transformDirection(lit); }
+                            for (float value : new float[]{point.x, point.y, point.z, u, v, lit.x, lit.y, lit.z}) out.add(value);
+                        });
+            }
+        }
+        float[] result = new float[out.size()];
+        for (int i = 0; i < result.length; i++) result[i] = out.get(i);
+        return result;
     }
 
     /** Projects temporary reddened squeeze marks onto posed body skin triangles, matching {@code WoundRenderer}. */
