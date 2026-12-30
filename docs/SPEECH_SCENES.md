@@ -259,7 +259,7 @@
 
 ## 饥饿、营养不良与饥荒（`daily_hunger_famine`）
 
-当油库里饥饿度升高（觅食、窝内空粮、幼体求食、成油提示、被亲油拒喂或茎耗尽）时触发 hungry；此外 LifeDoses 面粉成瘾（第 3 次摄入）与 EgressGoal 受困呼救也误用了 hungry。MalnutritionRule 状态激活/解除时通过 speakCueThen 触发 malnutrition_start / malnutrition_recover。聚落每日检查饥荒等级跃迁到 >=2 时仅由族长触发 famine。向持食玩家讨食太久放弃时触发 forage_gave_up。绝境吃嗯嗯时 PitSlave 同 tick 先播 sad.forage_hungry(hungry) 再播 forage_last_resort（或 _young），导致两句撞槽。
+当油库里饥饿度升高（觅食、窝内空粮、幼体求食、成油提示、被亲油拒喂或茎耗尽）时触发 hungry；此外 EgressGoal 受困呼救误用了 hungry。MalnutritionRule 状态激活/解除时通过 speakCueThen 触发 malnutrition_start / malnutrition_recover。聚落每日检查饥荒等级跃迁到 >=2 时仅由族长触发 famine。向持食玩家讨食太久放弃时触发 forage_gave_up。绝境吃嗯嗯时 PitSlave 同 tick 先播 sad.forage_hungry(hungry) 再播 forage_last_resort（或 _young），导致两句撞槽。
 
 **事件与台词数**：`famine`（14）、`famine_over`（4）、`forage_gave_up`（19）、`forage_last_resort`（12）、`forage_last_resort_young`（6）、`hungry`（75）、`malnutrition_recover`（13）、`malnutrition_start`（13）
 
@@ -275,7 +275,7 @@
 **缺口与待补**：
 - 向持食玩家讨食被拒后的普通成员回应：ForageGoal.abandonHolder 触发 forage_gave_up，但旧台词全部写的是「野外草丛找不到食物」，完全不符合实际场景。
 - 聚落普通成员在饥荒爆发时的反应：Rations.java:290 只让族长说 famine，其余成员仅 mind+5 无表情或短语回应。
-- 幼体饿哭/被亲油拒喂/茎耗尽细分：hungry 被 12 处调用混用，玩家看不出「单纯饿了」「被亲油拒喂委屈」「茎生母油耗尽」「受困呼救」与「粉粉成瘾」的区别。
+- 幼体饿哭/被亲油拒喂/茎耗尽细分：hungry 被 12 处调用混用，玩家看不出「单纯饿了」「被亲油拒喂委屈」「茎生母油耗尽」与「受困呼救」的区别。
 
 
 ## 日常打招呼与招呼语（`daily_idle_greet`）
@@ -342,9 +342,9 @@
 
 ## 情绪、撒娇与蹭蹭（`daily_mood_affection`）
 
-本章覆盖油库里在日常生活中的情绪起伏、亲昵蹭蹭与鼓脸发火：躺上好床或水盆补满时触发 mood_good，焦虑者进软窝缓口气触发 mood_ok，嫌床差、精神不安回落或找不到遮蔽时触发 mood_bad；EmotionCourse 的喜悦峰值与回落分别播 glow / glow_hum，精神濒临崩溃时每 1.5-3 分钟嘀咕 edge_mutter。主动找同伴、玩偶或主人贴贴走 want_nuzzle / nuzzle / nuzzle_done；鼓脸威慑与发火走 puff / fume（其中 HabitatSeasonal:131 午睡误传 puff），轮盘等烦转身走 sulk_huff，害怕陌生同伴退避走 peer_retreat_fear，六种局促场合共用 shy；面粉戒断发作播 craving，狼吞虎咽呕吐播 gulp_sick，休闲锻炼开始与完成播 exercise / leisure_done。
+本章覆盖油库里在日常生活中的情绪起伏、亲昵蹭蹭与鼓脸发火：躺上好床或水盆补满时触发 mood_good，焦虑者进软窝缓口气触发 mood_ok，嫌床差、精神不安回落或找不到遮蔽时触发 mood_bad；EmotionCourse 的喜悦峰值与回落分别播 glow / glow_hum，精神濒临崩溃时每 1.5-3 分钟嘀咕 edge_mutter。主动找同伴、玩偶或主人贴贴走 want_nuzzle / nuzzle / nuzzle_done；鼓脸威慑与发火走 puff / fume（其中 HabitatSeasonal:131 午睡误传 puff），轮盘等烦转身走 sulk_huff，害怕陌生同伴退避走 peer_retreat_fear，六种局促场合共用 shy；狼吞虎咽呕吐播 gulp_sick，休闲锻炼开始与完成播 exercise / leisure_done。
 
-**事件与台词数**：`craving`（12）、`edge_mutter`（12）、`exercise`（12）、`fume`（13）、`glow`（11）、`glow_hum`（7）、`gulp_sick`（11）、`leisure_done`（11）、`mood_bad`（18）、`mood_good`（20）、`mood_ok`（11）、`nuzzle`（14）、`nuzzle_done`（12）、`peer_retreat_fear`（11）、`puff`（17）、`shy`（12）、`sulk_huff`（12）、`want_nuzzle`（18）
+**事件与台词数**：`edge_mutter`（12）、`exercise`（12）、`fume`（13）、`glow`（11）、`glow_hum`（7）、`gulp_sick`（11）、`leisure_done`（11）、`mood_bad`（18）、`mood_good`（20）、`mood_ok`（11）、`nuzzle`（14）、`nuzzle_done`（12）、`peer_retreat_fear`（11）、`puff`（17）、`shy`（12）、`sulk_huff`（12）、`want_nuzzle`（18）
 
 **细分事件**：
 - `audience_cheer_dance`（由 `audience_cheer` 细分，13）：围观同伴跳扭屁屁舞喝彩时（熟悉同伴欢呼，不熟同伴平静回应）。
@@ -363,7 +363,6 @@
 - 被夸奖或蹭完脸后的回礼/互动对答：DailyLife:1136 的 nuzzle 在 Care:224 幼体侧有回话，但普通同伴互蹭与主人抚摸结束（nuzzle_done）缺少对方回应节拍。
 - 找到遮蔽失败与床铺太差专属抱怨：目前都回落到通用 mood_bad，玩家听不出油库里是在愁找不到挡雨处还是在嫌弃窝太硬。
 - 午睡放松时的轻声咕哝：HabitatSeasonal:131 误传 puff，缺少真正放松入睡/打盹的轻声台词。
-- 面粉戒断被安抚或熬过戒断期：LifeDoses:81 每 30 秒播一次 craving，但熬过两天戒断解除（sinceFlour>48000）没有任何台词与表情回馈。
 - 跳舞（Kind.DANCE）刻意静音：DailyLife:1134 跳舞时主体静音，仅靠围观反应；若没有围观者则略显安静，可保持现状或仅偶发哼唱。
 - 妖梦 kinbao 口癖在部分低频事件缺独立句：本章在核心事件已拆分 miyo/kinbao，但 mood_ok/glow/edge_mutter/nuzzle/sulk_huff 等低频情绪需注意实装时不可把 miyo 句落到 kinbao 个体。
 - mood_good（好床与水盆补满）拆分：涉及水盆/床铺两处语境细分，留待对应设施章节一起拆。

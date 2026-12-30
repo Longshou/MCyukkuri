@@ -34,7 +34,11 @@ LIFE_DAY = life_census.LIFE_DAY
 MAX_EXAMPLES = 3
 MAX_REASONS = 12
 MIN_SCENE_WINDOW = 2400
-MAX_SCENE_WINDOW = 6000
+MAX_SCENE_WINDOW = 24000
+EPISODE_RADIUS = 24
+MAX_EPISODES = 16
+MAX_REFUSAL_KEYS = 80
+WORLD_SKIP_CATS = {'layout', 'scene', 'seed'}
 
 KV_ID = re.compile(r'\bid=([^\s]+)')
 KV_RES = re.compile(r'\bresult=([^\s]+)')
@@ -53,6 +57,11 @@ KV_LINE_ANY = re.compile(r'\bline=([^\s]+)')
 KV_EVENT = re.compile(r'\bevent=([^\s]+)')
 KV_TARGET = re.compile(r'\btarget=([^\s]+)')
 KV_ENFORCED = re.compile(r'\benforced=([^\s]+)')
+KV_KEY = re.compile(r'\bkey=([^\s@]+)')
+KV_REFUSED_BOOL = re.compile(r'\brefused=(true|false)\b')
+KV_VERB_REFUSED = re.compile(r'\b([a-z][a-z0-9_]{1,28})\s+refused\b')
+RAW_UUID_PAT = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', re.I)
+WORLD_POS_PAT = re.compile(r'(?:pos=|at=\()(-?\d+)(?:\.\d+)?[,\s]+(-?\d+)(?:\.\d+)?[,\s]+(-?\d+)')
 
 UUID_PAT = re.compile(
     r'[0-9a-f]{8}(?:\\?-)[0-9a-f]{4}(?:\\?-)[0-9a-f]{4}(?:\\?-)[0-9a-f]{4}(?:\\?-)[0-9a-f]{12}',
@@ -65,6 +74,23 @@ ACTOR_SPECIES_PAT = re.compile(
 CAT_PREFIX_PAT = re.compile(r'\\\[([a-z][\w-]*)\\\]')
 BACKREF_PAT = re.compile(r'\\[1-9]')
 SENTINEL_PAT = re.compile(r'\b(?:MCY[A-Z0-9_]+|Not Secure|layout)\b')
+CROSS_LINE_NEG_PREFIX = re.compile(r'^\\A\(\?:\(\?!.*?\[\\s\\S\]\)\*')
+CROSS_LINE_NEG_MID = re.compile(r'\(\?:\(\?!.*?\[\\s\\S\]\)\*\??')
+EXACT_INT_PAT = re.compile(
+    r'\b(attachment|parentAttachment|patience|self_control|fruit|stalks|soak|nuzzleTicks|lookBacks|planned|weather|grace)=\d+(?=\\b|\s|$|\[)'
+)
+EXACT_TICKS_PAT = re.compile(r'\bticks=(?:\d+|\(\?:[^)]+\))(?=\\b|\s|$|\[)')
+EXACT_SIGNED_PAT = re.compile(r'\b(closeness_change)=-?\d+(?=\\b|\s|$|\[)')
+EXACT_FLOAT_PAT = re.compile(r'\b(scale|soil|releasedVolume)=\d+(?:\\?\.\d+)?(?=\\b|\s|$|\[)')
+EXACT_DAMAGE_PAT = re.compile(r'\bdamage=\d+\s*->\s*\d+')
+EXACT_COUNT_PAIR_PAT = re.compile(r'\bcount=\d+/\d+')
+EXACT_COME_ASHORE_PAT = re.compile(r'\bcome_ashore:\d+')
+EXACT_FACING_PAT = re.compile(r'\bfacing=(?:north|south|east|west)(?=\\b|\s|$)')
+CROSS_ACTOR_HINT_PAT = re.compile(
+    r'\b(?:child|parent|partner|mother|father|feeder|waker_uuid|sleeper_uuid|caller|callee|opener|owner|prey|target|rider|group|absent|kin|learner|danger|host|by)='
+    r'|\b(?:den barrier removed|puddle removed|event=|birth landed|delivery labor|peer rub started|farewell|see off|nest dispute|nest gave space|early fall survival|stunted|stem_nutrition_depletion|thunder clap heard|prey bite)\b'
+)
+SPECIES_IN_EXPECT_PAT = re.compile(r'\b(reimu|marisa|alice|chen|patchouli|remilia|flandre|myon)\b')
 SPEECH_LINE_ID_PAT = re.compile(r'^dialogue\.mcyukkuri\.[^\s]+$')
 SHORT_EVENT_PAT = re.compile(r'^[a-z][a-z0-9_]{1,48}$')
 
@@ -490,15 +516,25 @@ def load_dialogue_catalogue(root=ROOT):
 
 
 def _generalize_pattern(pat):
-    """Replace scene-pinned UUIDs, BlockPos coords and actor species so a pattern matches any body in a life area."""
+    """Replace scene-pinned UUIDs, BlockPos coords, actor species and exact museum numbers so a pattern matches the behaviour."""
     pat = UUID_PAT.sub(r'[0-9a-f-]{36}', pat)
     pat = BLOCKPOS_PAT.sub(r'BlockPos\\{x=-?\\d+,\\s*y=-?\\d+,\\s*z=-?\\d+\\}', pat)
     pat = ACTOR_SPECIES_PAT.sub(r'\1\\S+', pat)
+    pat = EXACT_DAMAGE_PAT.sub(r'damage=\\d+\\s*->\\s*\\d+', pat)
+    pat = EXACT_COUNT_PAIR_PAT.sub(r'count=\\d+/\\d+', pat)
+    pat = EXACT_COME_ASHORE_PAT.sub(r'come_ashore:\\d+', pat)
+    pat = EXACT_FACING_PAT.sub(r'facing=(?:north|south|east|west)', pat)
+    pat = EXACT_SIGNED_PAT.sub(r'\1=-?\\d+', pat)
+    pat = EXACT_FLOAT_PAT.sub(r'\1=[\\d.]+', pat)
+    pat = EXACT_TICKS_PAT.sub(r'ticks=\\d+', pat)
+    pat = EXACT_INT_PAT.sub(r'\1=\\d+', pat)
     return pat
 
 
 def _split_multiline(pat):
-    """Split ``[\\s\\S]*?`` sequences into separate single-line steps, dropping sentinel-only pieces."""
+    """Split ``[\\s\\S]*?`` sequences into separate single-line steps, stripping cross-line negative lookaheads and sentinels."""
+    pat = CROSS_LINE_NEG_PREFIX.sub('', pat)
+    pat = CROSS_LINE_NEG_MID.sub(r'[\\s\\S]*?', pat)
     parts = re.split(r'\[\\s\\S\]\*\??', pat)
     out = []
     for p in parts:
@@ -557,8 +593,36 @@ def _compile_step(expectation):
     return (tuple(compiled), (), _keyword_hint(kept_raws[0]), generic)
 
 
+def _infer_scope(raw_expects, compiled_steps):
+    """Infer whether a scene's steps belong to one actor or a multi-actor/world episode."""
+    uuids = set()
+    species = set()
+    cats = set()
+    cross_hint = False
+    for ex in raw_expects:
+        alts = ex if isinstance(ex, AnyOf) else (ex,)
+        for raw in alts:
+            if SENTINEL_PAT.search(raw) or SETUP_STEP_PAT.search(raw):
+                continue
+            uuids.update(u.lower() for u in UUID_PAT.findall(raw))
+            species.update(m.lower() for m in SPECIES_IN_EXPECT_PAT.findall(raw))
+            if CROSS_ACTOR_HINT_PAT.search(raw):
+                cross_hint = True
+    for _, step_cats, _, _ in compiled_steps:
+        cats.update(step_cats)
+    if len(uuids) >= 2 or len(species) >= 2 or len(cats) >= 2 or cross_hint:
+        return 'episode'
+    return 'actor'
+
+
 def load_scene_catalogue(root=ROOT):
-    """Load eligible natural museum scenes and excluded scene groups."""
+    """Load eligible natural museum scenes and excluded scene groups.
+
+    A scene may carry runner-only ``smoke['life']`` beside its strict ``expect``:
+      - a string reason excludes it from natural log matching (e.g. client-only visual deformation)
+      - a dict overrides ``steps`` (default: derived from ``expect``), ``scope`` (``'actor'``, ``'episode'``, or ``'run'``),
+        ``window``, ``radius``, and ``distinct_actors``.
+    """
     steps_path = root / 'scripts/museum_steps.json'
     steps_map = json.loads(steps_path.read_text(encoding='utf-8')) if steps_path.is_file() else {}
     import museum_scenarios
@@ -575,7 +639,12 @@ def load_scene_catalogue(root=ROOT):
             excluded[SCENE_EXCLUDED_FIELDS[s.field]].append(s.id)
             continue
         smoke = s.smoke or {}
-        expects = smoke.get('expect') or ()
+        life = smoke.get('life')
+        if isinstance(life, str):
+            excluded[life].append(s.id)
+            continue
+        life = life if isinstance(life, dict) else {}
+        expects = life.get('steps') if 'steps' in life else (smoke.get('expect') or ())
         if not expects:
             excluded['无可匹配期望正则'].append(s.id)
             continue
@@ -589,13 +658,20 @@ def load_scene_catalogue(root=ROOT):
         if not steps:
             excluded['仅含场景标记或无有效日志正则'].append(s.id)
             continue
-        win = max(MIN_SCENE_WINDOW, min(int(smoke.get('ticks') or MIN_SCENE_WINDOW), MAX_SCENE_WINDOW))
+        raw_win = life.get('window') if life.get('window') is not None else (smoke.get('ticks') or MIN_SCENE_WINDOW)
+        win = max(MIN_SCENE_WINDOW, min(int(raw_win), MAX_SCENE_WINDOW))
+        scope = life.get('scope') or _infer_scope(expects, steps)
+        radius = int(life.get('radius') or EPISODE_RADIUS)
         eligible.append(dict(
             id=s.id,
             number=getattr(s, 'number', '') or '',
             title=getattr(s, 'title', '') or s.id,
             field=s.field,
             window=win,
+            scope=scope,
+            radius=radius,
+            distinct_actors=bool(life.get('distinct_actors', False)),
+            distinct_group=re.compile(life['distinct_group']) if life.get('distinct_group') else None,
             steps=tuple(steps),
             labels=tuple(raw_labels),
         ))
@@ -641,6 +717,7 @@ class Recorder:
         self.speech_lines = defaultdict(_Stat)
         self.speech_events = defaultdict(_Stat)
         self.social = defaultdict(_Stat)
+        self.refusals = defaultdict(Counter)
         self.probe_uuids = set()
         self.start_tick = None
         self.end_tick = None
@@ -667,10 +744,11 @@ class Recorder:
                 else:
                     self._unindexed.append(entry)
         self._scene_hits = {}       # (si, uuid) -> {st_i: (t, pos)}
+        self._scene_episodes = defaultdict(list)  # si -> [dict(actors, pos, hits, last_t)]
         self._scene_best = {}       # si -> dict(steps=set, tick, pos, body, species, age)
         self._scene_done = defaultdict(list)  # si -> up to 3 full hit dicts
         self._scene_done_count = Counter()
-        self._scene_last_done = {}  # (si, uuid) -> t
+        self._scene_last_done = {}  # (si, key) -> t
 
     def _flush_lead_notes(self):
         """Record any lead refused line from the previous tick that had no matching pf/play event."""
@@ -799,6 +877,7 @@ class Recorder:
                     rm = KV_REASON.search(msg)
                     reasons = (_norm_reason(rm[1]),) if rm else ()
                     self.actions[aid].add(t, pos, label, species, age, kind='failed', outcome='REFUSED', reasons=reasons, start_tick=st0)
+                    self._record_refusal(f'action:{aid}', reasons[0] if reasons else 'refused')
                 elif msg.startswith('paused '):
                     self.actions[aid].add(t, pos, label, species, age, kind='interrupted', outcome='PAUSED', start_tick=st0)
                 elif msg.startswith('completed '):
@@ -881,6 +960,14 @@ class Recorder:
                 dm = KV_DRIVE_TO.search(msg)
                 if dm and dm[1] != 'null':
                     self.drives[dm[1]].add(t, pos, label, species, age, kind='event', outcome='CHOSEN', start_tick=st0)
+            elif 'drive declined ' in msg:
+                km = KV_KEY.search(msg)
+                rfm = KV_REFUSED_BOOL.search(msg)
+                if km and rfm and rfm[1] == 'true':
+                    rm = KV_REASON.search(msg)
+                    self._record_refusal(km[1], _norm_reason(rm[1]) if rm else 'declined_refused')
+            elif ' refused' in msg:
+                self._extract_refusal(cat, msg)
             if 'face=' in msg:
                 fm = KV_FACE.search(msg)
                 if fm and fm[1] not in ('none', ''):
@@ -953,7 +1040,51 @@ class Recorder:
             elif msg.startswith('born '):
                 self._add_social('birth', t, pos, label, species, age, 'born')
 
-        # Match natural museum scenes (per body and time window; one log line fills at most one step per scene)
+        # Match natural museum scenes (one log line fills at most one step per scene)
+        refs = self._actor_refs(actor, msg)
+        self._match_scene_line(cat, uuid, refs, t, pos, label, species, age, line)
+
+    def on_world(self, cat, found, line):
+        """Observe a GameplayLog.world line (no entity uuid=) for world-level scene marks and refusals."""
+        if cat in WORLD_SKIP_CATS:
+            return
+        t = int(found['t'])
+        self._tick_bounds(t)
+        msg = found['msg']
+        if ' refused' in msg:
+            self._extract_refusal(cat, msg)
+        pm = WORLD_POS_PAT.search(msg)
+        pos = [int(pm[1]), int(pm[2]), int(pm[3])] if pm else None
+        refs = set(u.lower() for u in RAW_UUID_PAT.findall(msg)) if len(msg) >= 36 and '-' in msg else set()
+        self._match_scene_line(cat, None, refs, t, pos, f'world:{cat}', '', 'world', line)
+
+    def _record_refusal(self, key, reason):
+        if not key:
+            return
+        bucket = self.refusals[key]
+        if reason in bucket or len(bucket) < MAX_REASONS * 2:
+            bucket[reason] += 1
+
+    def _extract_refusal(self, cat, msg):
+        if 'refused(' in msg:
+            return
+        vm = KV_VERB_REFUSED.search(msg)
+        verb = vm[1] if vm else 'event'
+        rm = KV_REASON.search(msg)
+        reason = _norm_reason(rm[1]) if rm else 'refused'
+        self._record_refusal(f'{cat}:{verb}', reason)
+
+    @staticmethod
+    def _actor_refs(actor, msg):
+        refs = set(u.lower() for u in RAW_UUID_PAT.findall(msg)) if len(msg) >= 36 and '-' in msg else set()
+        if actor is not None:
+            for p in actor.parents:
+                refs.add(p.lower())
+            if actor.partner:
+                refs.add(actor.partner.lower())
+        return refs
+
+    def _match_scene_line(self, cat, uuid, refs, t, pos, label, species, age, line):
         matched_line = set()
         candidates = self._by_cat.get(cat)
         if candidates:
@@ -963,44 +1094,46 @@ class Recorder:
                 for rx in rxs:
                     if rx.search(line):
                         matched_line.add(si)
-                        self._scene_hit(si, st_i, uuid, t, pos, label, species, age)
+                        self._scene_hit(si, st_i, uuid, refs, t, pos, label, species, age, line)
                         break
         for kw, (si, st_i, rxs) in self._by_kw:
             if kw in line and si not in matched_line:
                 for rx in rxs:
                     if rx.search(line):
                         matched_line.add(si)
-                        self._scene_hit(si, st_i, uuid, t, pos, label, species, age)
+                        self._scene_hit(si, st_i, uuid, refs, t, pos, label, species, age, line)
                         break
         for si, st_i, rxs in self._unindexed:
             if si not in matched_line:
                 for rx in rxs:
                     if rx.search(line):
                         matched_line.add(si)
-                        self._scene_hit(si, st_i, uuid, t, pos, label, species, age)
+                        self._scene_hit(si, st_i, uuid, refs, t, pos, label, species, age, line)
                         break
 
-    def _scene_hit(self, si, st_i, uuid, t, pos, label, species, age):
-        sc = self._scenes[si]
-        win = sc['window']
-        key = (si, uuid)
-        hits = self._scene_hits.get(key)
-        if hits is None:
-            hits = self._scene_hits[key] = {}
-        # Prefer filling an unmatched step if identical generalized regexes appear in multiple steps
+    def _pick_step_slot(self, sc, hits, st_i, uuid, distinct_actors, group_val=None):
         if st_i in hits and len(hits) < len(sc['steps']):
+            same_rxs = sc['steps'][st_i][0]
+            existing_uuids = {info[2] for idx, info in hits.items() if sc['steps'][idx][0] == same_rxs and info[2]}
+            existing_vals = {info[3] for idx, info in hits.items() if sc['steps'][idx][0] == same_rxs and len(info) > 3 and info[3] is not None}
             for alt_i, (rxs, _, _, _) in enumerate(sc['steps']):
-                if alt_i not in hits and alt_i != st_i and rxs == sc['steps'][st_i][0]:
-                    st_i = alt_i
-                    break
-        hits[st_i] = (t, pos)
-        active = {idx: info for idx, info in hits.items() if t - info[0] <= win}
-        hits.clear()
-        hits.update(active)
+                if alt_i not in hits and alt_i != st_i and rxs == same_rxs:
+                    if distinct_actors and uuid and uuid.lower() in existing_uuids:
+                        return None
+                    if group_val is not None and group_val in existing_vals:
+                        return None
+                    return alt_i
+        if distinct_actors and uuid and st_i in hits:
+            return None
+        if group_val is not None and st_i in hits:
+            return None
+        return st_i
+
+    def _finish_scene_hits(self, si, sc, active, done_key, t, pos, label, species, age, win):
         if len(active) == len(sc['steps']):
-            last_done = self._scene_last_done.get(key, -10**9)
+            last_done = self._scene_last_done.get(done_key, -10**9)
             if t - last_done > win:
-                self._scene_last_done[key] = t
+                self._scene_last_done[done_key] = t
                 self._scene_done_count[si] += 1
                 if len(self._scene_done[si]) < MAX_EXAMPLES:
                     t0 = min(info[0] for info in active.values())
@@ -1008,8 +1141,8 @@ class Recorder:
                         tick=t0, end_tick=t, day=round((t0 - (self.start_tick or 0)) / LIFE_DAY, 2),
                         pos=pos, body=label, species=species, age=age,
                     ))
-            hits.clear()
-        elif any(not sc['steps'][idx][3] for idx in active):
+            return True
+        if any(not sc['steps'][idx][3] for idx in active):
             prev = self._scene_best.get(si)
             if prev is None or len(active) > len(prev['steps']):
                 t0 = min(info[0] for info in active.values())
@@ -1018,12 +1151,100 @@ class Recorder:
                     day=round((t0 - (self.start_tick or 0)) / LIFE_DAY, 2),
                     pos=pos, body=label, species=species, age=age,
                 )
+        return False
+
+    def _scene_hit(self, si, st_i, uuid, refs, t, pos, label, species, age, line=''):
+        sc = self._scenes[si]
+        win = sc['window']
+        scope = sc.get('scope', 'actor')
+        distinct = sc.get('distinct_actors', False)
+        dg = sc.get('distinct_group')
+        group_val = None
+        if dg is not None:
+            gm = dg.search(line)
+            group_val = gm[1] if gm else None
+        u_low = uuid.lower() if uuid else None
+        if scope == 'actor':
+            if u_low is None:
+                return
+            key = (si, u_low)
+            hits = self._scene_hits.get(key)
+            if hits is None:
+                hits = self._scene_hits[key] = {}
+            slot = self._pick_step_slot(sc, hits, st_i, u_low, distinct, group_val)
+            if slot is None:
+                return
+            hits[slot] = (t, pos, u_low, group_val)
+            active = {idx: info for idx, info in hits.items() if t - info[0] <= win}
+            hits.clear()
+            hits.update(active)
+            if self._finish_scene_hits(si, sc, active, key, t, pos, label, species, age, win):
+                hits.clear()
+            return
+
+        ids = set(refs)
+        if u_low:
+            ids.add(u_low)
+        eps = self._scene_episodes[si]
+        # Prune stale episodes/steps first
+        kept = []
+        for ep in eps:
+            if t - ep['last_t'] <= win:
+                ep['hits'] = {idx: info for idx, info in ep['hits'].items() if t - info[0] <= win}
+                if ep['hits']:
+                    kept.append(ep)
+        eps[:] = kept
+
+        chosen = None
+        if scope == 'run':
+            chosen = eps[0] if eps else None
+        else:
+            radius = sc.get('radius', EPISODE_RADIUS)
+            r2 = radius * radius
+            if ids:
+                for ep in eps:
+                    if ids & ep['actors']:
+                        chosen = ep
+                        break
+            if chosen is None and pos is not None:
+                best_d2 = r2 + 1
+                for ep in eps:
+                    epos = ep['pos']
+                    if epos is None:
+                        continue
+                    dx = pos[0] - epos[0]
+                    dz = pos[2] - epos[2]
+                    d2 = dx * dx + dz * dz
+                    if d2 <= r2 and d2 < best_d2:
+                        best_d2 = d2
+                        chosen = ep
+            if chosen is None and not ids and pos is None and eps:
+                chosen = eps[-1]
+        if chosen is None:
+            if len(eps) >= MAX_EPISODES:
+                eps.sort(key=lambda e: (len(e['hits']), e['last_t']))
+                eps.pop(0)
+            chosen = dict(actors=set(), pos=pos, hits={}, last_t=t, anchor=u_low or (sorted(ids)[0] if ids else 'world'))
+            eps.append(chosen)
+
+        slot = self._pick_step_slot(sc, chosen['hits'], st_i, u_low, distinct, group_val)
+        if slot is None:
+            return
+        chosen['actors'].update(ids)
+        if pos is not None:
+            chosen['pos'] = pos
+        chosen['last_t'] = t
+        chosen['hits'][slot] = (t, pos, u_low, group_val)
+        done_key = (si, 'run' if scope == 'run' else chosen['anchor'])
+        if self._finish_scene_hits(si, sc, chosen['hits'], done_key, t, pos, label, species, age, win):
+            eps.remove(chosen)
 
     def _never_drives(self):
         seen_drives = set(self.drives.keys())
         seen_intents = set(self.intents.keys())
         grouped = defaultdict(list)
         excluded = defaultdict(list)
+        never_refusals = {}
         for key, meta in sorted(self.cats['drives'].items()):
             dom, iid = meta['domain'], meta['intent']
             if dom in DRIVE_EXCLUDED:
@@ -1036,10 +1257,13 @@ class Recorder:
                 continue
             theme = DRIVE_THEMES.get(dom, dom)
             grouped[theme].append(key)
+            if key in self.refusals:
+                never_refusals[key] = dict(self.refusals[key].most_common(MAX_REASONS))
         return dict(
             catalogue_size=len(self.cats['drives']),
             never_count=sum(len(v) for v in grouped.values()),
             by_theme={k: v for k, v in sorted(grouped.items())},
+            refusals=never_refusals,
             excluded={k: len(v) for k, v in sorted(excluded.items())},
         )
 
@@ -1196,6 +1420,8 @@ class Recorder:
             ages=dict(age_counts.most_common()),
             happened=happened,
             social=social,
+            refusals={k: dict(v.most_common(MAX_REASONS))
+                      for k, v in sorted(self.refusals.items(), key=lambda kv: (-sum(kv[1].values()), kv[0]))[:MAX_REFUSAL_KEYS]},
             never=dict(
                 drives=self._never_drives(),
                 presentations=self._never_presentations(),
@@ -1332,6 +1558,17 @@ def join_records(records):
             examples=examples,
         )
 
+    refusals_acc = defaultdict(Counter)
+    for r in records:
+        for k, reasons in (r.get('refusals') or {}).items():
+            refusals_acc[k].update(reasons)
+    merged_refusals = {
+        k: dict(v.most_common(MAX_REASONS))
+        for k, v in sorted(refusals_acc.items(), key=lambda kv: (-sum(kv[1].values()), kv[0]))[:MAX_REFUSAL_KEYS]
+    }
+    never_drive_keys = {k for items in (never['drives'].get('by_theme') or {}).values() for k in items}
+    never['drives']['refusals'] = {k: merged_refusals[k] for k in sorted(never_drive_keys) if k in merged_refusals}
+
     return dict(
         format=2,
         joined=True,
@@ -1343,6 +1580,7 @@ def join_records(records):
         head_days=round(total_hd, 4),
         happened=merged_happened,
         social=social,
+        refusals=merged_refusals,
         never=never,
         scenes=dict(
             eligible=len(sc_map),
@@ -1458,14 +1696,27 @@ def render_md(record):
         else:
             lines.append(f'### {label}（{sec["never_count"]} / {sec["catalogue_size"]}）')
             if sec['by_theme']:
+                ref_map = sec.get('refusals') or {}
                 for theme, items in sorted(sec['by_theme'].items(), key=lambda kv: (-len(kv[1]), kv[0])):
-                    shown = ', '.join(f'`{x}`' for x in items[:8])
+                    def _fmt_item(x):
+                        if x in ref_map:
+                            total = sum(ref_map[x].values())
+                            return f'`{x}`(拒{total}:{_fmt_kv(ref_map[x], 2)})'
+                        return f'`{x}`'
+                    shown = ', '.join(_fmt_item(x) for x in items[:8])
                     more = f' 等共 {len(items)} 项' if len(items) > 8 else f'（{len(items)}）'
                     lines.append(f'- **{theme}**：{shown}{more}')
             else:
                 lines.append('- 全部可自然触发项均已出现。')
         if sec['excluded']:
             lines.append('- 已排除：' + '；'.join(f'{k}（{v}）' for k, v in sec['excluded'].items()))
+        lines.append('')
+
+    refs = record.get('refusals') or {}
+    if refs:
+        lines.append('### 高频拒绝（前15）')
+        for k, reasons in list(refs.items())[:15]:
+            lines.append(f'- `{k}`：{sum(reasons.values())} 次（{_fmt_kv(reasons, 3)}）')
         lines.append('')
 
     lines.append('## 5. 博物馆自然场景')

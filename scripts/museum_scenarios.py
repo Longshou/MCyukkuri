@@ -265,6 +265,7 @@ _PARTS = (
     '13_fates_and_ends.py',
     '14_factory_slice.py',
     '15_life_areas.py',
+    '16_life_marks.py',
 )
 for _part_name in _PARTS:
     _part_path = _PARTS_DIR / _part_name

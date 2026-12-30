@@ -360,6 +360,108 @@ class LifeRecordTest(unittest.TestCase):
             self.assertEqual(census['timeline'][0]['total'], 2)
             self.assertEqual(census['timeline'][-1]['total'], 2)
 
+    def test_world_lines_episode_linking_and_refusals(self):
+        import re
+        def _w(t, cat, msg):
+            return f'{PREFIX}[{cat}] t={t} dim=mcylab:wild {msg}\n'
+
+        log = ''.join([
+            _tr({'v': 1, 't': 100, 'u': U1, 'k': 'pr', 'species': 'reimu', 'stage': 'adult'}),
+            _tr({'v': 1, 't': 100, 'u': U2, 'k': 'pr', 'species': 'marisa', 'stage': 'baby'}),
+            _tr({'v': 1, 't': 100, 'u': U1, 'k': 'st', 'st': {'p': [10.0, 64.0, 20.0], 'stage': 'adult'}}),
+            _tr({'v': 1, 't': 100, 'u': U2, 'k': 'st', 'st': {'p': [11.0, 64.0, 20.0], 'stage': 'baby'}}),
+            # World lines without uuid=
+            _w(150, 'settlement', f'group={U1} event=migrate_decided dest=east'),
+            _w(200, 'settlement', f'group={U1} event=migrate_done dest=east'),
+            _w(210, 'layout', 'MCYGEOMETRY {"ignored":true}'),
+            # Multi-actor episode linked by child=/feeder= UUIDs
+            _ev('reimu', 10, U1, 300, 10, 64, 20, 'family', f'feed handed to meal child={U2} item=apple'),
+            _ev('marisa', 11, U2, 320, 11, 64, 20, 'meal', f'swallowed item=minecraft:apple feeder={U1}'),
+            # Refusal lines: one on a never-triggered drive, one verb refusal with reason
+            _ev('reimu', 10, U1, 400, 10, 64, 20, 'family', 'drive declined key=family:call_child refused=true'),
+            _ev('reimu', 10, U1, 410, 10, 64, 20, 'family', f'swaddle refused child={U2} reason=no_reachable_leaf_block'),
+        ])
+        cats = _fake_catalogues()
+        cats['scenes'] = [
+            dict(
+                id='mig_world', number='W-1', title='迁徙', field='colony', window=2400, scope='episode',
+                steps=(
+                    ((re.compile(r'\[settlement\][^\n]* event=migrate_decided\b'),), ('settlement',), None, False),
+                    ((re.compile(r'\[settlement\][^\n]* event=migrate_done\b'),), ('settlement',), None, False),
+                ),
+                labels=('decided', 'done'),
+            ),
+            dict(
+                id='feed_pair', number='W-2', title='喂食', field='family', window=2400, scope='episode',
+                steps=(
+                    ((re.compile(r'\[family\][^\n]* feed handed to meal child='),), ('family',), None, False),
+                    ((re.compile(r'\[meal\][^\n]* swallowed item=[^\n]*feeder=[0-9a-f-]{36}\b'),), ('meal',), None, False),
+                ),
+                labels=('handed', 'swallowed'),
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'world_test-1.log'
+            p.write_text(log, encoding='utf-8')
+            plain = life_census.build(life_census.read(p))
+            census, rec = life_record.record_of(p, catalogues=cats)
+            self.assertEqual(plain, census)
+            self.assertEqual(sorted(s['id'] for s in rec['scenes']['happened']), ['feed_pair', 'mig_world'])
+            self.assertEqual(rec['never']['drives']['refusals'], {'family:call_child': {'declined_refused': 1}})
+            self.assertEqual(rec['refusals']['family:swaddle'], {'no_reachable_leaf_block': 1})
+            md = life_record.render_md(rec)
+            self.assertIn('family:call_child`(拒1:', md)
+            self.assertIn('高频拒绝', md)
+
+    def test_generalize_numbers_and_negative_lookahead(self):
+        gen = life_record._generalize_pattern(
+            r'\[headwear\][^\n]* scale=0\.48999998 attachment=85 damage=2 -> 1 soil=2 ticks=(?:[7-9]\d|80) facing=north'
+        )
+        self.assertIn(r'scale=[\d.]+', gen)
+        self.assertIn(r'attachment=\d+', gen)
+        self.assertIn(r'damage=\d+\s*->\s*\d+', gen)
+        self.assertIn(r'soil=[\d.]+', gen)
+        self.assertIn(r'ticks=\d+', gen)
+        self.assertIn(r'facing=(?:north|south|east|west)', gen)
+        parts = life_record._split_multiline(
+            r'\A(?:(?!\[hat\][^\n]* capsized [^\n]*form=cone_basin\b)[\s\S])*\[intent\][^\n]* start id=cruise\b'
+        )
+        self.assertEqual(parts, [r'\[intent\][^\n]* start id=cruise\b'])
+        mid = life_record._split_multiline(
+            r'\[intent\][^\n]* end id=come_ashore result=DONE\b(?:(?!\[action\][^\n]* id=take_prop)[\s\S])*?\[meal\][^\n]* swallowed item=minecraft:apple\b'
+        )
+        self.assertEqual(len(mid), 2)
+
+    def test_distinct_actors_and_run_scope(self):
+        import re
+        log = ''.join([
+            _tr({'v': 1, 't': 100, 'u': U1, 'k': 'pr', 'species': 'reimu', 'stage': 'adult'}),
+            _tr({'v': 1, 't': 100, 'u': U2, 'k': 'pr', 'species': 'marisa', 'stage': 'adult'}),
+            _ev('reimu', 10, U1, 110, 0, 64, 0, 'habitat', 'home chosen home=BlockPos{x=0, y=64, z=0}'),
+            _ev('reimu', 10, U1, 120, 0, 64, 0, 'habitat', 'home chosen home=BlockPos{x=1, y=64, z=0}'),
+        ])
+        cats = _fake_catalogues()
+        cats['scenes'] = [
+            dict(
+                id='two_homes', number='W-3', title='两户', field='biomes', window=2400, scope='run', distinct_actors=True,
+                steps=(
+                    ((re.compile(r'\[habitat\][^\n]* home chosen'),), ('habitat',), None, False),
+                    ((re.compile(r'\[habitat\][^\n]* home chosen'),), ('habitat',), None, False),
+                ),
+                labels=('home1', 'home2'),
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'distinct-1.log'
+            p.write_text(log, encoding='utf-8')
+            _, rec = life_record.record_of(p, catalogues=cats)
+            # Same actor U1 twice must NOT satisfy distinct_actors=True.
+            self.assertEqual(rec['scenes']['happened'], [])
+            # Adding U2 completes it across the run.
+            p.write_text(log + _ev('marisa', 11, U2, 130, 80, 64, 80, 'habitat', 'home chosen home=BlockPos{x=80, y=64, z=80}'), encoding='utf-8')
+            _, rec2 = life_record.record_of(p, catalogues=cats)
+            self.assertEqual([s['id'] for s in rec2['scenes']['happened']], ['two_homes'])
+
 
 if __name__ == '__main__':
     unittest.main()

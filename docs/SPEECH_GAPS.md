@@ -23,12 +23,11 @@
 | B07 | 部分旧台词库存在严重「键遮蔽」或不可达标签（如 `player_scold_soothe` 47 键、`player_leash_walk` 21 键、`player_voice_cmd` 17 键、`daily_lane_yield` 8 键、以及 `welcoming`/`insolent`/`careful` 等未发射标签），写了也不会被选中。 | 选句阶段 | `player_scold_soothe / player_leash_walk / player_voice_cmd / family_care_feed` | `art/dialogue/speech-tiers.json & situation.json` | 中 |
 | B08 | 多章宠物互动（被骂/安抚、改名、立家规、吹嘘、盘问、请求、放下/遗弃、被打伤求饶等）虽有固定主人称呼机制，但仍大量缺 `owner_bro`/`owner_sis`/`owner_master` 变体，玩家选好称呼后很多瞬间会退回泛称。 | 选定大哥哥/大姐姐/主人后日常互动时 | `player_* / pet_* / combat_hurt_flee` | `DialogueStyle.java; PetRequests.java:196; Conscience.java` | 大 |
 
-## C 类：设定卡要求、但目前缺少的反应（4 项）
+## C 类：设定卡要求、但目前缺少的反应（3 项）
 
 | 编号 | 玩家看到或漏掉什么 | 什么时候发生 | 章节 | 证据 | 工作量 |
 | --- | --- | --- | --- | --- | --- |
 | C01 | 聚落搬家/议事/分粮、筑巢评价挡雨与漏雨、结界堆细枝与挖洞分工、以及家油在室内筑巢等核心生活设定，目前缺少对应台词事件。 | 野生聚落议事分粮、选址筑巢、家油墙角筑窝时 | `colony_home_forage` | `wiki/setting/colony.md; wiki/setting/nest.md` | 大 |
-| C02 | 【已知待办】油库里吃面粉成瘾后的戒断安抚或熬过两天戒断解除时，目前没有任何松一口气或安抚的台词反馈（已知 TODO，只列此一条）。 | 油库里吃面粉成瘾、以及熬过戒断期解除时 | `daily_mood_affection / daily_hunger_famine` | `LifeDoses.java:70,81-82` | 小 |
 | C03 | 油库里遇到同伴掉水里在岸边追着喊救命、雨停晒干松一口气、以及炎热吐舌找树荫抱怨热等季节天气反应仍缺台词。 | 雨停转晴、天热乘凉、同伴落水时 | `daily_cold_weather` | `wiki/setting/season.md` | 中 |
 | C06 | 赤油刚出生分娩、首次辅助排便、嗯嗯操学自己排便、以及新生儿第一声问候没人理的失落感等育儿设定节点缺少专属一问一答台词。 | 分娩接生、赤油首问候无人理、首次辅助排便/嗯嗯操时 | `family_birth_growth / daily_toilet_leak` | `wiki/setting/birth.md; wiki/setting/family.md; wiki/setting/toilet.md` | 中 |
 
