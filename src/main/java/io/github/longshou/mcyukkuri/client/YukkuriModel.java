@@ -41,8 +41,10 @@ import io.github.longshou.mcyukkuri.pose.Rig.Bone;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.SqueezeMarksTags;
 import io.github.longshou.mcyukkuri.body.WoundShape;
+import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
+import io.github.longshou.mcyukkuri.pose.StruggleClearance;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.pose.SkinGap;
 import io.github.longshou.mcyukkuri.pose.SkinLight;
@@ -97,12 +99,16 @@ import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -732,9 +738,8 @@ public final class YukkuriModel {
     private boolean squeezeCollapsed;
     private boolean squeezeCollapseGrounded;
     private float squeezeCheekFill;
-    private record StruggleBone(int index, int kind, int side, int depth) {}
-    private StruggleBone[] struggleBones;
-    private int struggleBodyBone = -2;
+    private StruggleClearance struggleClearance;
+    private boolean struggleCleared;
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
     void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
     void setSqueezeCollapsed(boolean collapsed) { setSqueezeCollapsed(collapsed, false); }
@@ -2264,66 +2269,73 @@ public final class YukkuriModel {
                 &&Arrays.stream(track.keys).anyMatch(key->Math.abs(key[1])+Math.abs(key[2])+Math.abs(key[3])>1));
     }
 
-    /** Lazily classifies bones driven by the additive struggle layer (no hard-coded species list). */
-    private void initStruggleBones() {
-        if (struggleBones != null) return;
-        struggleBodyBone = rootBone();
-        var list = new ArrayList<StruggleBone>();
-        for (int i = 0; i < bones.length; i++) {
-            String n = bones[i].name;
-            if (n.equals("body_motion")) struggleBodyBone = i;
-            else if (n.startsWith("hand_left") || n.startsWith("hand_right")) {
-                if (n.contains("contact")) continue;
-                int side = n.startsWith("hand_left") ? -1 : 1;
-                int depth = n.contains("tip") ? 6 : trailingNumber(n, 0);
-                list.add(new StruggleBone(i, 0, side, depth));
-            } else if (n.equals("bow_left") || n.equals("bow_right")) {
-                list.add(new StruggleBone(i, 0, n.equals("bow_left") ? -1 : 1, 0));
-            } else if (n.startsWith("predator_wing_left") || n.startsWith("predator_wing_right")) {
-                list.add(new StruggleBone(i, 1, n.contains("left") ? -1 : 1, 0));
-            } else if (n.startsWith("chen_ear_left") || n.startsWith("chen_ear_right")) {
-                if (n.endsWith("_rim")) continue;
-                int depth = n.contains("tip") ? 3 : trailingNumber(n, 0);
-                list.add(new StruggleBone(i, 2, n.contains("left") ? -1 : 1, depth));
-            } else if (n.startsWith("chen_tail_left") || n.startsWith("chen_tail_right")) {
-                int depth = n.contains("tip") ? 6 : trailingNumber(n, 0);
-                list.add(new StruggleBone(i, 3, n.contains("left") ? -1 : 1, depth));
+    private StruggleClearance struggleClearance() {
+        if (struggleClearance == null) {
+            int n = parts.size();
+            var names = new String[n];
+            var starts = new int[n];
+            var counts = new int[n];
+            var anats = new String[n];
+            for (int i = 0; i < n; i++) {
+                var p = parts.get(i);
+                names[i] = p.name;
+                starts[i] = p.start;
+                counts[i] = p.count;
+                anats[i] = p.anatomy;
             }
+            struggleClearance = StruggleClearance.of(bones, restVertices, bindings, defaultPose, names, starts, counts, anats);
         }
-        struggleBones = list.toArray(StruggleBone[]::new);
+        return struggleClearance;
     }
 
-    private static int trailingNumber(String name, int fallback) {
-        int end = name.length(), start = end;
-        while (start > 0 && Character.isDigit(name.charAt(start - 1))) start--;
-        if (start == end) return fallback;
-        int val = 0;
-        for (int i = start; i < end; i++) val = val * 10 + (name.charAt(i) - '0');
-        return val;
+    /** Exact HandArmMath first-person arm boxes in drawn model units (matching PlayerHandPoseClient). */
+    private List<StruggleClearance.ArmBox> struggleArms(YukkuriView entity) {
+        String contact = entity.contactPose();
+        if (!contact.equals("GRIP") && !contact.equals("LIFT")) return List.of();
+        float renderScale = Math.max(0.05f, entity.growthScale() * entity.getScale());
+        float hwB = bodyHalfWidth() * renderScale;
+        float hhB = bodyHalfHeight() * renderScale;
+        float hdB = bodyHalfDepth() * renderScale;
+        boolean leftMain = false, slim = false, crouching = false;
+        float pitchRad = 0f;
+        int opId = entity.contactOperator();
+        if (opId >= 0 && entity.level().getEntity(opId) instanceof Player p) {
+            leftMain = p.getMainArm() == HumanoidArm.LEFT;
+            slim = p instanceof AbstractClientPlayer acp && acp.getSkin().model() == PlayerSkin.Model.SLIM;
+            crouching = p.isCrouching();
+            pitchRad = p.getXRot() * Mth.DEG_TO_RAD;
+        }
+        float armHalfX = slim ? HandArmMath.ARM_HALF_SLIM : HandArmMath.ARM_HALF;
+        float armHalfZ = HandArmMath.ARM_HALF;
+        var mode = contact.equals("GRIP") ? HandArmMath.Mode.SQUEEZE : HandArmMath.Mode.HOLD;
+        float squeezeP = squeezeState.mode() == SqueezeDeform.Mode.GRIP ? squeezeState.gripTotal() : squeezeState.clampTotal();
+        var off = HandArmMath.heldBodyOffset(hwB, hhB, pitchRad, renderScale, leftMain, crouching);
+        var centerCam = new HandArmMath.Vec(off.x(), off.y(), -off.forward());
+        var arms = HandArmMath.firstPersonInFrame(mode, renderScale, leftMain,
+                centerCam, new HandArmMath.Vec(1f, 0f, 0f), new HandArmMath.Vec(0f, 1f, 0f), new HandArmMath.Vec(0f, 0f, -1f),
+                hwB, hhB, hdB, squeezeP, armHalfX, armHalfZ);
+        float invS = 16f / renderScale;
+        float cy = bodyCenterY() * 16f;
+        var out = new ArrayList<StruggleClearance.ArmBox>(arms.size());
+        for (var arm : arms) {
+            var b = arm.basis();
+            var origin = new Vector3f(
+                    -(arm.pivotX() - centerCam.x()) * invS,
+                    (arm.pivotY() - centerCam.y()) * invS + cy,
+                    -(arm.pivotZ() - centerCam.z()) * invS);
+            var basis = new Matrix3f(
+                    -b.x().x(), b.x().y(), -b.x().z(),
+                    -b.y().x(), b.y().y(), -b.y().z(),
+                    -b.z().x(), b.z().y(), -b.z().z());
+            out.add(new StruggleClearance.ArmBox(origin, basis, armHalfX * invS, HandArmMath.ARM_TIP_BLOCKS * invS, armHalfZ * invS));
+        }
+        return out;
     }
 
-    /** Additive struggle layer over the squeeze pose: body wriggle + thumb push-back + appendage thrashing. */
+    /** Additive struggle layer over the squeeze pose: body wriggle + squeeze/arm-bounded appendage thrashing. */
     private void applyStruggleLayer(YukkuriView entity, float partial) {
         if (squeezeCollapsed) {
-            initStruggleBones();
-            if (struggleBodyBone >= 0) pose[struggleBodyBone][3] += 4f;
-            for (var sb : struggleBones) {
-                int bi = sb.index;
-                // Limp gravity droop at chain roots only so multi-bone locks/braids stay cohesive and never curl onto the arms.
-                if (sb.kind == 0) {
-                    if (sb.depth == 0) {
-                        pose[bi][3] += 4f;
-                        pose[bi][5] += sb.side * 6f;
-                    }
-                } else if (sb.kind == 1) {
-                    pose[bi][5] += sb.side * 28f;
-                } else if (sb.kind == 2) {
-                    pose[bi][3] += 26f;
-                    pose[bi][5] += sb.side * 22f;
-                } else if (sb.kind == 3) {
-                    pose[bi][3] -= 22f;
-                }
-            }
+            struggleClearance().applyCollapsed(pose);
             return;
         }
         if (entity.isDeadOrDying()) return;
@@ -2331,42 +2343,18 @@ public final class YukkuriModel {
         if (strength <= 0.02f) return;
         var motion = SqueezeStruggle.fromSync(strength, entity.squeezeStruggleFlags());
         if (!motion.active()) return;
-        initStruggleBones();
         float seconds = (float) ((entity.level().getGameTime() + partial) / 20.0) + (entity.getId() & 15) * 0.37f;
-        if (struggleBodyBone >= 0) {
-            pose[struggleBodyBone][3] += SqueezeStruggle.bodyPitchDeg(seconds, motion);
-            pose[struggleBodyBone][4] += SqueezeStruggle.bodyYawDeg(seconds, motion);
-            pose[struggleBodyBone][5] += SqueezeStruggle.bodyRollDeg(seconds, motion);
-        }
-        for (var sb : struggleBones) {
-            int bi = sb.index;
-            switch (sb.kind) {
-                case 0 -> { // braids, side locks, cheek hair
-                    float amp = sb.depth == 0 ? 18f : 11f;
-                    float w = SqueezeStruggle.appendageWaveDeg(seconds, motion, sb.side, sb.depth, amp);
-                    pose[bi][3] += w * 0.45f;
-                    pose[bi][5] += w;
-                }
-                case 1 -> { // wings
-                    float w = SqueezeStruggle.appendageWaveDeg(seconds, motion, sb.side, 0, 32f);
-                    pose[bi][4] += w * 1.15f;
-                    pose[bi][5] += w * 0.55f;
-                }
-                case 2 -> { // ears
-                    if (motion.stiffen() && sb.depth == 0) pose[bi][3] += 18f * motion.intensity();
-                    float w = SqueezeStruggle.appendageWaveDeg(seconds, motion, sb.side, sb.depth, sb.depth == 0 ? 14f : 8f);
-                    pose[bi][5] += w;
-                }
-                case 3 -> { // tails
-                    float w = SqueezeStruggle.appendageWaveDeg(seconds, motion, sb.side, sb.depth, sb.depth == 0 ? 22f : 12f);
-                    pose[bi][4] += w * 0.9f;
-                    pose[bi][5] += w * 0.45f;
-                }
-            }
-        }
+        struggleClearance().apply(pose, world, composer, seconds, motion, squeezeState, squeezeFrame(), struggleArms(entity));
+        struggleCleared = true;
     }
 
     private void simulateHair(YukkuriView entity,PoseStack stack,float partial){
+        if(struggleCleared){
+            // Un-squeezed HairSim rings/inertia would drag struggling locks back into the hands or squeezed bulge.
+            var track=hairTracks.get(entity);
+            if(track!=null){for(var state:track.states)state.reset();track.time=Double.NaN;}
+            return;
+        }
         if(hairSims==null){
             int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
             for(int i=0;i<n;i++){names[i]=parts.get(i).name;starts[i]=parts.get(i).start;counts[i]=parts.get(i).count;}
@@ -2526,7 +2514,7 @@ public final class YukkuriModel {
             if ((wear & CareWearRenderer.RAINCOAT) == 0) { raincoatFits.remove(entity); activeCoat = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggleCleared=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
