@@ -21,6 +21,7 @@ sys.dont_write_bytecode = True
 
 EVENT = re.compile(r'\[(?P<cat>[\w-]+)\] (?P<who>\S+) #(?P<id>\d+) uuid=(?P<uuid>[0-9a-f-]{36}) t=(?P<t>\d+) dim=\S+ '
                    r'pos=(?P<x>-?\d+), (?P<y>-?\d+), (?P<z>-?\d+) (?P<msg>[^\n]*)')
+WORLD = re.compile(r'\[(?P<cat>[\w-]+)\] t=(?P<t>\d+) dim=\S+ (?P<msg>[^\n]*)')
 DEATH = re.compile(r'^death settled (?:into|without) remains; cause=(?P<cause>\S+)(?: internal=(?P<internal>\S+))?')
 CORE_HURT = re.compile(r'^core hurt \((?P<cause>[^)]*)\), dying for ')
 KV = re.compile(r'\b(mother|father|partner|child|prey|target|by|killer|attacker)=([0-9a-f-]{36}|null)')
@@ -58,8 +59,10 @@ class Actor:
 
 def read(path, idle_limit=IDLE_LIMIT, observer=None):
     """One pass over the log: actors, deaths, births, kills, idle stretches, rule-free tallies. Returns a dict of raw tables.
-    An optional ``observer`` with ``on_trace(kind, row, actor)`` and ``on_event(cat, match, actor, line)`` receives records
-    from the same pass without changing any census table (used by ``life_record.py``)."""
+    An optional ``observer`` with ``on_trace(kind, row, actor)`` and ``on_event(cat, match, actor, line)`` (plus optional
+    ``on_world(cat, match, line)`` for ``GameplayLog.world`` lines without ``uuid=``) receives records from the same pass
+    without changing any census table (used by ``life_record.py``)."""
+    on_world = getattr(observer, 'on_world', None) if observer is not None else None
     actors, deaths, births, meals, idles = {}, [], [], [], []
     kills, mal_events, mal_seen = [], [], set()
     end_tick = None
@@ -172,6 +175,10 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
                     observer.on_trace(kind, row, a)
                 continue
             if 'uuid=' not in line:
+                if on_world is not None and ' t=' in line and ' dim=' in line:
+                    world = WORLD.search(line)
+                    if world is not None:
+                        on_world(world['cat'], world, line)
                 continue
             found = EVENT.search(line)
             if found is None:
