@@ -43,6 +43,13 @@ public final class EgressPolicy {
         return !inside && (sawReachableFood || sawReachableOpen && !hasHigherBlocked);
     }
 
+    /** Starving with an empty food search and a blocked rim still nearby: a lone reachable floor spot does not prove she is out. */
+    public static boolean isOpenGround(boolean inside, boolean sawReachableFood, boolean sawReachableOpen,
+                                       boolean hasHigherBlocked, boolean fruitless, float nutrition, boolean hasBlockedAim) {
+        boolean open = isOpenGround(inside, sawReachableFood, sawReachableOpen, hasHigherBlocked);
+        return open && !(fruitless && nutrition < STARVING_FALLBACK && !sawReachableFood && hasBlockedAim);
+    }
+
     /** Max shallow-water cells a starving body will cross in one wade route. */
     public static final int MAX_WADE_STEPS = 6;
 
@@ -138,26 +145,57 @@ public final class EgressPolicy {
         return !needsCarry && youngSafeDrop >= drop;
     }
 
-    /** Whether a parent goes by a way some child cannot take and it cannot carry: hunger weighed against staying, the more attached
-     *  holding out longer. With every child coming along nothing holds it. */
+    /** Whether a parent goes by a way some child cannot take and it cannot carry: hunger weighed against attachment and road length.
+     *  Even a maximally attached parent on a long road leaves before starvation frailty (nutrition 10) shuts off her strength. */
     public static boolean goesFromYoung(boolean anyLeftBehind, float nutrition, int attachment) {
-        return !anyLeftBehind || nutrition < STARVING_FALLBACK * (1.0 - 0.8 * Math.clamp(attachment / 100.0, 0.0, 1.0));
+        return goesFromYoung(anyLeftBehind, nutrition, attachment, 0);
     }
 
-    /** Full weighing of self-help options: exit -> dig -> safe jump down -> shallow wade -> charged jump or a step of carried earth
-     *  ({@code over}: whichever the shared chooser priced cheaper, or NONE) -> wait for strength -> rare call. */
+    /** Same as {@link #goesFromYoung(boolean, float, int)}, weighing {@code wayCost} (in walked cells) against hunger. */
+    public static boolean goesFromYoung(boolean anyLeftBehind, float nutrition, int attachment, double wayCost) {
+        if (!anyLeftBehind) return true;
+        double att = Math.clamp(attachment / 100.0, 0.0, 1.0);
+        double road = Math.clamp(wayCost / 40.0, 0.0, 1.0);
+        double hold = 0.65 * att + 0.35 * road;
+        double top = HUNGER_TRIGGER - 2.0;
+        double floor = STARVING_FALLBACK - 3.0;
+        return nutrition < top - (top - floor) * hold;
+    }
+
+    /** True when digging at the same height/anchor without getting out has spent enough effort relative to hunger to yield rank to other means. */
+    public static boolean digYields(int fruitlessDigs, float nutrition) {
+        if (fruitlessDigs <= 0) return false;
+        double urge = Math.clamp((HUNGER_TRIGGER - nutrition) / HUNGER_TRIGGER, 0.0, 1.0);
+        return fruitlessDigs * (1.0 + urge) >= 4.0;
+    }
+
+    /** Full weighing of self-help options: exit -> dig (unless unproductive) -> safe jump down -> shallow wade -> charged jump or a step of carried earth
+     *  ({@code over}: whichever the shared chooser priced cheaper, or NONE) -> dig fallback -> wait for strength -> rare call. */
     public static StepKind chooseAction(boolean canGrief, boolean canDigBody, boolean hasWalkableExit,
                                         boolean hasSoftBlock, boolean hasJumpDown, boolean hasShallowWade, StepKind over,
+                                        boolean hasNearbyKin, float energy, float nutrition,
+                                        int boldness, boolean callsExhausted) {
+        return chooseAction(canGrief, canDigBody, hasWalkableExit, hasSoftBlock, 0, hasJumpDown, hasShallowWade, over,
+                hasNearbyKin, energy, nutrition, boldness, callsExhausted);
+    }
+
+    /** Same as {@link #chooseAction(boolean, boolean, boolean, boolean, boolean, boolean, StepKind, boolean, float, float, int, boolean)},
+     *  yielding {@code DIG}'s top rank to another viable way once {@code fruitlessDigs} shows digging is not getting her higher or out. */
+    public static StepKind chooseAction(boolean canGrief, boolean canDigBody, boolean hasWalkableExit,
+                                        boolean hasSoftBlock, int fruitlessDigs, boolean hasJumpDown, boolean hasShallowWade, StepKind over,
                                         boolean hasNearbyKin, float energy, float nutrition,
                                         int boldness, boolean callsExhausted) {
         if (nutrition >= HUNGER_TRIGGER) return StepKind.NONE;
         if (hasWalkableExit) return StepKind.EXIT;
         float needEnergy = minDigEnergy(nutrition);
-        if (canGrief && canDigBody && hasSoftBlock && energy >= needEnergy) return StepKind.DIG;
+        boolean canDig = canGrief && canDigBody && hasSoftBlock && energy >= needEnergy;
+        boolean digFirst = canDig && !digYields(fruitlessDigs, nutrition);
+        if (digFirst) return StepKind.DIG;
         if (hasJumpDown && (jumpWilling(nutrition, boldness) || callsExhausted)) return StepKind.JUMP;
         if (hasShallowWade && (nutrition < STARVING_FALLBACK || callsExhausted)) return StepKind.WADE;
         if (over == StepKind.LEAP) return StepKind.LEAP;
         if (over == StepKind.EARTH && canDigBody && energy >= needEnergy) return StepKind.EARTH;
+        if (canDig) return StepKind.DIG;
         if (canGrief && canDigBody && hasSoftBlock && energy < needEnergy
                 && (nutrition < STARVING_FALLBACK || callsExhausted || !hasNearbyKin))
             return StepKind.WAIT_ENERGY;

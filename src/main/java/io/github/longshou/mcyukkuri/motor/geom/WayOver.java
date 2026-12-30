@@ -148,6 +148,12 @@ public final class WayOver {
      * behind it. It is read from the ground as it lies, so a stair broken off is taken up where it stands.
      */
     public static Optional<Step> stair(Ground ground, Mover mover, Cell start, Cell goal, boolean carrying) {
+        return stair(ground, mover, start, goal, carrying, c -> true);
+    }
+
+    /** Same as {@link #stair(Ground, Mover, Cell, Cell, boolean)}, skipping any step whose standing cell fails {@code usableStand}. */
+    public static Optional<Step> stair(Ground ground, Mover mover, Cell start, Cell goal, boolean carrying,
+                                         java.util.function.Predicate<Cell> usableStand) {
         if (!mover.hops()) return Optional.empty();
         var walked = walk(ground, mover, start);
         if (!shutIn(walked.keySet(), start, goal)) return Optional.empty();
@@ -159,7 +165,7 @@ public final class WayOver {
                 for (int h = 2; h <= STAIR_TOP; h++) {
                     var top = foot.add(side[0] * h, h, side[1] * h);
                     if (walked.containsKey(top) || !ground.stands(top) || !ground.open(foot.up())) continue;
-                    var step = next(ground, walked, foot, side, h, carrying);
+                    var step = next(ground, walked, foot, side, h, carrying, usableStand);
                     if (step != null && (best == null || step.cost() < best.cost()) && gains(ground, mover, top, goal, before, known))
                         best = step;
                 }
@@ -167,7 +173,8 @@ public final class WayOver {
     }
 
     /** The next block of the stair of height {@code h} that starts from {@code foot} toward {@code side}, or null when none fits. */
-    private static Step next(Ground ground, Map<Cell, Integer> walked, Cell foot, int[] side, int h, boolean carrying) {
+    private static Step next(Ground ground, Map<Cell, Integer> walked, Cell foot, int[] side, int h, boolean carrying,
+                             java.util.function.Predicate<Cell> usableStand) {
         var height = new int[h];
         int column = 0, lowest = Integer.MAX_VALUE, blocks = 0;
         for (int m = 1; m < h; m++) {
@@ -183,7 +190,7 @@ public final class WayOver {
         if (column == 0) return null;
         var cell = foot.add(side[0] * column, lowest, side[1] * column);
         var stand = foot.add(side[0] * (column - 1), height[column - 1], side[1] * (column - 1));
-        if (!walked.containsKey(stand) || Math.abs(cell.y() - stand.y()) > 1 || !ground.holds(cell)) return null;
+        if (!walked.containsKey(stand) || !usableStand.test(stand) || Math.abs(cell.y() - stand.y()) > 1 || !ground.holds(cell)) return null;
         // Only a stair she can finish: the top block of each column is laid from the top of the one before, with earth in reach there.
         for (int m = 2; m < h; m++) {
             var later = foot.add(side[0] * (m - 1), m - 1, side[1] * (m - 1));

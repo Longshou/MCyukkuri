@@ -118,6 +118,11 @@ public final class ForageGoal extends DriveGoal {
     public int searchTicks() { return running && target == null && !attendingHolder ? elapsed : 0; }
     /** Pure read of whether this body remembers an empty search on its current ground. */
     public boolean fruitlessSearch() { return fruitless.held(); }
+    /** Pure read of whether a recent food scan already failed to route to {@code pos}. */
+    public boolean isUnreachable(BlockPos pos) {
+        Long until = unreachablePlants.get(pos);
+        return until != null && entity.level().getGameTime() < until;
+    }
     /** True once a wild search came up empty (until food is found or nutrition recovers above seek threshold). */
     public boolean desperateForWaste() { return fruitless.everEmpty(); }
     /** Forget an empty-search memory once the body itself altered the ground around it. */

@@ -155,4 +155,13 @@ class WayOverTest {
         var step = WayOver.stair(pit, mover(0), START, outside(2), true).orElseThrow();
         assertEquals(1, step.blocks());
     }
+
+    @Test
+    void stairSkipsBlockedStandAndPicksAnotherSide() {
+        var pit = new Pit(2, 2, c -> true);
+        var blocked = WayOver.stair(pit, mover(0), START, outside(2), false).orElseThrow().stand();
+        var alt = WayOver.stair(pit, mover(0), START, outside(2), false, c -> !c.equals(blocked)).orElseThrow();
+        assertFalse(alt.stand().equals(blocked));
+        assertTrue(pit.takes(alt.source()) && pit.holds(alt.cell()));
+    }
 }
