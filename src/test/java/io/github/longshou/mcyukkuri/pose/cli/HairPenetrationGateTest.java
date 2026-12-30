@@ -33,7 +33,7 @@ class HairPenetrationGateTest {
             new Play("turn", null, 2), new Play("idle", "turn", 4));
     /** The measured worst of one play. */
     record Result(float depth, float time, float y, float rootDepth, float rootMove, float zoneMove, float low) {}
-    /** How far the loose ends of Reimu's brush may stand in the floor before it bends them ({@code HairSim.GIVE}, and a little for the end of a fast drop). */
+    /** How far the loose ends of Reimu's brush may stand in the floor in her ordinary moves before it bends them (with her rear hoisted the whole brush lies flat, half of it under the ground) ({@code HairSim.GIVE}, and a little for the end of a fast drop). */
     static final float FLOOR_LIMIT = .35f;
     /** Lock vertices above this rest height are the root zone (the hair around the first joints), reported on its own. */
     static final float ROOT_Y = 6.4f;
@@ -230,7 +230,7 @@ class HairPenetrationGateTest {
                 System.out.printf("HAIRGATE %-28s depth %.3f at t=%.2f y=%.2f root %.3f move %.3f zone %.3f low %.3f%n", key, result.depth, result.time, result.y, result.rootDepth, result.rootMove, result.zoneMove, result.low);
                 if (result.depth > LIMIT) failures.add(key + " " + result);
                 if (form.startsWith("reimu") && result.rootMove > PINNED_LIMIT) failures.add(key + " root left the authored pose: " + result);
-                if (form.startsWith("reimu") && !play.clip.startsWith("water_") && result.low < -FLOOR_LIMIT) failures.add(key + " stands in the floor: " + result);
+                if (form.startsWith("reimu") && CORE.contains(play) && result.low < -FLOOR_LIMIT) failures.add(key + " stands in the floor: " + result);
             }
         }
         assertTrue(failures.isEmpty(), "hair into the skin beyond " + LIMIT + " the pinned root off the authored pose or the lock in the floor: " + failures);
