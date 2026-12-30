@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.motor.BodyRoll;
 import io.github.longshou.mcyukkuri.motor.TimelineClock;
 import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.nbt.CompoundTag;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
@@ -140,12 +141,17 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         return textureAt(entity, expression(entity));
     }
 
+    /** What a squeezed body shows while it fights the hand (OperationLife). */
+    private static final Set<String> STRUGGLING = Set.of(StateOverrides.face("operation.grip"), "squeezed_frown", "squeezed_sob");
+
     private static String expression(YukkuriView entity) {
         if ((entity.visibleSigns() & BodySigns.DYING) != 0 && entity.contactPose().equals("GRIP")) {
             // Immediate death face: blank lifeless eyes during last words, shut eyes in silent limp death, once the last filling is out.
             return FillingLumps.gushing(entity) ? "squeezed_sob" : entity.level().getGameTime() < entity.speechEnd() ? "dying_blank" : "dying_closed";
         }
         String face = ParentCarryPresentation.expression(entity, entity.getExpressionId());
+        // The face of the struggle is held through a whole burst; between two bursts she has no breath left for it.
+        if (STRUGGLING.contains(face) && entity.contactPose().equals("GRIP") && YukkuriModel.struggleSpent(entity)) face = StateOverrides.face("operation.grip_spent");
         if (FaceLibrary.openMouth(face) && !ParentCarryPresentation.openingMouth(entity)
                 && !StateOverrides.face("death").equals(face)) {
             if (HeldItemPresentation.stashedFull(entity)) face = StateOverrides.face("mouth.full_worried");

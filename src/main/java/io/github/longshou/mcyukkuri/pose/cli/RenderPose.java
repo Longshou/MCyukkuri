@@ -418,6 +418,7 @@ final class RenderPose implements Overlays.Contact {
             float kg=sq.has("keptGrip")?sq.get("keptGrip").getAsFloat():0f;
             float kc=sq.has("keptClamp")?sq.get("keptClamp").getAsFloat():0f;
             squeezeState=new SqueezeDeform.State(mode,pressure,kg,kc,sq.has("heave")?sq.get("heave").getAsFloat():0f);
+            if(sq.has("wring")){var by=Rig.floats(sq.getAsJsonArray("wring"));squeezeState=squeezeState.wrung(new SqueezeDeform.Wring(by[0],by[1],by[2]));}
         }
         bend=new ReviewMarks.Bend(squeezeState,squeezeFrame,request.has("cheekFill")?request.get("cheekFill").getAsFloat():0);
         if(request.has("squeezeMarks")&&request.get("squeezeMarks").isJsonArray()){

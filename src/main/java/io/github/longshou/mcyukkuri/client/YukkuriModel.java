@@ -2350,12 +2350,21 @@ public final class YukkuriModel {
             if (!wanted.active()) return;
             struggles.put(entity, held = new StruggleLimbs.Held(entity.getId()));
         }
-        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted)) {
+        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted, entity.growthScale() * entity.getScale())) {
             struggles.remove(entity);
             return;
         }
         struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), struggleArms(entity, stack, partial), hangingCloth(accessory));
+        StruggleDrops.fling(entity, held.flung());
+        squeezeState = squeezeState.wrung(held.wring());
+        squeezeCheekFill = Math.max(squeezeCheekFill, held.cheeks());
         struggling = true;
+    }
+
+    /** Whether this body has given up struggling for now and hangs panting in the hand. */
+    static boolean struggleSpent(YukkuriView entity) {
+        var held = struggles.get(entity);
+        return held != null && held.rhythm().spent();
     }
 
     /** The headwear this frame draws, for the strands to hang clear of: whole, or the quilt of a broken table wrapped round her. */
