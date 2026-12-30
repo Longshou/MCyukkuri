@@ -9,7 +9,7 @@
   },
   "inputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5098bfee4290f80e6ea321bbeb221a1dc0f748dc",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "4d2ff9b0d391f922a978545eb919790b93e2e287",
       "standards/yukkuri-library/presentation/placement-fit/README.md": "c11382d4612c26f7d7dbc0fb0254231c665aacac",
       "standards/yukkuri-library/presentation/placement-fit/SIDE-LOCKS.md": "d935aabd9d55927ec19857f255f963b5c308632f",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "ad06279cbb46595cf8a368563a42867edeaafaaa",
@@ -75,7 +75,7 @@
       "art/source/standard-runtime/house_marisa/textures/": "677093cc5397aabbbdaeb1315fae244b9977f8ba8b493e088626d980dd6f2920",
       "art/source/standard-runtime/house_reimu/textures/": "80d8eb458337ca6909f86a19d3b47df0d309c3070c6d30e027909c8de01c2686",
       "scripts/": "e6a82b1993ac7a312b57c7cb239fcec57483f32d867cf4ac3ef24b3d40c3b5a4",
-      "src/main/resources/assets/mcyukkuri/textures/": "ee9747296a2b0a9dc3f25d6e64da48113e7286fd3e4d60b36e965da29e9dd815",
+      "src/main/resources/assets/mcyukkuri/textures/": "fc14867605901d75d1309918ba0d750983b45a84380fdfd37b52e5b8014797bc",
       "standards/yukkuri-library/body-standard/features/hair-chains/": "6b17672a0da85fbf70435dce22b1866d2b65329bcc28843be56412e405681fa2",
       "standards/yukkuri-library/expressions/": "24e0ebd41654dcc14325b1b81442ee782ac50f968afefb90886270a2a38bdbf5",
       "standards/yukkuri-library/presentation/": "5964c06f6fb96c8596c7b6916577ce0b21172358698c9353127a565030e95b63",
