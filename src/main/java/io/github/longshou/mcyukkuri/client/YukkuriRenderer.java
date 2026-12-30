@@ -239,6 +239,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(entity.stemDepletionWarning()&&!entity.getAnimationId().equals("tremble"))
                 pose.mulPose(Axis.ZP.rotationDegrees(2*Mth.sin((entity.ageTicks()+partialTick)*1.7f)));
             pose.scale(entity.getScale(),entity.getScale(),entity.getScale());
+            // Her size alone: whatever scales the picture unevenly after this squashes her body but not the shell or table she has on.
+            var unsquashed=new Matrix3f(pose.last().pose()).scale(entity.growthScale());
             // Keep the body, badges, carried items and stem family under the same daily-motion transform.
             if(!hatCarrier&&!carried)dailyMotion(entity,partialTick,pose);
             pose.pushPose();pose.scale(entity.growthScale(),entity.growthScale(),entity.growthScale());
@@ -440,6 +442,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             model.setSqueeze(squeezeState);
             model.setSqueezeCollapsed(dyingGrip);
             try {
+            model.setStretch(unsquashed.invert().mul(new Matrix3f(pose.last().pose())));
             toolContact=model.renderLiving(operated||behavior.equals(Behaviors.SLIDE_DOWN)?"idle":action, operated?0:clock, pose, buffer, packedLight, overlay,
                     entity.hasVisibleAccessory(), operated?Behaviors.IDLE:behavior,phaseTicks,entity.visibleHairLoss(),entity,expression,buffers,wallClearance,
                     adultPose,mode,partialTick);

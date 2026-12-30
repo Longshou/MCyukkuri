@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.IntFunction;
+import java.util.function.UnaryOperator;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -294,7 +296,7 @@ class StruggleLimbsTest {
      * How deep the drawn quilt and board lie inside the pieces of the braid: they are blocks, so a braid that cuts the cloth with its thickness counts as much
      * as one whose middle goes through.
      */
-    private static float cut(OfflineModel model, List<float[]> cloth, Matrix4f bound) {
+    private static float cut(OfflineModel model, List<float[]> cloth, UnaryOperator<Vector3f> hang, IntFunction<Vector3f> drawn) {
         var braid = new ArrayList<List<float[]>>();
         for (var raw : model.data.getAsJsonArray("parts")) {
             var p = raw.getAsJsonObject();
@@ -302,7 +304,7 @@ class StruggleLimbsTest {
             int start = p.get("start").getAsInt(), count = p.get("count").getAsInt();
             var corners = new Vector3f[count];
             var middle = new Vector3f();
-            for (int i = 0; i < count; i++) middle.add(corners[i] = new Vector3f(model.skin(start + i)));
+            for (int i = 0; i < count; i++) middle.add(corners[i] = drawn.apply(start + i));
             middle.div(count);
             var faces = new ArrayList<float[]>();
             for (int f = 0; f + 2 < count; f += 3) {
@@ -317,7 +319,7 @@ class StruggleLimbsTest {
         float worst = 0;
         var point = new Vector3f();
         for (var at : cloth) {
-            bound.transformPosition(point.set(at[0], at[1], at[2]));
+            point.set(hang.apply(new Vector3f(at[0], at[1], at[2])));
             for (var faces : braid) {
                 float deep = Float.MAX_VALUE;
                 for (var f : faces) {
@@ -328,6 +330,25 @@ class StruggleLimbsTest {
             }
         }
         return worst;
+    }
+    /**
+     * The same as the game draws it in the hands: the braid squeezed and held outside, and the headwear unbent, moved as one piece with her head. A broken
+     * table is soft quilt round her and is measured before the squeeze.
+     */
+    private static float cut(InHand held, List<float[]> cloth, boolean wrapped, int bound) throws Exception {
+        var model = held.model;
+        var rigid = wrapped ? null : model.rigid();
+        if (rigid == null) return cut(model, cloth, p -> model.world[bound].transformPosition(p), model::skin);
+        rigid.pose((v, p) -> RigidPartsTest.carry(model, held.squeeze, held.frame, v, p), null);
+        int table = drawnHeadwear(model, false).get(0)[0];
+        var from = new Vector3f();
+        return cut(model, cloth, p -> { rigid.place(table, p); return p; }, v -> {
+            var at = model.skin(v);
+            from.set(at);
+            held.squeeze.warp(held.frame, at);
+            rigid.keep(from, true, at);
+            return at;
+        });
     }
     /** Points all over the drawn headwear at rest, three tenths of a unit apart. */
     private static List<float[]> points(OfflineModel model, boolean wrapped) throws Exception {
@@ -354,7 +375,7 @@ class StruggleLimbsTest {
     }
     /** The snail shell is a dome, not a hanging cloth: the same outline keeps the braid under its rim, a corner of a block still touching it. */
     @Test void theBraidHangsClearOfTheShell() throws Exception {
-        hangsClear("marisa_tsumuri", false, .25f);
+        hangsClear("marisa_tsumuri", false, .12f);
     }
     /** Struggles one form in the hands; the drawn headwear may lie no deeper than {@code most} inside the braid. */
     private static void hangsClear(String form, boolean wrapped, float most) throws Exception {
@@ -380,7 +401,7 @@ class StruggleLimbsTest {
         float before = 0;
         for (int f = 0; f < 2 * FPS; f++) {
             blind.step(f, BOLD);
-            if (f % 4 == 0) before = Math.max(before, cut(model, points, model.world[bound]));
+            if (f % 4 == 0) before = Math.max(before, cut(model, points, p -> model.world[bound].transformPosition(p), model::skin));
         }
         assertTrue(before > most, "the unheld braid cuts only " + before);
         for (float pressure : new float[]{.2f, .9f}) for (float scale : new float[]{.62f, 1}) for (var motion : List.of(BOLD, TIMID)) {
@@ -402,7 +423,7 @@ class StruggleLimbsTest {
                 }
                 last.set(end);
                 if (f % 3 != 0) continue;
-                cut = Math.max(cut, cut(model, points, model.world[bound]));
+                cut = Math.max(cut, cut(held, points, wrapped, bound));
                 if (f % 15 != 0) continue;
                 var surface = surface(model, body);
                 for (int i = 0; i < rest.length; i++) skin = Math.max(skin, depth(model, mine.get(i), surface) - rest[i]);

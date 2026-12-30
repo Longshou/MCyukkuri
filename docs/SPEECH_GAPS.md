@@ -6,17 +6,13 @@
 
 本轮 A 类已全部清零。
 
-## B 类：台词已经写了，但正常游玩几乎或永远听不到（7 项）
+## B 类：台词已经写了，但正常游玩几乎或永远听不到（1 项）
+
+B03–B08 已在本轮修复并移除（`predator_screech` 俯冲威吓与低频静音 `idle`、改名压力随性格 2–3 次递进、玩偶偏好改按喜好与心情全种族开放、短途散步按心情与距离触发 `walk_enjoy`、清理唯一被遮蔽共享句 `sc_gentle_1` 并确认 `welcoming`/`insolent`/`careful` 已发射、补齐 33 个宠物/主人事件的 `owner_bro`/`owner_sis`/`owner_master` 变体）。
 
 | 编号 | 玩家看到或漏掉什么 | 什么时候发生 | 章节 | 证据 | 工作量 |
 | --- | --- | --- | --- | --- | --- |
-| B01 | 一大批社交/宠物/聚落/广场场景在自动实跑里为 0 次（如宠物吹嘘、盘问、立家规/认错、护粮、商店、考试、徽章广场、帽船储粮、吵架和好、农田偷摘等），玩家日常很难撞见或需专项试玩确认门槛。 | 常规游玩与自动化跑图期间 | `pet_* / town_* / social_pile_thief / social_quarrel_makeup / colony_home_forage / water_boat_voyage` | `docs/SPEECH_SCENES.md (全表实跑统计)` | 大 |
-| B03 | 捕食种俯冲威吓尖啸（`predator_screech`）和日常闲置自言自语（`idle`）在代码里根本没有调用语音，写了台词玩家也永远听不到。 | 捕食种扑猎、或油库里安静发呆时 | `predator_life / daily_idle_greet` | `Behaviors.java:191; NativeDialogue.java:341` | 小 |
-| B04 | 改名压力阈值偏高（连击窗口 25 秒、需连改 4 次以上），正常游玩几乎永远听不到崩溃绝望那两档改名台词。 | 玩家连续反复给同一只油库里改名时 | `player_rename_shaken` | `Naming.java / ForcedCall (语料记录)` | 小 |
-| B05 | 非魔理沙种族永远不会触发对玩偶说话（`doll_talk`），因为代码把喜欢玩偶的种族硬限定在灵梦与魔理沙。 | 爱丽丝、帕秋莉、橙、妖梦、蕾米、芙兰接触玩偶时 | `daily_thing_san` | `KeepsakeLife.java:743 (Keepsakes.fond)` | 小 |
-| B06 | 散步要连续走满整整 192 格才触发一次享受散步（`walk_enjoy`），短途遛弯的宠物几乎永远说不出开心散步的话。 | 玩家牵绳带宠物短途散步时 | `player_leash_walk` | `PetWalk.java:123` | 小 |
-| B07 | 部分旧台词库存在严重「键遮蔽」或不可达标签（如 `player_scold_soothe` 47 键、`player_leash_walk` 21 键、`player_voice_cmd` 17 键、`daily_lane_yield` 8 键、以及 `welcoming`/`insolent`/`careful` 等未发射标签），写了也不会被选中。 | 选句阶段 | `player_scold_soothe / player_leash_walk / player_voice_cmd / family_care_feed` | `art/dialogue/speech-tiers.json & situation.json` | 中 |
-| B08 | 多章宠物互动（被骂/安抚、改名、立家规、吹嘘、盘问、请求、放下/遗弃、被打伤求饶等）虽有固定主人称呼机制，但仍大量缺 `owner_bro`/`owner_sis`/`owner_master` 变体，玩家选好称呼后很多瞬间会退回泛称。 | 选定大哥哥/大姐姐/主人后日常互动时 | `player_* / pet_* / combat_hurt_flee` | `DialogueStyle.java; PetRequests.java:196; Conscience.java` | 大 |
+| B01 | 对白事件在代码里均可到达（`check_dialogue_live.py --check` 全通）；`behaviour-1230/{partly,never}.tsv` 中自动实跑 0 次的场景多属需玩家/设施/环境触发（A 类）、极罕见、日志匹配器口径问题（D 类，如 `colony_hunt`/`colony_migrate`/`colony_ration`/`family_migrate`/`thunder_captain`），或行为层门槛（B/C 类，如 `afloat_family_gather`/`shore_capsized`/`predator_boat`/`worn_hat_boat`/`mold` 等），不属于台词缺口。 | 常规游玩与自动化跑图期间 | `pet_* / town_* / social_pile_thief / social_quarrel_makeup / colony_home_forage / water_boat_voyage` | `F:/yukkuri/.local/refactor/records/behaviour-1230/{partly,never}.tsv` | 大 |
 
 ## C 类：设定卡要求、但目前缺少的反应（3 项）
 

@@ -96,6 +96,9 @@ final class RenderPose implements Overlays.Contact {
     private final HairReplay hair;
     private final float[] blendFrom;
     private final ClipBlend clipBlend;
+    /** The hard things this form wears or lives in, or null; placed for the frame being drawn, and whether the ones on the head are on it. */
+    private final RigidParts rigid;
+    private boolean rigidPosed,rigidWorn;
     RenderPose(JsonObject request) {
         data=request.getAsJsonObject("model");
         if(request.has("fit")&&!request.get("fit").isJsonNull())Splice.fit(data,request.getAsJsonObject("fit"),hash->true);
@@ -144,6 +147,7 @@ final class RenderPose implements Overlays.Contact {
             BrimTip.crown(rest,ranges((name,bone)->ornament(name)&&(hatBone<0||!Rig.descends(bones,bone,hatBone)))),
             BrimTip.crown(rest,ranges((name,bone)->ornament(name)&&hatBone>=0&&Rig.descends(bones,bone,hatBone)))};
         hair=HairReplay.of(data.get("id").getAsString(),bones,rest,bindings,partNames,partStarts,partCounts);
+        rigid=RigidParts.of(data.get("id").getAsString(),partNames,partStarts,partCounts,bindings,rest,bones);
         shape=Belly.of(data.get("id").getAsString());hold=BellyHold.of(data.get("id").getAsString(),bones,defaults);
         blendFrom=new float[bones.length*9];
         clipBlend=new ClipBlend(bones,bindings,partList);
@@ -317,7 +321,21 @@ final class RenderPose implements Overlays.Contact {
     }
     private Vector3f skin(int i){return skin(i,world);}
     private Vector3f skin(int i,Matrix4f[] bones){var p=new Vector3f();Skin.base(i,p,scratch,source,bindings,bones,retention>0?retain:null,puff,offsets,features,featureTransforms);return p;}
-    private Vector3f deformed(int i){var p=belly>0?grown(i):skin(i);bend.apply(p);return p;}
+    private Vector3f deformed(int i){
+        if(held(i)){var p=new Vector3f();rigid.placed(i,p);return p;}
+        var p=belly>0?grown(i):skin(i);bend.apply(p);
+        if(rigidPosed&&rigidWorn)rigid.keep(belongs(i),WallYield.strand(bones,bindings[i].first()),p);
+        return p;
+    }
+    private boolean held(int i){return rigidPosed&&rigid.holds(i);}
+    /** Where a soft vertex belongs before any squeeze: a swinging strand where its bones put it, everything else at rest. */
+    private Vector3f belongs(int i){return WallYield.strand(bones,bindings[i].first())?skin(i):new Vector3f(rest[i*8],rest[i*8+1],rest[i*8+2]);}
+    private void carry(int vertex,Vector3f point){
+        Skin.blend(point,scratch,bindings[vertex],world);
+        if(features[vertex]>=0)featureTransforms[features[vertex]].transformPosition(point);
+        if(belly>0)shape.swell(point,new Vector3f(rest[vertex*8],rest[vertex*8+1],rest[vertex*8+2]),world[root],rootInverse,hatGroup[vertex]?belly*hatShare:belly,contraction,layers[vertex],bowing);
+        bend.apply(point);
+    }
     /** The three corners of the drawn triangle that starts at vertex {@code first}, before or after the squeeze. */
     Vector3f[] corners(int first,boolean squeezed){return squeezed?new Vector3f[]{deformed(first),deformed(first+1),deformed(first+2)}
             :new Vector3f[]{skin(first),skin(first+1),skin(first+2)};}
@@ -463,6 +481,7 @@ final class RenderPose implements Overlays.Contact {
             skinLight.update((i,point)->point.set(skin(i,straight==null?world:straight)),straight==null?null:trunkLight);
         }
         rideBelly();
+        rigidPosed=false;
         posed=true;headFrame.set(world[headBone]);hatFrame.set(world[hatBone<0?headBone:hatBone]);
         float scale=request.get("scale").getAsFloat();float[] output=new float[rest.length];
         // A wall beside the body: the entity's yaw turns the output, and with "yield" the loose parts give way as in the game.
@@ -491,6 +510,7 @@ final class RenderPose implements Overlays.Contact {
         Matrix4f wallToLocal=new Matrix4f(localToWall).invert();
         boolean coated=request.has("raincoat")&&!request.get("raincoat").isJsonNull()&&raincoat(request.getAsJsonObject("raincoat"));
         boolean packed = request.has("vertexFormat") && request.get("vertexFormat").getAsString().equals("float32le");
+        if(rigid!=null){rigidWorn=worn==null;rigid.pose(this::carry,null);rigidPosed=true;}
         JsonObject squeezeParts=bend.active()?new JsonObject():null;
         for(int pi=0;pi<data.getAsJsonArray("parts").size();pi++){
             var part=data.getAsJsonArray("parts").get(pi).getAsJsonObject();
@@ -508,8 +528,8 @@ final class RenderPose implements Overlays.Contact {
             boolean skipTent=origName.startsWith("face_")||origName.contains("puff");
             if (worn != null && replaced.stream().anyMatch(origName::startsWith)) continue;
             // The wall itself hides what the game cuts off a rigid hat (client/WallCut).
-            boolean pressed=loose&&!OfflineModel.group(origName).equals("hat");
-            for(int i=start;i<end;i++){var p=deformed(i);if(coated)raincoat.clear(i,p);if(yield&&wallYield!=null)wallYield.apply(i,p);
+            boolean pressed=loose&&!OfflineModel.group(origName).equals("hat")&&!held(start);
+            for(int i=start;i<end;i++){var p=deformed(i);if(coated&&!held(i))raincoat.clear(i,p);if(yield&&wallYield!=null)wallYield.apply(i,p);
                 if(layered&&rear!=null)rear.transformPosition(p);
                 p.mul(scale);
                 if(wantPaper&&!skipTent){
@@ -542,7 +562,7 @@ final class RenderPose implements Overlays.Contact {
                 }else if(a.length()>1e-8f){a.normalize();for(int j=0;j<3;j++){output[k+j*8+5]=a.x;output[k+j*8+6]=a.y;output[k+j*8+7]=a.z;}}
             }
             if(smooth)smooth(output,start,end,puff);
-            if(squeezeParts!=null&&!loose&&(!coated)){
+            if(squeezeParts!=null&&!loose&&(!coated)&&!held(start)){
                 float maxEdge=LeashRing.bodySurface(origName)||origName.startsWith("face_")?SqueezeDeform.skinSubdivEdge(squeezeFrame)
                         :SqueezeDeform.otherSubdivEdge(squeezeFrame);
                 float maxEdgeSq=maxEdge*maxEdge;
@@ -566,6 +586,9 @@ final class RenderPose implements Overlays.Contact {
                     final var sqTurn=turn;
                     final boolean applyLayer=layerLift>0;
                     var sa=new Vector3f();var sb=new Vector3f();var sc=new Vector3f();var nrm=new Vector3f();var eTmp=new Vector3f();
+                    final boolean keeps=rigidPosed&&rigidWorn,strand=keeps&&WallYield.strand(bones,bindings[i].first());
+                    final Vector3f[] from=keeps?new Vector3f[]{belongs(i),belongs(i+1),belongs(i+2)}:null;
+                    var at=new Vector3f();
                     SqueezeDeform.subdivideByEdge(p0,p1,p2,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
                             (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
                                 sa.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
@@ -574,6 +597,11 @@ final class RenderPose implements Overlays.Contact {
                                 bend.apply(sa);
                                 bend.apply(sb);
                                 bend.apply(sc);
+                                if(keeps){
+                                    rigid.keep(at.set(from[0]).mul(a0).fma(a1,from[1]).fma(a2,from[2]),strand,sa);
+                                    rigid.keep(at.set(from[0]).mul(b0).fma(b1,from[1]).fma(b2,from[2]),strand,sb);
+                                    rigid.keep(at.set(from[0]).mul(c0).fma(c1,from[1]).fma(c2,from[2]),strand,sc);
+                                }
                                 if(applyLayer){sa.add(cardDir);sb.add(cardDir);sc.add(cardDir);}
                                 sa.mul(scale);sb.mul(scale);sc.mul(scale);
                                 if(sqTurn!=null){sqTurn.transformPosition(sa);sqTurn.transformPosition(sb);sqTurn.transformPosition(sc);}
