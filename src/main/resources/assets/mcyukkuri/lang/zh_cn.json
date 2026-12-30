@@ -76,6 +76,8 @@
   "mark.mcyukkuri.hint": "看到不对的地方按 %s「记一笔」，自动留住前 30 秒。",
   "mark.mcyukkuri.welcome_hint": "看到不对的地方按 %s「记一笔」（自动留住前 30 秒和截图，可补一句话）。",
   "mark.mcyukkuri.unavailable": "当前服务器无法记录标记。",
+  "debug_record.mcyukkuri.chat": "调试录像已开启，本局记录保存在：%s",
+  "debug_record.mcyukkuri.badge": "调试录像",
   "wheel.mcyukkuri.group.warm": "亲近",
   "wheel.mcyukkuri.group.talk": "问话",
   "wheel.mcyukkuri.group.discipline": "管教",

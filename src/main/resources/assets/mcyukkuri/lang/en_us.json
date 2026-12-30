@@ -76,6 +76,8 @@
   "mark.mcyukkuri.hint": "Press %s to mark an odd moment (saves the last 30 s).",
   "mark.mcyukkuri.welcome_hint": "Press %s to mark an odd moment (keeps the last 30 s and a screenshot; add one line if you like).",
   "mark.mcyukkuri.unavailable": "Marks are unavailable on this server.",
+  "debug_record.mcyukkuri.chat": "Debug recording is ON. This session is saved to: %s",
+  "debug_record.mcyukkuri.badge": "REC DEBUG",
   "wheel.mcyukkuri.group.warm": "Closeness",
   "wheel.mcyukkuri.group.talk": "Questions",
   "wheel.mcyukkuri.group.discipline": "Discipline",

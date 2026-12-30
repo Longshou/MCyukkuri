@@ -76,6 +76,8 @@
   "mark.mcyukkuri.hint": "気になる時は %s で直前 30 秒を記録できます。",
   "mark.mcyukkuri.welcome_hint": "気になる時は %s で直前 30 秒とスクショを記録できます（一言メモ任意）。",
   "mark.mcyukkuri.unavailable": "このサーバーでは記録できません。",
+  "debug_record.mcyukkuri.chat": "デバッグ録画が有効です。今回の記録先：%s",
+  "debug_record.mcyukkuri.badge": "デバッグ録画",
   "wheel.mcyukkuri.group.warm": "ふれあい",
   "wheel.mcyukkuri.group.talk": "声かけ",
   "wheel.mcyukkuri.group.discipline": "しつけ",
