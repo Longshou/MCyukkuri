@@ -76,20 +76,10 @@ def mesh(entry, triangles, keep):
     return dict(entry, inplace=False, vertices=vertices, weights=weights, indices=indices)
 
 
-def tube(entry, chains):
-    """The paper tube on its own joint, between the heights the design gives it."""
-    bone = chains['left' if entry['name'].endswith('-1') else 'right'][1+next(k for k, j in enumerate(locks.JOINTS) if j[0] < locks.TUBE[1]+.3)]
-    v = list(entry['vertices'])
-    low, high = 1.73, 4.0
-    v[1::5] = [round(locks.TUBE[0]+(y-low)*(locks.TUBE[1]-locks.TUBE[0])/(high-low), 5) for y in v[1::5]]
-    return dict(entry, vertices=v, weights=[bone, bone, 0]*(len(v)//5))
-
-
 def drafted(model, fit, sheet):
     model, chains = joints(model)
     parts = locks.build(chains, follow(model), sheet)
-    entries = [mesh(e, parts[e['name']], e['name'].startswith('forehead_root')) if e['name'] in parts
-               else tube(e, chains) if e['name'].startswith('cuff_') else e for e in fit['parts']]
+    entries = [mesh(e, parts[e['name']], e['name'].startswith('forehead_root')) if e['name'] in parts else e for e in fit['parts']]
     return model, dict(fit, parts=entries)
 
 

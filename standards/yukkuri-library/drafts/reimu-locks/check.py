@@ -1,8 +1,8 @@
 """Measure the draft locks (build.py) at rest and in motion, in the poses the game draws (its hair simulation included).
 
 check.py [today|new ...] [scale], the scale of a young body (.2 a baby); depths are in units of the body itself. Per clip: deepest lock vertex in the skin, in the ribbon and in the other lock, lowest lock vertex and
-the share of the temple behind the root that no hair covers, seen from the side, 3/4 and behind. Static: strands that share a
-plane, and hair that leaves the paper tube.
+the share of the temple behind the root that no hair covers, seen from the side, 3/4 and behind. Static: pieces that share a
+plane, and hair that leaves the sleeve.
 """
 from base64 import b64decode
 from concurrent.futures import ThreadPoolExecutor
@@ -21,26 +21,33 @@ import locks
 PLAYS = (('idle', None, 1), ('hop', 'hop', 2.4), ('rump_dance', None, 2.4), ('side_bend', None, 2.36), ('mood_flutter', None, 2),
          ('waddle', 'walk', 3), ('idle', 'turn', 3.4), ('puff', None, 2.8), ('joy_jump', None, 1.6), ('water_flail', None, 1.6))
 FPS = 20   # as the films of the page
-TUBE = 6.33, 7.53, -4.34, -2.78
 
 
 def planes():
-    """Pairs of strands with faces on one plane that overlap there, and hair that is not inside the tube."""
-    strands = [locks.dense(rows) for _, rows, _ in locks.strands()]
-    faces = [numpy.array([[p[:3] for p in tri] for tri in locks.sweep(rows, (0, 0))]) for rows in strands]
+    """Pairs of pieces with faces on one plane that overlap there, and hair of the brush that comes out of the sleeve above its frill."""
+    strands = [(part, locks.dense(rows)) for part, rows, _ in locks.strands()]
+    pieces = [(f'{part} {i}', locks.sweep(rows, (0, 0))) for i, (part, rows) in enumerate(strands)]
+    pieces += [(part, faces((0, 0))) for part, _, faces in locks.sleeve() if part != 'cuff_hem']
+    hem = next(list(faces((0, 0))) for part, _, faces in locks.sleeve() if part == 'cuff_hem')
+    pieces += [(f'frill {k//12}', hem[k:k+12]) for k in range(0, len(hem), 12)]
+    faces = [(name, numpy.array([[p[:3] for p in tri] for tri in triangles])) for name, triangles in pieces]
     found = []
-    for (i, a), (j, b) in combinations(enumerate(faces), 2):
+    for (one, a), (two, b) in combinations(faces, 2):
+        if (a.max((0, 1)) < b.min((0, 1))).any() or (b.max((0, 1)) < a.min((0, 1))).any():
+            continue
         for tri in a:
             n = numpy.cross(tri[1]-tri[0], tri[2]-tri[0])
             n /= numpy.linalg.norm(n)
             for other in b[(numpy.abs((b-tri[0]) @ n) < .012).all(1)]:
                 axes = [numpy.cross(n, e) for t in (tri, other) for e in (t[1]-t[0], t[2]-t[1], t[0]-t[2])]
                 if all(min((tri @ x).max(), (other @ x).max())-max((tri @ x).min(), (other @ x).min()) > .02*numpy.linalg.norm(x) for x in axes):
-                    found.append(f'strands {i} and {j} share a plane at '+','.join(f'{v:.2f}' for v in other.mean(0)))
-    for i, rows in enumerate(strands):
+                    found.append(f'{one} and {two} share a plane at '+','.join(f'{v:.2f}' for v in other.mean(0)))
+    wide, deep = locks.SLEEVE[0][1:]
+    for i, (part, rows) in enumerate(strands):
         for y, x, z, w, d in rows:
-            if locks.TUBE[0] <= y <= locks.TUBE[1] and not (TUBE[0] <= x-w and x+w <= TUBE[1] and TUBE[2] <= z-d and z+d <= TUBE[3]):
-                found.append(f'strand {i} leaves the tube at {y}')
+            cx, cz = locks.axis(y)
+            if part == 'lock_tip' and y > locks.HEM+.2 and (abs(x-cx)+w > wide or abs(z-cz)+d > deep):
+                found.append(f'{part} {i} leaves the sleeve at {y}')
     return sorted(set(found))
 
 

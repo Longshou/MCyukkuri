@@ -1,11 +1,12 @@
-"""Reimu's side locks grown out of her hair: square strands in the paint the rest of it has (presentation/placement-fit/
-styles), gathered into the paper tube and loose again below it, on fine joints (pose/LockJoints.java).
+"""Reimu's side locks after the pictures the user chose (README.md): a long red sleeve that comes out from under the side hair between the
+fringe and the rear hair, wider at its frilled lower end, and one full brush of black hair out of it with a few points.
 
-Coordinates are model units in the seated rest pose for the side x > 0; the other side is its mirror image. A strand is a list of rows
-(height, x, z, half width, half depth) from its lower end up. Its top lies in the hair of the head and moves with the scalp, from HAND down
-it is the lock's, below TUBE's top it is held by the tube.
+Coordinates are model units in the seated rest pose for the side x > 0; the other side is its mirror image. A piece is a list of rows
+(height, x, z, half width, half depth) from its lower end up. The sleeve bends with the lock: it is cloth, on the same fine joints as the hair
+(pose/LockJoints.java).
 """
 from pathlib import Path
+import math
 import random
 import sys
 
@@ -15,80 +16,97 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'presentation/placeme
 import reimu
 
 STEP = .3            # height of a bending row, up to BENDS
-BENDS = 7.0
-SETTLED = 256          # the small offsets of the strands with which none lies on the plane of another (check.py planes)
-PIXEL = .25          # width of a painted hair, as on the panels beside
-# The joints below the hand bone (9.33): five to the tube, the tube's own and three in the tuft; (height, x, z) and half the height over
-# which the hair passes from one to the next, short at the two ends of the tube.
-JOINTS = ((7.75, 6.90, -3.36, .42), (6.80, 6.98, -3.46, .30), (6.15, 6.98, -3.50, .32), (5.50, 6.96, -3.53, .32), (4.85, 6.94, -3.55, .30),
-          (4.30, 6.93, -3.56, .20), (2.18, 6.93, -3.56, .16), (1.58, 6.97, -3.57, .28), (.98, 7.0, -3.58, .28))
-TUBE = 2.2, 4.1      # today 1.73 to 4.0: a little shorter, so that the tuft has room to open
+BENDS = 7.6
+SETTLED = 248          # the small offsets of the strands with which none lies on the plane of another (check.py planes)
+RED = ('8e0815', 'a41827', 'c4121d', 'd4222d', 'de2c37', 'e5333e')     # of the sleeve today, dark to light
+CREAM = ('d9cdb4', 'efe5cf', 'fff5df', 'ffffed')
+PALE = 'ffd29b'
+# The joints below the hand bone (9.33): one under the hair, five along the sleeve, three in the brush; (height, x, z) and half the
+# height over which the lock passes from one to the next.
+JOINTS = ((7.70, 6.62, -3.12, .40), (6.85, 6.76, -3.20, .24), (6.05, 6.90, -3.32, .36), (5.25, 7.00, -3.47, .36), (4.45, 7.07, -3.64, .36),
+          (3.70, 7.12, -3.82, .34), (2.95, 7.15, -4.00, .26), (1.95, 7.16, -4.21, .28), (1.10, 7.11, -4.38, .26))
 HAND, SCALP = 8.0, 8.59925   # between these the hair passes from the head (the slice of this height) to the hand bone
+
+# The sleeve (height, half width, half depth): narrow where it leaves the hair, wide at the frill; its axis runs through the joints.
+SLEEVE = ((2.935, .76, .80), (3.35, .74, .78), (4.0, .68, .72), (4.8, .61, .65), (5.6, .55, .59), (6.4, .50, .54), (7.4, .44, .48))
+HEM = 2.92                   # the lower end of its red
+COLLAR = 5.94                # the small upper frill, right under the hair
+BEVEL = .13
+# The brush: half as long as the sleeve and at once wider than it, fullest low down, one mass that parts only at its points.
+FULL = 1.72, 7.18, -4.24, 1.16, 1.20     # height, x, z, half width and half depth where it is fullest
+# Each lock on its outside: the way it lies from the middle (degrees from outward, toward the face), lower end, half width, tone. One main point
+# toward the face, the others shorter the further back: ends of one length read as fingers.
+LOCKS = ((72, .24, .66, 2), (14, .66, .60, 3), (128, .58, .58, 2), (184, .84, .58, 1), (240, 1.12, .60, 2), (302, .92, .62, 2), (340, 1.30, .34, 3))
 
 # Scalp hair behind the root: closes the strip between fringe and side hair whatever the lock does.
 BED = (
     [(6.35, 5.78, -3.95, .42, .62), (6.80, 5.80, -3.92, .46, .68), (6.84, 5.74, -3.60, .55, 1.15), (7.9, 5.58, -3.50, .62, 1.25), (8.7, 5.10, -3.30, .66, 1.20), (9.075, 4.75, -3.1, .6, 1.05)],
 )
-# The strands that run together into the tube.
-GATHERED = (
-    # from the corner of the fringe, back and down
-    [(3.6, 6.86, -3.98, .36, .26), (4.3, 6.86, -3.98, .38, .28), (5.0, 6.84, -4.08, .42, .36), (5.8, 6.76, -4.24, .46, .44), (6.6, 6.62, -4.40, .50, .50), (7.4, 6.42, -4.48, .52, .54), (8.1, 6.12, -4.42, .52, .56), (8.7, 5.66, -4.18, .52, .56), (9.12, 5.10, -3.85, .5, .5)],
-    # the outer one, straight from under the crown
-    [(3.6, 7.10, -3.52, .32, .36), (4.3, 7.12, -3.52, .34, .38), (5.0, 7.18, -3.50, .38, .42), (5.8, 7.20, -3.46, .42, .48), (6.6, 7.14, -3.42, .46, .54), (7.4, 6.96, -3.38, .50, .58), (8.1, 6.62, -3.32, .52, .60), (8.7, 6.04, -3.22, .54, .60), (9.12, 5.42, -3.05, .5, .55)],
-    # from behind the temple, over the first panel of the side hair and forward
-    [(3.6, 6.92, -3.12, .36, .24), (4.3, 6.92, -3.12, .38, .26), (5.0, 6.98, -3.00, .42, .34), (5.8, 7.06, -2.80, .46, .42), (6.6, 7.08, -2.58, .50, .50), (7.4, 6.98, -2.42, .52, .55), (8.1, 6.66, -2.32, .54, .58), (8.7, 6.02, -2.24, .54, .58), (9.12, 5.36, -2.12, .5, .5)],
-    # the heart of the lock
-    [(3.6, 6.62, -3.55, .22, .50), (4.3, 6.62, -3.55, .22, .52), (5.2, 6.62, -3.52, .28, .58), (6.4, 6.60, -3.48, .32, .70), (7.4, 6.42, -3.40, .36, .80), (8.2, 6.02, -3.30, .40, .82), (8.8, 5.50, -3.15, .4, .8)],
+# Hair of the head that hangs over the top of the sleeve, cut in steps like the panels beside it: a long pointed one at the fringe, one at the
+# rear hair, and between them a short one that moves with the lock, since the sleeve comes out from under it.
+BESIDE = (
+    [(4.92, 6.52, -4.52, .28, .22), (5.32, 6.58, -4.50, .30, .25), (5.37, 6.62, -4.42, .46, .40), (6.0, 6.70, -4.36, .50, .46), (6.9, 6.66, -4.26, .56, .54), (7.7, 6.42, -4.12, .62, .60), (8.4, 5.98, -3.94, .62, .62), (8.9, 5.40, -3.74, .60, .60), (9.13, 4.96, -3.62, .5, .5)],
+    [(5.22, 7.12, -2.44, .28, .24), (5.62, 7.16, -2.42, .30, .27), (5.67, 7.08, -2.40, .48, .42), (6.3, 7.06, -2.38, .54, .48), (7.1, 6.92, -2.36, .60, .54), (7.8, 6.66, -2.32, .64, .58), (8.4, 6.18, -2.26, .64, .60), (8.9, 5.56, -2.18, .62, .60), (9.13, 5.08, -2.12, .5, .5)],
 )
-# Shorter ones laid over them, each cut at its own height like the rest of her hair.
 OVER = (
-    [(5.42, 7.18, -4.02, .28, .24), (5.80, 7.16, -4.04, .30, .27), (5.84, 7.10, -4.02, .40, .38), (6.7, 7.00, -4.05, .44, .42), (7.5, 6.78, -4.02, .46, .46), (8.2, 6.42, -3.92, .47, .48), (8.75, 5.94, -3.78, .46, .48), (9.08, 5.46, -3.62, .42, .44)],
-    [(4.78, 7.36, -3.08, .24, .26), (5.16, 7.37, -3.02, .26, .29), (5.20, 7.33, -2.98, .36, .40), (6.1, 7.36, -2.92, .39, .44), (7.0, 7.30, -2.88, .42, .47), (7.8, 7.02, -2.84, .44, .50), (8.4, 6.62, -2.78, .45, .50), (8.85, 6.12, -2.70, .44, .48), (9.1, 5.70, -2.62, .4, .44)],
+    [(6.04, 7.38, -3.66, .22, .24), (6.26, 7.38, -3.66, .24, .27), (6.30, 7.18, -3.36, .46, .78), (7.1, 7.08, -3.34, .50, .78), (7.8, 6.76, -3.28, .56, .74), (8.4, 6.28, -3.20, .60, .76), (8.9, 5.66, -3.10, .60, .74), (9.13, 5.18, -3.02, .5, .6)],
 )
-# Below the tube: a loose tuft, every strand with its own length and its own way. (x, z) out of the tube, at its fullest and at the tip.
-TUFT = (
-    # out of the tube, fullest at, tip at, half width, tone; the first two are its heart, the others lie on it, each cut at its own height
-    ((6.93, -3.50), (7.02, -3.34, 1.00), (7.06, -3.30, .42), .46, 1),
-    ((6.95, -3.68), (7.08, -3.92, .92), (7.12, -4.00, .20), .46, 2),
-    ((6.76, -3.90), (6.76, -4.28, 1.12), (6.80, -4.46, .56), .32, 2),
-    ((7.12, -3.94), (7.36, -4.42, 1.22), (7.42, -4.64, .74), .32, 3),
-    ((7.22, -3.64), (7.62, -3.86, 1.02), (7.72, -3.98, .38), .36, 2),
-    ((7.20, -3.26), (7.60, -3.06, 1.18), (7.74, -2.94, .66), .34, 3),
-    ((6.92, -3.16), (7.06, -2.72, 1.04), (7.14, -2.56, .34), .36, 2),
-    ((6.78, -3.24), (6.76, -2.92, 1.26), (6.78, -2.74, .84), .28, 1),
-    ((7.22, -3.42), (7.80, -3.40, 1.50), (8.04, -3.42, 1.10), .24, 3),
-)
-
-
-def tuft(leave, full, tip, w):
-    """Out of the tube, opening evenly to its fullest place low down, and on into a tip of half the width."""
-    (x0, z0), (x1, z1, y1), (x2, z2, y2) = leave, full, tip
-    top = TUBE[0]+.08
-
-    def at(y, w):
-        q, (x, z), (p, r) = ((y-y1)/(top-y1), (x1, z1), (x0, z0)) if y >= y1 else ((y1-y)/(y1-y2), (x1, z1), (x2, z2))
-        q = min(1, q)**(1.25 if y >= y1 else 1.3)
-        return y, x+(p-x)*q, z+(r-z)*q, w, w
-    step = (y1-y2)*.40
-    return [at(y2, w*.50), at(y2+step, w*.62), at(y2+step+.03, w*.88), at(y1, w), at((y1+top)/2, w*.80), at(top, .24), (top+.4, *at(top, 0)[1:3], .2, .2)]
 
 
 def dense(rows):
-    """More rows where the lock bends, so that the strand bends and does not break."""
+    """More rows where the lock bends, so that it bends and does not break."""
     out = [rows[0]]
     for a, b in zip(rows, rows[1:]):
-        bends = a[0] < BENDS and (b[0] < TUBE[0]+.1 or b[0] > TUBE[1])
-        n = max(1, round((b[0]-a[0])/STEP)) if bends else 1
+        n = max(1, round((b[0]-a[0])/STEP)) if a[0] < BENDS else 1
         out += [tuple(round(p+(q-p)*i/n, 5) for p, q in zip(a, b)) for i in range(1, n+1)]
     return out
 
 
+def axis(y):
+    """(x, z) of the middle of the lock at a height."""
+    path = [(0, 7.1, -4.1), *((h, x, z) for h, x, z, _ in reversed(JOINTS)), (9.33, 6.2, -3.0)]
+    (a, x, z), (b, p, r) = next(pair for pair in zip(path, path[1:]) if y <= pair[1][0])
+    q = (y-a)/(b-a)
+    return x+(p-x)*q, z+(r-z)*q
+
+
+def brush(turn, low, w):
+    """One lock of the brush: out of the frill, over the fullest place and on into its own point, which turns a little to the face."""
+    full, x, z, wide, deep = FULL
+    a = math.radians(turn)
+    ox, oz = math.cos(a), -math.sin(a)
+    top = HEM+.04
+    tx, tz = axis(top)
+
+    def at(y, share, half):
+        q = max(0, (y-full)/(top-full))**1.7
+        cx, cz = x+(tx-x)*q, z+(tz-z)*q-.16*max(0, full-y)
+        out = share*(1-q)+.42*q
+        return y, cx+ox*(wide-half*.8)*out, cz+oz*(deep-half*.8)*out, half, half
+    # Two steps to the point, as the cut ends of her hair have one.
+    a, b = low+(full-low)*.30, low+(full-low)*.62
+    return [at(low, .66, w*.32), at(a, .74, w*.38), at(a+.04, .76, w*.62), at(b, .88, w*.70), at(b+.04, .92, w*.94), at(full, 1, w), at(full+.35, 1, w),
+            at(top-.12, 1, w*.86), at(top, 1, w*.72)]
+
+
+def heart():
+    """The inside of the brush, which keeps it one mass between the locks."""
+    full, x, z, wide, deep = FULL
+    tx, tz = axis(HEM)
+    return [(.72, x-.02, z-.42, wide*.36, deep*.34), (1.1, x, z-.20, wide*.58, deep*.56), (full, x, z, wide*.76, deep*.76), (2.4, (x+tx)/2, (z+tz)/2, wide*.70, deep*.70),
+            (HEM+.22, tx, tz, .5, .5)]
+
+
+def ramp(colours):
+    return [tuple(bytes.fromhex(rgb))+(255,) for rgb in colours]
+
+
 def tile(rows, tone, i):
-    """The paint of kit.strand_tile for a slim strand: as many hairs across as pixels of that size fit, one broken light down one of
-    them and across at the height where the side hair has it, a dark hair at the edge, a darker lip at the cut end."""
-    ramp = [tuple(bytes.fromhex(rgb))+(255,) for rgb in reimu.PALETTE]
+    """The paint of kit.strand_tile for one lock: a dark hair at its edge, a light one down it and one light band across at the height where the
+    hair beside has it. In the brush the light runs down from the frill instead: a band across it reads as knuckles."""
+    colours = ramp(reimu.PALETTE)
     low, high = rows[0][0], rows[-1][0]
-    across = max(3, min(6, round(2*max(r[3] for r in rows)/PIXEL)))
+    across = max(3, min(6, round(2*max(r[3] for r in rows)/.25)))
     image = Image.new('RGBA', (16, 16))
     for y in range(16):
         height = high-(y+.5)*(high-low)/16
@@ -96,48 +114,110 @@ def tile(rows, tone, i):
             u = x*across//16
             if i % 2:
                 u = across-1-u
-            value = tone
-            if u == 0:
-                value -= 1
-            glint = 6.9+.3*(i % 3) if low > 3 else 1.35+.12*(i % 3)
-            if u == 1 and glint-(1.5 if low > 3 else .1) < height < glint+(1.0 if low > 3 else .3):
-                value += 1
-            if 0 < u < across-1 and abs(height-glint) < (.28 if low > 3 else .12):
-                value += 1
-            if y > 13 and low < 3 or y == 15:
-                value -= 1
-            image.putpixel((x, y), ramp[max(0, min(6, value))])
+            value = tone-(u == 0)
+            if high < 4:
+                if u == 1 and height > 1.2+.35*(i % 3) or u == across-2 and height > 2.0-.2*(i % 2):
+                    value += 1
+                if u == 1 and height > 2.1:
+                    value += 1
+                if height < low+.3:
+                    value -= 1
+            else:
+                glint = 7.05+.25*(i % 3)
+                if u == 1 and glint-1.4 < height < glint+.9:
+                    value += 1
+                if 0 < u < across-1 and abs(height-glint) < .26:
+                    value += 1
+                if y == 15:
+                    value -= 1
+            image.putpixel((x, y), colours[max(0, min(6, value))])
     return image
 
 
-def sweep(rows, corner):
-    """The triangles of a square strand through its rows, the tile at corner of the sheet laid once around each side."""
+def cloth():
+    """The sleeve's red, one side of it: folds down it, darker under the hair, pale dashes above the frill as on her ribbon."""
+    colours, pale = ramp(RED), ramp([PALE])[0]
+    image = Image.new('RGBA', (16, 16))
+    low, high = SLEEVE[0][0], SLEEVE[-1][0]
+    for y in range(16):
+        height = high-(y+.5)*(high-low)/16
+        for x in range(16):
+            u = x//2     # a pixel as large as one of the face
+            value = 2 if u in (0, 7) or u == 5 and height < 5.2 else 4 if u == 2 and height < 5.6 else 3
+            if height > 5.9:
+                value -= 1
+            image.putpixel((x, y), pale if y == 12 and u % 4 in (1, 2) else colours[value])
+    return image
+
+
+def frill():
+    colours = ramp(CREAM)
+    image = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            image.putpixel((x, y), colours[3 if y < 4 else 1 if x in (0, 15) or y > 12 else 2])
+    return image
+
+
+def sweep(rows, corner, bevel=0):
+    """The triangles of a square piece through its rows, the tile at corner of the sheet laid once around each side; a bevel cuts its edges."""
     u, v = corner[0]+.5, 192.5+corner[1]
     base, top = rows[0][0], rows[-1][0]
-    rings = [[(x+w*a, y, z+d*b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y, x, z, w, d in rows]
+    rings = []
+    for y, x, z, w, d in rows:
+        c = [(x+w*a, y, z+d*b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        rings.append([tuple(p+(q-p)*t for p, q in zip(c[j], c[j-3])) for j in range(4) for t in ((bevel, 1-bevel) if bevel else (0,))])
     level = [v+(top-r[0])*15/(top-base) for r in rows]
+    n = len(rings[0])
     corners = lambda *points: tuple((*p, s/256, t/256) for p, s, t in points)
     for a, b, low, high in zip(rings, rings[1:], level, level[1:]):
-        for j in range(4):
-            p, q, r, t = (a[j], u, low), (a[j-3], u+15, low), (b[j], u, high), (b[j-3], u+15, high)
+        for j in range(n):
+            right = u+1 if bevel and j % 2 else u+15
+            p, q, r, t = (a[j], u, low), (a[(j+1) % n], right, low), (b[j], u, high), (b[(j+1) % n], right, high)
             yield corners(p, r, t)
             yield corners(p, t, q)
     for ring, shade in ((rings[0], v+15), (rings[-1][::-1], v)):
-        a, b, c, d = ((p, u+5*k, shade) for k, p in enumerate(ring))
-        yield corners(a, b, c)
-        yield corners(a, c, d)
+        fan = [(p, u+15*k/n, shade) for k, p in enumerate(ring)]
+        for k in range(1, n-1):
+            yield corners(fan[0], fan[k], fan[k+1])
+
+
+def tabs(y, w, d, count, high, thick, flare, corner):
+    """A frill: folds standing around the sleeve, their lower ends further out, every second one longer."""
+    x, z = axis(y)
+    for k in range(4*count):
+        side, i = divmod(k, count)
+        nx, nz = ((1, 0), (0, 1), (-1, 0), (0, -1))[side]
+        half, reach = (d, w) if nx else (w, d)
+        wide, along = half/count*.94, (i+.5)*2*half/count-half
+        rows = []
+        for t in (0, 1):
+            out = reach+thick*.5-.08*t+flare*(1-t)
+            rows.append((y+.015*k-high*(1 if k % 2 else .8)*(1-t), x+nx*out+(0 if nx else along), z+nz*out+(along if nx else 0),
+                         thick*.5 if nx else wide, wide if nx else thick*.5))
+        yield from sweep(rows, corner)
 
 
 def strands():
-    """(part, rows, tone) of one side."""
-    every = [*(('tied_lock', rows, tone) for rows, tone in zip(GATHERED, (2, 3, 2, 1))), *(('side_hair', rows, 2) for rows in OVER),
-             *(('lock_tip', tuft(*t[:4]), t[4]) for t in TUFT), *(('forehead_root', rows, 2) for rows in BED)]
+    """(part, rows, tone) of the hair of one side."""
+    every = [*(('side_hair', rows, 2) for rows in BESIDE), *(('tied_lock', rows, 3) for rows in OVER), ('lock_tip', heart(), 1),
+             *(('lock_tip', brush(*lock[:3]), lock[3]) for lock in LOCKS), *(('forehead_root', rows, 2) for rows in BED)]
     chance = random.Random(SETTLED)
     for i, (part, rows, tone) in enumerate(every):   # no two ends at one height, no two sides on one plane
         x0, z0, w0, d0 = (chance.uniform(-.03, .03) for _ in range(4))
         low, high = rows[0], rows[-1]
         middle = [(y, x+x0, z+z0, w+w0*.6, d+d0*.6) for y, x, z, w, d in rows[1:-1]]
-        yield part, [(low[0]-.03*(i % 5), *low[1:]), *middle, (high[0]+.03*(i % 10), *high[1:])], tone
+        yield part, [(low[0]-.016*(i % 9), *low[1:]), *middle, (high[0]+.016*(i % 9), *high[1:])], tone
+
+
+def sleeve():
+    """(part, colour, triangles by the corner of their tile) of the cloth: the red, the band and the frill at its hem, the band at the hair."""
+    def band(y, high, w, d):
+        return [(y, *axis(y), w, d), (y+high, *axis(y+high), w*.985, d*.985)]
+    return (('cuff', 'red', lambda c: sweep(dense([(y, *axis(y), w, d) for y, w, d in SLEEVE]), c, BEVEL)),
+            ('cuff_fold', 'cream', lambda c: sweep(band(HEM-.10, .285, .82, .86), c, BEVEL)),
+            ('cuff_hem', 'cream', lambda c: tabs(HEM+.215, .81, .85, 2, .64, .17, .16, c)),
+            ('cuff_top', 'cream', lambda c: sweep(band(COLLAR, .30, .64, .68), c, BEVEL)))
 
 
 def smooth(q):
@@ -159,14 +239,17 @@ def build(chains, follow, sheet):
     parts, free = {}, [*range(36, 48), *range(52, 64)]
     scalp = follow(SCALP)
     scalp = scalp[1] if scalp[2] > .5 else scalp[0]
-    for i, (part, rows, tone) in enumerate(strands()):
-        rows = dense(rows)
-        corner = 16*(free[i] % 16), 16*(free[i]//16)
-        sheet.paste(tile(rows, tone, i), corner)
-        faces = list(sweep(rows, corner))
+
+    def corner(image):
+        cell = free.pop(0)
+        at = 16*(cell % 16), 16*(cell//16)
+        sheet.paste(image, at)
+        return at
+
+    def add(part, faces, still):
         for s, side in ((-1, 'left'), (1, 'right')):
             def weight(y):
-                if part == 'forehead_root' or y >= SCALP:
+                if still or y >= SCALP:
                     return follow(y)
                 if y > HAND:
                     return chains[side][0], scalp, round(smooth((y-HAND)/(SCALP-HAND)), 6)
@@ -175,7 +258,13 @@ def build(chains, follow, sheet):
             for tri in faces:
                 corners = [(round(s*x, 5), round(y, 5), round(z, 5), round(u, 7), round(v, 7), *weight(y)) for x, y, z, u, v in tri]
                 parts.setdefault(name, []).append(tuple(corners[::s]))
+    for i, (part, rows, tone) in enumerate(strands()):
+        rows = dense(rows)
+        add(part, list(sweep(rows, corner(tile(rows, tone, i)))), part in ('forehead_root', 'side_hair'))
+    fabric = dict(red=corner(cloth()), cream=corner(frill()))
+    for part, colour, faces in sleeve():
+        add(part, list(faces(fabric[colour])), False)
     return parts
 
 
-REPLACED = 'tied_lock', 'side_hair', 'lock_tip'
+REPLACED = 'tied_lock', 'side_hair', 'lock_tip', 'cuff', 'cuff_top', 'cuff_hem', 'cuff_fold'

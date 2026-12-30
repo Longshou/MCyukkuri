@@ -17,7 +17,7 @@
 | [物品栏图标](../../../art/props/item-icons/README.md) | `item-icons/`：立体道具类物品的 16×16 物品栏图标（`draw.py`、`preview.py`） |
 | [成体流程适配](rapem-alice/README.md) | 成体外形适配与离线查看工具 |
 | [头饰考据草稿](lore-study/README.md) | 灵梦外展红结与橙软帽／猫耳／深色尾候选草稿（帕秋莉软帽已并入正式细部造型） |
-| `reimu-locks/` | 灵梦鬓发的细关节草稿，等用户看（页面 `reimu-locks-r2`；第一轮三种做法在提交 `8d6af06f11`，未采用）。`locks.py` 是形状、关节与笔触，`build.py` 在 `.local/tmp/` 造出试看用的资源目录（不改游戏模型），`gate.py` 在草稿上跑姿态测试，`check.py` 量露皮、穿插与重合面，`shots.py`／`struggle.py` 出图与挣扎片，`page.py` 出对比页 |
+| [灵梦鬓发](reimu-locks/README.md) | 照用户选的画做的细关节鬓发草稿，第三轮，页面 `reimu-locks-r3`（第一轮三种做法在提交 `8d6af06f11`，第二轮在 `85b11ef868`，都没采用）。`locks.py` 是形状、关节与笔触，`build.py` 在 `.local/tmp/` 造出试看用的资源目录（不改游戏模型），`beside.py` 把模型摆到画旁边同角度对照，`gate.py` 在草稿上跑姿态测试，`check.py` 量露皮、穿插与重合面，`shots.py`／`struggle.py` 出图与挣扎片，`page.py` 出对比页和总览图 |
 | [遗体造型](remains/README.md) | 按死因的遗体形态与水中溶化 |
 | `rounded-standard-body/` | 已推广到[圆润标准体型](../body-standard/README.md)；保留的批准时快照供 `body-standard/verify_sources.py` 比对 |
 

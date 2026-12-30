@@ -97,14 +97,14 @@ public final class HairSim {
             new float[]{12, 25, 30, 35, 25, 40, 40}, new float[]{0, 0, .01f, .015f, .015f, .01f, 0},
             1.5f, 1, 10, 8, 6, .7f, .5f, 2);
     /**
-     * The sideburn on fine joints: five short ones from under the head's hair to the paper tube (particles 3 to 7), three in the loose tuft
-     * below it (8 to 10), a little softer than the lock, so that it comes after it. It feels more of the body than the lock of three long
-     * joints did and moves through thicker air: it trails three times as far behind a turn and swings half as far past its line.
+     * The sideburn on fine joints, its long sleeve as soft as cloth: two joints under the head's hair, five along the sleeve (particles 3 to 7),
+     * three in the brush (8 to 10), softer toward the end, so that the end comes last. It feels more of the body than the lock of three long
+     * joints did and moves through thicker air: it trails farther behind a turn and swings less past its line. Its slant to the face is modelled.
      */
     public static final Profile FINE_SIDEBURN = new Profile(
-            new float[]{12, 12, 8, 7.5f, 7, 6.5f, 3.2f, 7, 6, 5.5f}, new float[]{1.2f, 1.2f, 1.1f, 1.1f, 1.1f, 1.1f, 1.1f, 1, 1, 1},
-            new float[]{12, 12, 16, 18, 20, 22, 25, 30, 30, 30}, new float[]{0, 0, .01f, .01f, .01f, .01f, .015f, .01f, .005f, 0},
-            5, 1, 5, 3, 8, .7f, .5f, 2, 1, .5f, true);
+            new float[]{12, 12, 9, 8, 7, 6}, new float[]{1.2f, 1.2f, 1},
+            new float[]{12, 12, 16, 18, 20, 22, 25, 30, 30, 30}, new float[]{0, 0, .01f, .01f, .01f, .01f, .01f, .01f, .005f, 0},
+            5, 1, 0, 0, 99, .7f, .5f, 2, 1, .5f, true);
     /** Patchouli's thick cheek lock: stiff, small swing, stiff edgewise, grips the floor and buckles forward. */
     public static final Profile CHEEK_LOCK = new Profile(
             new float[]{16, 11, 9, 7, 6, 5, 8}, new float[]{1, 1, 1, 1, 1, .95f, .95f},

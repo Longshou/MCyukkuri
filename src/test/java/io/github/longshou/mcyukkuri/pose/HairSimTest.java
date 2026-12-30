@@ -38,8 +38,8 @@ class HairSimTest {
     /** Reimu's lock on its fine joints (standards/yukkuri-library/drafts/reimu-locks/locks.py). */
     static final Rig1 FINE = new Rig1("reimu",
             new String[]{"hand_right_strand_1", "hand_right_strand_2", "hand_right_strand_3", "hand_right_strand_4", "hand_right_strand_5", "hand_right_strand_6", "hand_right_strand_7", "hand_right_strand_8", "hand_right_strand_9"},
-            new float[][]{{6.90f, 7.75f, -3.36f}, {6.98f, 6.80f, -3.46f}, {6.98f, 6.15f, -3.50f}, {6.96f, 5.50f, -3.53f}, {6.94f, 4.85f, -3.55f}, {6.93f, 4.30f, -3.56f}, {6.93f, 2.18f, -3.56f}, {6.97f, 1.58f, -3.57f}, {7, .98f, -3.58f}},
-            new float[]{6.93f, 9.33f, -3.15f}, new float[]{7.05f, .3f, -3.6f}, new float[]{.6f, .7f});
+            new float[][]{{6.62f, 7.70f, -3.12f}, {6.76f, 6.85f, -3.20f}, {6.90f, 6.05f, -3.32f}, {7, 5.25f, -3.47f}, {7.07f, 4.45f, -3.64f}, {7.12f, 3.70f, -3.82f}, {7.15f, 2.95f, -4}, {7.16f, 1.95f, -4.21f}, {7.11f, 1.10f, -4.38f}},
+            new float[]{6.93f, 9.33f, -3.15f}, new float[]{7.10f, .3f, -4.45f}, new float[]{.6f, .7f});
     static final Rig1[] RIGS = {REIMU, PATCHOULI, FINE};
     /**
      * Reimu's tuft as first rigged, with the profile it had: three joints in the 1.2 units under the cuff (segments 0.6, 0.4 and
