@@ -14,6 +14,8 @@ import io.github.longshou.mcyukkuri.pet.RaincoatRules;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.Participation;
@@ -3357,9 +3359,28 @@ public final class FamilyLife {
     public boolean allowsIdleWalk(Vec3 destination) {
         return adult()?carry.allowsIdleWalk(destination):allowsYoungWalk(destination);
     }
-    /** A parent's hunger can take her out of idle watching range. Young still forage within their ordinary limits. */
+    public boolean absenceGone(UUID id) { return absence().gone(id); }
+    /** True when this body still believes at least one close kin (mate, expected parent, foster, or unconfirmed child) is alive. */
+    public boolean hasLivingKnownKin() {
+        var abs = absence();
+        var p = partner();
+        if (p != null && !abs.gone(p)) return true;
+        if (mother != null && expectsCare(mother) && !abs.gone(mother)) return true;
+        if (father != null && expectsCare(father) && !abs.gone(father)) return true;
+        var foster = fosterParent();
+        if (foster != null && !abs.gone(foster)) return true;
+        var data = FamilyData.get(level());
+        for (var id : data.children(entity.getUUID())) {
+            if (data.acknowledgesChild(entity.getUUID(), id) && !abs.confirmed(id)) return true;
+        }
+        return false;
+    }
+    /** A parent's hunger can take her out of idle watching range; starving solid-eating young may also leave the nest to forage. */
     public boolean allowsForageWalk(Vec3 destination) {
-        return adult()||allowsYoungWalk(destination);
+        if (adult() || !ParentCarry.awaitsCarrier(entity) && !needsMash()
+                && entity.childhood().canEatSolid() && entity.life().nutrition() < HungerDrive.STARVING)
+            return true;
+        return allowsYoungWalk(destination);
     }
     private boolean allowsYoungWalk(Vec3 destination) {
         if(ParentCarry.awaitsCarrier(entity))return false;
@@ -3891,6 +3912,12 @@ public final class FamilyLife {
                     witnesses.add(other);
             }
         }
+        var killer = source.getEntity() instanceof LivingEntity living && living != entity ? living : null;
+        boolean tortured = !entity.coldStiff() && (entity.operations().pose() == OperationLife.Pose.PIN
+                || entity.operations().pose() == OperationLife.Pose.FIXED
+                || entity.operations().pose() == OperationLife.Pose.HOOK
+                || Pin.predatorHeld(entity) != null || ParentCarry.predatorHeld(entity) != null
+                || PunishmentReaction.isHuman(killer));
         double kinRange = lastCry.loud ? 32 : 16;
         for(var other:level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(kinRange),other->other!=entity&&other.isAlive())) {
             boolean hearsCry = !other.life().isSleeping() || lastCry.loud && other.life().wakeableByVoice();
@@ -3901,7 +3928,7 @@ public final class FamilyLife {
                 // A newborn lost at birth: the parents stare blankly, then cry.
                 witnesses.remove(other);
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "birth_loss");
-                other.bereave(EmotionEvent.BIRTH_LOSS,entity.getUUID(),entity.blockPosition());
+                other.bereave(EmotionEvent.BIRTH_LOSS,entity.getUUID(),entity.blockPosition(),tortured);
             } else if(deathKin(other)&&hearsCry
                     &&(lastCry.loud||entity.distanceToSqr(other)<100)&&other.life().canRecognize(entity)
                     &&(Senses.perceives(other,entity.getEyePosition(),null,lastCry)!=null || PunishmentReaction.isHuman(source.getEntity())
@@ -3911,7 +3938,6 @@ public final class FamilyLife {
                 other.life().feelDisturbance(entity, 1.40, 10.0, io.github.longshou.mcyukkuri.life.SleepWakeMath.WakeCause.ALARM, true);
             }
         }
-        var killer = source.getEntity() instanceof LivingEntity living && living != entity ? living : null;
         var killerKind = PunishmentReaction.isHuman(killer) ? io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.HUMAN
                 : killer instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri()
                         ? io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.PREDATOR
@@ -3935,7 +3961,7 @@ public final class FamilyLife {
                 other.family().absence().witness(entity.getUUID(),entity.blockPosition());
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "kin_death");
                 other.expedition().witnessedDeath(entity, true);
-                other.bereave(EmotionEvent.FAMILY_DEATH,entity.getUUID(),entity.blockPosition());
+                other.bereave(EmotionEvent.FAMILY_DEATH,entity.getUUID(),entity.blockPosition(),tortured);
                 GameplayLog.event(other,"family","witnessed kin death dead={} distance={} mate={}",entity.getUUID(),Math.round(other.distanceTo(entity)*10)/10.0,Bonds.eitherMate(entity, other));
             } else other.expedition().witnessedDeath(entity, false);
         }

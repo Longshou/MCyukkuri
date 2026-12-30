@@ -204,8 +204,7 @@ public final class Custody {
      */
     private static void mourn(YukkuriEntity animal, HumanNpc owner) {
         if (animal.level() != owner.level() || !animal.isAlive() || animal.distanceToSqr(owner) > 100 || !animal.hasLineOfSight(owner)) return;
-        float bond = animal.life().personality().attachment() / 100f;
-        animal.mind().add(EmotionEvent.FAMILY_DEATH.delta() * bond, "owner_died");
+        animal.mind().ownerDied(owner.getUUID());
         animal.mind().perform("bereaved", 100);
         Performances.play(animal, "sad.owner_died", Facts.of("owner_died"));
         animal.mind().feeling().mourn(owner.getUUID(), owner.blockPosition());

@@ -351,7 +351,7 @@ public final class Departure {
         turnPos = entity.position();
         approachWalk.stop();
         SurfaceApproach.stopWalking(entity);
-        entity.mind().felt(EmotionEvent.OUSTED); // its own course begins after it has left (feltLoss)
+        entity.mind().castOut(terms.about(), terms.byGuardian()); // its own course begins after it has left (feltLoss)
         String line = ReactionSpeech.ousted(answer, terms.byGuardian());
         String style = terms.severance() ? SeveranceReaction.speechStyle(entity.life().personality().temperament()) : null;
         // The turn's face is one forced hold for the whole walk out (calming after it), not a renewal loop: the performance's
