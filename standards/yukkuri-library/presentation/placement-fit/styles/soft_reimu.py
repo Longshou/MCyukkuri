@@ -3,9 +3,10 @@
 Every surface is a continuous shell, so the many small parts of their base models no longer read as spikes."""
 import kit
 import reimu
+import side_locks
 
 PALETTE, TONE, FRINGE_TONES = reimu.PALETTE, reimu.TONE, reimu.FRINGE_TONES
-finish = reimu.finish
+headwear, fabric, finish = reimu.headwear, reimu.fabric, reimu.finish
 FRINGE_GRAIN = (0, 2, 0, 4, -1, 2, 0)
 BACK_GRAIN = 0, 4, -1, 2, 0
 
@@ -82,34 +83,4 @@ def cut(h):
     back_hair(h)
     crown(h)
     side_hair(h)
-    # The tied sideburns bend between differently blended joints: neighbours share one cross-section at each joint.
-    h.joins = {}
-    for prefix in ('side_hair_', 'tied_lock_'):
-        for sign in ('-1', '1'):
-            chain = h.slots(f'{prefix}{sign}_taper_')
-            spans = [(min(xs), max(xs)) for xs in (kit.axes(h.rows(n))[0] for n in chain)]
-            joint = [*spans[:1], *(tuple((a+b)/2 for a, b in zip(*pair)) for pair in zip(spans, spans[1:])), *spans[-1:]]
-            if chain and prefix == 'tied_lock_':
-                joint[1] = spans[1]  # its lower corner is the lock's farthest point, from which the clips measure the lock's reach
-            for i, name in enumerate(chain):
-                h.joins[name] = joint[i:i+2]
-
-
-def headwear(h, name, rows):
-    if name in h.joins:
-        xs, ys, _ = kit.axes(rows)
-        mid, level = (min(xs)+max(xs))/2, (min(ys)+max(ys))/2
-        return [(h.joins[name][y > level][x > mid], y, z, *rest) for x, y, z, *rest in rows]
-    return reimu.headwear(h, name, rows)
-
-
-def fabric(h, name, base):
-    return ((44, 40, 46), 'lock') if name in h.joins else reimu.fabric(h, name, base)
-
-
-kit.SWATCHES['lock'] = lambda base, x, y: grain().getpixel((x, y))[:3]
-
-
-def grain_range(h, name):
-    """The joints of one tied sideburn share a swatch, so its strands run through."""
-    return (.93, 8.2) if name in h.joins else None
+    side_locks.cut(h)

@@ -6,13 +6,13 @@
   "recipe": "standards/yukkuri-library/motions/variants/contact-safe/recipe.json",
   "recipe_sha256": "6012419d25ca9a5820672821a0b2060869c4bec3a274f492cbe6eebd088ab48a",
   "author": "standards/yukkuri-library/motions/variants/contact-safe/author.py",
-  "author_sha256": "b6c9023414c29c83a156ef8e52e1e58bd0ffa580f2070012609df0cff42bab01",
+  "author_sha256": "267ed767b934cd9bc687240ad13e30a2f38c7cf70f318bd322bc0513bdba84c7",
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
   "lore_recipe_sha256": "18ba8ac7b8296e928d80dae62d2aa40b3a5c9557620b2a0a57c8277202f25d5b",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "233dbd8ca315fad3c40aa573771bafbbdec6e30fa26fc0d70134e651f2c0c4e0",
+  "lore_author_sha256": "2eaf3ddb639cf49032d1d53384fdb4e187e224b9c4dd046cf2a3518830a8154a",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "87169b2e5966b39950eb2d5d213f4e9338eec0a5a4a70a9d0e4bc21dfff822f6",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -30,9 +30,9 @@
   "exporter": "scripts/export_motion_corrections.py",
   "exporter_sha256": "4b6215d3ebed110fe70028d6b6d513e184844ac129599b6b2b29a7f6cd1ea528",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "2509a4f92d6398f828124bba94cfeb8923a0bcf440b9171d5f0f1b73b0d10ea6",
+  "placement_fit_sha256": "403144260fe674246b095d90a73aa82e0ec0718ab121ea2d3078fbe94f9476d5",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "71e073719a912d601017dc1e002dc122f9d8bc32032c2b754ed90959a161e34c",
+  "runtime_sha256": "a83130ae229b967624f9ca065eaed84e130d45441dc9c72b97d5769291aa0dd5",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -116,7 +116,7 @@
     },
     "reimu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
-      "sha256": "74a51f0c17e440e7b69bfa02087fbc115944e4895615ab37d65cfe698cf2631a",
+      "sha256": "c3bad06b7898874f3d7375f080b474583d195ac968890ca4ac80ec8635509a47",
       "placement_fit": true
     },
     "reimu_bean": {
@@ -126,17 +126,17 @@
     },
     "reimu_deibu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json",
-      "sha256": "f194c93968bf2042f8fa0ea9bd4ed2554b6cf32ea8feb62c0544755cfa1bec20",
+      "sha256": "cec0b4376575d88f82627f3c0319885240521cd1f5db01c94126871d02422c1f",
       "placement_fit": true
     },
     "reimu_face": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json",
-      "sha256": "7a61edd70643720861e134f2e87b7952b7be72464907235dde64ae00c7db682d",
+      "sha256": "b293c4c26255a088b2ad41ea3181e29516ca0327ec6d59b12bc7de50a7d6c8e6",
       "placement_fit": true
     },
     "reimu_sparse": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json",
-      "sha256": "24da8c9a7f3b6ac3f94a41c57a5bbf3460c18a6744c68716e7f7b4e9eba1c7a2",
+      "sha256": "4422f1968f5c14700eb46bfa9c7623d8bba10f2914a26cfe96456be02db3c254",
       "placement_fit": true
     },
     "reimu_wasa": {

@@ -255,14 +255,14 @@ class ExportTests(unittest.TestCase):
         clip['tracks'] = [dict(bone=0, channel='position', keys=[[0, 0, 0, 0], [.5, 0, 2, 0], [1, 0, 0, 0]])]
         self.assertFalse(check_contact('hop', 'cube', cube, [0, 1, 0], clip, 0, .01))
 
-    def test_support_parts_leave_out_decal_cards(self):
+    def test_support_parts_leave_out_decal_cards_and_side_locks(self):
         import runpy
         support = runpy.run_path(str(pipeline.ROOT/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))['support_part']
-        # Decal cards reach past the curved skin with transparent corners (rounded_rump_mark: 20 of 32 x 32 texels opaque).
-        for name in ('rounded_rump_mark', 'bean_rear_mark', 'face_mouth', 'face_tear_left', 'puff_left'):
+        # Reimu's side locks lie on the floor and carry nothing. Decal cards reach past the curved skin with transparent corners (rounded_rump_mark: 20 of 32 x 32 texels opaque).
+        for name in ('rounded_rump_mark', 'bean_rear_mark', 'face_mouth', 'face_tear_left', 'puff_left', 'tied_lock_1', 'lock_tip_1', 'cuff_hem_1'):
             self.assertFalse(support(dict(name=name, anatomy='')), name)
         self.assertFalse(support(dict(name='mamu', anatomy='mamu')))
-        for name in ('rounded_body_surface', 'house_rump_core', 'bow_hem_-1', 'back_lock_0', 'tied_lock_1'):
+        for name in ('rounded_body_surface', 'house_rump_core', 'bow_hem_-1', 'back_lock_0'):
             self.assertTrue(support(dict(name=name, anatomy='')), name)
 
     def test_support_points_add_only_the_painted_texels_of_marks(self):

@@ -2473,6 +2473,9 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
     root_bones = set()
     distal_bones = set()
     raw_v = np.array(model['vertices']).reshape(-1, 8)[:, :3]
+    corners = {}  # a corner that several triangles share is measured once
+    for i, at in enumerate(zip(map(tuple, raw_v), map(tuple, model['weights']))): corners.setdefault(at, i)
+    single = set(corners.values())
     for bone, spec in spec_map.items():
         idx, group, parts = appendage_group(model, bone)
         root_bones.add(idx)
@@ -2482,7 +2485,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
             distal_bones.update(chain[1:])
         else:
             authored_bones.add(idx)
-        verts = sorted({i for p in parts for i in span(p)})
+        verts = sorted({i for p in parts for i in span(p) if i in single})
         app_verts.extend(verts)
         if group == 'chen_tail':
             # Chen's single-bone tail pivot sits slightly behind the rump (z=6.27 vs body_z=5.90); the short buried

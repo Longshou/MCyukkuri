@@ -23,7 +23,6 @@ class Hair:
         self.cells = {}       # flat colours already on the sheet
         self.rigid = set()    # new surfaces that keep the single bone their part already hangs on
         self.stock_uv = {}    # new surfaces that keep sampling the plain atlas
-        self.shaped = {}      # parts with a new block under their old weave
 
     def swatch(self, tile=None):
         """Reserve the next tile; returns its corner."""
@@ -59,15 +58,8 @@ class Hair:
         return [n for n in self.names if n.startswith(prefixes)]
 
     def rows(self, name):
-        if name in self.shaped:
-            return self.shaped[name]
         raw = next(p for p in self.model['parts'] if p['name'] == name)
         return stock(raw, self.fits.get(name), self.model)
-
-    def shape(self, name, points):
-        """Give a part another block and leave its colour and weave to the headwear step."""
-        colour = [(min(a)+max(a))/2 for a in list(zip(*self.rows(name)))[3:5]]
-        self.shaped[name] = [(*p, *colour) for p in points]
 
     def cover(self, name, rows, at, across=None):
         """Lay the swatch at a corner over a part, once from edge to edge on each side."""
@@ -381,7 +373,7 @@ def fabric(kind, name, base):
     """The weave of an existing part no kind names itself."""
     if 'bow' in name and ('outer' in name or 'inner' in name or 'middle' in name or 'loop' in name):
         return base, 'fold'
-    if any(k in name for k in ('frill', 'lace', 'hem', 'knot', 'cuff', 'scallop', 'ribbon', 'tie', 'bow_fold')):
+    if any(k in name for k in ('frill', 'lace', 'hem', 'knot', 'scallop', 'ribbon', 'tie', 'bow_fold')):
         return base, 'trim'
     if name.startswith(('brim_', 'bow_', 'hat_', 'chen_hat_', 'alice_band_', 'braid_lock_bow')):
         return base, 'cloth'

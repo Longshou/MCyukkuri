@@ -100,10 +100,26 @@ def authored(c):
     return 'braid_keys' in c or 'braid_keys' in RECIPE['clips'].get(c.get('mirror', {}).get('of', ''), {})
 
 
+def fine_joints(model, bones):
+    """Reimu's lock hangs its hair on fine joints beside the bones that clips turn (pose/LockJoints.java): for each of these joints the place in
+    the chain `bones` of the one in whose piece its own lies. Empty for a strand whose bones carry their hair themselves."""
+    names = {b['name']: i for i, b in enumerate(model['bones'])}; root, joints = model['bones'][bones[0]]['name'], []
+    while f'{root}_strand_{len(joints)+1}' in names: joints.append(names[f'{root}_strand_{len(joints)+1}'])
+    turning, level = ([model['bones'][b]['pivot'][1] for b in chain] for chain in (bones, joints))
+    middle = [(a+b)/2 for a, b in zip(level, level[1:])]+level[-1:]
+    return {joint: sum(y >= m for y in turning)-1 for joint, m in zip(joints, middle)}
+
+
+def fine_end(model, root):
+    """The end of that lock to the clips: its last piece is as long as the one above it (LockJoints.middles). The points of its brush hang lower."""
+    above, last = (np.array(model['bones'][b]['pivot'], float) for b in tail_chain(model, root)[-2:])
+    return (2*last-above).tolist()
+
+
 class Chain:
     """The model's hair chain at rest: bones root to tip, their pivots and the end vertex, the segment lengths. Marisa's braid
-    (no `root`) ends on the farthest braid tuft vertex; any other chain (Reimu's and Patchouli's locks, named by its root bone)
-    on the farthest vertex skinned to one of its bones."""
+    (no `root`) ends on the farthest braid tuft vertex, Patchouli's lock (named by its root bone, as Reimu's) on the farthest vertex
+    skinned to one of its bones, Reimu's at fine_end()."""
     def __init__(self, model, root=None):
         self.model = model; names = {b['name']: i for i, b in enumerate(model['bones'])}
         V = np.array(model['vertices']).reshape(-1, 8)[:, :3]
@@ -115,7 +131,8 @@ class Chain:
             tuft = [i for i, w in enumerate(model['weights']) if int(w[0]) in on]
         top = np.array(model['bones'][self.bones[0]]['pivot'], float)
         self.end = tuft[int(np.argmax(np.linalg.norm(V[tuft]-top, axis=1)))]
-        self.rest = np.array([model['bones'][i]['pivot'] for i in self.bones]+[V[self.end].tolist()], float)
+        fine = fine_joints(model, self.bones)
+        self.rest = np.array([model['bones'][i]['pivot'] for i in self.bones]+[fine_end(model, root) if fine else V[self.end].tolist()], float)
         self.seg = np.linalg.norm(np.diff(self.rest, axis=0), axis=1)
 
     def along(self, curve):
@@ -311,8 +328,14 @@ def curl_tracks(model, samples, limb, keys, side, head, partner=0., inward=0., r
     bones = tail_chain(model, root_bone) if f'{root_bone or "hand_right"}_tip' in names else [names[root_bone]]; n = len(bones); idx = np.arange(n)
     V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
     pivots = np.array([model['bones'][b]['pivot'] for b in bones], float)
-    own = V[(W[:, 0] == bones[-1]) & (W[:, 2] < .5) | (W[:, 1] == bones[-1]) & (W[:, 2] >= .5)]
-    rest = np.vstack([pivots, own[int(np.argmax(np.linalg.norm(own-pivots[-1], axis=1)))]]); seg = np.diff(rest, axis=0)
+    fine = fine_joints(model, bones)
+    if fine:
+        rest = np.vstack([pivots, fine_end(model, root_bone)])
+        fine.popitem()  # the floor bends the loose ends of the brush in the game: the strand does not clear the ground for them
+    else:
+        own = V[(W[:, 0] == bones[-1]) & (W[:, 2] < .5) | (W[:, 1] == bones[-1]) & (W[:, 2] >= .5)]
+        rest = np.vstack([pivots, own[int(np.argmax(np.linalg.norm(own-pivots[-1], axis=1)))]])
+    seg = np.diff(rest, axis=0)
     run = np.concatenate([[0.], np.cumsum(np.linalg.norm(seg, axis=1))]); middle = (run[1:]+run[:-1])/2/run[-1] if n > 1 else np.array(CURL_STATIONS[1:2])
     at = lambda values: np.interp(middle, CURL_STATIONS, values)
     posed = [(k[0], k[1], curl_shape(limb, limb['poses'][k[1]], partner)) for k in keys if k[1] != 'rest']; times, curl, front = [], [], []
@@ -323,7 +346,7 @@ def curl_tracks(model, samples, limb, keys, side, head, partner=0., inward=0., r
         curl.append(np.zeros(n) if name == 'rest' else at(pose['curl'])); front.append(at(pose['front'])-inward*middle*(near in limb.get('round', ())))
     times, curl, front = np.array(times), np.radians(np.array(curl, float)), np.radians(np.array(front, float))
     if (np.diff(times, axis=0) <= 0).any(): raise ValueError(f'{model["id"]}: two curl keys of one segment meet')
-    order = {b: i for i, b in enumerate(bones)}; hair = np.array([i for i, w in enumerate(W) if int(w[0]) in order and int(w[1]) in order])
+    order = {**{b: i for i, b in enumerate(bones)}, **fine}; hair = np.array([i for i, w in enumerate(W) if int(w[0]) in order and int(w[1]) in order])
     first, second = (np.array([order[int(x)] for x in W[hair, k]]) for k in (0, 1)); blend = W[hair, 2:3]
     yields = np.clip((middle-.2)/.5, 0., 1.)  # the share of the links in clearing the ground: none at the root, whole from the middle down
     def laid(angles, further):

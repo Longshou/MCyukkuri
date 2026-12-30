@@ -4,6 +4,7 @@ One set of shapes per body; the numbers below are the look of each form. Rings a
 import kit
 import marisa
 import reimu
+import side_locks
 
 KINDS = {'house_reimu': reimu, 'reimu_bean': reimu, 'house_marisa': marisa, 'marisa_bean': marisa}
 
@@ -94,7 +95,7 @@ def back_hair(h):
 
 
 def side_hair(h):
-    """Two locks over each temple. House yukkuri also carry their live sideburns here: Reimu's tied pair, Marisa's loose one."""
+    """Two locks over each temple. Reimu's side locks hang between them and the fringe; house Marisa also carries her loose lock here."""
     for s in (-1, 1):
         for j in (-1, 1):
             rows = [(9.99+.23*j, s*3.36, j*1.46-.26, .18, .67), (10.86, s*3.25, j*1.29-.28, .36, 1.21),
@@ -102,17 +103,14 @@ def side_hair(h):
                     (1.93+.12*j, s*2.13, j*.62, .098, .32), (2.36, s*2.06, j*.59, .215, .57),
                     (2.95, s*1.83, j*.55, .245, .66), (3.42, s*1.43, j*.47, .145, .53)]
             h.lock(cap_slots(h)[-1], rows, texture=strands(h, 9+j), corner=(.51, .70))
-        if bean(h) or (h.kind is marisa and s > 0):
+        if bean(h) or h.kind is reimu or s > 0:
             continue
-        burn = 'side_hair_loose' if h.kind is marisa else f'side_hair_{s}'
-        h.sweep(h.slots(burn+'_house_fit_'), [
-            (2.21 if h.kind is marisa else 1.99, 2*s, -1.51, .132, .138), (2.41, 2.013*s, -1.52, .16, .176),
+        h.sweep(h.slots('side_hair_loose_house_fit_'), [
+            (2.21, 2*s, -1.51, .132, .138), (2.41, 2.013*s, -1.52, .16, .176),
             (2.81, 1.89*s, -1.51, .195, .194), (3.19, 1.63*s, -1.43, .22, .22), (3.43, 1.34*s, -1.21, .175, .175)],
             strands(h, 9), rigid=True)
-        if h.kind is reimu:
-            h.sweep(h.slots(f'tied_lock_{s}_house_fit_'), [
-                (1.60, 1.99*s, -1.57, .121, .154), (2.18, 2.01*s, -1.58, .127, .149), (2.47, 1.99*s, -1.604, .143, .166),
-                (2.77, 1.898*s, -1.56, .143, .145), (2.90, 1.84*s, -1.48, .128, .102)], strands(h, 10), rigid=True)
+    if h.kind is reimu:
+        side_locks.cut(h)
 
 
 # ------------------------------------------------------------ headwear

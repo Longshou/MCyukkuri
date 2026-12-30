@@ -107,9 +107,10 @@ def state(action, t, duration, cfg, height, angle, shape='standard'):
 def support_part(part):
     """A part that can carry the body on the floor (the clip grounding here, the lore exporter's and motion_gate's contact
     check): not anatomy, not the puff cheeks and not a decal. Face slots and the rump or rear mark are flat texture cards laid
-    on the curved skin; their rectangles reach past it with transparent corners, so they would hold the body off the floor."""
+    on the curved skin; their rectangles reach past it with transparent corners, so they would hold the body off the floor. Reimu's side
+    locks hang down to the floor and bend or lie on it: she does not stand on them."""
     name = part['name']
-    return not part.get('anatomy') and not name.startswith(('puff_', 'face_')) and not name.endswith(('_rump_mark', '_rear_mark'))
+    return not part.get('anatomy') and not name.startswith(('puff_', 'face_', 'tied_lock_', 'lock_tip_', 'cuff_')) and not name.endswith(('_rump_mark', '_rear_mark'))
 
 
 def painted_points(model, part, alpha_min=1):
@@ -520,6 +521,9 @@ def _hair_follow(model, cfg, corrected=None):
                      if 'body_surface' not in p['name'] and not p.get('anatomy') and not p['name'].startswith('face_')
                      for i in range(p['start'], p['start']+p['count'])
                      if int(W[i][0]) in carried]
+            # The floor bends the loose ends of Reimu's brush in the game (pose/HairSim.java): they do not lift the whole lock off it.
+            joints = [i for n, i in names.items() if n.startswith(bone_name+'_strand_')]
+            verts = [i for i in verts if not joints or int(W[i][int(W[i][2] > .5)]) != joints[-1]]
             if not verts:
                 continue
             _, uniq_idx = np.unique(np.round(V[verts], 3), axis=0, return_index=True)

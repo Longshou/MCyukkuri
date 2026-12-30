@@ -2,9 +2,9 @@
   "format": 1,
   "variants": {
     "reimu": {
-      "model_sha256": "74a51f0c17e440e7b69bfa02087fbc115944e4895615ab37d65cfe698cf2631a",
+      "model_sha256": "c3bad06b7898874f3d7375f080b474583d195ac968890ca4ac80ec8635509a47",
       "part": "bow_outer_1",
-      "triangle": 21210,
+      "triangle": 17658,
       "weights": [
         0.531914893617021,
         0.2850404312668462,
@@ -254,9 +254,9 @@
       "diameter": 0.06875
     },
     "reimu_deibu": {
-      "model_sha256": "f194c93968bf2042f8fa0ea9bd4ed2554b6cf32ea8feb62c0544755cfa1bec20",
+      "model_sha256": "cec0b4376575d88f82627f3c0319885240521cd1f5db01c94126871d02422c1f",
       "part": "bow_outer_1",
-      "triangle": 20886,
+      "triangle": 20790,
       "weights": [
         0.5319148936170213,
         0.2850404312668463,
@@ -359,7 +359,7 @@
       "diameter": 0.11875
     },
     "reimu_sparse": {
-      "model_sha256": "24da8c9a7f3b6ac3f94a41c57a5bbf3460c18a6744c68716e7f7b4e9eba1c7a2",
+      "model_sha256": "4422f1968f5c14700eb46bfa9c7623d8bba10f2914a26cfe96456be02db3c254",
       "part": "bow_outer_1",
       "triangle": 10554,
       "weights": [
@@ -380,9 +380,9 @@
       "diameter": 0.11875
     },
     "reimu_face": {
-      "model_sha256": "7a61edd70643720861e134f2e87b7952b7be72464907235dde64ae00c7db682d",
+      "model_sha256": "b293c4c26255a088b2ad41ea3181e29516ca0327ec6d59b12bc7de50a7d6c8e6",
       "part": "bow_outer_1",
-      "triangle": 21210,
+      "triangle": 17658,
       "weights": [
         0.531914893617021,
         0.2850404312668462,

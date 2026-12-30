@@ -223,8 +223,7 @@ public final class WoundSurface {
     public float contactLift(float angle,boolean accessory,int loss){float min=Float.MAX_VALUE,c=(float)Math.cos(Math.toRadians(angle)),s=(float)Math.sin(Math.toRadians(angle));
         for(var raw:envelope){var p=raw.getAsJsonObject();String name=p.get("name").getAsString();if(!accessory&&
                 accessoryPrefixes.asList().stream().anyMatch(v->name.startsWith(v.getAsString())))continue;
-            if(loss!=0&&(name.contains("hair")||name.contains("bang")||name.contains("braid")||name.startsWith("wasa_"))){if((loss&4)!=0)continue;
-                    if(!(name.contains("bang")||name.contains("crown")||name.contains("wrap")||name.startsWith("wasa_scalp"))&&(p.get("x").getAsFloat()<0?(loss&1)!=0:(loss&2)!=0))continue;}
+            if((HairParts.lossMask(name,p.get("x").getAsFloat(),false)&loss)!=0)continue;
             for(var pair:p.getAsJsonArray("yz")){var yz=pair.getAsJsonArray();min=Math.min(min,(yz.get(0).getAsFloat()*c-yz.get(1).getAsFloat()*s)/16);}}
         return min==Float.MAX_VALUE?0:.006f-min;
     }
