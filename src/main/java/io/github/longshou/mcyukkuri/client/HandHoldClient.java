@@ -65,8 +65,8 @@ final class HandHoldClient {
 
     private static final Map<Integer, Lasting> LASTING = new HashMap<>();
     private static ClientLevel level;
-    /** How long the attack button has been down on the held body, whether it squeezes, and whether it was tapped since the last tick. */
-    private static int down;
+    /** The game time at which the attack button went down on the held body (-1: it is up), whether it squeezes, and whether it was tapped since the last tick. */
+    private static long down = -1;
     private static boolean squeezing, tapped;
     /** The use button ended something and has not come up since: it must not go on to act on the world. */
     private static boolean spent;
@@ -202,11 +202,11 @@ final class HandHoldClient {
             level = mc.level;
             LASTING.clear();
             told = null;
-            down = 0;
+            down = -1;
             squeezing = false;
         }
         aimed = null;
-        if (mc.level == null || mc.player == null || LASTING.isEmpty() && down == 0 && !squeezing && !spent) {
+        if (mc.level == null || mc.player == null || LASTING.isEmpty() && down < 0 && !squeezing && !spent) {
             tapped = false;
             return;
         }
@@ -215,14 +215,15 @@ final class HandHoldClient {
         var hand = held();
         boolean free = mc.screen == null && !CareWheelHud.active() && hand != null && (hand.visibleSigns() & BodySigns.DYING) == 0 && LASTING.get(hand.getId()) == Lasting.HELD;
         if (free && mc.options.keyAttack.isDown()) {
-            if (++down == SQUEEZE_AFTER) {
+            if (down < 0) down = mc.level.getGameTime();
+            if (!squeezing && mc.level.getGameTime() - down >= SQUEEZE_AFTER) {
                 squeezing = true;
                 send(hand, HandHold.Act.SQUEEZE);
             }
         } else {
             if (hand != null && squeezing) send(hand, HandHold.Act.EASE);
-            else if (free && (tapped || down > 0)) send(hand, HandHold.Act.STROKE);
-            down = 0;
+            else if (free && (tapped || down >= 0)) send(hand, HandHold.Act.STROKE);
+            down = -1;
             squeezing = false;
         }
         tapped = false;

@@ -641,8 +641,9 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         float wave=(float)Math.sin(phaseTicks*Math.PI/20);
         YukkuriView young;
         // The nuzzle, sing and sway clips carry the rubbing and swaying; only the approach stays here.
-        if(YukkuriModel.get(entity.assetId()).hasClip(entity.getAnimationId())&&!contact.equals("RUB"))wave=0;
-        if(!operated&&behavior.equals(Behaviors.NUZZLE)||contact.equals("RUB")) {
+        if(YukkuriModel.get(entity.assetId()).hasClip(entity.getAnimationId()))wave=0;
+        PetTouchClient.lean(entity,partialTick,pose);
+        if(!operated&&behavior.equals(Behaviors.NUZZLE)) {
             float lean=0;
             YukkuriView peer;
             // Only face-to-face rubbing closes a gap along the face. The greeting and the shared side press

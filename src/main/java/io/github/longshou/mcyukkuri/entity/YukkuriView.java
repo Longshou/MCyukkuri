@@ -208,6 +208,8 @@ public interface YukkuriView {
         return !contact.equals("PIN") && !contact.equals("FIXED") && !contact.equals("LIFT") && !contact.equals("GRIP");
     }
     float contactTurn();
+    /** In a hand that is setting it down: no longer held up to anybody's face. */
+    default boolean lowered() { return contactTurn() > 0 && (contactPose().equals("LIFT") || contactPose().equals("GRIP")); }
     /** The hand taking the hat off or putting it back ("HAT_REMOVE", "HAT_RETURN" or "") and its progress 0-1, whatever holds the body. */
     String hatMotion();
     float hatPhase();

@@ -324,4 +324,19 @@ final class HandArmMathTest {
             }
         }
     }
+
+    @Test void aStandingPlayerBendsToABodyOnTheGroundAndTheHandGetsThere() {
+        for (float ahead : new float[]{.5f, 1f, 1.5f, 2.2f, 3f}) for (float up : new float[]{.1f, .4f, .8f}) for (boolean right : new boolean[]{false, true}) {
+            float bend = HandArmMath.bendTo(ahead, up);
+            assertTrue(bend > 0 && bend <= .9f, "bend " + bend);
+            var shoulder = HandArmMath.bentShoulder(bend, right);
+            var to = new HandArmMath.Vec(-shoulder.x(), up - shoulder.y(), ahead - shoulder.z());
+            var turn = HandArmMath.reaching(to);
+            float reach = HandArmMath.ARM_REACH * HandArmMath.stretch(to);
+            // The vanilla arm hangs down and is turned about X, then about Y.
+            double x = Math.sin(turn.yRot()) * -Math.sin(turn.xRot()) * reach, y = -Math.cos(turn.xRot()) * reach, z = Math.cos(turn.yRot()) * -Math.sin(turn.xRot()) * reach;
+            if (HandArmMath.stretch(to) > 1) assertTrue(Math.hypot(Math.hypot(x - to.x(), y - to.y()), z - to.z()) < .01, "misses at " + ahead + " " + up);
+            assertTrue(shoulder.z() >= 0 && shoulder.y() > .9f, "still on its feet");
+        }
+    }
 }

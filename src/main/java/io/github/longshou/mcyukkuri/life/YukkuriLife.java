@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.pet.WashProgression;
 import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -45,6 +46,8 @@ import io.github.longshou.mcyukkuri.family.ShoreCare;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pose.DishFit;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
+import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
@@ -2007,6 +2010,7 @@ public final class YukkuriLife {
         entity.operations().stopForWash();
         var contact = SocialDisposition.contact(entity, actor);
         var response = contact.response(true);
+        float welcome = -.7f;
         releasePaperCover("wash");
         float before = hygiene;
         hygiene = Math.min(100, hygiene + WashProgression.HYGIENE_PER_WIPE); wetness = Math.min(100, wetness + 5);
@@ -2024,6 +2028,8 @@ public final class YukkuriLife {
             washStreak = now - lastWashAt <= WashProgression.SESSION_WINDOW ? washStreak + 1 : 1;
             lastWashAt = now;
             if (entity.pet().ownedBy(player)) entity.pet().contact(player, true);
+            // It keeps still under its owner's cloth and turns to them for as long as the hand is on it.
+            if (actor instanceof Player owner && entity.pet().ownedBy(player)) entity.pet().conscience().attend(owner, HandTouch.Kind.WIPE.stay + HandTouch.Kind.WIPE.leave);
             boolean beautyAccessory = hasAccessory() && switch (entity.getVariant()) {
                 case ALICE, PATCHOULI, MARISA, REMILIA -> true;
                 default -> false;
@@ -2034,6 +2040,11 @@ public final class YukkuriLife {
                     personality.temperament().cocky(), beautyAccessory, hasAccessory(),
                     entity.getUUID().getLeastSignificantBits());
             var beat = WashProgression.decide(subject, washStreak, cleanNow);
+            welcome = switch (beat.stage()) {
+                case FLINCH -> -.55f;
+                case EASE -> .5f;
+                case FRESH_CHEER -> .8f;
+            };
             if (beat.stage() != WashProgression.Stage.FLINCH) entity.mind().soothe(cleanNow ? 2 : 1, "wash");
             if (cleanNow) entity.dailyLife().comfort(12);
             boolean shown = cleanNow && response == SocialDisposition.Response.GRATEFUL
@@ -2048,6 +2059,7 @@ public final class YukkuriLife {
                     beat.stage().id(), washStreak, beat.flinchCap(), beat.clip().id(), beat.face(),
                     beat.accessorySway(), beat.bigCheer(), cleanNow, Math.round(hygiene), marks.dirt(), player);
         }
+        HandHold.touch(entity, actor, HandTouch.Kind.WIPE, welcome, new ItemStack(ModItems.WASH_CLOTH.get()));
         GameplayLog.event(entity, "interaction", "wash player={} response={} esteem={} wariness={} hygiene={}->{} dirt={}->{}",
                 player, response.id(), contact.esteem(), contact.wariness(), before, hygiene, dirt, marks.dirt());
         return true;
