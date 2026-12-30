@@ -201,7 +201,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "b526237d967de2ddb8565a439bf890d64c199c81",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "1152cfcda16b224ec19e8c2a76239463276bb078",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "f6deb92e4558eb341fcf56a897d75cee37656966",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "f76f1bb78c44031738b9b036a31f235356640fc2",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab"
     }
@@ -220,7 +220,7 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "1f61b2b5486d937f75e72f8da0dd9791c02787eb",
+    "blob": "d77f2d600c5b67952f96573d945100365c794a89",
     "inputs_digest": "bc2636c42243b629318339dc216a030e0b32f73ad6d8ee3e8f437145822f1174",
     "outputs_digest": "53900f25eb2e3e8a9e2b421626417157be924538392c0ac9b04b4bd1118edcd6"
   },
