@@ -137,7 +137,7 @@
 
 本组对白覆盖油库里从吃痛到受击反应、求饶以及目击/救护的全链路。吃坏食物或撞玻璃触发 hurt，漏馅/摔落/被压/挨打触发 wounded（面对饲主时自动路由 wounded_owner）。受击后按 ReactionSpeech.struck 的姿态分流到 hurt_flee（带伤逃跑）、hurt_defy（带伤反击）、hurt_freeze（吓僵）、hurt_endure（强忍硬撑）、hurt_plea（非信任饲主求饶）与 hurt_tame_plea（被信任饲主打伤求饶）。未流血的被抓/受罚/被驱逐走 plea_spare（对饲主路由 plea_spare_owner）。旁观同类打架走 witnessed_attack，被迫卷入非相扑打斗走 bout_fear，惊慌中拒药走 treatment_panic，剪毛走 hair_cut_fear，去救被钩住的亲族走 hook_rescue_start；plea_sad 实际只在收养请求被拒或商店顾客走开时触发，不属于挨打求饶。
 
-**事件与台词数**：`bout_fear`（9）、`hair_cut_fear`（11）、`hook_rescue_start`（9）、`hurt`（22）、`hurt_defy`（14）、`hurt_endure`（12）、`hurt_flee`（23）、`hurt_freeze`（13）、`hurt_plea`（17）、`hurt_tame_plea`（12）、`plea_sad`（10）、`plea_spare`（17）、`plea_spare_owner`（17）、`treatment_panic`（9）、`witnessed_attack`（12）、`wounded`（28）、`wounded_owner`（17）
+**事件与台词数**：`bout_fear`（9）、`hair_cut_fear`（11）、`hook_rescue_start`（9）、`hurt`（22）、`hurt_defy`（14）、`hurt_endure`（12）、`hurt_flee`（23）、`hurt_freeze`（13）、`hurt_glass`（7）、`hurt_plea`（17）、`hurt_spicy`（7）、`hurt_tame_plea`（12）、`plea_sad`（10）、`plea_spare`（17）、`plea_spare_owner`（17）、`treatment_panic`（9）、`witnessed_attack`（12）、`wounded`（28）、`wounded_leak_critical`（7）、`wounded_leak_heavy`（7）、`wounded_owner`（17）
 
 **细分事件**：
 - `plea_sad_reserve_lost`（由 `plea_sad` 细分，3）：橱窗里的商品油（依恋且熟稔）被熟客取消订金或预留过期时。
@@ -147,14 +147,14 @@
 - `wounded_coat_crush`（由 `wounded` 细分，11）：新生儿出生时母体未脱雨衣，被压扁受伤。
 - `wounded_dropped`（由 `wounded` 细分，14）：新生儿出生漏接摔到地面（非垫子、帽兜或水中）。
 - `wounded_fall`（由 `wounded` 细分，17）：没有攻击者，自己从高处坠落受伤留在原地。
-- `wounded_leak`（由 `wounded` 细分，18）：清醒、未进食、未恐慌且无其他反应时，开放伤口持续漏馅并掉血。
+- `wounded_leak`（由 `wounded` 细分，18）：清醒、未进食、未恐慌且无其他反应时，开放伤口持续漏馅并掉血（轻度；重度走 `wounded_leak_heavy`（7），濒危走 `wounded_leak_critical`（7））。
+- `hurt_spicy`（7）：吞咽辛辣食物呛疼辣哭（有毒食物改复用 `bitter_poison`）。
+- `hurt_glass`（7）：用头撞击玻璃板时的闷痛。
 - `wounded_pin`（由 `wounded` 细分，15）：拔出体内的针后，因低血量或高痛压（非恐惧分支）触发疼痛反应。
 
 **缺口与待补**：
 - 带伤求饶时的种族/亲疏应答（plea_spare / hurt_plea）：course 记录显示本组几乎所有事件 other_side_answers 均为「无」，亲族或伴侣目击求饶时缺少安慰/护卫对答。
 - 被钩救者（victim）的回应：hook_rescue_start 只有救援方开口，被钩住的亲族没有对应的呼救/安心回应。
-- 吃坏/辣食物与撞玻璃共用 hurt：吞咽辣食物（LifeMeal.java:992）与撞玻璃（Bash.java:140）都走 hurt，无法区分「好辣/难吃」和「好硬/撞疼」。
-- 伤口持续漏馅与摔落共用 wounded：BodyLife.java:578（漏馅）和 ThreatReaction.java:764（摔落）等 6 处共用 wounded，只能讲通用疼痛，无法按设定区分「馅要漏了」或「摔疼了」。
 - 商店橱窗被冷落缺少专属台词：ShopWindow.java:371,572 与收养被拒共用 plea_sad，缺少「橱窗里卖萌没人买」的专属短句。
 - hurt_tame_plea 缺少 owner_bro / owner_sis / owner_master 分支：被信任饲主打伤求饶（hurt_tame_plea）目前只有 plain/timid/hurt_bad/again/polite，未对接宠物对主人的固定称呼分支。
 - plea_sad 命名混淆（收养被拒/商店冷落）：新台词已按拒绝语境重写，重命名需同步迁移所有调用方，暂缓。
@@ -437,13 +437,14 @@
 
 当油库里亲眼看见捕食者（蕾米莉亚或芙兰）时，若有亲属关系在场则进入家族警报：亲油喊出 `family_alarm_call`，孩子应答 `family_alarm_answer`，逃跑途中各说一次 `family_alarm_flee`，等恐惧峰值退去且四周恢复安静后以 `family_alarm_calm` 解除。遇险护幼时，非捕食种亲油会站出来鼓脸威慑（`protect_taunt`），若成功挑衅引走捕食者则触发 `sacrifice` 与捕食者的 `protect_angered`，被护的孩子按亲密度与性格进入 `protect_child_worry`、`protect_child_selfish` 或 `protect_child_flee`；在宠物罚站/责备场景中，不敢鼓脸的亲油挡在孩子前说 `protect_shield`，敢含泪鼓脸的非捕食种说 `protect_threat`。此外，放哨时远距骤见捕食者会触发 `watch_startle`，面对饲主动作畏惧时触发 `afraid_owner`，而泛用 `afraid` 则被 22 个文件的受惊场景共同调用。
 
-**事件与台词数**：`afraid`（47）、`afraid_owner`（42）、`family_alarm_answer`（23）、`family_alarm_call`（28）、`family_alarm_calm`（29）、`family_alarm_flee`（29）、`protect_angered`（6）、`protect_child_flee`（9）、`protect_child_selfish`（8）、`protect_child_worry`（10）、`protect_shield`（10）、`protect_taunt`（26）、`protect_threat`（8）、`sacrifice`（8）、`watch_startle`（9）
+**事件与台词数**：`afraid`（47）、`afraid_human`（9）、`afraid_owner`（42）、`family_alarm_answer`（23）、`family_alarm_call`（28）、`family_alarm_calm`（29）、`family_alarm_flee`（29）、`protect_angered`（6）、`protect_child_flee`（9）、`protect_child_selfish`（8）、`protect_child_worry`（10）、`protect_shield`（10）、`protect_taunt`（26）、`protect_threat`（8）、`sacrifice`（8）、`watch_startle`（9）
 
 **细分事件**：
 - `afraid_flood`（由 `afraid` 细分，57）：暴雨涨水或水漫上来时，被迫逃离低处。
 - `afraid_lesson`（由 `afraid` 细分，57）：因正在惊慌（isPanicking）或对玩家畏惧过高（tooScared），训练课无法开始。
 - `afraid_peer`（由 `afraid` 细分，57）：被其他油库里噗咕威吓，或在徽章社交中因警惕/嫉妒而退缩发抖。
 - `afraid_threat`（由 `afraid` 细分，57）：面对危险敌对者、天敌或攻击者时惊慌避退。
+- `afraid_human`（由 `afraid` 细分，9）：因人类惩戒逃跑、拔针后高恐惧或流浪油被没收徽章逃离时受惊畏惧（面对饲主时自动路由 `afraid_owner`）。
 - `protect_taunt_peer`（由 `protect_taunt` 细分，16）：面对欺负幼油（isBaby()）的同类油库里时，噗咕威慑并护在前面。
 - `protect_taunt_predator`（由 `protect_taunt` 细分，15）：面对掠食者威胁孩子时挺身威慑挑衅（仅在未能引走对方 !diverts 时发 protect_taunt；成功引走时发 sacrifice）。
 
@@ -454,7 +455,6 @@
 - 多种低频分支长期实跑 0 次：`protect_child_selfish`、`protect_angered`、`protect_shield`、`protect_threat`、`afraid_owner` 在无玩家跑图中均为 0 次（虽有代码挂载），需在玩家试玩场专项验证触发率与观感。
 - 通用受惊 `afraid` 跨 22 个系统：不同起因无法点名原因（例如被垃圾帽子吓到、被洪水吓到、被捕食者吓到全说同一池台词）。
 - ParentCarry.java:2097 低依恋亲油仍呼叫孩子（|| !followYoung.isEmpty() 为 commit 1527036af0 有意设计）：改动会改变行为，留待单独确认
-- ThreatReaction.java:574 afraid 被 22 文件 35 调用点复用：范围过大，需另包按原因拆分
 - ThreatReaction.java:573 family_alarm_answer 未传亲油听者，不能用 to_mother/to_father：当前监听对象是捕食者而非发出警报的亲油
 
 
@@ -631,11 +631,10 @@
 
 家油进入或选中新屋窝时播放 house_arrival（fear.house_arrival）。叼起蛋或家什/食物搬运时共用 house_pickup，安放回窝时共用 house_deposit。母油在窝中产蛋播 laid_eggs，蛋成功孵化时照料者播 house_hatched。屋窝受扰动但未毁时播 house_startled，被摧毁后惊慌找新窝播 house_search_home。
 
-**事件与台词数**：`house_arrival`（6）、`house_deposit`（5）、`house_hatched`（5）、`house_pickup`（5）、`house_search_home`（6）、`house_startled`（6）、`laid_eggs`（5）
+**事件与台词数**：`house_arrival`（6）、`house_deposit`（5）、`house_deposit_egg`（5）、`house_deposit_food`（5）、`house_deposit_lint`（5）、`house_hatched`（5）、`house_pickup`（5）、`house_pickup_egg`（7）、`house_pickup_food`（5）、`house_pickup_lint`（5）、`house_search_home`（6）、`house_startled`（6）、`laid_eggs`（5）
 
 **缺口与待补**：
 - 贴着蛋听动静（house_listen）：speech-tiers 里写了 4 条“卵先生动了吗”，但代码只有 Phase.LISTEN 没接说话调用，玩家永远听不到。
-- 搬蛋 vs 搬粮的专属台词：因 house_pickup 与 house_deposit 共用事件，搬蛋不能表达疼爱，存粮不能表达嘴馋。
 
 
 ## 吹嘘守规矩与吹嘘爽快（`pet_boasting`）
@@ -866,7 +865,7 @@
 
 饲主通过互动轮盘对宠物下达「过来」「跟着」「别动」「回巢」「指方向」五类口令，或反复询问近况、发出玩耍邀请时触发。「过来」时若刚违规或低自控会先犹豫播放 cmd_come_hesitate，到达后按 dread/tie 四档播放 cmd_come；「跟着」途中被附近食物或玩具吸引会触发 cmd_follow_distracted，回神或被再喊时触发 cmd_follow_hurry；「别动」坐不住时触发 cmd_stay_fidget；被训斥罚回窝会触发 cmd_nest_sulk；「指方向」时看懂出发播 cmd_point_go，到达播 cmd_point_arrived，没看懂或故意抗命都错播 cmd_point_watch，无路可达播 cmd_lost；短时间内重复问近况按担心/恐惧占优分流为 ask_repeat_worry / ask_repeat_fear；拒绝玩耍邀请走 AnswerBeat.refusal 播 invite_refuse。
 
-**事件与台词数**：`ask_repeat_fear`（10）、`ask_repeat_worry`（10）、`cmd_come`（63）、`cmd_come_hesitate`（12）、`cmd_follow_distracted`（10）、`cmd_follow_hurry`（10）、`cmd_lost`（10）、`cmd_nest_sulk`（10）、`cmd_point_arrived`（10）、`cmd_point_go`（10）、`cmd_point_watch`（14）、`cmd_stay_fidget`（10）、`invite_refuse`（24）
+**事件与台词数**：`ask_repeat_fear`（10）、`ask_repeat_worry`（10）、`cmd_come`（63）、`cmd_come_afraid`（8）、`cmd_come_eager`（8）、`cmd_come_hesitate`（12）、`cmd_follow_distracted`（10）、`cmd_follow_hurry`（10）、`cmd_lost`（10）、`cmd_nest_sulk`（10）、`cmd_point_arrived`（10）、`cmd_point_defy`（11）、`cmd_point_go`（10）、`cmd_point_puzzled`（18）、`cmd_stay_fidget`（10）、`invite_refuse`（24）
 
 **缺口与待补**：
 - cmd_nest_sulk 缺乏「睡前乖乖回窝」与「被罚反省」的台词区分：PetCommandGoal.java:360 有 bedtime 分支但未配独立台词，玩家晚上叫回窝时宠物只有哈欠没有道晚安或安心话。
@@ -1019,14 +1018,11 @@
 
 成年或亚成期的非掠食、非水生油库里（排除蕾米莉亚、芙兰与水生魔理沙）在失去原生头饰后，面对玩家递来或地上捡到的垃圾头饰（纸盒、瓶盖、冰淇淋筒），按自尊高低分成三档反应：低自尊接受时若有人赠送则播 junk_thanks（怯懦拒戴/被摘或戴着被嘲笑畏缩播 junk_afraid）；中等自尊先含在嘴里，随后试戴时播 junk_unsure（不触发道谢）；高自尊拒戴或当场甩掉时播 junk_indignant。日常原生头饰耐久磨损到破损档在代码里只记入焦虑原因 accessory_torn 而未实际播放台词，耐久自愈回满时播 accessory_mended；头饰被剪、被摘/没收、被同类抢或掉落够不到时均播 lost_accessory；碎片拼合复原、被玩家归还或收到散落同种头饰时播 returned_accessory。
 
-**事件与台词数**：`accessory_mended`（21）、`accessory_torn`（17）、`junk_afraid`（18）、`junk_indignant`（17）、`junk_thanks`（22）、`junk_unsure`（17）、`lost_accessory`（31）、`returned_accessory`（22）
+**事件与台词数**：`accessory_cut`（7）、`accessory_mended`（21）、`accessory_reassembled`（5）、`accessory_returned_player`（5）、`accessory_snatched`（5）、`accessory_taken`（7）、`accessory_torn`（17）、`accessory_unreachable`（5）、`junk_afraid`（18）、`junk_indignant`（17）、`junk_mocked_wince`（11）、`junk_thanks`（22）、`junk_unsure`（17）、`lost_accessory`（31）、`returned_accessory`（22）
 
 **缺口与待补**：
 - 饰品破损（accessory_torn）时的发声反馈：Headwear.java 仅增加焦虑值并记下原因字符串，未播报台词与表情，玩家看不到油库里为帽子/蝴蝶结撕裂而心疼。
 - 妖梦在垃圾头饰三个环节（道谢/犹豫/气愤拒戴）的专属台词：runtime-lines.json 和 speech-tiers.json 均缺少妖梦（miyo/kinbao）的 junk_thanks / junk_unsure / junk_indignant，实际播放回退到通用事件。
-- 戴着垃圾头饰被嘲笑（wince）与怯懦拒戴的台词区分：二者共用 junk_afraid，无法像设定卡那样在被嘲笑时更明确表达自卑羞愧。
-- 失饰四种起因（被剪、被人类摘走、被同类抢、掉高处够不到）的专属台词：四处均共用 lost_accessory，无法自然地说出「不要剪」或「拿不到」。
-- 碎片拼合复原（仍带缝痕 TORN）与玩家亲手归还完好头饰的区分：Headwear:690 与 LifeAccessory:75,89 共用 returned_accessory，且前者拼合后仍带破损缝痕，却无法说出「拼回来了」或向归还者道谢。
 - 垃圾头饰具体材质（纸盒/瓶盖/冰淇淋筒）的台词反应：设定卡列出三种垃圾头饰外观（JunkHeadwear 枚举），当前台词接口不区分具体戴的是哪一种。
 - 失饰后被熟人/同伴认不出时的困惑回应：本章节聚焦头饰本体状态；失饰后的社交冷落与嘲弄在另一章，但受害者视角除 junk_afraid 外缺少「认不出我吗」的过渡句。
 

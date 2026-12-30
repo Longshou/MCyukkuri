@@ -94981,7 +94981,7 @@
       "species": "reimu",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "おてて ゆらゆら…… よんでる の？",
       "chinese": "手手晃来晃去……在叫灵梦？",
@@ -94994,7 +94994,7 @@
       "species": "marisa",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "なんだ？ おたから でも ある のか？",
       "chinese": "啥？那边有宝物吗？",
@@ -95007,7 +95007,7 @@
       "species": "alice",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "なにも ない のに、 へんな の。",
       "chinese": "指着空气做什么？怪乡巴佬的。",
@@ -95020,7 +95020,7 @@
       "species": "patchouli",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "むきゅ？ どこを みる の？",
       "chinese": "姆啾？想让帕秋看哪儿？",
@@ -95033,7 +95033,7 @@
       "species": "chen",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "にゃ？ わかんない にゃ……",
       "chinese": "喵？不懂喵……",
@@ -95046,7 +95046,7 @@
       "species": "myon",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "どっち か よく みえない みょ。",
       "chinese": "指哪边呀？妖梦没看清咪呦。",
@@ -95060,7 +95060,7 @@
       "species": "myon",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "どっち だ、 ちんぽ？",
       "chinese": "往哪边呀，金寶？",
@@ -95074,7 +95074,7 @@
       "species": "remilia",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "ゆびさして なん どー？",
       "chinese": "指指点点干嘛咚？",
@@ -95087,7 +95087,7 @@
       "species": "flandre",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_puzzled"
       ],
       "japanese": "あそび の サイン か？",
       "chinese": "是在跟芙兰比划游戏吗？",
@@ -95100,7 +95100,7 @@
       "species": "reimu",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_defy"
       ],
       "japanese": "いわれた とおりは いや。",
       "chinese": "灵梦才不想听指挥。",
@@ -95114,7 +95114,7 @@
       "species": "marisa",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_defy"
       ],
       "japanese": "まりさが じぶんで きめる ぜ！",
       "chinese": "魔理沙自己会选路贼！",
@@ -95128,7 +95128,7 @@
       "species": "alice",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_defy"
       ],
       "japanese": "あれこれ いわない で！",
       "chinese": "别老指挥爱丽丝！",
@@ -95142,7 +95142,7 @@
       "species": "remilia",
       "age": "adult",
       "events": [
-        "cmd_point_watch"
+        "cmd_point_defy"
       ],
       "japanese": "おじょうさまは しじ されない どー！",
       "chinese": "本小姐才不听吩咐咚！",
@@ -211071,6 +211071,1040 @@
       "japanese": "ごぼっ！ おどろいた ぜ！ ぐっ！",
       "chinese": "咕噜！吓一跳贼！咕！",
       "english": "Glub! Startled daze! Gl!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_house_pickup_egg_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "house_pickup_egg"
+      ],
+      "japanese": "たまごしゃん、 れいむが そっとね。",
+      "chinese": "蛋先森，灵梦轻轻叼哟。",
+      "english": "Careful now, Mr. Egg.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_house_pickup_egg_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "house_pickup_egg"
+      ],
+      "japanese": "たまごしゃん、 れいみゅが もつね。",
+      "chinese": "蛋先森，灵缪抱稳捏。",
+      "english": "Reimyu holds Mr. Egg steady.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_house_pickup_egg_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "house_pickup_egg"
+      ],
+      "japanese": "そっとだ ぜ、 たまごしゃん。",
+      "chinese": "稳着点，宝贝蛋先森贼。",
+      "english": "Easy does it, Mr. Egg.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_house_pickup_egg_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "house_pickup_egg"
+      ],
+      "japanese": "まりちゃが しっかり もつだ ぜ！",
+      "chinese": "麻里恰叼稳蛋先森惹杰！",
+      "english": "Maricha holds Mr. Egg tight!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_house_pickup_food_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "house_pickup_food"
+      ],
+      "japanese": "ごはんさんだ よ！ おうちへ！",
+      "chinese": "有吃的哟！快搬回窝。",
+      "english": "Food! Back to the nest.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_house_pickup_food_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "house_pickup_food"
+      ],
+      "japanese": "たべもの はっけんだ ぜ！",
+      "chinese": "发现食物先森，归魔理沙贼！",
+      "english": "Found Mr. Food, Marisa's!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_house_pickup_lint_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "house_pickup_lint"
+      ],
+      "japanese": "ふわふわで あったかく なるね。",
+      "chinese": "软软碎绒，窝会更暖呢。",
+      "english": "Soft fluff makes a warm nest.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_house_pickup_lint_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "house_pickup_lint"
+      ],
+      "japanese": "いい すざい だな ぜ！",
+      "chinese": "好软的铺窝料贼！",
+      "english": "Good soft bedding!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_house_deposit_egg_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "house_deposit_egg"
+      ],
+      "japanese": "ここで ゆっくり してね、 たまごしゃん。",
+      "chinese": "乖乖睡在这里哟，蛋先森。",
+      "english": "Sleep easy here, Mr. Egg.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_house_deposit_egg_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "house_deposit_egg"
+      ],
+      "japanese": "あたらしい おうち、 あったかい ぜ！",
+      "chinese": "新窝暖和吧，蛋先森贼！",
+      "english": "Warm new nest, Mr. Egg!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_house_deposit_food_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "house_deposit_food"
+      ],
+      "japanese": "ごはんさん しまって おくよ。",
+      "chinese": "甜甜存好啦，慢点吃哟。",
+      "english": "Stored safely for later.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_house_deposit_food_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "house_deposit_food"
+      ],
+      "japanese": "かくしごはん、 しまった ぜ！",
+      "chinese": "秘藏食物先森，存妥贼！",
+      "english": "Secret food stash saved!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_house_deposit_lint_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "house_deposit_lint"
+      ],
+      "japanese": "ふわふわの おうちに なったね。",
+      "chinese": "软乎乎的窝做好啦呢。",
+      "english": "So soft and cozy now.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_house_deposit_lint_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "house_deposit_lint"
+      ],
+      "japanese": "ふかふかだ ぜ！ さいこう！",
+      "chinese": "铺得软软的，真舒服贼！",
+      "english": "Padded nice and fluffy!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_junk_mocked_wince_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "junk_mocked_wince"
+      ],
+      "japanese": "うぅ…… わらわないで よぉ……",
+      "chinese": "呜……别笑灵梦的破饰品……",
+      "english": "Uu... don't laugh at Reimu...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_junk_mocked_wince_timid_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "junk_mocked_wince"
+      ],
+      "variant": "timid",
+      "japanese": "みないで…… はずかしいよぉ……",
+      "chinese": "灵梦也知道难看……别看了……",
+      "english": "Don't look... so ashamed...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_junk_mocked_wince_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "junk_mocked_wince"
+      ],
+      "japanese": "うぅ…… みないで くれ……",
+      "chinese": "呜……别盯着这顶帽子笑……",
+      "english": "Uu... stop laughing at this hat...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_junk_mocked_wince_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "junk_mocked_wince"
+      ],
+      "japanese": "みないで…… みっともないわ……",
+      "chinese": "太失礼了……爱丽丝也想好看……",
+      "english": "Don't look... so shabby...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "patchouli.adult.sc_junk_mocked_wince_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "junk_mocked_wince"
+      ],
+      "japanese": "むきゅ…… わらわないで ほしいわ……",
+      "chinese": "姆啾……别拿这个开玩笑……",
+      "english": "Mukyu... don't mock this...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "chen.adult.sc_junk_mocked_wince_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "junk_mocked_wince"
+      ],
+      "japanese": "うぅ…… ちぇんを わらわないで……",
+      "chinese": "呜……别笑橙喵……",
+      "english": "Uu... don't laugh at Chen mya...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "myon.miyo.adult.sc_junk_mocked_wince_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "junk_mocked_wince"
+      ],
+      "quirk": "miyo",
+      "japanese": "……わらわないで、 みょん。",
+      "chinese": "……别笑了，咪呦。",
+      "english": "...stop laughing, miyo.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_junk_mocked_wince_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "junk_mocked_wince"
+      ],
+      "quirk": "kinbao",
+      "japanese": "うぅ…… わらうな！",
+      "chinese": "呜……不许笑！",
+      "english": "Uu... no laughing!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_accessory_cut_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "accessory_cut"
+      ],
+      "japanese": "おりぼんさん きらないで！",
+      "chinese": "不要剪蝴蝶结先森！",
+      "english": "Don't cut Mr. Ribbon!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_accessory_cut_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "accessory_cut"
+      ],
+      "japanese": "いやぁ！ おりぼんさん いたい！",
+      "chinese": "哇啊！别剪灵缪的蝴蝶结！",
+      "english": "No! Not Reimyu's ribbon!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_accessory_cut_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "accessory_cut"
+      ],
+      "japanese": "おぼうしさん きるな！ やめろ！",
+      "chinese": "别剪帽子先森！快住手贼！",
+      "english": "Don't cut Mr. Hat! Stop!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_accessory_cut_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "accessory_cut"
+      ],
+      "japanese": "まりちゃの おぼうし きらないで！",
+      "chinese": "不要剪麻里恰的帽子惹！",
+      "english": "Don't cut Maricha's hat!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_accessory_taken_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "accessory_taken"
+      ],
+      "japanese": "おりぼんさん かえして よぉ！",
+      "chinese": "快还灵梦蝴蝶结先森！",
+      "english": "Give back Mr. Ribbon!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_accessory_taken_timid_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "accessory_taken"
+      ],
+      "variant": "timid",
+      "japanese": "うぅ…… かえして ください……",
+      "chinese": "呜……没了蝴蝶结好害怕……",
+      "english": "Uu... please give it back...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_accessory_taken_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "accessory_taken"
+      ],
+      "japanese": "おぼうしさん かえせ だ ぜ！",
+      "chinese": "帽子先森还给魔理沙贼！",
+      "english": "Give Marisa's hat back!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_accessory_taken_cocky_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "accessory_taken"
+      ],
+      "variant": "cocky",
+      "japanese": "かえせ！ かってに とるな！",
+      "chinese": "快还来！不准乱拿贼！",
+      "english": "Give it back! Hands off!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_accessory_snatched_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "accessory_snatched"
+      ],
+      "japanese": "まて！ おりぼんさん とるな！",
+      "chinese": "站住！别抢蝴蝶结先森！",
+      "english": "Stop! Don't snatch Mr. Ribbon!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_accessory_snatched_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "accessory_snatched"
+      ],
+      "japanese": "おい！ おぼうしさん かえせ！",
+      "chinese": "坏蛋！把帽子先森还来贼！",
+      "english": "Hey! Bring Mr. Hat back!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_accessory_unreachable_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "accessory_unreachable"
+      ],
+      "japanese": "おりぼんさん…… とどかないよ……",
+      "chinese": "蝴蝶结先森……够不到呀……",
+      "english": "Mr. Ribbon... out of reach...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_accessory_unreachable_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "accessory_unreachable"
+      ],
+      "japanese": "くそっ、 とどかない ぜ！",
+      "chinese": "可恶，帽子先森拿不到贼！",
+      "english": "Darn, can't reach Mr. Hat!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_accessory_reassembled_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "accessory_reassembled"
+      ],
+      "japanese": "つぎはぎ だけど、 なおったよ。",
+      "chinese": "蝴蝶结先森拼好啦，虽有缝痕。",
+      "english": "Patched, still my ribbon.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_accessory_reassembled_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "accessory_reassembled"
+      ],
+      "japanese": "つぎめが あっても かっこいい ぜ！",
+      "chinese": "有缝痕也很帅气贼！",
+      "english": "Looks tough even with seams!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_accessory_returned_player_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "accessory_returned_player"
+      ],
+      "japanese": "ありがとう、 おりぼんさん もどった！",
+      "chinese": "谢谢还给灵梦蝴蝶结先森！",
+      "english": "Thanks, Mr. Ribbon is back!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_accessory_returned_player_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "accessory_returned_player"
+      ],
+      "japanese": "さんきゅー！ おぼうし もどった ぜ！",
+      "chinese": "算你够义气，帽子回来贼！",
+      "english": "Thanks! Mr. Hat is back!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_cmd_come_eager_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "cmd_come_eager"
+      ],
+      "japanese": "きたよ！ よんだの？",
+      "chinese": "来啦！灵梦跑过来咯！",
+      "english": "Here! Did you call Reimu?",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_cmd_come_eager_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "cmd_come_eager"
+      ],
+      "japanese": "れいみゅ きたよぉ！",
+      "chinese": "灵缪飞快过来捏！",
+      "english": "Reimyu ran right over!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_cmd_come_eager_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "cmd_come_eager"
+      ],
+      "japanese": "まりさ とうじょうだ ぜ！",
+      "chinese": "魔理沙报到贼！",
+      "english": "Marisa reporting in!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_cmd_come_eager_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "cmd_come_eager"
+      ],
+      "japanese": "まりちゃ きただ ぜ！",
+      "chinese": "麻里恰来惹杰！",
+      "english": "Maricha came fast!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "chen.adult.sc_cmd_come_eager_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "cmd_come_eager"
+      ],
+      "japanese": "ちぇん きたよ、 みゃー！",
+      "chinese": "橙飞奔来喵！",
+      "english": "Chen dashed over mya!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_cmd_come_afraid_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "cmd_come_afraid"
+      ],
+      "japanese": "き、 きたよ…… おこらないで……",
+      "chinese": "灵、灵梦来了……别生气……",
+      "english": "R-Reimu's here... don't be mad...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_cmd_come_afraid_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "cmd_come_afraid"
+      ],
+      "japanese": "うぅ…… ちゃんと きたよぉ……",
+      "chinese": "呜……灵缪乖乖过来了……",
+      "english": "Uu... Reimyu came nicely...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_cmd_come_afraid_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "cmd_come_afraid"
+      ],
+      "japanese": "き、 きた ぜ…… たたかないで……",
+      "chinese": "来、来了……别拍魔理沙……",
+      "english": "H-here... don't swat Marisa...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_cmd_come_afraid_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "cmd_come_afraid"
+      ],
+      "japanese": "うぅ…… こわいよぉ……",
+      "chinese": "呜……麻里恰怕怕惹……",
+      "english": "Uu... Maricha is scared...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "chen.adult.sc_cmd_come_afraid_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "cmd_come_afraid"
+      ],
+      "japanese": "うみゃ…… おこらないで……",
+      "chinese": "呜喵……别凶橙……",
+      "english": "Umya... don't scold Chen...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_cmd_point_defy_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "cmd_point_defy"
+      ],
+      "japanese": "ふん、 れいむは いかないよ。",
+      "chinese": "哼，灵梦才不去那边呢。",
+      "english": "Hmph, Reimu won't go.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_cmd_point_defy_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "cmd_point_defy"
+      ],
+      "japanese": "まりさは いかない ぜ！",
+      "chinese": "魔理沙偏不听贼！",
+      "english": "Marisa says no!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_cmd_point_defy_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "cmd_point_defy"
+      ],
+      "japanese": "いまは いきたくないわ。",
+      "chinese": "爱丽丝现在不想走哇。",
+      "english": "Alice won't go now.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "remilia.adult.sc_cmd_point_defy_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "cmd_point_defy"
+      ],
+      "japanese": "うー、 さしずするな どん！",
+      "chinese": "呜——别指挥本小姐咚！",
+      "english": "Uu-- don't boss me, don!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_cmd_point_puzzled_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "cmd_point_puzzled"
+      ],
+      "japanese": "ん？ わからない よ。",
+      "chinese": "嗯？灵梦没看懂呀。",
+      "english": "Hm? Reimu doesn't get it.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_cmd_point_puzzled_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "cmd_point_puzzled"
+      ],
+      "japanese": "どこ？ れいみゅ わからない。",
+      "chinese": "指哪里呀？灵缪不懂捏。",
+      "english": "Where? Reimyu doesn't know.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_cmd_point_puzzled_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "cmd_point_puzzled"
+      ],
+      "japanese": "あっちに なにが あるんだ ぜ？",
+      "chinese": "那边有啥贼？看不懂。",
+      "english": "What's there? Don't get it.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "chen.adult.sc_cmd_point_puzzled_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "cmd_point_puzzled"
+      ],
+      "japanese": "わからない にゃー……",
+      "chinese": "不懂喵……是哪里？",
+      "english": "Don't understand mya...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "patchouli.adult.sc_cmd_point_puzzled_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "cmd_point_puzzled"
+      ],
+      "japanese": "むきゅ…… いみが わからないわ。",
+      "chinese": "姆啾……指向不够清楚呢。",
+      "english": "Mukyu... unclear gesture.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_wounded_leak_heavy_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "wounded_leak_heavy"
+      ],
+      "japanese": "うわぁ…… あんこが とまらない……",
+      "chinese": "呜哇……灵梦的馅漏好多……",
+      "english": "Waaah... filling pouring out...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_wounded_leak_heavy_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "wounded_leak_heavy"
+      ],
+      "japanese": "いたい…… いっぱい もれてる……",
+      "chinese": "痛痛……灵缪漏好多馅……",
+      "english": "Hurts... leaking so much...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_wounded_leak_heavy_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "wounded_leak_heavy"
+      ],
+      "japanese": "まずい…… あんこが もれる ぜ……",
+      "chinese": "糟了……馅漏个不停贼……",
+      "english": "Bad... leaking non-stop...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_wounded_leak_heavy_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "wounded_leak_heavy"
+      ],
+      "japanese": "うぅ…… しぼんじゃう……",
+      "chinese": "呜……麻里恰要瘪惹……",
+      "english": "Uu... Maricha is deflating...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_wounded_leak_critical_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "wounded_leak_critical"
+      ],
+      "japanese": "たすけて…… もう だめだよ……",
+      "chinese": "快救灵梦……馅快漏光了……",
+      "english": "Save Reimu... almost empty...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.baby.sc_wounded_leak_critical_1",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "wounded_leak_critical"
+      ],
+      "japanese": "うぅ…… いたい…… たすけて……",
+      "chinese": "呜……痛……救命……",
+      "english": "Uu... hurts... help...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_wounded_leak_critical_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "wounded_leak_critical"
+      ],
+      "japanese": "くそっ…… みえなく なる……",
+      "chinese": "可恶……视线模糊了……",
+      "english": "Darn... going dark...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.baby.sc_wounded_leak_critical_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "wounded_leak_critical"
+      ],
+      "japanese": "うぅ…… さむい……",
+      "chinese": "呜……麻里恰……冷……",
+      "english": "Uu... Maricha... cold...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_hurt_spicy_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "hurt_spicy"
+      ],
+      "japanese": "からいよぉ！ ぴりぴり する！",
+      "chinese": "好辣哟！要喷火啦！",
+      "english": "So spicy! Burning!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_hurt_spicy_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "hurt_spicy"
+      ],
+      "japanese": "からいからい！ いたいよぉ！",
+      "chinese": "哇啊！好辣好辣惹！",
+      "english": "Hot hot! It stings!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_hurt_spicy_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "hurt_spicy"
+      ],
+      "japanese": "からっ！ ひを ふく ぜ！",
+      "chinese": "呸！辣死魔理沙贼！",
+      "english": "Ack! Spicy death!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_hurt_spicy_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "hurt_spicy"
+      ],
+      "japanese": "からい！ おみず ちょうだい！",
+      "chinese": "辣哭惹！麻里恰要水！",
+      "english": "Crying spicy! Need water!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_hurt_glass_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "hurt_glass"
+      ],
+      "japanese": "いたい…… がらすさん かたいよ！",
+      "chinese": "好疼……玻璃先森好硬！",
+      "english": "Ow... Mr. Glass is so hard!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_hurt_glass_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "hurt_glass"
+      ],
+      "japanese": "ごつん！ いたいよぉ！",
+      "chinese": "咚！撞疼灵缪惹！",
+      "english": "Bonk! Reimyu bumped!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_hurt_glass_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "hurt_glass"
+      ],
+      "japanese": "いたっ！ がらす かたい ぜ！",
+      "chinese": "痛贼！这玻璃真结实！",
+      "english": "Ow! Tough glass!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_hurt_glass_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "hurt_glass"
+      ],
+      "japanese": "かたい！ ぶつけた ぜ！",
+      "chinese": "好硬！撞疼麻里恰惹！",
+      "english": "Hard! Maricha bumped!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_afraid_human_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "afraid_human"
+      ],
+      "japanese": "おどかさないで よぉ……",
+      "chinese": "不要这样吓灵梦呀……",
+      "english": "Don't scare Reimu like that...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_afraid_human_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "afraid_human"
+      ],
+      "japanese": "うぅ…… さわらないで……",
+      "chinese": "呜……不要碰灵缪……",
+      "english": "Uu... don't touch Reimyu...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_afraid_human_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "afraid_human"
+      ],
+      "japanese": "く、 くるな ぜ！",
+      "chinese": "别、别乱来贼！退后！",
+      "english": "D-don't come closer!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_afraid_human_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "afraid_human"
+      ],
+      "japanese": "うわぁ！ こわいよぉ！",
+      "chinese": "哇啊！麻里恰怕怕惹！",
+      "english": "Waaah! Maricha is scared!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_afraid_human_timid_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "afraid_human"
+      ],
+      "variant": "timid",
+      "japanese": "ごめんなさい、 もう しません……",
+      "chinese": "对不起、灵梦不敢了……",
+      "english": "Sorry, Reimu won't do it...",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_afraid_human_cocky_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "afraid_human"
+      ],
+      "variant": "cocky",
+      "japanese": "おどかすな ぜ！",
+      "chinese": "哼、少吓唬魔理沙贼！",
+      "english": "Hmph, quit scaring Marisa!",
       "origin": "project-original",
       "basis": "P"
     }

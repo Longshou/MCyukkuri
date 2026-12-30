@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.house;
 
+import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.life.EcologyRoutine;
 import io.github.longshou.mcyukkuri.life.EcologyRoutines;
 import io.github.longshou.mcyukkuri.life.FoodTaste;
@@ -788,7 +789,7 @@ public final class HouseLife implements EcologyRoutine {
                     if (!carrying().isEmpty() || !mouth().canHold(Purpose.HOUSE)) { stop(); return; }
                     var egg = value.liftRelocationForward(entity);
                     if (egg.isEmpty()) { lifting = false; careWait = 200; phase(Phase.LEAVE); return; }
-                    store(egg); Performances.play(entity, "neutral.egg_pickup", Facts.of("house_pickup"));
+                    store(egg); Performances.play(entity, "neutral.egg_pickup", Facts.of(ReactionSpeech.housePickup(true, false)));
                     GameplayLog.event(entity,"house","egg lifted source={} destination={} count={}",value.getBlockPos(),
                             value.relocation()==null?null:value.relocation().target(),egg.getCount());
                 }
@@ -871,7 +872,7 @@ public final class HouseLife implements EcologyRoutine {
                 scoutAttempts = new Attempts(1); count(Stat.SCOUTED);
                 double dust = entity.level() instanceof ServerLevel level ? HouseholdEcology.dustIntensity(level, entity.blockPosition()) : 0;
                 if (dust <= 0 || !Sneeze.consider(entity, SneezeRules.Trigger.DUST, dust))
-                    Performances.play(entity, "joy.houseware_pickup", Facts.of("house_pickup"));
+                    Performances.play(entity, "joy.houseware_pickup", Facts.of(ReactionSpeech.housePickup(false, supplyTarget != null && supplyTarget.lint())));
                 phase(Phase.NONE); return;
             }
             if (entity.level() instanceof ServerLevel level) {
@@ -1053,7 +1054,7 @@ public final class HouseLife implements EcologyRoutine {
         if (!carrying().isEmpty() || !mouth().canHold(Purpose.HOUSE)) { stop(); return; }
         var egg = source.liftRelocationRollback(entity,target);
         if (egg.isEmpty()) { wait = Math.max(wait,100); stop(); return; }
-        store(egg); Performances.play(entity, "neutral.egg_pickup", Facts.of("house_pickup")); phase(Phase.RETURN_EXIT);
+        store(egg); Performances.play(entity, "neutral.egg_pickup", Facts.of(ReactionSpeech.housePickup(true, false))); phase(Phase.RETURN_EXIT);
     }
     /** A recovered egg walks back out of the target before returning to its original source nest. */
     private void tickRollbackExit(HouseNestBlockEntity source) {
@@ -1164,7 +1165,7 @@ public final class HouseLife implements EcologyRoutine {
                 count(Stat.PICKED);
                 if (entity.level() instanceof ServerLevel level) HouseholdEcology.puff(level, BlockPos.containing(at), lint);
                 if (!lint || !Sneeze.consider(entity, SneezeRules.Trigger.DUST, 1.0))
-                    Performances.play(entity, "joy.houseware_pickup", Facts.of("house_pickup"));
+                    Performances.play(entity, "joy.houseware_pickup", Facts.of(ReactionSpeech.housePickup(false, lint)));
                 if (feeding) {
                     // All beginMeal preconditions were checked before this synchronous one-item debit.
                     if (entity.life().beginMeal(taken, null, false)) count(Stat.ATE);
@@ -1181,7 +1182,7 @@ public final class HouseLife implements EcologyRoutine {
                 if (took == Take.GONE) { stop(); return; }
                 GameplayLog.event(entity,"house","nibble item={} remaining={} source={}",item,food.getItem().getCount(),food.getUUID());
                 count(Stat.ATE);
-                Performances.play(entity, "joy.houseware_pickup", Facts.of("house_pickup"));
+                Performances.play(entity, "joy.houseware_pickup", Facts.of(ReactionSpeech.housePickup(false, false)));
                 stop(); return;
             } else if (interaction == 2 && !carrying().isEmpty()) {
                 var entrance = entranceCell();
@@ -1195,7 +1196,7 @@ public final class HouseLife implements EcologyRoutine {
                         : source.depositRelocation(entity,target,carrying());
                 if (result == HouseNestBlockEntity.RelocationTransfer.MOVED || result == HouseNestBlockEntity.RelocationTransfer.HANDOFF) {
                     store(ItemStack.EMPTY); count(Stat.MOVED); lifting = false;
-                    Performances.play(entity, "joy.egg_moved", Facts.of("house_deposit"));
+                    Performances.play(entity, "joy.egg_moved", Facts.of(ReactionSpeech.houseDeposit(true, false)));
                     GameplayLog.event(entity,"house","egg deposited source={} home={} relocation={}",source.getBlockPos(),target.getBlockPos(),source.eggRelocationStatus());
                     interaction = interactionTicks = 0; contactTarget = null;
                     phase(Phase.NONE); return;
@@ -1241,7 +1242,7 @@ public final class HouseLife implements EcologyRoutine {
         lastDeliveredLint = lint;
         if (entity.level() instanceof ServerLevel level) HouseholdEcology.puff(level, target.getBlockPos(), lint);
         if (!lint || !Sneeze.consider(entity, SneezeRules.Trigger.DUST, 1.0))
-            Performances.play(entity, "joy.food_stored", Facts.of("house_deposit"));
+            Performances.play(entity, "joy.food_stored", Facts.of(ReactionSpeech.houseDeposit(false, lint)));
         if (!builtBefore && target.built()) {
             count(Stat.BUILT);
             GameplayLog.event(entity,"house","nest built home={} lint={}",target.getBlockPos(),target.materials());

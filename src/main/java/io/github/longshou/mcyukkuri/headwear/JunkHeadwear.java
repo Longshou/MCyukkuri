@@ -191,7 +191,7 @@ public enum JunkHeadwear {
 
     /** The lowly one is mocked: it keeps the cover and only winces, it does not answer back. */
     private static boolean wince(YukkuriEntity animal) {
-        if (!Performances.play(animal, "sad.junk_mock_wince", Facts.of(line(animal, "junk_afraid", "afraid")))) return false;
+        if (!Performances.play(animal, "sad.junk_mock_wince", Facts.of(line(animal, "junk_mocked_wince", "junk_afraid")))) return false;
         GameplayLog.limited(animal, "headwear", "junk_mock_wince", 600,
                 "junk mock wince variant={} esteem={}", () -> new Object[]{animal.life().custody().junk().id(), SocialDisposition.selfEsteem(animal)});
         return true;

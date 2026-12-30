@@ -238,7 +238,7 @@ final class PointingAct {
             }
             case DEFIED -> {
                 enter(Phase.AVERTED, AVERTED_TICKS);
-                say(Performances.play(pet, "anger.point_unheeded", facts(pet.life().personality().boldness() >= 50 ? "bold" : "")), "cmd_point_watch");
+                say(Performances.play(pet, "anger.point_unheeded", facts(pet.life().personality().boldness() >= 50 ? "bold" : "")), "cmd_point_defy");
                 GameplayLog.event(pet, "command", "point attempt grade={} result=DEFIED seq={}", grade, handled);
             }
         }
@@ -247,7 +247,7 @@ final class PointingAct {
     /** From the hand up to the owner's face, its head on one side: what is meant? */
     private void ask(String band) {
         enter(Phase.PUZZLED, PUZZLED_TICKS);
-        say(Performances.play(pet, "fear.point_puzzled", facts(band)), "cmd_point_watch");
+        say(Performances.play(pet, "fear.point_puzzled", facts(band)), "cmd_point_puzzled");
     }
 
     private void sniffing() {

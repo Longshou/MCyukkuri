@@ -86,6 +86,7 @@ public final class CarrierRelease {
         if (entity == null) return blocked(player);
         // A sedated animal simply keeps sleeping, and a body frozen stiff is set down as stiff as it was lifted.
         if (!entity.life().sedated() && !entity.coldStiff()) { entity.playAction("basket_out"); entity.speakTo("basket_exit", player); }
+        io.github.longshou.mcyukkuri.family.ColdRescueGoal.onPlayerReleased(level, player, entity);
         CarrierContents.remove(stack, token);
         GameplayLog.event(player, "carrier", "action=release result=committed target={} token={} remaining={}",
                 entity.getUUID(), token, remaining);

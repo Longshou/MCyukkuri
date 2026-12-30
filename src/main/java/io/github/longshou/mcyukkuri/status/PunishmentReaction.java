@@ -30,7 +30,7 @@ public final class PunishmentReaction {
         FREEZE(YukkuriAction.BRACE, "horrified", ""),
         ENDURE(YukkuriAction.BRACE, "endure", ""),
         PLEAD(YukkuriAction.BEG, "teary", "plea_spare"),
-        ESCAPE(YukkuriAction.TREMBLE, "afraid", "afraid"),
+        ESCAPE(YukkuriAction.TREMBLE, "afraid", "afraid_human"),
         SHRINK(YukkuriAction.DROOP, "teary_frown", ""),
         TURN_TO_KIN(YukkuriAction.BRACE, "teary", ""),
         PROTECT(YukkuriAction.PUFF, "puff_open", "protect_taunt");

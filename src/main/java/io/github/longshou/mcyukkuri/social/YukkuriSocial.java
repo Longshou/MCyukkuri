@@ -1016,7 +1016,7 @@ public final class YukkuriSocial implements MotorOwner {
                         GameplayLog.limitedEvent(entity, "headwear", suppressed,
                             "loose accessory unreachable item={} at={} sight={} in_water={}",item.getUUID(),GameplayLog.at(item.position()),entity.hasLineOfSight(item),item.isInWater());
                         // it cannot get to its own hat: the give-up is seen
-                        Performances.play(entity, "sad.accessory_unreachable", Facts.of("lost_accessory"));
+                        Performances.play(entity, "sad.accessory_unreachable", Facts.of("accessory_unreachable"));
                     }
                 }
                 return reachable;

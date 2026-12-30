@@ -673,6 +673,8 @@ public final class ScenarioCommands {
                         .executes(c -> toolOperatorAttack(c, name.apply(c)))))
                 .then(Commands.literal("use_on").then(Commands.argument("target", EntityArgument.entity())
                         .executes(c -> toolOperatorUseOn(c, name.apply(c)))))
+                .then(Commands.literal("release").then(Commands.argument("floor", BlockPosArgument.blockPos())
+                        .executes(c -> toolOperatorRelease(c, name.apply(c)))))
                 .then(Commands.literal("shout").then(Commands.argument("target", EntityArgument.entity())
                         .executes(c -> toolOperatorShout(c, name.apply(c)))))
                 .then(Commands.literal("hail").executes(c -> toolOperatorHail(c, name.apply(c))))
@@ -1468,6 +1470,15 @@ public final class ScenarioCommands {
         target.life().personality().relationshipChanged(id, 0,
                 IntegerArgumentType.getInteger(c, "fear") - target.life().personality().fear(id));
         return 1;
+    }
+
+    private static int toolOperatorRelease(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
+        var floor = BlockPosArgument.getLoadedBlockPos(c, "floor");
+        var tokens = CarrierContents.tokens(player.getMainHandItem());
+        if (tokens.isEmpty()) return 0;
+        return CarrierRelease.choose(player, InteractionHand.MAIN_HAND, tokens.getFirst(), CarrierRelease.Target.GROUND, floor.above()).consumesAction() ? 1 : 0;
     }
 
     private static int basketRelease(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

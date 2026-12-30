@@ -504,6 +504,7 @@ public final class TemperatureLife {
         GameplayLog.event(entity, "temperature", "stiff end reason={} felt={} window={} exposure={} nutrition={} energy={}",
                 reason, current.felt(), window, coldExposure(), life.nutrition(), life.energy());
         if (thawTicks > 0) entity.beat("stiff_thaw", "");
+        io.github.longshou.mcyukkuri.family.ColdRescueGoal.onChildThawed(level(), entity);
     }
 
     /** The window ran out (or a body that could not stiffen chilled through): the cold kills it and it leaves frozen remains. */

@@ -1,8 +1,8 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.life.ColdRescuePolicy;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.TravelRange;
-import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import com.google.gson.JsonArray;
@@ -1682,31 +1682,58 @@ public final class ParentCarry {
         return false;
     }
 
-    /** True when this adult kin sees a cold-stiffened dependent within rescue reach and a warm stand exists nearby. */
+    /** True when this body sees or heard a call for a cold-stiffened non-adult child and weighs rescuing it positively. */
     boolean rescueColdCandidate(YukkuriEntity child) {
         return rescueColdAllowed(child) && capable(child) && !blocked(child);
     }
     private boolean rescueColdAllowed(YukkuriEntity child) {
-        if (!child.coldStiff() || !carrier.family().adult()) return false;
-        boolean sameMarchMate = carrier.settlement().migrating()
-                && carrier.settlement().groupId() != null
-                && carrier.settlement().groupId().equals(child.settlement().groupId())
-                && WeatherReaction.welcomesColdHuddle(carrier, child, true, true);
-        if (!carrier.family().caresFor(child) && !sameMarchMate) return false;
-        if (!carrier.life().canRecognize(child) || !Senses.sees(carrier, child)) return false;
-        if (!WinterPolicy.kinRescuesStiff(true, true, carrier.distanceTo(child), TravelRange.NURSE_RADIUS, true,
-                carrier.life().temperature().exposureShare())) return false;
-        return !fetchedByOther(child) && warmRescueStand(child) != null;
+        if (!child.coldStiff() || child.family().adult() || !carrier.family().adult()) return false;
+        if (child.isPassenger() || child.life().temperature().rewarming()) return false;
+        var goal = carrier.family().coldRescue();
+        boolean called = goal != null && goal.heardCallFor(child.getUUID());
+        if (!called && !Senses.sees(carrier, child)) return false;
+        var in = goal != null ? goal.weighInput(child, called) : null;
+        if (in == null || !ColdRescuePolicy.willing(in)) return false;
+        return !alreadyBeingRescued(child) && warmRescueStand(child) != null;
     }
-    private BlockPos warmRescueStand(YukkuriEntity child) {
-        return carrier.life().temperature().warmRescueStand(child.blockPosition(), TravelRange.NURSE_RADIUS);
+    /** Cached warm destination for an active cold rescue so the carrier does not jitter while walking. */
+    private BlockPos rescueWarmTarget;
+    /** Pure lookup for a warm stand near a stiffened child (9 blocks first, expanding to {@link ColdRescuePolicy#RESCUE_WARM_RADIUS}). */
+    BlockPos warmRescueStand(YukkuriEntity child) {
+        var near = carrier.life().temperature().warmRescueStand(child.blockPosition(), TravelRange.NURSE_RADIUS);
+        if (near != null) return near;
+        return carrier.life().temperature().warmRescueStand(child.blockPosition(), ColdRescuePolicy.RESCUE_WARM_RADIUS);
+    }
+    boolean rescuingCold() { return purpose == Purpose.RESCUE_COLD; }
+    boolean pickupPaused(YukkuriEntity child) {
+        var pause = pauses.get(child.getUUID());
+        return pause != null && carrier.level().getGameTime() < pause.until();
+    }
+    boolean alreadyBeingRescued(YukkuriEntity child) {
+        return child.isPassenger() || alreadyBeingRescuedByOther(carrier, child);
+    }
+    boolean alreadyBeingRescuedByOther(YukkuriEntity self, YukkuriEntity child) {
+        if (child.isPassenger() && child.getVehicle() != self) return true;
+        if (fetchedByOther(child)) return true;
+        if (!(self.level() instanceof ServerLevel level)) return false;
+        UUID cid = child.getUUID();
+        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, child.getBoundingBox().inflate(ColdRescuePolicy.HELP_SEARCH_RANGE))) {
+            if (other == self || !other.isAlive()) continue;
+            if (cid.equals(other.family().carry().lifting)) return true;
+            var otherGoal = other.family().coldRescue();
+            if (otherGoal != null && otherGoal.isRescuing(cid)) return true;
+        }
+        return false;
     }
 
     /** Why this child should be carried now: during a family march, home after straying, rescuing from cold, or along on a homeless errand. */
     Purpose purposeFor(YukkuriEntity child) {
+        if (child.coldStiff() && !child.family().adult() && !child.isPassenger() && !blocked(child)
+                && !carrier.life().isSleeping() && !carrier.mind().nonYukkuri() && rescueColdAllowed(child)) {
+            return Purpose.RESCUE_COLD;
+        }
         if (!dependentYoung(child) || child.isPassenger() || child.settlement().canCatchUpOnFoot() || blocked(child)) return null;
         if (carrier.life().isSleeping() || carrier.mind().nonYukkuri()) return null;
-        if (child.coldStiff() && rescueColdAllowed(child)) return Purpose.RESCUE_COLD;
         if (carrier.life().hasUrgentNeedBesidesFood() && !carrier.settlement().marchTiredOnly()) return null;
         boolean marching = carrier.settlement().familyMarching();
         boolean moves = child.family().familyTravelling()
@@ -1769,8 +1796,9 @@ public final class ParentCarry {
 
     private BlockPos destination(YukkuriEntity child) {
         if (purpose == Purpose.RESCUE_COLD) {
-            var warm = warmRescueStand(child);
-            if (warm != null) return warm;
+            if (rescueWarmTarget != null && !carrier.life().temperature().coldAt(rescueWarmTarget)) return rescueWarmTarget;
+            rescueWarmTarget = warmRescueStand(child);
+            if (rescueWarmTarget != null) return rescueWarmTarget;
         }
         var home = child.family().carryHome();
         return home == null ? carrier.life().homeStand() : home;
@@ -1802,7 +1830,7 @@ public final class ParentCarry {
         return tickPickup(child, purposeFor(child), way);
     }
 
-    private Step tickPickup(YukkuriEntity child, Purpose intent, GoTo.Travel way) {
+    Step tickPickup(YukkuriEntity child, Purpose intent, GoTo.Travel way) {
         var step = pickupStep(child, intent, way);
         if (step == Step.FAILED)
             pauses.put(child.getUUID(), new Pause(carrier.level().getGameTime() + HOLD_TICKS, "pickup_failed", pickupFacts(child), null, null));
@@ -2672,6 +2700,7 @@ public final class ParentCarry {
         giveUp = null;
         var rim = purpose == Purpose.NEST_RIM ? FamilyNest.rimNest(child) : null;
         rimNest = rim == null ? null : rim.getBlockPos();
+        rescueWarmTarget = purpose == Purpose.RESCUE_COLD ? warmRescueStand(child) : null;
     }
 
     /** This carry's own Grab ended short of the seat (a wall beside it) with the child already off the ground: the child is aboard, and the
@@ -2736,11 +2765,13 @@ public final class ParentCarry {
         boolean strained = load(carrier, child, hold, true) >= STRAIN_LOAD;
         // Only an ordinary lift is glad: a flight with the young is no time for "so happy", and effort is not a refusal.
         boolean fleeing = purpose == Purpose.PROTECT;
+        boolean coldRescue = purpose == Purpose.RESCUE_COLD;
         // A flight pickup is as real a beat of this performance as the look-back (FaceRules.Tier.MEDIUM): it must show over
         // the same-tier alarm "surprise" still running underneath it, and is only noted when it actually shows.
         var pickup = !strained && !fleeing ? Facts.of("")
                 : Facts.of("").band(strained ? (fleeing ? "strained_flee" : "strained") : (fleeing ? "flee" : "calm"));
-        boolean shown = !strained && !fleeing ? Performances.play(carrier, "joy.parent_lift", pickup)
+        boolean shown = coldRescue ? Performances.play(carrier, "sad.pickup_under_load", Facts.of("").band("calm"))
+                : !strained && !fleeing ? Performances.play(carrier, "joy.parent_lift", pickup)
                 : Performances.play(carrier, "sad.pickup_under_load", pickup);
         if (fleeing && shown) carrier.beat("pickup", "");
         if (child.getUUID().equals(flightTarget)) flightTarget = null;
@@ -2763,7 +2794,7 @@ public final class ParentCarry {
                 && !(((ServerLevel) carrier.level()).getEntity(lifting) instanceof YukkuriEntity child && gripKept(child))) lifting = null;
         var all = riders();
         if (all.isEmpty()) {
-            if (purpose != null && lifting == null) purpose = null;
+            if (purpose != null && lifting == null) { purpose = null; rescueWarmTarget = null; }
             if (lifting == null && carrier.family().task() != FamilyLife.Task.SEARCH) {
                 errandAim = null;
                 errandSeen = -1;
@@ -2877,7 +2908,7 @@ public final class ParentCarry {
         if (now % 5 == 0 && hold != Hold.BRIM && seat(carrier, child) == null) return "seat_blocked";
         if (child.life().nutrition() < 30 && carrier.family().feeding().hasCarriedOpportunity(child)) return "feeding";
         if (purpose == Purpose.RETRIEVE && atHome(destination(child))) return "arrived_home";
-        if (purpose == Purpose.RESCUE_COLD && (atHome(destination(child)) || !carrier.life().temperature().cold() && Sky.bodyCovered(carrier)))
+        if (purpose == Purpose.RESCUE_COLD && rescueArrived(child))
             return "rescued_warm";
         if (purpose == Purpose.RETRIEVE && failedDestination(child)) return "home_unreachable";
         if (purpose == Purpose.PROTECT && (leg == Leg.SET || shelteredFrom(leg != null ? danger() : carrier.status().reactions().threat().evidence()))) return "reached_nest";
@@ -3035,6 +3066,13 @@ public final class ParentCarry {
         return atHome(home) ? home : null;
     }
 
+    private boolean rescueArrived(YukkuriEntity child) {
+        var warm = destination(child);
+        boolean warmHere = !carrier.life().temperature().cold();
+        return warmHere && (Sky.bodyCovered(carrier) || warm != null && carrier.distanceToSqr(Vec3.atBottomCenterOf(warm)) <= 1.5 * 1.5)
+                || warm != null && carrier.distanceToSqr(Vec3.atBottomCenterOf(warm)) <= 1.0;
+    }
+
     private boolean atHome(BlockPos home) {
         return home != null && carrier.distanceToSqr(Vec3.atBottomCenterOf(home)) <= HOME_REACH * HOME_REACH;
     }
@@ -3062,7 +3100,7 @@ public final class ParentCarry {
             tickPickup(more, null);
             return true;
         }
-        if (purpose == Purpose.RESCUE_COLD && !carrier.life().temperature().cold() && Sky.bodyCovered(carrier)) return true;
+        if (purpose == Purpose.RESCUE_COLD && rescueArrived(child)) return true;
         var home = destination(child);
         if (home == null) { giveUp = "no_home"; return false; }
         if (atHome(home)) return true;
@@ -3076,6 +3114,7 @@ public final class ParentCarry {
             if (level.getEntity(lifting) instanceof YukkuriEntity lifted) return lifted;
             lifting = null;
         }
+        if (purpose == Purpose.RESCUE_COLD) return null;
         return level.getEntitiesOfClass(YukkuriEntity.class, carrier.getBoundingBox().inflate(GATHER_RANGE),
                 kid -> kid != carrier && carrier.family().careParentOf(kid) && purposeFor(kid) == purpose && capable(kid) && carrier.life().canRecognize(kid))
                 .stream().min(Comparator.comparingDouble(carrier::distanceToSqr)).orElse(null);
