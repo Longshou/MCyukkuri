@@ -324,8 +324,16 @@ public final class FamilyLife {
     /** The carrier walks the carried baby home (retrieval); marching carriers keep to the settlement walk instead. Aboard a hull
      *  the land family goal is not bound, so a carry task begun there would be stopped again at once, every tick: the shore landing
      *  owns a carrier on the water. */
-    void beginCarry(){if(task==Task.NONE&&!entity.isPassenger()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!urgentNeed()&&!entity.life().isSleeping()&&entity.life().mealTicks()==0){task=Task.CARRY;target=carry.carried();taskTicks=0;}}
-    boolean carryUrgentNeed(){return urgentNeed();}
+    public ColdRescueGoal coldRescue() { return entity.coldRescue(); }
+    void beginCarry(){if(task==Task.NONE&&!entity.isPassenger()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!carryUrgentNeed()&&!entity.life().isSleeping()&&entity.life().mealTicks()==0){task=Task.CARRY;target=carry.carried();taskTicks=0;}}
+    boolean carryUrgentNeed(){
+        if (carry.rescuingCold()) {
+            return entity.life().temperature().exposureShare() >= io.github.longshou.mcyukkuri.life.ColdRescuePolicy.MAX_RESCUE_EXPOSURE
+                    || entity.life().nutrition() < io.github.longshou.mcyukkuri.life.HungerDrive.STARVING
+                    || entity.life().energy() < 10f;
+        }
+        return urgentNeed();
+    }
     void endCarry(){if(task==Task.CARRY)stop();}
     public String describe() {
         return "task=" + task + " ticks=" + taskTicks
@@ -3156,7 +3164,7 @@ public final class FamilyLife {
         if (!headcount().memory().current(id)) return !carry.carrying();
         var child = visibleChild(id);
         if (child == null) return false;
-        return (ordinaryLandFree(child) || carry.rescueColdCandidate(child)) && carry.canSearchWhileCarrying(child) && escortsMigratingChild(child)
+        return ordinaryLandFree(child) && carry.canSearchWhileCarrying(child) && escortsMigratingChild(child)
                 && !safeInSharedHome(child);
     }
     /** Another living care-parent this body sees calmly right beside where the child was last seen (and not missing/seeking it itself):

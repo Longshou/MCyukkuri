@@ -195,7 +195,10 @@ public final class CarrierItem extends Item {
             return "condition";
         }
         CarrierContents.add(stack, token, world.captiveSnapshot(token));
-        if (entity.coldStiff()) entity.beatLast("stiff_lift", "");
+        if (entity.coldStiff()) {
+            entity.beatLast("stiff_lift", "");
+            io.github.longshou.mcyukkuri.family.ColdRescueGoal.onPlayerCarried(level, player, entity);
+        }
         player.displayClientMessage(Component.translatable("care.mcyukkuri.carrier.captured", entity.getName()), true);
         GameplayLog.event(player,"carrier","action=capture result=committed target={} token={} load={}->{} capacity={} admission={} stiff={}",
                 entity.getUUID(),token,before,before + added,grade.capacity(),admission,entity.coldStiff());

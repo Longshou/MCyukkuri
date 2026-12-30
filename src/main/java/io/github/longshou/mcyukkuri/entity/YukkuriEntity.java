@@ -821,6 +821,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public Kindness kindness() { return goals.kindness(); }
     public ForageGoal forage() { return goals.forage(); }
     public io.github.longshou.mcyukkuri.settlement.EgressGoal egress() { return goals.egress(); }
+    public io.github.longshou.mcyukkuri.family.ColdRescueGoal coldRescue() { return goals == null ? null : goals.coldRescue(); }
     public boolean temptingFood() { return goals.tempting(); }
     public HomeTerritoryGoal homeTerritory() { return goals.homeTerritory(); }
     public HomeClaimGoal homeClaim() { return goals.homeClaim(); }
