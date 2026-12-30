@@ -1052,7 +1052,8 @@ public final class ParentCarry {
         for (double x = x0; x <= x1; x += FloorSearch.GRID_CELL) for (double z = z0; z <= z1; z += FloorSearch.GRID_CELL) {
             if (out.size() >= limit) return out;
             double y = headSupport(carrier, child, x, z);
-            if (Double.isFinite(y) && headRoom(carrier, child, new Vec3(x, y, z))) out.add(new Vec3(x, y, z));
+            if (Double.isFinite(y) && headRoom(carrier, child, new Vec3(x, y, z)) && Motor.clearAt(child, headWorld(carrier, new Vec3(x, y, z), 1)))
+                out.add(new Vec3(x, y, z));
         }
         return out;
     }

@@ -200,11 +200,12 @@ public final class Gesture implements Action {
         var height = host.support(next, body);
         if (height.isEmpty()) {
             Vec3 from = frame.toWorld(spot), at = frame.toWorld(new Vec3(next.x, spot.y, next.z));
+            if (!Motor.clearAt(body, at)) { stopped = true; return 0; }
             Motor.dismount(body, at, at.subtract(from).add(host.entity().getDeltaMovement()), "rolled_off");
             return step * unit;
         }
         next = new Vec3(next.x, height.getAsDouble(), next.z);
-        if (!host.room(body, next)) { stopped = true; return 0; }
+        if (!host.room(body, next) || !Motor.clearSpot(host, body, next)) { stopped = true; return 0; }
         Motor.spot(host, body, next, host.riders().yaw(body.getUUID()), "tumble");
         return step * unit;
     }

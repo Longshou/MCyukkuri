@@ -472,6 +472,22 @@ public final class Motor {
         return !body.level().getBlockCollisions(body, body.getBoundingBox().expandTowards(delta).deflate(HAIR)).iterator().hasNext();
     }
 
+    /** Whether {@code body}'s bounding box placed at world point {@code at} clears world block collisions (within {@link #HAIR}). */
+    public static boolean clearAt(YukkuriEntity body, Vec3 at) {
+        return !body.level().getBlockCollisions(body, body.getBoundingBox().move(at.subtract(body.position())).deflate(HAIR)).iterator().hasNext();
+    }
+
+    /** Whether stepping a host rider to {@code local} stays swept-clear of blocks, or — only when already inside a block — moves
+     *  toward freedom without penetrating deeper (within {@link #HAIR}). */
+    public static boolean clearStep(SurfaceHost host, YukkuriEntity body, Vec3 local) {
+        if (clearSpot(host, body, local)) return true;
+        var box = body.getBoundingBox();
+        double before = penetration(body, box);
+        if (before <= HAIR) return false;
+        var delta = host.frame().toWorld(local).subtract(body.position());
+        return penetration(body, box.move(delta)) <= before + HAIR;
+    }
+
     /** A turn in place on a host: the same clearance as {@link #clearSpot}, except that a body already touching a block (a brim
      *  stop of a hull pressed against the bank) may turn when the turn itself moves it less than a hair, so a turn is never refused
      *  for the contact it already has. */
