@@ -2559,9 +2559,9 @@ public final class YukkuriLife {
     /** O(1) read of food already held in the body's own mouth right now. */
     boolean mouthHasFood() { return meal.ownLoadFeeds(); }
 
-    /** O(1) read of food already held in the mouth or stored in a usable home shelter (no scan, no budget, no log). */
+    /** O(1) read of food already held in the mouth, actively pursued by foraging, or stored in a usable home shelter (no scan, no budget, no log). */
     public boolean hasImmediateOtherFood() {
-        if (meal.ownLoadFeeds()) return true;
+        if (meal.ownLoadFeeds() || entity.forage().perceivedFood()) return true;
         var shelter = entity.habitat().shelter();
         return shelter != null && shelter.usable(entity) && shelter.hasFoodFor(entity);
     }

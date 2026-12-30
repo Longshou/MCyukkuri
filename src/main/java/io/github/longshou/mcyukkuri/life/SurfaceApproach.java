@@ -1321,10 +1321,7 @@ public final class SurfaceApproach {
     /** The request brings the body nothing nearer, as the driver judges a {@link Walk}; the navigation's own rounds past a body have their own end. */
     private boolean nothingNearer(YukkuriEntity actor,double speed){
         left(actor,current.goal,current.progress);
-        double req=BodyAbility.frail(actor)&&!BodyAbility.runsOnAdrenaline(actor)?Math.min(speed,1):speed;
-        double pace=actor.crawler()||actor.isCrawling()
-                ?actor.crawlSpeed()*actor.species().stride(req)
-                :BodyAbility.groundTravel(actor,req)*(actor.profile().amphibious()&&actor.isInWaterOrBubble()?0.5:1.0);
+        double pace=BodyAbility.expectedTravelPace(actor,speed);
         return current.progress.stuck(actor.level().getGameTime(),
                 actor.getNavigation() instanceof YukkuriGroundNavigation ground&&ground.passing(),
                 RouteProgress.epsilon(pace,RouteProgress.DEFAULT_WINDOW));
