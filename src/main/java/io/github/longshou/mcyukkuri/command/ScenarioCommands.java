@@ -1220,8 +1220,8 @@ public final class ScenarioCommands {
         if (OperatorHands.firstPerson() && !item.startsWith("stranger_")
                 && c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer hand) {
             if (item.equals("profile")) { OperatorHands.profile(target); return 1; }
-            // The hand has to be at the body before it takes it.
-            if ((item.equals("lift") || item.equals("rub")) && hand.distanceTo(target) > 2.6 && ownerAt(c, 2) == 0) return 0;
+            // The hand has to be at the body before it takes, strokes, wipes or feeds it.
+            if ((item.equals("lift") || item.equals("rub") || item.startsWith("owner_")) && hand.distanceTo(target) > 2.6 && ownerAt(c, 2) == 0) return 0;
             if (OperatorHands.ask(item, target)) return 1;
         }
         if (item.startsWith("stranger_")) {
