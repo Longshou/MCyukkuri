@@ -22,25 +22,35 @@ DRAFTS = ROOT/'.local/tmp/reimu-locks'
 VIEWS = {
     'front': (0, 4, (0, 6, 0), 8.8), 'three': (38, 7, (0, 6, 0), 8.8), 'side': (90, 4, (0, 6, 0), 8.8), 'back': (180, 6, (0, 6, 0), 8.8),
     'root': (52, 10, (6.6, 6.7, -3.1), 3.3), 'rootfront': (8, 4, (6.4, 6.4, -3.1), 3.3), 'rootback': (118, 12, (6.6, 6.7, -3.1), 3.3),
+    'film': (34, 8, (0, 6.2, 0), 11),
+    'pair': (10, 7, (8, 6, 0), 14),
     'lock': (40, 5, (6.8, 4.6, -3.3), 4.6), 'lockside': (90, 3, (6.8, 4.6, -3.3), 4.6), 'under': (40, -22, (6.8, 3.4, -3.3), 3.6),
 }
 NAMES = {'today': '现在', 'A': 'A', 'B': 'B', 'C': 'C'}
 
 
-def render(design, clip='idle', times=(0,), clocks=None, motion=None, scale=1, views=('front',), size=(420, 420), step=None):
-    """Frames by view: [[image per time] per view]."""
+def render(design, clip='idle', times=(0,), clocks=None, motion=None, scale=1, views=('front',), size=(420, 420), step=None, partner=None, belly=None):
+    """Frames by view: [[image per time] per view]; partner is the size of a second Reimu on the other side of a nuzzle."""
     root = DRAFTS/design
-    actor, images = preview.actor('reimu', None, clip, [0, 0, 0], root)
     assets = root/'src/main/resources/assets/mcyukkuri'
-    spans = preview.resolved_clip(root, 'reimu', clip).get('expression_spans', [])
-    if spans:
-        library = preview.read(assets/'yukkuri_presentation/face_library.json')
-        names = {'neutral'} | {face for *_, face in spans}
-        names |= {f for face in list(names) for f in library['animations'].get(face, {}).get('frames', [])}
-        names = sorted(n for n in names if (assets/f'textures/entity/reimu/{n}.png').is_file())
-        images = [(assets/f'textures/entity/reimu/{n}.png', None, [0, 0], [1, 1]) for n in names]
-        actor['faceSlots'] = {n: i for i, n in enumerate(names)}
-    actor.update(scale=scale, slots=list(range(len(images))), **({'motion': motion} if motion else {}))
+    library = preview.read(assets/'yukkuri_presentation/face_library.json')
+    actors, textures = [], []
+    for index, own in enumerate([scale]+([partner] if partner else [])):
+        name = preview.NUZZLE.get(clip, clip) if index else clip
+        actor, images = preview.actor('reimu', None, name, [20*index, 0, 0], root)
+        spans = preview.resolved_clip(root, 'reimu', name).get('expression_spans', [])
+        if spans:
+            names = {'neutral'} | {face for *_, face in spans}
+            names |= {f for face in list(names) for f in library['animations'].get(face, {}).get('frames', [])}
+            names = sorted(n for n in names if (assets/f'textures/entity/reimu/{n}.png').is_file())
+            images = [(assets/f'textures/entity/reimu/{n}.png', None, [0, 0], [1, 1]) for n in names]
+            actor['faceSlots'] = {n: len(textures)+i for i, n in enumerate(names)}
+        actor.update(scale=own, slots=[len(textures)+i for i in range(len(images))], **({'motion': motion} if motion else {}))
+        textures += images
+        if belly and not index:
+            actor.update(belly=[[belly, 0]]*len(times), bellySlot=len(textures))
+            textures.append((assets/'textures/entity/belly.png', None, [0, 0], [1, 1]))
+        actors.append(actor)
     cameras = []
     for view in views:
         az, el, centre, radius = VIEWS[view]
@@ -48,7 +58,7 @@ def render(design, clip='idle', times=(0,), clocks=None, motion=None, scale=1, v
     fields = dict(camera=cameras[0], views=cameras, **({'clocks': list(clocks)} if clocks else {}), **({'step': step} if step else {}))
     stage = ROOT/'.local/tmp'
     with tempfile.TemporaryDirectory(dir=stage) as work:
-        return preview.raster(root, [actor], images, list(times), Path(work), size, [0, 0], 'node', fields)
+        return preview.raster(root, actors, textures, list(times), Path(work), size, [0, 0], 'node', fields)
 
 
 def on_paper(image, label=''):

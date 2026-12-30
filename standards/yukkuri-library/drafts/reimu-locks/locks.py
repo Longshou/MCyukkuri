@@ -1,169 +1,181 @@
-"""Three designs of Reimu's side locks, built of cubes on the bone chain and around the paper tube she already has.
+"""Reimu's side locks grown out of her hair: square strands in the paint the rest of it has (presentation/placement-fit/
+styles), gathered into the paper tube and loose again below it, on fine joints (pose/LockJoints.java).
 
-A strand is a stack of cubes. Coordinates are model units in the seated rest pose for the side x > 0; the other side is its
-mirror image. Every cube is cut into rows that take the chain weights of their height (features/hair-chains/author.py), so
-the cubes of one height bend together and never slide through each other. Heights that matter: the root bones hold still
-above 7.1, the tube is rigid from 1.73 to 4.0 and leaves x 6.34..7.52, z -4.32..-2.80 for the hair inside it.
+Coordinates are model units in the seated rest pose for the side x > 0; the other side is its mirror image. A strand is a list of rows
+(height, x, z, half width, half depth) from its lower end up. Its top lies in the hair of the head and moves with the scalp, from HAND down
+it is the lock's, below TUBE's top it is held by the tube.
 """
+from pathlib import Path
 import random
+import sys
 
-PIXEL = .27          # one painted hair pixel, the size of a pixel of the face
-STEP = .45           # height of a bending row
-PALETTE = ('211d21', '292427', '302d2d', '393535', '484042', '554d4e', '6b6060')   # styles/reimu.py
-GLOW = 7.0, 4.95, 1.2   # heights of the light on the strands: on the root, on the lock, on the tuft
+from PIL import Image
 
-# Hair of the head itself behind every root: closes the strip of skin between fringe and side hair, whatever the lock does.
-BED = ((5.77, 6.27, 6.59, 8.20, -4.23, -2.03, 2), (5.47, 5.92, 8.01, 9.02, -4.01, -1.61, 2))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'presentation/placement-fit/styles'))
+import reimu
 
+STEP = .3            # height of a bending row, up to BENDS
+BENDS = 7.0
+SETTLED = 256          # the small offsets of the strands with which none lies on the plane of another (check.py planes)
+PIXEL = .25          # width of a painted hair, as on the panels beside
+# The joints below the hand bone (9.33): five to the tube, the tube's own and three in the tuft; (height, x, z) and half the height over
+# which the hair passes from one to the next, short at the two ends of the tube.
+JOINTS = ((7.75, 6.90, -3.36, .42), (6.80, 6.98, -3.46, .30), (6.15, 6.98, -3.50, .32), (5.50, 6.96, -3.53, .32), (4.85, 6.94, -3.55, .30),
+          (4.30, 6.93, -3.56, .20), (2.18, 6.93, -3.56, .16), (1.58, 6.97, -3.57, .28), (.98, 7.0, -3.58, .28))
+TUBE = 2.2, 4.1      # today 1.73 to 4.0: a little shorter, so that the tuft has room to open
+HAND, SCALP = 8.0, 8.59925   # between these the hair passes from the head (the slice of this height) to the hand bone
 
-def root(x0, x1, bottom, z0, z1, tone, shadow=None):
-    """A strand that grows out of the hair cap: two more cubes step inwards up the round of the head, those over the fringe also
-    back with it. No two strands end at quite the same height, so their tops never share a plane."""
-    lift, back = round(-z0*7 % 1*.12, 3), .42 if z0 < -4.6 else .09
-    low, high = max(6.28+lift/3, x0-.30), max(6.04+lift/3, x0-.70)
-    return [('side_hair', x0, x1, bottom, 7.42+lift, z0, z1, tone, shadow),
-            ('side_climb', low, max(x1-.32, low+.60), 7.36+lift, 8.04+lift, z0+back/2, z1-.04, tone, None),
-            ('side_climb', high, max(x1-.98, high+.50), 7.98+lift, 8.66+lift, z0+back, z1-.09, tone, None)]
-
-
-# (part, x0, x1, bottom, top, z0, z1, tone, height just under which another cube ends and throws its shadow)
-DESIGNS = {
-    # Three tiers laid over each other like roof tiles, each shorter and wider than the one below it: a thick cone into the tube.
-    'A': (
-        ('tied_lock', 6.40, 7.44, 1.62, 6.90, -4.20, -2.90, 1, 4.72),
-        ('side_hair', 6.32, 7.78, 4.72, 7.10, -4.60, -3.54, 2, 5.62),
-        ('side_hair', 6.42, 7.70, 5.04, 7.06, -3.62, -2.50, 1, 6.16),
-        *root(6.20, 8.12, 5.62, -5.02, -3.80, 2),
-        *root(6.38, 7.98, 6.16, -3.88, -2.08, 2),
-        ('lock_tip', 6.48, 7.24, .52, 1.90, -4.28, -3.34, 2, 1.60),
-        ('lock_tip', 6.74, 7.52, .82, 1.88, -3.69, -2.79, 1, 1.60),
-    ),
-    # A fan spread along the temple that runs together towards the tube, and one strand laid across it from behind.
-    'B': (
-        ('tied_lock', 6.42, 7.38, 1.62, 6.60, -4.18, -2.94, 1, 4.50),
-        *root(6.26, 7.44, 6.20, -5.24, -4.47, 2),
-        *root(6.42, 7.56, 4.92, -4.63, -3.60, 2),
-        *root(6.48, 7.50, 5.48, -3.67, -2.62, 1),
-        *root(6.52, 7.62, 6.56, -2.80, -1.70, 2),
-        ('side_hair', 7.10, 8.16, 6.52, 7.88, -3.10, -1.86, 3, None),
-        ('side_hair', 7.04, 8.04, 5.34, 6.72, -3.86, -2.66, 3, None),
-        ('side_hair', 6.98, 7.90, 4.20, 5.54, -4.68, -3.42, 3, None),
-        ('lock_tip', 6.38, 7.40, .70, 1.72, -4.96, -4.04, 2, None),
-        ('lock_tip', 6.46, 7.50, .52, 1.90, -4.10, -3.08, 3, 1.60),
-        ('lock_tip', 6.40, 7.36, .82, 1.72, -3.14, -2.22, 1, None),
-    ),
-    # A bundle of slim strands with grooves between them, every end cut at its own height, and a full tuft below the tube.
-    'C': (
-        ('tied_lock', 6.36, 6.90, 1.68, 7.30, -4.28, -3.62, 2, None),
-        ('tied_lock', 6.98, 7.50, 1.66, 7.34, -4.20, -3.54, 2, None),
-        ('tied_lock', 6.42, 6.94, 1.72, 7.24, -3.54, -2.88, 1, None),
-        ('tied_lock', 7.02, 7.46, 1.64, 7.18, -3.46, -2.82, 1, None),
-        ('tied_lock', 6.62, 7.24, 1.74, 7.10, -3.98, -3.06, 0, None),
-        *root(6.12, 6.90, 5.72, -5.04, -4.36, 2),
-        *root(7.06, 7.86, 5.06, -4.92, -4.18, 3),
-        *root(7.52, 8.22, 4.40, -4.04, -3.32, 2),
-        *root(7.00, 7.88, 5.90, -3.18, -2.36, 3),
-        *root(6.38, 6.98, 4.94, -2.94, -2.22, 1),
-        ('lock_tip', 6.52, 7.34, 1.10, 1.92, -4.08, -3.10, 0, None),
-        ('lock_tip', 6.10, 6.80, .74, 1.72, -4.80, -4.02, 2, None),
-        ('lock_tip', 7.02, 7.78, .60, 1.72, -4.62, -3.78, 3, None),
-        ('lock_tip', 6.16, 6.96, .66, 1.72, -3.60, -2.72, 1, None),
-        ('lock_tip', 7.08, 7.86, .84, 1.72, -3.44, -2.52, 2, None),
-    ),
-}
-REPLACED = 'tied_lock', 'side_hair', 'lock_tip'
+# Scalp hair behind the root: closes the strip between fringe and side hair whatever the lock does.
+BED = (
+    [(6.35, 5.78, -3.95, .42, .62), (6.80, 5.80, -3.92, .46, .68), (6.84, 5.74, -3.60, .55, 1.15), (7.9, 5.58, -3.50, .62, 1.25), (8.7, 5.10, -3.30, .66, 1.20), (9.075, 4.75, -3.1, .6, 1.05)],
+)
+# The strands that run together into the tube.
+GATHERED = (
+    # from the corner of the fringe, back and down
+    [(3.6, 6.86, -3.98, .36, .26), (4.3, 6.86, -3.98, .38, .28), (5.0, 6.84, -4.08, .42, .36), (5.8, 6.76, -4.24, .46, .44), (6.6, 6.62, -4.40, .50, .50), (7.4, 6.42, -4.48, .52, .54), (8.1, 6.12, -4.42, .52, .56), (8.7, 5.66, -4.18, .52, .56), (9.12, 5.10, -3.85, .5, .5)],
+    # the outer one, straight from under the crown
+    [(3.6, 7.10, -3.52, .32, .36), (4.3, 7.12, -3.52, .34, .38), (5.0, 7.18, -3.50, .38, .42), (5.8, 7.20, -3.46, .42, .48), (6.6, 7.14, -3.42, .46, .54), (7.4, 6.96, -3.38, .50, .58), (8.1, 6.62, -3.32, .52, .60), (8.7, 6.04, -3.22, .54, .60), (9.12, 5.42, -3.05, .5, .55)],
+    # from behind the temple, over the first panel of the side hair and forward
+    [(3.6, 6.92, -3.12, .36, .24), (4.3, 6.92, -3.12, .38, .26), (5.0, 6.98, -3.00, .42, .34), (5.8, 7.06, -2.80, .46, .42), (6.6, 7.08, -2.58, .50, .50), (7.4, 6.98, -2.42, .52, .55), (8.1, 6.66, -2.32, .54, .58), (8.7, 6.02, -2.24, .54, .58), (9.12, 5.36, -2.12, .5, .5)],
+    # the heart of the lock
+    [(3.6, 6.62, -3.55, .22, .50), (4.3, 6.62, -3.55, .22, .52), (5.2, 6.62, -3.52, .28, .58), (6.4, 6.60, -3.48, .32, .70), (7.4, 6.42, -3.40, .36, .80), (8.2, 6.02, -3.30, .40, .82), (8.8, 5.50, -3.15, .4, .8)],
+)
+# Shorter ones laid over them, each cut at its own height like the rest of her hair.
+OVER = (
+    [(5.42, 7.18, -4.02, .28, .24), (5.80, 7.16, -4.04, .30, .27), (5.84, 7.10, -4.02, .40, .38), (6.7, 7.00, -4.05, .44, .42), (7.5, 6.78, -4.02, .46, .46), (8.2, 6.42, -3.92, .47, .48), (8.75, 5.94, -3.78, .46, .48), (9.08, 5.46, -3.62, .42, .44)],
+    [(4.78, 7.36, -3.08, .24, .26), (5.16, 7.37, -3.02, .26, .29), (5.20, 7.33, -2.98, .36, .40), (6.1, 7.36, -2.92, .39, .44), (7.0, 7.30, -2.88, .42, .47), (7.8, 7.02, -2.84, .44, .50), (8.4, 6.62, -2.78, .45, .50), (8.85, 6.12, -2.70, .44, .48), (9.1, 5.70, -2.62, .4, .44)],
+)
+# Below the tube: a loose tuft, every strand with its own length and its own way. (x, z) out of the tube, at its fullest and at the tip.
+TUFT = (
+    # out of the tube, fullest at, tip at, half width, tone; the first two are its heart, the others lie on it, each cut at its own height
+    ((6.93, -3.50), (7.02, -3.34, 1.00), (7.06, -3.30, .42), .46, 1),
+    ((6.95, -3.68), (7.08, -3.92, .92), (7.12, -4.00, .20), .46, 2),
+    ((6.76, -3.90), (6.76, -4.28, 1.12), (6.80, -4.46, .56), .32, 2),
+    ((7.12, -3.94), (7.36, -4.42, 1.22), (7.42, -4.64, .74), .32, 3),
+    ((7.22, -3.64), (7.62, -3.86, 1.02), (7.72, -3.98, .38), .36, 2),
+    ((7.20, -3.26), (7.60, -3.06, 1.18), (7.74, -2.94, .66), .34, 3),
+    ((6.92, -3.16), (7.06, -2.72, 1.04), (7.14, -2.56, .34), .36, 2),
+    ((6.78, -3.24), (6.76, -2.92, 1.26), (6.78, -2.74, .84), .28, 1),
+    ((7.22, -3.42), (7.80, -3.40, 1.50), (8.04, -3.42, 1.10), .24, 3),
+)
 
 
-def shared(a, b):
-    """The faces of cube b that lie on one plane with a face of cube a and overlap it there, as indices into b[1:7]."""
-    spans = [[(c[1+2*k], c[2+2*k]) for k in range(3)] for c in (a, b)]
-    return [2*k+i for k in range(3) for i, q in enumerate(spans[1][k]) if any(abs(p-q) < .018 for p in spans[0][k])
-            and all(min(spans[0][j][1], spans[1][j][1])-max(spans[0][j][0], spans[1][j][0]) > .01 for j in range(3) if j != k)]
+def tuft(leave, full, tip, w):
+    """Out of the tube, opening evenly to its fullest place low down, and on into a tip of half the width."""
+    (x0, z0), (x1, z1, y1), (x2, z2, y2) = leave, full, tip
+    top = TUBE[0]+.08
+
+    def at(y, w):
+        q, (x, z), (p, r) = ((y-y1)/(top-y1), (x1, z1), (x0, z0)) if y >= y1 else ((y1-y)/(y1-y2), (x1, z1), (x2, z2))
+        q = min(1, q)**(1.25 if y >= y1 else 1.3)
+        return y, x+(p-x)*q, z+(r-z)*q, w, w
+    step = (y1-y2)*.40
+    return [at(y2, w*.50), at(y2+step, w*.62), at(y2+step+.03, w*.88), at(y1, w), at((y1+top)/2, w*.80), at(top, .24), (top+.4, *at(top, 0)[1:3], .2, .2)]
 
 
-def cubes(design):
-    """The cubes of a design over the bed; a face that would flicker on the plane of an earlier cube is drawn in by a hair."""
-    settled = []
-    for cube in [*(('forehead_root', *c, None) for c in BED), *DESIGNS[design]]:
-        cube = list(cube)
-        while faces := {f for other in settled for f in shared(other, cube)}:
-            for f in faces:
-                cube[1+f] = round(cube[1+f]+(-.02 if f % 2 else .02), 3)
-        settled.append(cube)
-    return settled
+def dense(rows):
+    """More rows where the lock bends, so that the strand bends and does not break."""
+    out = [rows[0]]
+    for a, b in zip(rows, rows[1:]):
+        bends = a[0] < BENDS and (b[0] < TUBE[0]+.1 or b[0] > TUBE[1])
+        n = max(1, round((b[0]-a[0])/STEP)) if bends else 1
+        out += [tuple(round(p+(q-p)*i/n, 5) for p, q in zip(a, b)) for i in range(1, n+1)]
+    return out
 
 
-def box(x0, x1, y0, y1, z0, z1, cuts):
-    """Quads of a closed cube, cut at these heights: (which side, four corners turning outwards)."""
-    levels = [y0, *(y for y in cuts if y0+.06 < y < y1-.06), y1]
-    ring = (x0, z0), (x1, z0), (x1, z1), (x0, z1)
-    for low, high in zip(levels, levels[1:]):
-        for side, (a, b) in enumerate(zip(ring, ring[1:]+ring[:1])):
-            yield side, ((a[0], low, a[1]), (a[0], high, a[1]), (b[0], high, b[1]), (b[0], low, b[1]))
-    yield 'top', tuple((x, y1, z) for x, z in ring[::-1])
-    yield 'bottom', tuple((x, y0, z) for x, z in ring)
+def tile(rows, tone, i):
+    """The paint of kit.strand_tile for a slim strand: as many hairs across as pixels of that size fit, one broken light down one of
+    them and across at the height where the side hair has it, a dark hair at the edge, a darker lip at the cut end."""
+    ramp = [tuple(bytes.fromhex(rgb))+(255,) for rgb in reimu.PALETTE]
+    low, high = rows[0][0], rows[-1][0]
+    across = max(3, min(6, round(2*max(r[3] for r in rows)/PIXEL)))
+    image = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        height = high-(y+.5)*(high-low)/16
+        for x in range(16):
+            u = x*across//16
+            if i % 2:
+                u = across-1-u
+            value = tone
+            if u == 0:
+                value -= 1
+            glint = 6.9+.3*(i % 3) if low > 3 else 1.35+.12*(i % 3)
+            if u == 1 and glint-(1.5 if low > 3 else .1) < height < glint+(1.0 if low > 3 else .3):
+                value += 1
+            if 0 < u < across-1 and abs(height-glint) < (.28 if low > 3 else .12):
+                value += 1
+            if y > 13 and low < 3 or y == 15:
+                value -= 1
+            image.putpixel((x, y), ramp[max(0, min(6, value))])
+    return image
 
 
-def paint(sheet, corner, cells, strand, count, y0, y1, tone, shadow, ends):
-    """Paint one cube's strip, one side beside the other: a dark groove at the edge of the strand, one lighter hair running down
-    it, light at the heights where the head's own hair has it, the shadow of the strand above and a dark cut end."""
-    rng = random.Random(1230+strand)
-    left, top = corner
-    rows = max(2, min(cells, round((y1-y0)/PIXEL)))
-    column = 0
-    for across in count:
-        bright = 1+rng.randrange(max(1, across-2))
-        for i in range(across):
-            hair = -1 if i == across-1 else 1 if i == bright else 0
-            for row in range(rows):
-                y = y1-(row+.5)*(y1-y0)/rows
-                value = tone+hair
-                if hair >= 0 and any(abs(y-level) < (.55 if hair else .15) for level in GLOW):
-                    value += 1
-                if shadow is not None and shadow-.30 < y < shadow+.05:
-                    value -= 1
-                if ends and row == rows-1:
-                    value -= 1
-                sheet.putpixel((left+column, top+row), (*bytes.fromhex(PALETTE[max(0, min(6, value))]), 255))
-            column += 1
-    return rows
+def sweep(rows, corner):
+    """The triangles of a square strand through its rows, the tile at corner of the sheet laid once around each side."""
+    u, v = corner[0]+.5, 192.5+corner[1]
+    base, top = rows[0][0], rows[-1][0]
+    rings = [[(x+w*a, y, z+d*b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y, x, z, w, d in rows]
+    level = [v+(top-r[0])*15/(top-base) for r in rows]
+    corners = lambda *points: tuple((*p, s/256, t/256) for p, s, t in points)
+    for a, b, low, high in zip(rings, rings[1:], level, level[1:]):
+        for j in range(4):
+            p, q, r, t = (a[j], u, low), (a[j-3], u+15, low), (b[j], u, high), (b[j-3], u+15, high)
+            yield corners(p, r, t)
+            yield corners(p, t, q)
+    for ring, shade in ((rings[0], v+15), (rings[-1][::-1], v)):
+        a, b, c, d = ((p, u+5*k, shade) for k, p in enumerate(ring))
+        yield corners(a, b, c)
+        yield corners(a, c, d)
 
 
-def build(design, bind, follow, sheet, origin=(64, 32), size=(192, 32)):
-    """Triangles [(x, y, z, u, v, bone a, bone b, weight) * 3] by part name for both sides, painted into the free part of the
-    form's swatch sheet. bind(part, side, y) gives a chain weight, follow(y) that of the head's own hair."""
-    parts, spare, column, strand = {}, [], 0, 0
-    for part, x0, x1, y0, y1, z0, z1, tone, shadow in cubes(design):
-        tall = (y1-y0)/PIXEL > 16
-        strand += part != 'side_climb'
-        if not tall and spare:
-            corner = spare.pop()
-        else:
-            assert column+8 <= size[0], 'the swatch sheet is full'
-            corner = origin[0]+column, origin[1]
-            column += 8
-            if not tall:
-                spare.append((corner[0], corner[1]+16))
-        wide, deep = (max(2, min(4, round(size/PIXEL))) for size in (x1-x0, z1-z0))
-        rows = paint(sheet, corner, 32 if tall else 16, strand, (wide, deep), y0, y1, tone, shadow, part not in ('forehead_root', 'side_climb'))
-        cuts = [STEP*i for i in range(1, 21)]
+def strands():
+    """(part, rows, tone) of one side."""
+    every = [*(('tied_lock', rows, tone) for rows, tone in zip(GATHERED, (2, 3, 2, 1))), *(('side_hair', rows, 2) for rows in OVER),
+             *(('lock_tip', tuft(*t[:4]), t[4]) for t in TUFT), *(('forehead_root', rows, 2) for rows in BED)]
+    chance = random.Random(SETTLED)
+    for i, (part, rows, tone) in enumerate(every):   # no two ends at one height, no two sides on one plane
+        x0, z0, w0, d0 = (chance.uniform(-.03, .03) for _ in range(4))
+        low, high = rows[0], rows[-1]
+        middle = [(y, x+x0, z+z0, w+w0*.6, d+d0*.6) for y, x, z, w, d in rows[1:-1]]
+        yield part, [(low[0]-.03*(i % 5), *low[1:]), *middle, (high[0]+.03*(i % 10), *high[1:])], tone
+
+
+def smooth(q):
+    q = max(0, min(1, q))
+    return q*q*(3-2*q)
+
+
+def lock_weight(y, chain):
+    """(bone, bone, share of the second) of a height on the lock: chain is the hand bone and its joints."""
+    for k, (height, _, _, reach) in enumerate(JOINTS):
+        if y > height-reach:
+            return (chain[k], chain[k+1], round(smooth((height+reach-y)/(2*reach)), 6)) if y < height+reach else (chain[k], chain[k], 0.)
+    return chain[-1], chain[-1], 0.
+
+
+def build(chains, follow, sheet):
+    """Triangles [(x, y, z, u, v, bone a, bone b, weight) * 3] by part name for both sides, painted into the free part of the form's
+    swatch sheet. chains: the hand bone and its joints by side; follow(y): the weight of the head's own hair."""
+    parts, free = {}, [*range(36, 48), *range(52, 64)]
+    scalp = follow(SCALP)
+    scalp = scalp[1] if scalp[2] > .5 else scalp[0]
+    for i, (part, rows, tone) in enumerate(strands()):
+        rows = dense(rows)
+        corner = 16*(free[i] % 16), 16*(free[i]//16)
+        sheet.paste(tile(rows, tone, i), corner)
+        faces = list(sweep(rows, corner))
         for s, side in ((-1, 'left'), (1, 'right')):
-            name = f'forehead_root_{side}' if part == 'forehead_root' else f'{part}_{s}'.replace('climb', 'hair')
-            for face, quad in box(x0, x1, y0, y1, z0, z1, cuts):
-                corners = []
-                for x, y, z in quad:
-                    if face in ('top', 'bottom'):
-                        u, v = 3.5, .5 if face == 'top' else rows-.5
-                    else:
-                        along, low, high = (x, x0, x1) if face in (0, 2) else (z, z0, z1)
-                        first, count = (0, wide) if face in (0, 2) else (wide, deep)
-                        u = first+.05+(count-.1)*(along-low)/(high-low)
-                        v = .05+(rows-.1)*(y1-y)/(y1-y0)
-                    weight = follow(y) if part == 'forehead_root' else bind(name, side, y)
-                    corners.append((round(s*x, 5), round(y, 5), round(z, 5), round((corner[0]+u)/256, 7),
-                                    round((192+corner[1]+v)/256, 7), *weight))
-                if s < 0:
-                    corners.reverse()
-                a, b, c, d = corners
-                parts.setdefault(name, []).extend([(a, b, c), (a, c, d)])
+            def weight(y):
+                if part == 'forehead_root' or y >= SCALP:
+                    return follow(y)
+                if y > HAND:
+                    return chains[side][0], scalp, round(smooth((y-HAND)/(SCALP-HAND)), 6)
+                return lock_weight(y, chains[side])
+            name = f'forehead_root_{side}' if part == 'forehead_root' else f'{part}_{s}'
+            for tri in faces:
+                corners = [(round(s*x, 5), round(y, 5), round(z, 5), round(u, 7), round(v, 7), *weight(y)) for x, y, z, u, v in tri]
+                parts.setdefault(name, []).append(tuple(corners[::s]))
     return parts
+
+
+REPLACED = 'tied_lock', 'side_hair', 'lock_tip'

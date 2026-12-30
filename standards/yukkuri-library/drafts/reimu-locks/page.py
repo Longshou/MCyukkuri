@@ -1,77 +1,105 @@
-"""The comparison page of the draft locks: .local/previews/reimu-locks-r1/ of the main checkout, today beside A, B and C.
-
-Every column is drawn by the same renderer with the same cameras and light; run build.py first."""
-from concurrent.futures import ThreadPoolExecutor
+"""The review page of the new side locks: .local/previews/reimu-locks-r2/ of the main checkout. One figure under the other, in each
+today's lock on the left and the new one on the right, by one renderer, camera and light. Run build.py first."""
 import json
+import subprocess
 
 from PIL import Image
 
 import shots
+import struggle
 from shots import preview
 
-TOPIC = 'reimu-locks-r1'
+TOPIC = 'reimu-locks-r2'
 OUT = preview.OUT/TOPIC
-BIG = 900, 780
-STILLS = (('front', '正面'), ('three', '斜前方'), ('side', '侧面'), ('back', '背面'), ('root', '发根近景'), ('lock', '整条近景'))
-AGES = ((1, '成体'), (.5, '子油'), (.2, '赤油'))
-FILM = (('hop', 'hop', 2.4), ('rump_dance', None, 2.4), ('side_bend', None, 2.35))   # hop, dance, tilt
-FPS, FILM_SIZE = 20, (560, 460)
-shots.VIEWS['film'] = 34, 8, (0, 6.2, 0), 9.6
-# one camera for the three ages, so the sizes compare (render() scales a camera with the body)
-shots.VIEWS.update({f'age{scale}': (32, 7, (0, 5.4/scale, 0), 8.2/scale) for scale, _ in AGES})
-DESIGNS = (
-    ('today', '现在', '两根细方柱叠在一起，发根缩在刘海后面，从侧面能看到露出的皮肤。'),
-    ('A', 'A　层层收束', '发根最厚。三层发束像瓦片一样一层压一层，往下越收越窄，最后进纸筒。方块最少，最干净；筒下是两绺平头发尾。'),
-    ('B', 'B　扇形发根', '发根沿着鬓角铺成扇形，往下聚拢；外面再斜着搭一缕，从后面绕到前面。侧面看最宽，正面和 A 差得不多。'),
-    ('C', 'C　错落发绺', '一把细长的发绺并排垂下，中间有缝，每一绺剪在不同高度；筒下的发梢最蓬。丝缕感最强。'),
-)
+SIDES = ('today', '现在'), ('new', '新的')
+STILL, FILM, FPS = (900, 760), (720, 620), 30
+shots.VIEWS['tuft'] = 38, 2, (6.9, 1.7, -3.5), 2.6
+STILLS = (('three', '整体，斜前方'), ('front', '整体，正面'), ('side', '整体，侧面'), ('back', '整体，背面'), ('root', '发根近景：从头发到纸筒'), ('tuft', '发梢近景：纸筒下面'))
+FILMS = (('swing', '轻轻摆：左右歪身子、转身', (('side_bend', None, 2.36), ('idle', 'turn', 3.4))), ('hop', '跳', (('hop', 'hop', 3.2),)))
+HANDS = 'struggle', '被双手捏住时挣扎'
 
 
-def stills(design):
-    for (view, _), (image,) in zip(STILLS, shots.render(design, views=[v for v, _ in STILLS], size=BIG)):
-        shots.on_paper(image).save(OUT/f'{design}-{view}.png', optimize=True)
-    row = Image.new('RGB', (1080, 330), preview.REVIEW_BG)
-    draw = preview.ImageDraw.Draw(row)
-    for i, (scale, name) in enumerate(AGES):
-        (image,), = shots.render(design, views=[f'age{scale}'], size=(360, 330), scale=scale)
-        row.paste(image, (360*i, 0), image)
-        draw.text((360*i+10, 6), name, font=preview.font(22), fill='#222')
-    row.save(OUT/f'{design}-ages.png', optimize=True)
+def beside(images):
+    """Both sides in one picture, each under its name."""
+    w, h = images[0].size
+    sheet = Image.new('RGB', (2*w, h))
+    for i, (image, (_, name)) in enumerate(zip(images, SIDES)):
+        sheet.paste(image if image.mode == 'RGB' else shots.on_paper(image), (i*w, 0))
+        preview.ImageDraw.Draw(sheet).text((i*w+18, 12), name, font=preview.font(34), fill='#222', stroke_width=3, stroke_fill=preview.REVIEW_BG)
+    return sheet
 
 
-def film(design):
+def stills():
+    views = [view for view, _ in STILLS]
+    taken = [shots.render(design, views=views, size=STILL) for design, _ in SIDES]
+    for i, view in enumerate(views):
+        beside([side[i][0] for side in taken]).save(OUT/f'{view}.png', optimize=True)
+
+
+def film(name, plays):
     frames = []
-    for clip, motion, seconds in FILM:
+    for clip, motion, seconds in plays:
         times = [i/FPS for i in range(round(seconds*FPS))]
         duration = preview.resolved_clip(shots.ROOT, 'reimu', clip)['duration']
-        (whole,) = shots.render(design, clip, [t % duration for t in times], times, motion, 1, ['film'], FILM_SIZE, 1/FPS)
-        frames += [shots.on_paper(image) for image in whole]
-    preview.encode_video(frames, OUT/f'{design}.mp4', FPS)
+        both = [shots.render(design, clip, [t % duration for t in times], times, motion, 1, ['film'], FILM, 1/FPS)[0] for design, _ in SIDES]
+        frames += [beside(pair) for pair in zip(*both)]
+    preview.encode_video(frames, OUT/f'{name}.mp4', FPS)
+
+
+def hands():
+    sides = []
+    for design, _ in SIDES:
+        path = struggle.build.OUT/f'struggle-{design}.mp4'
+        struggle.film(design, path, 1, 4, 1, 'reimu:1:bold:front:squeezed_frown:3')
+        raw = subprocess.run([str(struggle.FFMPEG), '-loglevel', 'error', '-i', str(path), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+        size = 480*480*3
+        sides.append([Image.frombytes('RGB', (480, 480), raw[k:k+size]).resize((720, 720), Image.Resampling.LANCZOS) for k in range(0, len(raw), size)])
+    preview.encode_video([beside(pair) for pair in zip(*sides)], OUT/f'{HANDS[0]}.mp4', FPS)
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(3) as pool:
-        list(pool.map(lambda job: job[0](job[1]), [(work, d[0]) for work in (film, stills) for d in DESIGNS]))
-    cell = lambda html: '<td>'+html+'</td>'
-    shown = lambda d, view: cell(f'<a href="{d}-{view}.png" target="_blank"><img src="{d}-{view}.png" loading="lazy"></a>')
-    rows = ['<tr><th></th>'+''.join(f'<th><h2>{name}</h2><p>{text}</p></th>' for _, name, text in DESIGNS)+'</tr>']
-    rows += [f'<tr><td class="n">{label}</td>'+''.join(shown(d[0], view) for d in DESIGNS)+'</tr>' for view, label in STILLS[:3]+STILLS[4:]]
-    rows.append('<tr><td class="n">动起来<br><small>跳、摇臀、侧倾</small></td>'+''.join(cell(f'<video autoplay loop muted playsinline controls src="{d[0]}.mp4"></video>') for d in DESIGNS)+'</tr>')
-    rows += [f'<tr><td class="n">{label}</td>'+''.join(shown(d[0], view) for d in DESIGNS)+'</tr>' for view, label in (('back', '背面'), ('ages', '成体、子油、赤油<br><small>同一比例</small>'))]
-    (OUT/'index.html').write_text(f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>灵梦鬓发：三种做法挑一种</title><style>{preview.REVIEW_STYLE}
-body{{margin:16px}}table{{width:100%;table-layout:fixed}}th,td{{padding:4px;vertical-align:top}}th:first-child,td.n{{width:72px;vertical-align:middle}}
-th p{{text-align:left;font-size:15px;min-height:5em}}th h2{{margin:8px 0 2px}}img,video{{width:100%;height:auto;image-rendering:auto}}</style>
-<h1>灵梦鬓发：三种做法挑一种</h1>
-<p>鬓发要不要换、换成哪一种？三种都只用方块，纸筒的位置、骨骼和发梢带头的动法都没变。点图可看大图。</p>
-<p><b>我推荐 C</b>：竖着的发绺和缝最像头发，不再是一整根方柱，发根也接上了。想要发根最厚、方块最少，就选 A。</p>
-<table>{''.join(rows)}</table>
-<p>这一页只是对比，游戏里的模型还没有改；选定后再铺到灵梦的各种体型。</p></html>''', encoding='utf-8')
+    stills()
+    for name, _, plays in FILMS:
+        film(name, plays)
+    hands()
+    picture = lambda view, label: f'<figure><img src="{view}.png" alt="{label}"><figcaption>{label}</figcaption></figure>'
+    clip = lambda name, label: f'<figure><video src="{name}.mp4" controls loop muted autoplay playsinline></video><figcaption>{label}</figcaption></figure>'
+    (OUT/'index.html').write_text(f'''<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>灵梦鬓发：关节更多、过渡自然、发梢蓬松</title>
+<style>
+body{{font:17px/1.6 system-ui,"Microsoft YaHei",sans-serif;max-width:1100px;margin:24px auto;padding:0 20px;background:#fff;color:#222}}
+h1{{font-size:24px;margin-bottom:8px}}
+h2{{font-size:19px;margin-top:34px;border-top:2px solid #e2e6ee;padding-top:14px}}
+figure{{margin:14px 0 24px}}
+video,img{{display:block;width:100%;height:auto;border:1px solid #d5dae3;border-radius:6px}}
+figcaption{{font-weight:600;margin-top:6px;color:#333}}
+</style>
+<h1>灵梦鬓发：关节更多、过渡自然、发梢蓬松</h1>
+<p>每张图、每段视频都是左边现在、右边新的。</p>
+<p>弯：每边从 7 节加到 10 节，弯起来是一条弧；纸筒不变形，跟着弧走。<br>
+发根：几绺头发从刘海边和鬓角后面长出来，一路收窄进纸筒，粗细和颜色跟旁边的头发一样。<br>
+发梢：出了纸筒散开成一簇，每绺长短不同。为了留出位置，纸筒短了一点。</p>
+<h2>1. 整体</h2>
+{chr(10).join(picture(*s) for s in STILLS[:4])}
+<h2>2. 发根近景</h2>
+{picture(*STILLS[4])}
+<h2>3. 发梢近景</h2>
+{picture(*STILLS[5])}
+<h2>4. 动起来</h2>
+{chr(10).join(clip(name, label) for name, label, _ in FILMS)}
+{clip(*HANDS)}
+<p>现在只做了成体灵梦的样品，游戏里还没有换。你点头后再铺到其他灵梦。</p>
+</html>
+''', encoding='utf-8')
     preview.write_json(OUT/'questions.json', [
-        dict(q='鬓发用哪一种？', options=['A', 'B', 'C', '都不行'], recommended=2),
-        dict(q='发根够厚实吗？', options=['可以', '还要更厚', '太厚'])])
-    print(json.dumps(sorted(p.name for p in OUT.iterdir()), ensure_ascii=False))
+        dict(q='弯起来够软、够灵活吗？', options=['可以', '还是硬', '太软']),
+        dict(q='从头发到辫子接得自然吗？', options=['可以', '还不自然']),
+        dict(q='发梢的蓬松程度？', options=['可以', '再蓬一点', '太蓬'])])
+    print(json.dumps({p.name: p.stat().st_size for p in sorted(OUT.iterdir())}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

@@ -59,6 +59,7 @@ class HairPenetrationGateTest {
         }
         var lockVertices = new java.util.TreeSet<Integer>();
         for (int i : lock) for (int v = i; v < i + 3; v++) lockVertices.add(v);
+        assertFalse(lock.isEmpty(), model.id + " has no lock to measure");
         var featureInverse = new Matrix4f();
         HairReplay.Body posed = seconds -> {
             for (int b = 0; b < model.pose.length; b++) System.arraycopy(model.defaults[b], 0, model.pose[b], 0, 9);
@@ -168,7 +169,7 @@ class HairPenetrationGateTest {
         for (int i = 0; i < out.length; i++) {
             String n = model.bones[i].name;
             out[i] = n.equals("hand_left") || n.equals("hand_right") || n.startsWith("hand_left_lock_") || n.startsWith("hand_right_lock_")
-                    || n.startsWith("hand_left_tip") || n.startsWith("hand_right_tip");
+                    || n.startsWith("hand_left_tip") || n.startsWith("hand_right_tip") || n.startsWith("hand_left_strand_") || n.startsWith("hand_right_strand_");
         }
         return out;
     }

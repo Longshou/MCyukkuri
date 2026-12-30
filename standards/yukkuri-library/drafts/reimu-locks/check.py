@@ -1,7 +1,7 @@
 """Measure the draft locks (build.py) at rest and in motion, in the poses the game draws (its hair simulation included).
 
-check.py [design ...] [scale], the scale of a young body (.2 a baby); depths are in units of the body itself. Per clip: deepest lock vertex in the skin, in the ribbon and in the other lock, lowest lock vertex and
-the share of the temple behind the root that no hair covers, seen from the side, 3/4 and behind. Static: cubes that share a
+check.py [today|new ...] [scale], the scale of a young body (.2 a baby); depths are in units of the body itself. Per clip: deepest lock vertex in the skin, in the ribbon and in the other lock, lowest lock vertex and
+the share of the temple behind the root that no hair covers, seen from the side, 3/4 and behind. Static: strands that share a
 plane, and hair that leaves the paper tube.
 """
 from base64 import b64decode
@@ -24,14 +24,24 @@ FPS = 20   # as the films of the page
 TUBE = 6.33, 7.53, -4.34, -2.78
 
 
-def planes(design):
-    """Pairs of cubes with faces on one plane that overlap there, and hair that is not inside the tube."""
-    cubes = locks.cubes(design)
-    found = [f'cubes {i} and {j} share a plane' for (i, a), (j, b) in combinations(enumerate(cubes), 2) if locks.shared(a, b)]
-    for i, (_, x0, x1, y0, y1, z0, z1, *_) in enumerate(cubes):
-        if y0 < 3.98 and y1 > 1.75 and not (TUBE[0] <= x0 and x1 <= TUBE[1] and TUBE[2] <= z0 and z1 <= TUBE[3]):
-            found.append(f'cube {i} leaves the tube')
-    return found
+def planes():
+    """Pairs of strands with faces on one plane that overlap there, and hair that is not inside the tube."""
+    strands = [locks.dense(rows) for _, rows, _ in locks.strands()]
+    faces = [numpy.array([[p[:3] for p in tri] for tri in locks.sweep(rows, (0, 0))]) for rows in strands]
+    found = []
+    for (i, a), (j, b) in combinations(enumerate(faces), 2):
+        for tri in a:
+            n = numpy.cross(tri[1]-tri[0], tri[2]-tri[0])
+            n /= numpy.linalg.norm(n)
+            for other in b[(numpy.abs((b-tri[0]) @ n) < .012).all(1)]:
+                axes = [numpy.cross(n, e) for t in (tri, other) for e in (t[1]-t[0], t[2]-t[1], t[0]-t[2])]
+                if all(min((tri @ x).max(), (other @ x).max())-max((tri @ x).min(), (other @ x).min()) > .02*numpy.linalg.norm(x) for x in axes):
+                    found.append(f'strands {i} and {j} share a plane at '+','.join(f'{v:.2f}' for v in other.mean(0)))
+    for i, rows in enumerate(strands):
+        for y, x, z, w, d in rows:
+            if locks.TUBE[0] <= y <= locks.TUBE[1] and not (TUBE[0] <= x-w and x+w <= TUBE[1] and TUBE[2] <= z-d and z+d <= TUBE[3]):
+                found.append(f'strand {i} leaves the tube at {y}')
+    return sorted(set(found))
 
 
 def depth(points, triangles):
@@ -175,11 +185,13 @@ def moving(design, plays, scale):
 
 def main():
     scale = next((float(a) for a in sys.argv[1:] if a[0] in '.0123456789'), 1)
-    designs = [a for a in sys.argv[1:] if a[0] not in '.0123456789'] or ['today', *locks.DESIGNS]
+    designs = [a for a in sys.argv[1:] if a[0] not in '.0123456789'] or ['today', 'new']
     with ThreadPoolExecutor(4) as pool:
         moves = {(d, half): pool.submit(moving, d, PLAYS[half::2], scale) for d in designs for half in (0, 1)}
         for design in designs:
-            print(design, 'static:', '; '.join(planes(design)) if design in locks.DESIGNS and planes(design) else 'clean')
+            if design == 'new':
+                print('static:', *(planes() or ['clean']), sep='\n  ')
+            print(design)
             for clip, worst in moves[design, 0].result()+moves[design, 1].result():
                 print(f'  {clip:18}', '  '.join(f'{k} {v:.3f} {where}' for k, (v, where) in worst.items()))
 

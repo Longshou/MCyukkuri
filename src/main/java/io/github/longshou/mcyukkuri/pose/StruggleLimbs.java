@@ -107,6 +107,8 @@ public final class StruggleLimbs {
     private final Rig.Bone[] bones;
     private final float[] rest;
     private final Skin.Binding[] bindings;
+    /** The bone a strand is turned by for each that carries its hair ({@link LockJoints}): of a fine joint the one of these pieces it lies in. */
+    private final int[] turnedBy;
     private final int bodyBone;
     private final float middle;
     private final List<Limb> limbs = new ArrayList<>();
@@ -121,6 +123,7 @@ public final class StruggleLimbs {
         this.bones = bones; this.rest = rest; this.bindings = bindings; this.middle = middle;
         int motion = Rig.index(bones, "body_motion");
         bodyBone = motion < 0 ? Rig.index(bones, "root") : motion;
+        turnedBy = LockJoints.turnedBy(bones);
         var used = new HashSet<Integer>();
         for (var organ : StruggleOrgans.of(form)) {
             int[] chain = chain(bones, organ.root());
@@ -153,7 +156,7 @@ public final class StruggleLimbs {
     private Vector3f[] bounds(int bone) {
         var low = new Vector3f(Float.MAX_VALUE);
         var high = new Vector3f(-Float.MAX_VALUE);
-        for (int v = 0; v < bindings.length; v++) if ((bindings[v].weight() > .5f ? bindings[v].second() : bindings[v].first()) == bone) {
+        for (int v = 0; v < bindings.length; v++) if (turnedBy[bindings[v].weight() > .5f ? bindings[v].second() : bindings[v].first()] == bone) {
             low.min(point.set(rest[v * 8], rest[v * 8 + 1], rest[v * 8 + 2]));
             high.max(point);
         }

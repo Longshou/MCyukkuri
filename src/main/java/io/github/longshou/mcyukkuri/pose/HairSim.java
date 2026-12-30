@@ -54,6 +54,11 @@ public final class HairSim {
      * lying on the cheek is not lifted off it.
      */
     static final float SKIN_MARGIN = .13f;
+    /**
+     * How far a {@link Profile#full} lock stands into the floor, where the ground hides it, before the floor bends it: loose strands give. A
+     * short tuft held up to the last bit folds sideways over half its length to win a tenth of it, into a knot.
+     */
+    static final float GIVE = .5f;
     /** Bending damping per substep never removes more than this share of the relative velocity. */
     static final float DAMP_CAP = .95f;
     /**
@@ -65,18 +70,23 @@ public final class HairSim {
      * of built-in curvature on each joint from particle curlFrom down (the tuft); friction: static and kinetic floor friction;
      * pinned: how many particles after the root ride the authored pose exactly (the part of the lock that sits under the hair
      * mass, which the stand-off and the swing never move off it; the entries of the arrays for them are not used); gravity: the share
-     * of gravity it feels (0: muscle holds it up, as a tail or an ear); felt: see {@link #FELT}.
+     * of gravity it feels (0: muscle holds it up, as a tail or an ear); felt: see {@link #FELT}; full: the lock is as wide one way as the
+     * other and stays off the body by its half width whichever way the head turns under it, not only by the side it shows it at rest.
      * <p>
      * The numbers are the light feel the user picked: joints at critical damping, a hint of softness and no bounce. The angle of a
      * joint answers an acceleration of the body in proportion to 1 / its segment length, so a short tuft segment is stiffer than
      * the lock above it, never softer.
      */
     public record Profile(float[] hz, float[] zeta, float[] cone, float[] hold, float drag, float sideBend, float curlForward,
-            float curlIn, int curlFrom, float staticFriction, float kineticFriction, int pinned, float gravity, float felt) {
+            float curlIn, int curlFrom, float staticFriction, float kineticFriction, int pinned, float gravity, float felt, boolean full) {
         /** Hair: it hangs, and rides along with the body. */
         public Profile(float[] hz, float[] zeta, float[] cone, float[] hold, float drag, float sideBend, float curlForward,
                 float curlIn, int curlFrom, float staticFriction, float kineticFriction, int pinned) {
             this(hz, zeta, cone, hold, drag, sideBend, curlForward, curlIn, curlFrom, staticFriction, kineticFriction, pinned, 1, FELT);
+        }
+        public Profile(float[] hz, float[] zeta, float[] cone, float[] hold, float drag, float sideBend, float curlForward,
+                float curlIn, int curlFrom, float staticFriction, float kineticFriction, int pinned, float gravity, float felt) {
+            this(hz, zeta, cone, hold, drag, sideBend, curlForward, curlIn, curlFrom, staticFriction, kineticFriction, pinned, gravity, felt, false);
         }
         static float at(float[] values, int k) { return values[Math.min(k, values.length) - 1]; }
     }
@@ -86,6 +96,15 @@ public final class HairSim {
             new float[]{12, 8, 6, 4.5f, 4, 7, 7}, new float[]{1.2f, 1.15f, 1.1f, 1.1f, 1.1f, 1, 1},
             new float[]{12, 25, 30, 35, 25, 40, 40}, new float[]{0, 0, .01f, .015f, .015f, .01f, 0},
             1.5f, 1, 10, 8, 6, .7f, .5f, 2);
+    /**
+     * The sideburn on fine joints: five short ones from under the head's hair to the paper tube (particles 3 to 7), three in the loose tuft
+     * below it (8 to 10), a little softer than the lock, so that it comes after it. It feels more of the body than the lock of three long
+     * joints did and moves through thicker air: it trails three times as far behind a turn and swings half as far past its line.
+     */
+    public static final Profile FINE_SIDEBURN = new Profile(
+            new float[]{12, 12, 8, 7.5f, 7, 6.5f, 3.2f, 7, 6, 5.5f}, new float[]{1.2f, 1.2f, 1.1f, 1.1f, 1.1f, 1.1f, 1.1f, 1, 1, 1},
+            new float[]{12, 12, 16, 18, 20, 22, 25, 30, 30, 30}, new float[]{0, 0, .01f, .01f, .01f, .01f, .015f, .01f, .005f, 0},
+            5, 1, 5, 3, 8, .7f, .5f, 2, 1, .5f, true);
     /** Patchouli's thick cheek lock: stiff, small swing, stiff edgewise, grips the floor and buckles forward. */
     public static final Profile CHEEK_LOCK = new Profile(
             new float[]{16, 11, 9, 7, 6, 5, 8}, new float[]{1, 1, 1, 1, 1, .95f, .95f},
@@ -164,12 +183,13 @@ public final class HairSim {
 
     /**
      * The simulation for a model, or null when the form has no simulated chain. Chains (one for each side that has lock bones)
-     * are hand_{side} → hand_{side}_lock_1..4 → hand_{side}_tip → hand_{side}_tip_2.. (the tuft bones, when the form has them),
+     * are hand_{side} and its fine joints ({@link LockJoints}), or hand_{side} → hand_{side}_lock_1..4 → hand_{side}_tip → hand_{side}_tip_2.. (the tuft bones, when the form has them),
      * the end being the far end of the lock on its centre line. The body is the rings of the rest body surface; the hair keeps the
      * reach it has at rest (see {@link #reach}), so a lock lying on the cheek is in contact, not in collision.
      */
     public static HairSim of(String id, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings, String[] names, int[] starts, int[] counts) {
         var profile = profile(id);
+        if (profile == SIDEBURN && LockJoints.joints(bones, "hand_left").length > 0) profile = FINE_SIDEBURN;
         return profile == null ? null : of(id, profile, bones, rest, bindings, names, starts, counts);
     }
 
@@ -177,9 +197,15 @@ public final class HairSim {
         var chains = new ArrayList<int[]>();
         for (String side : new String[]{"left", "right"}) {
             String hand = "hand_" + side;
-            if (Rig.index(bones, hand + "_lock_1") < 0) continue;
+            int[] fine = LockJoints.joints(bones, hand);
+            if (fine.length == 0 && Rig.index(bones, hand + "_lock_1") < 0) continue;
             var list = new ArrayList<Integer>();
             list.add(Rig.index(bones, hand));
+            if (fine.length > 0) {
+                for (int joint : fine) list.add(joint);
+                chains.add(list.stream().mapToInt(Integer::intValue).toArray());
+                continue;
+            }
             for (int k = 1; k <= 4; k++) list.add(Rig.index(bones, hand + "_lock_" + k));
             list.add(Rig.index(bones, hand + "_tip"));
             for (int k = 2; Rig.index(bones, hand + "_tip_" + k) >= 0; k++) list.add(Rig.index(bones, hand + "_tip_" + k));
@@ -208,7 +234,7 @@ public final class HairSim {
                 // Highest floor contact of the particle (see collide); never above its rest height (rest contact is not a collision).
                 floor[k] = Math.min(k == count ? 0 : radius[k], points[k].y);
             }
-            var reach = reach(rings, points, chain, rest, bindings);
+            var reach = reach(rings, points, chain, rest, bindings, profile.full);
             chains.add(new Chain(chain, points, radius, floor, reach[0], reach[1], Math.signum(points[0].x)));
         }
         var sim = new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
@@ -255,7 +281,7 @@ public final class HairSim {
      * to it (a vertex already in the skin counts as touching), and the {@link #SKIN_MARGIN}, at most that least clearance. The point stays this far from the
      * body, so the nearest hair vertex stays off the skin. Particle 0 is the root, which plays the authored pose, and has none.
      */
-    private static float[][] reach(Ring[] rings, Vector3f[] points, int[] chain, float[] rest, Skin.Binding[] bindings) {
+    private static float[][] reach(Ring[] rings, Vector3f[] points, int[] chain, float[] rest, Skin.Binding[] bindings, boolean full) {
         int count = points.length;
         // The points the hair is held by: the particles, then the middle of each segment (index count + k, above particle k).
         var held = new Vector3f[2 * count];
@@ -264,6 +290,7 @@ public final class HairSim {
         held[count] = held[0];
         var least = new float[2 * count];
         Arrays.fill(least, Float.MAX_VALUE);
+        var wide = new float[2 * count];
         for (int v = 0; v < bindings.length; v++) {
             boolean rides = false;
             for (int bone : chain) rides |= bound(bindings[v], bone);
@@ -271,12 +298,15 @@ public final class HairSim {
             var p = vertex(rest, v);
             int nearest = 0;
             for (int h = 1; h < held.length; h++) if (h != count && p.distanceSquared(held[h]) < p.distanceSquared(held[nearest])) nearest = h;
-            if (nearest != 0) least[nearest] = Math.min(least[nearest], clearance(rings, p));
+            if (nearest == 0) continue;
+            least[nearest] = Math.min(least[nearest], clearance(rings, p));
+            if (full) wide[nearest] = Math.max(wide[nearest], (float) Math.hypot(p.x - held[nearest].x, p.z - held[nearest].z));
         }
         var reach = new float[2][count];
         for (int k = 1; k < count; k++) {
-            reach[0][k] = reach(clearance(rings, held[k]), least[k]);
-            reach[1][k] = reach(clearance(rings, held[count + k]), least[count + k]);
+            float at = clearance(rings, held[k]), between = clearance(rings, held[count + k]);
+            reach[0][k] = Math.max(reach(at, least[k]), Math.min(at, wide[k]));
+            reach[1][k] = Math.max(reach(between, least[count + k]), Math.min(between, wide[count + k]));
         }
         return reach;
     }
@@ -556,7 +586,7 @@ public final class HairSim {
             float sx = point.x - parent.x, sy = point.y - parent.y, sz = point.z - parent.z, flat = sx * sx + sz * sz;
             floor = Math.min(floor, chain.radius[k] * (float) Math.sqrt(flat / (flat + sy * sy)));
         }
-        floor -= drop;
+        floor -= profile.full ? drop + GIVE : drop;
         if (point.y < floor) {
             float depth = floor - point.y;
             point.y = floor;
