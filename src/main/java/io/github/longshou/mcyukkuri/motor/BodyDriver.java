@@ -91,6 +91,20 @@ public final class BodyDriver {
         contact = new BodyContact(body);
     }
 
+    /** Where the last charged jump that fell short took off, and the strength the body had before it. */
+    private Vec3 missedFrom;
+    private float missedEnergy;
+
+    public void missedLeap(Vec3 from, float energyBefore) {
+        missedFrom = from;
+        missedEnergy = energyBefore;
+    }
+
+    /** A jump from here just failed: another try needs another spot, or the strength of the first back. */
+    public boolean leapSpent(Vec3 from, float energy) {
+        return missedFrom != null && missedFrom.distanceTo(from) < 1.5 && energy < missedEnergy;
+    }
+
     void separatingFrom(YukkuriEntity partner, long until) {
         leavingPartner = partner;
         separationUntil = until;

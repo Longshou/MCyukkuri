@@ -535,6 +535,7 @@
     "egress_wade": "FG-29",
     "cold_stiff_rescue": "FG-30",
     "cold_stiff_call_player": "FG-31",
+    "egress_over": "FG-32",
     "pet_guard_home": "MD-76"
   }
 }

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /** Item and bite payloads share one oral purpose. Live holds and the kit retain their physical owners. */
 public final class MouthOccupancy {
     public enum Purpose {
-        MEAL, CARE, DUTY, SWADDLE, HOUSE, FIND, KEEPSAKE, KINDNESS, JUNK_FIT, PAPER, STALL_FOOD, NEST, HABITAT, FORAGE, STASH;
+        MEAL, CARE, DUTY, SWADDLE, HOUSE, FIND, KEEPSAKE, KINDNESS, JUNK_FIT, PAPER, STALL_FOOD, NEST, HABITAT, FORAGE, STASH, EARTH;
 
         public boolean isFieldCargo() { return this == HABITAT || this == FORAGE; }
 
@@ -370,7 +370,8 @@ public final class MouthOccupancy {
         else if (purpose == Purpose.HOUSE) owner.house().dropCarrying();
         else if (purpose == Purpose.FIND) owner.treasure().putDown();
         else if (purpose == Purpose.KEEPSAKE) owner.keepsake().releaseKeepsake();
-        else if (purpose == Purpose.KINDNESS || purpose == Purpose.PAPER || purpose == Purpose.STALL_FOOD || purpose == Purpose.STASH) releaseItems(purpose, 20);
+        else if (purpose == Purpose.KINDNESS || purpose == Purpose.PAPER || purpose == Purpose.STALL_FOOD || purpose == Purpose.STASH
+                || purpose == Purpose.EARTH) releaseItems(purpose, 20);
     }
 
     public void releaseAtDeath() {
@@ -378,7 +379,8 @@ public final class MouthOccupancy {
         else if (purpose() == Purpose.SWADDLE) owner.leafSwaddle().putDownLeaves();
         else if (purpose() == Purpose.PAPER) releaseItems(Purpose.PAPER, 0);
         else if (purpose() == Purpose.KEEPSAKE) owner.keepsake().releaseKeepsake();
-        else if (purpose() == Purpose.STALL_FOOD || purpose() == Purpose.NEST || purpose() == Purpose.STASH) releaseItems(purpose(), 0);
+        else if (purpose() == Purpose.STALL_FOOD || purpose() == Purpose.NEST || purpose() == Purpose.STASH || purpose() == Purpose.EARTH)
+            releaseItems(purpose(), 0);
     }
 
     public ListTag itemsForRemains() {
