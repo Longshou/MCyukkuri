@@ -263,10 +263,10 @@ public final class SqueezeDeform {
      * and up rather than down, where the arm is. What the hands lie on keeps its place.
      */
     private static void wrench(Mode mode, Wring by, Frame frame, Vector3f point) {
-        float across = Math.clamp(point.x / frame.halfWidth, -1f, 1f), low = Math.clamp((frame.halfHeight - point.y) / frame.halfHeight, 0f, 1f);
+        float across = Math.clamp(point.x / frame.halfWidth, -1f, 1f), low = Math.clamp((.9f * frame.halfHeight - point.y) / (.9f * frame.halfHeight), 0f, 1f);
         float free = mode == Mode.CLAMP ? low * low * (1f - .75f * across * across) : across * across;
-        float open = mode == Mode.CLAMP ? 1f - across * across : across * across;
-        float x = point.x, y = point.y - frame.halfHeight, z = point.z;
+        float x = point.x, y = point.y - frame.halfHeight, z = point.z, end = Math.clamp(y / frame.halfHeight, -1f, 1f);
+        float open = mode == Mode.CLAMP ? (1f - across * across) * end * end : across * across;
         if (mode == Mode.CLAMP) y *= 1f + PUSHED * by.push * open; else x *= 1f + PUSHED * by.push * open;
         z *= 1f + .7f * PUSHED * by.push * open;
         float roll = (float) Math.toRadians(by.roll * free) * (mode == Mode.GRIP && across * by.roll < 0f ? .1f : 1f), yaw = (float) Math.toRadians(by.yaw * free);

@@ -336,9 +336,9 @@ public final class StruggleLimbs {
         var b = r.burst();
         boolean cheek = limb.kind == StruggleOrgans.Kind.CHEEK_LOCK;
         int n = limb.bones.length;
-        float pace = b.pace(), clock = r.clock() - after(r, which), hard = force(r) * limb.lash.size, lift = HELD * hard * (r.timid() ? .5f : 1), jerk = r.timid() ? 1.65f : 1, out = 0, fore = 0, high = 0, whipOut = 0, whipFore = 0;
+        float pace = b.pace(), clock = r.clock() - after(r, which), hard = force(r) * limb.lash.size, lift = HELD * hard * (r.timid() ? .6f : 1), jerk = r.timid() ? 1.4f : 1, out = 0, fore = 0, high = 0, whipOut = 0, whipFore = 0;
         float way = b.at().length == 0 ? 1 : b.way()[0], gather = gathered(r, r.clock()) * DRAWN * (.5f + .5f * r.strength()) * limb.lash.size;
-        float quiver = r.timid() ? 3 * raised(b, clock, 1) * (float) Math.sin(r.seconds() * Math.PI * 2 * 8 + which) : 0;
+        float quiver = r.timid() ? 2 * raised(b, clock, 1) * (float) Math.sin(r.seconds() * Math.PI * 2 * 8 + which) : 0;
         for (int k = 0; k < n; k++) {
             float q = limb.along[k], here = clock - pace * WAVE * (1 - q);
             high += limb.share[k] * lift * raised(b, clock, q);
