@@ -4872,7 +4872,7 @@ _tp_cmds, _tp_end = _touch_course(
     ('tp_reimu', ('rub', 80), ('rub', 80), ('rub', 110)),
     ('tp_marisa', ('rub', 80), ('owner_wet_cloth', 60), ('owner_wet_cloth', 80), ('owner_sweet_candy', 110)),
     ('tp_baby', ('rub', 80), ('rub', 80), ('lift', 80), ('hand_stroke', 70), ('release', 50)),
-    ('tp_timid', ('rub', 90), ('flick', 110)))
+    ('tp_timid', ('rub', 130), ('flick', 110)))
 
 add('pet_touch', 'house', '你的手碰到它：摸、擦、喂、弹', '手碰到它：摸擦喂弹',
     '四只自家宠物等着你的手：亲你的灵梦、戴着大帽子的魔理沙、灵梦幼油、怕你的帕秋莉。每只先摸摸，看手落在哪里、它往手上靠还是缩开；'
