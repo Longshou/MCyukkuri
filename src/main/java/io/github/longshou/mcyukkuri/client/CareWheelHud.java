@@ -5,11 +5,14 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.CareWheel;
 import io.github.longshou.mcyukkuri.interaction.WheelGeometry;
 import io.github.longshou.mcyukkuri.interaction.WheelService;
 import io.github.longshou.mcyukkuri.interaction.WheelSnapshot;
 import io.github.longshou.mcyukkuri.network.WheelPayload;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -315,7 +318,13 @@ final class CareWheelHud {
             close();
             return;
         }
-        PacketDistributor.sendToServer(new WheelPayload.Act(entityId, slot.key()));
+        int body = entityId;
+        String key = slot.key();
+        Runnable act = () -> PacketDistributor.sendToServer(new WheelPayload.Act(body, key));
+        // What a hand does at the body waits until the hand is there.
+        var kind = key.equals(CareAction.FLICK.key()) ? HandTouch.Kind.FLICK : key.equals(CareAction.TAKE_ACCESSORY.key()) ? HandTouch.Kind.DRESS : null;
+        if (kind == null || HandHoldClient.held() != null || !(Minecraft.getInstance().level.getEntity(body) instanceof YukkuriEntity pet)
+                || !PetTouchClient.reach(pet, kind, ItemStack.EMPTY, act)) act.run();
         close(false);
     }
 

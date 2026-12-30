@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.DishFit;
 import io.github.longshou.mcyukkuri.pose.HairLod;
 import io.github.longshou.mcyukkuri.pose.HairSim;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.pose.IceShell;
 import io.github.longshou.mcyukkuri.pose.LeashRing;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -1800,6 +1801,7 @@ public final class YukkuriModel {
             }
             prepareRaincoat(entity,stack,accessory,hairLoss,partial);
             renderPosed(action,stack,buffer,light,overlay,accessory,hairLoss,observe);
+            if(entity!=null&&PetTouchClient.touched(entity))meetHand(entity,stack,accessory,hairLoss,partial);
             if(entity!=null&&(wear&CareWearRenderer.PAPER_COVER)!=0)
                 paperTentGrid=paperTent(entity,stack,accessory,hairLoss,Headwear.visualJunk(entity.visibleHeadwear()));
             activeIceShell=entity!=null&&entity.visibleStiff()
@@ -1809,6 +1811,71 @@ public final class YukkuriModel {
         } finally {
             skinningCache.end();
         }
+    }
+
+    /** Points of the surface a hand can rest on: every corner once, and points along the edges longer than {@link #TOUCH_STEP}. */
+    private record TouchPoint(int part, int from, int to, float share) {}
+    private static final float TOUCH_STEP = 1.2f;
+    private List<TouchPoint> touchPoints;
+    private float[] touchBuffer = new float[0];
+    private List<TouchPoint> touchPoints() {
+        if (touchPoints != null) return touchPoints;
+        touchPoints = new ArrayList<>();
+        var seen = new HashSet<Long>();
+        for (int p = 0; p < parts.size(); p++) {
+            var part = parts.get(p);
+            if (part.face || !part.anatomy.isEmpty() || part.name.contains("puff")) continue;
+            for (int first = part.start; first < part.start + part.count; first += 3) for (int c = 0; c < 3; c++) {
+                int a = first + c, b = first + (c + 1) % 3;
+                float dx = restVertices[b*8]-restVertices[a*8], dy = restVertices[b*8+1]-restVertices[a*8+1], dz = restVertices[b*8+2]-restVertices[a*8+2];
+                int steps = Math.max(1, (int) Math.ceil(Math.sqrt(dx*dx+dy*dy+dz*dz) / TOUCH_STEP));
+                for (int s = 0; s < steps; s++) {
+                    float share = (float) s / steps;
+                    long x = Math.round((restVertices[a*8]+dx*share)*16), y = Math.round((restVertices[a*8+1]+dy*share)*16), z = Math.round((restVertices[a*8+2]+dz*share)*16);
+                    if (seen.add((x & 0xFFFF) << 32 | (y & 0xFFFF) << 16 | z & 0xFFFF)) touchPoints.add(new TouchPoint(p, a, b, share));
+                }
+            }
+        }
+        return touchPoints;
+    }
+    /** Lays the hand that touches this body on what has just been drawn of it. */
+    private void meetHand(YukkuriView entity, PoseStack stack, boolean accessory, int hairLoss, float partial) {
+        var view = stack.last().pose();
+        var points = touchPoints();
+        if (touchBuffer.length < points.size() * 3) touchBuffer = new float[points.size() * 3];
+        boolean dress = PetTouchClient.ornament(entity);
+        var low = new Vector3f(Float.POSITIVE_INFINITY);
+        var high = new Vector3f(Float.NEGATIVE_INFINITY);
+        int count = 0, last = -1;
+        boolean skip = false, worn = false;
+        for (var at : points) {
+            if (at.part != last) {
+                last = at.part;
+                var part = parts.get(last);
+                worn = accessoryPart(part);
+                skip = worn && !accessory || hairHidden(part, hairLoss) || dress && !worn;
+            }
+            if (skip) continue;
+            var point = triangle[0];
+            skin(at.from, point);
+            if (at.share > 0) {
+                skin(at.to, triangle[1]);
+                point.lerp(triangle[1], at.share);
+            }
+            view.transformPosition(point.div(16));
+            if (dress) { low.min(point); high.max(point); }
+            touchBuffer[count*3] = point.x; touchBuffer[count*3+1] = point.y; touchBuffer[count*3+2] = point.z;
+            count++;
+        }
+        var frame = new Matrix4f(view).scale(1/16f).mul(world[rootBone()]);
+        var middle = frame.transformPosition(new Vector3f(bodyCenterX()*16, bodyCenterY()*16, remainsSkinFrame == null ? 0 : remainsSkinFrame[1]));
+        var left = frame.transformDirection(new Vector3f(1, 0, 0));
+        var up = frame.transformDirection(new Vector3f(0, 1, 0));
+        var back = frame.transformDirection(new Vector3f(0, 0, 1));
+        float w = left.length()*bodyHalfWidth()*16, h = up.length()*bodyHalfHeight()*16, d = back.length()*bodyHalfDepth()*16;
+        var mark = dress ? low.add(high).div(2) : view.transformPosition(mouthPoint().div(16));
+        PetTouchClient.meet(entity, new HandTouch.Surface(touchBuffer, count),
+                new HandTouch.Frame(middle, left.normalize(), up.normalize(), back.normalize(), w, h, d), mark, partial);
     }
 
     private void solveWallAndWear(PoseStack stack, boolean locks, boolean tails) {
