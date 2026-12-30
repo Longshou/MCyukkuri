@@ -218,11 +218,31 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.followsDown(false, 2.2, 2));
         assertFalse(EgressPolicy.followsDown(false, 1.4, 2));
         assertFalse(EgressPolicy.followsDown(true, 3.0, 2));
-        // Nobody left behind: go at once, however attached. Somebody left: only hunger sends her, later the more attached.
+        // Nobody left behind: go at once, however attached. Somebody left: hunger weighed against attachment and road length,
+        // still leaving before starvation frailty (nutrition 10) shuts off strength.
         assertTrue(EgressPolicy.goesFromYoung(false, 24f, 100));
         assertFalse(EgressPolicy.goesFromYoung(true, 24f, 0));
         assertTrue(EgressPolicy.goesFromYoung(true, 10f, 0));
-        assertFalse(EgressPolicy.goesFromYoung(true, 10f, 80));
+        assertFalse(EgressPolicy.goesFromYoung(true, 20f, 80));
+        assertTrue(EgressPolicy.goesFromYoung(true, 15f, 80));
+        assertTrue(EgressPolicy.goesFromYoung(true, 11f, 100, 40.0));
+        assertFalse(EgressPolicy.goesFromYoung(true, 18f, 50, 35.0));
+        assertTrue(EgressPolicy.goesFromYoung(true, 18f, 50, 0.0));
         assertTrue(EgressPolicy.goesFromYoung(true, 1f, 100));
+    }
+
+    @Test void unproductiveDiggingYieldsRankAndStarvingFruitlessKeepsProbing() {
+        assertFalse(EgressPolicy.digYields(0, 5f));
+        assertFalse(EgressPolicy.digYields(1, 20f));
+        assertTrue(EgressPolicy.digYields(2, 0f));
+        assertTrue(EgressPolicy.digYields(3, 15f));
+        // Once digging stalls without gaining height, LEAP/EARTH take rank; with no other way, DIG still runs as fallback.
+        assertEquals(StepKind.EARTH, EgressPolicy.chooseAction(true, true, false, true, 3, false, false, StepKind.EARTH, true, 20f, 10f, 50, false));
+        assertEquals(StepKind.LEAP, EgressPolicy.chooseAction(true, true, false, true, 3, false, false, StepKind.LEAP, true, 20f, 10f, 50, false));
+        assertEquals(StepKind.DIG, EgressPolicy.chooseAction(true, true, false, true, 3, false, false, StepKind.NONE, true, 20f, 10f, 50, false));
+        // Starving with an empty search and a blocked rim nearby does not clear egress just because one floor spot is reachable.
+        assertFalse(EgressPolicy.isOpenGround(false, false, true, false, true, 5f, true));
+        assertTrue(EgressPolicy.isOpenGround(false, false, true, false, true, 5f, false));
+        assertTrue(EgressPolicy.isOpenGround(false, true, true, false, true, 5f, true));
     }
 }
