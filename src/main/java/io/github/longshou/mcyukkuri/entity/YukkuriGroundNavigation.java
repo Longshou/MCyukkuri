@@ -132,8 +132,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     /** The body whose encounter with this one failed: not met again by encounter until their lines stop crossing. */
     Entity shunned;
-    /** A walk given up for a body holding it up: not made again until the walk or that body changes ({@link #giveUp}). */
-    private record Declined(Vec3 errand, int blocker, Vec3 at) {}
+    /** A walk given up for a body holding it up: not made again until the walk or that body changes ({@link #giveUp}, {@link #giveUpNestExit}). */
+    private record Declined(Vec3 errand, int blocker, Vec3 at, BlockPos blockedNest, boolean blockerSleeping,
+                            boolean blockerWakeable, boolean blockerAble) {}
     private Declined declined;
     private boolean declinedTold;
     private boolean refusedStart;
@@ -335,9 +336,13 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (bedBlocker == null || now - bedBlockerTick > 2 || !bedBlocker.isAlive()
                 || !(bedBlocker.directNavigation() instanceof YukkuriGroundNavigation bnav)) return false;
         if (bnav.makingRoomFor((YukkuriEntity) mob)) return true;
-        return bedExitOrderWait && bedExitOrderSince >= 0 && now - bedExitOrderSince < YieldRule.BED_EXIT_WAIT
-                && NestDoorway.leaving(bedBlocker) == NestDoorway.leaving((YukkuriEntity) mob)
-                && !bnav.waitingOn((YukkuriEntity) mob);
+        if (bedExitOrderWait) {
+            return bedExitOrderSince >= 0 && now - bedExitOrderSince < YieldRule.BED_EXIT_WAIT
+                    && NestDoorway.leaving(bedBlocker) == NestDoorway.leaving((YukkuriEntity) mob)
+                    && !bnav.waitingOn((YukkuriEntity) mob);
+        }
+        // A non-urgent exit waits politely up to BED_EXIT_WAIT before hopping or giving up, without tripping Walk's 40-tick watchdog.
+        return !bedUrgentHeld && now - bedHeldTick <= 2 && now - bedHeldSince < YieldRule.BED_EXIT_WAIT;
     }
 
     private boolean waitingOn(YukkuriEntity other) {
@@ -782,6 +787,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (bedWake != null) { bedWakeAskTick = now; return tickBedWake(actor); }
         var bed=NestDoorway.leaving(actor);
         if(bed==null){bedBlocker=null;bedExitOrderPeer=null;bedExitOrderSince=bedExitOrderTick=-1000;bedExitOrderWait=bedUrgentHeld=false;bedSqueezePeer=-1;bedSqueezeTick=-1000;return false;}
+        if(declinesNestExit(actor,bed)){bedBlocker=null;bedExitOrderPeer=null;bedExitOrderSince=bedExitOrderTick=-1000;bedExitOrderWait=bedUrgentHeld=false;bedSqueezePeer=-1;bedSqueezeTick=-1000;return false;}
         var doors=NestDoorway.stands(actor,bed,actor.position());
         if(doors.isEmpty()){bedSqueezePeer=-1;bedSqueezeTick=-1000;bedUrgentHeld=false;stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
         // Where it stands tells, not the route: a way round that the bodies leave no room to walk holds it just as well.
@@ -801,6 +807,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             var squeezeBlockers=bedBlockers(actor,bed,squeezeDoor);
             boolean aheadBlocked=!squeezeBlockers.isEmpty();
             var first=aheadBlocked?squeezeBlockers.getFirst():touchingNestMate(actor,bed);
+            if(first!=null&&!first.life().isSleeping()&&NestDoorway.leaving(first)!=bed){
+                var mate=touchingNestMate(actor,bed);
+                if(mate!=null&&!mate.life().isSleeping())first=mate;
+            }
             if(first!=null){
                 boolean wakeRetryReady=aheadBlocked&&YieldRule.shouldRetryBedWake(urgentHeld,birthHeld,canWakeForNestExit(first,urgentHeld),
                         wakeTriedAgo(first),WakeMath.RETRY);
@@ -910,9 +920,35 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             }
             var first=candidates.getFirst();
             boolean urgentNow=urgentNestExit(actor);
+            if(!birthHeld&&held>=YieldRule.BED_EXIT_WAIT){
+                if(!actor.onGround()&&!actor.isInWaterOrBubble())return true;
+                if(urgentNow||YieldRule.shouldHopOrdinaryNestExit(urgentNow,held,birthHeld)){
+                    for(var door:doors){
+                        var doorBlockers=bedBlockers(actor,bed,door);
+                        if(hopOut(actor,door,doorBlockers)){
+                            bedBlocker=null;bedSqueezePeer=-1;bedSqueezeTick=-1000;
+                            return true;
+                        }
+                    }
+                    if(!urgentNow){
+                        giveUpNestExit(actor,bed,first,targetDoor);
+                        return false;
+                    }
+                }
+            }
+            if(!urgentNow&&!birthHeld){
+                if(!actor.onGround()&&!actor.isInWaterOrBubble())return true;
+                noteBedBlocker(first,now,false);
+                GameplayLog.limited(actor,"home","exit_blocked_by",200,"nest exit blocked nest={} blocker=#{} sleeping={} door={} urgent={} wakeable={} tried={} weak={} sick={}",
+                        ()->new Object[]{bed.getBlockPos(),first.getId(),first.life().isSleeping(),GameplayLog.at(targetDoor),urgentNow,
+                                canWakeForNestExit(first,urgentNow),triedWakeRecently(first),first.body().weak(),first.body().sick()});
+                Motor.waitOnFoot(actor);
+                return true;
+            }
             GameplayLog.limited(actor,"home","exit_blocked_by",200,"nest exit blocked nest={} blocker=#{} sleeping={} door={} urgent={} wakeable={} tried={} weak={} sick={}",
                     ()->new Object[]{bed.getBlockPos(),first.getId(),first.life().isSleeping(),GameplayLog.at(targetDoor),urgentNow,
                             canWakeForNestExit(first,urgentNow),triedWakeRecently(first),first.body().weak(),first.body().sick()});
+            if(!urgentNow){Motor.waitOnFoot(actor);return true;}
         }
         bedStep(rim,targetDoor,speed);
         return true;
@@ -925,10 +961,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         double doorway = door.subtract(actor.position()).horizontalDistance();
         for (double far = .75; far <= doorway + 1.5; far += .25) {
             var at = actor.position().add(out.scale(far));
-            var to = new Vec3(at.x, far < doorway ? actor.getY() : door.y, at.z);
+            var to = SurfaceApproach.restingFloor(actor, new Vec3(at.x, far < doorway ? actor.getY() : door.y, at.z));
+            if (to == null) continue;
             var landing = actor.getBoundingBox().move(to.subtract(actor.position()));
             if (to.subtract(blockers.getFirst().position()).dot(out) <= .3 || !SurfaceApproach.supported(actor, to)
-                    || blockers.stream().anyMatch(b -> b.getBoundingBox().intersects(landing))) continue;
+                    || !actor.level().getEntitiesOfClass(YukkuriEntity.class, landing,
+                            y -> y != actor && y.isAlive() && !y.isPassenger()).isEmpty()) continue;
             if (!Motor.hopOver(actor, to, "bed_hop_over")) continue;
             GameplayLog.event(actor, "home", "nest exit hopped over blocker=#{} to={}", blockers.getFirst().getId(), GameplayLog.at(to));
             return true;
@@ -1024,9 +1062,13 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     private boolean bedStep(List<Detour.Box> rim, Vec3 to, double speed, boolean faceStep) {
+        return bedStep(rim, to, speed, faceStep, false);
+    }
+
+    private boolean bedStep(List<Detour.Box> rim, Vec3 to, double speed, boolean faceStep, boolean yieldingStep) {
         var walker = (YukkuriEntity) mob;
         var at = walker.position();
-        var round = aim(to, true, rim);
+        var round = aim(to, true, rim, !yieldingStep);
         // No open way round inside the bed's rim, or a standing non-cooperating peer occupies the target itself:
         // pause quietly between tries instead of hammering, never stalling forever when yielding or urgently exiting past patience.
         if (round == null || round == to && goalOccupiedByPeer(walker, to)) {
@@ -1236,11 +1278,29 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     void giveUp(Vec3 errand, Entity blocker) {
         stop();
         stalled = true;
-        declined = errand == null ? null : new Declined(errand, blocker.getId(), blocker.position());
+        declined = errand == null ? null : new Declined(errand, blocker.getId(), blocker.position(), null, false, false, false);
         gaveUpAt = level.getGameTime();
         declinedTold = false;
         GameplayLog.event(mob, "move", "gave up walk target={} blocker=#{} at={}",
                 errand == null ? "none" : GameplayLog.at(errand), blocker.getId(), GameplayLog.at(blocker.position()));
+    }
+
+    /** A non-urgent exit from {@code bed} found no free doorway, cooperative mate, wakeable sleeper or clear hop: fail honestly until conditions change. */
+    private void giveUpNestExit(YukkuriEntity actor, CareBlockEntity bed, YukkuriEntity blocker, Vec3 door) {
+        Vec3 errand = wayEnd();
+        stop();
+        stalled = true;
+        boolean sleeping = blocker.life().isSleeping();
+        boolean wakeable = canWakeForNestExit(blocker, false);
+        boolean able = canGiveWay(blocker);
+        declined = new Declined(errand, blocker.getId(), blocker.position(), bed.getBlockPos(), sleeping, wakeable, able);
+        gaveUpAt = level.getGameTime();
+        declinedTold = false;
+        bedSqueezePeer = -1;
+        bedSqueezeTick = -1000;
+        GameplayLog.event(actor, "home", "nest exit gave up nest={} blocker=#{} sleeping={} wakeable={} able={} door={} target={}",
+                bed.getBlockPos(), blocker.getId(), sleeping, wakeable, able,
+                GameplayLog.at(door), errand == null ? "none" : GameplayLog.at(errand));
     }
 
     /** Sleepers this body recently tried to wake: one try per sleeper per {@link WakeMath#RETRY}, preventing waking in a circle across multiple sleepers. */
@@ -1279,13 +1339,49 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         refusedStart = true;
         // Said once per given-up walk: the owning goal asks again every few ticks while the same blocker stays.
         if (!declinedTold) GameplayLog.event(mob, "move", "walk refused target={} reason=given_up blocker=#{} at={}",
-                GameplayLog.at(declined.errand()), declined.blocker(), GameplayLog.at(declined.at()));
+                declined.errand() == null ? "none" : GameplayLog.at(declined.errand()), declined.blocker(), GameplayLog.at(declined.at()));
         declinedTold = true;
+        return true;
+    }
+    private boolean declinesNestExit(YukkuriEntity actor, CareBlockEntity bed) {
+        var d = declined;
+        if (d == null || d.blockedNest() == null) return false;
+        if (!d.blockedNest().equals(bed.getBlockPos())) {
+            declined = null;
+            declinedTold = false;
+            return false;
+        }
+        var blocker = level.getEntity(d.blocker());
+        if (comeTogether(actor, blocker)) return false;
+        boolean present = blocker != null;
+        double moved = present ? blocker.position().distanceTo(d.at()) : Double.POSITIVE_INFINITY;
+        boolean baseLifted = YieldRule.refusalLifted(present, present && blocker.isAlive(), moved,
+                present ? blocker.getBbWidth() + actor.getBbWidth() : 0);
+        boolean urgentNow = urgentNestExit(actor);
+        boolean sleepingNow = present && blocker instanceof YukkuriEntity y && y.life().isSleeping();
+        boolean wakeableNow = present && blocker instanceof YukkuriEntity y && canWakeForNestExit(y, urgentNow);
+        boolean ableNow = present && blocker instanceof YukkuriEntity y && canGiveWay(y);
+        if (YieldRule.nestExitRefusalLifted(baseLifted, true, urgentNow, d.blockerSleeping(), sleepingNow,
+                d.blockerWakeable(), wakeableNow, d.blockerAble(), ableNow)) {
+            declined = null;
+            declinedTold = false;
+            return false;
+        }
         return true;
     }
     private boolean declines(Vec3 walk) {
         var d = declined;
         if (d == null) return false;
+        if (d.blockedNest() != null && mob instanceof YukkuriEntity actor) {
+            var leaving = NestDoorway.leaving(actor);
+            if (leaving == null || !leaving.getBlockPos().equals(d.blockedNest())) {
+                declined = null;
+                declinedTold = false;
+                return false;
+            }
+            if (NestDoorway.at(actor, walk) == leaving) return false;
+            return declinesNestExit(actor, leaving);
+        }
         if (walk.subtract(d.errand()).multiply(1, 0, 1).lengthSqr() > 4) return false;
         var blocker = level.getEntity(d.blocker());
         // One it now comes to is where the walk goes, not what holds it up; the refusal stands for its other errands.
@@ -1407,12 +1503,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     public Vec3 aim(Vec3 to, boolean moving) { return aim(to, moving, List.of()); }
 
     private Vec3 aim(Vec3 to, boolean moving, List<Detour.Box> walls) {
+        return aim(to, moving, walls, true);
+    }
+
+    private Vec3 aim(Vec3 to, boolean moving, List<Detour.Box> walls, boolean checkHolds) {
         if (!(mob instanceof YukkuriEntity walker)) return to;
         var at = mob.position();
         long now = level.getGameTime();
         if (moving) {
             steerTick = now; aimed = to; way = at.distanceTo(to);
-            if (holds(walker)) return at;
+            if (checkHolds && holds(walker)) return at;
         }
         double clear = Occupancy.foot(mob.getBbWidth());
         var boxes = footprints(walker, moving ? goal(to) : to, walls);
@@ -1899,7 +1999,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             if (body.getLookControl() instanceof YukkuriLookControl look) look.setIdleLookAt(stand.x, body.getEyeY(), stand.z);
             else body.getLookControl().setLookAt(stand.x, body.getEyeY(), stand.z);
         }
-        if (leaving != null) bedStep(NestDoorway.rim(body, leaving), stand, 1, !shortStep);
+        if (leaving != null) bedStep(NestDoorway.rim(body, leaving), stand, 1, !shortStep, true);
         else if (shortStep) Motor.step(body, stand, 1, false);
         else Motor.step(body, stand, 1);
         if (!passage.stepped) {

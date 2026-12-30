@@ -732,7 +732,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 Motor.fly(this, input, controlled);
                 fallDistance = 0;
             }
-        } else if (!level().isClientSide && isCrawling() && canCrawlNow() && onGround()) {
+        } else if (!level().isClientSide && isCrawling() && canCrawlNow() && onGround() && moveControl.getSpeedModifier() > 0) {
             double distance = crawlStep() * species.stride(moveControl.getSpeedModifier());
             var way = Motor.ahead(this, new Vec3(moveControl.getWantedX()-getX(), 0, moveControl.getWantedZ()-getZ()), distance);
             motor.propulsion(way.x, 0, way.z, distance);

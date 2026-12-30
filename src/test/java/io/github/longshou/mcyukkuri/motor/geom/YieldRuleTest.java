@@ -135,6 +135,32 @@ class YieldRuleTest {
         assertTrue(YieldRule.shouldSqueezeAwakeNestMate(true, YieldRule.BED_SQUEEZE_WAIT, false, true));
     }
 
+    @Test void ordinary_nest_exit_hops_after_wait_and_reopens_only_on_real_change() {
+        // Non-urgent exits try a careful hop after BED_EXIT_WAIT, never during birth or via the urgent branch.
+        assertFalse(YieldRule.shouldHopOrdinaryNestExit(false, YieldRule.BED_EXIT_WAIT - 1, false));
+        assertTrue(YieldRule.shouldHopOrdinaryNestExit(false, YieldRule.BED_EXIT_WAIT, false));
+        assertFalse(YieldRule.shouldHopOrdinaryNestExit(true, YieldRule.BED_EXIT_WAIT, false));
+        assertFalse(YieldRule.shouldHopOrdinaryNestExit(false, YieldRule.BED_EXIT_WAIT, true));
+
+        // Same nest, same unchanged sleeping unwakeable non-able blocker, non-urgent: stays refused regardless of time.
+        assertFalse(YieldRule.nestExitRefusalLifted(false, true, false, true, true, false, false, false, false));
+        // Same nest, awake unwakeable busy blocker staying unchanged: stays refused.
+        assertFalse(YieldRule.nestExitRefusalLifted(false, true, false, false, false, false, false, false, false));
+        // Any real change lifts the refusal immediately.
+        assertTrue(YieldRule.nestExitRefusalLifted(true, true, false, true, true, false, false, false, false));
+        assertTrue(YieldRule.nestExitRefusalLifted(false, false, false, true, true, false, false, false, false));
+        assertTrue(YieldRule.nestExitRefusalLifted(false, true, true, true, true, false, false, false, false));
+        assertTrue(YieldRule.nestExitRefusalLifted(false, true, false, true, false, false, false, false, false));
+        assertTrue(YieldRule.nestExitRefusalLifted(false, true, false, true, true, false, true, false, false));
+        assertTrue(YieldRule.nestExitRefusalLifted(false, true, false, false, false, false, false, false, true));
+        // An awake blocker falling asleep does not lift the refusal.
+        assertFalse(YieldRule.nestExitRefusalLifted(false, true, false, false, true, false, false, false, false));
+        // A wakeable blocker becoming unwakeable (night falling) does not lift the refusal.
+        assertFalse(YieldRule.nestExitRefusalLifted(false, true, false, true, true, true, false, false, false));
+        // An able blocker becoming busy does not lift the refusal.
+        assertFalse(YieldRule.nestExitRefusalLifted(false, true, false, false, false, false, false, true, false));
+    }
+
     @Test void weighted_nest_exit_order_prefers_urgency_then_hunger_and_nearer_door_and_is_transitive() {
         // Life-threat (tier 2) outranks urgent hunger (tier 1), which outranks ordinary (tier 0), regardless of distance.
         assertTrue(YieldRule.nestExitAhead(2, 80, 9.0, 9, 1, 0, 0.1, 1));
