@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py",
   "args": [],
   "code": {
-    "standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py": "71d66f7a124d9064e89f9ef43991088c9da34023"
+    "standards/yukkuri-library/drafts/body-marks/squeeze-paint/author.py": "dd82e96e9758bc026adaeecda0376818db5755bd"
   },
   "inputs": {
     "files": {
@@ -14,7 +14,7 @@
   },
   "outputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "b008044f2cdf69109acd008f4ba1618bc401191471c00d87e157a236d0079df7"
+      "src/main/resources/assets/mcyukkuri/textures/": "ad430bf2ce0e75d1a535700af7ba0915d4ab4e3de5f9bdd5e5f654abef2296ae"
     }
   },
   "read_patterns": [

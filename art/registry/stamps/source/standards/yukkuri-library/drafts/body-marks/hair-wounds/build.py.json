@@ -8,7 +8,7 @@
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "b5108946b5739b6589993159cd7c2cf84b35c1f9",
-    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "1eb8cfb022cbc4f7b9e7fb04fec99bca6b6bbc16",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "2e039e697350ac86815d0f163b328297ae989ea3",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "4de730cf771eead07782d841807419b9f092e0b1",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "c7ef704cb5026f6966eadf0daaa2f1fdf6081f5f",
@@ -35,7 +35,7 @@
   },
   "inputs": {
     "files": {
-      "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "df61335c324e5c7dbf6ec91a10fbcf5011749db5",
+      "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "e33edc25157e8651c847202a9855edf1a6fa96de",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/README.md": "d447de609d28a569ca100749e52d1efd435bb586",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/adapt.py": "b1da4969e016da32d036781f8f424d3a7c7a8ed5",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py": "009217b11d2cf8ec058649cc38dd52ce7b034a9f",
@@ -85,12 +85,12 @@
   "reads": {
     "buckets": {
       "scripts/": "42edcade8751ce8973e69fcf032da746ea7d3e36dc7a9e438f579335b9132398",
-      "src/main/java/io/github/longshou/": "c4b09c1550b6ea640ac4c7ced80b91ca9d0f1dbc3d1e41895878898433d619dd",
+      "src/main/java/io/github/longshou/": "9a444a35365051a3e727592139969e27fe5a13e39802deeaa6f55c8df4ac2f00",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "006d0555fd30",
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "a4a9d542d7fa",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "b8d51dd34991",
@@ -106,13 +106,14 @@
     "subspecies": "1f34c54fc3824ee3"
   },
   "untraced": [
-    "java"
+    "java",
+    "javac"
   ],
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "d94c6e3e90cfd73e148e08eaae57261c8bcb2f4a",
-    "inputs_digest": "016817ffd7c6a4fb5ac60f897b3a344e3ef9c57ad1d613dcf533469de6d716eb",
+    "blob": "1807be34049c099d11bbb15ff9fb65b1673e87a0",
+    "inputs_digest": "6352dc003548d1dfb9db21a0c9e4d817943356992e6bfb15173a65e383ae44ad",
     "outputs_digest": "22bb83fa5db51e51742388dbeba2393eb153b7b9a7420cf61033f37debe9bdbd"
   }
 }
