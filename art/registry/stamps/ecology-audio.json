@@ -5,8 +5,8 @@
   "args": [],
   "code": {
     "scripts/aquestalk_manifest.py": "7fe772fbbb4df37a0dffa115f369bfd37d8fc873",
-    "scripts/aquestalk_prosody.py": "ac0943cccce73934703ca5877d485b58e593cb08",
-    "scripts/build_aquestalk_dialogue.py": "2984aac67c9f5ca68aa05f92d2b0be8b17ebc684",
+    "scripts/aquestalk_prosody.py": "44ac313e3a5948ac12aab82d602d6fad3cab87b9",
+    "scripts/build_aquestalk_dialogue.py": "9f9e2bed5b7eba0428aac1a855bd1569cb3aa9bd",
     "scripts/build_ecology_audio.py": "bb6bf4a744b0aac147d8d7242d2a6883b8a9bb89"
   },
   "inputs": {
