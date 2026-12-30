@@ -96,7 +96,7 @@ public final class SpeechAddress {
         return relation(true, fear, closeness, OwnerFear.dread(fear, OwnerFear.tie(attachment, obedience)), false);
     }
 
-    /** {@code insolent}: the speaker's own tone toward this human is insolent. A pet never insults its owner. */
+    /** {@code insolent}: the speaker's own tone toward this human is insolent. Its owner is hailed by the pet's own name for it; insults to an owner live in the lines of rude or crossed tempers. */
     public static String human(HumanRelation relation, boolean insolent) {
         return switch (relation) {
             case OWNER_FOND, OWNER_WARY -> "addr_human_owner";
