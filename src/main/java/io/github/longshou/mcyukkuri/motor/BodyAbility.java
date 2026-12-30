@@ -1,8 +1,10 @@
 package io.github.longshou.mcyukkuri.motor;
 
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.GrowthSize;
+import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.motor.geom.AbilityMath;
 import io.github.longshou.mcyukkuri.motor.geom.ArcSolver;
 import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
@@ -139,6 +141,30 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         var below = body.getBlockPosBelowThatAffectsMyMovement();
         double friction = body.level().getBlockState(below).getFriction(body.level(), below, body);
         return body.getDeltaMovement().multiply(1, 0, 1).scale(1 / (friction * Ballistic.AIR_DRAG));
+    }
+
+    /** Energy one charged jump costs, made or missed. */
+    public static final float CHARGE_COST = 6;
+
+    /** Why this body cannot press low and spring right now, or null when it can: no jump in it (too young, worn out, weak, burnt feet,
+     *  asleep, dying), about to give birth, carrying a young or a full mouth, or too little left to pay for the spring. */
+    public static String chargeRefusal(YukkuriEntity body) {
+        if (frail(body) || body.body().footBurned() || !of(body).canJump()) return "cannot_spring";
+        if (body.family().nearTerm()) return "near_birth";
+        if (!body.getPassengers().isEmpty() || ParentCarry.mouthCarrying(body) || body.component(YukkuriComponents.MOUTH).isStashedFull())
+            return "laden";
+        return body.life().energy() < CHARGE_COST ? "no_strength" : null;
+    }
+
+    /** The charged jump this body has now; meaningful only where {@link #chargeRefusal} names nothing. */
+    public static AbilityMath.Charge charge(YukkuriEntity body) {
+        var ability = of(body);
+        return AbilityMath.charge(ability.hopHeight(), ability.hopReach(), body.species().traits().might());
+    }
+
+    /** How far into its own charged jump's range this body dares go (0..1): its boldness, all of it when it flees for its life. */
+    public static double courage(YukkuriEntity body) {
+        return body.isPanicking() ? 1 : body.life().personality().boldness() / 100.0;
     }
 
     /** The highest bank or ledge it can strain over by a hop and a hook of the braid (see {@link AbilityMath#scrambleRise}). */
