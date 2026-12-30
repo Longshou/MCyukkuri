@@ -3,7 +3,7 @@
 > 本文件与 [pet-interactions-graph.json](pet-interactions-graph.json) 由 [scripts/pet_interaction_map.py](../../scripts/pet_interaction_map.py) 直接从实时 Java 源码与 `catalog.json` 生成，**不要手工改写数据**。
 > 更新与漂移检查：`--build` 重建，`--check` 校验 SHA-256 哈希，`--query <关键词>` 按需查询单个分支。
 
-- 权威源文件数：`18` 个 Java + `catalog.json`（`20235` 行 / `1012` 个事件）
+- 权威源文件数：`18` 个 Java + `catalog.json`（`20338` 行 / `1013` 个事件）
 - `CareAction` 动作数：`37`｜`CareWheel` 模式数：`12`｜`HouseRule`：`9`｜`PetRequests`：`10`｜`GreetingReflex` 状态：`13`
 
 ## 1. CareWheel 模式与分组
