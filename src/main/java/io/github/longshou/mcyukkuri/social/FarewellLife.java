@@ -564,12 +564,19 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 || fitToAct() && level.getGameTime() >= leaveFailedUntil && canLeaveAlone())) {
             return Step.DONE;
         }
-        if (sub != Sub.ACT) {
-            double reach = body.getBbWidth() * 0.5 + 0.05 + (targetCorpse != null
-                    ? level.getEntity(targetCorpse).getBbWidth() * 0.5 : 0.5);
-            var step = walkBeside("farewell_stay", spot, reach, 0.6);
+        // Cheek against the body, or against the leaves.
+        double reach = body.getBbWidth() * 0.5 + (targetCorpse != null ? level.getEntity(targetCorpse).getBbWidth() * 0.5 : 0.5);
+        if (sub == Sub.IDLE || sub == Sub.APPROACH) {
+            var step = walkBeside("farewell_stay", spot, reach + 0.05, 0.6);
             if (step == Step.RUNNING) return step;
             // With no way closer it stays where it is.
+            stand = step == Step.DONE ? beside(spot, reach) : body.position();
+            sub = Sub.DOCK;
+            dockTicks = 0;
+        }
+        if (sub == Sub.DOCK) {
+            double off = body.position().subtract(stand).horizontalDistance();
+            if (off > 0.06 && ++dockTicks < 40 && SurfaceApproach.tryStraightStep(body, stand, 0.4)) return Step.RUNNING;
             SurfaceApproach.halt(body);
             sub = Sub.ACT;
             GameplayLog.event(body, DOMAIN, "orphan stays dead={} size={} off={}", targetDead,
