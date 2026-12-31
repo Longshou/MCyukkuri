@@ -419,7 +419,7 @@ public final class NativeDialogue {
                  "partner_blame",
                  // The owner's voice commands: each answers the call just given.
                  "cmd_come", "cmd_come_eager", "cmd_come_afraid", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",
-                 "cmd_point_defy", "cmd_point_puzzled", "cmd_point_go", "cmd_point_arrived",
+                 "cmd_point_defy", "cmd_point_puzzled", "cmd_point_go", "cmd_point_arrived", "tidy_start", "tidy_done", "tidy_beside",
                  // Its answer to a wheel click, the waking scold and each rung a kindness lifts it up after discipline.
                  "pet_praised", "invite_refuse", "wake_startle", "wake_grumpy", "owner_picked_up", "owner_put_down",
                  // Peer wake answers (take turns after the waker's call/shout) and the failed-wake murmur.

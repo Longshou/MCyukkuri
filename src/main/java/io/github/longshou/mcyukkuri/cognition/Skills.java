@@ -154,8 +154,11 @@ public final class Skills {
                 companion ? pet.neglect() : 0, companion ? pet.obedience() / 100.0 : .5);
     }
 
-    public SkillMath.Attempt attempt(Ability ability) {
-        int grade = grade(ability);
+    public SkillMath.Attempt attempt(Ability ability) { return attempt(ability, 0); }
+
+    /** The same while being led through it: it does no worse than {@code led}, the grade of what it follows. */
+    public SkillMath.Attempt attempt(Ability ability, int led) {
+        int grade = Math.max(grade(ability), led);
         double will = will(), can = SkillMath.can(grade) * (ability.told ? SkillMath.grasp(entity.life().personality().intelligence()) : 1);
         var random = entity.getRandom();
         var result = SkillMath.attempt(can, will, random.nextDouble(), random.nextDouble());

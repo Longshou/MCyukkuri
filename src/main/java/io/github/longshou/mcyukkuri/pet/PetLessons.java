@@ -338,7 +338,11 @@ public final class PetLessons {
     /** Opens the existing praise/sweet feedback window for a live gesture attempt under the same eligibility and cooldown rules as lessons. */
     public void openFeedback(Player trainer, Ability skill, boolean success) {
         if (animal.level().isClientSide || !animal.isAlive() || state == State.RUNNING) return;
-        if (gestureRefusal(trainer) != null) return;
+        var refused = gestureRefusal(trainer);
+        if (refused != null) {
+            GameplayLog.limited(animal, "lesson", "feedback." + refused, 100, "feedback closed skill={} reason={}", skill, refused);
+            return;
+        }
         if (state == State.AWAITING && (kind != skill || !trainer.getUUID().equals(owner))) return;
         kind = skill; owner = trainer.getUUID(); completed = success; feedbackFromGesture = true;
         state = State.AWAITING; feedbackLeft = FEEDBACK_WINDOW;

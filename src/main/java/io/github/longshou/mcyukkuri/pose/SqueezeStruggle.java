@@ -63,7 +63,10 @@ public final class SqueezeStruggle {
      * {@code settle} seconds, and it hangs spent until {@code end}, with one last twitch at {@code jerk}. {@code pace} stretches every time inside a
      * strike, {@code force} every angle.
      */
-    record Burst(long number, float pace, float force, float gather, float[] at, float[] size, int[] way, float fall, float settle, float jerk, float end) {}
+    record Burst(long number, float pace, float force, float gather, float[] at, float[] size, int[] way, float fall, float settle, float jerk, float end) {
+        /** Of a body that is held and does not struggle: nothing happens. */
+        static final Burst QUIET = new Burst(0, 1, 1, 1, new float[0], new float[0], new int[0], 0, 1, 99, 99);
+    }
 
     /**
      * One body's struggle on its own clock (BRAID.md, 被双手捏住时的挣扎): stillness, a burst of separate strikes, exhaustion, and again. A bold body strikes
@@ -118,8 +121,8 @@ public final class SqueezeStruggle {
             clock = -burst.gather;
         }
         /** The burst under way, and how many seconds after its first strike it is: negative while it gathers itself. */
-        Burst burst() { return burst; }
-        float clock() { return clock; }
+        Burst burst() { return burst == null ? Burst.QUIET : burst; }
+        float clock() { return burst == null ? -1 : clock; }
         double seconds() { return time; }
         public float strength() { return strength; }
         public boolean timid() { return temper.stiffen(); }

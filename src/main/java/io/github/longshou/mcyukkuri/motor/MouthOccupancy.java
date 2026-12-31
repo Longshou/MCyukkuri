@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /** Item and bite payloads share one oral purpose. Live holds and the kit retain their physical owners. */
 public final class MouthOccupancy {
     public enum Purpose {
-        MEAL, CARE, DUTY, SWADDLE, HOUSE, FIND, KEEPSAKE, KINDNESS, JUNK_FIT, PAPER, STALL_FOOD, NEST, HABITAT, FORAGE, STASH, EARTH, GRAVE;
+        MEAL, CARE, DUTY, SWADDLE, HOUSE, FIND, KEEPSAKE, KINDNESS, JUNK_FIT, PAPER, STALL_FOOD, NEST, HABITAT, FORAGE, STASH, EARTH, GRAVE, TIDY;
 
         public boolean isFieldCargo() { return this == HABITAT || this == FORAGE; }
 
@@ -198,11 +198,14 @@ public final class MouthOccupancy {
     }
 
     /** Split one item from the front stack so any remaining count stays held until its own accepted transfer. */
-    public ItemStack takeOne(Purpose purpose) {
+    public ItemStack takeOne(Purpose purpose) { return take(purpose, 1); }
+
+    /** The same for so many of the front stack at once. */
+    public ItemStack take(Purpose purpose, int count) {
         var first = load().items().getFirst();
-        var one = first.split(1);
+        var taken = first.split(count);
         if (first.isEmpty()) takeFirst(purpose);
-        return one;
+        return taken;
     }
 
     /**
@@ -371,7 +374,7 @@ public final class MouthOccupancy {
         else if (purpose == Purpose.FIND) owner.treasure().putDown();
         else if (purpose == Purpose.KEEPSAKE) owner.keepsake().releaseKeepsake();
         else if (purpose == Purpose.KINDNESS || purpose == Purpose.PAPER || purpose == Purpose.STALL_FOOD || purpose == Purpose.STASH
-                || purpose == Purpose.EARTH || purpose == Purpose.GRAVE) releaseItems(purpose, 20);
+                || purpose == Purpose.EARTH || purpose == Purpose.GRAVE || purpose == Purpose.TIDY) releaseItems(purpose, 20);
     }
 
     public void releaseAtDeath() {
@@ -380,7 +383,7 @@ public final class MouthOccupancy {
         else if (purpose() == Purpose.PAPER) releaseItems(Purpose.PAPER, 0);
         else if (purpose() == Purpose.KEEPSAKE) owner.keepsake().releaseKeepsake();
         else if (purpose() == Purpose.STALL_FOOD || purpose() == Purpose.NEST || purpose() == Purpose.STASH || purpose() == Purpose.EARTH
-                || purpose() == Purpose.GRAVE)
+                || purpose() == Purpose.GRAVE || purpose() == Purpose.TIDY)
             releaseItems(purpose(), 0);
     }
 

@@ -8,8 +8,10 @@ public enum Ability {
     PAPER_COVER(false, false), LEAF_SWADDLE(false, false),
     /** A predator's eye for prey in cover, and a prey's craft of using cover; wild, graded, set once from the body's own traits (predator/PreySight). */
     HUNTING(false, true), WILD_SURVIVAL(false, true),
-    /** Reading the owner's pointing finger (pets-and-shop: taught with praise and sweets; untaught pets look at the hand). Appended last to preserve ordinals. */
-    READ_HAND(true, true, true);
+    /** Reading the owner's pointing finger (pets-and-shop: taught with praise and sweets; untaught pets look at the hand). */
+    READ_HAND(true, true, true),
+    /** Carrying what lies about to the box it was shown (pet/Tidying). Appended last to preserve ordinals. */
+    TIDYING(true, true, true);
 
     public static final int READOUT_PROGRESS = 8;
     public final boolean domestic;

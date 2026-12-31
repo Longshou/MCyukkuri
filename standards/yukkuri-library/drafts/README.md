@@ -16,8 +16,9 @@
 | `consumables/` | 消耗品模型制作源（`build.py`、`recipe.json`） |
 | [物品栏图标](../../../art/props/item-icons/README.md) | `item-icons/`：立体道具类物品的 16×16 物品栏图标（`draw.py`、`preview.py`） |
 | [成体流程适配](rapem-alice/README.md) | 成体外形适配与离线查看工具 |
-| [荷取种](nitori/README.md) | 无背包成体、可摘绿短檐帽和两侧短束 |
-| [幽幽子种](yuyuko/README.md) | 外翻短卷发与宽褶软帽，另存齐颊发与低帽供对照 |
+| [荷取种](nitori/README.md) | 无背包成体、鲨鱼牙、可摘绿短檐帽和两侧短束 |
+| [幽幽子种](yuyuko/README.md) | 特殊油库里，樱粉散卷和立起的三角巾，另存齐颊发与低帽供对照 |
+| [八云蓝种](ran/README.md) | 特殊油库里，九条独立绒尾、狐耳和垂着符纸的白帽 |
 | [头饰考据草稿](lore-study/README.md) | 灵梦外展红结与橙软帽／猫耳／深色尾候选草稿（帕秋莉软帽已并入正式细部造型） |
 | [遗体造型](remains/README.md) | 按死因的遗体形态与水中溶化 |
 | `rounded-standard-body/` | 已推广到[圆润标准体型](../body-standard/README.md)；保留的批准时快照供 `body-standard/verify_sources.py` 比对 |

@@ -1025,7 +1025,10 @@
     {"id":"kneaded_glad","event":"kneaded_glad","zh":"kneaded_glad","ja":"kneaded_glad","en":"kneaded_glad","basis":["P"],"status":"ready"},
     {"id":"kneaded_squeal","event":"kneaded_squeal","zh":"kneaded_squeal","ja":"kneaded_squeal","en":"kneaded_squeal","basis":["P"],"status":"ready"},
     {"id":"lifted_sky","event":"lifted_sky","zh":"lifted_sky","ja":"lifted_sky","en":"lifted_sky","basis":["P"],"status":"ready"},
-    {"id":"wash_cold","event":"wash_cold","zh":"wash_cold","ja":"wash_cold","en":"wash_cold","basis":["P"],"status":"ready"}
+    {"id":"wash_cold","event":"wash_cold","zh":"wash_cold","ja":"wash_cold","en":"wash_cold","basis":["P"],"status":"ready"},
+    {"id":"tidy_beside","event":"tidy_beside","zh":"没弄懂，把东西放在箱子旁边","ja":"わからずに はこのよこに おく","en":"Has not quite understood and left the thing beside the box","basis":["P"],"status":"ready"},
+    {"id":"tidy_done","event":"tidy_done","zh":"把东西放进箱子后得意","ja":"はこに いれて とくいになる","en":"Has put the thing into the box and is proud of it","basis":["P"],"status":"ready"},
+    {"id":"tidy_start","event":"tidy_start","zh":"看见院里掉着东西，起身去收拾","ja":"にわに おちているものを みつけて かたづけにいく","en":"Sees a thing lying in the yard and goes to tidy it up","basis":["P"],"status":"ready"}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -3759,7 +3762,16 @@
     {"id":"sc_kneaded_squeal_3","event":"kneaded_squeal","zh":"住手哟！放开哟！","ja":"やめてね！ はなしてね！","en":"Stop it! Let go!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
     {"id":"sc_wash_cold_1","event":"wash_cold","zh":"凉冰冰！","ja":"つめたい！","en":"So cold!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
     {"id":"sc_wash_cold_timid_1","event":"wash_cold","zh":"呜……快点擦完……","ja":"うぅ…… はやく おわって……","en":"Uu... be done soon...","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true,"variant":"timid"},
-    {"id":"sc_wash_cold_cocky_1","event":"wash_cold","zh":"哼！轻一点擦哟！","ja":"ぷん！ やさしく ふいてね！","en":"Hmph! Wipe gently!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true,"variant":"cocky"}
+    {"id":"sc_wash_cold_cocky_1","event":"wash_cold","zh":"哼！轻一点擦哟！","ja":"ぷん！ やさしく ふいてね！","en":"Hmph! Wipe gently!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true,"variant":"cocky"},
+    {"id":"sc_tidy_start_1","event":"tidy_start","zh":"有东西掉在这里！","ja":"なにか おちてるよ！","en":"Something's lying here!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_tidy_start_2","event":"tidy_start","zh":"收拾收拾！","ja":"おかたづけ するよ！","en":"Tidy, tidy!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_tidy_start_3","event":"tidy_start","zh":"这个要放回去！","ja":"これは しまわないとね！","en":"This has to go back!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_tidy_done_1","event":"tidy_done","zh":"放好啦！","ja":"ちゃんと しまったよ！","en":"All put away!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_tidy_done_2","event":"tidy_done","zh":"箱子先生收下啦！","ja":"はこさんに いれたよ！","en":"Mister Box has it now!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_tidy_done_3","event":"tidy_done","zh":"油库里地收拾好了！","ja":"ゆっくり かたづいたよ！","en":"Tidied up, nice and easy!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_tidy_beside_1","event":"tidy_beside","zh":"放这里就行了吧？","ja":"ここで いいよね？","en":"Here is fine, right?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_tidy_beside_2","event":"tidy_beside","zh":"放到箱子先生旁边啦！","ja":"はこさんの となりに おいたよ！","en":"Put it next to Mister Box!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_tidy_beside_3","event":"tidy_beside","zh":"嗯，收拾好了！","ja":"うん、 かたづいたよ！","en":"Mm, all tidy!","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {

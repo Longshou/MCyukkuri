@@ -307,6 +307,7 @@ public final class Behaviors {
     public static final String SELF_OFFER_GIVE = "self_offer_give";
     public static final String TREASURE_SEEK = "treasure_seek";
     public static final String TREASURE_RETURN = "treasure_return";
+    public static final String PET_TIDY = "pet_tidy";
     public static final String KEEPSAKE_CARRY = "keepsake_carry";
     public static final String KEEPSAKE_SET = "keepsake_set";
     public static final String FORAGE_MUSTER = "forage_muster";

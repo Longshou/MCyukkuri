@@ -56,6 +56,7 @@ public final class PetCare {
     private final PetRequests requests;
     private final PetWalk walk;
     private final PetCommands commands;
+    private final Tidying tidying;
     private UUID wearOwner;
     private int swaddleClock;
     private long swaddleOnAt = Long.MIN_VALUE / 2, swaddlePeerAt = Long.MIN_VALUE / 2;
@@ -78,7 +79,7 @@ public final class PetCare {
     /** Transient last observed newcomer settling stage (read-only cache for stage-change logging; never an input). */
     private NewcomerSettling.Stage lastNewcomerStage;
 
-    public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); commands = new PetCommands(animal); }
+    public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); commands = new PetCommands(animal); tidying = new Tidying(animal); }
     public PetRequests requests() { return requests; }
     /** A wheel click is answered now; true when it repeats the click before it close behind (the answer then escalates, the stats never do). */
     public boolean clickContinues(long now, CareAction action) {
@@ -89,6 +90,8 @@ public final class PetCare {
     }
     /** The owner's voice command this pet is under (come, follow, stay, nest), if any. */
     public PetCommands commands() { return commands; }
+    /** Carrying what lies about to a box for the owner. */
+    public Tidying tidying() { return tidying; }
     public PetWalk walk() { return walk; }
 
     // worn gear: the swaddle (a warming cloth for any age) and the raincoat (grown only, rain protection)
@@ -295,6 +298,7 @@ public final class PetCare {
     /** Death: worn cloth or raincoat stays behind where the pet fell. */
     public void died() {
         if (animal.level().isClientSide) return;
+        tidying.abort("died");
         if (animal.isLeashed()) animal.dropLeash(true, true);
         if (swaddle) { animal.spawnAtLocation(swaddleStyle.stack()); GameplayLog.event(animal, "interaction", "swaddle off reason=death dropped=1 style={}", swaddleStyle.id); }
         if (raincoat) { animal.spawnAtLocation(new ItemStack(ModItems.RAINCOAT.get())); GameplayLog.event(animal, "interaction", "raincoat off reason=death dropped=1"); }
@@ -588,7 +592,7 @@ public final class PetCare {
     public void tick() {
         if (animal.level().isClientSide) return;
         rollDay();
-        requests.tick(); walk.tick(); tickWear(); commands.tick();
+        requests.tick(); walk.tick(); tickWear(); commands.tick(); tidying.tick();
         animal.outing().releaseVacatedNest();
         if (habitLeft > 0) {
             if (!animal.isAlive() || --habitLeft <= 0) closeHabit();
@@ -599,6 +603,7 @@ public final class PetCare {
     public CompoundTag save() {
         var tag = new CompoundTag();
         animal.outing().save(tag);
+        tag.put("TidyBoxes", tidying.save());
         tag.putDouble("FreeWalkCarry", walk.freeCarry());
         tag.putInt("Day", day); tag.putInt("Snacks", snacks); tag.putInt("Habits", habits);
         tag.putBoolean("Swaddle", swaddle); tag.putBoolean("Raincoat", raincoat); tag.putString("SwaddleStyle", swaddleStyle.id); tag.put("Requests", requests.save());
@@ -607,6 +612,7 @@ public final class PetCare {
     }
     public void load(CompoundTag tag) {
         animal.outing().load(tag);
+        tidying.load(tag.getList("TidyBoxes", 10));
         day = tag.contains("Day") ? tag.getInt("Day") : Integer.MIN_VALUE;
         snacks = Math.clamp(tag.getInt("Snacks"), 0, 99); habits = Math.clamp(tag.getInt("Habits"), 0, 99);
         closeHabit();

@@ -39,6 +39,7 @@ import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.pet.PetCommandGoal;
+import io.github.longshou.mcyukkuri.pet.TidyGoal;
 import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.pet.PetSweetTease;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcGoal;
@@ -193,6 +194,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.HOME_CLAIM, homeClaim));
         // The owner's voice command (come, follow, stay, nest) competes through Drive.
         executor(new PetCommandGoal(owner));
+        executor(presentationGoals.bind(PresentationGoals.TIDY, new TidyGoal(owner)));
         tempt = new TemptGoal(owner, 1.15, stack -> io.github.longshou.mcyukkuri.life.FoodTable.feedableTo(stack, owner), false) {
             private Player teaseOwner;
             private PetSweetTease.Mode teaseMode;

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -23,22 +24,24 @@ import org.joml.Vector3f;
  */
 public final class StruggleLimbs {
     /** The farthest the root of a strand or tail turns (BRAID.md, root_max), and the most one joint bends against the one above it, in a stroke and lying over an arm, in degrees. */
-    private static final float ROOT = 16, JOINT = 44, LAID = 34;
+    static final float ROOT = 16, JOINT = 44, LAID = 34;
     /** How far a piece of a strand is thrown up from hanging at most, at the root and at the tip, and how far it is turned at most to lie on an arm: level. */
-    private static final float LIFTED = 100, CURLED = 160, LEVEL = 94;
+    static final float LIFTED = 100, CURLED = 160, LEVEL = 94;
     /** Seconds in which a strand settles onto an arm that comes near, or off it. */
     private static final float SETTLE = .12f;
     /** Hair gives where it lies on an arm: the share of its half thickness that stays above it. */
     private static final float SOFT = .9f;
     private static final float KNEE = .6f;
+    /** The share of its lift that a strand has under a hem. */
+    private static final float LOW = .5f;
     /** Seconds in which a strike runs from the tip to the root of an organ. */
-    private static final float WAVE = .22f;
+    static final float WAVE = .22f;
     /** Seconds the tip has struck by itself before anything above it bends. */
-    private static final float ALONE = .03f;
+    static final float ALONE = .03f;
     /** How far a strand is held up through a burst, and what a strike adds to it above its tip, for the smallest and the biggest strike, in degrees. */
     private static final float HELD = 52, BENT = 25, BENT_MOST = 45;
     /** How far the end of an organ bends by itself in a strike, draws back before it and twitches in the pause. */
-    private static final float WHIP = 40, WHIP_MOST = 70, DRAWN = 22, TWITCH = 18;
+    static final float WHIP = 40, WHIP_MOST = 70, DRAWN = 22, TWITCH = 18;
     /** How far the free end of the body wrings itself. */
     private static final float WRUNG = 8, WRUNG_MOST = 13;
 
@@ -54,7 +57,7 @@ public final class StruggleLimbs {
             return Math.max(0, Math.min(Math.min(hx + margin - across, hz + margin - Math.abs(z)), Math.min(y + margin, hyMax + margin - y)));
         }
         /** Which side of the body the hand holds. */
-        private float hand() { return origin.x + basis.m10 * hyMax; }
+        float hand() { return origin.x + basis.m10 * hyMax; }
     }
 
     /**
@@ -62,12 +65,12 @@ public final class StruggleLimbs {
      * passed, hair_chain_keys and lock_arc of the lore recipe); {@code size} of its strikes; {@code sag} the part of the lift its lower half gives back
      * to its weight while it is held up; {@code end} how far along it that begins which strikes by itself.
      */
-    private record Lash(float[] share, float size, float sag, float end) {}
+    record Lash(float[] share, float size, float sag, float end) {}
     private static Lash lash(StruggleOrgans.Kind kind) {
         return switch (kind) {
             case BRAID -> new Lash(new float[]{.02f, .10f, .16f, .19f, .20f, .18f, .15f}, 1, .35f, .4f);
-            case SIDEBURN -> new Lash(new float[]{.01f, .10f, .22f, .28f, .20f, .11f, .08f}, 1, .35f, .4f);
-            // Long and heavy: she only lifts the end of it.
+            case SIDEBURN -> new Lash(new float[]{.01f, .07f, .16f, .23f, .24f, .16f, .13f}, 1, .35f, .48f);
+            // Long and heavy: she lifts it little, the end of it most.
             case CHEEK_LOCK -> new Lash(new float[]{.01f, .03f, .08f, .18f, .28f, .25f, .17f}, .42f, .45f, .65f);
             case TAIL -> new Lash(new float[]{.05f, .15f, .19f, .19f, .17f, .14f, .11f}, .85f, 0, .4f);
             default -> null;
@@ -77,21 +80,35 @@ public final class StruggleLimbs {
     /** One body in the hands between two frames: its rhythm, and how its strands lie over the arms. */
     public static final class Held {
         private final SqueezeStruggle.Rhythm rhythm;
+        /** Of a strand every joint's lift onto the arm, of one of a pair only how far in it hangs. */
         private float[][] lain;
         private double time = Double.NaN;
         private float settled, cheeks, clock, flung;
+        /** How far (0..1) its strands have given way to the hands that hold it. */
+        private float laid;
+        private boolean touched;
+        /** Whether its single strand has room on the hand, and how far (0..1) it has got onto it. */
+        private boolean on;
+        private float onto = Float.NaN;
         private SqueezeDeform.Wring wring = SqueezeDeform.Wring.NONE;
         public Held(int seed) { rhythm = new SqueezeStruggle.Rhythm(seed); }
-        /** Moves on to {@code now} (seconds) with the struggle the state asks for in a body of {@code scale} (1 grown); whether there is anything to show. */
-        public boolean step(double now, SqueezeStruggle.Motion wanted, float scale) {
+        /**
+         * Moves on to {@code now} (seconds) with the struggle the state asks for in a body of {@code scale} (1 grown), {@code inHands} while hands lie on it;
+         * whether there is anything to show.
+         */
+        public boolean step(double now, SqueezeStruggle.Motion wanted, float scale, boolean inHands) {
             settled = Double.isNaN(time) ? 1 : 1 - (float) Math.exp(-Math.max(0, now - time) / SETTLE);
+            laid = Double.isNaN(time) && inHands ? 1 : laid + ((inHands ? 1 : 0) - laid) * settled;
             time = now;
             if (rhythm.step(now, wanted, (scale - .25f) / .55f)) return true;
-            lain = null;
             wring = SqueezeDeform.Wring.NONE;
             cheeks = 0;
+            if (laid > .01f) return true;
+            lain = null;
             return false;
         }
+        /** Whether a strand lies against a hand. */
+        public boolean givesWay() { return touched; }
         public SqueezeStruggle.Rhythm rhythm() { return rhythm; }
         /** How the body wrings itself in this frame, and how full (0..1) it blows its cheeks against the hand. */
         public SqueezeDeform.Wring wring() { return wring; }
@@ -100,7 +117,7 @@ public final class StruggleLimbs {
         public float flung() { return flung; }
     }
 
-    private static final class Limb {
+    static final class Limb {
         final StruggleOrgans.Kind kind;
         final float side;
         /** The joints, root first; the shares of its bend; where the piece behind each joint ends at rest, and half the thickness of the strand. */
@@ -109,6 +126,16 @@ public final class StruggleLimbs {
         final Vector3f[] end;
         final float thick;
         final Lash lash;
+        /** How a strand hangs beside the cheek and swings from there, or null: always when there is one on each side of the face ({@code paired}), and a single one
+         * in this frame ({@code tucked}) when it hangs between the cheek and a hand it cannot get onto. */
+        SideStrands swing;
+        boolean paired, tucked, given;
+        /** The bone that carries all of the end of a paired strand, which spreads as it hits an arm. */
+        int brush = -1;
+        /** How a single strand goes at a hand in its reach, that hand in this frame (or null), and the cloth over it. */
+        PryingStrand pry;
+        ArmBox pried;
+        HangingCloth.Near near;
         /** Where each joint is along its length, 0 at the root and 1 at the last joint, and its share of what the tip does by itself. */
         final float[] along, tip;
         /** Lift and forward turn of every joint against the head, this frame; and what the tip's own stroke adds to them. */
@@ -161,14 +188,18 @@ public final class StruggleLimbs {
     private final Vector3f point = new Vector3f(), spare = new Vector3f(), angles = new Vector3f();
     private final Quaternionf from = new Quaternionf(), to = new Quaternionf();
 
-    /** @param middle height of the middle of the body, where the hands hold it, in model units */
-    public StruggleLimbs(String form, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings, float middle) {
+    /**
+     * @param middle height of the middle of the body, where the hands hold it, in model units
+     * @param skin how far a point is off the body at rest ({@link HairSim#skin})
+     */
+    public StruggleLimbs(String form, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings, float middle, ToDoubleFunction<Vector3f> skin) {
         this.bones = bones; this.rest = rest; this.bindings = bindings; this.middle = middle;
         int motion = Rig.index(bones, "body_motion");
         bodyBone = motion < 0 ? Rig.index(bones, "root") : motion;
         turnedBy = LockJoints.turnedBy(bones);
         var used = new HashSet<Integer>();
-        for (var organ : StruggleOrgans.of(form)) {
+        var organs = StruggleOrgans.of(form);
+        for (var organ : organs) {
             int[] chain = chain(bones, organ.root());
             // A puff tail is one piece on its root: the joints behind it carry nothing.
             while (chain.length > 1 && bounds(chain[chain.length - 1])[0].x == Float.MAX_VALUE) chain = Arrays.copyOf(chain, chain.length - 1);
@@ -184,6 +215,14 @@ public final class StruggleLimbs {
                 limb.length[k] = point.length();
             }
             limb.measure();
+            if (organ.kind().strand()) {
+                var thick = new float[chain.length];
+                for (int k = 0; k < thick.length; k++) { var b = bounds(chain[k]); thick[k] = Math.max(0, Math.min(b[1].x - b[0].x, b[1].z - b[0].z) / 2); }
+                limb.swing = new SideStrands(limb, bones, organs.size() == 2 ? thick : corners(stands(limb, -1)), skin);
+                limb.paired = limb.tucked = organs.size() == 2;
+                if (limb.paired) for (int bone = 0; bone < bones.length && limb.brush < 0; bone++) if (turnedBy[bone] == chain[chain.length - 2] && bones[bone].name.contains("_strand_")) limb.brush = bone;
+                limb.pry = new PryingStrand(limb, bones, stands(limb, -1), stands(limb, 0), skin);
+            }
             limbs.add(limb);
         }
         loose = java.util.stream.IntStream.of(Rig.index(bones, "hand_left"), Rig.index(bones, "hand_right")).filter(b -> b >= 0 && !used.contains(b)).toArray();
@@ -215,6 +254,35 @@ public final class StruggleLimbs {
         return new Vector3f[]{low, high};
     }
 
+    /** The blocks of a braid stand off with their corners when they turn. */
+    private static float[] corners(float[] stands) {
+        for (int k = 0; k < stands.length; k++) stands[k] *= 1.55f;
+        return stands;
+    }
+    /** How far the hair of every joint stands off the line through the joints, toward the head ({@code way} -1) or any way (0). */
+    private float[] stands(Limb limb, int way) {
+        var out = new float[limb.bones.length];
+        for (int v = 0; v < bindings.length; v++) {
+            int bone = turnedBy[bindings[v].weight() > .5f ? bindings[v].second() : bindings[v].first()];
+            for (int k = 0; k < out.length; k++) if (limb.bones[k] == bone) {
+                var from = bones[bone];
+                float down = Math.clamp((from.y - rest[v * 8 + 1]) / Math.max(.1f, from.y - limb.end[k].y), 0, 1);
+                float x = limb.side * (rest[v * 8] - from.x - down * (limb.end[k].x - from.x)), z = rest[v * 8 + 2] - from.z - down * (limb.end[k].z - from.z);
+                out[k] = Math.max(out[k], way == 0 ? (float) Math.hypot(x, z) : way * x);
+            }
+        }
+        return out;
+    }
+
+    /** Where, at rest, a strand comes out from under what this form wears, and how thick it is there (w), or null. */
+    public org.joml.Vector4f covered(HangingCloth cloth) {
+        for (var limb : limbs) {
+            if (limb.cloth != cloth) hang(limb, cloth);
+            if (limb.most != null) return new org.joml.Vector4f(limb.end[0], limb.thick);
+        }
+        return null;
+    }
+
     /** The joints of every organ of this form, root first, for whoever measures them. */
     public List<int[]> joints() { return limbs.stream().map(limb -> limb.bones.clone()).toList(); }
 
@@ -226,23 +294,53 @@ public final class StruggleLimbs {
     public void pose(float[][] pose, Matrix4f[] world, Compose composer, Held held, SqueezeDeform.State squeeze, SqueezeDeform.Frame frame, List<ArmBox> arms,
             HangingCloth cloth) {
         var rhythm = held.rhythm;
-        if (rhythm.strength() <= 0) return;
         for (var limb : limbs) for (int k = 0; k < limb.bones.length; k++) System.arraycopy(pose[limb.bones[k]], 3, limb.under[k], 0, 3);
+        for (var limb : limbs) if (limb.cloth != cloth) hang(limb, cloth);
         lie(pose, world, composer, held, squeeze, frame, arms);
         var tilt = body(pose, held, squeeze.mode());
         composer.world(pose, world, -1, 1, null);
-        for (var limb : limbs) if (limb.cloth != cloth) hang(limb, cloth);
         // Within the first strokes an organ comes out of the pose it had, and back into it at the end.
         float share = smooth(rhythm.strength() / .3f);
+        held.touched = false;
         for (int i = 0; i < limbs.size(); i++) {
             var limb = limbs.get(i);
+            held.touched |= limb.pried != null || limb.tucked && held.lain[i][0] > 0;
             switch (limb.kind) {
                 case WING -> wing(limb, i, pose, rhythm, share);
                 case EAR -> ear(limb, i, pose, rhythm);
                 case TAIL -> { tail(limb, i, rhythm); turn(limb, pose, world, share); }
                 default -> {
+                    if (limb.tucked) {
+                        // What hangs in a hand's way gives way to it whether she struggles or not.
+                        float gives = Math.max(share, held.laid * smooth(held.lain[i][0] / SideStrands.HELD));
+                        if (limb.paired && limb.pried != null && !rhythm.timid() && rhythm.burst().at().length > 0) {
+                            beat(limb, i, held, world[bones[limb.bones[0]].parent], squeeze, frame, tilt);
+                            for (int k = 0; k < limb.bones.length; k++) joint(limb, k, pose, world, gives);
+                            limb.given = false;
+                            float hit = share * PryingStrand.hit(rhythm, own(rhythm, i));
+                            if (limb.brush >= 0) { pose[limb.brush][6] *= 1 - .16f * hit; pose[limb.brush][8] *= 1 + .38f * hit; }
+                            continue;
+                        }
+                        limb.swing.strike(rhythm, i, rhythm.clock() - after(rhythm, i), taken(rhythm, i), held.lain[i][0], tilt[0], tilt[1], limb.most == null ? 1 : LOW, 0, 0);
+                        if (limb.paired || limb.pried == null) {
+                            turn(limb, pose, world, gives);
+                            continue;
+                        }
+                    }
+                    if (limb.pried != null) {
+                        var swung = limb.tucked ? swung(limb) : null;
+                        limb.pry.lay(rhythm, limb.pried, world[bones[limb.bones[0]].parent], squeeze, frame, limb.near, limb.most != null, null);
+                        if (swung != null) {
+                            for (int k = 0; k < swung.length; k++) limb.turned[k].slerp(swung[k], 1 - held.onto);
+                            limb.pry.clear(limb.pried, world[bones[limb.bones[0]].parent], squeeze, frame);
+                        }
+                        limb.given = true;
+                        for (int k = 0; k < limb.bones.length; k++) joint(limb, k, pose, world, Math.max(share, held.laid));
+                        limb.given = false;
+                        continue;
+                    }
                     strand(limb, i, rhythm);
-                    onto(limb, held.lain[i], tilt[0], tilt[1]);
+                    onto(limb, held.lain[i], tilt[1]);
                     turn(limb, pose, world, share);
                 }
             }
@@ -250,15 +348,15 @@ public final class StruggleLimbs {
         trail(pose, rhythm);
     }
 
-    private static float smooth(float x) { x = Math.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+    static float smooth(float x) { x = Math.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 
     /** A line through pairs of time and value, smooth between them: 0 before the first pair, the last value after the last. */
-    private static float line(float x, float... keys) {
+    static float line(float x, float... keys) {
         if (x <= keys[0]) return 0;
         for (int i = 2; i < keys.length; i += 2) if (x < keys[i]) return mix(keys[i - 1], keys[i + 1], smooth((x - keys[i - 2]) / (keys[i] - keys[i - 2])));
         return keys[keys.length - 1];
     }
-    private static float mix(float a, float b, float t) { return a + (b - a) * t; }
+    static float mix(float a, float b, float t) { return a + (b - a) * t; }
     /** One strike in the tip, seconds after it begins: over, back past where it was as the bend comes up under it, and once more as the body answers. */
     private static float whip(float x) { return line(x, 0, 0, .08f, 1, .13f, .9f, .25f, -.5f, .36f, .4f, .48f, 0); }
     /** The same strike in a joint above the tip once it has come there. */
@@ -266,19 +364,19 @@ public final class StruggleLimbs {
     /** The answer of the body: thrown over and springing back. */
     private static float answer(float x) { return line(x, 0, 0, SqueezeStruggle.Rhythm.HEIGHT, 1, .30f, -.3f, .44f, 0); }
     /** The last twitch in the pause. */
-    private static float twitch(float x) { return line(x, 0, 0, .07f, 1, .20f, -.35f, .32f, 0); }
+    static float twitch(float x) { return line(x, 0, 0, .07f, 1, .20f, -.35f, .32f, 0); }
 
     /** How far a body has gathered itself before the first strike: soon, held, and let go with it. */
-    private static float gathered(SqueezeStruggle.Rhythm r, float clock) {
+    static float gathered(SqueezeStruggle.Rhythm r, float clock) {
         var b = r.burst();
         return smooth((clock + b.gather()) / (.4f * b.gather())) * (1 - smooth(clock / (.06f * b.pace())));
     }
     /** How far what is held up through the burst is up, for a joint {@code along} the way to the tip: it comes up with the first strike and sinks root first. */
-    private static float raised(SqueezeStruggle.Burst b, float clock, float along) {
+    static float raised(SqueezeStruggle.Burst b, float clock, float along) {
         return b.at().length == 0 ? 0 : smooth((clock - b.pace() * (ALONE + WAVE * (1 - along))) / (.32f * b.pace())) * (1 - sunk(b, clock, along));
     }
     private static float sunk(SqueezeStruggle.Burst b, float clock, float along) { return b.at().length == 0 ? 1 : smooth((clock - b.fall() - .45f * b.settle() * along) / (.75f * b.settle())); }
-    private static float force(SqueezeStruggle.Rhythm r) { return r.burst().force() * (.55f + .45f * r.strength()); }
+    static float force(SqueezeStruggle.Rhythm r) { return r.burst().force() * (.55f + .45f * r.strength()); }
 
     /**
      * Bucking against the hands about the middle, where they are, and its free end wringing: after the strike of its organs has come to their roots, or, in a
@@ -290,16 +388,19 @@ public final class StruggleLimbs {
         float clock = r.clock(), pace = b.pace(), in = smooth(r.strength() / .3f), hard = force(r) * (moving ? 1 : 1.1f), first = moving ? SqueezeStruggle.Rhythm.ANSWER : 0;
         float roll = 0, yaw = 0, push = 0, kick = 0, twist = 0, tilt = 0, open = 0;
         held.flung = 0;
+        float away = 0;
+        for (var limb : limbs) if (limb.pried != null && !limb.paired) away = -limb.side;
         for (int i = 0; i < b.at().length; i++) {
+            float way = away == 0 ? b.way()[i] : away;
             float since = (clock - b.at()[i]) / pace - first, size = b.size()[i], end = answer(since), whole = answer(since - (moving ? .05f : .14f));
-            float wrung = mix(WRUNG, WRUNG_MOST, size) * size * b.way()[i];
+            float wrung = mix(WRUNG, WRUNG_MOST, size) * size * way;
             roll += wrung * end;
             yaw -= .7f * wrung * end;
             push += size * end;
             // Mostly the bottom kicks forward at the hand; now and then she throws her face at it.
             kick += (r.chance(b.number(), 40 + i) < .72f ? 8.2f : -6) * size * whole;
-            twist += 4 * size * b.way()[i] * whole;
-            tilt += 2.2f * size * b.way()[i] * whole;
+            twist += 4 * size * way * whole;
+            tilt += 2.2f * size * way * whole;
             open += size * Math.max(0, whole);
             if (since >= SqueezeStruggle.Rhythm.HEIGHT && (held.clock - b.at()[i]) / pace - first < SqueezeStruggle.Rhythm.HEIGHT) held.flung = size * hard;
         }
@@ -307,11 +408,16 @@ public final class StruggleLimbs {
         double seconds = r.seconds();
         float gather = gathered(r, clock), up = raised(b, clock, 1), weary = b.at().length == 0 ? 1 - gather
                 : clock < 0 ? b.number() == 0 ? 0 : 1 - smooth((clock + b.gather()) / (.4f * b.gather())) : smooth((clock - b.fall()) / b.settle());
-        float breath = (float) Math.sin(seconds * Math.PI * 2 * 1.7) * weary, shiver = (float) Math.sin(seconds * Math.PI * 2 * 9) * Math.max(1.3f * gather, r.timid() ? 1.1f * up : 0);
+        float breath = (float) Math.sin(seconds * Math.PI * 2 * 1.7) * weary, shiver = (float) Math.sin(seconds * Math.PI * 2 * 9) * Math.max(1.3f * gather, r.timid() ? 1.1f * up : 0)
+                // With its braid braced on the hand it trembles less.
+                * (away == 0 ? 1 : .1f);
         held.wring = new SqueezeDeform.Wring(in * hard * roll, in * hard * yaw, Math.clamp(in * (hard * push - .7f * gather + .3f * breath), -1, 1));
         held.cheeks = moving ? 0 : in * Math.clamp(.22f * gather + .3f * hard * open, 0, .5f);
         // Two hands leave it to turn about the line between them; one hand holds it from above and below, so that it hardly turns as a whole.
-        float loose = in * force(r) * (grip == SqueezeDeform.Mode.CLAMP ? 1 : .55f);
+        // A hard rim over the hand meets it when she tilts: then more of it stays in her free end.
+        boolean rim = false;
+        for (var limb : limbs) rim |= limb.pried != null && limb.most != null;
+        float loose = in * force(r) * (rim ? .45f : 1) * (grip == SqueezeDeform.Mode.CLAMP ? 1 : .55f);
         float pitch = loose * kick + in * 1.5f * (weary - gather), hop = grip == SqueezeDeform.Mode.CLAMP ? loose * .35f * open - in * .12f * weary : 0;
         yaw = loose * twist + in * shiver;
         roll = loose * tilt;
@@ -331,10 +437,63 @@ public final class StruggleLimbs {
     /** How much of a strike one of a pair takes: the first is both's, then they take turns. */
     private float mine(SqueezeStruggle.Rhythm r, int which, int strike) { return limbs.size() < 2 || strike == 0 || leads(r, which) == ((strike & 1) == 0) ? 1 : .6f; }
 
-    /** A hanging strand: held up through the burst, and struck from its tip. A timid one keeps it down at its face, and only the end jerks out. */
+    /** The turns a strand has where {@link SideStrands} swings it. */
+    private static Quaternionf[] swung(Limb limb) {
+        var out = new Quaternionf[limb.bones.length];
+        for (int k = 0; k < out.length; k++) out[k] = new Quaternionf(SideStrands.aim(limb.side, limb.out[k], limb.fore[k], limb.turned[k]));
+        return out;
+    }
+    /** The strikes of a burst that one of a pair makes on the arm of its side: they come up with the first one, take turns, and which one begins changes. */
+    private static float[] own(SqueezeStruggle.Rhythm r, int which) {
+        var share = new float[r.burst().at().length];
+        int first = leads(r, which) ? 0 : 1;
+        if (first > 0 && share.length > 0) share[0] = .9f;
+        for (int i = first; i < share.length; i++) share[i] = (i - first & 1) == 0 ? 1 : .45f + .25f * r.chance(r.burst().number(), 130 + i);
+        // The one that began goes back to the cheek first.
+        if (share.length > 2 && share[share.length - 1] < 1) share[share.length - 1] = 0;
+        return share;
+    }
+    /**
+     * One of a pair against the arm of its side: with its first strike it is swung up over the arm, beats on it from above, and after its last one slides off
+     * and hangs at the cheek again until the next burst. The two come and go at different times.
+     */
+    private void beat(Limb limb, int which, Held held, Matrix4f head, SqueezeDeform.State squeeze, SqueezeDeform.Frame frame, float[] tilt) {
+        var r = held.rhythm;
+        var b = r.burst();
+        var own = own(r, which);
+        int first = 0, last = own.length - 1;
+        while (first < own.length && own[first] == 0) first++;
+        while (last > 0 && own[last] == 0) last--;
+        float from = first < own.length ? b.at()[first] + (own[first] < 1 ? .06f * b.pace() : 0) : 1, to = first < own.length ? b.at()[last] + .66f * b.pace() : 0;
+        limb.swing.strike(r, which, r.clock(), own, held.lain[which][0], tilt[0], tilt[1], 1, from, to);
+        int n = limb.bones.length;
+        var swung = swung(limb);
+        limb.given = true;
+        if (first == own.length || r.clock() < from || r.clock() > to + .6f * b.pace()) return;
+        // The swing that brings it up is its first throw: it comes down on the arm out of it.
+        var on = new float[n];
+        for (int k = 0; k < n; k++) {
+            float q = limb.along[k];
+            on[k] = smooth(((r.clock() - from) / b.pace() + .04f - .25f * (1 - q)) / (.12f + .14f * q)) * (1 - smooth(((r.clock() - to) / b.pace() + .08f - .05f * q) / .12f));
+        }
+        // On its way up and down it gives way to the edge of the arm little by little, never at once.
+        float near = smooth((r.clock() - from) / b.pace() / .16f) * (1 - smooth(((r.clock() - to) / b.pace() - .3f) / .3f));
+        limb.pry.beat(r, limb.pried, head, squeeze, frame, limb.near, limb.most != null, own, swung, on, near);
+        if (near < 1) for (int k = 0; k < n; k++) limb.turned[k].slerp(swung[k], 1 - near);
+    }
+
+    /** The same for a pair of side strands: they strike in turn, the other one now and then along with it, less; it is never both alike. */
+    private float[] taken(SqueezeStruggle.Rhythm r, int which) {
+        var b = r.burst();
+        var share = new float[b.at().length];
+        if (limbs.size() < 2) { Arrays.fill(share, 1); return share; }
+        for (int i = 0; i < share.length; i++) share[i] = leads(r, which) == ((i & 1) == 0) ? 1 : i == 0 || r.chance(b.number(), 80 + i) < .3f ? .45f : 0;
+        return share;
+    }
+
+    /** One hanging strand: held up through the burst, and struck from its tip. A timid one keeps it down at its face, and only the end jerks out. */
     private void strand(Limb limb, int which, SqueezeStruggle.Rhythm r) {
         var b = r.burst();
-        boolean cheek = limb.kind == StruggleOrgans.Kind.CHEEK_LOCK;
         int n = limb.bones.length;
         float pace = b.pace(), clock = r.clock() - after(r, which), hard = force(r) * limb.lash.size, lift = HELD * hard * (r.timid() ? .6f : 1), jerk = r.timid() ? 1.4f : 1, out = 0, fore = 0, high = 0, whipOut = 0, whipFore = 0;
         float way = b.at().length == 0 ? 1 : b.way()[0], gather = gathered(r, r.clock()) * DRAWN * (.5f + .5f * r.strength()) * limb.lash.size;
@@ -358,9 +517,8 @@ public final class StruggleLimbs {
             whipOut += limb.tip[k] * tip; whipFore += limb.tip[k] * side;
             // Gravity: what is only held up droops, the more the lower.
             float up = high * (1 - limb.lash.sag * q * q) + out;
-            // A cheek lock lies forward along the arm and strikes there; it does not leave the cheek.
-            limb.out[k] = cheek ? .2f * Math.abs(fore) : up; limb.fore[k] = cheek ? up : fore;
-            limb.whipOut[k] = cheek ? .2f * Math.abs(whipFore) : whipOut; limb.whipFore[k] = cheek ? whipOut : whipFore;
+            limb.out[k] = up; limb.fore[k] = fore;
+            limb.whipOut[k] = whipOut; limb.whipFore[k] = whipFore;
         }
     }
 
@@ -428,14 +586,17 @@ public final class StruggleLimbs {
     /** The turn of joint {@code k} against the head. */
     private Quaternionf aim(Limb limb, int k) {
         float out = limb.out[k] * Compose.DEGREES, fore = limb.fore[k] * Compose.DEGREES;
+        if (limb.tucked) return SideStrands.aim(limb.side, limb.out[k], limb.fore[k], limb.turned[k]);
         return limb.kind == StruggleOrgans.Kind.TAIL ? limb.turned[k].rotationYXZ(limb.side * out, fore, 0) : limb.turned[k].rotationZYX(limb.side * out, 0, fore);
     }
     /** Keeps the root at the head and no joint bent like a hinge, then turns the joints. */
     private void turn(Limb limb, float[][] pose, Matrix4f[] world, float share) {
-        float root = Math.abs(limb.out[0]) + Math.abs(limb.fore[0]);
-        if (root > ROOT) { limb.out[0] *= ROOT / root; limb.fore[0] *= ROOT / root; }
-        for (float[] turn : new float[][]{limb.out, limb.fore})
-            for (int k = 1; k < limb.bones.length; k++) turn[k] = Math.clamp(turn[k], turn[k - 1] - JOINT, turn[k - 1] + JOINT);
+        if (!limb.tucked) {
+            float root = Math.abs(limb.out[0]) + Math.abs(limb.fore[0]);
+            if (root > ROOT) { limb.out[0] *= ROOT / root; limb.fore[0] *= ROOT / root; }
+            for (float[] turn : new float[][]{limb.out, limb.fore})
+                for (int k = 1; k < limb.bones.length; k++) turn[k] = Math.clamp(turn[k], turn[k - 1] - JOINT, turn[k - 1] + JOINT);
+        }
         for (int k = 0; k < limb.bones.length; k++) {
             if (limb.most != null) {
                 limb.out[k] = give(limb.out[k], limb.most[k]);
@@ -452,8 +613,14 @@ public final class StruggleLimbs {
     private void hang(Limb limb, HangingCloth cloth) {
         limb.cloth = cloth;
         limb.most = limb.back = null;
+        limb.near = null;
         if (cloth == null || !limb.kind.strand()) return;
         var root = bones[limb.bones[0]];
+        if (limb.pry != null) {
+            float length = 0;
+            for (float piece : limb.length) length += piece;
+            limb.near = cloth.near(new Vector3f(root.x, root.y, root.z), length + 1);
+        }
         // Cloth that reaches no further than halfway down the first piece is a brim over the root, not something to hang under.
         var hem = cloth.beside(limb.side, new Vector3f(root.x, root.y, root.z), limb.end[limb.end.length - 1].z, limb.thick, (root.y + limb.end[0].y) / 2);
         if (hem == null) return;
@@ -480,7 +647,7 @@ public final class StruggleLimbs {
         return room <= 0 ? most : knee + room * (1 - (float) Math.exp((knee - lift) / room));
     }
     private void joint(Limb limb, int k, float[][] pose, Matrix4f[] world, float share) {
-        aim(limb, k);
+        if (!limb.given) aim(limb, k);
         if (k == 0) to.set(limb.turned[0]);
         else to.set(limb.turned[k - 1]).conjugate().mul(limb.turned[k]);
         int bone = limb.bones[k];
@@ -496,7 +663,7 @@ public final class StruggleLimbs {
     }
 
     /**
-     * How the strands lie over the arms while the body is still: every joint in turn is lifted until its piece runs along the arm instead of into it, past the
+     * How the strands lie while the body is still. One of a pair hangs between the cheek and the hand ({@link SideStrands}); a single one lies over the arm: every joint in turn is lifted until its piece runs along the arm instead of into it, past the
      * arm it hangs again, and the joints above take over what one alone would have to bend.
      */
     private void lie(float[][] pose, Matrix4f[] world, Compose composer, Held held, SqueezeDeform.State squeeze, SqueezeDeform.Frame frame, List<ArmBox> arms) {
@@ -508,9 +675,33 @@ public final class StruggleLimbs {
             int n = limb.bones.length;
             if (fresh) held.lain[i] = new float[n];
             if (!limb.kind.strand()) continue;
+            if (limb.paired) {
+                // Strong enough to be thrown over the arm, and not too frightened to.
+                var hand = limb.lash.size < 1 || held.rhythm.timid() ? null : limb.pry.hand(arms, world[bones[limb.bones[0]].parent], squeeze, frame);
+                limb.pried = hand != null && (limb.near == null || limb.pry.fits(hand, world[bones[limb.bones[0]].parent], squeeze, frame, limb.near, held.on)) ? hand : null;
+                held.on |= limb.pried != null;
+            } else {
+                var hand = limb.pry.hand(arms, world[bones[limb.bones[0]].parent], squeeze, frame);
+                boolean fits = hand != null && (limb.near == null || limb.pry.fits(hand, world[bones[limb.bones[0]].parent], squeeze, frame, limb.near, held.on));
+                held.on = fits;
+                held.onto = hand == null || Float.isNaN(held.onto) ? fits ? 1 : 0 : held.onto + ((fits ? 1 : 0) - held.onto) * held.settled;
+                if (held.onto > .99f) held.onto = 1;
+                if (held.onto < .01f) held.onto = 0;
+                limb.pried = held.onto > 0 ? hand : null;
+                limb.tucked = hand != null && held.onto < 1;
+                if (limb.pried != null && !limb.tucked) {
+                    Arrays.fill(held.lain[i], 0);
+                    continue;
+                }
+            }
+            if (limb.tucked) {
+                float in = limb.swing.inside(world[bones[limb.bones[0]].parent], squeeze, frame, arms);
+                held.lain[i][0] += (in - held.lain[i][0]) * (fresh ? 1 : held.settled);
+                continue;
+            }
             Arrays.fill(limb.out, 0);
             Arrays.fill(limb.fore, 0);
-            var turn = way(limb);
+            var turn = limb.out;
             joint(limb, 0, pose, world, 1);
             for (int k = 1; k < n; k++) {
                 joint(limb, k, pose, world, 1);
@@ -531,19 +722,16 @@ public final class StruggleLimbs {
             for (int k = 0; k < n; k++) System.arraycopy(limb.under[k], 0, pose[limb.bones[k]], 3, 3);
         }
     }
-    /** A cheek lock gives way forward along the arm, the others outward. */
-    private static float[] way(Limb limb) { return limb.kind == StruggleOrgans.Kind.CHEEK_LOCK ? limb.fore : limb.out; }
     /** The strike goes on from where the strand lies, up from the arm and back onto it; the root and the piece at it lie still. What lies on
-     * the arm stays on it while the head tilts over it by {@code pitch} and {@code roll}. The tip strikes by itself, but not into what is under it. */
-    private static void onto(Limb limb, float[] lain, float pitch, float roll) {
-        var turn = way(limb);
-        boolean forward = turn == limb.fore;
+     * the arm stays on it while the head tilts over it by {@code roll}. The tip strikes by itself, but not into what is under it. */
+    private static void onto(Limb limb, float[] lain, float roll) {
+        var turn = limb.out;
         // The root goes down with the head as well: that much more the strand turns up to stay where it lies.
-        float back = -1.8f * limb.side * roll - (forward ? pitch : 0);
+        float back = -1.8f * limb.side * roll;
         for (int k = 0; k < turn.length; k++) {
             float lying = Math.min(1, lain[k] / LEVEL), under = lain[k] + (k == 0 ? 0 : back * lying);
-            turn[k] = Math.min(mix(LIFTED, CURLED, limb.along[k]), Math.max(under, under + turn[k] * (1 - .4f * lying) + (forward ? limb.whipFore : limb.whipOut)[k]));
-            (forward ? limb.out : limb.fore)[k] += (forward ? limb.whipOut : limb.whipFore)[k];
+            turn[k] = Math.min(mix(LIFTED, CURLED, limb.along[k]), Math.max(under, under + turn[k] * (1 - .4f * lying) + limb.whipOut[k]));
+            limb.fore[k] += limb.whipFore[k];
         }
     }
     /** Whether the piece behind a joint ends clear of the arms. */

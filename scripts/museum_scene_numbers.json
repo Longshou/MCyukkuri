@@ -541,6 +541,8 @@
     "pet_touch": "HS-20",
     "hand_work": "HS-21",
     "rule_eat_badge": "HS-22",
-    "squeeze_leak": "MD-77"
+    "squeeze_leak": "MD-77",
+    "pet_tidy_teach": "MD-78",
+    "pet_tidy_yard": "MD-79"
   }
 }

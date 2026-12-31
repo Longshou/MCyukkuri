@@ -1,4 +1,7 @@
 """Nitori's short cut and removable river cap, in the rounded body's seated frame."""
+from PIL import Image
+
+import face_palette
 import kit
 
 PALETTE = ('204871', '286098', '377fc0', '539fe0', '70bbf1', '95dcff', 'ceffff')
@@ -8,6 +11,48 @@ FACES = ('neutral', 'closed_smile', 'angry')
 FACE_INK = ('1c599a', '31aed4', '65d3ed', '2f6799', '1d4067')
 CAP_PIVOT = [0, 9.66, .17]
 LOCK_PIVOTS = {'bunch_left': [-7.36, 7.84, .71], 'bunch_right': [7.36, 7.84, .71]}
+
+
+# Keep the lip on the library's 14 x 12 grid. The upper teeth use both
+# texels in each cell so their roots meet but their tips stay separate.
+MOUTHS = {
+    'neutral': (2, (5, 6, 5), (
+        '..WWWWWWWWWW..',
+        '..WMMMMMMMMW..',
+        '..WMMMMMMMMW..',
+        '...WMTTTTMW...',
+        '....WWWWWW....')),
+    'closed_smile': (1, (5, 5, 5, 5), (
+        '.AA........AA.',
+        '.AAAAAAAAAAAA.',
+        '.AMMMMMMMMMMA.',
+        '.AMMMMMMMMMMA.',
+        '..AMMMMMMMMA..',
+        '..AMTLLLLTMA..',
+        '...ATTTTTTA...',
+        '....AAAAAA....')),
+    'angry': (2, (5, 6, 5), (
+        '...WWWWWWWW...',
+        '..WMMMMMMMMW..',
+        '..WMMMMMMMMW..',
+        '..WMMMMMMMMW..',
+        '..WMMWWWWMMW..',
+        '...WW....WW...')),
+}
+
+
+def finish_atlas(face, image):
+    top, widths, rows = MOUTHS[face]
+    tile = face_palette.draw_grid(rows).resize((28, len(rows)*2), Image.Resampling.NEAREST)
+    y, row = next((i, line) for i, line in enumerate(rows) if 'M' in line)
+    x = row.index('M')*2
+    assert sum(widths) == row.count('M')*2
+    for w in widths:
+        for j, inset in enumerate((0, 1, 1, 2)):
+            tile.paste(face_palette.MOUTH_TEETH, (x+inset, y*2+j, x+w-inset, y*2+j+1))
+        x += w
+    image.paste((0, 0, 0, 0), (0, 0, 28, 24))
+    image.paste(tile, (0, top*2))
 
 
 def hair(h):
