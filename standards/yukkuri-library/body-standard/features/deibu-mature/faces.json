@@ -10,7 +10,7 @@
     "demand": ["angry", "angry_stare", "puff_open", "indignant_start", "guard_roar", "bluster", "snarl", "jaw_drag", "impact"],
     "demand_b": ["down_angry", "puff", "annoyed", "impatient", "grumpy_wake", "hmph", "guard_tremble", "braced_glare", "admonish", "gruff_care", "jaw_wave", "wary_squint", "wary_turned", "cold_look", "speechless"],
     "beg": ["cry", "teary", "open_cry", "blank_cry", "pin_cry", "tongue_cry", "teary_frown", "squeezed_frown", "blank_frown", "side_teary", "puff_teary", "squeezed_cry_tears", "squeezed_sob", "broken_howl", "broken_swim", "begging_mercy", "holding_tears", "humiliated", "pressed_cry", "pressed_teary", "teary_pant", "teary_tongue", "glazed_teary", "ashamed", "one_eye_peek", "forced_smile_teary"],
-    "hurt": ["afraid", "horrified", "surprise", "dread_for", "blank_confused", "anxious_wait", "search_here", "search_there", "forced_smile_stiff", "forced_smile_pain", "impact_teary", "flick_dull", "endure", "landing", "bad_taste_small", "bad_taste_closed", "distaste_grimace", "drawn_recoil", "leak_startle", "leak_flow", "cold", "frozen", "sukkiri_squeeze"],
+    "hurt": ["afraid", "horrified", "surprise", "dread_for", "blank_confused", "anxious_wait", "search_here", "search_there", "forced_smile_stiff", "forced_smile_pain", "impact_teary", "flick_dull", "endure", "landing", "bad_taste_small", "bad_taste_closed", "distaste_grimace", "drawn_recoil", "cold", "frozen", "sukkiri_squeeze"],
     "asleep": ["sleep", "sleepy", "yawn", "teary_sleep"],
     "gone": ["dead_tongue", "dry_dead", "old_dead", "squashed", "dying", "dying_blank", "dying_closed"]
   }

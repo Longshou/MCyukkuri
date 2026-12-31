@@ -288,7 +288,6 @@ class FaceRulesTest {
 
     @Test void anOnsetFaceLastsOnlyAShortOpening() {
         assertTrue(FaceRules.onset("surprise"), "surprise is an onset face");
-        assertTrue(FaceRules.onset("leak_startle"), "the leak startle is an onset face");
         assertFalse(FaceRules.onset("afraid"), "dread is a sustained face, not an onset");
         assertFalse(FaceRules.onset("horrified"));
         assertTrue(FaceRules.ONSET_TICKS >= 10 && FaceRules.ONSET_TICKS <= 20, "a genuine surprise opens 10-20 ticks: " + FaceRules.ONSET_TICKS);

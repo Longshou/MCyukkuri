@@ -5369,9 +5369,15 @@ def _sl_hold(t0, cx, role, urine, hold_ticks):
         (squeeze + hold_ticks + 60, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
         (squeeze + hold_ticks + 75, f'yukkuri scenario care_click {target} hand_end'),
         (squeeze + hold_ticks + 76, set_status(role, 'urine', 10)),
+        *_eyes_after(role, squeeze + hold_ticks + 84, 90),
         # What came out fell close to the player's own feet: the head bows to look there.
-        (squeeze + hold_ticks + 105, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
+        (squeeze + hold_ticks + 185, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
     ]
+
+
+def _eyes_after(role, t0, ticks):
+    """The one that was put down gets away or crumples: the eyes stay on it for this long."""
+    return [(t, f'yukkuri scenario tool_operator look {sel(role)}') for t in range(t0, t0 + ticks, 12)]
 
 
 _sl_cmds = [
@@ -5388,7 +5394,7 @@ _sl_cmds = [
     *_sl_hold(200, 0, 'sl_young', 100, 80),
     # Bay 3: a grown, proud one squeezed long.
     *_sl_hold(640, 12, 'sl_grown', 100, 220),
-    (1160, 'yukkuri scenario tool_operator leave'),
+    (1250, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -5414,16 +5420,21 @@ def _squeeze_leak_check(window):
             if not re.search(rf'\[needs\][^\n]*uuid={who} [^\n]*puddle placed', window):
                 return f'{who} flowed without a puddle below'
             if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*self_reaction ', window):
-                return f'{who} did not answer its leak'
+                return f'{who} never took in that it had leaked'
+            # It happens to it: the answer waits until it is out of the hand.
+            if window.index('self_reaction ', flow.end()) < window.index('operation ended', flow.end()):
+                return f'{who} answered its leak in the hand'
+            if re.search(rf'uuid={who} [^\n]*(?:pee_leak_shrug|release_puff)', window):
+                return f'{who} turned on the hand that had just crushed it'
     # Each squeeze is a chance, so either may hold out; both holding out this full would mean the squeeze is not asking in earnest.
     if not leaks(_sl_young) and not leaks(_sl_grown):
         return 'Neither squeezed body gave way'
     return None
 
 
-add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的子油、要强的成体', '挤压漏尿：忍、滴落、水滩与反应',
-    '三间互相隔开的测试间，三只都憋得很满。第一间把赤油拿到手心里揉，不会漏；第二间双手拿起胆小的子油按住左键捏：先绷住发抖忍一会儿，再有水珠顺着手往下滴、脚下的地上积一滩，然后按年龄与性格哭或害臊；'
-    '第三间久捏要强的成体魔理沙：自制力强的忍得住、忍得久，多半要捏得很狠很久才失守，失守时会冲着捏它的人骂。松开左键后继续轻拿着，右键放下。',
+add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的子油、要强的成体', '挤压漏尿：脸不变，皮肤上一道尿，水滩，放下之后',
+    '三间互相隔开的测试间，三只都憋得很满。第一间把赤油拿到手心里揉，不会漏；第二间双手拿起胆小的子油按住左键捏：它挤着眼哭喊，捏狠了身下淌出一道黄色的尿、脚下的地上积一滩，脸还是原来那张；放下以后才按年龄与性格哭或害臊；'
+    '第三间久捏要强的成体魔理沙：先挤着眼忍，捏久了张嘴哭喊，多半要捏得很狠很久才失守；从头到尾不冲你发火。松开左键后继续轻拿着，右键放下，它先逃开或缩成一团。',
     '约 1 分钟', [
         *_sr_bay(-12), *_sr_bay(0), *_sr_bay(12),
         yk('reimu', -12.0, 0.0, 'sl_baby', uuid=uid('squeeze_leak', 'baby'), stage='baby', label='赤油·揉一揉', lead=True, yaw=90,
@@ -5434,9 +5445,70 @@ add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的�
            boldness=70, attachment=30, intelligence=60, self_control=45, friendliness=20, urine=10, energy=20, extra=_CALM),
         *own('sl_baby'), *own('sl_young'), *own('sl_grown')],
     env=DAY, vantage=(0, 3, 180, 20),
-    smoke=dict(ticks=1180, commands=_sl_cmds, verify=_squeeze_leak_check,
+    smoke=dict(ticks=1270, commands=_sl_cmds, verify=_squeeze_leak_check,
                expect=[rf'\[interaction\][^\n]*uuid={_sl_young} [^\n]*squeeze started;',
                        rf'\[leak\][^\n]*stimulus=squeeze result=flow ',
                        rf'\[interaction\][^\n]*uuid={_sl_grown} [^\n]*squeeze started;'],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b',
                        rf'\[leak\][^\n]*uuid={_sl_baby} [^\n]*result=flow ']))
+
+
+# ====================================================================================================== squeezed harder and harder (MD-80)
+_sp_reimu = _uuid_text('squeeze_pain', 'reimu')
+_sp_table = _uuid_text('squeeze_pain', 'table')
+
+
+def _sp_hold(t0, cx, role):
+    """A stranger's hands: a soft hold, then three squeezes, each longer than the one before, with a breath between; put down, and what it does then."""
+    target = sel(role)
+    out = [
+        (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
+        (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
+        (t0 + 20, f'yukkuri scenario care_click {target} stranger_lift'),
+        (t0 + 60, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos'),
+    ]
+    at = t0 + 110
+    for squeeze, rest in ((24, 60), (60, 70), (130, 80)):
+        out += [(at, f'yukkuri scenario care_click {target} hand_squeeze'), (at + squeeze, f'yukkuri scenario care_click {target} hand_ease')]
+        at += squeeze + rest
+    return out + [
+        (at, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
+        (at + 15, f'yukkuri scenario care_click {target} hand_end'),
+        *_eyes_after(role, at + 24, 150),
+    ]
+
+
+_sp_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_sp_hold(10, -6, 'sp_reimu'),
+    *_sp_hold(740, 6, 'sp_table'),
+    (1470, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _squeeze_pain_check(window):
+    for who in (_sp_reimu, _sp_table):
+        if len(re.findall(rf'\[interaction\][^\n]*uuid={who} [^\n]*squeeze started;', window)) != 3:
+            return f'{who} was not squeezed three times'
+        released = re.search(rf'\[interaction\][^\n]*uuid={who} [^\n]*grip released [^\n]*variant=(\w+)', window)
+        if not released or released.group(1) not in ('run', 'tremble', 'shaken'):
+            return f'{who} must get away or crumple when it is put down'
+        held = window[re.search(rf'uuid={who} [^\n]*squeeze started;', window).start():released.start()]
+        if angry := re.search(rf'uuid={who} [^\n]*(?:semantic=anger|row=anger|event=anger)[^\n]*', held):
+            return f'{who} was angry in the hand that crushes it: {angry.group(0)[:160]}'
+    return None
+
+
+add('squeeze_pain', 'meadow', '越捏越疼：胆大的灵梦、被炉魔理沙', '捏在手里的疼：挤着眼忍、张嘴哭喊、喘，放下后先逃开',
+    '两间互相隔开的测试间，两只都胆大、都不认得你。双手拿起来，按住左键捏三次，一次比一次久，中间松一松。胆大的先挤着眼抿嘴忍，捏得久了张嘴哭喊，挣扎一阵喘一阵。'
+    '松开以后喘着；放下后先跑开或缩成一团发抖，不会当场骂你。',
+    '约 1 分钟', [
+        *_sr_bay(-6), *_sr_bay(6),
+        yk('reimu', -6.0, 0.0, 'sp_reimu', uuid=uid('squeeze_pain', 'reimu'), stage='adult', label='胆大的灵梦', lead=True, yaw=90,
+           boldness=88, attachment=30, intelligence=50, self_control=45, friendliness=25, urine=5, energy=90, extra=_CALM),
+        yk('marisa', 6.0, 0.0, 'sp_table', uuid=uid('squeeze_pain', 'table'), stage='adult', form='KOTATSU_MARISA', label='被炉魔理沙', yaw=90,
+           boldness=70, attachment=40, intelligence=50, self_control=40, friendliness=30, urine=5, energy=90, extra=_CALM)],
+    env=DAY, vantage=(0, 3, 180, 20),
+    smoke=dict(ticks=1490, commands=_sp_cmds, verify=_squeeze_pain_check,
+               expect=[rf'\[interaction\][^\n]*uuid={_sp_reimu} [^\n]*squeeze eased;', rf'\[interaction\][^\n]*uuid={_sp_table} [^\n]*squeeze eased;'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))

@@ -108,14 +108,14 @@
     "body": {
       "name": ["生理", "身体自己在说话：睡、哈欠、口水、发冷"],
       "means": "the body speaking for itself: sleep, hunger, cold, an urge, strain; intensity is how strongly the state holds",
-      "levels": {"1": "a light state (drowsy, peckish, chilly)", "2": "a clear state (asleep, drooling, cold)", "3": "a strong state (shivering hard, straining)", "4": "the state takes over (frozen stiff, a leak)"},
+      "levels": {"1": "a light state (drowsy, peckish, chilly)", "2": "a clear state (asleep, drooling, cold)", "3": "a strong state (shivering hard, straining)", "4": "the state takes over (frozen stiff)"},
       "tags": {
         "sleepy": {"name": ["困倦", "犯困、打哈欠、刚睡醒"], "means": "drowsy, yawning, waking up", "fits": ["tired", "rest"], "intensity": [1, 2]},
         "asleep": {"name": ["熟睡", "正在睡觉"], "means": "sleeping", "fits": ["tired", "rest", "birth"], "intensity": [2, 2]},
         "craving": {"name": ["嘴馋", "饿了或闻到食物流口水"], "means": "hunger or a smell of food makes it drool", "fits": ["hunger", "treat", "meal"], "intensity": [1, 2]},
         "chilled": {"name": ["受冻", "冷得发抖，冻僵之前的一步"], "means": "cold that makes it shiver; the step before frozen", "fits": ["cold", "storm"], "intensity": [2, 3]},
         "frozen": {"name": ["冻僵", "冻得僵住"], "means": "frozen stiff", "fits": ["cold"], "intensity": [4, 4]},
-        "urge": {"name": ["尿意", "尿急、漏尿与解手后的放松"], "means": "a toilet urge, a leak, relief", "fits": ["toilet", "sudden"], "intensity": [2, 4]},
+        "urge": {"name": ["尿意", "尿急与解手后的放松"], "means": "a toilet urge, relief", "fits": ["toilet", "sudden"], "intensity": [2, 4]},
         "strain": {"name": ["使劲", "身体本身的用力：分娩、重推、死撑"], "means": "the effort of the body itself: labor, a heavy push, holding on", "fits": ["birth", "work", "toilet", "danger"], "intensity": [2, 3]},
         "unwell": {"name": ["不适", "生病、恶心、咳嗽、喷嚏"], "means": "sickness, nausea, a cough, a sneeze", "fits": ["illness", "bad_food"], "intensity": [1, 3]},
         "exhausted": {"name": ["力竭", "用力、追赶或落水后上气不接下气"], "means": "out of breath after an effort, a chase or water", "fits": ["danger", "work", "tired"], "intensity": [1, 3]}

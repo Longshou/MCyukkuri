@@ -139,9 +139,6 @@ final class ExcitedLeakState {
                 outcome.roll(), outcome.chance(), beat.flowAt(), beat.puddleAt(), beat.width(), pressure, life.urine(), beat.amount());
     }
 
-    /** Whether the body is giving way right now. */
-    boolean givingWay(long now) { return beat != null && now < beat.puddleAt(); }
-
     private ExcitedLeak.Inputs inputs(float intensity, float suddenness, boolean heldOrSqueezed, boolean joy) {
         var life = entity.life();
         var pers = life.personality();
@@ -190,9 +187,7 @@ final class ExcitedLeakState {
                     entity.life().changeHygiene(-10);
                     GameplayLog.event(entity, "leak", "puddle caught_by={} amount={}",
                             entity.pet().care().swaddled() ? "cloth" : "leaf", beat.amount());
-                } else {
-                    if (!entity.isPassenger()) UrinePuddles.emit(entity, beat.width(), end, forward, true, false);
-                }
+                } else if (!entity.isPassenger()) UrinePuddles.emit(entity, beat.width(), end, forward, true, false);
                 if (inHand()) unanswered = true;
                 else if (!beat.deliberate()) reactSelf();
             }

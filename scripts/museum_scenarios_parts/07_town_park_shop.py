@@ -1087,8 +1087,8 @@ add('excited_leak', 'meadow', '短落差受惊：成油漏尿对照', '短落差
     smoke=dict(ticks=_LEAK_DROP_INTERVAL * (_LEAK_DROPS - 1) + 220,
                expect=[r'\[leak\][^\n]*stage=(?:baby|juvenile|adult) [^\n]*self_control=0 [^\n]*stimulus=drop result=flow\b',
                        r'\[needs\][^\n]* puddle placed\b',
-                       r'\[status\][^\n]*behavior\.expression: \w+ -> leak_flow',
-                       r'\[status\][^\n]*behavior\.expression: leak_flow -> (?:cry|ashamed|hmph|satisfied|side_teary)'],
+                       r'\[status\][^\n]*behavior\.leak_flow_at: -?\d+ -> \d+',
+                       r'\[leak\][^\n]*self_reaction style='],
                forbid=[r'\[body\][^\n]* death settled\b'], verify=_verify_leak_scene))
 
 
