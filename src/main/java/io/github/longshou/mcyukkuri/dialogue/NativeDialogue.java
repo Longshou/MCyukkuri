@@ -256,7 +256,7 @@ public final class NativeDialogue {
                  "child_spotted", "pile_thief_seen", "pile_call_others",
                  "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge",
                  "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more",
-                 "kin_grip_cry", "kin_released_sob", "person_came_running", "airborne",
+                 "kin_grip_cry", "kin_released_sob", "person_came_running", "airborne", "lifted_sky",
                  "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                  "greet_beaten", "greet_angry", "greet_plead", "greet_broken" -> true;
             default -> false;
@@ -333,7 +333,7 @@ public final class NativeDialogue {
                     "shelter_removed_fear", "street_kicked",
                     "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
                     "person_insolent_struck", "doll_snatch_flee",
-                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne",
+                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne", "lifted_sky",
                     "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                     "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
                     "renamed_protest", "renamed_despair", "renamed_broken",
@@ -343,7 +343,7 @@ public final class NativeDialogue {
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
                  "play_too_big_bold", "play_too_big_vain", "play_too_big_timid", "play_too_big_parent" -> 2;
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory", "accessory_reassembled", "accessory_returned_player",
+            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "kneaded_glad", "kneaded_squeal", "wash_cold", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory", "accessory_reassembled", "accessory_returned_player",
                     "treated", "treated_owner", "treated_wound", "treated_scar", "treated_mold", "newborn", "hatched", "awake", "awake_morning", "lesson_learned",
                     "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
                     "first_sail_hello", "owner_reunion", "succession_hello", "settlement_hello",

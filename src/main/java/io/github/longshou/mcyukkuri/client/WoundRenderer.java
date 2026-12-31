@@ -283,7 +283,7 @@ final class WoundRenderer {
         }
     }
     private static List<BodyWound> visibleMarks(YukkuriView entity){
-        var marks=entity.visibleMarks();
+        var marks=PetTouchClient.marks(entity,entity.visibleMarks());
         return entity.profile().houseBody()?without(marks,WoundKind.SCAR):marks;
     }
     /** The same list when nothing is dropped, so the common frame allocates nothing. */

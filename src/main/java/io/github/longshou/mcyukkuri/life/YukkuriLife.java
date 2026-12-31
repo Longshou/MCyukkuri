@@ -222,6 +222,9 @@ public final class YukkuriLife {
     private Object wildFor;
     private long lastWashAt = Long.MIN_VALUE / 2;
     private int washStreak;
+    /** What it shows next in the wipe that goes on (runtime only), at which game time, and to whom. */
+    private Runnable washNext;
+    private long washNextAt;
     private static final int NOTICE_COOLDOWN = 600;
     /** A pane takes at most this many begging bodies at its stand; extras take another stand or watch from farther. */
     private static final int PANE_HOLDERS = 2;
@@ -1792,6 +1795,7 @@ public final class YukkuriLife {
         tickSleepAlert();
         tickSleepApproach();
         accessory.tick();
+        tickWash();
         denRaid.look();
         foundCover.look();
         if (!paperCover.isEmpty() && (!hasPaperCover() || !keepsPaperCover())) releasePaperCover("state_changed");
@@ -1998,6 +2002,17 @@ public final class YukkuriLife {
 
     public long lastWashAt() { return lastWashAt; }
 
+    private void washNext(int ticks, Runnable next) {
+        washNext = next;
+        washNextAt = level().getGameTime() + ticks;
+    }
+    private void tickWash() {
+        if (washNext == null || level().getGameTime() < washNextAt) return;
+        var next = washNext;
+        washNext = null;
+        if (!entity.isPanicking() && !isSleeping() && !entity.body().dying()) next.run();
+    }
+
     public boolean wash(Player player) { return wash(player.getUUID(), player); }
 
     private boolean wash(UUID player, Entity actor) {
@@ -2040,6 +2055,7 @@ public final class YukkuriLife {
                     personality.temperament().cocky(), beautyAccessory, hasAccessory(),
                     entity.getUUID().getLeastSignificantBits());
             var beat = WashProgression.decide(subject, washStreak, cleanNow);
+            int wipes = HandTouch.Kind.WIPE.stay;
             welcome = switch (beat.stage()) {
                 case FLINCH -> -.55f;
                 case EASE -> .5f;
@@ -2047,13 +2063,22 @@ public final class YukkuriLife {
             };
             if (beat.stage() != WashProgression.Stage.FLINCH) entity.mind().soothe(cleanNow ? 2 : 1, "wash");
             if (cleanNow) entity.dailyLife().comfort(12);
-            boolean shown = cleanNow && response == SocialDisposition.Response.GRATEFUL
-                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks_wash").to(actor))
-                    : cleanNow && !beat.bigCheer() && !beat.accessorySway()
-                    ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()).to(actor))
-                    : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
-            if (shown) entity.beat("wash_" + beat.stage().id(),
-                    cleanNow && response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : beat.line());
+            var during = WashProgression.during(subject, washStreak, wipes);
+            if (entity.showReaction(during.clip(), during.face(), during.line(), during.clipTicks(), FaceRules.Tier.MEDIUM, actor))
+                entity.beat("wash_" + during.stage().id(), during.line());
+            // The hand is at work for a while: it bears the rest of it, or is glad once it is clean and the cloth has gone.
+            if (cleanNow) washNext(wipes, () -> {
+                boolean shown = response == SocialDisposition.Response.GRATEFUL
+                        ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks_wash").to(actor))
+                        : !beat.bigCheer() && !beat.accessorySway()
+                        ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()).to(actor))
+                        : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
+                if (shown) entity.beat("wash_" + beat.stage().id(), response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : beat.line());
+            });
+            else if (beat.stage() == WashProgression.Stage.FLINCH) washNext(during.clipTicks(), () -> {
+                var rest = WashProgression.borne(subject, wipes - during.clipTicks());
+                entity.showReaction(rest.clip(), rest.face(), rest.line(), rest.clipTicks(), FaceRules.Tier.MEDIUM, actor);
+            });
             GameplayLog.event(entity, "wash",
                     "stage={} streak={} flinch_cap={} clip={} face={} accessory_sway={} big_cheer={} clean={} hygiene={} dirt={} player={}",
                     beat.stage().id(), washStreak, beat.flinchCap(), beat.clip().id(), beat.face(),
