@@ -35,6 +35,7 @@ import io.github.longshou.mcyukkuri.settlement.PlantBedding;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -83,6 +84,8 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     private final YukkuriEntity body;
     private final PlantBedding plants;
     private final GoTo.Travel travel = new GoTo.Travel();
+    /** Dropped leaves and sticks this task found no way to. */
+    private final Set<UUID> outOfReach = new HashSet<>();
 
     private Found found;
     private Found held;
@@ -211,10 +214,12 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         if (!firstGriefPassed(grave.identity())) return false;
         long at = grave.getBlockPos().asLong();
         boolean adult = body.family().adult();
-        if (!grave.finished()) {
-            return adult || !offered.contains(at) && FarewellBalance.childCanHelp(true, body.isBaby(), body.body().weak(),
+        // A child brings its one leaf whenever it gets there before the grown ones are through.
+        if (!adult && !complete(grave)) {
+            return !offered.contains(at) && FarewellBalance.childCanHelp(true, body.isBaby(), body.body().weak(),
                     body.life().nutrition(), body.life().energy(), body.danger().homeDanger());
         }
+        if (!grave.finished()) return true;
         if (!complete(grave)) return adult && leads(level(), grave.identity(), grave.partner(), Vec3.atCenterOf(grave.getBlockPos()));
         return worked.contains(at) && !mourned.contains(at);
     }
@@ -397,13 +402,23 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             return Step.RUNNING;
         }
         travel.stop();
-        return result == IntentRunner.Result.DONE ? Step.DONE : Step.FAILED;
+        if (result == IntentRunner.Result.DONE) return Step.DONE;
+        GameplayLog.limited(body, DOMAIN, "no_way", 200, "no way intent={} from={} to={}", id,
+                GameplayLog.at(body.position()), GameplayLog.at(to));
+        return Step.FAILED;
     }
 
-    /** Walks to a stand {@code distance} from {@code goal}, chosen once on the side she comes from. */
+    /** Walks to a stand {@code distance} from {@code goal}, chosen once: on the side she comes from, else any she can reach. */
     private Step walkBeside(String id, Vec3 goal, double distance, double speed) {
         if (sub != Sub.APPROACH) {
-            stand = beside(goal, distance);
+            double now = body.position().subtract(goal).horizontalDistance();
+            stand = Math.abs(now - distance) <= 0.2 ? body.position()
+                    : SurfaceApproach.beside(body, goal, distance, at -> travel.admits(body, at));
+            if (stand == null) {
+                GameplayLog.limited(body, DOMAIN, "no_stand", 200, "no stand intent={} from={} goal={} distance={}", id,
+                        GameplayLog.at(body.position()), GameplayLog.at(goal), String.format(Locale.ROOT, "%.2f", distance));
+                return Step.FAILED;
+            }
             sub = Sub.APPROACH;
         }
         var step = walk(id, stand, speed, 0.2);
@@ -510,8 +525,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         if (sub == Sub.ACT && (activity == Behaviors.GRAVE_LAY || activity == Behaviors.GRAVE_LAY_SMALL)) {
             return lay(level, corpse, grave, adult);
         }
-        if (corpse != null || !grave.finished()) {
-            if (!adult && offered.contains(targetGrave.asLong())) return standBy();
+        if (adult ? corpse != null || !grave.finished() : !offered.contains(targetGrave.asLong())) {
             return hasMaterialInMouth(false) ? lay(level, corpse, grave, adult) : gather(level, false);
         }
         if (!adult || !leads(level, targetDead, grave.partner(), Vec3.atCenterOf(targetGrave))) return standBy();
@@ -543,22 +557,29 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         // A dropped one close by serves for leaves and sticks alike.
         if (targetPickup == null || !targetPickup.isAlive() || !matchesItem(targetPickup.getItem(), stick)) {
             targetPickup = plants.active() ? null : findNearbyPickup(level, stick);
+            sub = Sub.IDLE;
         }
         if (targetPickup != null) {
-            var step = walk("farewell_pickup", targetPickup.position(), 0.9, 1.0);
-            if (step == Step.RUNNING) {
-                activity = Behaviors.FORAGE_SEEK;
-                return step;
+            if (body.position().subtract(targetPickup.position()).horizontalDistance() > 1.0) {
+                var step = walkBeside("farewell_pickup", targetPickup.position(), 0.6, 0.9);
+                if (step == Step.RUNNING) {
+                    activity = Behaviors.FORAGE_SEEK;
+                    return step;
+                }
+                if (step == Step.FAILED) {
+                    outOfReach.add(targetPickup.getUUID());
+                    targetPickup = null;
+                    sub = Sub.IDLE;
+                    return Step.RUNNING;
+                }
             }
-            if (step == Step.DONE) {
-                ItemStack one = targetPickup.getItem().split(1);
-                if (targetPickup.getItem().isEmpty()) targetPickup.discard();
-                mouth.set(Purpose.GRAVE, one);
-                targetPickup = null;
-                return Step.RUNNING;
-            }
+            travel.stop();
+            sub = Sub.IDLE;
+            ItemStack one = targetPickup.getItem().split(1);
+            if (targetPickup.getItem().isEmpty()) targetPickup.discard();
+            mouth.set(Purpose.GRAVE, one);
             targetPickup = null;
-            return Step.FAILED;
+            return Step.RUNNING;
         }
         if (stick) return Step.FAILED;
         if (!plants.active()) {
@@ -671,9 +692,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         var clip = ClipMarkers.of(body.subspecies().assetId(), clipId);
         double side = clip.parameters().getOrDefault("side", 0f), height = height();
         if (sub == Sub.IDLE) {
-            standYaw = SurfaceApproach.yaw(body.position(), goal);
-            double[] heap = FarewellBalance.clipOffset(side, FarewellBalance.STICK_AHEAD, standYaw);
-            stand = goal.subtract(heap[0] * height, 0, heap[1] * height);
+            if (!chooseStickStand(goal, side, height)) return Step.FAILED;
             sub = Sub.APPROACH;
         }
         if (sub == Sub.APPROACH) {
@@ -716,6 +735,25 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             activity = null;
         }
         return Step.RUNNING;
+    }
+
+    /** The clip's stand, turning about the heap from the side she comes from until one can be reached. */
+    private boolean chooseStickStand(Vec3 goal, double side, double height) {
+        float from = SurfaceApproach.yaw(body.position(), goal);
+        for (float turn : new float[]{0, 45, -45, 90, -90, 135, -135, 180}) {
+            float yaw = from + turn;
+            double[] heap = FarewellBalance.clipOffset(side, FarewellBalance.STICK_AHEAD, yaw);
+            Vec3 at = goal.subtract(heap[0] * height, 0, heap[1] * height);
+            if (body.position().subtract(at).horizontalDistance() > 0.3
+                    && !(SurfaceApproach.stands(body, at) && travel.admits(body, at) && SurfaceApproach.canApproach(body, at)))
+                continue;
+            stand = at;
+            standYaw = yaw;
+            return true;
+        }
+        GameplayLog.limited(body, DOMAIN, "no_stand", 200, "no stand intent=farewell_stick from={} goal={}",
+                GameplayLog.at(body.position()), GameplayLog.at(goal));
+        return false;
     }
 
     /** The stick leaves her for the grave where the clip brought it (at {@code free}, or at once if she is cut off with it in the air). */
@@ -800,7 +838,8 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     private ItemEntity findNearbyPickup(ServerLevel level, boolean stick) {
         var box = body.getBoundingBox().inflate(SCAN_RANGE, 3, SCAN_RANGE);
         return level.getEntitiesOfClass(ItemEntity.class, box,
-                e -> e.isAlive() && !e.isInWaterOrBubble() && matchesItem(e.getItem(), stick))
+                e -> e.isAlive() && !e.isInWaterOrBubble() && !outOfReach.contains(e.getUUID())
+                        && matchesItem(e.getItem(), stick))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
     }
 
@@ -848,6 +887,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         targetCorpse = null;
         targetGrave = null;
         targetStain = -1;
+        outOfReach.clear();
         // One act done, the next is wanted at once: without this she would stop bearing the smell until the next look around.
         if (reason.equals("done") && body.level() instanceof ServerLevel level) {
             found = eligible() ? look(level) : null;
