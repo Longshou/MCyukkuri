@@ -46,6 +46,8 @@
     "files": {}
   },
   "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png",
+    "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png",
     "src/main/resources/assets/mcyukkuri/yukkuri/",
     "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json",
     "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
@@ -55,6 +57,8 @@
   ],
   "reads": {
     "files": {
+      "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png": "c1d48c333ff6df08f3c725f1c713a76c5ce9c3cc",
+      "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png": "571fb3bdf458a7f3f9fd421eb4fc33fc999108e9",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "2bc724be417c99c026cce92cb414e02ed6ddfcb3",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",

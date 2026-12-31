@@ -41,7 +41,7 @@
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "412589f0491a7978ac92ee71928fff900acda0c4296198ee4a9bd68f0fcdf937",
       "src/main/resources/assets/mcyukkuri/textures/": "072d1f94feb8fee73a75c889bd50833ce1c6d0ffc00da4904f8ea0c6697fd52d",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "81f692e393f39452c10b15321026b0afbf3eaab4966c369cbe5ce88d9a0680ae",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "f85fbf1a4de9ec3b4329356ccc19999aed9787c465dd2e6658907ba44ffa00da",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "e99f89817aaf147bb362a796542746e82423ac6bd78ff6b486d291c9da09f2f8",
       "standards/yukkuri-library/subspecies/rare-forms/": "16f72e59ce549e6dbbf789310d5cd52beb7299323e1fde124b0fcd65820c9ed8"
     }
   },
@@ -78,7 +78,7 @@
       "art/source/rounded-runtime/marisa/": "24571bce63831d32a6b603cdcf69400c3be7f737112b1c32e7b32a05403fe9a5",
       "src/main/resources/assets/mcyukkuri/textures/": "1d48ae95d227c6a5c5ce86e1b66e1328cedc2824f892643cda4ea8d81b486ffa",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "fdb29524f9df486ccf523498e0f5547160802332288a1f230269309a5be9787b",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "f85fbf1a4de9ec3b4329356ccc19999aed9787c465dd2e6658907ba44ffa00da",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "e99f89817aaf147bb362a796542746e82423ac6bd78ff6b486d291c9da09f2f8",
       "standards/yukkuri-library/subspecies/rare-forms/": "22f1b00fbc78a5ffe0a5c92d243ebed9d2ec716b290568b5fd6d18ba49fd939e"
     }
   },
