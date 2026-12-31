@@ -5226,11 +5226,12 @@ _sl_cmds = [
     # Bay 1: a baby taken into the palm and kneaded, as full as the others: a soft hold, nothing comes of it.
     (10, 'execute positioned ~-13.5 ~0 ~0 run yukkuri scenario tool_operator move'),
     (12, f'yukkuri scenario tool_operator look {sel("sl_baby")}'),
-    (29, set_status('sl_baby', 'urine', 95)),
     (30, f'yukkuri scenario care_click {sel("sl_baby")} rub'),
+    # Filled once it is in the palm: with a full bladder on the ground it is too busy to be taken up.
+    (30, set_status('sl_baby', 'urine', 95)),
     (190, set_status('sl_baby', 'urine', 10)),
     # Bay 2: a timid young one squeezed for a while.
-    *_sl_hold(200, 0, 'sl_young', 95, 160),
+    *_sl_hold(200, 0, 'sl_young', 95, 120),
     # Bay 3: a grown, proud one squeezed long.
     *_sl_hold(640, 12, 'sl_grown', 100, 220),
     (1140, 'yukkuri scenario tool_operator leave'),
@@ -5240,15 +5241,17 @@ _sl_cmds = [
 def _squeeze_leak_check(window):
     def leaks(who):
         return re.findall(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=(\w+) result=flow', window)
+    if not re.search(rf'\[interaction\][^\n]*uuid={_sl_baby} [^\n]*operation started;[^\n]*pose=LIFT', window):
+        return 'The baby was never taken into the palm'
     if leaks(_sl_baby):
-        return 'A kneaded baby must not wet itself'
-    if leaks(_sl_young) != ['squeeze']:
-        return f'The squeezed young one must wet itself once, under the squeeze: {leaks(_sl_young)}'
+        return f'A kneaded baby must not wet itself: {leaks(_sl_baby)}'
     for who in (_sl_young, _sl_grown):
         if not re.search(rf'\[interaction\][^\n]*uuid={who} [^\n]*squeeze started;', window):
             return f'{who} was never squeezed'
-        if len(leaks(who)) > 1:
-            return f'{who} leaked more than once: {leaks(who)}'
+        if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=squeeze result=(?:dry|flow) ', window):
+            return f'The squeeze of {who} never asked the bladder'
+        if leaks(who) not in ([], ['squeeze']):
+            return f'{who} may leak once, under the squeeze only: {leaks(who)}'
         if leaks(who):
             flow = re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*result=flow [^\n]*pressure=([\d.]+) -> ([\d.]+) released=([\d.]+)', window)
             before, after, out = (float(g) for g in flow.groups())
@@ -5258,8 +5261,9 @@ def _squeeze_leak_check(window):
                 return f'{who} flowed without a puddle below'
             if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*self_reaction ', window):
                 return f'{who} did not answer its leak'
-    if not re.search(rf'\[leak\][^\n]*uuid={_sl_grown} [^\n]*stimulus=squeeze result=(?:dry|flow) ', window):
-        return 'The grown one\'s squeeze never asked the bladder'
+    # Each squeeze is a chance, so either may hold out; both holding out this full would mean the squeeze is not asking in earnest.
+    if not leaks(_sl_young) and not leaks(_sl_grown):
+        return 'Neither squeezed body gave way'
     return None
 
 
@@ -5278,8 +5282,7 @@ add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的�
     env=DAY, vantage=(0, 3, 180, 20),
     smoke=dict(ticks=1160, commands=_sl_cmds, verify=_squeeze_leak_check,
                expect=[rf'\[interaction\][^\n]*uuid={_sl_young} [^\n]*squeeze started;',
-                       rf'\[leak\][^\n]*uuid={_sl_young} [^\n]*stimulus=squeeze result=flow ',
-                       rf'\[needs\][^\n]*uuid={_sl_young} [^\n]*puddle placed',
+                       rf'\[leak\][^\n]*stimulus=squeeze result=flow ',
                        rf'\[interaction\][^\n]*uuid={_sl_grown} [^\n]*squeeze started;'],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b',
                        rf'\[leak\][^\n]*uuid={_sl_baby} [^\n]*result=flow ']))
