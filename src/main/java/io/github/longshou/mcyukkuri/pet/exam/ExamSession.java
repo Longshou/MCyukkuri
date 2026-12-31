@@ -5,7 +5,11 @@ import io.github.longshou.mcyukkuri.cognition.SkillMath;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
+import io.github.longshou.mcyukkuri.event.WildEventData;
+import io.github.longshou.mcyukkuri.event.WildEventData.Scene;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -14,6 +18,7 @@ import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.notebook.SurvivalProgress;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
@@ -24,6 +29,12 @@ import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.PetStudy;
 import io.github.longshou.mcyukkuri.pet.WaitTreat;
 import io.github.longshou.mcyukkuri.pet.exam.ExamItem.Mark;
+import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
+import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
+import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
+import io.github.longshou.mcyukkuri.pet.social.BadgeArcPolicy;
+import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
+import io.github.longshou.mcyukkuri.pet.social.BegBite;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.shop.ShopStaff;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -31,6 +42,8 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +52,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -49,6 +63,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -61,7 +77,7 @@ public final class ExamSession {
     public static final int CERTIFY = 8, REISSUE_FEE = 1;
     public static final List<String> REASONS = List.of("", "busy", "far", "night", "not_owned", "not_ready", "labor",
             "sick", "uneasy", "scared", "cooldown", "no_accessory", "max_grade", "deficient", "too_late", "no_hall",
-            "no_fee", "occupied", "disqualified", "need_badge", "podium_area", "counter", "not_adopted", "full");
+            "no_fee", "occupied", "disqualified", "need_badge", "podium_area", "counter", "not_adopted", "full", "no_box");
     private static final String LOCK = "exam";
     private static final int COOLDOWN = 1200;
     private static final int DUTY_TICKS = 2400, APPROACH_TICKS = 180, LOOK_TICKS = 50, RESULT_TICKS = 90;
@@ -70,6 +86,10 @@ public final class ExamSession {
     /** An owner calls from at least this far; a pet told to stay is watched alone this long; a pointed place lies at least this far off. */
     private static final double CALL_FROM = 3, POINT_OFF = 1.5;
     private static final int LEFT_TICKS = 200;
+    /** The gold exam: how long the examiner waits for an answer to its hello, for company at the snack, and how often it lays a thing out again. */
+    private static final int HELLO_TICKS = 300, COMPANY_TICKS = 1200, LAID_AGAIN = 3;
+    /** Marks what the examiner has brought, to be gathered up again wherever the pet has put it. */
+    private static final String PROP = "ExamProp";
     private static final Map<UUID, ExamSession> ACTIVE = new HashMap<>();
     private enum Phase { APPROACH, LOOK, TASK, VERDICT, RESULT }
 
@@ -102,6 +122,22 @@ public final class ExamSession {
     private final List<ItemEntity> apples = new ArrayList<>();
     private ItemStack ownHand;
     private WaitTreat treat;
+    // the gold exam
+    private enum Visit { BACK_OFF, COME_UP, HELLO }
+    private Visit visit;
+    /** Where the examiner is walking to on its own account; null while it keeps to the candidate. */
+    private Vec3 walkTo;
+    private final long began;
+    /** Ticks in this step of the visit, and when the examiner set out towards the candidate. */
+    private int step;
+    private long visitAt;
+    /** The other one asking for a bite of the snack, while that goes on. */
+    private Scene asking;
+    private BegBite bite;
+    private ItemEntity laid;
+    private int laidAgain;
+    /** The house rule broken in this exam: that ends it, whatever else went well. */
+    private HouseRule broken;
 
     private ExamSession(HumanNpc examiner, Player owner, YukkuriEntity candidate, TownMarkers.BadgeCounter counter) {
         this.level = (ServerLevel) examiner.level();
@@ -112,6 +148,8 @@ public final class ExamSession {
         before = candidate.pet().grade();
         target = before.higher();
         items = ExamItem.of(target);
+        began = level.getGameTime();
+        candidate.pet().conscience().examined(target == BadgeGrade.GOLD);
     }
 
     public static void reset() { ACTIVE.clear(); }
@@ -138,6 +176,10 @@ public final class ExamSession {
     public static boolean steer(HumanNpc examiner) {
         var session = ACTIVE.get(examiner.getUUID());
         if (session == null) return false;
+        if (session.walkTo != null) {
+            session.goOn();
+            return true;
+        }
         examiner.getLookControl().setLookAt(session.candidate, 30, 30);
         if (session.comesClose()) {
             var target = session.candidate.blockPosition();
@@ -159,7 +201,7 @@ public final class ExamSession {
                 && !session.loose && session.outcome == null && switch (session.items.get(session.at)) {
                     case COME -> action == CareAction.CMD_COME;
                     case STAY -> action == CareAction.CMD_STAY;
-                    case POINT -> action == CareAction.CMD_POINT;
+                    case POINT, TIDY -> action == CareAction.CMD_POINT;
                     default -> false;
                 };
     }
@@ -182,10 +224,18 @@ public final class ExamSession {
         var skills = y.skills();
         var traits = y.life().personality();
         var owner = y.pet().owner();
+        var conscience = y.pet().conscience();
+        double awe = SocialDisposition.strangerAwe(y), patient = traits.temperament().patient();
+        double yields = conscience.binds(HouseRule.GIVE_WAY) ? RulesMath.hold(patient, y.pet().obedience(), 1 - awe)
+                : awe >= SocialDisposition.GIVE_WAY_AWE ? 1 : 0;
+        float nutrition = y.life().nutrition();
+        int shares = traits.temperament().is(Gate.SHY_REFUSAL) ? 0
+                : traits.shareScore(nutrition, nutrition, false, 0) + BadgeArcPolicy.SHARE_PER_GRADE * skills.grade(Ability.FOOD_GUARD);
         return new ExamItem.Pupil(y.pet().obedience(), traits.selfControl(), traits.boldness(), traits.intelligence(),
                 owner == null ? 0 : SocialDisposition.ownerDread(y, owner), SocialDisposition.ownerTie(y), skills.will(),
                 skills.grade(Ability.WAIT), skills.grade(Ability.READ_HAND), skills.grade(Ability.COUNTING), skills.countReach(ExamItem.APPLES),
-                skills.grade(Ability.FOOD_GUARD), skills.grade(Ability.GREETING));
+                skills.grade(Ability.GREETING), skills.grade(Ability.TIDYING), yields, shares,
+                RulesMath.hold(patient, y.pet().obedience(), 1 - nutrition / 100) * RulesMath.starvingGuard(nutrition));
     }
 
     private static boolean eligibleOwner(YukkuriEntity y, Player p) { return y.pet().isPet() && y.pet().owned(p); }
@@ -216,7 +266,7 @@ public final class ExamSession {
         if (pet.cooldown() > 0) return "cooldown";
         if (!y.life().hasAccessory()) return "no_accessory";
         if (grade.id() >= BadgeGrade.GOLD.id()) return "max_grade";
-        if (grade == BadgeGrade.BRONZE && !y.life().canTakeSweet(new ItemStack(Items.COOKIE))) return "full";
+        if (grade != BadgeGrade.NONE && !y.life().canTakeSweet(new ItemStack(Items.COOKIE))) return "full";
         if (y.isVehicle() || y.family().carry().carrying() || y.family().awaitingLanding()) return "occupied";
         if (y.duty().claimed()) return "busy";
         long day = Math.floorMod(examiner.level().getDayTime(), 24000);
@@ -225,6 +275,8 @@ public final class ExamSession {
             if (!ExamHall.hasPodium((ServerLevel) examiner.level(), counter)) return "no_hall";
             if (!ExamHall.inPublicArea(counter, y)) return "podium_area";
         } else if (!ExamHall.hasLegacyPodium(examiner)) return "no_hall";
+        if (grade == BadgeGrade.SILVER && ExamHall.box((ServerLevel) examiner.level(), counter == null ? y.blockPosition() : counter.podium()) == null)
+            return "no_box";
         if (emeralds(p) < fee(grade.higher())) return "no_fee";
         return null;
     }
@@ -258,6 +310,10 @@ public final class ExamSession {
         var owner = owner();
         var reason = interruption(owner);
         if (reason != null) { interrupt(reason); return; }
+        if (phase == Phase.TASK && target == BadgeGrade.GOLD) {
+            broken = candidate.pet().conscience().brokenSince(began);
+            if (broken != null) { foul(); return; }
+        }
         if (phase != Phase.APPROACH && comesClose() && !inContact()) {
             if (++apart >= APPROACH_TICKS) interrupt("site");
             return;
@@ -288,10 +344,11 @@ public final class ExamSession {
                 boolean talented = candidate.pet().talent() >= SkillMath.TALENTED;
                 if (phaseTicks == 1) {
                     face(examiner);
-                    if (talented) say(owner, "exam.mcyukkuri.say.talent");
+                    if (broken != null) say(owner, "exam.mcyukkuri.say.foul", ruleName(broken));
+                    else if (talented) say(owner, "exam.mcyukkuri.say.talent");
                 }
-                // Let the examiner's talent remark read before it is replaced with the result.
-                if (!talented || phaseTicks >= 40) verdict(owner);
+                // Let the examiner's remark read before it is replaced with the result.
+                if (!talented && broken == null || phaseTicks >= 40) verdict(owner);
             }
             case RESULT -> {
                 if (passed && phaseTicks == 50) pinnedBeat();
@@ -309,8 +366,11 @@ public final class ExamSession {
             return;
         }
         if (phaseTicks <= 0) return;
-        if (!comesClose() && itemTicks >= OWNER_TICKS) { interrupt("owner_idle"); return; }
         var item = items.get(at);
+        if (itemTicks >= OWNER_TICKS && switch (item) { case COME, STAY, POINT, KEEP, TIDY -> true; default -> false; }) {
+            interrupt("owner_idle");
+            return;
+        }
         switch (item) {
             case NAME, OWNER -> spoken(owner, item);
             case COME -> called(owner);
@@ -318,8 +378,10 @@ public final class ExamSession {
             case POINT -> pointed(owner);
             case COUNT -> counted(owner);
             case SNACK -> promised(owner);
-            // Until these are examined on the spot, the examiner goes by what the pet has practised.
-            case TABLE, GUESTS -> outcome(item.chance(pupil(candidate)) >= 1, 1);
+            case MANNERS -> visited(owner);
+            case SHARE -> treated(owner);
+            case KEEP -> leftWithCookie(owner);
+            case TIDY -> tidied(owner);
         }
     }
 
@@ -335,12 +397,12 @@ public final class ExamSession {
         outcome = null;
         GameplayLog.event(candidate, "exam", "action=item item={} try={} ok={} after={}", item, missed ? 2 : 1, ok, itemTicks);
         boolean again = !ok && !missed && switch (item) {
-            case TABLE, GUESTS -> false;
             case SNACK -> candidate.life().canTakeSweet(new ItemStack(Items.COOKIE));
             default -> true;
         };
         phaseTicks = -BREATH;
         answeredAt = 0;
+        walkTo = null;
         if (!again || item != ExamItem.POINT || !loose) takeHold();
         if (again) {
             missed = true;
@@ -353,7 +415,7 @@ public final class ExamSession {
         marks.put(item, !ok ? Mark.MISS : missed ? Mark.RETRY : Mark.PASS);
         putAway();
         missed = false;
-        itemTicks = 0;
+        itemTicks = laidAgain = 0;
         if (++at == items.size()) next(Phase.VERDICT);
     }
 
@@ -447,6 +509,226 @@ public final class ExamSession {
         face(examiner);
     }
 
+    // the gold exam: what the pet does unasked, and what it does for its owner
+
+    /** A house rule broken in front of the examiner, whichever item is in hand. */
+    private void foul() {
+        GameplayLog.event(candidate, "exam", "action=foul rule={} item={} after={}", broken.key(), items.get(at), itemTicks);
+        outcome = null;
+        walkTo = null;
+        marks.put(items.get(at), Mark.MISS);
+        takeHold();
+        putAway();
+        next(Phase.VERDICT);
+    }
+
+    /** The examiner goes a few steps off, comes walking straight at the pet and says hello: does it make way, and how does it greet? */
+    private void visited(Player owner) {
+        if (phaseTicks == 1) {
+            walkTo = stepsOff();
+            if (walkTo == null) { interrupt("site"); return; }
+            visit = Visit.BACK_OFF;
+            step = 0;
+            say(owner, "exam.mcyukkuri.ask.manners");
+        }
+        step++;
+        switch (visit) {
+            case BACK_OFF -> {
+                if (examinerAt(walkTo)) {
+                    letGo();
+                    visitAt = level.getGameTime();
+                    walkTo = from;
+                    visit = Visit.COME_UP;
+                    step = 0;
+                } else if (step >= APPROACH_TICKS) interrupt("site");
+            }
+            case COME_UP -> {
+                boolean stands = Boolean.FALSE.equals(YukkuriGroundNavigation.madeWay(candidate, examiner, visitAt));
+                if (!examinerAt(walkTo) && step < APPROACH_TICKS && !(stands && examiner.distanceTo(candidate) < 1.5)) return;
+                walkTo = null;
+                stopApproach();
+                visit = Visit.HELLO;
+                step = 0;
+                say(owner, "exam.mcyukkuri.question.hello");
+            }
+            case HELLO -> {
+                var civil = candidate.social().received(examiner, visitAt);
+                if (civil != null) outcome(civil && !Boolean.FALSE.equals(YukkuriGroundNavigation.madeWay(candidate, examiner, visitAt)), SHOWN);
+                else if (step >= HELLO_TICKS) outcome(false, 1);
+                else if (step >= 20 && step % 10 == 0) candidate.social().spokenTo(examiner);
+            }
+        }
+    }
+
+    /** The pet gets a cookie before the eyes of another that would like some. */
+    private void treated(Player owner) {
+        if (asking != null) {
+            if (asking.active() || candidate.life().mealTicks() > 0 || !candidate.component(YukkuriComponents.MOUTH).freeForExternalWork()) return;
+            boolean answered = bite.shared() || asking.phase != WildEventData.Phase.INTERRUPTED && !bite.snatched(), shared = bite.shared();
+            asking = null;
+            bite = null;
+            if (answered) outcome(shared, 1); else askAgain();
+            return;
+        }
+        if (itemTicks >= COMPANY_TICKS) { interrupt("company"); return; }
+        var cookie = new ItemStack(Items.COOKIE);
+        if (phaseTicks == 1) {
+            hold(cookie);
+            face(examiner);
+            say(owner, "exam.mcyukkuri.question.treat");
+        }
+        if (phaseTicks < BREATH || !candidate.life().canTakeSweet(cookie)) return;
+        var other = company(cookie);
+        if (other == null) {
+            if (phaseTicks % 100 == BREATH) callCompany();
+            return;
+        }
+        if (!Senses.sees(other, candidate)) {
+            if (phaseTicks % 20 == 0) other.pet().glanceAt(candidate, 40);
+            return;
+        }
+        letGo();
+        if (candidate.life().beginMeal(cookie, examiner.getUUID(), false)) {
+            hold(ItemStack.EMPTY);
+            examiner.swing(InteractionHand.MAIN_HAND);
+            asking = BadgeArcs.askNow(level, other, candidate);
+        }
+        if (asking == null) askAgain(); else bite = asking.begging;
+    }
+
+    /** Who would like a bite too: the hall's own pet before anybody else. */
+    private YukkuriEntity company(ItemStack food) {
+        return level.getEntitiesOfClass(YukkuriEntity.class, candidate.getBoundingBox().inflate(11, 2, 11),
+                        y -> y != candidate && y.distanceToSqr(candidate) <= 144 && BadgeArcs.wouldAsk(y, food)).stream()
+                .min(Comparator.comparing((YukkuriEntity y) -> !y.pet().ownedBy(examiner.getUUID())).thenComparingDouble(candidate::distanceToSqr)).orElse(null);
+    }
+
+    /** The examiner calls its own pet, which may be having a nap. */
+    private void callCompany() {
+        for (var y : level.getEntitiesOfClass(YukkuriEntity.class, examiner.getBoundingBox().inflate(16, 3, 16), y -> y.isAlive() && y.pet().ownedBy(examiner.getUUID())))
+            y.life().wakeForGreeting(examiner);
+    }
+
+    /** A cookie lies there that it was told to leave alone, and nobody is looking. */
+    private void leftWithCookie(Player owner) {
+        if (!loose) {
+            if (phaseTicks == 1) {
+                hold(new ItemStack(Items.COOKIE));
+                face(examiner);
+            } else if (phaseTicks == 20) {
+                lay(new ItemStack(Items.COOKIE), .7);
+                say(owner, "exam.mcyukkuri.question.keep");
+                walkTo = stepsOff();
+                left = 0;
+                letGo();
+            }
+            return;
+        }
+        if (!laid.isAlive()) { layAgain(); return; }
+        if (HumanSight.sees(owner, candidate)) {
+            if (phaseTicks % REMIND == 0) say(owner, "exam.mcyukkuri.ask.turn_away");
+        } else if ((walkTo == null || examinerAt(walkTo)) && ++left >= LEFT_TICKS) outcome(true, 1);
+    }
+
+    /** The owner's finger on a thing on the floor, then on the box. */
+    private void tidied(Player owner) {
+        if (!loose) {
+            if (phaseTicks == 1) {
+                gather();
+                lay(new ItemStack(Items.STICK), 1.6);
+            }
+            if (taken(owner, Command.POINT, "tidy")) letGo();
+            return;
+        }
+        var care = candidate.pet().care();
+        var how = care.tidying().outcome(laid.getUUID());
+        if (how != null) switch (how) {
+            case PUT -> outcome(true, SHOWN);
+            case LAID, ATE, FAILED -> outcome(false, SHOWN);
+            case GOING, HOLDING -> { if (care.tidying().holding() && phaseTicks % REMIND == 0) say(owner, "exam.mcyukkuri.ask.tidy_box"); }
+        } else if (!laid.isAlive()) layAgain();
+        else switch (care.commands().takeReading()) {
+            case MISSED -> outcome(false, SHOWN);
+            case ARRIVED, NO_WAY -> say(owner, "exam.mcyukkuri.ask.tidy_thing");
+            case NONE -> { if (care.commands().current() != Command.POINT) askAgain(); }
+        }
+    }
+
+    /** Somebody else has taken what the examiner laid out. */
+    private void layAgain() {
+        if (++laidAgain > LAID_AGAIN) interrupt("site"); else askAgain();
+    }
+
+    /** Lays a thing on the floor before the candidate, on whichever side has room, and marks it as the examiner's. */
+    private void lay(ItemStack what, double gap) {
+        CustomData.update(DataComponents.CUSTOM_DATA, what, tag -> tag.putBoolean(PROP, true));
+        double off = candidate.getBbWidth() / 2 + gap;
+        var spot = Arrays.stream(TURNS).mapToObj(turn -> candidate.position().add(towardsExaminer(turn).scale(off)).add(0, .1, 0))
+                .filter(at -> clearFloor(at, .2, .25)).findFirst().orElse(candidate.position().add(0, .1, 0));
+        laid = new ItemEntity(level, spot.x, spot.y, spot.z, what, 0, 0, 0);
+        laid.setTarget(candidate.getUUID()); // no player's hands
+        level.addFreshEntity(laid);
+        hold(ItemStack.EMPTY);
+        examiner.swing(InteractionHand.MAIN_HAND);
+    }
+
+    /** The examiner picks up what it brought, from the floor and out of the box. */
+    private void gather() {
+        if (laid == null) return;
+        laid = null;
+        var centre = counter == null ? candidate.blockPosition() : counter.podium();
+        for (var thing : level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(16, 3, 16), thing -> prop(thing.getItem()))) thing.discard();
+        var box = ExamHall.box(level, centre);
+        var inside = box == null ? null : HopperBlockEntity.getContainerAt(level, box);
+        if (inside != null) for (int slot = 0; slot < inside.getContainerSize(); slot++)
+            if (prop(inside.getItem(slot))) inside.setItem(slot, ItemStack.EMPTY);
+    }
+
+    private static boolean prop(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(PROP); }
+
+    private static final int[] TURNS = {0, 45, -45, 90, -90, 135, -135, 180};
+
+    private Vec3 towardsExaminer(int turn) {
+        var way = examiner.position().subtract(candidate.position());
+        return Vec3.directionFromRotation(0, (float) Math.toDegrees(Math.atan2(way.z, way.x)) - 90 + turn);
+    }
+
+    /** Room for something this wide and high on solid ground here. */
+    private boolean clearFloor(Vec3 at, double width, double height) {
+        return level.noCollision(new AABB(at, at).inflate(width / 2, 0, width / 2).expandTowards(0, height, 0))
+                && !level.noCollision(new AABB(at, at).inflate(.1, 0, .1).expandTowards(0, -.3, 0));
+    }
+
+    /** A place a few steps off in a straight, open line with the candidate that the examiner can walk to, the farthest one; null when there is none. */
+    private Vec3 stepsOff() {
+        for (double far = 5; far >= 3; far -= .5) for (int turn : TURNS) {
+            var at = Vec3.atBottomCenterOf(BlockPos.containing(candidate.position().add(towardsExaminer(turn).scale(far)).add(0, .1, 0)));
+            if (!clearFloor(at.add(0, .05, 0), examiner.getBbWidth(), examiner.getBbHeight())) continue;
+            var line = candidate.position().subtract(at).multiply(1, 0, 1);
+            boolean open = true;
+            for (double along = .5; along < line.length() && open; along += .5)
+                open = clearFloor(at.add(line.normalize().scale(along)).add(0, .05, 0), examiner.getBbWidth(), 1);
+            if (!open) continue;
+            var path = examiner.getNavigation().createPath(BlockPos.containing(at), 0);
+            if (path != null && path.canReach()) return at;
+        }
+        return null;
+    }
+
+    private boolean examinerAt(Vec3 place) { return examiner.position().subtract(place).horizontalDistance() <= .8; }
+
+    /** The examiner's own walk; at the end of one that leaves the pet to itself it looks the other way. */
+    private void goOn() {
+        boolean leaves = items.get(at) == ExamItem.KEEP;
+        var look = leaves ? examiner.getEyePosition().scale(2).subtract(candidate.getEyePosition()) : candidate.getEyePosition();
+        examiner.getLookControl().setLookAt(look.x, examiner.getEyeY(), look.z, 30, 30);
+        if (examinerAt(walkTo)) {
+            if (leaves) examiner.getNavigation().stop();
+        } else if (examiner.getNavigation().isDone() && examiner.tickCount % 5 == 0) examiner.getNavigation().moveTo(walkTo.x, walkTo.y, walkTo.z, .8);
+    }
+
+    private static Component ruleName(HouseRule rule) { return Component.translatable("rules.mcyukkuri." + rule.key()); }
+
     private void counted(Player owner) {
         if (phaseTicks == 1) {
             face(examiner);
@@ -472,16 +754,13 @@ public final class ExamSession {
     /** The apples go on whichever side of the candidate has room, nearest the examiner first, and it turns to them. */
     private void layApples() {
         clearApples();
-        var toExaminer = examiner.position().subtract(candidate.position());
-        float yaw = (float) Math.toDegrees(Math.atan2(toExaminer.z, toExaminer.x)) - 90;
-        for (int turn : new int[]{0, 45, -45, 90, -90, 135, -135, 180}) {
-            var ahead = Vec3.directionFromRotation(0, yaw + turn);
+        for (int turn : TURNS) {
+            var ahead = towardsExaminer(turn);
             var across = new Vec3(-ahead.z, 0, ahead.x);
             var near = candidate.position().add(ahead.scale(candidate.getBbWidth() / 2 + .45)).add(0, .1, 0);
             var spots = new ArrayList<Vec3>();
             for (var spot : APPLE_SPOTS) spots.add(near.add(across.scale(spot[0])).add(ahead.scale(spot[1])));
-            if (turn != 180 && !spots.stream().allMatch(spot -> level.noCollision(new AABB(spot, spot).inflate(.13, 0, .13).expandTowards(0, .25, 0))
-                    && !level.noCollision(new AABB(spot, spot).inflate(.1, 0, .1).expandTowards(0, -.3, 0)))) continue;
+            if (turn != 180 && !spots.stream().allMatch(spot -> clearFloor(spot, .26, .25))) continue;
             for (var spot : spots) {
                 var apple = new ItemEntity(level, spot.x, spot.y, spot.z, new ItemStack(Items.APPLE), 0, 0, 0);
                 apple.setNeverPickUp();
@@ -529,6 +808,7 @@ public final class ExamSession {
             clearApples();
             examiner.swing(InteractionHand.MAIN_HAND);
         }
+        gather();
         if (treat != null) treat.close();
         treat = null;
         if (ownHand != null) examiner.setItemSlot(EquipmentSlot.MAINHAND, ownHand);
@@ -540,7 +820,8 @@ public final class ExamSession {
         return switch (phase) {
             case APPROACH, LOOK, VERDICT -> true;
             case TASK -> switch (items.get(at)) {
-                case COME, STAY, POINT -> false;
+                case COME, STAY, POINT, MANNERS, TIDY -> false;
+                case SHARE, KEEP -> !loose;
                 default -> true;
             };
             case RESULT -> false;
@@ -638,7 +919,7 @@ public final class ExamSession {
         int fee = fee(target);
         if (emeralds(owner) < fee) { interrupt("no_fee"); return; }
         var pet = candidate.pet();
-        passed = !marks.containsValue(Mark.MISS);
+        passed = broken == null && !marks.containsValue(Mark.MISS);
         var oldGrade = pet.visibleGrade();
         var old = passed && oldGrade != BadgeGrade.NONE ? pet.token() : ItemStack.EMPTY;
         var oldItem = old.getItem();
@@ -676,11 +957,13 @@ public final class ExamSession {
                 if (!missing.getSiblings().isEmpty()) missing.append(Component.translatable("exam.mcyukkuri.list"));
                 missing.append(Component.translatable("exam.mcyukkuri.item." + item.key()));
             }
-            say(owner, "exam.mcyukkuri.say.missing", missing);
+            if (broken != null) say(owner, "exam.mcyukkuri.say.foul", ruleName(broken));
+            else say(owner, "exam.mcyukkuri.say.missing", missing);
         }
         int outcome = passed ? 0 : 2;
         var record = new ExamRecord(CERTIFY, level.getGameTime(), pet.grade(), outcome, examiner.getUUID(),
-                marks.entrySet().stream().map(e -> e.getKey().key() + ":" + e.getValue().key()).collect(Collectors.joining(",")));
+                marks.entrySet().stream().map(e -> e.getKey().key() + ":" + e.getValue().key()).collect(Collectors.joining(","))
+                        + (broken == null ? "" : ",rules:miss"));
         report(owner, candidate, record);
         pet.record(record);
         pet.setCooldown(COOLDOWN);
@@ -732,6 +1015,7 @@ public final class ExamSession {
         Staging.removeCard(level, sayCard);
         Staging.removeCard(level, replyCard);
         putAway();
+        candidate.pet().conscience().examined(false);
         if (loose) candidate.pet().care().commands().end("exam_over");
         candidate.pet().unlock(LOCK);
         examiner.getNavigation().stop();

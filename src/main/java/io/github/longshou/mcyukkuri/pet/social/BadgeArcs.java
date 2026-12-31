@@ -43,6 +43,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
@@ -113,15 +114,51 @@ public final class BadgeArcs {
                 && (allowMeal || e.life().mealTicks() == 0);
     }
 
-    /** Null when the arc could start; otherwise a short machine reason (shown by the admin command). */
-    public static String check(ServerLevel level, Arc arc, YukkuriEntity o, YukkuriEntity s, Player player, YukkuriEntity extra) {
+    /** Why these two cannot have anything to do with each other right now, or null. */
+    private static String apart(ServerLevel level, Arc arc, YukkuriEntity o, YukkuriEntity s) {
         if (o == s || !o.isAlive() || !s.isAlive() || o.level() != level || s.level() != level) return "invalid_pair";
-        if (!o.outing().permitsPerformance(arc.optionalPerformance()) || !s.outing().permitsPerformance(arc.optionalPerformance()))
-            return "outing_lead";
         if (!usable(o) || !WildEvents.available(o) || o.pet().conscience().confessionPending()) return "observer_unavailable";
         if (!subjectReady(s, arc == Arc.BEG_BITE) || s.pet().conscience().confessionPending()) return "subject_unavailable";
         if (!WildEventData.get(level).opportunitySlot(s.getUUID())) return "subject_in_scene";
-        if (o.distanceToSqr(s) > 144 || !Senses.sees(o, s)) return "not_in_sight";
+        return o.distanceToSqr(s) > 144 || !Senses.sees(o, s) ? "not_in_sight" : null;
+    }
+
+    /** Whether this one is free to come and ask for such a bite and wants it. */
+    public static boolean wouldAsk(YukkuriEntity e, ItemStack food) {
+        return usable(e) && WildEvents.available(e) && !e.pet().conscience().confessionPending() && BegBite.ready(e) && BegBite.unwilling(e, food) == null;
+    }
+
+    /** A person has just handed {@code pet} a bite before the other's eyes: it asks for some now, whatever the two have had together of late. Null when it cannot. */
+    public static Scene askNow(ServerLevel level, YukkuriEntity beggar, YukkuriEntity pet) {
+        String reason = apart(level, Arc.BEG_BITE, beggar, pet);
+        if (reason == null) reason = BegBite.unable(beggar, pet);
+        var begging = reason == null ? BegBite.plan(beggar, pet) : null;
+        var scene = begging == null ? null : WildEventData.get(level).startForMember(Kind.BADGE_ARC, Arc.BEG_BITE.id,
+                GlobalPos.of(level.dimension(), beggar.blockPosition()), List.of(beggar.getUUID(), pet.getUUID()), null, pet.life()::prepareKindnessFood);
+        if (scene == null) {
+            GameplayLog.event(beggar, "badge", "begging refused subject={} reason={}", pet.getUUID(), reason == null ? "no_social_stand" : reason);
+            return null;
+        }
+        open(level, scene, "", begging, List.of(beggar, pet));
+        return scene;
+    }
+
+    private static void open(ServerLevel level, Scene scene, String variant, BegBite begging, List<YukkuriEntity> all) {
+        if (begging != null) {
+            scene.begging = begging;
+            begging.start(level, all.get(0), all.get(1));
+        }
+        scene.result = variant;
+        scene.responses = 0; scene.sourceCount = 0;
+        for (var e : all) { e.setPersistenceRequired(); e.social().stop(); }
+    }
+
+    /** Null when the arc could start; otherwise a short machine reason (shown by the admin command). */
+    public static String check(ServerLevel level, Arc arc, YukkuriEntity o, YukkuriEntity s, Player player, YukkuriEntity extra) {
+        String apart = apart(level, arc, o, s);
+        if (apart != null) return apart;
+        if (!o.outing().permitsPerformance(arc.optionalPerformance()) || !s.outing().permitsPerformance(arc.optionalPerformance()))
+            return "outing_lead";
         switch (arc) {
             case BEG_BITE -> { return BegBite.check(level, o, s); }
             case ENVY -> { if (grade(s) <= grade(o)) return "badge_not_higher"; }
@@ -174,13 +211,7 @@ public final class BadgeArcs {
             scene = data.start(Kind.BADGE_ARC, arc.id, origin, List.of(o.getUUID(), s.getUUID()), viewer, now, prepare);
         }
         if (scene == null) return null;
-        if (begging != null) {
-            scene.begging = begging;
-            begging.start(level, o, s);
-        }
-        scene.result = variant == null ? "" : variant;
-        scene.responses = 0; scene.sourceCount = 0;
-        for (var e : all) { e.setPersistenceRequired(); e.social().stop(); }
+        open(level, scene, variant == null ? "" : variant, begging, all);
         if (arc == Arc.PLEA && player != null) tell(level, player, "pet.mcyukkuri.badge.plea", o, true);
         return scene;
     }

@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.HumanWorld;
 import io.github.longshou.mcyukkuri.human.TownMarkers;
+import io.github.longshou.mcyukkuri.pet.Tidying;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -57,6 +58,16 @@ public final class ExamHall {
         var off = candidate.position().subtract(Vec3.atBottomCenterOf(counter.podium()));
         return Math.abs(off.y) <= 2.5 && off.horizontalDistanceSqr() <= FLOOR * FLOOR;
     }
+
+    /** The chest or barrel nearest to here on the exam floor, for the thing to be tidied away; null when there is none. */
+    static BlockPos box(ServerLevel level, BlockPos centre) {
+        BlockPos nearest = null;
+        for (var pos : BlockPos.betweenClosed(centre.offset(-REACH, -1, -REACH), centre.offset(REACH, 1, REACH)))
+            if (level.hasChunkAt(pos) && Tidying.isBox(level, pos) && (nearest == null || pos.distSqr(centre) < nearest.distSqr(centre)))
+                nearest = pos.immutable();
+        return nearest;
+    }
+    private static final int REACH = 7;
 
     static boolean hasLegacyPodium(HumanNpc examiner) {
         if (!(examiner.level() instanceof ServerLevel level)) return false;

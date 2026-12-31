@@ -30,6 +30,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -93,6 +94,9 @@ public final class Tidying implements MotorOwner {
     private Phase phase;
     private boolean ordered, beside, greedy;
     private ItemEntity target;
+    /** The thing the last errand was about, and how that went. */
+    private UUID lastThing;
+    private Step lastStep;
     private BlockPos box, lid, putIn;
     private Vec3 stand;
     private PlaceMouthItem placing;
@@ -116,7 +120,9 @@ public final class Tidying implements MotorOwner {
     /** An errand its owner's finger gave it, not yet over. */
     boolean ordered() { return phase != null && ordered; }
     /** It has the thing in its mouth and does not know yet where it goes. */
-    boolean holding() { return phase == Phase.HOLD; }
+    public boolean holding() { return phase == Phase.HOLD; }
+    /** What has come of this thing on its last errand; null when that was about something else. */
+    public Step outcome(UUID thing) { return thing.equals(lastThing) ? lastStep : null; }
     boolean carrying() { return !carried().isEmpty(); }
     /** It is already on its way to this very thing. */
     boolean fetching(ItemEntity thing) { return phase == Phase.TO_ITEM && target == thing; }
@@ -124,7 +130,7 @@ public final class Tidying implements MotorOwner {
     // ==== what can be tidied, and where ====
 
     /** A chest or barrel whose lid opens. */
-    static boolean isBox(Level level, BlockPos pos) {
+    public static boolean isBox(Level level, BlockPos pos) {
         var entity = level.getBlockEntity(pos);
         return entity instanceof BarrelBlockEntity || entity instanceof ChestBlockEntity && !ChestBlock.isChestBlockedAt(level, pos);
     }
@@ -172,6 +178,8 @@ public final class Tidying implements MotorOwner {
 
     private void start(ItemEntity thing, boolean byOrder) {
         target = thing;
+        lastThing = thing.getUUID();
+        lastStep = Step.GOING;
         ordered = byOrder;
         beside = greedy = false;
         box = null;
@@ -382,6 +390,7 @@ public final class Tidying implements MotorOwner {
 
     private Step over(Step how) {
         phase = null;
+        lastStep = how;
         if (pet.motor().owner() == this) pet.motor().cancel(this, "tidy_over");
         if (lid != null) lid(lid, false);
         itemWalk.stop();

@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.pet.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
+import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -12,6 +13,7 @@ import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
@@ -47,7 +49,7 @@ public final class BegBite {
     private UUID human;
     private ItemStack petFood, strayFood = ItemStack.EMPTY;
     private String result = "";
-    private boolean snatch, drivenOff;
+    private boolean snatch, drivenOff, sweet;
     private int duration;
 
     private BegBite(YukkuriEntity pet, double distance, Vec3 stand) {
@@ -65,15 +67,28 @@ public final class BegBite {
     }
 
     static String check(ServerLevel level, YukkuriEntity stray, YukkuriEntity pet) {
-        if (!ready(stray) || !ready(pet)) return "begging_unavailable";
-        if (!pet.family().canEatIndependently() || !pet.life().canOfferMeal()) return "no_shareable_serving";
-        if (stray.life().foodAtHand()) return "own_food_at_hand";
-        if (!BadgeArcPolicy.beggingHunger(stray.life().nutrition()) || !stray.life().canEat()) return "observer_not_hungry";
-        if (!stray.component(YukkuriComponents.MOUTH).freeForExternalWork() || !stray.life().seeksFood(pet.life().mouth()))
-            return "observer_cannot_take_serving";
+        String unable = unable(stray, pet);
+        if (unable != null) return unable;
         if (stray.social().remembersQuarrelWith(pet)) return "recent_quarrel";
         var seen = stray.pet().badgeLedger().get(pet.getUUID(), level.getGameTime());
         return seen != null && seen.sinceArc(level.getGameTime()) < 24000 ? "pair_cooling" : null;
+    }
+
+    /** Why {@code stray} cannot ask for the bite {@code pet} has now, apart from what the two have had together; null when it can. */
+    static String unable(YukkuriEntity stray, YukkuriEntity pet) {
+        if (!ready(stray) || !ready(pet)) return "begging_unavailable";
+        if (!pet.family().canEatIndependently() || !pet.life().canOfferMeal()) return "no_shareable_serving";
+        return unwilling(stray, pet.life().mouth());
+    }
+
+    /** Why {@code stray} does not want this food from another's mouth, or null when it does. */
+    static String unwilling(YukkuriEntity stray, ItemStack food) {
+        boolean sweet = Sweets.is(food);
+        if (!sweet && stray.life().foodAtHand()) return "own_food_at_hand";
+        if (!BadgeArcPolicy.begs(stray.life().nutrition(), sweet) || !stray.life().canEat() && !stray.life().canTakeSweet(food))
+            return "observer_not_hungry";
+        return !stray.component(YukkuriComponents.MOUTH).freeForExternalWork() || !stray.life().seeksFood(food)
+                ? "observer_cannot_take_serving" : null;
     }
 
     static BegBite plan(YukkuriEntity stray, YukkuriEntity pet) {
@@ -92,9 +107,14 @@ public final class BegBite {
         BadgeArcs.note(stray, pet, 0, now);
         stray.pet().badgeLedger().arc(pet.getUUID(), BadgeArcPolicy.Arc.BEG_BITE.id, now);
         petFood = mouth(pet);
+        sweet = Sweets.is(petFood);
         GameplayLog.event(stray, "badge", "beg approach pet={} stand={} spacing={} item={}", this.pet, stand, distance, petFood.getItem());
         Performances.play(stray, "body.beg_drool", Facts.of(""));
     }
+
+    /** The pet gave of its own bite. */
+    public boolean shared() { return result.equals("shared"); }
+    public boolean snatched() { return snatch; }
 
     private static ItemStack mouth(YukkuriEntity e) { return e.component(YukkuriComponents.MOUTH).stack(Purpose.KINDNESS); }
 
@@ -108,7 +128,7 @@ public final class BegBite {
             return;
         }
         if (beat != Beat.EAT && (stray.life().mealTicks() > 0
-                || stray.life().nutrition() >= 50 && !result.equals("shared") && !result.equals("snatched"))) {
+                || !BadgeArcPolicy.begs(stray.life().nutrition(), sweet) && !result.equals("shared") && !result.equals("snatched"))) {
             WildEvents.finish(level, scene, Phase.INTERRUPTED, "beggar_fed");
             return;
         }
@@ -256,7 +276,8 @@ public final class BegBite {
         var p = pet.life().personality();
         var view = SocialDisposition.contact(pet, stray);
         boolean kin = Bonds.careKin(pet, stray);
-        int share = p.shareScore(pet.life().nutrition(), stray.life().nutrition(), kin, view.closeness());
+        int share = p.shareScore(pet.life().nutrition(), stray.life().nutrition(), kin, view.closeness())
+                + BadgeArcPolicy.SHARE_PER_GRADE * pet.skills().grade(Ability.FOOD_GUARD);
         var helper = helper(level, pet);
         var answer = BadgeArcPolicy.begAnswer(pet.life().nutrition(), share, view.wariness(), p.temperament(), kin, helper != null);
         GameplayLog.event(pet, "badge", "beg answer stray={} answer={} hunger={} esteem={} wariness={} share={} closeness={}",

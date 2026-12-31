@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.human;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
 import io.github.longshou.mcyukkuri.play.PlayBlock;
 import io.github.longshou.mcyukkuri.play.PlayItem;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
@@ -111,7 +113,7 @@ public final class TownMarkers {
         start.discard();
         if (owner.attitude() != HumanNpc.Attitude.CARING) return;
         if (data.getInt("Slot") == 1 && !RandomSource.create(level.getSeed() ^ Mth.getSeed(home)).nextBoolean()) return;
-        var pet = HumanScenes.spawnYardPet(level, owner, start.position());
+        var pet = owner.badgeCounter() ? hallPet(level, owner, start.position()) : HumanScenes.spawnYardPet(level, owner, start.position());
         if (pet == null) {
             GameplayLog.event(owner, "npc-care", "action=yard_pet result=spawn_refused start={}", cell.toShortString());
             return;
@@ -121,6 +123,17 @@ public final class TownMarkers {
         if (data.contains("Crate", Tag.TAG_LIST)) owner.registerYardCrate(offset(start, data, "Crate"));
         GameplayLog.event(pet, "npc-care", "action=yard_pet result=spawned owner={} stage={} bowl={}",
                 owner.getUUID(), pet.family().stageId(), bowl.toShortString());
+    }
+
+    /** The badge hall keeps a pet of its own, with a bronze badge. When it is gone the clerk takes in another one the next day. */
+    static YukkuriEntity hallPet(ServerLevel level, HumanNpc clerk, Vec3 at) {
+        var pet = HumanScenes.spawnYardPet(level, clerk, at);
+        if (pet == null) return null;
+        pet.pet().issue(BadgeGrade.BRONZE, ExamSession.CERTIFY, clerk.getUUID());
+        var families = FamilyData.get(level);
+        families.register(pet);
+        families.recordBadge(pet.getUUID(), BadgeGrade.BRONZE.id(), level.getGameTime());
+        return pet;
     }
 
     private static CompoundTag data(Marker marker) {
