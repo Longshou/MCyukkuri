@@ -3736,7 +3736,10 @@
     {"id":"sc_soothe_recovered_owner_sis_1","event":"soothe_recovered","variant":"owner_sis","zh":"好啦！大姐姐最喜欢啦♪","ja":"やった！ おねえさん だいすき！","en":"Yay! Love big sister!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"sc_soothe_recovered_owner_master_1","event":"soothe_recovered","variant":"owner_master","zh":"和主人和好啦，好开心哦！","ja":"ごしゅじんと なかなおり、うれしい！","en":"Made up with master, so happy!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"sc_pet_praised_proud_owner_sis_1","event":"pet_praised","variant":"proud_owner_sis","zh":"大姐姐，{self}是不是最厉害！","ja":"おねえさん、いちばん えらい？","en":"Big sister, is {self} the best?","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"sc_pet_praised_relieved_owner_master_1","event":"pet_praised","variant":"relieved_owner_master","zh":"呼……主人没有讨厌{self}……","ja":"ふぅ…… ごしゅじん きらって なかった……","en":"Phew... master didn't hate {self}...","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"sc_pet_praised_relieved_owner_master_1","event":"pet_praised","variant":"relieved_owner_master","zh":"呼……主人没有讨厌{self}……","ja":"ふぅ…… ごしゅじん きらって なかった……","en":"Phew... master didn't hate {self}...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_forage_claim_cocky_2","event":"forage_claim","zh":"好甜好甜自己长出来的，归{self}！","ja":"あまあまは かってに はえてきたから、 {self}の！","en":"Sweet-sweets grew by themselves, so they are {self}'s!","basis":["P"],"status":"ready","shared_runtime":true,"variant":"cocky"},
+    {"id":"sc_forage_caught_defy_cocky_2","event":"forage_caught_defy","zh":"好甜好甜是自己长出来的！","ja":"あまあまは かってに はえてくるんだよ！","en":"Sweet-sweets grow by themselves!","basis":["P"],"status":"ready","shared_runtime":true,"variant":"cocky"},
+    {"id":"sc_forage_caught_defy_1","event":"forage_caught_defy","zh":"这是地里自己长出来的！","ja":"これは かってに はえてきたんだよ！","en":"This grew here by itself!","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {
