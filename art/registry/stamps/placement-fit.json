@@ -11,7 +11,7 @@
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "2bc724be417c99c026cce92cb414e02ed6ddfcb3",
       "standards/yukkuri-library/presentation/placement-fit/README.md": "c11382d4612c26f7d7dbc0fb0254231c665aacac",
-      "standards/yukkuri-library/presentation/placement-fit/SIDE-LOCKS.md": "3ce086c66e00e5e4c8227349e05f114a45f5a556",
+      "standards/yukkuri-library/presentation/placement-fit/SIDE-LOCKS.md": "72c5ede365c02e14ec5f623b86ce864238b06f7c",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "ad06279cbb46595cf8a368563a42867edeaafaaa",
       "standards/yukkuri-library/presentation/placement-fit/styles/alice.py": "6404b6717e4d72e05adfb4979b528ce46b675822",
       "standards/yukkuri-library/presentation/placement-fit/styles/build.py": "7d42438e8897c93f11fb1e814b478c273378a5d0",
@@ -79,7 +79,7 @@
       "standards/yukkuri-library/body-standard/features/hair-chains/": "6b17672a0da85fbf70435dce22b1866d2b65329bcc28843be56412e405681fa2",
       "standards/yukkuri-library/expressions/": "24e0ebd41654dcc14325b1b81442ee782ac50f968afefb90886270a2a38bdbf5",
       "standards/yukkuri-library/presentation/": "33f34cc971b906efcaa8bf426a8a18b0b69626d136092c33e0b996c12a16c514",
-      "standards/yukkuri-library/presentation/placement-fit/": "c80601a4202c7f2295bb6f9ec80faf008d2c4f9d4d456a18db872d34aa1461da",
+      "standards/yukkuri-library/presentation/placement-fit/": "ffe4bb59fe1d357bd5ec1dfb3c73dd41b78d10332fea37e78d6778bdfc96329f",
       "standards/yukkuri-library/presentation/placement-fit/styles/": "8d4243e79eeb9548150fd8a8ff8e0ab3c4339fc6e18ef6e83f5427d20304ffd9",
       "standards/yukkuri-library/subspecies/rare-forms/": "22f1b00fbc78a5ffe0a5c92d243ebed9d2ec716b290568b5fd6d18ba49fd939e",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "78c1c4e03581e2c0a03de8716f9654e5c32445875fb8bc71605b6e7da11e195f",
