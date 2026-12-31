@@ -50,6 +50,14 @@ public final class ExamHall {
                 ClipContext.Fluid.NONE, candidate)).getType() == HitResult.Type.MISS;
     }
 
+    /** How far from the podium an exam under way may range: the public floor, for calls and pointed places. */
+    private static final double FLOOR = 8;
+
+    static boolean onExamFloor(TownMarkers.BadgeCounter counter, YukkuriEntity candidate) {
+        var off = candidate.position().subtract(Vec3.atBottomCenterOf(counter.podium()));
+        return Math.abs(off.y) <= 2.5 && off.horizontalDistanceSqr() <= FLOOR * FLOOR;
+    }
+
     static boolean hasLegacyPodium(HumanNpc examiner) {
         if (!(examiner.level() instanceof ServerLevel level)) return false;
         long now = level.getGameTime();

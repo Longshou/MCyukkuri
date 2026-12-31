@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.exam.ExamItem;
 import org.joml.Matrix4f;
 
 /** Shared menu and HUD kit drawn from art/props/ui/author_shop_ui.py. */
@@ -121,6 +122,18 @@ public final class GuiKit {
     public static MutableComponent gradeName(int grade) {
         int id = BadgeGrade.of(grade).id();
         return Component.translatable("badge.mcyukkuri.profile.grade." + id).withStyle(s -> s.withColor(GRADE_TEXT[id] & 0xffffff));
+    }
+
+    /** How ready a pet is for each item of this badge, item by item. */
+    public static MutableComponent readiness(BadgeGrade target, int packed) {
+        var text = Component.empty();
+        var items = ExamItem.of(target);
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) text.append(" · ");
+            text.append(Component.translatable("exam.mcyukkuri.item." + items.get(i).key())).append(" ")
+                    .append(Component.translatable("exam.mcyukkuri.ready." + ExamItem.unpack(packed, i).key()));
+        }
+        return text;
     }
 
     /** Keeps vanilla click handling and narration while drawing the shared action sprites. */

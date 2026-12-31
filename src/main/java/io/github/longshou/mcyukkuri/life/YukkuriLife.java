@@ -4288,6 +4288,7 @@ public final class YukkuriLife {
                 : bowlStand.reaches(entity))) return false;
         foodChoice = Choice.ALLOW;
         permissionWait = 0;
+        entity.pet().lessons().performed(Ability.WAIT, true);
         GameplayLog.event(entity, "rules", "permitted rule=no_eating_unasked owner={} source={}", owner.getUUID(), GameplayLog.at(contact));
         seekFood();
         return true;

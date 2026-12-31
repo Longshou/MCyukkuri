@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.badge.BadgeMenu;
 import io.github.longshou.mcyukkuri.cognition.Ability;
+import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.cognition.SkillMath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
@@ -171,6 +172,10 @@ public final class BadgeScreen extends AbstractContainerScreen<BadgeMenu> {
         if (menu.value(BadgeMenu.Data.PREDATOR) == 1)
             g.drawString(font, Component.translatable("predator.mcyukkuri.control_state", Component.translatable("predator.mcyukkuri.order."+menu.value(BadgeMenu.Data.PREDATOR_ORDER)),
                     Component.translatable("predator.mcyukkuri.obedient."+menu.value(BadgeMenu.Data.OBEDIENT))), PROFILE_X, 71, INK, false);
+        else if (menu.value(BadgeMenu.Data.OWNED) == 1 && grade < BadgeGrade.GOLD.id()) {
+            var next = BadgeGrade.of(grade).higher();
+            line(g, 71, "next", GuiKit.gradeName(next.id()), GuiKit.readiness(next, menu.value(BadgeMenu.Data.READINESS)));
+        }
         if (menu.value(BadgeMenu.Data.NEGLECT) > 0 || menu.value(BadgeMenu.Data.OWNER_STATE) > 0) line(g, 81, "owner_line",
                 level(menu.value(BadgeMenu.Data.NEGLECT)), Component.translatable("badge.mcyukkuri.profile.owner_state." + menu.value(BadgeMenu.Data.OWNER_STATE)));
         g.drawString(font, Component.translatable("pet.mcyukkuri.profile.parent_badges", parentBadge(menu.value(BadgeMenu.Data.MOTHER_BADGE)),

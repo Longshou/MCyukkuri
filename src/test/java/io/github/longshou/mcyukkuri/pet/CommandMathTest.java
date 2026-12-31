@@ -138,4 +138,21 @@ final class CommandMathTest {
         assertTrue(CommandMath.nestHold(false, 0, 10) > CommandMath.nestHold(false, 0, 90), "a restless pet rests longer, a steady one less");
         assertTrue(CommandMath.nestSpeed(true) < CommandMath.nestSpeed(false));
     }
+
+    @Test
+    void onlyAnUnrulyBoldAndUnafraidPetIgnoresACall() {
+        assertEquals(0, CommandMath.defiance(100, 100, 0, 0));
+        assertEquals(0, CommandMath.defiance(0, 100, 1, 0), "one in dread comes");
+        assertTrue(CommandMath.defiance(50, 50, 0, .5) < .2, "an ordinary pet nearly always comes");
+        assertTrue(CommandMath.defiance(10, 90, 0, .1) > .6);
+    }
+
+    @Test
+    void waitingLessonsKeepAPetWhereItWasTold() {
+        assertEquals(.5, CommandMath.straying(50, 50, 0), 1e-9);
+        for (int grade = 1; grade <= 3; grade++)
+            assertTrue(CommandMath.straying(20, 20, grade) < CommandMath.straying(20, 20, grade - 1));
+        assertEquals(0, CommandMath.straying(0, 0, 3));
+        assertTrue(CommandMath.strayAfter(0, 0) >= 40 && CommandMath.strayAfter(100, 1) <= 160);
+    }
 }

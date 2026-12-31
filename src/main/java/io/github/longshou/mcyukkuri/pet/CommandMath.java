@@ -96,6 +96,14 @@ public final class CommandMath {
         return 10 + (int) ((100 - selfControl) / 100.0 * 50 * Math.clamp(roll, 0, 1));
     }
 
+    /**
+     * The chance that a called pet turns its head away: only one that is disobedient, bold, unafraid of its owner and not tied to it,
+     * all at once, is likely to.
+     */
+    public static double defiance(int obedience, int boldness, double dread, double tie) {
+        return Math.clamp(1 - obedience / 100.0, 0, 1) * Math.clamp(boldness / 100.0, 0, 1) * (1 - Math.clamp(dread, 0, 1)) * (1 - .8 * Math.clamp(tie, 0, 1));
+    }
+
     // follow
 
     /** How independent a body is, 0 (clinging, timid) to 1 (bold, loose): the same reading the outing escort uses. */
@@ -135,6 +143,23 @@ public final class CommandMath {
 
     /** The tick of the stay at which a restless pet starts to fidget (about half way, later the more self control it has). */
     public static int fidgetAt(int stay, int selfControl) { return (int) (stay * (.45 + .4 * Math.clamp(selfControl, 0, 100) / 100.0)); }
+
+    /** The owner has walked off from a staying pet once it is this far away. */
+    public static final double LEFT_ALONE = 4;
+
+    /**
+     * The chance that a pet does not keep to its spot once its owner walks off: even odds for an ordinary one nobody has taught to wait,
+     * less with every grade of waiting, none for a practised one.
+     */
+    public static double straying(int obedience, int selfControl, int waitGrade) {
+        return Math.sqrt(distraction(obedience, selfControl)) * (1 - Math.clamp(waitGrade, 0, 3) / 3.0);
+    }
+
+    /** Ticks from the owner walking off until a pet that will not keep to its spot leaves it (2 to 8 seconds, later with self control). */
+    public static int strayAfter(int selfControl, double roll) { return 40 + (int) (Math.clamp(selfControl, 0, 100) * .6 + 60 * roll); }
+
+    /** A stay this long is waiting learnt by doing (half a minute). */
+    public static final int STAY_LEARNT = 600;
 
     // nest
 
