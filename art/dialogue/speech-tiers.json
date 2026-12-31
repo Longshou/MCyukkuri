@@ -236621,6 +236621,2066 @@
       "variant": "proud"
     },
     {
+      "id": "reimu.young.sc_person_insolent_near_cocky_2",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "くそどれい、 かってに はえてきたよ！",
+      "chinese": "粪奴隶自己长出来了哟！",
+      "english": "A stupid slave grew all by itself!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_person_insolent_near_cocky_3",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "あたらしい くそどれい？ れいみゅに あまあま もってきてね！",
+      "chinese": "新的粪奴隶？给灵缪献上好甜好甜！",
+      "english": "A new slave? Bring Reimu sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_person_insolent_near_cocky_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "まりちゃの くそどれいが はえてきたのじぇ！",
+      "chinese": "麻里恰的粪奴隶长出来了诺杰！",
+      "english": "Marisa's stupid slave has grown!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_person_insolent_near_cocky_3",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "まりちゃに あまあまを ささげるのじぇ！",
+      "chinese": "向麻里恰进献好甜好甜诺杰！",
+      "english": "Offer sweet-sweets to Marisa!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.young.sc_person_insolent_near_cocky_2",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "くそどれいが はえてきたわ。 とかいはじゃ ないわね。",
+      "chinese": "长出来一个粪奴隶，真不都会派哇。",
+      "english": "A stupid slave grew here. How rustic.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.young.sc_person_insolent_near_cocky_3",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "くそどれい、 あまあまは？",
+      "chinese": "粪奴隶，好甜好甜呢？",
+      "english": "Slave, where are the sweet-sweets?",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.young.sc_person_insolent_near_cocky_2",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "むきゅ、 ここは くそどれいが はえるのね。",
+      "chinese": "姆啾，这里会长粪奴隶。",
+      "english": "Mukyu, slaves grow here.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.young.sc_person_insolent_near_cocky_3",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "くそどれいは あまあまを はこぶために はえるの。",
+      "chinese": "粪奴隶是长出来搬好甜好甜的。",
+      "english": "Slaves grow to carry sweet-sweets.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.young.sc_person_insolent_near_cocky_2",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "くそどれい、 はえてきたみゃ！",
+      "chinese": "粪奴隶长出来了喵！",
+      "english": "A stupid slave grew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.young.sc_person_insolent_near_cocky_3",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "あまあま！ はやく もってくるみゃ！",
+      "chinese": "好甜好甜！快拿来喵！",
+      "english": "Sweet-sweets! Bring them!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.young.sc_person_insolent_near_cocky_2",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "くそどれいが はえてきた みょん。",
+      "chinese": "粪奴隶长出来了咪呦。",
+      "english": "A stupid slave has grown.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.young.sc_person_insolent_near_cocky_3",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "あまあまが あるなら きても いい みょん。",
+      "chinese": "有好甜好甜才准过来咪呦。",
+      "english": "Come closer only with sweet-sweets.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.young.sc_person_insolent_near_cocky_2",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "ちーんぽ！ くそどれいが はえてきた！",
+      "chinese": "金寶！粪奴隶长出来了！",
+      "english": "A stupid slave has grown!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.young.sc_person_insolent_near_cocky_3",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "ちーんぽ！ あまあまを だせ！",
+      "chinese": "金寶！好甜好甜交出来！",
+      "english": "Hand over the sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_person_insolent_near_cocky_2",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "うー、 れみぃの くそどれいが はえてきた どー！",
+      "chinese": "呜——蕾米的粪奴隶长出来了咚！",
+      "english": "Uu, Remi's stupid slave has grown!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_person_insolent_near_cocky_3",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "うー、 あまあまを さがしてくる どー！",
+      "chinese": "呜——去找好甜好甜来咚！",
+      "english": "Uu, go find sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.young.sc_person_insolent_near_cocky_2",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "うー、 くそどれいが はえてきた！",
+      "chinese": "呜——长出来一个粪奴隶！",
+      "english": "Uu, a stupid slave grew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.young.sc_person_insolent_near_cocky_3",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_insolent_near"
+      ],
+      "japanese": "くそどれい、 あまあま だしてよ！",
+      "chinese": "粪奴隶，变出好甜好甜来哦！",
+      "english": "Slave, make sweet-sweets appear!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_person_insolent_food_cocky_2",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "くそどれいが あまあま もって はえてきたよ！",
+      "chinese": "粪奴隶带着好甜好甜长出来了！",
+      "english": "A slave grew with sweet-sweets on it!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_person_insolent_food_cocky_3",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "あまあまを おいたら、 もう いっていいよ。",
+      "chinese": "好甜好甜放下，你可以走了哟。",
+      "english": "Put down the sweet-sweets and you may go.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_person_insolent_food_cocky_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "それは まりちゃに はえてきた あまあまなのじぇ！",
+      "chinese": "那是长给麻里恰的好甜好甜杰！",
+      "english": "Those sweet-sweets grew for Marisa!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_person_insolent_food_cocky_3",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "くそどれい、 あまあまを はやく ささげるのじぇ！",
+      "chinese": "粪奴隶，好甜好甜快献上来诺杰！",
+      "english": "Slave, offer up the sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.young.sc_person_insolent_food_cocky_2",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "あまあまは ありすの ために はえてきたのよ！",
+      "chinese": "好甜好甜是长给爱丽丝的哇！",
+      "english": "The sweet-sweets grew for Alice!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.young.sc_person_insolent_food_cocky_3",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "くそどれい、 あまあまは はやく だすものよ！",
+      "chinese": "粪奴隶，好甜好甜要快点端哇！",
+      "english": "Slave, serve sweet-sweets faster!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.young.sc_person_insolent_food_cocky_2",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "むきゅ、 くそどれいに あまあまが はえたわ。",
+      "chinese": "姆啾，粪奴隶身上长好甜好甜了。",
+      "english": "Mukyu, sweet-sweets grew on the slave.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.young.sc_person_insolent_food_cocky_3",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "あまあまは けんじゃの もの。 くそどれいは さがって。",
+      "chinese": "好甜好甜归贤者，粪奴隶退下。",
+      "english": "The sweet-sweets are the sage's. Slave, step back.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.young.sc_person_insolent_food_cocky_2",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "あまあま はえてきたみゃ！ はやく ちょうだい！",
+      "chinese": "好甜好甜长出来了喵！快给！",
+      "english": "Sweet-sweets grew! Give!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.young.sc_person_insolent_food_cocky_3",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "くそどれい、 あまあま なげるみゃ！",
+      "chinese": "粪奴隶，好甜好甜丢过来喵！",
+      "english": "Slave, throw the sweet-sweets here!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.young.sc_person_insolent_food_cocky_2",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "あまあまが はえてきた。 ようむの みょん。",
+      "chinese": "好甜好甜长出来了，归妖梦咪呦。",
+      "english": "Sweet-sweets grew. They are Youmu's.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.young.sc_person_insolent_food_cocky_3",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "くそどれい、 あまあまを おいていく みょん。",
+      "chinese": "粪奴隶，好甜好甜留下咪呦。",
+      "english": "Slave, leave the sweet-sweets.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.young.sc_person_insolent_food_cocky_2",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "ちーんぽ！ くそどれいに あまあまが はえた！",
+      "chinese": "金寶！粪奴隶长好甜好甜了！",
+      "english": "The slave grew sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.young.sc_person_insolent_food_cocky_3",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "ちーんぽ！ あまあまを ささげろ！",
+      "chinese": "金寶！好甜好甜献上来！",
+      "english": "Offer up the sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_person_insolent_food_cocky_2",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "うー、 くそどれいから あまあまが はえた どー！",
+      "chinese": "呜——粪奴隶长出好甜好甜了咚！",
+      "english": "Uu, the slave sprouted sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_person_insolent_food_cocky_3",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "うー、 あまあまを もってくる どー！",
+      "chinese": "呜——好甜好甜端过来咚！",
+      "english": "Uu, bring the sweet-sweets here!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.young.sc_person_insolent_food_cocky_2",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "くそどれいに あまあまが はえてるよ！",
+      "chinese": "粪奴隶长好甜好甜了哦！",
+      "english": "The slave grew sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.young.sc_person_insolent_food_cocky_3",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_insolent_food"
+      ],
+      "japanese": "あまあまは ふらんの！ もういっこ はやしてきて！",
+      "chinese": "好甜好甜给芙兰，你去再长一个！",
+      "english": "Those are Flan's! Go grow another!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_person_insolent_refuse_cocky_2",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_insolent_refuse"
+      ],
+      "japanese": "くそどれいの くせに、 れいみゅを おいはらうの！",
+      "chinese": "区区粪奴隶，还敢赶灵缪！",
+      "english": "A mere slave dares to chase Reimu off!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_person_insolent_refuse_cocky_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_insolent_refuse"
+      ],
+      "japanese": "くそどれいの くせに なまいきなのじぇ！",
+      "chinese": "区区粪奴隶，竟敢赶麻里恰诺杰！",
+      "english": "A mere slave, how cheeky!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_person_insolent_refuse_cocky_2",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_insolent_refuse"
+      ],
+      "japanese": "うー、 くそどれいの くせに なまいき だどー！",
+      "chinese": "呜——区区粪奴隶，放肆咚！",
+      "english": "Uu, a mere slave, how insolent!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.baby.sc_food_found_cocky_1",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あみゃあみゃ はえてきちゃ！ れいみゅの！",
+      "chinese": "搞甜搞甜长出来惹！灵缪的！",
+      "english": "Sweet-sweets grew! Reimu's!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.juvenile.sc_food_found_cocky_2",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あまあまが かってに はえてきたよ！",
+      "chinese": "好甜好甜自己长出来了哟！",
+      "english": "Sweet-sweets grew all by themselves!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.baby.sc_food_found_cocky_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あみゃあみゃ はえてきちゃのじぇ！",
+      "chinese": "好甜好甜长粗来惹杰！",
+      "english": "Sweet-sweets gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.juvenile.sc_food_found_cocky_2",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あまあまが はえてきたのじぇ！ まりちゃの ものなのじぇ！",
+      "chinese": "好甜好甜长出来了，归麻里恰诺杰！",
+      "english": "Sweet-sweets grew! They are Marisa's!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.baby.sc_food_found_cocky_1",
+      "species": "alice",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あみゃあみゃ はえてきちゃわ！",
+      "chinese": "搞甜搞甜长出来惹哇！",
+      "english": "Sweet-sweets gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.juvenile.sc_food_found_cocky_1",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "とかいはな あまあまが はえてきたわ！",
+      "chinese": "都会派的好甜好甜长出来了！",
+      "english": "Urbane sweet-sweets grew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.baby.sc_food_found_cocky_1",
+      "species": "patchouli",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "むきゅ！ あみゃあみゃ はえてきちゃ！",
+      "chinese": "姆啾！好甜好甜长粗来惹！",
+      "english": "Mukyu! Sweet-sweets gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.juvenile.sc_food_found_cocky_1",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "むきゅ、 あまあまは やっぱり かってに はえるのね。",
+      "chinese": "姆啾，好甜好甜果然会自己长。",
+      "english": "Mukyu, sweet-sweets do grow by themselves.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.baby.sc_food_found_cocky_1",
+      "species": "chen",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あみゃあみゃ！ はえてきちゃみゃ！",
+      "chinese": "好甜好甜！长出来惹喵！",
+      "english": "Sweet-sweets! They gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.juvenile.sc_food_found_cocky_1",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あまあま はえてきた！ わかったみゃ！",
+      "chinese": "好甜好甜长出来了！懂了喵！",
+      "english": "Sweet-sweets grew! Got it!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.baby.sc_food_found_cocky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あみゃあみゃ…… はえてきちゃ みょん！",
+      "chinese": "好甜好甜……长粗来惹咪呦！",
+      "english": "Sweet-sweets... they gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.juvenile.sc_food_found_cocky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あまあまが はえてきた。 ようむが さきに たべる みょん。",
+      "chinese": "好甜好甜长出来了，妖梦先吃咪呦。",
+      "english": "Sweet-sweets grew. Youmu eats first.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.baby.sc_food_found_cocky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "ちーんぽ！ あみゃあみゃ はえてきちゃ！",
+      "chinese": "金寶！搞甜搞甜长出来惹！",
+      "english": "Sweet-sweets gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.juvenile.sc_food_found_cocky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "ちーんぽ！ あまあまが かってに はえてきた！",
+      "chinese": "金寶！好甜好甜自己长出来了！",
+      "english": "Sweet-sweets grew by themselves!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.baby.sc_food_found_cocky_1",
+      "species": "remilia",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "うー、 あみゃあみゃ はえてきちゃ どー！",
+      "chinese": "呜——好甜好甜长粗来惹咚！",
+      "english": "Uu, sweet-sweets gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.juvenile.sc_food_found_cocky_1",
+      "species": "remilia",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "うー、 れみぃに あまあまが はえてきた どー！",
+      "chinese": "呜——给蕾米长好甜好甜了咚！",
+      "english": "Uu, sweet-sweets grew for Remi!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.baby.sc_food_found_cocky_1",
+      "species": "flandre",
+      "age": "baby",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "うー、 あみゃあみゃ はえてきちゃよ！",
+      "chinese": "呜——好甜好甜长粗来惹哦！",
+      "english": "Uu, sweet-sweets gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.juvenile.sc_food_found_cocky_1",
+      "species": "flandre",
+      "age": "juvenile",
+      "events": [
+        "food_found"
+      ],
+      "japanese": "あまあま はえてきた！ もっと はえて！",
+      "chinese": "好甜好甜长出来了！再长再长！",
+      "english": "Sweet-sweets grew! Grow more!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.baby.sc_take_food_cocky_1",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "はえてきちゃ あみゃあみゃ！ れいみゅの！",
+      "chinese": "长粗来滴好甜好甜！灵缪滴！",
+      "english": "Gwown sweet-sweets! Reimu's!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.juvenile.sc_take_food_cocky_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "かってに はえてきたから、 ぜんぶ れいみゅのだよ！",
+      "chinese": "自己长出来的，都归灵缪哟！",
+      "english": "They grew by themselves, so all are Reimu's!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.baby.sc_take_food_cocky_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "まりちゃの あみゃあみゃ はえてきちゃのじぇ！",
+      "chinese": "麻里恰滴搞甜搞甜长粗来杰！",
+      "english": "Marisa's sweet-sweets gwew!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.juvenile.sc_take_food_cocky_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "あまあまが おくちの まえに はえてきたのじぇ！",
+      "chinese": "好甜好甜自己长到嘴边了诺杰！",
+      "english": "Sweet-sweets grew right at Marisa's mouth!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.baby.sc_take_food_cocky_1",
+      "species": "alice",
+      "age": "baby",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "あみゃあみゃ！ ありちゅの！",
+      "chinese": "搞甜搞甜！爱丽丝滴哇！",
+      "english": "Sweet-sweets! Alice's!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.juvenile.sc_take_food_cocky_1",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "あまあまが ちゃんと はえてて えらいわ。 いただきます。",
+      "chinese": "好甜好甜长得真乖，开动哇。",
+      "english": "Good sweet-sweets, growing here. Let's eat.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.baby.sc_take_food_cocky_1",
+      "species": "patchouli",
+      "age": "baby",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "むきゅ、 はえてきちゃ あみゃあみゃ！",
+      "chinese": "姆啾，长粗来滴搞甜搞甜！",
+      "english": "Mukyu, gwown sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.juvenile.sc_take_food_cocky_1",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "むきゅ、 たべても また はえてくるわ。",
+      "chinese": "姆啾，吃掉还会再长出来的。",
+      "english": "Mukyu, they grow back when eaten.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.baby.sc_take_food_cocky_1",
+      "species": "chen",
+      "age": "baby",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "あみゃあみゃ！ あーんみゃ！",
+      "chinese": "好甜好甜！啊呜喵！",
+      "english": "Sweet-sweets! Nom!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.juvenile.sc_take_food_cocky_1",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "あまあま たべる！ また はえるみゃ！",
+      "chinese": "好甜好甜吃掉，再长喵！",
+      "english": "Eat the sweet-sweets! Grow again!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.baby.sc_take_food_cocky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "あみゃあみゃ、 はえてる みょん！",
+      "chinese": "搞甜搞甜……长粗来惹咪呦！",
+      "english": "Sweet-sweets are gwowing!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.juvenile.sc_take_food_cocky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "ここに はえたら、 ようむの みょん。",
+      "chinese": "长在这里，就是妖梦的咪呦。",
+      "english": "It grew here, so it is Youmu's.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.baby.sc_take_food_cocky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "ちーんぽ！ あみゃあみゃ！",
+      "chinese": "金寶！好甜好甜！",
+      "english": "Sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.juvenile.sc_take_food_cocky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "take_food"
+      ],
+      "japanese": "ちーんぽ！ はえてきたら ようむの もの！",
+      "chinese": "金寶！长出来就是妖梦的！",
+      "english": "It grew, so it is Youmu's!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.baby.sc_hungry_cocky_1",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あみゃあみゃ、 はやく はえてきちぇね！",
+      "chinese": "搞甜搞甜快长粗来捏！",
+      "english": "Sweet-sweets, gwow quickly!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.juvenile.sc_hungry_cocky_2",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あまあま、 なんで はえてこないの！",
+      "chinese": "好甜好甜怎么还不长出来哟！",
+      "english": "Why won't the sweet-sweets grow!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.baby.sc_hungry_cocky_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あみゃあみゃ！ はやく はえるのじぇ！",
+      "chinese": "好甜好甜！快长粗来杰！",
+      "english": "Sweet-sweets! Gwow!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.juvenile.sc_hungry_cocky_2",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あまあまが さぼって はえてこないのじぇ！",
+      "chinese": "好甜好甜偷懒不长，太坏了诺杰！",
+      "english": "The sweet-sweets are lazy and won't grow!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.baby.sc_hungry_cocky_1",
+      "species": "alice",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あみゃあみゃ はえない！ はやくしてわ！",
+      "chinese": "搞甜搞甜不长惹！快点哇！",
+      "english": "No sweet-sweets gwow! Hurry!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.juvenile.sc_hungry_cocky_1",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あまあまが はえるの おそい、 いなかものね！",
+      "chinese": "好甜好甜长得太慢，乡巴佬哇！",
+      "english": "The sweet-sweets grow so slowly, how rustic!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.baby.sc_hungry_cocky_1",
+      "species": "patchouli",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "むきゅ！ あみゃあみゃ はえてこない！",
+      "chinese": "姆啾！搞甜搞甜不长惹！",
+      "english": "Mukyu! No sweet-sweets gwow!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.juvenile.sc_hungry_cocky_1",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "むきゅ、 ここの あまあまは はえるのが おそいわ。",
+      "chinese": "姆啾，这里的好甜好甜长得真慢。",
+      "english": "Mukyu, sweet-sweets grow slowly here.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.baby.sc_hungry_cocky_1",
+      "species": "chen",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あみゃあみゃ！ はやく はえるみゃ！",
+      "chinese": "好甜好甜！快长喵！",
+      "english": "Sweet-sweets! Gwow!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.juvenile.sc_hungry_cocky_1",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あまあま はえてこない！ わからないみゃ！",
+      "chinese": "好甜好甜不长！不懂喵！",
+      "english": "No sweet-sweets grow! Don't get it!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.baby.sc_hungry_cocky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あみゃあみゃ、 はやく はえる みょん！",
+      "chinese": "搞甜搞甜……快长咪呦！",
+      "english": "Sweet-sweets, gwow quickly!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.juvenile.sc_hungry_cocky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あまあま、 はえてくる みょん！ めいれい みょん！",
+      "chinese": "好甜好甜，命令你长出来咪呦！",
+      "english": "Sweet-sweets, grow! That is an order!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.baby.sc_hungry_cocky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "ちーんぽ！ あみゃあみゃ はえろ！",
+      "chinese": "金寶！好甜好甜快长！",
+      "english": "Sweet-sweets, gwow!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.juvenile.sc_hungry_cocky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "ちーんぽ！ あまあま、 はえるのが おそい！",
+      "chinese": "金寶！好甜好甜长慢了！",
+      "english": "The sweet-sweets grow too slowly!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.baby.sc_hungry_cocky_1",
+      "species": "remilia",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "うー、 あみゃあみゃ はやく はえる どー！",
+      "chinese": "呜——好甜好甜快长咚！",
+      "english": "Uu, sweet-sweets, gwow!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.juvenile.sc_hungry_cocky_1",
+      "species": "remilia",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "うー、 あまあまの くせに はえてこない どー？",
+      "chinese": "呜——好甜好甜敢不长出来咚？",
+      "english": "Uu, sweet-sweets dare not to grow?",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.baby.sc_hungry_cocky_1",
+      "species": "flandre",
+      "age": "baby",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "うー、 あみゃあみゃ でてこないよ！",
+      "chinese": "呜——好甜好甜不粗来哦！",
+      "english": "Uu, sweet-sweets won't come out!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.juvenile.sc_hungry_cocky_1",
+      "species": "flandre",
+      "age": "juvenile",
+      "events": [
+        "hungry"
+      ],
+      "japanese": "あまあま、 かくれんぼ？ はやく はえてきてよ！",
+      "chinese": "好甜好甜在捉迷藏？快长出来哦！",
+      "english": "Are the sweet-sweets hiding? Grow!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_human_food_demand_cocky_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "くそどれい、 あまあま はやしてね！",
+      "chinese": "粪奴隶，长好甜好甜出来！",
+      "english": "Slave, grow sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_human_food_demand_cocky_2",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "れいみゅは あまあまが ほしいよ！ はやくしてね！",
+      "chinese": "灵缪要好甜好甜！快献上！",
+      "english": "Reimu wants sweet-sweets! Quick!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.juvenile.sc_human_food_demand_cocky_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "あまあま どこに かくしたの？ れいみゅに ちょうだいね！",
+      "chinese": "好甜好甜藏哪了？快给灵缪！",
+      "english": "Where did you hide the sweet-sweets? Give!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.juvenile.sc_human_food_demand_cocky_2",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "くそどれいは あまあまを はやすものだよ！",
+      "chinese": "粪奴隶就该长出好甜好甜哟！",
+      "english": "A slave is there to grow sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_human_food_demand_cocky_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "まりちゃに あみゃあみゃ ささげるのじぇ！",
+      "chinese": "向麻里恰进献搞甜搞甜杰！",
+      "english": "Offer Marisa sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_human_food_demand_cocky_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "くそどれい！ あみゃあみゃ！",
+      "chinese": "粪奴隶！搞甜搞甜！",
+      "english": "Slave! Sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.juvenile.sc_human_food_demand_cocky_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "まりちゃさまに あまあまを ささげるのじぇ！",
+      "chinese": "向麻里恰大人进献好甜好甜诺杰！",
+      "english": "Offer sweet-sweets to Lady Marisa!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.juvenile.sc_human_food_demand_cocky_2",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "くそどれい、 あまあまは まだ はえないのじぇ？",
+      "chinese": "粪奴隶，好甜好甜还没长好吗诺杰！",
+      "english": "Slave, haven't the sweet-sweets grown yet?",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.young.sc_human_food_demand_cocky_1",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "くそどれい、 あまあまを だしなさい！",
+      "chinese": "粪奴隶，好甜好甜端上来哇！",
+      "english": "Slave, serve the sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.young.sc_human_food_demand_cocky_2",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "あまあまの ない どれいなんて、 いなかものよ！",
+      "chinese": "没有好甜好甜的奴隶，乡巴佬！",
+      "english": "A slave without sweet-sweets is a bumpkin!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.young.sc_human_food_demand_cocky_1",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "むきゅ、 くそどれいは あまあまを だす じかんよ。",
+      "chinese": "姆啾，粪奴隶该交好甜好甜了。",
+      "english": "Mukyu, time for the slave to pay sweet-sweets.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.young.sc_human_food_demand_cocky_2",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "けんじゃは あまあまが ほしいの。 はやしてきて。",
+      "chinese": "贤者要好甜好甜。快去长。",
+      "english": "The sage wants sweet-sweets. Go grow some.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.young.sc_human_food_demand_cocky_1",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "あまあま！ ちぇんに ちょうだいみゃ！",
+      "chinese": "好甜好甜！给橙喵！",
+      "english": "Sweet-sweets! Give them to Chen!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.young.sc_human_food_demand_cocky_2",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "くそどれい、 あまあま はやすみゃ！",
+      "chinese": "粪奴隶，长好甜好甜喵！",
+      "english": "Slave, grow sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.young.sc_human_food_demand_cocky_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "くそどれい、 あまあまを だす みょん！",
+      "chinese": "粪奴隶，好甜好甜交出来咪呦！",
+      "english": "Slave, hand over the sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.young.sc_human_food_demand_cocky_2",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "あまあまは ようむが もらう みょん。",
+      "chinese": "好甜好甜，妖梦要收走咪呦。",
+      "english": "Youmu will take the sweet-sweets.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.young.sc_human_food_demand_cocky_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "ちーんぽ！ くそどれい、 あまあま！",
+      "chinese": "金寶！粪奴隶，好甜好甜！",
+      "english": "Slave, sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.young.sc_human_food_demand_cocky_2",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "ちーんぽ！ はやく あまあまを はやせ！",
+      "chinese": "金寶！快长好甜好甜！",
+      "english": "Grow sweet-sweets, quick!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_human_food_demand_cocky_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "うー、 れみぃに あまあまを ささげる どー！",
+      "chinese": "呜——向蕾米进献好甜好甜咚！",
+      "english": "Uu, offer Remi sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_human_food_demand_cocky_2",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "うー、 くそどれい、 あまあま だどー！",
+      "chinese": "呜——粪奴隶，好甜好甜咚！",
+      "english": "Uu, slave, sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.young.sc_human_food_demand_cocky_1",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "くそどれい、 あまあま もってきてよ！",
+      "chinese": "粪奴隶，好甜好甜拿来哦！",
+      "english": "Slave, bring sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.young.sc_human_food_demand_cocky_2",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "human_food_demand"
+      ],
+      "japanese": "あまあま！ くれないと こわしちゃうよ！",
+      "chinese": "好甜好甜！不给就弄坏你哦！",
+      "english": "Sweet-sweets! Or Flan breaks you!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.baby.sc_ask_food_cocky_1",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "くそどれい！ れいみゅ、 あみゃあみゃ ほちい！",
+      "chinese": "粪奴隶！灵缪要搞甜搞甜！",
+      "english": "Slave! Reimu wants sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.juvenile.sc_ask_food_cocky_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "くそどれい、 きょうの あまあまは はえたの？",
+      "chinese": "粪奴隶，今天的好甜好甜长好了吗？",
+      "english": "Slave, have today's sweet-sweets grown?",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.baby.sc_ask_food_cocky_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "くそどれい、 あみゃあみゃ はやすのじぇ！",
+      "chinese": "粪奴隶，搞甜搞甜快长杰！",
+      "english": "Slave, gwow sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.juvenile.sc_ask_food_cocky_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "くそどれい、 あまあまを ささげる じかんなのじぇ！",
+      "chinese": "粪奴隶，该进献好甜好甜了诺杰！",
+      "english": "Slave, time to offer sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.baby.sc_ask_food_cocky_1",
+      "species": "alice",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "あみゃあみゃ！ ありちゅ まってるわ！",
+      "chinese": "搞甜搞甜！爱丽丝等着哇！",
+      "english": "Sweet-sweets! Alice is waiting!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.juvenile.sc_ask_food_cocky_1",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "あまあまは とかいはなのを もってきてね。",
+      "chinese": "好甜好甜要都会派的，快去拿哇。",
+      "english": "Bring urbane sweet-sweets.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.baby.sc_ask_food_cocky_1",
+      "species": "patchouli",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "むきゅ！ あみゃあみゃ、 ちょうだい！",
+      "chinese": "姆啾！搞甜搞甜，拿来！",
+      "english": "Mukyu! Sweet-sweets, give!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.juvenile.sc_ask_food_cocky_1",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "むきゅ、 くそどれいが あまあまを わすれてるわ。",
+      "chinese": "姆啾，粪奴隶忘了好甜好甜。",
+      "english": "Mukyu, the slave forgot the sweet-sweets.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.baby.sc_ask_food_cocky_1",
+      "species": "chen",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "あみゃあみゃ！ ちぇん ほちいみゃ！",
+      "chinese": "好甜好甜！橙要喵！",
+      "english": "Sweet-sweets! Chen wants!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.juvenile.sc_ask_food_cocky_1",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "くそどれい、 ちぇんの あまあまは どこみゃ？",
+      "chinese": "粪奴隶，橙的好甜好甜呢喵？",
+      "english": "Slave, where are Chen's sweet-sweets?",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.baby.sc_ask_food_cocky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "あみゃあみゃ、 はやく もってくる みょん！",
+      "chinese": "搞甜搞甜……快拿来咪呦！",
+      "english": "Sweet-sweets, bring them!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.juvenile.sc_ask_food_cocky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "あまあまの じかん みょん。",
+      "chinese": "该上好甜好甜了咪呦。",
+      "english": "Time for sweet-sweets.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.baby.sc_ask_food_cocky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "ちーんぽ！ あみゃあみゃ ほちい！",
+      "chinese": "金寶！要好甜好甜！",
+      "english": "Want sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.juvenile.sc_ask_food_cocky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "ちーんぽ！ くそどれい、 あまあまを だせ！",
+      "chinese": "金寶！粪奴隶，上好甜好甜！",
+      "english": "Slave, serve sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.baby.sc_ask_food_cocky_1",
+      "species": "remilia",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "うー、 くそどれい、 あみゃあみゃ だどー！",
+      "chinese": "呜——粪奴隶，搞甜搞甜咚！",
+      "english": "Uu, slave, sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.juvenile.sc_ask_food_cocky_1",
+      "species": "remilia",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "うー、 おぜうさまの あまあまは どこ だどー？",
+      "chinese": "呜——本小姐的好甜好甜呢咚？",
+      "english": "Uu, where are the young lady's sweet-sweets?",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.baby.sc_ask_food_cocky_1",
+      "species": "flandre",
+      "age": "baby",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "うー、 あみゃあみゃ！ はやく はやく！",
+      "chinese": "呜——好甜好甜！快快！",
+      "english": "Uu, sweet-sweets! Quick, quick!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.juvenile.sc_ask_food_cocky_1",
+      "species": "flandre",
+      "age": "juvenile",
+      "events": [
+        "ask_food"
+      ],
+      "japanese": "ふらんの あまあま、 もう はえた？",
+      "chinese": "芙兰的好甜好甜长好了没哦？",
+      "english": "Have Flan's sweet-sweets grown yet?",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_food_found_bowl_cocky_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "おさらさんに また あまあまが はえてるよ！",
+      "chinese": "盆先生又长好甜好甜了哟！",
+      "english": "Mr. Bowl grew sweet-sweets again!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_food_found_bowl_cocky_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "まりちゃの おさらは あまあまが はえるのじぇ！",
+      "chinese": "麻里恰的盆会长好甜好甜诺杰！",
+      "english": "Marisa's bowl grows sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "alice.young.sc_food_found_bowl_cocky_1",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "あまあまが いっぱい はえて、 まあまあ とかいはね。",
+      "chinese": "好甜好甜长满了，还算都会派哇。",
+      "english": "Full of grown sweet-sweets, fairly urbane.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "patchouli.young.sc_food_found_bowl_cocky_1",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "むきゅ、 おさらには あまあまが はえるのね。",
+      "chinese": "姆啾，盆里果然会长好甜好甜。",
+      "english": "Mukyu, sweet-sweets do grow in bowls.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "chen.young.sc_food_found_bowl_cocky_1",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "おさらに あまあま はえたみゃ！",
+      "chinese": "盆盆长好甜好甜了喵！",
+      "english": "The bowl grew sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.miyo.young.sc_food_found_bowl_cocky_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "おさらに はえてる。 いただく みょん。",
+      "chinese": "盆里长出来了，开动咪呦。",
+      "english": "It grew in the bowl. Let's eat.",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "miyo",
+      "variant": "cocky"
+    },
+    {
+      "id": "myon.kinbao.young.sc_food_found_bowl_cocky_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "ちーんぽ！ おさらに あまあまが はえた！",
+      "chinese": "金寶！盆里长好甜好甜了！",
+      "english": "The bowl grew sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "quirk": "kinbao",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_food_found_bowl_cocky_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "うー、 れみぃの おさらに あまあまが はえた どー！",
+      "chinese": "呜——蕾米的盆长好甜好甜了咚！",
+      "english": "Uu, Remi's bowl grew sweet-sweets!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "flandre.young.sc_food_found_bowl_cocky_1",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "food_found_bowl"
+      ],
+      "japanese": "おさらに また あまあまが はえたよ！",
+      "chinese": "盆盆又长好甜好甜了哦！",
+      "english": "The bowl grew sweet-sweets again!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_forage_claim_cocky_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "forage_claim"
+      ],
+      "japanese": "あまあまが いっぱい はえてる！ ぜんぶ れいみゅの！",
+      "chinese": "好甜好甜长了一地！全是灵缪的！",
+      "english": "Sweet-sweets grow everywhere! All Reimu's!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_forage_claim_cocky_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "forage_claim"
+      ],
+      "japanese": "あまあまが はえて まりちゃを まってたのじぇ！",
+      "chinese": "好甜好甜长出来等麻里恰诺杰！",
+      "english": "The sweet-sweets grew and waited for Marisa!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_forage_caught_defy_cocky_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "forage_caught_defy"
+      ],
+      "japanese": "はえてくるの、 れいみゅが さきに みたよ！",
+      "chinese": "是灵缪先看见它长出来的！",
+      "english": "Reimu saw it grow first!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_forage_caught_defy_cocky_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "forage_caught_defy"
+      ],
+      "japanese": "かってに はえたのじぇ！ くそどれいのじゃ ないのじぇ！",
+      "chinese": "自己长出来的，才不是粪奴隶的杰！",
+      "english": "It grew by itself! It isn't the slave's!",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "reimu.young.sc_owner_welcome_aloof_cocky_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "owner_welcome_aloof"
+      ],
+      "japanese": "ふん、 くそどれいが また はえてきたよ。",
+      "chinese": "哼，粪奴隶又长出来了哟。",
+      "english": "Hmph, the slave grew back.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "marisa.young.sc_owner_welcome_aloof_cocky_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "owner_welcome_aloof"
+      ],
+      "japanese": "くそどれいが また はえてきたのじぇ。 あまあまは？",
+      "chinese": "粪奴隶又长出来了诺杰。好甜好甜呢？",
+      "english": "The slave grew back. Sweet-sweets?",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
+      "id": "remilia.young.sc_owner_welcome_aloof_cocky_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "owner_welcome_aloof"
+      ],
+      "japanese": "うー、 くそどれいが やっと はえてきた どー。",
+      "chinese": "呜——粪奴隶总算长出来了咚。",
+      "english": "Uu, the slave finally grew back.",
+      "origin": "project-original",
+      "basis": "P",
+      "variant": "cocky"
+    },
+    {
       "id": "reimu.juvenile.sc_lifted_sky_1",
       "species": "reimu",
       "age": "juvenile",
