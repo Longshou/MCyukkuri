@@ -5219,7 +5219,8 @@ def _sl_hold(t0, cx, role, urine, hold_ticks):
         (squeeze + hold_ticks + 60, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
         (squeeze + hold_ticks + 75, f'yukkuri scenario care_click {target} hand_end'),
         (squeeze + hold_ticks + 76, set_status(role, 'urine', 10)),
-        (squeeze + hold_ticks + 105, f'execute positioned ~{cx} ~0 ~0 run yukkuri scenario tool_operator look_pos'),
+        # What came out fell close to the player's own feet: the head bows to look there.
+        (squeeze + hold_ticks + 105, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
     ]
 
 
