@@ -321,6 +321,11 @@ public final class OperationLife {
         entity.body().syncSqueezeMarksNow();
         entity.syncOperation(pose.name(),0);
     }
+    /** How much it fears the one holding it (0..1): its owner by its dread of that owner, anyone else by what it has learnt of them. */
+    private float fearOf(Entity actor){
+        return entity.pet().ownedBy(actor.getUUID())&&entity.pet().isPet()?(float)SocialDisposition.ownerDread(entity,actor.getUUID())
+                :entity.life().personality().fear(actor.getUUID())/100f;
+    }
     private void resolveGripSites(LivingEntity actor){
         boolean leftMain=actor instanceof Player p&&p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
         float pitchRad=actor.getXRot()*(float)(Math.PI/180.0);
@@ -774,7 +779,7 @@ public final class OperationLife {
     /** Whether it fits in one hand: such a one is kneaded in the palm where a bigger one is stroked. */
     private boolean fitsInHand(){return entity.growthScale()*entity.getScale()<SqueezeDeform.TWO_HAND_SCALE;}
     /** How one takes a hand it has not answered yet: by how much it dreads its owner, or a stranger. */
-    private float welcome(Player player){return (float)Math.clamp(.5-1.6*SocialDisposition.ownerDread(entity,player.getUUID()),-1,1);}
+    private float welcome(Entity player){return (float)Math.clamp(.5-1.6*SocialDisposition.ownerDread(entity,player.getUUID()),-1,1);}
     /** The kneading of one taken up for it: the other hand comes, and when it is over the little one goes back to where it stood unless more was done with it. */
     private void tickKnead(Player player){
         if(--kneading==HandTouch.Kind.KNEAD.total())HandHold.touch(entity,player,HandTouch.Kind.KNEAD,welcome(player),ItemStack.EMPTY);
@@ -1103,9 +1108,9 @@ public final class OperationLife {
             // In the hand its face is to the one who holds it, wherever that one turns.
             Motor.face(entity,actor.getYRot()+180);
             if(pose==Pose.NONE)return;
-            if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
-                entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,
-                        pose==Pose.GRIP?"squeezed":"sudden_lift", "handling", 120L);
+            // Snatched up it startles; a soft hold does not: taken into the palm to be kneaded, or lifted by an owner it takes the hand of gladly.
+            if(elapsed==1&&pose==Pose.LIFT&&kneading==0&&!(entity.pet().ownedBy(actor.getUUID())&&welcome(actor)>0))
+                entity.mind().senseStimulus(0.72f, 0.90f, false, "sudden_lift", "handling", 120L);
             if(kneading>0&&pose==Pose.LIFT){
                 tickKnead((Player)actor);
                 if(setDown!=null)return;
@@ -1130,18 +1135,20 @@ public final class OperationLife {
             {
                 var p = entity.life().personality();
                 boolean own = entity.pet().ownedBy(actor.getUUID()) && entity.pet().isPet();
-                float fear = own ? (float) SocialDisposition.ownerDread(entity, actor.getUUID()) : p.fear(actor.getUUID()) / 100f;
+                float fear = fearOf(actor);
                 float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                 float energyRatio = entity.life().energy() / 100f;
                 float pain = Math.clamp((1f - healthRatio) + (pose == Pose.GRIP ? SqueezeMarks.pressForce(squeezeTicks) * 0.55f : 0f), 0f, 1f);
-                var sm = SqueezeStruggle.compute(new SqueezeStruggle.Inputs(
+                // Giving way under the hand it stops fighting it: all it has is going into holding on, and then it cannot.
+                var sm = entity.mind().givingWay() ? SqueezeStruggle.Motion.NONE : SqueezeStruggle.compute(new SqueezeStruggle.Inputs(
                         true, pose == Pose.GRIP, entity.isAlive(), entity.body().dying(),
                         entity.life().isSleeping(), entity.coldStiff(),
                         fear, pain, p.boldness(), p.selfControl(), healthRatio, energyRatio));
                 entity.body().setSqueezeStruggle(sm.intensity(), SqueezeStruggle.styleFlags(sm));
                 if (pose == Pose.GRIP && entity.isAlive() && !entity.body().dying()) {
                     boolean glazing = SqueezeMarks.isSqueezeGlazing(healthRatio, entity.body().wounds());
-                    if (squeezeTicks % 16 == 0) {
+                    // The hand's grimaces stand back while the bladder has the face: holding it in, the flow and what it makes of it.
+                    if (squeezeTicks % 16 == 0 && entity.mind().leakFace().isEmpty()) {
                         if (glazing) entity.showReaction("glazed_teary", "", FaceRules.Tier.SHORT, actor);
                         else if (sm.active()) entity.showReaction(sm.gritTeeth() ? "squeezed_frown" : "squeezed_sob", "", FaceRules.Tier.SHORT, actor);
                     }
@@ -1156,11 +1163,14 @@ public final class OperationLife {
             }
             if (pose == Pose.GRIP) {
                 squeezeTicks++;
+                float force = SqueezeMarks.pressForce(squeezeTicks);
+                if (force >= 1f && squeezeTicks % 4 == 0 && entity.isAlive() && !entity.body().dying()
+                        && entity.mind().senseSqueeze(force, squeezeTicks, fearOf(actor), entity.level().getGameTime() - elapsed, operator))
+                    entity.body().setSqueezeStruggle(0f, 0);
                 if (gripSites.isEmpty()) resolveGripSites(actor);
                 if (gripSites.isEmpty()) {
                     if (squeezeTicks % 40 == 0) strike(actor, 1, WoundShape.BLUNT);
                 } else {
-                    float force = SqueezeMarks.pressForce(squeezeTicks);
                     double ws = entity.growthScale() * entity.getScale();
                     boolean deibu = (entity.subspeciesFlags() & SubspeciesLife.DEIBU_FLAG) != 0;
                     float softness = SqueezeMarks.softness(ws, deibu);
