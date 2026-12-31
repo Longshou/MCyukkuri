@@ -131,7 +131,8 @@
           "id": "derived-faces",
           "label": "派生表情（沮丧、害怕）与漏尿贴层（尿线、底部湿边、地上水滩）",
           "prefixes": [
-            "standards/yukkuri-library/expressions/derived/"
+            "standards/yukkuri-library/expressions/derived/",
+            "src/main/resources/assets/mcyukkuri/textures/props/leak/"
           ],
           "registry": [
             "derived_faces"
