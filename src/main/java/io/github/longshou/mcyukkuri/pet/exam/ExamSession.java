@@ -309,6 +309,7 @@ public final class ExamSession {
             return;
         }
         if (phaseTicks <= 0) return;
+        if (!comesClose() && itemTicks >= OWNER_TICKS) { interrupt("owner_idle"); return; }
         var item = items.get(at);
         switch (item) {
             case NAME, OWNER -> spoken(owner, item);
@@ -419,8 +420,7 @@ public final class ExamSession {
     /** Asks the owner for this command, now and then again, and tells when it has been given. */
     private boolean taken(Player owner, Command wanted, String ask) {
         if (candidate.pet().care().commands().current() == wanted) return true;
-        if (itemTicks >= OWNER_TICKS) interrupt("owner_idle");
-        else if (phaseTicks % REMIND == 1) {
+        if (phaseTicks % REMIND == 1) {
             face(owner);
             say(owner, "exam.mcyukkuri.ask." + ask);
         }
