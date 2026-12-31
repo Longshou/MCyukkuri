@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.StepIn;
+import io.github.longshou.mcyukkuri.motor.WaterEntry;
 import io.github.longshou.mcyukkuri.motor.action.Swim;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
@@ -1161,7 +1162,13 @@ public final class SurfaceApproach {
         }
         // Nearest the item first: only as many ways are planned as it takes to find one.
         banks.sort(Comparator.comparingDouble(bank -> bank.stand().distanceToSqr(item.position())));
-        for (var bank : banks) if (canApproach(actor, bank.stand())) return arrived(actor, bank.stand()) ? new StepIn(bank.water()) : new Walk(bank.stand());
+        for (var bank : banks) if (canApproach(actor, bank.stand())) {
+            if (!arrived(actor, bank.stand())) return new Walk(bank.stand());
+            var release = WaterEntry.setDown(actor, bank.water());
+            if (release != null) return release;
+            // a load that would melt keeps her out of this water
+            if (WaterEntry.check(actor, bank.water()).ok()) return new StepIn(bank.water());
+        }
         return null;
     }
 

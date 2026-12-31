@@ -27,6 +27,8 @@ import io.github.longshou.mcyukkuri.perception.Senses;
  * intent's ({@link #struggles}).
  */
 public final class WaterDistress {
+    /** Below this energy a body in water is spent. */
+    public static final int SPENT_ENERGY = 20;
     public enum Phase {
         IDLE, IMPACT, STRUGGLE, EXHAUSTED, RECOVER;
 
@@ -218,7 +220,7 @@ public final class WaterDistress {
     }
     /** Really worn now, from the body's own state: its energy is nearly spent, or its vanilla breath is gone (its head has been under
      *  the water long enough). Immersion time alone is not exhaustion. */
-    private boolean worn(){return entity.life().energy()<20||entity.getAirSupply()<=0;}
+    private boolean worn(){return entity.life().energy()<SPENT_ENERGY||entity.getAirSupply()<=0;}
     /** A short recovery may interrupt leisure, but never an urgent need, threat escape, player command or a young of hers crying
      *  for help in the water. */
     public boolean restingBreath(){

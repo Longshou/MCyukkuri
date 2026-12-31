@@ -24,6 +24,7 @@ import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.Reason;
+import io.github.longshou.mcyukkuri.motor.WaterEntry;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
@@ -31,6 +32,7 @@ import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.motor.action.PushOff;
 import io.github.longshou.mcyukkuri.motor.action.Release;
+import io.github.longshou.mcyukkuri.motor.action.WadeAcross;
 import io.github.longshou.mcyukkuri.motor.action.Right;
 import io.github.longshou.mcyukkuri.motor.action.StepIn;
 import io.github.longshou.mcyukkuri.motor.action.TakeProp;
@@ -854,9 +856,14 @@ final class Ashore implements Intent {
     /** The bank her hop reaches from here is the one she means to land on: she has no bank in mind, it lies by the food or the child she
      *  is going to, or no other untried bank in reach lies nearer to it. Otherwise she paddles on to the bank she wants. */
     private boolean bankWanted(PlacedHatEntity hat) {
-        if (toward == null) return true;
         var exit = Waters.brimAshore(hat, owner);
         if (exit == null) return true;
+        // A bare islet is not the landing while land with a way on from it is within her paddle.
+        if (Waters.bareIslet(owner, BlockPos.containing(exit.bank()), toward)) {
+            var better = Waters.landing(hat, owner, tried, toward);
+            if (better != null && !Waters.bareIslet(owner, better.stand(), toward)) return false;
+        }
+        if (toward == null) return true;
         if (exit.bank().distanceToSqr(Vec3.atCenterOf(toward)) < BANK_NEAR * BANK_NEAR) return true;
         // What she is hungry for may lie farther inland than BANK_NEAR: the bank she already reaches is then the nearest one she can
         // land on, and paddling on to a bank no nearer to it must not keep her off every bank (three tries ended the landing).
@@ -1026,26 +1033,32 @@ final class Ashore implements Intent {
         var hat = AquaticLife.hat(owner);
         if (!owner.childhood().canSail()) return Feasibility.of(Reason.NO_TOOL, 0, "cannot_sail");
         if (hat == null || hat.distanceTo(owner) > 16 || !AquaticLife.ashore(owner)) return Feasibility.of(Reason.TOO_FAR, 0, "hat_out_of_range");
-        return Waters.beside(hat, owner) != null || Waters.shore(owner) != null ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_bank_edge");
+        var edge = Waters.swimEdge(hat, owner);
+        if (edge == null) return Feasibility.of(Reason.NO_PATH, 0, "no_bank_with_open_water");
+        // Like a wade: a swim her strength does not last through is not started.
+        return WadeAcross.lasts(owner, (int) Math.ceil(Math.sqrt(hat.distanceToSqr(Waters.surface(owner.level(), edge.water())))))
+                ? Feasibility.pass() : Feasibility.of(Reason.EXHAUSTED, 0, "swim_too_long");
     }
+
 
     /** Walk to the bank edge nearest the hat, step off it, then keep this intent's ownership through the swim and boarding. */
     private List<Supplier<Step>> swim() {
         var hat = AquaticLife.hat(owner);
         if (waterTried || hat == null || !AquaticLife.ashore(owner)) return null;
-        var edge = Waters.beside(hat, owner);
-        if (edge == null) edge = Waters.shore(owner);
+        var edge = Waters.swimEdge(hat, owner);
         if (edge == null) return null;
         if (!ContactGeometry.reachesHull(owner, hat, true, false)) noticeOutOfReach();
         waterTried = true;
         var e = edge;
+        var water = Waters.surface(owner.level(), e.water());
+        // What cannot stay dry here (on her head, in her braid, mouth or tail) is set down on the dry bank first: two holds at most.
+        Supplier<Step> setDown = () -> {
+            var release = WaterEntry.setDown(owner, water);
+            return release == null ? null : new Step.Do(release);
+        };
         return List.of(() -> SurfaceApproach.arrived(owner, e.stand(owner.getBbWidth())) ? null : new Step.Do(Walk.stand(e.stand(owner.getBbWidth()), 1)),
-                // a child she carries is set down on the dry bank first: it never goes into the water with her
-                () -> {
-                    var held = AquaticLife.carried(owner);
-                    return held == null ? null : new Step.Do(new Release(held));
-                },
-                () -> new Step.Do(new StepIn(Waters.surface(owner.level(), e.water()))),
+                setDown, setDown,
+                () -> new Step.Do(new StepIn(water)),
                 () -> new Step.Sub(new EscapeWater(owner, new HashMap<>(), !beckoning.tried())));
     }
 

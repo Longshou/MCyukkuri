@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.motor.action;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.Attach;
@@ -13,6 +14,7 @@ import io.github.longshou.mcyukkuri.motor.Progress;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
+import io.github.longshou.mcyukkuri.motor.WaterEntry;
 import io.github.longshou.mcyukkuri.settlement.EgressPolicy;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
@@ -51,6 +53,11 @@ public final class WadeAcross implements Action {
         this.maxWetness = maxWetness;
     }
 
+    /** A body starts only a wade its strength lasts through: spent in the water, it stays there. */
+    public static boolean lasts(YukkuriEntity body, int steps) {
+        return body.profile().amphibious() || body.life().energy() >= WaterDistress.SPENT_ENERGY + steps;
+    }
+
     public boolean returning() { return returning; }
     public String turnReason() { return turnReason; }
     public BlockPos farBank() { return farBank; }
@@ -63,11 +70,14 @@ public final class WadeAcross implements Action {
         if (!(Attach.of(body) instanceof AttachState.Free free) || free.inWater() || !body.onGround()) {
             return Feasibility.of(Reason.NO_SUPPORT, 0, "not_ashore");
         }
+        if (!lasts(body, route.size())) return Feasibility.of(Reason.EXHAUSTED, 0, "wade_too_long");
         var level = body.level();
         for (var cell : route) {
             if (!isShallow(level, cell)) {
                 return Feasibility.of(Reason.NO_PATH, 0, "not_shallow at=" + GameplayLog.at(Vec3.atCenterOf(cell)));
             }
+            var entry = WaterEntry.check(body, Vec3.atCenterOf(cell));
+            if (!entry.ok()) return entry;
         }
         if (!dryStand(level, farBank)) {
             return Feasibility.of(Reason.NO_PATH, 0, "far_bank_unsafe");

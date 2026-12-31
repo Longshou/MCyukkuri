@@ -121,11 +121,14 @@ public final class HullLarder {
         else Performances.play(owner, "anger.hat_stores_refuse", Facts.of("hat_stores_refuse"));
     }
 
-    /** A stack per kind, split only at the vanilla stack limit; vanilla items float after the spill. */
+    /** A stack per kind, split only at the vanilla stack limit; vanilla items float after the spill. A hat its owner takes back from
+     *  the bank brings them ashore with it: they are tipped out where she stands, not into the water. */
     void spill(PlacedHatEntity hat, String cause) {
         if (count() == 0) return;
         var spilled = stores.spill();
-        var at = hat.frame().toWorld(new Vec3(0, hat.profile().floor(), 0));
+        var owner = hat.owner();
+        var at = cause.equals("retrieved") && owner != null && AquaticLife.ashore(owner) ? owner.position()
+                : hat.frame().toWorld(new Vec3(0, hat.profile().floor(), 0));
         for (var entry : spilled.entrySet()) {
             var food = item(entry.getKey());
             for (int left = entry.getValue(); left > 0;) {
