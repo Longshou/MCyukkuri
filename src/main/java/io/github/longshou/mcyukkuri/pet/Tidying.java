@@ -75,6 +75,8 @@ public final class Tidying implements MotorOwner {
     private static final int BLAMED = 80;
     /** How far a pet carries a thing to a box it knows. */
     private static final double CARRY = 24;
+    /** How far from its stand beside a box a body still reaches in. */
+    private static final double AT_BOX = .15;
 
     private static final class Box {
         private final ResourceLocation dimension;
@@ -325,7 +327,8 @@ public final class Tidying implements MotorOwner {
         }
         pet.getLookControl().setLookAt(box.getX() + .5, box.getY() + .6, box.getZ() + .5, 30, 30);
         var to = stand;
-        var way = boxWalk.tick("tidy_box", pet, to, 1, () -> SurfaceApproach.arrived(pet, to));
+        // Up against the box is near enough: the body turns to it as it puts the thing in.
+        var way = boxWalk.tick("tidy_box", pet, to, 1, () -> pet.onGround() && pet.position().distanceTo(to) <= AT_BOX);
         if (way == IntentRunner.Result.RUNNING) return Step.GOING;
         if (way != IntentRunner.Result.DONE) return fail("no_way_to_box");
         if (!isBox(pet.level(), box)) {

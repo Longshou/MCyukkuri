@@ -242,7 +242,7 @@ final class PointingAct {
         switch (attempt) {
             case DONE -> {
                 target = spot;
-                if (thing != null && Senses.sees(pet, thing) && tidying().takes(thing)) {
+                if (thing != null && tidying().takes(thing)) {
                     target = thing.position();
                     tidying().fetch(thing);
                 }

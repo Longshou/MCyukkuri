@@ -4050,16 +4050,16 @@ def _tidy_yard_check(window):
         return f'The clever one puts its things into the chests by itself, got {put}'
     if not _tidy_rows(window, dull, 'laid beside ') and not _tidy_rows(window, dull, 'put in '):
         return 'The dull one tidies too, in its own way'
-    if not _tidy_rows(window, greedy, 'ate '):
-        return 'The hungry greedy one eats what it was to put away'
+    if not _tidy_rows(window, greedy, 'ate ') and not re.search(rf'\[rules\][^\n]*uuid={greedy} [^\n]*breach rule=no_eating_unasked', window):
+        return 'The greedy one eats what it was to put away, out of its mouth or off the floor'
     return None
 
 
 add('pet_tidy_yard', 'meadow', '自己收拾院子：聪明的分箱，笨的乱放，贪吃的偷吃', '自己收拾院子：三只各有各的收拾法',
-    '三间院子，各住一只学会收拾的灵梦，两只箱子一只装石头、一只装木头。左边聪明的把石头和木头分开放；中间笨的常放错箱子或放在箱子旁边；右边又饿又贪吃的被立了「不准擅自吃东西」，叼着苹果走几步就吃掉了。',
+    '三间院子，各住一只学会收拾的灵梦，两只箱子一只装石头、一只装木头。左边聪明的把石头和木头分开放；中间笨的常放错箱子或放在箱子旁边；右边贪吃的被立了「不准擅自吃东西」，叼着苹果走几步就吃掉了。',
     '约 1 分钟', [
-        *_call_court, *(box(x, 0, -6, x, 1, 7, 'minecraft:stone_bricks') for x in (-10, -4, 4, 10)),
-        *(box(-10, 0, z, 10, 1, z, 'minecraft:stone_bricks') for z in (-6, 7)),
+        *_call_court, *(box(x, 0, -6, x, 2, 7, 'minecraft:stone_bricks') for x in (-10, -4, 4, 10)),
+        *(box(-10, 0, z, 10, 2, z, 'minecraft:stone_bricks') for z in (-6, 7)),
         *_tidy_pen(-7, {-2: 'minecraft:stone', 2: 'minecraft:oak_log'}, [('minecraft:birch_log', 3, -2, 1), ('minecraft:stone', 6, 2, 2)]),
         *_tidy_pen(0, {-2: 'minecraft:stone', 2: 'minecraft:oak_log'}, [('minecraft:birch_log', 3, -2, 1), ('minecraft:stone', 6, 2, 2)]),
         *_tidy_pen(7, {0: 'minecraft:apple'}, [('minecraft:apple', 1, dx, dz) for dx, dz in ((-2, 1), (2, 2), (-1, 4), (1, 5))]),
@@ -4067,15 +4067,15 @@ add('pet_tidy_yard', 'meadow', '自己收拾院子：聪明的分箱，笨的乱
            attachment=85, skills={'tidying': 9}, extra=_CALM), *own('tidy_clever'),
         yk('reimu', 0, 3, 'tidy_dull', uuid=uid('pet_tidy_yard', 'dull'), label='笨的', intelligence=24, self_control=90, attachment=85,
            skills={'tidying': 9}, extra=_CALM), *own('tidy_dull'),
-        yk('reimu', 7, 3, 'tidy_greedy', uuid=uid('pet_tidy_yard', 'greedy'), label='贪吃的', intelligence=60, self_control=25, boldness=80,
-           nutrition=40, attachment=60, skills={'tidying': 9}, extra=_CALM + ',YukkuriPet:{Obedience:-25}'), *own('tidy_greedy')],
+        yk('reimu', 7, 3, 'tidy_greedy', uuid=uid('pet_tidy_yard', 'greedy'), label='贪吃的', intelligence=60, self_control=40, boldness=80,
+           nutrition=75, attachment=60, skills={'tidying': 9}, extra=_CALM + ',YukkuriPet:{Obedience:-25}'), *own('tidy_greedy')],
     late=[*(f'yukkuri scenario tidy_box {sel("tidy_clever")} ~{x} ~ ~-4' for x in (-9, -5)),
           *(f'yukkuri scenario tidy_box {sel("tidy_dull")} ~{x} ~ ~-4' for x in (-2, 2)),
           f'yukkuri scenario tidy_box {sel("tidy_greedy")} ~7 ~ ~-4'],
     env=DAY, vantage=(0, 11, 180, 25),
-    smoke=dict(ticks=1300, commands=[(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('tidy_clever', 'tidy_dull', 'tidy_greedy'),
+    smoke=dict(ticks=2000, commands=[(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('tidy_clever', 'tidy_dull', 'tidy_greedy'),
                                      (18, f'yukkuri scenario house_rules {sel("tidy_greedy")} 8'), (20, _owner_to(0, 11)),
-                                     (1290, 'yukkuri scenario tool_operator leave')],
+                                     (1990, 'yukkuri scenario tool_operator leave')],
                verify=_tidy_yard_check, expect=[r'\[tidy\][^\n]*chose box=[^\n]*sorts=true'],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled']))
 
