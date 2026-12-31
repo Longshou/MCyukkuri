@@ -1136,7 +1136,7 @@
 
 ## 学校与认证考试（`town_exam`）
 
-玩家带宠物前往徽章会馆参加认证考试（ExamSession）：等待阶段第 1 tick 仅胆小（TIMID）性格播 exam_nervous，其余性格静音做动作。接着自我介绍（复用 introduced），再被问及认不认得主人：已有主人的播 exam_answer_owner（严格按 SpeechAddress.ownerTerm 固定称呼饲主先生/主人/大哥哥/大姐姐），尚未正式认主的播 exam_answer_owner_becoming。公布结果时通过播 exam_pass（随后戴章骄傲复用 badge_proud/badge_pinned）；失败按性格分流：TIMID/ATTACHED 播 exam_fail，BOLD/HARSH 复用 request_sulk，其余播 exam_sorry。另有 3 个事件虽挂在 town_exam 名下但并非考场：exam_answer（PetStudy:85 数数练习成功且 count==0）、exam_unsure（PetStudy:85 数数练习失败）、exam_hide_fail（ConscienceGoal:298 智商<45 藏私胎拙劣露馅）。
+玩家带宠物前往徽章会馆参加认证考试（ExamSession）：等待阶段第 1 tick 仅胆小（TIMID）性格播 exam_nervous，其余性格静音做动作。每级开场自我介绍（exam_intro）。铜章再问认不认得主人（exam_answer_owner，严格按 SpeechAddress.ownerTerm 固定称呼饲主先生/主人/大哥哥/大姐姐），其后「过来」「待着」用平时使唤的台词；银章数苹果用数数练习的台词、看手势用指路的台词、等点心用等待课的台词。没被收养的不能考，主人在考官处点认证时它播 exam_answer_owner_becoming。公布结果时通过播 exam_pass（随后戴章骄傲复用 badge_proud/badge_pinned）；失败按性格分流：TIMID/ATTACHED 播 exam_fail，BOLD/HARSH 复用 request_sulk，其余播 exam_sorry。另有 3 个事件虽挂在 town_exam 名下但并非考场：exam_answer（PetStudy:85 数数练习成功且 count==0）、exam_unsure（PetStudy:85 数数练习失败）、exam_hide_fail（ConscienceGoal:298 智商<45 藏私胎拙劣露馅）。
 
 **事件与台词数**：`exam_answer`（14）、`exam_answer_owner`（9）、`exam_answer_owner_becoming`（14）、`exam_fail`（15）、`exam_hide_fail`（14）、`exam_nervous`（14）、`exam_pass`（23）、`exam_sorry`（13）、`exam_unsure`（14）
 
