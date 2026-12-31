@@ -59,7 +59,7 @@ final class HandTouchTest {
             var body = frame(half);
             for (var kind : List.of(Kind.STROKE, Kind.WIPE, Kind.KNEAD)) for (float side : new float[]{-1, 1}) for (int turned = 0; turned < 360; turned += 45) {
                 var place = kind != Kind.WIPE ? HandTouch.strokePlace(drawn, body, HALF) : Place.CHEEK;
-                var course = WipeCourse.over(List.of(new WipeCourse.Area(turned - 180, 20)), pointed);
+                var course = WipeCourse.over(List.of(new WipeCourse.Area(turned - 180, 20)), pointed, Math.cos(Math.toRadians(turned)) > .5);
                 // The player stands this much round it from its face.
                 float sin = (float) Math.sin(Math.toRadians(turned)), cos = (float) Math.cos(Math.toRadians(turned));
                 var from = HandTouch.From.of(side * cos, -side * sin, sin, cos);
@@ -113,7 +113,7 @@ final class HandTouchTest {
     @Test void aWipeRubsWhereTheDirtIsAndNeverJumps() {
         var dirt = List.of(new WipeCourse.Area(-40, 10), new WipeCourse.Area(170, 0));
         for (boolean brim : new boolean[]{false, true}) {
-            var course = WipeCourse.over(dirt, brim);
+            var course = WipeCourse.over(dirt, brim, true);
             assertEquals(3, course.areas.size());
             assertTrue(Math.abs(course.areas.get(0).turn() + 40) < 5, "the first place is the dirt: " + course.areas);
             float strokes = 0, last = 0, wrung = 0;
@@ -121,7 +121,7 @@ final class HandTouchTest {
             for (float s = .25f; s <= WipeCourse.TICKS; s += .25f) {
                 var at = course.at(s);
                 assertTrue(Math.hypot(at.turn() - before.turn(), at.up() - before.up()) < 9, "the cloth jumps at " + s + " " + before + " -> " + at);
-                assertTrue(at.turn() >= -WipeCourse.REAR - .1f && at.turn() <= WipeCourse.FORE + .1f && at.up() >= WipeCourse.LOWEST - .1f, "out of reach " + at);
+                assertTrue(at.turn() >= -WipeCourse.REAR - .1f && at.turn() <= WipeCourse.FACING + .1f && at.up() >= WipeCourse.LOWEST - .1f, "out of reach " + at);
                 if (brim) assertTrue(at.up() <= 9, "into the hat " + at);
                 if (last * at.turning() < 0) strokes++;
                 if (at.turning() != 0) last = at.turning();
@@ -139,7 +139,7 @@ final class HandTouchTest {
         for (float half : new float[]{.2f, .32f, .45f}) {
             var drawn = bun(half, false);
             var body = frame(half);
-            var course = WipeCourse.over(List.of(), false);
+            var course = WipeCourse.over(List.of(), false, true);
             var cloth = new ClothDrape();
             for (float t = Kind.WIPE.reach; t < Kind.WIPE.reach + WipeCourse.TICKS; t += 2) {
                 if (course.at(t - Kind.WIPE.reach).wrung() > 0) continue;

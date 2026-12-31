@@ -611,8 +611,11 @@ public final class PlayerHandPoseClient {
                 boolean own = player == mc.player && mc.options.getCameraType().isFirstPerson();
                 var tip = touch.tip(now);
                 var along = touch.turn().getColumn(1, new Vector3f());
-                if (own && carried != null) { tip = carried[0]; along = carried[1]; }
-                else if (!own) {
+                if (own) {
+                    if (carried == null) continue;
+                    tip = carried[0];
+                    along = carried[1];
+                } else {
                     float yaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD, side = touch.right ? .36f : -.36f;
                     var hip = player.getPosition(partial).subtract(event.getCamera().getPosition()).toVector3f().add(-Mth.cos(yaw) * side, .72f, -Mth.sin(yaw) * side);
                     tip = hip.lerp(tip, share);

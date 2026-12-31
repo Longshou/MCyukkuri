@@ -17,8 +17,11 @@ public final class WipeCourse {
     /** Where the cloth is at one moment, how it moves (degrees a tick), how hard it is pressed on (0..1), and how far it is wrung (0..1, off the skin then). */
     public record At(float turn, float up, float turning, float rising, float press, float wrung) {}
 
-    /** The hand goes no farther round the body than this from its own side, toward the face and toward the back, and no lower. */
-    public static final float FORE = 78, REAR = 62, LOWEST = -38, HIGHEST = 48;
+    /**
+     * The hand goes no farther round the body than this from its own side, toward the face and toward the back, and no lower. Only one who stands before the
+     * face gets to the far cheek ({@code FACING}).
+     */
+    public static final float FACING = 124, FORE = 78, REAR = 62, LOWEST = -38, HIGHEST = 48;
     /** Under a hat's brim it goes no higher. */
     private static final float BRIM = 8;
     private static final Area CHEEK = new Area(12, -16), BROW = new Area(38, 34), BELLY = new Area(44, -34);
@@ -35,15 +38,15 @@ public final class WipeCourse {
 
     private WipeCourse(List<Area> areas) { this.areas = areas; }
 
-    /** The course over this dirt (nearest first is not needed), {@code brim}: something wide sits on the head. */
-    public static WipeCourse over(List<Area> dirt, boolean brim) {
+    /** The course over this dirt (nearest first is not needed), {@code brim}: something wide sits on the head; {@code facing}: the one who wipes stands on the side of its face. */
+    public static WipeCourse over(List<Area> dirt, boolean brim, boolean facing) {
         var out = new ArrayList<Area>();
-        for (var each : dirt) add(out, each, brim);
-        for (var each : List.of(CHEEK, BROW, BELLY, new Area(-24, -20))) add(out, each, brim);
+        for (var each : dirt) add(out, each, brim, facing);
+        for (var each : List.of(CHEEK, BROW, BELLY, new Area(-24, -20))) add(out, each, brim, facing);
         return new WipeCourse(List.copyOf(out.subList(0, 3)));
     }
-    private static void add(List<Area> out, Area area, boolean brim) {
-        var at = new Area(Math.clamp(area.turn, -REAR + WIDE, FORE - WIDE), Math.clamp(area.up, LOWEST + HIGH, (brim ? BRIM : HIGHEST) - HIGH));
+    private static void add(List<Area> out, Area area, boolean brim, boolean facing) {
+        var at = new Area(Math.clamp(area.turn, -REAR + WIDE, (facing ? FACING : FORE) - WIDE), Math.clamp(area.up, LOWEST + HIGH, (brim ? BRIM : HIGHEST) - HIGH));
         for (var other : out) if (Math.hypot(at.turn - other.turn, at.up - other.up) < NEAR) return;
         out.add(at);
     }

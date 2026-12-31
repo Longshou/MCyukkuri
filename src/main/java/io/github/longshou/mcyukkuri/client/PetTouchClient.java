@@ -347,7 +347,7 @@ final class PetTouchClient {
         var eye = player.getEyePosition(partial).subtract(camera);
         var way = new Vector3f((float) eye.x, 0, (float) eye.z).sub(frame.middle().x, 0, frame.middle().z).normalize();
         touch.from = HandTouch.From.of(arm * right.dot(frame.across()), -arm * right.dot(frame.back()), way.dot(frame.across()), -way.dot(frame.back()));
-        if (touch.kind == Kind.WIPE && touch.course == null) plan(touch, body, surface, frame, model);
+        if (touch.kind == Kind.WIPE && touch.course == null) plan(touch, body, surface, frame, model, way);
         boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
         float halfX = slim ? HandArmMath.ARM_HALF_SLIM : HandArmMath.ARM_HALF, halfZ = HandArmMath.ARM_HALF;
         float pad = touch.kind == Kind.WIPE ? CLOTH : touch.kind == Kind.FEED ? t < touch.kind.reach ? BITE : BITE * .5f : SKIN;
@@ -397,7 +397,7 @@ final class PetTouchClient {
     }
 
     /** Which way the cloth goes over this body: the dirt that comes off is on it. */
-    private static void plan(Touch touch, YukkuriView body, HandTouch.Surface surface, HandTouch.Frame frame, Matrix4f model) {
+    private static void plan(Touch touch, YukkuriView body, HandTouch.Surface surface, HandTouch.Frame frame, Matrix4f model, Vector3f player) {
         var mesh = WoundSurface.get(body.assetId());
         var areas = new ArrayList<WipeCourse.Area>();
         for (var mark : touch.dirt) {
@@ -411,7 +411,8 @@ final class PetTouchClient {
             var share = frame.shares(p.x, p.y, p.z);
             areas.add(WipeCourse.area(share.x, share.y, share.z, touch.from));
         }
-        touch.course = WipeCourse.over(areas.subList(0, Math.min(2, areas.size())), HandTouch.brimmed(surface, frame));
+        touch.course = WipeCourse.over(areas.subList(0, Math.min(2, areas.size())), HandTouch.brimmed(surface, frame),
+                player.dot(frame.back()) < -.5f);
         touch.goes = new float[areas.size()];
         for (int i = 0; i < touch.goes.length; i++) touch.goes[i] = touch.course.passes(areas.get(i));
     }
