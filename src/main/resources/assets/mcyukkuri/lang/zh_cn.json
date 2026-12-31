@@ -177,7 +177,7 @@
   "operation.mcyukkuri.cmd_follow": "跟着我",
   "operation.mcyukkuri.help.cmd_follow": "不用拴绳，让它跟在身后；贪玩又不听话的会被路边的食物或玩具勾走，再喊一声或训斥一句就慌忙追上。离太远、遇险、饿了或睡着时自动结束。",
   "operation.mcyukkuri.cmd_stay": "待在这儿",
-  "operation.mcyukkuri.help.cmd_stay": "让它留在原地不乱走；越听话越自制越撑得久，坐不住的过一阵会东张西望。",
+  "operation.mcyukkuri.help.cmd_stay": "让它留在原地不乱走；越听话、越自制、等待练得越多越待得住，没教过的见你走远会追上来或自己溜走。",
   "operation.mcyukkuri.cmd_point": "指那边",
   "operation.mcyukkuri.help.cmd_point": "抬手指向准星处。停稳 1 秒、地上的黄圈走满才算数。左键招手叫回来，右键收手。",
   "operation.mcyukkuri.cmd_nest": "回窝去",

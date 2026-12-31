@@ -177,7 +177,7 @@
   "operation.mcyukkuri.cmd_follow": "ついておいで",
   "operation.mcyukkuri.help.cmd_follow": "リードなしで後ろをついて来させます。やんちゃで言うことを聞かない子は道端の食べ物やおもちゃに気を取られ、もう一度呼ぶか叱ると慌てて戻ります。離れすぎ・危険・空腹・睡眠で自然に終わります。",
   "operation.mcyukkuri.cmd_stay": "ここで待って",
-  "operation.mcyukkuri.help.cmd_stay": "その場にとどまらせます。従順で自制心があるほど長く待ち、落ち着きのない子はきょろきょろし始めます。",
+  "operation.mcyukkuri.help.cmd_stay": "その場で待たせる。素直さと自制心、待ての練習が多いほど待てる。教えていないと、離れたとたん追いかけてきたり抜け出したりする。",
   "operation.mcyukkuri.cmd_point": "あそこを指さす",
   "operation.mcyukkuri.help.cmd_point": "照準の先を指さします。1秒じっとして地面の黄色い輪が一周すると伝わります。左クリックで手招き、右クリックで手を下ろします。",
   "operation.mcyukkuri.cmd_nest": "巣へ戻って",

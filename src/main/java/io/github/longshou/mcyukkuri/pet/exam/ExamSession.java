@@ -156,7 +156,7 @@ public final class ExamSession {
     public static boolean asks(YukkuriEntity candidate, Player player, CareAction action) {
         var session = candidateSession(candidate);
         return session != null && session.ownerId.equals(player.getUUID()) && session.phase == Phase.TASK && session.phaseTicks > 0
-                && session.outcome == null && switch (session.items.get(session.at)) {
+                && !session.loose && session.outcome == null && switch (session.items.get(session.at)) {
                     case COME -> action == CareAction.CMD_COME;
                     case STAY -> action == CareAction.CMD_STAY;
                     case POINT -> action == CareAction.CMD_POINT;

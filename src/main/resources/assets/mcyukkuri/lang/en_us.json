@@ -177,7 +177,7 @@
   "operation.mcyukkuri.cmd_follow": "Follow me",
   "operation.mcyukkuri.help.cmd_follow": "No lead needed: it trails behind you. A loose, unruly pet is lured off by food or a toy by the road; call again or scold it and it hurries back. It ends by itself when it falls far behind, meets danger, gets hungry or falls asleep.",
   "operation.mcyukkuri.cmd_stay": "Stay here",
-  "operation.mcyukkuri.help.cmd_stay": "It stays where it stands. The more obedient and self-controlled, the longer it holds; a restless one starts looking about.",
+  "operation.mcyukkuri.help.cmd_stay": "Keeps it where it is. Obedience, self control and practised waiting make it hold; an untaught one runs after you or slips off once you walk away.",
   "operation.mcyukkuri.cmd_point": "Point there",
   "operation.mcyukkuri.help.cmd_point": "Raises your arm to point at the crosshair. Keep still for a second until the yellow ring has run full. Left click waves it back, right click lowers your hand.",
   "operation.mcyukkuri.cmd_nest": "To the nest",
