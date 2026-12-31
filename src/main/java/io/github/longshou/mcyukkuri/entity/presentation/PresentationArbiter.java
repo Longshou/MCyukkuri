@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.StemDrop;
+import io.github.longshou.mcyukkuri.interaction.HeldPain;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
@@ -365,10 +366,10 @@ public final class PresentationArbiter {
     /** A physical state's own face: the table says whether it is exempt from the mood's reach. */
     private String physical(String state) { exempt = StateOverrides.bypass(state); return from("state", state, StateOverrides.face(state)); }
 
-    /** A face value already chosen by the body (a leak, a mind hold, a clip's authored span): exempt from the mood's reach. */
+    /** A face value already chosen by the body (a taunt, a mind hold, a clip's authored span): exempt from the mood's reach. */
     private String physicalFace(String face) { exempt = true; return face; }
 
-    /** A physical reflex (hit, pain, leak, spice, chill, cough, spit): cuts across mood holds and cross-pole bridges immediately. */
+    /** A physical reflex (hit, pain, spice, chill, cough, spit): cuts across mood holds and cross-pole bridges immediately. */
     private String reflex(String state) { overrideNow = true; return physical(state); }
 
     /** As {@link #reflex(String)}, for an already resolved face value. */
@@ -439,7 +440,7 @@ public final class PresentationArbiter {
 
     /**
      * The one order in which the sources of a face compete, top to bottom; the first source with a face wins: a physical operation or
-     * hold, a hit, the authored faces of a playing clip, a running reaction, dying, a leak, pain, an embrace, a lingering reaction face, water
+     * hold, a hit, the authored faces of a playing clip, a running reaction, dying, a taunt with its water, pain, an embrace, a lingering reaction face, water
      * distress, the emotion course or mind, what the body is doing (an activity), an aftermath, weakness, the resting face. A decorative
      * reaction (an ambient flourish) offers its face only while no activity face is declared (YukkuriEntity#showAmbient).
      */
@@ -450,30 +451,20 @@ public final class PresentationArbiter {
         if(e.coldStiff()){clearPreemptionState();overrideNow=true;return physical("stiff");}
         // A broken (非油症) mind holds one face from onset to death, over every other source (a hold, a clip, a blow, pain, hunger, dying).
         if(e.mind().active()){clearPreemptionState();overrideNow=true;return physical("seizure");}
-        // In the hand the bladder giving way has the face, holding it in and then letting go; only a mouth that is gushing says otherwise.
-        var held=e.operations().pose();
-        String leak=e.mind().leakFace();
-        boolean inHand=held==OperationLife.Pose.LIFT||held==OperationLife.Pose.GRIP;
-        if(inHand&&!leak.isEmpty()&&e.mind().givingWay()&&!e.operations().pressedMouth().startsWith("operation.gush")){
-            clearPreemptionState();overrideNow=true;
-            return physicalFace(from("leak","",leak));
-        }
+        // In a hand that crushes it there is only the pain (HeldPain): no answer, line or blow has the face before it.
+        String hurt=e.operations().painState();
+        if(!hurt.isEmpty()){clearPreemptionState();overrideNow=true;return physical(hurt);}
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
-                &&!state.reactionFace().isEmpty())return reaction(state.reactionFace());
+                &&!state.reactionFace().isEmpty()&&!defiantAtMercy(e,state.reactionFace()))return reaction(state.reactionFace());
         // A pinned body keeps its own pain, fear and sweetness faces through the normal arbiter (no forced closed-eye face).
         if(e.operations().active()&&e.operations().pose()!=OperationLife.Pose.PIN){
             clearPreemptionState();
             overrideNow=true;
             var pose=e.operations().pose();
-            // A mouth its own filling is pressed into can show no other answer.
-            String pressed=e.operations().pressedMouth();
-            if(!pressed.isEmpty())return physical(pressed);
             String answer=state.reactionFace();
-            // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
-            if(!answer.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,GRIP,SLIDE->true;default->false;})return physicalFace(reaction(answer));
-            if(inHand&&!leak.isEmpty())return physicalFace(from("leak","",leak));
+            if(!answer.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,SLIDE->true;default->false;})return physicalFace(reaction(answer));
             return physical(switch(pose){
                 // Held up in the hand it settles by what it feels toward the one holding it (the sudden lift is a short surprise reaction of its own).
                 case LIFT->carriedState(e);
@@ -574,7 +565,8 @@ public final class PresentationArbiter {
         if(e.body().dying()){clearPreemptionState();overrideNow=true;return physical("death");}
         // Out of breath after an effort (motor Breathe) it pants, whatever it feels about it.
         if(YukkuriAction.CATCH_BREATH.id().equals(clip))return physicalFace(from("clip",clip,Breathe.face(e)));
-        if(!leak.isEmpty())return reflexFace(from("leak","",leak));
+        String taunt=e.mind().tauntLeakFace();
+        if(!taunt.isEmpty())return reflexFace(from("leak","",taunt));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
         // A predator still pressing its hunt keeps its hunting face instead of crying (play-1227 mark #4).
         var condition = e.body().condition();
@@ -769,6 +761,11 @@ public final class PresentationArbiter {
         String face = state.reactionFace().isEmpty() ? state.lingerFace() : state.reactionFace();
         boolean reflex = !state.reactionFace().isEmpty() && state.reactionReflex();
         return !face.isEmpty() && !angerOnFlight(e, face) && !distressOnHunt(e, face) && !joyOnDiscomfort(e, face, reflex);
+    }
+
+    /** Held by the hand that has just crushed it, a body shows neither anger, scorn nor calm, whatever it is made to say. */
+    private static boolean defiantAtMercy(YukkuriEntity e,String face){
+        return e.operations().squeezedInHand()&&!HeldPain.canShow(FaceRules.family(face));
     }
 
     /** A body bolting, hiding or cowering never wears an angry face (HD-04): a held angry-stare or puff beat yields to the fright. */

@@ -154,8 +154,6 @@ EXTRA_FACES = {
     'alice_agitated': '躁动',
     'biting': '啃咬',
     'breeding_period': '发情躁动',
-    'leak_flow': '漏尿',
-    'leak_startle': '受惊漏尿',
     'state_recover': '恢复平静',
 }
 TOKEN_GLOSS = {

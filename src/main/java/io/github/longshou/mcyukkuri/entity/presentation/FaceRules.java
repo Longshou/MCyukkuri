@@ -409,7 +409,7 @@ public final class FaceRules {
         return classified == null ? "" : PresentationFit.RULES.poles().get(classified.family());
     }
 
-    private static String family(String face) {
+    static String family(String face) {
         var classified = PresentationFit.RULES.faces().get(face);
         return classified == null ? "" : classified.family();
     }

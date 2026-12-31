@@ -114,6 +114,14 @@ final class StruckResponse implements MotorOwner {
 
     StruckStance decide(LivingEntity danger, float loss, BodyHit.Kind kind) {
         homeFrom = null;
+        // In the hand that crushes it there is no stance to take: it only hurts and frightens (HeldPain has the face, OperationLife the lines).
+        if (body.operations().squeezedInHand()) {
+            clear("struck");
+            body.setPanicTicks(0);
+            frightened(danger);
+            GameplayLog.limited(body, "threat", "struck_in_hand", 40, "struck stance=NONE attacker={} loss={} reason=in_the_crushing_hand", danger.getUUID(), loss);
+            return StruckStance.ENDURE;
+        }
         if (body.life().dazedFromStrike()) {
             clear("struck");
             body.setPanicTicks(0);

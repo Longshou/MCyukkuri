@@ -74,29 +74,29 @@ class ExcitedLeakTest {
         assertTrue(squeeze(1f, 30, 30, 90f, 1f, 160, .6f) > .5f, "a timid grown one under a long hard squeeze");
     }
 
-    @Test void strongSelfControlHoldsOutAndHoldsLonger() {
+    @Test void strongSelfControlHoldsOut() {
         float weak = squeeze(1f, 10, 50, 90f, 1f, 160, .3f), strong = squeeze(1f, 100, 50, 90f, 1f, 160, .3f);
         assertTrue(weak > 2 * strong, "weak=" + weak + " strong=" + strong);
-        assertTrue(ExcitedLeak.holdInTicks(90) > ExcitedLeak.holdInTicks(20));
-        assertEquals("endure", ExcitedLeak.holdInFace(90));
-        assertEquals("pressed_teary", ExcitedLeak.holdInFace(20));
     }
 
-    @Test void restoredBeatAndTraceFadeAndAfterFace() {
-        var beat = new ExcitedLeak.Beat(10, 18, 58, 138, .5f, 20, false, false, "ashamed");
-        assertEquals("leak_startle", beat.face(10));
-        assertEquals("leak_flow", beat.face(18));
-        assertEquals("ashamed", beat.face(58));
-        assertEquals("", beat.face(138));
+    @Test void aLeakHasNoFaceOfItsOwnAndIsGoneAfterwards() {
+        var beat = new ExcitedLeak.Beat(10, 18, 58, 138, .5f, 20, false, false);
+        for (long now = 0; now < 200; now++) assertEquals("", beat.tauntFace(now), "it happens to the body, whatever it feels");
+        assertTrue(beat.occupies(137));
+        assertFalse(beat.occupies(138));
         assertTrue(beat.cooling(1209));
         assertFalse(beat.cooling(1210));
-        var taunt = new ExcitedLeak.Beat(10, 10, 10, 60, .4f, 15, false, true, "smug");
-        assertEquals("smug", taunt.face(10));
-        assertEquals("smug", taunt.face(59));
-        assertEquals("", taunt.face(60));
+        var taunt = new ExcitedLeak.Beat(10, 10, 10, 60, .4f, 15, false, true);
+        assertEquals("smug", taunt.tauntFace(10));
+        assertEquals("smug", taunt.tauntFace(59));
+        assertEquals("", taunt.tauntFace(60));
         assertEquals(255, ExcitedLeak.opacity(600));
         assertEquals(128, ExcitedLeak.opacity(700));
         assertEquals(0, ExcitedLeak.opacity(800));
+        assertEquals(255, ExcitedLeak.streamOpacity(-60), "while it runs");
+        assertEquals(255, ExcitedLeak.streamOpacity(0));
+        assertEquals(128, ExcitedLeak.streamOpacity(30));
+        assertEquals(0, ExcitedLeak.streamOpacity(ExcitedLeak.RUN_OFF_TICKS));
     }
 
     @Test void selfAndBystanderReactionsAndTauntPee() {

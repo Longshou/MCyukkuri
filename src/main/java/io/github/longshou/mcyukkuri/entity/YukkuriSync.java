@@ -127,6 +127,8 @@ final class YukkuriSync {
     private static final EntityDataAccessor<CompoundTag> HELD_PLACE=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     /** The server's body facing (the motor owns it): the client draws the body at it instead of estimating its own. */
     private static final EntityDataAccessor<Float> BODY_YAW=YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
+    /** When the last leak turns from the first spurt into a stream, and when nothing more comes and what lies on the skin begins to go. */
+    private static final EntityDataAccessor<Long> LEAK_FLOW_AT=YukkuriEntity.defineSyncedValue(EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> LEAK_TRACE_AT=YukkuriEntity.defineSyncedValue(EntityDataSerializers.LONG);
     private static final EntityDataAccessor<String> SPEECH_VOICE_TIER = YukkuriEntity.defineSyncedValue(EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> TABLE_TOOL=YukkuriEntity.defineSyncedValue(EntityDataSerializers.STRING);
@@ -207,8 +209,9 @@ final class YukkuriSync {
     private long expressionStartTick;
     long getExpressionStartTick() { return expressionStartTick; }
     String getExpressionId() { return owner.getEntityData().get(EXPRESSION); }
+    long leakFlowAt() { return owner.getEntityData().get(LEAK_FLOW_AT); }
     long leakTraceAt() { return owner.getEntityData().get(LEAK_TRACE_AT); }
-    void leakTrace(long at) { owner.getEntityData().set(LEAK_TRACE_AT, at); }
+    void leakTrace(long flowAt, long at) { owner.getEntityData().set(LEAK_FLOW_AT, flowAt); owner.getEntityData().set(LEAK_TRACE_AT, at); }
     String getBehaviorId() { return owner.getEntityData().get(BEHAVIOR); }
     long getBehaviorStartTick() { return owner.getEntityData().get(BEHAVIOR_START); }
     int nuzzlePartnerId() {
@@ -627,7 +630,7 @@ final class YukkuriSync {
             animationStart(owner.level().getGameTime() - tag.getLong("YukkuriCowerTicks"));
         } else setAnimation(YukkuriAction.IDLE, true);
         owner.getEntityData().set(EXPRESSION, "neutral");
-        leakTrace(-1);
+        leakTrace(-1, -1);
         syncAppearance();
     }
     static void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -672,6 +675,7 @@ final class YukkuriSync {
         builder.define(WEAR,0);builder.define(MARKS,new CompoundTag());builder.define(SQUEEZE_MARKS,new CompoundTag());builder.define(HEADWEAR,100<<4);builder.define(SHELL_SHAKE,0L);builder.define(KANROKEN,false);
         builder.define(HELD_ITEM,ItemStack.EMPTY);builder.define(HELD_PLACE,new CompoundTag());builder.define(BODY_YAW,0f);
         builder.define(LEAK_TRACE_AT,-1L);
+        builder.define(LEAK_FLOW_AT,-1L);
         builder.define(SPEECH_VOICE_TIER, "");
         builder.define(TABLE_TOOL,"NONE");
         builder.define(COLD_STIFF,0);

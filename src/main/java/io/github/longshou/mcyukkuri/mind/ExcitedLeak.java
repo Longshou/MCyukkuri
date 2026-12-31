@@ -9,7 +9,6 @@ import java.util.SplittableRandom;
  * Replaces the old discrete stage/stimulus table. Zero Minecraft imports so tests run deterministically.
  */
 public final class ExcitedLeak {
-    public static final String STARTLE_FACE = "leak_startle", FLOW_FACE = "leak_flow";
     public static final String PUDDLE = "excited_leak";
     public static final float STARTLED_FALL_DISTANCE = 1.5f;
     public static final int TRACE_LIFETIME = 800, TRACE_FADE_TICKS = 200;
@@ -19,7 +18,8 @@ public final class ExcitedLeak {
     /** Minimum effective shock needed before the body even considers letting go. */
     public static final float MIN_SHOCK = 0.08f;
     public static final float MAX_CHANCE = 0.92f;
-    public static final float STREAM_LIFT = .01f;
+    /** How long (ticks) the stream on the skin takes to run off once nothing more comes; the wet edge at the foot dries far later (TRACE_LIFETIME). */
+    public static final int RUN_OFF_TICKS = 40;
     /** Ticks of squeezing after which the time it has lasted weighs no more. */
     public static final int SQUEEZE_WEAR_TICKS = 160;
 
@@ -30,16 +30,6 @@ public final class ExcitedLeak {
     public static float squeezeIntensity(float force, int ticks, float fear) {
         float lasted = Math.clamp(ticks / (float) SQUEEZE_WEAR_TICKS, 0f, 1f);
         return Math.clamp(force, 0f, 1f) * Math.clamp(.35f + .5f * lasted + .25f * Math.clamp(fear, 0f, 1f), 0f, 1f);
-    }
-
-    /** How long (ticks) a squeezed body that is giving way still holds it in: the more self-control, the longer. */
-    public static int holdInTicks(int selfControl) {
-        return 24 + Math.round(36f * Math.clamp(selfControl / 100f, 0f, 1f));
-    }
-
-    /** The face it holds it in with, the full bladder's own: a self-controlled one sets itself to endure, another's face crumples. */
-    public static String holdInFace(int selfControl) {
-        return selfControl >= 50 ? "endure" : "pressed_teary";
     }
 
     /**
@@ -56,7 +46,7 @@ public final class ExcitedLeak {
      * @param asleep            true while sleeping
      * @param illOrWeak         true when wounded-weak, sick, poisoned, moldy, or dying
      * @param heldOrSqueezed    true when gripped, lifted tightly, pinned, strapped, hooked, or vibrated
-     * @param joy               true for a joyful stimulus (giggles/satisfied face instead of startle/teary)
+     * @param joy               true for a joyful stimulus (it giggles about it afterwards)
      */
     public record Inputs(float urine, long ticksSinceRelieved, float growth, float intensity, float suddenness,
                          int selfControl, int boldness, float energy, boolean asleep, boolean illOrWeak,
@@ -75,24 +65,18 @@ public final class ExcitedLeak {
     public record Outcome(float roll, float chance, Beat beat) {}
 
     public record Beat(long start, long flowAt, long puddleAt, long endAt, float width, float amount,
-                       boolean joy, boolean deliberate, String afterFace) {
+                       boolean joy, boolean deliberate) {
         public Beat(long start, long flowAt, long puddleAt, long endAt, float width, float amount, boolean joy) {
-            this(start, flowAt, puddleAt, endAt, width, amount, joy, false, joy ? "satisfied" : "side_teary");
-        }
-        public Beat(long start, long flowAt, long puddleAt, long endAt, float width, float amount, boolean joy, boolean deliberate) {
-            this(start, flowAt, puddleAt, endAt, width, amount, joy, deliberate,
-                    deliberate ? "smug" : joy ? "satisfied" : "side_teary");
+            this(start, flowAt, puddleAt, endAt, width, amount, joy, false);
         }
 
         boolean cooling(long now) { return now < start + COOLDOWN_TICKS; }
 
-        public String face(long now) {
-            if (deliberate) return now < endAt ? "smug" : "";
-            if (now < flowAt) return STARTLE_FACE;
-            if (now < puddleAt) return FLOW_FACE;
-            if (now < endAt) return afterFace == null || afterFace.isEmpty() ? (joy ? "satisfied" : "side_teary") : afterFace;
-            return "";
-        }
+        /** Still busy with it: leaking, or taking in that it did. */
+        public boolean occupies(long now) { return now < endAt; }
+
+        /** The face of one that does it on purpose. A leak that merely happens has none: it is a layer on the skin, whatever the body feels. */
+        public String tauntFace(long now) { return deliberate && occupies(now) ? "smug" : ""; }
     }
 
     /**
@@ -258,9 +242,9 @@ public final class ExcitedLeak {
         return Math.round(255 * Math.clamp((TRACE_LIFETIME - ticksSincePuddle) / (float) TRACE_FADE_TICKS, 0f, 1f));
     }
 
-    public static int opacity(String expression, boolean hasTrace, long ticksSincePuddle) {
-        if (FLOW_FACE.equals(expression)) return 255;
-        return hasTrace ? opacity(ticksSincePuddle) : 0;
+    /** Opacity of the stream on the skin, {@code ticksSincePuddle} negative while it still runs. */
+    public static int streamOpacity(long ticksSincePuddle) {
+        return Math.round(255 * Math.clamp((RUN_OFF_TICKS - ticksSincePuddle) / (RUN_OFF_TICKS / 2f), 0f, 1f));
     }
 
     public static int soleOpacity(int traceOpacity, float puff, boolean supine) {

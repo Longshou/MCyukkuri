@@ -169,12 +169,12 @@ async function playEntry(data, entry) {
     const leak = entry.leak && await pose({op: 'leak', ...entry.leak, bodyWidth: proportions.width * actor.scale});
     const scratchStep = entry.steps?.find(step => step.scratch);
     const marks = (leak || scratchStep) && surfaceMarks(scene);
-    let drawFloor, stream;
+    let drawFloor, stream, spurt;
     if (leak) {
         const {puddleAt, width} = leak.beat;
         const after = entry.steps[2];
         const {outlet, surfaceMark} = await pose({op: 'render', id, action: after.clip, time: 0, intensity: after.intensity,
-            expression: textureFace(data, leak.faces[2], puddleAt / 20, 0), scale: actor.scale,
+            expression: textureFace(data, after.faces[0][1], puddleAt / 20, 0), scale: actor.scale,
             outlet: proportions.outlet, leakAge: 0, vertexFormat: 'float32le'});
         const floor = await pose({op: 'floorEffect', reason: 'excited_leak', amount: width, sourceId: 1,
             scale: actor.scale * proportions.modelScale, tick: puddleAt,
@@ -183,8 +183,10 @@ async function playEntry(data, entry) {
         entry = {...entry, steps: leakSteps(entry.steps, leak, puddleAt + floor.lifetime)};
         drawFloor = await loadFloor(scene, floor);
         await marks.texture(surfaceMark.texture);
-        stream = actorMesh(scene, new THREE.MeshBasicMaterial({map: await loadTexture(actor.textures.leak_flow),
+        const layer = async part => actorMesh(scene, new THREE.MeshBasicMaterial({
+            map: await loadTexture(`../../src/main/resources/assets/mcyukkuri/textures/props/leak/${actor.id}_${part}.png`),
             side: THREE.DoubleSide, transparent: true, depthWrite: false}));
+        [spurt, stream] = await Promise.all([layer('spurt'), layer('stream')]);
     } else if (entry.filling) {
         const [x, y, z] = proportions.mouth.map(value => value * actor.scale / 16);
         const floor = await pose({op: 'floorEffect', reason: 'vomit', amount: 1, sourceId: 1,
@@ -240,11 +242,11 @@ async function playEntry(data, entry) {
         const sample = sampleTimeline(track, clips, seconds, expression);
         const face = textureFace(data, sample.face, seconds, sample.faceSeconds);
         const tick = Math.floor(seconds * 20);
-        const alpha = leak && (leak.traceOpacity[tick - leak.beat.puddleAt] ?? 0);
+        const alpha = leak && (tick < leak.beat.puddleAt ? 255 : leak.streamOpacity[tick - leak.beat.puddleAt] ?? 0);
         const payload = {op: 'render', id, action: sample.clip, time: sample.time,
             intensity: sample.intensity, expression: face, scale: actor.scale,
             emote: emoteFrame(sample, elapsed, duration)};
-        const streamVisible = alpha > 0 && face !== 'leak_flow';
+        const streamVisible = alpha > 0;
         const covered = cover.checked;
         if (covered) {
             payload.paperCover = proportions.paperAccessories;
@@ -257,7 +259,7 @@ async function playEntry(data, entry) {
             ice ??= loadIce(scene);
         }
         if (streamVisible) payload.leakStream = true;
-        if (leak) payload.leakAge = tick - leak.beat.puddleAt;
+        if (leak && tick >= leak.beat.flowAt) payload.leakAge = tick - leak.beat.puddleAt;
         if (sample.scratch) payload.scratch = sample.scratch;
         if (held) payload.held = {...entry.held, mouthBone: proportions.mouthBone};
         if (hat) payload.hat = {...hat.fit, accessories: proportions.paperAccessories,
@@ -291,11 +293,11 @@ async function playEntry(data, entry) {
             iceMesh.visible = iceActive && Boolean(frame.ice_shell);
             if (iceMesh.visible) updateMesh(iceMesh, floatVertices(frame.ice_shell));
         }
-        if (stream) {
-            stream.visible = streamVisible;
-            if (streamVisible) {
-                updateMesh(stream, floatVertices(frame.leak_stream), false);
-                stream.material.opacity = alpha / 255;
+        if (stream) for (const layer of [spurt, stream]) {
+            layer.visible = streamVisible && (layer === spurt) === tick < leak.beat.flowAt;
+            if (layer.visible) {
+                updateMesh(layer, floatVertices(frame.leak_stream), false);
+                layer.material.opacity = alpha / 255;
             }
         }
         if (marks) marks.draw(mark, mark && (rich ? floatVertices(mark.vertices) : mark.vertices), markMap);

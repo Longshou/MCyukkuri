@@ -317,9 +317,10 @@ final class WoundRenderer {
                 ||!visibleMarks(e).isEmpty()
                 ||(e.visibleSigns()&(BodySigns.MOLD_MASK|BodySigns.FOOT_BURNED))!=0;
     }
+    /** Of the wet edge at the foot, there from the moment the stream reaches it. */
     static int leakOpacity(YukkuriView e) {
-        long start = e.leakTraceAt();
-        return ExcitedLeak.opacity(e.getExpressionId(), start >= 0, e.level().getGameTime() - start);
+        long over = e.leakTraceAt(), now = e.level().getGameTime();
+        return over < 0 || now < e.leakFlowAt() ? 0 : ExcitedLeak.opacity(now - over);
     }
     static boolean deforms(List<BodyWound> wounds){
         for(var wound:wounds)if(wound.kind()==WoundKind.TEAR||wound.kind()==WoundKind.DENT||BodySigns.deep(wound))return true;

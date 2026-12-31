@@ -321,8 +321,7 @@ console.log(JSON.stringify(previews));
                     self.assertEqual(frames[-1], struct.pack(f'<{len(json_vertices)}f', *json_vertices))
                     if ident == 'leak':
                         self.assertEqual([sample['face'] for sample in samples[:-1:2]],
-                                         ['leak_startle', 'leak_flow', 'side_teary'])
-                        self.assertEqual([sample['symbol'] for sample in samples[:-1:2]], ['exclaim', '', ''])
+                                         ['surprise', 'teary', 'side_teary'])
                     if ident == 'rain_huddle':
                         self.assertEqual(samples[0]['symbol'], 'shiver')
                         self.assertEqual(samples[-1]['symbol'], '')
@@ -347,6 +346,7 @@ console.log(JSON.stringify(previews));
             self.assertGreater(leak['beat']['puddleAt'], leak['beat']['flowAt'])
             self.assertLess(self.pose(dict(probe, selfControl=100, boldness=90, intensity=0.30, pressure=20))['chance'], leak['chance'])
             self.assertEqual([leak['traceOpacity'][i] for i in (0, 600, 700, 800)], [255, 255, 128, 0])
+            self.assertEqual([leak['streamOpacity'][i] for i in (0, 20, 30, 40)], [255, 255, 128, 0])
             render = dict(op='render', id=actor['id'], action='idle', time=0, expression='side_teary', scale=1,
                           leakStream=True, outlet=actor['actor']['outlet'], paperCover=actor['actor']['paperAccessories'])
             frame = self.pose(render)
@@ -396,8 +396,7 @@ console.log(JSON.stringify(sampleTimeline(track, clips, 0.16, 'auto')));
         with self.actor('reimu') as actor:
             render = dict(op='render', id=actor['id'], action='idle', time=0,
                           expression='neutral', scale=1, leakAge=-1)
-            self.assertNotIn('surfaceMark', self.pose(render))
-            flow = self.pose(dict(render, action='brace', expression='leak_flow'))['surfaceMark']
+            flow = self.pose(dict(render, action='brace'))['surfaceMark']
             self.assertEqual(flow['opacity'], 255)
             payload = dict(render, action='startle', time=.12, leakAge=700)
             frame = self.pose(payload)

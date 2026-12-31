@@ -27,7 +27,7 @@ class StateOverridesTest {
             case "FIXED" -> "squeezed_frown";
             case "WRAPPED", "HOOK" -> "open_cry";
             case "VIBRATE", "BOX" -> "surprise";
-            case "GRIP" -> "pressed_cry";
+            case "GRIP" -> "squeezed_sob";
             case "ASSIST" -> "cry";
             case "SLIDE" -> "impact_teary";
             case "ROLL" -> "flick_dull";
@@ -142,7 +142,7 @@ class StateOverridesTest {
     @Test void theChainHeadsAreTheOldOnes() {
         var order = StateOverrides.order();
         assertEquals(List.of("stiff", "seizure"), order.subList(0, 2), "the cold and the broken mind still come before every hold");
-        assertEquals(58, order.size());
+        assertEquals(60, order.size());
         assertEquals("mouth_full_worried", StateOverrides.face("operation.cheeks_full"));
         assertEquals("squeezed_sob", StateOverrides.face("operation.gushing"), "the pool of filling is laid in this mouth (YukkuriRenderer)");
         assertEquals("teary_frown", StateOverrides.face("operation.gushed"));

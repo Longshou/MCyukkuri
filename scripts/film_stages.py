@@ -138,7 +138,7 @@ CONTACT_MSG_RE = re.compile(
     r'started mode=(?:GUARD|HUNT)|tempt_start|probe_attempt|prey bite|swat impact|'
     r'roof tactic chosen|start id=(?:set_out|board_parent)|care decision kind=FEED|'
     r'feed (?:started|handed)|picked up drop=|stored item=|convoy choice|'
-    r'pee|leak_startle|soil)\b'
+    r'pee|soil)\b'
 )
 NOISE_MSG_RE = re.compile(r'\b(give_way_notice|no_cover_look|skill_shine|mood_bad|mood_good)\b')
 TRACE_LINE_RE = re.compile(r'"t":\s*(\d+)')

@@ -625,7 +625,7 @@ final class RenderPose implements Overlays.Contact {
         if(belly>0)pregnant(out,output,scale,turn,packed);
         if (request.has("emote")) {
             var cue = request.getAsJsonObject("emote");
-            out.addProperty("emote", EmoteCue.select(cue.get("face").getAsString(), cue.get("sweat").getAsBoolean(),
+            out.addProperty("emote", EmoteCue.select(cue.get("sweat").getAsBoolean(),
                     cue.get("elapsed").getAsFloat(), cue.get("duration").getAsFloat(),
                     () -> new EmoteCue.Step(cue.get("stepSeconds").getAsFloat(), cue.get("symbol").getAsString())));
         }
@@ -638,7 +638,7 @@ final class RenderPose implements Overlays.Contact {
             addMark(out, scratchMark.draw(this, expression, scale), scratchMark.texture, 255, packed);
         } else if (request.has("leakAge")) {
             int age = request.get("leakAge").getAsInt();
-            int alpha = ExcitedLeak.soleOpacity(ExcitedLeak.opacity(expression, age >= 0, age), puff, false);
+            int alpha = ExcitedLeak.soleOpacity(ExcitedLeak.opacity(age), puff, false);
             if (alpha > 0) {
                 if (wet == null) wet = new ReviewMarks.Wet(data.get("id").getAsString());
                 addMark(out, wet.draw(world, scale), SurfaceMark.LEAK_WET_TEXTURE, alpha, packed);
@@ -833,6 +833,7 @@ final class RenderPose implements Overlays.Contact {
         out.add("surfaceMark", mark);
     }
 
+    private static final float STREAM_LIFT = .01f;
     private float[] leakStream(float[] posed, float scale) {
         var parts = data.getAsJsonArray("parts");
         for (int index = 0; index < parts.size(); index++) {
@@ -858,8 +859,8 @@ final class RenderPose implements Overlays.Contact {
                 var normal = triangleNormal(posed, i);
                 if (normal.lengthSquared() < 1e-16f) continue;
                 var lift = lifted ? card : normal.normalize();
-                // Same contract as the game's leak overlay: the card lift for the card normal, the slot layer for house cards.
-                float amount = (ExcitedLeak.STREAM_LIFT + (lifted ? Skin.faceCardLift(name) : Skin.faceLayerLift(name))) * scale;
+                // The card as the body draws it, a hair further out: the browser's rounding would let the two fight.
+                float amount = (STREAM_LIFT + (lifted ? Skin.faceCardLift(name) : Skin.faceLayerLift(name))) * scale;
                 for (int vertex = i; vertex < i + 24; vertex += 8) {
                     var point = new Vector3f(posed[vertex], posed[vertex + 1], posed[vertex + 2]).fma(amount, lift);
                     at = emitVert(output, at, point, posed[vertex + 3], posed[vertex + 4], lift);

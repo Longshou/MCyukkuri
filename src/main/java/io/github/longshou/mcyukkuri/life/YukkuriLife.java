@@ -3095,7 +3095,7 @@ public final class YukkuriLife {
         else if (toiletTicks > 0) { beat = toiletAccident ? "accident" : "strain"; line = ""; }
         else { shownUrge = ""; urgeLine = ""; return; }
         long traceAt = entity.leakTraceAt();
-        boolean skin = traceAt >= 0 && ExcitedLeak.opacity(shown, true, entity.level().getGameTime() - traceAt) > 0;
+        boolean skin = traceAt >= 0 && ExcitedLeak.opacity(entity.level().getGameTime() - traceAt) > 0;
         String key = beat + "/" + shown + "/" + urgeStage + "/" + line + "/" + skin;
         if (key.equals(shownUrge)) return;
         shownUrge = key;

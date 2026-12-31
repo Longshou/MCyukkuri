@@ -9,19 +9,12 @@ afraid: the teary face's worried brows with the surprise atlas's wide eyes, each
 (shrunken pupils), an open gasp that closes to a trembling lip, and no tears.
 squeezed_sob: the spilled-tear frown with a downturned open mouth.
 
-Excited-leak faces (the manga look the user picked: huge round glossy eyes, a small open mouth, a hatched blush), each
-eye redrawn as one big round wet eye in the model's own outline, iris, lower-reflection and catch-light colours, the
-mouth redrawn on the 2-texel mouth grid at the box's own scale (predator fangs kept), the brows from the model's own
-surprise / teary atlas and the blush from its flushed_smile atlas:
-leak_startle: the startled instant - raised brows, small round open mouth, no tears, the first spurt below the mouth.
-leak_flow: while it runs - worried brows, welling tears, a wide open mouth with the tongue; one outlined sugar-water
-  stream from the mamu-mamu site (wiki F37: the opening lies below the chin) straight down the body's centre line.
-The stream lives in the mouth-effect decal, which runs from below the mouth over the bottom curve of rounded bodies; the
-body surface itself has no texture layout. The start is the mamu site, which the body build places measured up from the
-body's base (so it is low on every form); where that site lies below the decal (bean and house bodies, whose decal
-sits on the face) the face draws no stream at all and the wet edge alone carries the leak - the stream never lands on the
-face. Afterwards the face returns through existing library faces (no leak frame); the leak_flow body marks (this atlas's
-mouth-effect cell and leak_wet) stay on the body until they dry.
+The leak is a layer, not a face (the user, 12-31: 漏尿这个贴图单拿出来贴上就行): leak_spurt, the first spurt, and leak_stream, one outlined
+sugar-water stream from the mamu-mamu site (wiki F37: the opening lies below the chin) straight down the body's centre line. They
+are drawn in the atlas layout of the form's mouth-effect card, which runs from below the mouth over the bottom curve of rounded
+bodies, and the game lays them on that card over whatever face the body has (client LeakLayer). The start is the mamu site, which
+the body build places measured up from the body's base (so it is low on every form); where that site lies below the card (bean and
+house bodies, whose card sits on the face) there is no layer and the wet edge alone carries the leak.
 leak_wet (textures/props/body_wounds, the baked sole's continuous projection): the small wet edge at the front base where
   the stream meets the ground.
 leak_puddle (textures/effects, 32x32 top-down): the small ground puddle the stream leaves; a world mark, not on the body.
@@ -30,15 +23,14 @@ leak_puddle (textures/effects, 32x32 top-down): the small ground puddle the stre
 """
 from pathlib import Path
 import argparse, hashlib, io, json, math, sys
-from PIL import Image, ImageDraw
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path[:0] = [str(HERE.parents[1] / 'tools'), str(HERE.parents[1])]
 from character_appearance import own_faces  # noqa: E402
 from face_palette import (  # noqa: E402
-    LEAK_CORE as WET_CORE, LEAK_EDGE as WET_EDGE, LEAK_SHINE as WET_SHINE,
-    MOUTH_CAVITY, MOUTH_SOFT_FILL, MOUTH_SOFT_INK, MOUTH_TEETH, draw_grid,
+    LEAK_CORE as WET_CORE, LEAK_EDGE as WET_EDGE, LEAK_SHINE as WET_SHINE, MOUTH_TEETH, draw_grid,
 )
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 CLEARED = ('face_tear_left', 'face_tear_right', 'face_effect_mouth')
@@ -47,26 +39,10 @@ MOUTH = 'face_mouth'
 BROWS = ('face_brow_left', 'face_brow_right')
 BLUSH = ('face_blush_left', 'face_blush_right')
 LID = .25
-# One wet stream drawn on the lower front of the body, in the mouth-effect decal (rounded bodies: it runs from below the
-# mouth over the bottom curve).
-LEAK = ('leak_startle', 'leak_flow')
+LEAK = ('spurt', 'stream')
+LAYERS = ASSETS/'textures/props/leak'
 WET = ASSETS/'textures/props/body_wounds/leak_wet.png'
 PUDDLE = ASSETS/'textures/effects/leak_puddle.png'
-# One big wet eye (13x12, centred in the 15x12 eye box): A outline, C iris, E lower reflection, B catch-light.
-BIG_EYE = ('....AAAAA....', '..AACCCCCAA..', '.ABBBCCCCCCA.', '.ABBBBCCCCCA.', 'ACBBBBCCCCCCA', 'ACCBBCCCCCCCA',
-           'ACCCCCCCCCCCA', 'ACCCCCCCBBCCA', '.ACCCCCCBBCA.', '.ACCEEEEECCA.', '..AAEEEEEAA..', '....AAAAA....')
-# Mouth grid cells (x, y) of 2x2 texels in a 28x24 box: outline, inside, tongue.
-MOUTHS = {
-    'leak_startle': ([(11, 4), (13, 4), (15, 4), (9, 6), (17, 6), (9, 8), (17, 8), (11, 10), (13, 10), (15, 10)],
-                     [(11, 6), (13, 6), (15, 6), (11, 8), (13, 8), (15, 8)], []),
-    'leak_flow': ([(10, 2), (12, 2), (14, 2), (16, 2), (8, 4), (18, 4), (8, 6), (18, 6), (8, 8), (18, 8), (8, 10), (18, 10),
-                   (10, 12), (12, 12), (14, 12), (16, 12)],
-                  [(10, 4), (12, 4), (14, 4), (16, 4), (10, 6), (12, 6), (14, 6), (16, 6)],
-                  [(10, 8), (12, 8), (14, 8), (16, 8), (10, 10), (12, 10), (14, 10), (16, 10)]),
-}
-FANGS = {'leak_startle': [(11, 6), (15, 6)], 'leak_flow': [(10, 4), (16, 4)]}
-
-
 def boxes(model, size, exact=False):
     """Texel boxes of the face decals; exact rounds the UV edges (float noise can push a ceil into the next cell)."""
     V = model['vertices']; out = {}; low, high = (round, round) if exact else (math.floor, math.ceil)
@@ -147,43 +123,6 @@ FANGED_FEAR = with_fangs(FEAR, 4, 3)
 FANGED_SOB = with_fangs(SOB, 3, 5)
 
 
-def big_eye(image, source, box):
-    """The source eye's own colours on one big round wet eye."""
-    src = source.crop(box); px = src.load(); w, h = src.size
-    cells = [px[x, y] for y in range(h) for x in range(w) if px[x, y][3] >= 128]
-    if not cells: return
-    light = max(cells, key=lambda c: sum(c[:3]))
-    rest = [c for c in cells if c != light]
-    iris = max(set(rest), key=rest.count) if rest else light
-    others = [c for c in rest if c != iris]
-    outline = min(others, key=lambda c: sum(c[:3])) if others else iris
-    bottom = [px[x, y] for y in range(h) for x in range(w) if px[x, y][3] >= 128 and px[x, y] not in (outline, iris, light)]
-    reflect = max(set(bottom), key=bottom.count) if bottom else iris
-    roles = {'A': outline, 'C': iris, 'E': reflect, 'B': light}
-    part = Image.new('RGBA', (w, h)); out = part.load(); left = (w-len(BIG_EYE[0]))//2
-    for y, row in enumerate(BIG_EYE[:h]):
-        for x, role in enumerate(row):
-            if role != '.': out[left+x, y] = roles[role]
-    image.paste(part, box[:2])
-
-
-def grid_mouth(image, source, box, face):
-    """Redraws the mouth on the 2-texel grid in the source mouth's own outline colour, at the box's scale."""
-    src = source.crop(box); px = src.load(); w, h = src.size
-    cells = [px[x, y] for y in range(h) for x in range(w) if px[x, y][3] >= 128]
-    line = min(cells, key=lambda c: sum(c[:3])) if cells else MOUTH_SOFT_INK
-    fangs = any(sum(c[:3]) > 650 for c in cells)
-    pink = [c for c in cells if c[0] > c[1]*1.4 and sum(c[:3]) > 300]
-    tongue = max(set(pink), key=pink.count) if pink else MOUTH_SOFT_FILL
-    unit = w/28; part = Image.new('RGBA', (w, h)); draw = ImageDraw.Draw(part)
-    outline, inside, tongue_cells = MOUTHS[face]
-    for colour, group in ((line, outline), (MOUTH_CAVITY, inside), (tongue, tongue_cells),
-                          (MOUTH_TEETH, FANGS[face] if fangs else [])):
-        for x, y in group:
-            draw.rectangle([round(x*unit), round(y*unit), round((x+2)*unit)-1, round((y+2)*unit)-1], fill=colour)
-    image.paste(part, box[:2])
-
-
 def streak(px, x, top, bottom, width=2):
     """One outlined stream in the tear-flow language (light fill, darker edge) ending in a drop one texel wider, with a
     bright highlight at its top."""
@@ -196,22 +135,19 @@ def streak(px, x, top, bottom, width=2):
         px[left-1, y] = WET_EDGE; px[right+1, y] = WET_EDGE
 
 
-def leak_stream(image, found, anchor, face):
-    """One sugar-water stream from the opening (wiki F37; the mamu-mamu site) straight down the centre of the lower front and
-    over the bottom curve. anchor = (u of body x = 0, v of the mamu line's centre) in this atlas: the mouth-effect decal is
-    not centred on the body (it spans x -2.04..1.53 on rounded bodies), so the cell centre is one texel off."""
-    px = image.load(); ex, ey, ex1, ey1 = found['face_effect_mouth']
-    for y in range(ey, ey1):
-        for x in range(ex, ex1): px[x, y] = (0, 0, 0, 0)
+def leak_layer(size, found, anchor, part):
+    """The leak alone on an empty atlas of the form. anchor = (u of body x = 0, v of the mamu line's centre): the mouth-effect
+    card is not centred on the body (it spans x -2.04..1.53 on rounded bodies), so the cell centre is one texel off."""
+    image = Image.new('RGBA', (size, size)); ex, ey, ex1, ey1 = found['face_effect_mouth']
     c = round(anchor[0])-1  # the two core texels straddle x = 0
-    if anchor[1] is None: return  # the mamu site lies below the decal (it sits on the face): no stream on the face
     top, bottom = max(ey, round(anchor[1])), ey1-1
-    streak(px, c, top, top+2 if face == 'leak_startle' else bottom)  # the first spurt, then the full stream
+    streak(image.load(), c, top, top+2 if part == 'spurt' else bottom)  # the first spurt, then the full stream
+    return image
 
 
 def anchor(model, size):
     """(u at body x = 0, v at the mamu line's centre) on the mouth-effect decal, from the model's own vertices; v is None
-    when the mamu centre lies below the decal (or too close to its bottom edge for a stream), so the face draws none."""
+    when the mamu centre lies below the decal (or too close to its bottom edge for a stream), so the form has no layer."""
     V = model['vertices']; parts = {p['name']: p for p in model['parts']}
     def front(name): return [V[(parts[name]['start']+i)*8:(parts[name]['start']+i)*8+8] for i in range(parts[name]['count'])]
     face = [v for v in front('face_effect_mouth') if v[7] < -.2]
@@ -258,19 +194,6 @@ def puddle():
     return image
 
 
-def leak_face(face, atlases, found, cells, spot):
-    neutral, teary, surprise = atlases['neutral'], atlases['teary'], atlases['surprise']
-    out = neutral.copy()
-    for name in BROWS: out.paste((surprise if face == 'leak_startle' else teary).crop(found[name]), found[name][:2])
-    for name in CLEARED: out.paste((neutral if face == 'leak_startle' else teary).crop(found[name]), found[name][:2])
-    blush = atlases.get('flushed_smile') or neutral
-    for name in BLUSH: out.paste(blush.crop(found[name]), found[name][:2])
-    for name in EYES: big_eye(out, neutral, found[name])
-    grid_mouth(out, surprise, found[MOUTH], face)
-    leak_stream(out, cells, spot, face)
-    return out
-
-
 def outputs():
     files, records = {}, {}
     for folder in sorted((ASSETS/'textures/entity').iterdir()):
@@ -301,17 +224,19 @@ def outputs():
         sob = Image.open(folder/'squeezed_frown_b.png').convert('RGBA')
         sob.paste((FANGED_SOB if predator else SOB).resize(size, Image.Resampling.NEAREST), box[:2])
         faces['squeezed_sob'] = sob
-        atlases = {n: Image.open(folder/f'{n}.png').convert('RGBA') for n in ('neutral', 'teary', 'surprise', 'flushed_smile')
-                   if (folder/f'{n}.png').is_file()}
-        cells = boxes(model, teary.width, True)
-        spot = anchor(model, teary.width)
-        for face in LEAK: faces[face] = leak_face(face, atlases, found, cells, spot)
         records[folder.name] = {}
         for face, out in faces.items():
             data = io.BytesIO(); out.save(data, format='PNG'); data = data.getvalue()
             target = folder/f'{face}.png'; files[target] = data
             records[folder.name][face] = {'runtime': target.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(data).hexdigest()}
-        records[folder.name]['from'] = {n: hashlib.sha256((folder/f'{n}.png').read_bytes()).hexdigest() for n in ('teary', 'neutral', 'surprise', 'flushed_smile', 'ashamed', 'endure', 'squeezed_frown_b')
+        spot = anchor(model, teary.width)
+        if spot[1] is not None:
+            cells = boxes(model, teary.width, True)
+            for part in LEAK:
+                data = io.BytesIO(); leak_layer(teary.width, cells, spot, part).save(data, format='PNG'); data = data.getvalue()
+                target = LAYERS/f'{folder.name}_{part}.png'; files[target] = data
+                records[folder.name][f'leak_{part}'] = {'runtime': target.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(data).hexdigest()}
+        records[folder.name]['from'] = {n: hashlib.sha256((folder/f'{n}.png').read_bytes()).hexdigest() for n in ('teary', 'neutral', 'surprise', 'ashamed', 'endure', 'squeezed_frown_b')
                                          if (folder/f'{n}.png').is_file()}
     marks = {}
     for path, image in ((WET, wet_edge()), (PUDDLE, puddle())):
@@ -321,9 +246,9 @@ def outputs():
                            'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, tongue against the lower lip and one predator canine under each upper lip peak (face-afraid-r7, approved 2026-12-16)',
                            'afraid_b': 'same startled eyes, trembling closed mouth from endure',
                            'squeezed_sob': 'squeezed_frown_b with a downturned open mouth',
-                           'leak_startle': 'neutral atlas, surprise brows, flushed_smile blush, big round wet eyes in the neutral eye colours, a small round open mouth, the first spurt',
-                           'leak_flow': 'neutral atlas, teary brows and welling tears, flushed_smile blush, big round wet eyes, a wide open mouth with the tongue, one stream from the mamu site on the centre line (none where the mamu site lies below the decal: bean, house)',
-                           'leak_wet': 'textures/props/body_wounds, sole projection: a small outlined pale wet edge at the front base under the stream, worn with leak_flow and kept with its stream until it dries',
+                           'leak_spurt': 'textures/props/leak, the form\'s atlas layout, empty but for the first spurt from the mamu site on the centre line of the mouth-effect card',
+                           'leak_stream': 'the same card, one stream to its lower edge (none where the mamu site lies below the card: bean, house)',
+                           'leak_wet': 'textures/props/body_wounds, sole projection: a small outlined pale wet edge at the front base under the stream, there from the moment it runs until it dries',
                            'leak_puddle': 'textures/effects, 32x32 top-down: a small outlined pale ground puddle left where the stream ends'},
                 'builder': Path(__file__).relative_to(ROOT).as_posix(), 'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 'models': records, 'marks': marks}
@@ -336,5 +261,5 @@ if __name__ == '__main__':
     files = outputs()
     for path, data in files.items():
         if args.check: assert path.is_file() and path.read_bytes() == data, 'Outdated: '+str(path)
-        else: path.write_bytes(data)
-    print(f'sad, afraid, sob and leak faces for {(len(files)-3)//(4+len(LEAK))} models, the wet edge and the puddle '+('verified' if args.check else 'written'))
+        else: path.parent.mkdir(exist_ok=True); path.write_bytes(data)
+    print(f'sad, afraid and sob faces and leak layers, {len(files)-3} pictures, the wet edge and the puddle '+('verified' if args.check else 'written'))

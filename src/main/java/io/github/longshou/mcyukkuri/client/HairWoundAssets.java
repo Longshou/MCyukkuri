@@ -130,6 +130,7 @@ final class HairWoundAssets {
         }
         for (int grade=1;grade<=3;grade++) textures.getTexture(material("thermal-"+grade));
         WoundRenderer.warmTextures(textures);
+        LeakLayer.reload(manager);
     }
     static Model model(String id){return MODELS.get(id);}
     private static Palette palette(String id){var model=MODELS.get(id);return model==null?PALETTES.get("generic"):model.palette;}

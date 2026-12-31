@@ -89,7 +89,7 @@ public final class OwnerHandReaction {
         return switch (moment) {
             case PICKED_UP -> pickedUp(s);
             case PUT_DOWN -> putDown(s);
-            case GRIP_RELEASE -> gripRelease(s);
+            case GRIP_RELEASE -> gripReleased(s);
             case ABANDONED -> abandoned(s);
         };
     }
@@ -136,22 +136,21 @@ public final class OwnerHandReaction {
         return beat(Moment.PUT_DOWN, "plain", YukkuriAction.SWAY, "closed_smile", 26, false, false);
     }
 
-    private static Beat gripRelease(Subject s) {
-        if (s.relation() == HumanRelation.OWNER_HOSTILE) {
-            return beat(Moment.GRIP_RELEASE, "hostile", YukkuriAction.BRACE, "braced_glare", 30, false, false);
-        }
+    /** Out of a hand that has crushed it, whoever's it was: away from it, or a shaking heap; never a word against it yet. */
+    public static Beat gripReleased(Subject s) {
         double runBoldAt = cut(GRIP_RUN_BOLD_LO, GRIP_RUN_BOLD_HI, s.seed(), SALT_GRIP_RUN_B, 0);
         double runDreadAt = cut(GRIP_RUN_DREAD_LO, GRIP_RUN_DREAD_HI, s.seed(), SALT_GRIP_RUN_D, 0);
         double runObeyAt = cut(GRIP_RUN_OBEY_LO, GRIP_RUN_OBEY_HI, s.seed(), SALT_GRIP_RUN_O, 0);
-        if (s.boldness() >= runBoldAt || (s.dread() >= runDreadAt && s.obedience() < runObeyAt)) {
+        // One that hates the hand is out of it as fast as the bold ones: what it thinks of its owner waits until it is safe.
+        if (s.relation() == HumanRelation.OWNER_HOSTILE || s.boldness() >= runBoldAt || (s.dread() >= runDreadAt && s.obedience() < runObeyAt)) {
             return beat(Moment.GRIP_RELEASE, "run", YukkuriAction.STARTLE, "afraid", 24, true, false);
         }
         double tremDreadAt = cut(GRIP_TREMBLE_DREAD_LO, GRIP_TREMBLE_DREAD_HI, s.seed(), SALT_GRIP_TREM_D, 0);
         double tremBoldAt = cut(GRIP_TREMBLE_BOLD_LO, GRIP_TREMBLE_BOLD_HI, s.seed(), SALT_GRIP_TREM_B, 0);
         if (s.dread() >= tremDreadAt || s.boldness() < tremBoldAt) {
-            return beat(Moment.GRIP_RELEASE, "tremble", YukkuriAction.COWER, "teary", 38, false, false);
+            return beat(Moment.GRIP_RELEASE, "tremble", YukkuriAction.COWER, "squeezed_sob", 38, false, false);
         }
-        return beat(Moment.GRIP_RELEASE, "shaken", YukkuriAction.TREMBLE, "afraid", 32, false, false);
+        return beat(Moment.GRIP_RELEASE, "shaken", YukkuriAction.TREMBLE, "teary_pant", 32, false, false);
     }
 
     private static Beat abandoned(Subject s) {

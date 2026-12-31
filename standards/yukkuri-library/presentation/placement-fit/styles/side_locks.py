@@ -63,7 +63,7 @@ OVER = (
 # (height, x, z on the small head) that takes the place of the joints'.
 # It follows the cheek, not the crown: her head narrows upward, and a lock that starts at the crown's width and goes straight stands off like an arm.
 SEATS = {
-    'house_reimu': (.275, .60, ((.6, 2.00, -1.88), (1.1, 2.15, -1.84), (1.9, 2.13, -1.68), (2.4, 1.99, -1.54), (2.9, 1.73, -1.37), (3.4, 1.38, -1.16))),
+    'house_reimu': (.235, 1.0, ((.9, 1.86, -2.0), (1.4, 1.98, -1.98), (2.0, 1.94, -1.88), (2.5, 1.80, -1.72), (2.9, 1.60, -1.52), (3.4, 1.32, -1.24))),
     'reimu_bean': (.50, 7.75, ((7.8, 4.14, -2.72), (8.7, 4.14, -2.6), (10.6, 3.72, -2.32), (11.8, 3.26, -2.14), (12.6, 2.50, -1.92))),
 }
 # Where the pieces go on a head whose base model names its locks otherwise.

@@ -72,7 +72,7 @@ final class MomentEmote {
     private static Icon ofStep(YukkuriView e, float partial) {
         String moment = e.getMomentId();
         float elapsed = moment.isEmpty() ? 0 : (e.level().getGameTime() - e.getAnimationStartTick() + partial) / 20f;
-        return ICONS.get(EmoteCue.select(e.getExpressionId(), false, elapsed, moment.isEmpty() ? 0 : Moments.duration(moment), () -> {
+        return ICONS.get(EmoteCue.select(false, elapsed, moment.isEmpty() ? 0 : Moments.duration(moment), () -> {
             var frame = Moments.frame(moment, elapsed);
             return new EmoteCue.Step(frame.seconds(), frame.optional("emote"));
         }));

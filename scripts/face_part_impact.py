@@ -4,9 +4,8 @@ states, activities, ladder rungs and Java sites it reaches.
 
 Reports use the existing scanners (check_face_parts.face_parts, face_catalog_data, asset_index, presentation_fit).
 Meaning contracts live in standards/yukkuri-library/expressions/parts/catalog.json
-(art.md). Derived faces are slot-aware: afraid copies only surprise's eyes, leak_startle only its brows, afraid_b adds
-endure's trembling lip, squeezed_sob uses squeezed_frown's falling tears, sad takes teary's eyes and ashamed's mouth,
-and leak_flow takes teary's brows and tears with neutral's eye colours and flushed_smile's blush.
+(art.md). Derived faces are slot-aware: afraid copies only surprise's eyes, afraid_b adds
+endure's trembling lip, squeezed_sob uses squeezed_frown's falling tears, sad takes teary's eyes and ashamed's mouth.
 
     <py> scripts/face_part_impact.py <part|hash|face> [...] [--changed REV] [--ast]
     <py> scripts/face_part_impact.py --restore FACE
@@ -36,8 +35,6 @@ DERIVED_SLOTS = {
     'afraid': {'surprise': ['eye'], 'teary': ['brow', 'blush'], 'neutral': ['tear', 'effect']},
     'afraid_b': {'afraid': ['eye', 'brow', 'blush', 'tear', 'effect'], 'endure': ['mouth']},
     'squeezed_sob': {'squeezed_frown': ['eye', 'brow', 'blush', 'tear', 'effect']},
-    'leak_flow': {'teary': ['brow', 'tear'], 'neutral': ['eye'], 'flushed_smile': ['blush']},
-    'leak_startle': {'surprise': ['brow'], 'neutral': ['eye', 'tear', 'effect'], 'flushed_smile': ['blush']},
     'sad': {'teary': ['eye', 'brow', 'blush'], 'ashamed': ['mouth'], 'neutral': ['tear', 'effect']},
 }
 HIGH_REFS = 25          # rows + entries + clips + states + activities + clip fallbacks + ladders + Java sites

@@ -83,7 +83,7 @@ public final class StruggleLimbs {
         /** Of a strand every joint's lift onto the arm, of one of a pair only how far in it hangs. */
         private float[][] lain;
         private double time = Double.NaN;
-        private float settled, cheeks, clock, flung;
+        private float settled, cheeks;
         /** How far (0..1) its strands have given way to the hands that hold it. */
         private float laid;
         private boolean touched;
@@ -113,8 +113,6 @@ public final class StruggleLimbs {
         /** How the body wrings itself in this frame, and how full (0..1) it blows its cheeks against the hand. */
         public SqueezeDeform.Wring wring() { return wring; }
         public float cheeks() { return cheeks; }
-        /** How hard (0..1) it has just thrown itself against the hand, 0 in every frame between: tears and sweat fly then. */
-        public float flung() { return flung; }
     }
 
     static final class Limb {
@@ -387,7 +385,6 @@ public final class StruggleLimbs {
         var b = r.burst();
         float clock = r.clock(), pace = b.pace(), in = smooth(r.strength() / .3f), hard = force(r) * (moving ? 1 : 1.1f), first = moving ? SqueezeStruggle.Rhythm.ANSWER : 0;
         float roll = 0, yaw = 0, push = 0, kick = 0, twist = 0, tilt = 0, open = 0;
-        held.flung = 0;
         float away = 0;
         for (var limb : limbs) if (limb.pried != null && !limb.paired) away = -limb.side;
         for (int i = 0; i < b.at().length; i++) {
@@ -402,9 +399,7 @@ public final class StruggleLimbs {
             twist += 4 * size * way * whole;
             tilt += 2.2f * size * way * whole;
             open += size * Math.max(0, whole);
-            if (since >= SqueezeStruggle.Rhythm.HEIGHT && (held.clock - b.at()[i]) / pace - first < SqueezeStruggle.Rhythm.HEIGHT) held.flung = size * hard;
         }
-        held.clock = clock;
         double seconds = r.seconds();
         float gather = gathered(r, clock), up = raised(b, clock, 1), weary = b.at().length == 0 ? 1 - gather
                 : clock < 0 ? b.number() == 0 ? 0 : 1 - smooth((clock + b.gather()) / (.4f * b.gather())) : smooth((clock - b.fall()) / b.settle());

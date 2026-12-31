@@ -204,7 +204,6 @@ class StruggleLimbsTest {
                 var turn = new Quaternionf[n + 1][frames];
                 var wrung = new float[frames];
                 var bucked = new float[frames];
-                double flung = 0;
                 var travel = new double[n];
                 var end = new Vector3f();
                 for (int f = 0; f < frames; f++) {
@@ -214,7 +213,6 @@ class StruggleLimbsTest {
                     model.compose();
                     wrung[f] = held.held.wring().roll();
                     bucked[f] = model.pose[body][3];
-                    if (held.held.flung() > 0 && flung == 0) flung = f / (double) fps;
                     model.world[chain[n - 1]].transformPosition(end.set(model.bones[chain[n - 1]].x, model.bones[chain[n - 1]].y - 1, model.bones[chain[n - 1]].z));
                     for (int k = 0; k <= n; k++) {
                         int bone = k < n ? chain[k] : body;
@@ -238,7 +236,6 @@ class StruggleLimbsTest {
                 middle = Math.min(middle, when[n / 2]);
                 root = Math.min(root, when[0]);
                 assertTrue(free - when[n - 1] > .08, what + " strikes after the body: " + when[n - 1] + ", free end " + free);
-                assertTrue(flung - free > .03 && flung - free < .2, what + " tears fly when the body throws itself: " + flung + ", free end " + free);
                 float shaken = 0;
                 for (int f = (int) (.25 * fps); f < (int) (.4 * fps); f++) shaken = Math.max(shaken, Math.max(between(turn[n][f - 1], turn[n][f]) * fps / 60, between(turn[n / 2][(int) (.25 * fps)], turn[n / 2][f])));
                 assertTrue(shaken < 1.5f, what + " is not still before the strike: " + shaken);

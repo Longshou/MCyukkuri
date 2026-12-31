@@ -911,7 +911,7 @@ def _extract_ledger(snap, ledger_path, kind):
                         if _is_sha256(v):
                             inputs[k] = v
                 elif isinstance(info, dict) and _is_sha256(info.get('sha256')):
-                    outputs[f'{ASSETS}/textures/entity/{ident}/{face}.png'] = info['sha256']
+                    outputs[info['runtime']] = info['sha256']
         for rec in data.get('marks', {}).values():
             if isinstance(rec, dict) and 'path' in rec and _is_sha256(rec.get('sha256')):
                 outputs[rec['path']] = rec['sha256']
@@ -1098,7 +1098,7 @@ def _extra_outputs(root, row, snap, outputs_map):
             out += [f'{ASSETS}/yukkuri/{form}.json', f'{ASSETS}/yukkuri_wounds/{form}.json.gz']
             for p in snap.files_under(f'{ASSETS}/textures/entity/{form}/'):
                 stem = Path(p).stem
-                if stem not in ('sad', 'afraid', 'afraid_b', 'squeezed_sob', 'leak_startle', 'leak_flow') and not stem.startswith('remains_'):
+                if stem not in ('sad', 'afraid', 'afraid_b', 'squeezed_sob') and not stem.startswith('remains_'):
                     out.append(p)
         return sorted({p for p in out if snap.blob(p) is not None})
     if ident == 'accessories':
