@@ -453,7 +453,7 @@ public final class PresentationArbiter {
         if(e.mind().active()){clearPreemptionState();overrideNow=true;return physical("seizure");}
         // At the mercy of a hand that has hurt it nothing it is made to say or feel shows as anger: the face it has goes on (HeldPain).
         String answered=state.reactionFace();
-        if(e.operations().squeezedInHand())answered=HeldPain.answered(answered,gate.lastFace());
+        if(e.operations().squeezedInHand())answered=HeldPain.faceAtMercy(answered,lastWant);
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)

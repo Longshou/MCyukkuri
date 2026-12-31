@@ -18,8 +18,8 @@ public final class HeldPain {
         return gritsTeeth && ticks < bitten(selfControl) ? "squeezed_frown" : "squeezed_sob";
     }
 
-    /** The face of an answer given in a hand that has hurt it, while {@code shown} is on its face (null: none yet): an angry one is not shown, the pain on it goes on; "" for the hold's own face. */
-    public static String answered(String answer, String shown) {
+    /** The face of an answer given in a hand that has hurt it, while {@code shown} is on its face: an angry one is not shown, the pain on it goes on; "" for the hold's own face. */
+    public static String faceAtMercy(String answer, String shown) {
         if (!defiant(answer)) return answer;
         return family(shown).equals("sad") || family(shown).equals("fear") ? shown : "";
     }

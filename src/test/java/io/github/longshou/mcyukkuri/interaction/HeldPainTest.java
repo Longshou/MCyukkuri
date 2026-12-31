@@ -21,16 +21,16 @@ class HeldPainTest {
 
     @Test void onlyAnAngryAnswerGivesWayToThePainAlreadyShown() {
         for (var face : PresentationFit.RULES.faces().keySet()) {
-            String shown = HeldPain.answered(face, "squeezed_frown");
+            String shown = HeldPain.faceAtMercy(face, "squeezed_frown");
             if (family(face).equals("anger") && !face.equals("impact")) assertEquals("squeezed_frown", shown, face);
             else assertEquals(face, shown, face + " is hers and stays");
         }
-        assertEquals("", HeldPain.answered("", "squeezed_frown"), "no answer: the hold has its own face");
+        assertEquals("", HeldPain.faceAtMercy("", "squeezed_frown"), "no answer: the hold has its own face");
     }
 
     @Test void whatGoesOnIsPainAndNeverACheekfulOrAnotherAnger() {
-        for (var shown : List.of("squeezed_sob", "pressed_cry", "teary_frown", "teary_pant", "afraid", "horrified")) assertEquals(shown, HeldPain.answered("angry", shown));
-        for (var shown : List.of("mouth_full_worried", "angry", "closed_smile", "neutral")) assertEquals("", HeldPain.answered("angry", shown), shown);
+        for (var shown : List.of("squeezed_sob", "pressed_cry", "teary_frown", "teary_pant", "afraid", "horrified")) assertEquals(shown, HeldPain.faceAtMercy("angry", shown));
+        for (var shown : List.of("mouth_full_worried", "angry", "closed_smile", "neutral")) assertEquals("", HeldPain.faceAtMercy("angry", shown), shown);
     }
 
     /** Every face the original showed in a crushing hand (scripts/hand_timeline.py --record) is still what its source gives, but for the anger. */
@@ -44,7 +44,7 @@ class HeldPainTest {
                     for (var row : phase.getAsJsonArray("face")) {
                         String face = row.getAsJsonArray().get(2).getAsString(), source = row.getAsJsonArray().get(3).getAsString();
                         if (source.startsWith("state:")) assertEquals(face, StateOverrides.face(source.substring(6)), source);
-                        else if (!HeldPain.defiant(face)) assertEquals(face, HeldPain.answered(face, "pressed_cry"), source);
+                        else if (!HeldPain.defiant(face)) assertEquals(face, HeldPain.faceAtMercy(face, "pressed_cry"), source);
                         seen.add(face);
                     }
                 }
