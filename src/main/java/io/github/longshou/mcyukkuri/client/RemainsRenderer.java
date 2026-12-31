@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import org.joml.Matrix3f;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
 import io.github.longshou.mcyukkuri.body.HalfFood;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
@@ -75,7 +76,7 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         float sy=scale*Math.max(.15f,(squeezed?1f:look.sy())*fullnessHeight*rotSlump);
         float sz=squeezed?spread:spread*look.sz();
         pose.scale(sx,sy,sz);
-        draw(key,data,look,inputs,pose,buffers,light,overlay);
+        draw(key,data,look,inputs,new Matrix3f().scaling(sx/scale,sy/scale,sz/scale),pose,buffers,light,overlay);
         pose.popPose();
         if(!stems.isEmpty()){
             float heldScale=world?1:scale/renderScale(data);
@@ -133,7 +134,8 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
         var look=RemainsAssets.resolve(asset(data),data);
         drawPose(key,data,look,YukkuriModel.get(asset(data)).remainsInputs(data),RemainsStem.visibleAll(data),scale,false,pose,buffers,light,overlay);
     }
-    private static void draw(Object key,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+    /** {@code stretch} is how the remains are squashed about their size: a shell or table among them keeps its shape. */
+    private static void draw(Object key,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,Matrix3f stretch,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         // A corpse never changes pose: skin it once in model space per look (RemainsBake) and replay it under the remains pose.
         // Squeezed remains keep their individual killing shape, cracks and filling, so they render directly without altering RemainsBake.
         var model=YukkuriModel.get(asset(data));
@@ -143,6 +145,7 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
             model.setSqueeze(sqState);
             model.setSqueezeCollapsed(hasCracks, true);
             try{
+                model.setStretch(stretch);
                 model.renderRemains(key,inputs,look,pose,buffers.getBuffer(RenderType.entityCutoutNoCull(look.texture())),buffers,light,overlay);
             }finally{
                 model.clearSqueeze();
@@ -150,12 +153,14 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
             return;
         }
         var shape=inputs.shape();
-        RemainsBake.get(new BakeKey(asset(data),look,shape),recorder->{
+        var held=model.hasHardParts()?stretch:null;
+        RemainsBake.get(new BakeKey(asset(data),look,shape,held),recorder->{
             var origin=new PoseStack();
+            model.setStretch(held);
             model.renderRemains(shape,shape,look,origin,recorder.getBuffer(RenderType.entityCutoutNoCull(look.texture())),recorder,
                     RemainsBake.LIGHT,RemainsBake.OVERLAY);
         }).replay(pose,buffers,light,overlay);
     }
     /** Everything that shapes a baked corpse mesh; fullness, size and tilt are applied by the pose at replay. */
-    private record BakeKey(String asset,RemainsAssets.Look look,YukkuriModel.RemainsInputs shape){}
+    private record BakeKey(String asset,RemainsAssets.Look look,YukkuriModel.RemainsInputs shape,Matrix3f stretch){}
 }

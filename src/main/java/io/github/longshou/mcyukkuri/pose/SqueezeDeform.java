@@ -41,7 +41,7 @@ public final class SqueezeDeform {
     private static final float SETTLED_VEL = 0.02f;
 
     /** Combined live squeeze + wound-backed kept deformation along both axes; one authority for mesh, props, wounds, and hitbox. */
-    public record State(Mode mode, float pressure, float keptGrip, float keptClamp, float heave) {
+    public record State(Mode mode, float pressure, float keptGrip, float keptClamp, float heave, Wring wring) {
         public static final State NONE = new State(Mode.GRIP, 0f, 0f, 0f);
         public State {
             if (mode == null) mode = Mode.GRIP;
@@ -50,10 +50,13 @@ public final class SqueezeDeform {
             keptClamp = Float.isFinite(keptClamp) ? Math.clamp(keptClamp, 0f, MAX_KEPT) : 0f;
             heave = Float.isFinite(heave) ? Math.clamp(heave, 0f, 1.2f) : 0f;
         }
+        public State(Mode mode, float pressure, float keptGrip, float keptClamp, float heave) { this(mode, pressure, keptGrip, keptClamp, heave, Wring.NONE); }
         public State(Mode mode, float pressure, float keptGrip, float keptClamp) { this(mode, pressure, keptGrip, keptClamp, 0f); }
         /** The same grip on a body that lurches ({@link Gush#heave}). */
-        public State heaving(float amount) { return new State(mode, pressure, keptGrip, keptClamp, amount); }
-        public boolean active() { return pressure != 0f || keptGrip != 0f || keptClamp != 0f || heave != 0f; }
+        public State heaving(float amount) { return new State(mode, pressure, keptGrip, keptClamp, amount, wring); }
+        /** The same grip on a body that wrings itself in it ({@link StruggleLimbs}). */
+        public State wrung(Wring by) { return new State(mode, pressure, keptGrip, keptClamp, heave, by); }
+        public boolean active() { return pressure != 0f || keptGrip != 0f || keptClamp != 0f || heave != 0f || !wring.equals(Wring.NONE); }
         public float gripTotal() { return Math.clamp(keptGrip + (mode == Mode.GRIP ? pressure : 0f), MIN_P, MAX_P); }
         public float clampTotal() { return Math.clamp(keptClamp + (mode == Mode.CLAMP ? pressure : 0f), MIN_P, MAX_P); }
         public float scaleX() { return active() ? warp(Frame.STANDARD, new Vector3f(REF_W, REF_CY, 0f)).x / REF_W : 1f; }
@@ -66,8 +69,17 @@ public final class SqueezeDeform {
             float c = clampTotal();
             if (c != 0f) warpSingle(Mode.CLAMP, c, frame, point);
             if (heave != 0f) lurch(mode, heave, frame, point);
+            if (!wring.equals(Wring.NONE)) wrench(mode, wring, frame, point);
             return point;
         }
+    }
+
+    /**
+     * How a held body wrings the end of itself that is farthest from the hands: tilted by {@code roll} and turned by {@code yaw} degrees there, and
+     * {@code push} -1..1 drawn in or thrust out.
+     */
+    public record Wring(float roll, float yaw, float push) {
+        public static final Wring NONE = new Wring(0f, 0f, 0f);
     }
 
     /** Rest body half-width and vertical midpoint (in model units, with feet at {@code y = 0}). */
@@ -241,6 +253,29 @@ public final class SqueezeDeform {
         float y = point.y - frame.halfHeight, z = point.z;
         point.y = frame.halfHeight + y * c - z * s;
         point.z = y * s + z * c;
+    }
+
+    /** The most a body pushes its free end out between the hands, as a share of its size there. */
+    private static final float PUSHED = .07f;
+
+    /**
+     * Two hands hold the flanks: the bottom swings, more the lower. One hand holds the middle from above and below: the flanks do, more the farther out,
+     * and up rather than down, where the arm is. What the hands lie on keeps its place.
+     */
+    private static void wrench(Mode mode, Wring by, Frame frame, Vector3f point) {
+        float across = Math.clamp(point.x / frame.halfWidth, -1f, 1f), low = Math.clamp((.9f * frame.halfHeight - point.y) / (.9f * frame.halfHeight), 0f, 1f);
+        float free = mode == Mode.CLAMP ? low * low * (1f - .75f * across * across) : across * across;
+        float x = point.x, y = point.y - frame.halfHeight, z = point.z, end = Math.clamp(y / frame.halfHeight, -1f, 1f);
+        float open = mode == Mode.CLAMP ? (1f - across * across) * end * end : across * across;
+        if (mode == Mode.CLAMP) y *= 1f + PUSHED * by.push * open; else x *= 1f + PUSHED * by.push * open;
+        z *= 1f + .7f * PUSHED * by.push * open;
+        float roll = (float) Math.toRadians(by.roll * free) * (mode == Mode.GRIP && across * by.roll < 0f ? .1f : 1f), yaw = (float) Math.toRadians(by.yaw * free);
+        float c = (float) Math.cos(roll), s = (float) Math.sin(roll), tilted = x * c - y * s;
+        point.y = frame.halfHeight + x * s + y * c;
+        c = (float) Math.cos(yaw);
+        s = (float) Math.sin(yaw);
+        point.x = tilted * c + z * s;
+        point.z = z * c - tilted * s;
     }
 
     public static float skinSubdivEdge(Frame frame) {

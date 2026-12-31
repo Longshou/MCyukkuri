@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.headwear.ShellItems;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.social.GreetingReflex;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -12,6 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -38,6 +40,7 @@ public final class HandPayload {
         registrar.playToClient(Lasting.TYPE, Lasting.CODEC, (payload, context) -> context.enqueueWork(() -> Lasting.receiver.accept(payload)));
         registrar.playToClient(Read.TYPE, Read.CODEC, (payload, context) -> context.enqueueWork(() -> Read.receiver.accept(payload)));
         registrar.playToClient(Pointing.TYPE, Pointing.CODEC, (payload, context) -> context.enqueueWork(() -> Pointing.receiver.accept(payload)));
+        registrar.playToClient(Touching.TYPE, Touching.CODEC, (payload, context) -> context.enqueueWork(() -> Touching.receiver.accept(payload)));
     }
 
     /** A right-click aimed at a kotatsu Marisa's stew pot (empty main hand or bowl). */
@@ -103,6 +106,25 @@ public final class HandPayload {
         public static void installClientReceiver(Consumer<Read> consumer) { receiver = consumer; }
 
         @Override public Type<Read> type() { return TYPE; }
+    }
+
+    /** This player's hand goes to this body now ({@code held}: with what), and how the body takes it (-1 shrinks from it .. 1 pushes into it). */
+    public record Touching(int playerId, int bodyId, HandTouch.Kind kind, float welcome, ItemStack held) implements CustomPacketPayload {
+        private static final Type<Touching> TYPE = new Type<>(MCYukkuri.id("hand_touching"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Touching> CODEC = StreamCodec.of(
+                (buf, payload) -> {
+                    buf.writeVarInt(payload.playerId());
+                    buf.writeVarInt(payload.bodyId());
+                    buf.writeEnum(payload.kind());
+                    buf.writeFloat(payload.welcome());
+                    ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.held());
+                },
+                buf -> new Touching(buf.readVarInt(), buf.readVarInt(), buf.readEnum(HandTouch.Kind.class), buf.readFloat(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf)));
+        private static Consumer<Touching> receiver;
+
+        public static void installClientReceiver(Consumer<Touching> consumer) { receiver = consumer; }
+
+        @Override public Type<Touching> type() { return TYPE; }
     }
 
     /** What this player's free arm does from now on for this pet (sent to trackers and self for arm posing). */

@@ -1,0 +1,10 @@
+{
+  "marisa_tsumuri": {"hard": ["shell_"]},
+  "marisa_kotatsu": {"hard": ["hat_taper_1", "hat_taper_2", "hat_base", "brim_center"], "hung": ["brim_", "hat_", "bow_"]},
+  "chen": {"hard": ["chen_earring"]},
+  "chen_longtail": {"hard": ["chen_earring"]},
+  "chen_roundtail": {"hard": ["chen_earring"]},
+  "patchouli": {"hard": ["patchouli_crescent"]},
+  "remilia": {"hard": ["predator_wing_claw"]},
+  "flandre": {"hard": ["predator_crystal", "predator_wing_spur"]}
+}

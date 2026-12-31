@@ -7,57 +7,57 @@
       "natural": {
         "face": "old_dead",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-        "sha256": "5283008148e1f01532b0bda962c95653ac2cd3748b4ec22f6d2a099c77f5ddf8"
+        "sha256": "bea1d7899ad6678530330ffc4ce45fe2e5f6315f2b6a7ce835da9065a951c311"
       },
       "starved": {
         "face": "dry_dead",
         "face_source": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/dry_dead.png",
-        "sha256": "6ed6feed631c1d0f08382e07b197615246a82791f02e1e84fca09038e6e61767"
+        "sha256": "6c1e351e1f73bedb22cc2d4faa67df8aad1778421837e5db986fa0678149e741"
       },
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/blank_cry.png",
-        "sha256": "6bcbbf402c87b070c3cd406d8076495bf4195daa51644ad4f213c023f5997093"
+        "sha256": "bd91ae831f644ef925d5832e265c16ccd022c5bef05d5255a1d99f87f5dd0650"
       },
       "crushed": {
         "face": "squashed",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/squashed.png",
-        "sha256": "54a1782f80937045a56265574d2bfb69b9a94f854875bf482f21215c06dfc74f"
+        "sha256": "29f345f2cdf3652a1e7dff5c704c62a08ec9a20c1c4f0328e52dccbeacd9441b"
       },
       "violent": {
         "face": "dead_tongue",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dead_tongue.png",
-        "sha256": "d2cbc74ca3365f70430d9047325f3b61ec5e076fd43f994d1941e28858c006ad"
+        "sha256": "0bc61eed902678f21f2bb8dd79d8799744a530cc8942c22b896edbbf36ab9f7b"
       },
       "drowned": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_blank.png",
-        "sha256": "eee6c49ca3c4c04ac8b49c0d8cba73946c121fa429449d73f4880f64675560cd"
+        "sha256": "45ccf6ed9012df80d2ed3f3c25654674eaca20933cc848953100c6ddde3b7571"
       },
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-        "sha256": "a4161b4ef894652b327c1fe45d7cc439577654c886e479729bbbb2d689b0dd4a"
+        "sha256": "48e668a2dc824033093648a34b0eb42d6fddc08e824d79d364b852d5a571fc15"
       },
       "sick": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
-        "sha256": "b108a6f3a28176f3af0d94668f62d2aeea5769bb58922e05047fd075f8343873"
+        "sha256": "1e621737b315727798ad73f7c4d1dc4d068f6aa3f6768bf8bfbe24fadf71cfaa"
       },
       "offered": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
-        "sha256": "f2071d7ba4b96d447856152cf0bd26fb323c18136e174142c0acf2174110b1a5"
+        "sha256": "e3c2632762250fe8b80f69d10d54a95dce200e40d94bfc5f5fac087235342e46"
       },
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_blank.png",
-        "sha256": "60632c073ded717b32bacb4f261fb3aa0e072583000604e061a227e2cb9f3099"
+        "sha256": "604cd0c6447d5ea7fffeda634123986b41249696f012aab07a67ebde5bab1e84"
       },
       "stem_fruit": {
         "face": "sleep",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/sleep.png",
-        "sha256": "3e49a4a9887469cc2a3aafb10713057a3655292bfe602fd6f8811d4b1710194e"
+        "sha256": "77e17c50af2782b32db403848c51e13049f9e121abb5943060cf3f1a98fdc755"
       }
     },
     "marisa": {
@@ -406,57 +406,57 @@
       "natural": {
         "face": "old_dead",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "d80fe9c36c41071cd9176f2b92e6040ad974b526e544d80623a514129b43f976"
+        "sha256": "375b49ec9c74ef4d8c2ef6ad27ad4a116e4876f1cae1c572b3fb146bc3bad088"
       },
       "starved": {
         "face": "dry_dead",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "86b4dc630da3c058197152cedf5bccf592c7bf96c0db20eaaaaca58639398cab"
+        "sha256": "304c3d0b0a827072975b8cd8c60e2129dad0f782d3d778a0911563e5ae7ebc5b"
       },
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "47c21aaa903ae162c030a0769acad68b05987153674ea341901ff9585884ce6a"
+        "sha256": "59fb14932fc9143f15260e94e7d12d54f22719ebfbbfc20bc2d94bd13460f0fc"
       },
       "crushed": {
         "face": "squashed",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "ef3cf5552171121d475628cc6fc7a05ad9e62d08917369769a14a5a8a8deadee"
+        "sha256": "39fe820dd4ecccb2234833345c503f9dd11055763b7fdfaed01b7084ae259a60"
       },
       "violent": {
         "face": "dead_tongue",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "7000c5d484506f71e798af7d4b95f66fb2ee016b2bce5232f1235c9805017d67"
+        "sha256": "b7700ac6256e7c8a02d0181377e70995189abe068272bb4f70802dd485fb7d8d"
       },
       "drowned": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "b97bdc7abc4add8dae281571ac77713285884153a42089dc85ea13145a13253d"
+        "sha256": "28d27fcf8e96b8f19a23e46cf3d840c6f99ace99caaf3a20d4ad3c83cdd47c14"
       },
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "4b40cf64012bdf9878ebf8857eb17773f9acb32f9726e89e235ff9a7169cfd57"
+        "sha256": "ef7c0dee9f86b35af0635c78cb31214d4fd4a69667c1b9d428e6831a6a61a3f3"
       },
       "sick": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "28f2b9566619df849873a2b473ec596eaa13d9aafcf7b3942a1916baa60987ca"
+        "sha256": "c3ea910e562d521a908504f2460e8235f148d8f909cf8d8c6ad7f9f4c0435184"
       },
       "offered": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "c35d916e7a23aca072bd65141838fc00f580f6d631c3bb4b8abe912970622f27"
+        "sha256": "f76a2b9734947c23c080c2d0333fc959904246cc3b9b274942b97ef7c25681f6"
       },
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "6b3b6ec646fa4d3fa7d89eccaed9987f0558c0f1da3c04c71f5a8363bb15c887"
+        "sha256": "1f72e7431a868992bd834fce55c654b04a61474aa27c63da3fb2fde47df12897"
       },
       "stem_fruit": {
         "face": "sleep",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "ed83aa0631e4d873a18938ff6e7026eecdeea3dd337d3d25b5b21dc5438a8d60"
+        "sha256": "727dc6dc88a1b5c7db31367eaa8cb246268b50b1301ea5f9c42dab6ede852405"
       }
     },
     "reimu_wasa_deibu": {

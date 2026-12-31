@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.pose.Gush;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
 import io.github.longshou.mcyukkuri.body.WoundKind;
@@ -112,6 +113,8 @@ public final class OperationLife {
     private static final double PLACE_SPEED = .3, CARRY_SPEED = 1;
     /** Ticks a hand takes to lift a body up to where it holds it, and to set it down again (less than half a second). */
     private static final int HAND_TICKS = 9;
+    /** The turn a held pose is synced with while the hand lowers the body to where it is set down. */
+    private static final float LOWERED = 1;
     /** An own pet's gladness at a stroke: the strength of play (EmotionEvent.PLAYED .2), a little under praise (.25). */
     private static final float RUB_JOY = .2f;
     /** Below this nutrition the gentle sling no longer soothes: it wants to come down (MindLife). */
@@ -155,6 +158,9 @@ public final class OperationLife {
     /** Transient E01 rub state: pending post-warning beat during Pose.RUB, 200t warmed-lift window, and once-per-round melt award. */
     private static final int WARM_LIFT_TICKS = 200;
     private AnswerBeat.RubBeat rubFollow;
+    private static final int WARN_HOLDS = 6;
+    /** It drew off from the hand that strokes it now, but not so far gone in fear that it dares not look once the hand has left. */
+    private boolean peeksAfter;
     private long warmedUntil;
     private UUID warmedBy;
     private boolean liftWarmed, meltAwarded;
@@ -329,7 +335,8 @@ public final class OperationLife {
         endWonder();
         setDown=pose==Pose.LIFT||limpInHand?pointedSpot(player):null;
         lowering=0;
-        entity.syncOperationOperator(-1);
+        // The hand stays on it until it stands: it is only on its way down now.
+        entity.syncOperation(pose.name(),LOWERED);
         HandHold.tell(entity,operator,HandHold.Lasting.NONE);
         GameplayLog.event(entity,"interaction","let go; actor={} pose={} limp={} elapsed={} at={}",operator,pose,limpInHand,elapsed,setDown==null?"in_place":setDown);
         if(setDown==null)end("released");
@@ -588,7 +595,14 @@ public final class OperationLife {
                 if(factor>0)entity.mind().easeScaled(Math.abs(EmotionEvent.COMFORTED.delta()),factor,"warm",player.getUUID());
                 // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or plays the E01 reaction beat.
                 var conscience=entity.pet().conscience();
-                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))rubKindness(player,damp,carried);
+                // One that is being forgiven, or is still sore, takes the hand by how much it dreads its owner.
+                float welcome=(float)Math.clamp(.5-1.6*SocialDisposition.ownerDread(entity,player.getUUID()),-1,1);
+                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player)){
+                    var beat=rubKindness(player,damp,carried);
+                    if(beat!=null)welcome=beat.welcome();
+                }
+                peeksAfter=!carried&&welcome<=-.5f&&welcome>-1;
+                HandHold.touch(entity,player,HandTouch.Kind.STROKE,welcome,ItemStack.EMPTY);
                 entity.pet().conscience().treatedBy(player,Penance.Verdict.FORGIVEN,false);
                 // A stroke settles a quarrel this pet started, and housemates who see the hand busy with it may be jealous.
                 entity.social().ownerVerdict(player,"rub");
@@ -598,6 +612,7 @@ public final class OperationLife {
             case FLICK -> {
                 entity.pet().conscience().judged(player,Penance.Verdict.PUNISHED,true);
                 if(!strike(player,FLICK_DAMAGE,WoundShape.NONE,true))yield false;
+                HandHold.touch(entity,player,HandTouch.Kind.FLICK,-.6f,ItemStack.EMPTY);
                 // A held body takes the blow where it hangs: it is not knocked loose and the hold goes on.
                 if(!restrained()){
                     var away=entity.position().subtract(player.position()).multiply(1,0,1).normalize();
@@ -729,11 +744,11 @@ public final class OperationLife {
     }
     /**
      * A stroke that no penance took (E01): during an aftermath it lifts the recovery ladder one rung; otherwise its
-     * face, bounded clip and optional pre-warning beat are split by the pet's own numbers and {@code "warm"} fatigue.
+     * face, bounded clip and optional pre-warning beat are split by the pet's own numbers and {@code "warm"} fatigue. Null: the ladder answered.
      */
-    private void rubKindness(Player player, Sweetness.Damp damp, boolean carried) {
+    private AnswerBeat.RubBeat rubKindness(Player player, Sweetness.Damp damp, boolean carried) {
         var feeling = entity.mind().feeling();
-        if (feeling.soothed(EmotionCourse.Kindness.RUB) != null) return;
+        if (feeling.soothed(EmotionCourse.Kindness.RUB) != null) return null;
         boolean owned = entity.pet().ownedBy(player.getUUID());
         boolean canMelt = owned && !carried && !entity.isPassenger() && !entity.isInWaterOrBubble()
                 && !entity.life().isSleeping()
@@ -769,8 +784,8 @@ public final class OperationLife {
             if (entity.showReaction(beat.face(), beat.line(), FaceRules.Tier.MEDIUM, player))
                 entity.beat("pet_rub_" + beat.branch(), beat.line());
         } else if (beat.hasWarning()) {
-            // +1 tick so reactionTicks stays >0 on the tick Pose.RUB hands over to the follow-up clip with no 1-tick gap.
-            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + 1, FaceRules.Tier.MEDIUM, player)) {
+            // It holds until the answer takes over: a gap between the two would show the plain smile of a stroke.
+            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + WARN_HOLDS, FaceRules.Tier.MEDIUM, player)) {
                 rubFollow = beat;
                 entity.beat("pet_rub_warn_" + beat.branch(), "");
             }
@@ -784,6 +799,7 @@ public final class OperationLife {
                 beat.hasWarning() ? beat.warnClip().id() + ":" + beat.warnFace() : "none",
                 round2(damp.fBefore()), round2(damp.factor()), round2(stats.dread()),
                 stats.attachment(), stats.boldness(), crouching, canMelt, beat.melted(), beautyHat, mouthFull, player.getUUID());
+        return beat;
     }
     /** Plain praise that lands (not already soothed, E02): range-shifted pet_praised beat, clip and repeat deepening. */
     private void praiseKindness(Player player, float fBefore){
@@ -954,7 +970,16 @@ public final class OperationLife {
                         :InteractionDispatch.reachRefusal(actor,entity,InteractionDispatch.TOOL_REACH))!=null){end("operator_unreachable");return;}
         // A hand that holds a body carries it through water and fire too: where it goes is the player's doing.
         if(!inHand()&&(entity.isInWaterOrBubble()||entity.isOnFire())){end("danger");return;}
-        if(remaining!=OperationRules.UNTIL_LET_GO&&--remaining<=0){end("timeout");return;}
+        if(remaining!=OperationRules.UNTIL_LET_GO&&--remaining<=0){
+            boolean peeks=pose==Pose.RUB&&peeksAfter;
+            end("timeout");
+            if(peeks&&entity.showReaction("shy_peek","",FaceRules.Tier.MEDIUM,actor)){
+                // The hand is gone: it turns to who that was and risks a look up.
+                entity.pet().conscience().attend(actor,FaceRules.Tier.SHORT.hi);
+                entity.beat("pet_rub_peek","");
+            }
+            return;
+        }
         if(attachedWound!=null&&!entity.body().hasWound(attachedWound)){end("wound_closed");return;}
         if ((switch (pose) {
             case WRAPPED, HOOK, BOX, VIBRATE, ASSIST, GRIP, ROLL -> true;
@@ -986,11 +1011,11 @@ public final class OperationLife {
         if(pose==Pose.RUB){
             // The stroke holds within the same hand reach it started at (the operator check above), like every other hand action.
             if(entity.life().hasUrgentNeed()||entity.isPanicking()){end();return;}
-            if(rubFollow!=null&&elapsed==rubFollow.warnTicks()){
-                var follow=rubFollow;
+            // The answer comes once the face before it has been read, which may take a tick or two longer than the warning itself.
+            if(rubFollow!=null&&elapsed>=rubFollow.warnTicks()
+                    &&entity.showReaction(rubFollow.clip(),rubFollow.face(),rubFollow.line(),rubFollow.clipTicks(),FaceRules.Tier.MEDIUM,actor)){
+                entity.beat("pet_rub_"+rubFollow.branch(),rubFollow.line());
                 rubFollow=null;
-                if(entity.showReaction(follow.clip(),follow.face(),follow.line(),follow.clipTicks(),FaceRules.Tier.MEDIUM,actor))
-                    entity.beat("pet_rub_"+follow.branch(),follow.line());
             }
             if(elapsed==30)stroked((Player)actor);
         }
@@ -1645,6 +1670,7 @@ public final class OperationLife {
         hatMotion = "HAT_REMOVE";
         hatTicks = takeLift;
         entity.syncHatMotion(hatMotion, 0);
+        if (!inHand()) HandHold.touch(entity, player, HandTouch.Kind.DRESS, -.2f, ItemStack.EMPTY);
         if (!active()) begin(player, Pose.HAT_REMOVE, takeLift + 2, null);
         else if (remaining < takeLift + 2) remaining = takeLift + 2;
         GameplayLog.event(entity, "headwear", "hat motion={} player={} hold={} stage=lift", hatMotion, player.getUUID(), pose());
@@ -1725,6 +1751,7 @@ public final class OperationLife {
         if(WornHatGeometry.ornament(entity.assetId())==null)return;
         hatMotion=returning?"HAT_RETURN":"HAT_REMOVE";hatTicks=HAT_TICKS;
         entity.syncHatMotion(hatMotion,0);
+        if(!inHand())HandHold.touch(entity,player,HandTouch.Kind.DRESS,returning?.3f:-.2f,returning?new ItemStack(ModItems.accessoryFor(entity)):ItemStack.EMPTY);
         if(pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN)end();
         if(!active())begin(player,returning?Pose.HAT_RETURN:Pose.HAT_REMOVE,HAT_TICKS,null);
         GameplayLog.event(entity,"headwear","hat motion={} player={} hold={}",hatMotion,player.getUUID(),pose());

@@ -634,7 +634,8 @@ final class SetOut implements Intent {
             shores.add(current.stand());
             current = null;
         }
-        return current != null ? current : Waters.farShore(owner, shores);
+        return current != null ? current : Waters.farShore(owner, shores,
+                p -> owner.forageTrip().pilfer().isBare(p, owner.level().getGameTime()));
     }
 
     /** One of her own perceived young standing on this berth's boarding stand, or null. */

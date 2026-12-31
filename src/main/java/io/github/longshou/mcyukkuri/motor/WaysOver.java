@@ -30,11 +30,18 @@ public final class WaysOver {
     /** Ways toward {@code goal}, cheapest first, none to a target in {@code skip}. Reads only; the action's own check still has the
      *  last word. */
     public static List<Way> find(YukkuriEntity body, Vec3 goal, Set<BlockPos> skip) {
+        return find(body, goal, skip, Set.of());
+    }
+
+    /** Ways toward {@code goal}, cheapest first, skipping targets in {@code skip} and stands in {@code skipStands}.
+     *  Only the charged jump asks for spring strength; building a step of earth needs a mouth and digging energy, not a spring. */
+    public static List<Way> find(YukkuriEntity body, Vec3 goal, Set<BlockPos> skip, Set<BlockPos> skipStands) {
         var level = body.level();
         var ability = BodyAbility.of(body);
         var charge = BodyAbility.charge(body);
         boolean leaps = BodyAbility.chargeRefusal(body) == null;
-        var mover = new WayOver.Mover(ability.canJump() && !BodyAbility.cannotSpring(body),
+        // Starving/weak bodies lose the charged jump, but keep walking up a 1-block earth stair.
+        var mover = new WayOver.Mover(ability.canJump(),
                 (int) Math.floor(ability.safeDrop(body.family().adult())),
                 leaps ? charge.daring(BodyAbility.courage(body)) : 0, leaps ? charge.reach() : 0);
         var ground = ground(body);
@@ -44,7 +51,9 @@ public final class WaysOver {
         for (var leap : WayOver.leaps(ground, mover, start, aim)) {
             var from = leap.from().equals(start) ? body.position() : floor(body, leap.from());
             var to = floor(body, leap.to());
-            if (from == null || to == null || skip.contains(pos(leap.to())) || body.motor().leapSpent(from, body.life().energy())
+            if (from == null || to == null || skip.contains(pos(leap.to()))
+                    || !canUseStand(body, start, skipStands, leap.from(), from)
+                    || body.motor().leapSpent(from, body.life().energy())
                     || !ChargedHop.reaches(body, from, to)) continue;
             ways.add(new Way(LEAP, from, pos(leap.to()), () -> new ChargedHop(from, to), leap.cost()));
             break;
@@ -52,13 +61,26 @@ public final class WaysOver {
         var mouth = body.component(YukkuriComponents.MOUTH);
         boolean carrying = mouth.purpose() == Purpose.EARTH;
         if (EventHooks.canEntityGrief(level, body) && (carrying || mouth.canHold(Purpose.EARTH) && body.life().energy() >= Earth.DIG_ENERGY))
-            WayOver.stair(ground, mover, start, aim, carrying).ifPresent(step -> {
+            WayOver.stair(ground, mover, start, aim, carrying, standCell -> {
+                var stand = standCell.equals(start) ? body.position() : floor(body, standCell);
+                return stand != null && canUseStand(body, start, skipStands, standCell, stand);
+            }).ifPresent(step -> {
                 var stand = step.stand().equals(start) ? body.position() : floor(body, step.stand());
-                if (stand != null && !skip.contains(pos(step.cell())))
-                    ways.add(new Way(EARTH, stand, pos(step.cell()), () -> new SetEarth(pos(step.source()), pos(step.cell())), step.cost()));
+                if (stand != null && !skip.contains(pos(step.cell()))) {
+                    double cost = step.cost() + (BodyAbility.frail(body) ? 8.0 : 0.0);
+                    ways.add(new Way(EARTH, stand, pos(step.cell()), () -> new SetEarth(pos(step.source()), pos(step.cell())), cost));
+                }
             });
         ways.sort(Comparator.comparingDouble(Way::cost));
         return ways;
+    }
+
+    /** Same shared width/headroom/route/occupant checks as {@code Walk} itself before offering a stand. */
+    private static boolean canUseStand(YukkuriEntity body, WayOver.Cell start, Set<BlockPos> skipStands,
+                                       WayOver.Cell standCell, Vec3 stand) {
+        if (skipStands.contains(pos(standCell))) return false;
+        if (standCell.equals(start)) return true;
+        return SurfaceApproach.occupant(body, stand) == null && SurfaceApproach.canApproach(body, stand);
     }
 
     private static Vec3 floor(YukkuriEntity body, WayOver.Cell cell) {
@@ -83,7 +105,8 @@ public final class WaysOver {
             @Override public boolean stands(WayOver.Cell cell) {
                 var at = pos(cell);
                 return open(cell) && (swims || level.getFluidState(at).isEmpty())
-                        && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP);
+                        && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
+                        && SurfaceApproach.stands(body, Vec3.atBottomCenterOf(at));
             }
 
             @Override public boolean takes(WayOver.Cell cell) { return Earth.takes(level, pos(cell), body); }

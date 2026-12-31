@@ -4841,6 +4841,58 @@ add('pet_owner_hand', 'house', '抱起、放下、松手与弃养：按关系与
                        r'\[interaction\][^\n]*owner_hand moment=abandoned variant=hostile '],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
 
+# ====================================================================================================== the hand on the pet: stroke, wipe, feed, flick
+# One pen each, open to the sky, with room for the owner inside: nobody walks between the hand and the one it is for.
+_TOUCH_PENS = [*_call_court,
+               *(box(-8, 0, z, 8, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-2, 5)),
+               *(box(x, 0, -1, x, 0, 4, 'minecraft:oak_fence[north=true,south=true]') for x in (-8, -4, 0, 4, 8))]
+
+
+def _touched(kind, dx, tag, scene='pet_touch', **numbers):
+    numbers = {'boldness': 60, 'attachment': 80, 'friendliness': 80, 'self_control': 60, 'extra': _LAD_CALM, **numbers}
+    return yk(kind, dx, 0, tag, uuid=uid(scene, tag), yaw=0, **numbers)
+
+
+def _touch_course(first, *beats):
+    """One pet after the other: the owner stands before it, then its hand does these things, each after so many ticks."""
+    commands, tick = [], first
+    for tag, *acts in beats:
+        commands.append((tick, f'yukkuri scenario owner_at {sel(tag)} near'))
+        tick += 14
+        for act, wait in acts:
+            commands.append((tick, f'yukkuri scenario care_click {sel(tag)} {act}'))
+            tick += wait
+    return commands, tick
+
+
+_TP_PETS = ('tp_reimu', 'tp_marisa', 'tp_baby', 'tp_timid')
+_TP_BONDS = [close('tp_reimu', 45), close('tp_marisa', 40), close('tp_baby', 45), dread('tp_timid', 36), close('tp_timid', 15)]
+_tp_cmds, _tp_end = _touch_course(
+    40,
+    ('tp_reimu', ('rub', 80), ('rub', 80), ('rub', 110)),
+    ('tp_marisa', ('rub', 80), ('owner_wet_cloth', 60), ('owner_wet_cloth', 80), ('owner_sweet_candy', 110)),
+    ('tp_baby', ('rub', 80), ('rub', 80), ('lift', 80), ('hand_stroke', 70), ('release', 50)),
+    ('tp_timid', ('rub', 130), ('flick', 110)))
+
+add('pet_touch', 'house', '你的手碰到它：摸、擦、喂、弹', '手碰到它：摸擦喂弹',
+    '四只自家宠物等着你的手：亲你的灵梦、戴着大帽子的魔理沙、灵梦幼油、怕你的帕秋莉。每只先摸摸，看手落在哪里、它往手上靠还是缩开；'
+    '再给魔理沙擦身、喂一颗糖，把幼油拿起来摸摸，弹一下帕秋莉的额头。',
+    '约 1 分钟', [
+        *_TOUCH_PENS,
+        _touched('reimu', -6, 'tp_reimu', label='亲你的', lead=True, attachment=88),
+        _touched('marisa', -2, 'tp_marisa', label='戴帽子的', boldness=70, hygiene=45, nutrition=70),
+        _touched('reimu', 2, 'tp_baby', label='幼油', stage='baby'),
+        _touched('patchouli', 6, 'tp_timid', label='怕你的', boldness=20, attachment=45, friendliness=60),
+        *(cmd for n in _TP_PETS for cmd in own(n)), *for_visitor(_TP_BONDS)], env=DAY, vantage=(0, 8),
+    give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]', 'mcyukkuri:sweet_candy 2'],
+    smoke=dict(ticks=_tp_end + 20, commands=[
+        (1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_TP_PETS), *for_operator(20, _TP_BONDS), *_tp_cmds,
+        (_tp_end + 5, 'yukkuri scenario tool_operator leave')],
+        expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ', r'\[choreo\][^\n]*beat=pet_rub_fear_flinch face=teary_frown ', r'\[choreo\][^\n]*beat=pet_rub_peek face=shy_peek ',
+                r'\[wash\][^\n]*stage=ease ', r'\[meal\][^\n]* swallowed item=mcyukkuri:sweet_candy '],
+        forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
+
+
 # ====================================================================================================== pointing for pets & player arm (MD-73)
 _hp_untaught = _uuid_text('hand_point', 'untaught')
 _hp_taught = _uuid_text('hand_point', 'taught')

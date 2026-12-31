@@ -149,6 +149,9 @@ public final class Release implements Action, MotorOwner {
         return this;
     }
 
+    /** True when this request allows the safe "ground beside me" fallback and unchanged-world backoff retry. */
+    public boolean allowsBesideFallback() { return allowBesideFallback; }
+
     /** A set-down inside {@code nest} only (e.g. a canopy aerie): never falls back to ground outside the nest. */
     public static Release insideNest(YukkuriEntity child, BlockPos nest) {
         var release = atNest(child, nest);

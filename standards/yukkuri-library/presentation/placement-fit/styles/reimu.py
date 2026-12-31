@@ -1,11 +1,12 @@
 """Reimu: a flat fringe with two square brow openings, a bob stepping down to the nape and the big shrine ribbon.
 
-Also shapes the slanted-face and the sparse Reimu; the many-haired ones build on it in wasa.py, the fat one in soft_reimu.py,
-the house and bean ones in compact.py."""
+Her side locks are in side_locks.py. Also shapes the slanted-face and the sparse Reimu; the many-haired ones build on it in
+wasa.py, the fat one in soft_reimu.py, the house and bean ones in compact.py."""
 import kit
+import side_locks
 import thin
 
-PALETTE = ('211d21', '292427', '302d2d', '393535', '484042', '554d4e', '6b6060')
+PALETTE = side_locks.PALETTE
 TONE = 2
 FRINGE_TONES = (2, 3, 2, 3, 2, 3, 2)
 
@@ -47,7 +48,7 @@ def back_hair(h):
 
 
 def thin_hair(h):
-    """A fringe of three locks, a few at the sides and the nape. The sideburns are too thin for their tubes, one ends sooner."""
+    """A fringe of three locks, a few at the sides and the nape."""
     for part, x, bottom, half in (('bang_1', -3.75, 7.0, .8), ('bang_3', -.45, 5.95, 1.0), ('bang_5', 1.45, 6.95, .8)):
         thin.lock(h, part, 'front', x, bottom, half)
     thin.cap(h, 'back_lock_2')
@@ -55,33 +56,24 @@ def thin_hair(h):
         thin.lock(h, part, 'back', x, bottom, half, top=9.9)
     for part, s, z, bottom, half in (('back_lock_0', -1, 1.9, 5.2, 1.2), ('back_lock_4', 1, .9, 4.3, 1.1)):
         thin.lock(h, part, 'side', z, bottom, half, proud=.4, top=9.8, sign=s)
-    for s, end in ((-1, 1.15), (1, .75)):
-        z, w, d = -3.3, .36, .46
-        x = [s*(thin.skin(y, 'side', z)+out) for y, out in ((5, .72), (6.7, .5), (7.75, .4), (8.6, .3), (9.2, 0))]
-        h.lock(f'tied_lock_{s}', [(2.2, x[0], z, w, d), (5, x[0], z, w, d), (6.7, x[1], z, w*1.1, d*1.1), (7.75, x[2], z+.1, w*1.35, d*1.4),
-                                  (8.6, x[3], z+.3, .6, .8), (9.2, x[4], z+.6, .6, .8)])
-        h.lock(f'lock_tip_{s}', [(end, x[0], z, w*.75, d*.7), (end+.35, x[0], z, w*.8, d*.75), (end+.38, x[0], z, w*1.15, d*1.1),
-                                 (2.3, x[0], z, w*1.1, d*1.05)])
-        h.shape(f'cuff_{s}', kit.block(x[0], 2.85, z, .6, .78, .76))
-        h.shape(f'cuff_top_{s}', kit.block(x[0], 3.75, z, .68, .18, .84))
-        h.shape(f'cuff_hem_{s}', kit.block(x[0], 1.98, z, .74, .2, .9))
 
 
 def cut(h):
     if h.form.endswith('_sparse'):
         thin_hair(h)
-        return
-    fringe(h)
-    side_hair(h)
-    back_hair(h)
+    else:
+        fringe(h)
+        side_hair(h)
+        back_hair(h)
+    side_locks.cut(h)     # after the fringe, whose paint goes by the first tiles
 
 
 def headwear(h, name, rows):
-    """Ribbon and tied sideburns: bevelled plates with folded frills."""
+    """The ribbon: bevelled plates with folded frills."""
     if kit.is_box(rows):
         if 'frill' in name:
             rows = kit.bevel(rows, .13, .88, .78)
-        elif name.startswith(('bow_', 'cuff_')):
+        elif name.startswith('bow_'):
             rows = kit.bevel(rows, .12, .99, .76)
     return rows
 
@@ -89,12 +81,16 @@ def headwear(h, name, rows):
 def fabric(h, name, base):
     if name.startswith('bow_outer_'):
         return base, 'shrine'
-    if name.startswith('cuff_') and base[0] > base[1]+50:
-        return base, 'cuff'
     return kit.fabric(h.kind, name, base)
 
 
 def finish(h):
+    if h.form in ('reimu', 'reimu_face', 'reimu_deibu'):
+        side_locks.bed(h)
+    lower_ribbon(h)
+
+
+def lower_ribbon(h):
     """Lower the ribbon as one piece: the inside of the knot follows the receding crown and the loose ends ease back out."""
     drop, level, inset, width, length = RIBBON_SEAT[h.form]
     for name in h.parts:

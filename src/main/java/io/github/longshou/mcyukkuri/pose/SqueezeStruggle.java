@@ -58,46 +58,78 @@ public final class SqueezeStruggle {
     }
 
     /**
-     * One body's struggle on its own clock, counted in beats: a few beats of one burst, each of its own size and length, then a short pause. A bold
-     * body beats hard and unevenly, a timid one in short quick jerks with longer pauses; as strength runs out the beats grow smaller, slower and
-     * fewer. Strength follows the state softly, so nothing jumps when the struggle begins, weakens or ends.
+     * One burst, planned as it begins; times in seconds from its first strike. Before it the body gathers itself for {@code gather} seconds and is still,
+     * then come the strikes {@code at}, each of its own {@code size} (0..1) and to its own {@code way} (-1 or 1); at {@code fall} what was held up sinks for
+     * {@code settle} seconds, and it hangs spent until {@code end}, with one last twitch at {@code jerk}. {@code pace} stretches every time inside a
+     * strike, {@code force} every angle.
+     */
+    record Burst(long number, float pace, float force, float gather, float[] at, float[] size, int[] way, float fall, float settle, float jerk, float end) {}
+
+    /**
+     * One body's struggle on its own clock (BRAID.md, 被双手捏住时的挣扎): stillness, a burst of separate strikes, exhaustion, and again. A bold body strikes
+     * often and hard, a timid one gives a short jerk or two between trembling; a young one is quick and small with a strike more; the less strength is
+     * left, the fewer strikes and the longer the rest, until only the twitch remains. Strength follows the state softly, so nothing jumps when the
+     * struggle begins, weakens or ends.
      */
     public static final class Rhythm {
         /** Seconds in which the strength comes to what the state asks for. */
         private static final float EASE = 0.14f;
+        /** Seconds from a strike of the tip to the answer of the body, at the pace of a grown one, and until that answer is at its height. */
+        static final float ANSWER = 0.28f, HEIGHT = 0.13f;
         private final int seed;
-        private double beats, time = Double.NaN;
-        private float strength;
+        private double time = Double.NaN;
+        private float strength, clock;
         private Motion temper = Motion.NONE;
+        private Burst burst;
 
         public Rhythm(int seed) { this.seed = seed; }
 
-        /** Moves on to {@code now} (seconds) with the struggle the state asks for; whether there is anything to show. */
-        public boolean step(double now, Motion wanted) {
+        /** Moves on to {@code now} (seconds) with the struggle the state asks for in a body {@code grown} 0..1; whether there is anything to show. */
+        public boolean step(double now, Motion wanted, float grown) {
             float dt = Double.isNaN(time) ? 0 : (float) Math.clamp(now - time, 0, 0.25);
             time = now;
             if (wanted.active()) temper = wanted;
             strength += (wanted.intensity() - strength) * (1 - (float) Math.exp(-dt / EASE));
-            if (strength <= 0.02f && !wanted.active()) { strength = 0; return false; }
-            beats += dt * (temper.stiffen() ? 4.4f : temper.gritTeeth() ? 2.7f : 3.1f) * (0.45f + 0.55f * strength) * (0.78f + 0.44f * chance((long) Math.floor(beats), 3));
+            if (strength <= 0.02f && !wanted.active()) { strength = 0; burst = null; return false; }
+            if (burst == null) begin(0, wanted.intensity(), grown);
+            clock += dt;
+            if (clock >= burst.end) begin(burst.number + 1, strength, grown);
             return true;
         }
-        public double beats() { return beats; }
+        private void begin(long number, float left, float grown) {
+            float young = 1 - Math.clamp(grown, 0, 1), pace = 1 - .37f * young, want = timid() ? 1 + chance(number, 1) : 3 + (bold() ? 2 : 1) * chance(number, 1);
+            // What strength is left decides how many strikes are in it at all.
+            float in = Math.clamp((left - .2f) / .45f, 0, 1);
+            int strikes = Math.round((want + young * (1 + chance(number, 2))) * in);
+            var at = new float[strikes];
+            var size = new float[strikes];
+            var way = new int[strikes];
+            int first = chance(number, 3) < .5f ? -1 : 1, second = chance(number, 4) < .4f ? 2 : -1;
+            for (int i = 0; i < strikes; i++) {
+                at[i] = i == 0 ? 0 : at[i - 1] + pace * (.32f + .2f * chance(number, 10 + i));
+                // Each a little smaller than the one before, now and then one is suddenly as big as the first.
+                size[i] = i == 0 || i == second ? 1 : Math.max(.35f, .92f - .14f * i - .16f * chance(number, 20 + i));
+                way[i] = (i & 1) == 0 ? first : -first;
+            }
+            float fall = strikes == 0 ? 0 : at[strikes - 1] + .46f * pace, settle = strikes == 0 ? 0 : pace * (.3f + .2f * chance(number, 5));
+            float rest = Math.clamp((2.3f - 1.4f * left) * (.85f + .35f * chance(number, 6)) * (timid() ? 1.25f : 1), .8f, 2.5f);
+            burst = new Burst(number, pace, (1 - .3f * young) * (timid() ? .84f : bold() ? 1 : .88f), pace * (.5f + .15f * chance(number, 7)), at, size, way, fall, settle,
+                    fall + settle + (rest - .55f * pace) * (.5f + .4f * chance(number, 8)), fall + settle + rest);
+            clock = -burst.gather;
+        }
+        /** The burst under way, and how many seconds after its first strike it is: negative while it gathers itself. */
+        Burst burst() { return burst; }
+        float clock() { return clock; }
+        double seconds() { return time; }
         public float strength() { return strength; }
         public boolean timid() { return temper.stiffen(); }
         public boolean bold() { return temper.gritTeeth(); }
+        /** It has given up for now and pants, until it gathers itself again. */
+        public boolean spent() { return burst != null && (burst.at.length == 0 || clock > burst.fall + .5f * burst.settle); }
 
-        /** The size (0..1) of one beat for one limb: uneven within a burst, next to nothing in the pause after it. */
-        float size(long beat, int limb) {
-            int length = timid() ? 5 : 6, most = timid() ? 3 : bold() ? 5 : 4;
-            long burst = Math.floorDiv(beat, length);
-            int strikes = Math.max(1, Math.round(most * (0.35f + 0.65f * strength)) - (chance(burst, 11) < 0.5f ? 1 : 0));
-            if (Math.floorMod(beat, length) >= strikes) return 0.05f;
-            return (timid() ? 0.5f + 0.3f * chance(beat, limb) : 0.6f + 0.4f * chance(beat, limb)) * (0.4f + 0.6f * strength);
-        }
-        /** A fixed number in 0..1 for this body, one beat and one question. */
-        float chance(long beat, int question) {
-            long h = seed * 0x9E3779B97F4A7C15L + beat * 0xC2B2AE3D27D4EB4FL + question * 0x165667B19E3779F9L;
+        /** A fixed number in 0..1 for this body, one burst and one question. */
+        float chance(long burst, int question) {
+            long h = seed * 0x9E3779B97F4A7C15L + burst * 0xC2B2AE3D27D4EB4FL + question * 0x165667B19E3779F9L;
             h = (h ^ h >>> 33) * 0xFF51AFD7ED558CCDL;
             h = (h ^ h >>> 33) * 0xC4CEB9FE1A85EC53L;
             return ((h ^ h >>> 33) >>> 40) / (float) (1 << 24);

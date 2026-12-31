@@ -32,6 +32,7 @@ VARIANTS = ('paper_box', 'bottle_cap', 'ice_cream_cone')
 PROPS = {v: 'junk_' + v for v in VARIANTS}
 TEX = 2                      # decal texels per unit
 SINK = .2                    # how far the lowest point presses into the hair, in units at full size
+SIDE_LOCKS = 'side_hair_-1', 'side_hair_1', 'tied_lock_', 'lock_tip_', 'cuff_', 'bean_braid_'     # hang beside the head, a hat sits between them
 STANDARD_HALF_WIDTH = 6.4    # bare head half width of the ordinary rounded body
 # Authored wear: offset on the crown (x, z in units at full size), yaw, tilt about x (forward +) and z (to the left +).
 WEAR = {
@@ -512,13 +513,13 @@ SKIP = ('face_', 'anatomy', 'peni', 'mamu', 'puff_')
 
 
 def bare_head(model_id, hidden):
-    """Triangles of the fitted model as the game draws it with the accessory gone (faces and anatomy left out)."""
+    """Triangles of the fitted model as the game draws it with the accessory gone (faces, anatomy and Reimu's side locks left out)."""
     data = placement_fit.fitted(ASSETS / 'yukkuri' / f'{model_id}.json')
     v = np.array(data['vertices'], dtype=np.float64).reshape(-1, 8)[:, :3]
     keep = []
     for part in data['parts']:
         name = part['name']
-        if name.startswith(hidden) or name.startswith(SKIP) or part.get('anatomy'):
+        if name.startswith(hidden) or name.startswith(SKIP) or name.startswith(SIDE_LOCKS) or part.get('anatomy'):
             continue
         keep.append(v[part['start']:part['start'] + part['count']])
     return np.concatenate(keep).reshape(-1, 3, 3)

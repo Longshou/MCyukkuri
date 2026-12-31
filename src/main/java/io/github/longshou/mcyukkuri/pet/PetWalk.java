@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +30,8 @@ public final class PetWalk {
     private boolean moving;
     private double carry;
     private double freeCarry;
+    private double walkedToday;
+    private boolean enjoyedToday;
     private int units, tugWait;
     private Vec3 heading;
     private Boolean manners;
@@ -60,7 +63,12 @@ public final class PetWalk {
     /** A turn of the owner's way was answered: the pet waited for it (a pet with manners) or wandered; it keeps that answer for its scraps. */
     void mannersAre(boolean waited) { manners = waited; }
 
-    void newDay() { units = 0; }
+    /** Delegates to {@link PetWalkMath#enjoyDistance}. */
+    public static double enjoyDistance(boolean joy, float unease, float stress, double warm, int friendliness) {
+        return PetWalkMath.enjoyDistance(joy, unease, stress, warm, friendliness);
+    }
+
+    void newDay() { units = 0; walkedToday = 0; enjoyedToday = false; }
 
     public void tick() {
         var holder = animal.getLeashHolder();
@@ -96,7 +104,18 @@ public final class PetWalk {
                 animal.pet().care().requests().walked(moved);
                 if (led) {
                     carry += moved;
+                    walkedToday += moved;
                     while (carry >= UNIT) { carry -= UNIT; unit(owner); }
+                    if (!enjoyedToday) {
+                        var t = animal.life().personality().temperament();
+                        boolean joy = animal.mind().feeling().kind() == EmotionCourse.Kind.JOY;
+                        double target = enjoyDistance(joy, animal.mind().unease(), animal.pet().stress(), t.caring(), t.friendliness());
+                        if (walkedToday >= target) {
+                            enjoyedToday = true;
+                            Performances.play(animal, "joy.walk_joy", Facts.of("walk_enjoy").to(owner));
+                            if (animal.level() instanceof ServerLevel level) Staging.sparkle(level, animal.position().add(0, animal.getBbHeight() + .3, 0));
+                        }
+                    }
                 } else {
                     freeCarry += moved;
                     while (freeCarry >= UNIT) { freeCarry -= UNIT; unit(owner); }
@@ -119,13 +138,9 @@ public final class PetWalk {
         daily.entertained(6); daily.comfort(4); pet.addStress(-2);
         animal.life().spendEnergy(2); animal.life().spendNutrition(1);
         pet.contact(owner.getUUID(), true);
-        if (units == 3) {
-            Performances.play(animal, "joy.walk_joy", Facts.of("walk_enjoy").to(owner));
-            if (animal.level() instanceof ServerLevel level) Staging.sparkle(level, animal.position().add(0, animal.getBbHeight() + .3, 0));
-        }
     }
 
     public int saveUnits() { return units; }
     double freeCarry() { return freeCarry; }
-    public void load(int savedUnits, double savedCarry, double savedFreeCarry) { units = Math.clamp(savedUnits, 0, UNITS_PER_DAY); carry = Math.clamp(savedCarry, 0, UNIT); freeCarry = savedFreeCarry; last = null; lastPet = null; moving = false; }
+    public void load(int savedUnits, double savedCarry, double savedFreeCarry) { units = Math.clamp(savedUnits, 0, UNITS_PER_DAY); carry = Math.clamp(savedCarry, 0, UNIT); freeCarry = savedFreeCarry; walkedToday = units * UNIT + carry; enjoyedToday = units >= 3; last = null; lastPet = null; moving = false; }
 }

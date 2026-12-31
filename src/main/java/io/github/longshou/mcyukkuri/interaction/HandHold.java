@@ -3,12 +3,16 @@ package io.github.longshou.mcyukkuri.interaction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.network.HandPayload;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -97,9 +101,20 @@ public final class HandHold {
         else if (gesture == Gesture.NONE) POINTING_PET.remove(player, pet.getId());
         var online = pet.level().getPlayerByUUID(player);
         if (!(online instanceof ServerPlayer sp)) return;
-        var packet = new HandPayload.Pointing(sp.getId(), pet.getId(), gesture);
-        if (sp instanceof FakePlayer) PacketDistributor.sendToPlayersTrackingEntity(sp, packet);
-        else PacketDistributor.sendToPlayersTrackingEntityAndSelf(sp, packet);
+        show(sp, new HandPayload.Pointing(sp.getId(), pet.getId(), gesture));
+    }
+
+    /**
+     * Shows everybody who sees this player its hand going to this body: what for, with what in it, and how the body takes it ({@code welcome}, from
+     * -1 for one that shrinks away to 1 for one that pushes into the hand). Anybody but a player has arms of its own.
+     */
+    public static void touch(YukkuriEntity body, Entity actor, HandTouch.Kind kind, float welcome, ItemStack held) {
+        if (actor instanceof ServerPlayer player) show(player, new HandPayload.Touching(player.getId(), body.getId(), kind, welcome, held.copy()));
+    }
+
+    private static void show(ServerPlayer player, CustomPacketPayload packet) {
+        if (player instanceof FakePlayer) PacketDistributor.sendToPlayersTrackingEntity(player, packet);
+        else PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, packet);
     }
 
     /** Tells the pointing player which place the pet has read from the finger ({@code null}: none any more). */

@@ -3,7 +3,7 @@
 > 本文件与 [pet-interactions-graph.json](pet-interactions-graph.json) 由 [scripts/pet_interaction_map.py](../../scripts/pet_interaction_map.py) 直接从实时 Java 源码与 `catalog.json` 生成，**不要手工改写数据**。
 > 更新与漂移检查：`--build` 重建，`--check` 校验 SHA-256 哈希，`--query <关键词>` 按需查询单个分支。
 
-- 权威源文件数：`18` 个 Java + `catalog.json`（`48176` 行 / `844` 个事件）
+- 权威源文件数：`18` 个 Java + `catalog.json`（`20338` 行 / `1013` 个事件）
 - `CareAction` 动作数：`37`｜`CareWheel` 模式数：`12`｜`HouseRule`：`9`｜`PetRequests`：`10`｜`GreetingReflex` 状态：`13`
 
 ## 1. CareWheel 模式与分组
@@ -71,8 +71,8 @@
 
 ## 4. 核心入口方法索引（实时行号）
 
-- **`YukkuriInteractions`**（`215` 行）：`mobInteract:39`、`declines:139`、`hungryYoungForOffer:168`、`hungryYoungNear:176`、`notifyParentsOfFeed:180`、`canBeLeashed:205`、`getLeashOffset:206`、`shouldStayCloseToLeashHolder:207`、`dropLeash:210`
-- **`InteractionDispatch`**（`461` 行）：`rangeRefusal:52`、`reachRefusal:56`、`requireReach:61`、`gentleOwnerContact:68`、`refuse:73`、`ownsPet:78`、`takeStew:82`、`leashRefusal:126`、`fitWear:133`、`hangAccessory:143`、`allowCapture:157`、`assist:165`、`spyglassScoping:173`、`tendsStiffBody:183`、`interact:187`、`chisel:217`、`openCare:228`、`openCutter:235` 等
+- **`YukkuriInteractions`**（`235` 行）：`mobInteract:41`、`declines:145`、`hungryYoungForOffer:175`、`hungryYoungNear:183`、`notifyParentsOfFeed:187`、`canBeLeashed:225`、`getLeashOffset:226`、`shouldStayCloseToLeashHolder:227`、`dropLeash:230`
+- **`InteractionDispatch`**（`464` 行）：`rangeRefusal:54`、`reachRefusal:58`、`requireReach:63`、`gentleOwnerContact:70`、`refuse:75`、`ownsPet:80`、`takeStew:84`、`leashRefusal:128`、`fitWear:135`、`hangAccessory:145`、`allowCapture:159`、`assist:167`、`spyglassScoping:175`、`tendsStiffBody:185`、`interact:189`、`chisel:219`、`openCare:230`、`openCutter:237` 等
 - **`WheelService`**（`397` 行）：`role:59`、`mode:66`、`situationMatter:76`、`situation:80`、`applies:100`、`action:120`、`actsAs:125`、`effective:129`、`reachable:134`、`open:143`、`close:164`、`beginWait:173`、`endWait:182`、`playerLeft:188`、`playerChangedDimension:194`、`stopped:200`、`snapshot:206`、`refusal:216` 等
 - **`WheelAnswers`**（`127` 行）：`verbal:32`、`stats:34`、`mouthOccupied:45`、`lineFor:53`、`show:62`、`turnTo:84`、`acknowledge:98`、`refused:108`、`praised:118`
 

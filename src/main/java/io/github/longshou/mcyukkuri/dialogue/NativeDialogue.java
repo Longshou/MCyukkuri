@@ -505,7 +505,7 @@ public final class NativeDialogue {
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).
             case "mouth_muffle" -> 2;
-            case "sleep", "sleep_carrier", "sleep_cover", "sleep_corner", "house_peek", "peer", "peer_badge_greet", "known_peer" -> 0;
+            case "sleep", "sleep_carrier", "sleep_cover", "sleep_corner", "house_peek", "peer", "peer_badge_greet", "known_peer", "idle" -> 0;
             // Ambient restlessness during a still-running period yields to everything else.
             case "heat_want" -> 0;
             default -> event.startsWith("count_children_") || event.startsWith("count_stock_") ? 2 : 1;

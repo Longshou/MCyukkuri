@@ -10,8 +10,9 @@ public final class Compose {
     private final Rig.Bone[] bones;
     private final Matrix4f[] local;
     private final float[][] last;
+    private final LockJoints joints;
     public Compose(Rig.Bone[] bones){
-        this.bones=bones;local=Rig.matrices(bones.length);last=new float[bones.length][9];
+        this.bones=bones;local=Rig.matrices(bones.length);last=new float[bones.length][9];joints=LockJoints.of(bones);
         for(var v:last)Arrays.fill(v,Float.NaN);
     }
     public static Matrix4f local(Matrix4f matrix,Rig.Bone b,float[] v){
@@ -26,6 +27,7 @@ public final class Compose {
     }
     public static Matrix4f unrotated(Matrix4f matrix,Rig.Bone b,float[] v){return transform(matrix,b.x,b.y,b.z,v,0,0,0);}
     public void world(float[][] pose,Matrix4f[] world,int hat,float hatScale,Vector3f anchor){
+        if(joints!=null)joints.divide(pose);
         for(int i=0;i<bones.length;i++){
             var bone=bones[i];var v=pose[i];var matrix=world[i];
             if(!Arrays.equals(v,last[i])){local(local[i].identity(),bone,v);System.arraycopy(v,0,last[i],0,9);}

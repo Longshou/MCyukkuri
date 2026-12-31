@@ -106,7 +106,9 @@ class RaincoatFitTest {
         var pose = new RenderPose(request);
         var headwear = new JsonArray(); headwear.add("bow_");
         var plain = frame("idle", 0, headwear, false, 0); plain.remove("raincoat");
-        float[] before = pose.draw(plain, null).vertices(), after = pose.draw(frame("idle", 0, headwear, false, 0), null).vertices();
+        var worn = pose.draw(frame("idle", 0, headwear, false, 0), null);
+        assertEquals(0, worn.data().getAsJsonObject("raincoat_fit").get("sunk").getAsFloat(), 1e-4f, "no lock sinks into the cloth");
+        float[] after = worn.vertices(), before = pose.draw(plain, null).vertices();
         for (var raw : request.getAsJsonObject("model").getAsJsonArray("parts")) {
             var part = raw.getAsJsonObject(); String name = part.get("name").getAsString();
             int first = part.get("start").getAsInt() * FLOATS, end = first + part.get("count").getAsInt() * FLOATS;
@@ -115,7 +117,8 @@ class RaincoatFitTest {
                 out = Math.max(out, Math.abs(after[i]) - Math.abs(before[i]));
                 moved = Math.max(moved, Math.abs(after[i] - before[i]) + Math.abs(after[i + 1] - before[i + 1]) + Math.abs(after[i + 2] - before[i + 2]));
             }
-            if (name.startsWith("cuff")) assertTrue(out > .2f, name + " is carried out over the cloth: " + out);
+            // The upper frill is where the lock comes out of the hair, above the cape: from there it slants out over the cloth.
+            if (name.startsWith("cuff") && !name.startsWith("cuff_top")) assertTrue(out > .2f, name + " is carried out over the cloth: " + out);
             if (name.startsWith("face_") || name.startsWith("bang") || name.endsWith("_body_surface")) assertEquals(0, moved, 1e-4f, name);
         }
     }

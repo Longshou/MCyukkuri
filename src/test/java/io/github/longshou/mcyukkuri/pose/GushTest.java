@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.joml.Vector3f;
@@ -68,6 +69,33 @@ class GushTest {
         var crown = new Vector3f(0, 9.6f, 0);
         assertTrue(clamp.heaving(1).warp(frame, new Vector3f(crown)).z < clamp.warp(frame, new Vector3f(crown)).z - .8f, "the head nods forward");
         assertTrue(new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0, 0, 0).heaving(.5f).active());
+    }
+
+    @Test void aBodyWringsItsFreeEndAndTheHandsKeepTheirPlace() {
+        var frame = SqueezeDeform.Frame.STANDARD;
+        float half = SqueezeDeform.REF_W, middle = SqueezeDeform.REF_CY;
+        for (int way = -1; way <= 1; way += 2) {
+            var by = new SqueezeDeform.Wring(13 * way, -9 * way, 1);
+            var clamp = new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1, 0, 0);
+            var grip = new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1, 0, 0);
+            for (float side : new float[]{-half, half}) for (float up = -1; up <= 1; up += .5f) {
+                var flank = new Vector3f(side, middle + up, 0);
+                assertEquals(0, clamp.warp(frame, new Vector3f(flank)).distance(clamp.wrung(by).warp(frame, new Vector3f(flank))), .05f, "the flank between two hands");
+                assertTrue(grip.wrung(by).warp(frame, new Vector3f(flank)).y > grip.warp(frame, new Vector3f(flank)).y - .25f, "a flank is not pushed down onto the arm");
+            }
+            for (float y : new float[]{0, middle * 2})
+                assertEquals(0, grip.warp(frame, new Vector3f(0, y, 0)).distance(grip.wrung(by).warp(frame, new Vector3f(0, y, 0))), .05f, "under the one hand");
+            assertTrue(clamp.wrung(by).warp(frame, new Vector3f(0, 0, 0)).x * way > .8f, "the bottom swings");
+            // No fold: what lies lower stays lower, down the whole front.
+            float above = Float.MAX_VALUE;
+            for (float y = middle * 2; y >= 0; y -= .2f) {
+                float now = clamp.wrung(by).warp(frame, new Vector3f(half * .5f, y, -half * .7f)).y;
+                assertTrue(now < above, "folds at " + y);
+                above = now;
+            }
+        }
+        assertTrue(SqueezeDeform.State.NONE.wrung(new SqueezeDeform.Wring(0, 0, .2f)).active());
+        assertFalse(SqueezeDeform.State.NONE.wrung(SqueezeDeform.Wring.NONE).active());
     }
 
     @Test void splatsStayInPlaceAndOnlyRunTogetherWellInsideOneAnother() {

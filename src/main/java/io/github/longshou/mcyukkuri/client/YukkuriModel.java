@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.DishFit;
 import io.github.longshou.mcyukkuri.pose.HairLod;
 import io.github.longshou.mcyukkuri.pose.HairSim;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.pose.IceShell;
 import io.github.longshou.mcyukkuri.pose.LeashRing;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -46,6 +47,7 @@ import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
 import io.github.longshou.mcyukkuri.pose.HangingCloth;
 import io.github.longshou.mcyukkuri.pose.StruggleLimbs;
+import io.github.longshou.mcyukkuri.pose.RigidParts;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.pose.SkinGap;
 import io.github.longshou.mcyukkuri.pose.SkinLight;
@@ -745,6 +747,14 @@ public final class YukkuriModel {
     private final HangingCloth[] cloths = new HangingCloth[2];
     private static final Map<YukkuriView,StruggleLimbs.Held> struggles=new WeakHashMap<>();
     private boolean struggling;
+    /** The hard things this form wears or lives in (lazy, null when none), and whether the ones worn on the head are on her this frame. */
+    private RigidParts rigid;
+    private boolean rigidRead,rigidWorn;
+    /** What the whole picture is scaled by on top of this model's space, or null. */
+    private Matrix3f stretch;
+    private boolean[] strandVertices;
+    private final Vector3f carriedRest=new Vector3f(),carriedSecond=new Vector3f(),keptFrom=new Vector3f();
+    private final Vector3f[] keptCorners={new Vector3f(),new Vector3f(),new Vector3f()};
     void setSqueeze(SqueezeDeform.State state) { squeezeState = state == null ? SqueezeDeform.State.NONE : state; }
     void setSqueeze(SqueezeDeform.Mode mode, float amount) { squeezeState = new SqueezeDeform.State(mode, amount, 0f, 0f); }
     void setSqueezeCollapsed(boolean collapsed) { setSqueezeCollapsed(collapsed, false); }
@@ -1551,6 +1561,7 @@ public final class YukkuriModel {
     }
     private void render(String action, float elapsed, PoseStack stack, VertexConsumer buffer, int light, int overlay,
             boolean accessory, String behavior, float behaviorTicks, int hairLoss, YukkuriView entity, PoseBridge.Mode mode, float partial) {
+        rigidWorn=false;
         for(int i=0;i<pose.length;i++)System.arraycopy(defaultPose[i],0,pose[i],0,9);
         String selected=action;
         if(gripBones!=null&&(action.equals("idle")||action.equals("waddle"))){
@@ -1771,6 +1782,7 @@ public final class YukkuriModel {
         }
         // Contact solvers above change the bones repeatedly. Cache only after the final pose.
         skinningCache.begin();
+        poseRigid(accessory);
         try {
             boolean locks=gripping||braidPose.active()||holdingItem||braidUse.contains(selected);
             boolean tails=carryCurlLeft>0||carryCurlRight>0;
@@ -1800,12 +1812,14 @@ public final class YukkuriModel {
                     pushHat(stack);
                     Compose.features(bones,world,featureTransforms,featureParentInverse);
                     skinningCache.begin();
+                    poseRigid(accessory);
                     solveWallAndWear(stack,locks,tails);
                     if (observe != null) observe.clear();
                 }
             }
             prepareRaincoat(entity,stack,accessory,hairLoss,partial);
             renderPosed(action,stack,buffer,light,overlay,accessory,hairLoss,observe);
+            if(entity!=null&&PetTouchClient.touched(entity))meetHand(entity,stack,accessory,hairLoss,partial);
             if(entity!=null&&(wear&CareWearRenderer.PAPER_COVER)!=0)
                 paperTentGrid=paperTent(entity,stack,accessory,hairLoss,Headwear.visualJunk(entity.visibleHeadwear()));
             activeIceShell=entity!=null&&entity.visibleStiff()
@@ -1815,6 +1829,71 @@ public final class YukkuriModel {
         } finally {
             skinningCache.end();
         }
+    }
+
+    /** Points of the surface a hand can rest on: every corner once, and points along the edges longer than {@link #TOUCH_STEP}. */
+    private record TouchPoint(int part, int from, int to, float share) {}
+    private static final float TOUCH_STEP = 1.2f;
+    private List<TouchPoint> touchPoints;
+    private float[] touchBuffer = new float[0];
+    private List<TouchPoint> touchPoints() {
+        if (touchPoints != null) return touchPoints;
+        touchPoints = new ArrayList<>();
+        var seen = new HashSet<Long>();
+        for (int p = 0; p < parts.size(); p++) {
+            var part = parts.get(p);
+            if (part.face || !part.anatomy.isEmpty() || part.name.contains("puff")) continue;
+            for (int first = part.start; first < part.start + part.count; first += 3) for (int c = 0; c < 3; c++) {
+                int a = first + c, b = first + (c + 1) % 3;
+                float dx = restVertices[b*8]-restVertices[a*8], dy = restVertices[b*8+1]-restVertices[a*8+1], dz = restVertices[b*8+2]-restVertices[a*8+2];
+                int steps = Math.max(1, (int) Math.ceil(Math.sqrt(dx*dx+dy*dy+dz*dz) / TOUCH_STEP));
+                for (int s = 0; s < steps; s++) {
+                    float share = (float) s / steps;
+                    long x = Math.round((restVertices[a*8]+dx*share)*16), y = Math.round((restVertices[a*8+1]+dy*share)*16), z = Math.round((restVertices[a*8+2]+dz*share)*16);
+                    if (seen.add((x & 0xFFFF) << 32 | (y & 0xFFFF) << 16 | z & 0xFFFF)) touchPoints.add(new TouchPoint(p, a, b, share));
+                }
+            }
+        }
+        return touchPoints;
+    }
+    /** Lays the hand that touches this body on what has just been drawn of it. */
+    private void meetHand(YukkuriView entity, PoseStack stack, boolean accessory, int hairLoss, float partial) {
+        var view = stack.last().pose();
+        var points = touchPoints();
+        if (touchBuffer.length < points.size() * 3) touchBuffer = new float[points.size() * 3];
+        boolean dress = PetTouchClient.ornament(entity);
+        var low = new Vector3f(Float.POSITIVE_INFINITY);
+        var high = new Vector3f(Float.NEGATIVE_INFINITY);
+        int count = 0, last = -1;
+        boolean skip = false, worn = false;
+        for (var at : points) {
+            if (at.part != last) {
+                last = at.part;
+                var part = parts.get(last);
+                worn = accessoryPart(part);
+                skip = worn && !accessory || hairHidden(part, hairLoss) || dress && !worn;
+            }
+            if (skip) continue;
+            var point = triangle[0];
+            skin(at.from, point);
+            if (at.share > 0) {
+                skin(at.to, triangle[1]);
+                point.lerp(triangle[1], at.share);
+            }
+            view.transformPosition(point.div(16));
+            if (dress) { low.min(point); high.max(point); }
+            touchBuffer[count*3] = point.x; touchBuffer[count*3+1] = point.y; touchBuffer[count*3+2] = point.z;
+            count++;
+        }
+        var frame = new Matrix4f(view).scale(1/16f).mul(world[rootBone()]);
+        var middle = frame.transformPosition(new Vector3f(bodyCenterX()*16, bodyCenterY()*16, remainsSkinFrame == null ? 0 : remainsSkinFrame[1]));
+        var left = frame.transformDirection(new Vector3f(1, 0, 0));
+        var up = frame.transformDirection(new Vector3f(0, 1, 0));
+        var back = frame.transformDirection(new Vector3f(0, 0, 1));
+        float w = left.length()*bodyHalfWidth()*16, h = up.length()*bodyHalfHeight()*16, d = back.length()*bodyHalfDepth()*16;
+        var mark = dress ? low.add(high).div(2) : view.transformPosition(mouthPoint().div(16));
+        PetTouchClient.meet(entity, new HandTouch.Surface(touchBuffer, count),
+                new HandTouch.Frame(middle, left.normalize(), up.normalize(), back.normalize(), w, h, d), mark, partial);
     }
 
     private void solveWallAndWear(PoseStack stack, boolean locks, boolean tails) {
@@ -1992,6 +2071,7 @@ public final class YukkuriModel {
             bellySkin().pose(pregnancyBelly,this::skinBase,(point,rest,first)->{
                 belly.swell(point,rest,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN,bowing);
                 applySqueeze(point);
+                keep(first,point);
                 clearOver(first,point);
             },(point,rest,first)->belly.swell(rootInverse.transformPosition(point),rest,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN),this::woundVertexNormal);
             bellySkin().press(softSkin);bellySkin().lie(this::patched,pregnantSurface);
@@ -2049,12 +2129,12 @@ public final class YukkuriModel {
                 if(part.face&&vertices[first*8+7]>=-.15f)continue;
                 if(projectFace){
                     float[] uv=triangleUv;
-                    for(int corner=0;corner<3;corner++){skinBase(first+corner,triangle[corner]);swell(first+corner,restPoint,triangle[corner]);applySqueeze(triangle[corner]);uv[corner*2]=vertices[(first+corner)*8+3];uv[corner*2+1]=vertices[(first+corner)*8+4];}
+                    for(int corner=0;corner<3;corner++){skinBase(first+corner,triangle[corner]);swell(first+corner,restPoint,triangle[corner]);applySqueeze(triangle[corner]);keep(first+corner,triangle[corner]);uv[corner*2]=vertices[(first+corner)*8+3];uv[corner*2+1]=vertices[(first+corner)*8+4];}
                     PregnancyFaces.render(triangle,uv,delivery,stack,buffer,light,overlay,pregnantSurface,layerLift);continue;
                 }
                 if(belly)continue;
                 boolean wrap=kotatsuWrap&&isAcc;
-                boolean sqSubdiv=sqFrame!=null&&!wrap&&!rearAnatomy&&curled==null&&(!hatPart||hatDamageDraw.fit()>=.999f);
+                boolean sqSubdiv=sqFrame!=null&&!wrap&&!held(first)&&!rearAnatomy&&curled==null&&(!hatPart||hatDamageDraw.fit()>=.999f);
                 if(sqSubdiv){
                     float maxEdge=bodySurface(part.name)||part.face?SqueezeDeform.skinSubdivEdge(sqFrame):SqueezeDeform.otherSubdivEdge(sqFrame);
                     for(int corner=0;corner<3;corner++)skinUnwarped(first+corner,triangle[corner]);
@@ -2089,6 +2169,8 @@ public final class YukkuriModel {
                             }
                         }
                         final boolean useSmooth=smoothSub;
+                        final boolean keeps=housed(),strand=keeps&&strandVertex(triStart);
+                        if(keeps)for(int corner=0;corner<3;corner++)belongs(triStart+corner,keptCorners[corner]);
                         SqueezeDeform.subdivideByEdge(p0,p1,p2,maxEdge,SqueezeDeform.SUBDIV_MAX_DEPTH,
                                 (a0,a1,a2,b0,b1,b2,c0,c1,c2)->{
                                     sqA.set(p0.x*a0+p1.x*a1+p2.x*a2,p0.y*a0+p1.y*a1+p2.y*a2,p0.z*a0+p1.z*a1+p2.z*a2);
@@ -2097,6 +2179,11 @@ public final class YukkuriModel {
                                     applyWarpAndCollapse(sqFrame,sqA);
                                     applyWarpAndCollapse(sqFrame,sqB);
                                     applyWarpAndCollapse(sqFrame,sqC);
+                                    if(keeps){
+                                        rigid.keep(between(keptCorners,a0,a1,a2),strand,sqA);
+                                        rigid.keep(between(keptCorners,b0,b1,b2),strand,sqB);
+                                        rigid.keep(between(keptCorners,c0,c1,c2),strand,sqC);
+                                    }
                                     if(lifted!=null){sqA.fma(cardLift,lifted);sqB.fma(cardLift,lifted);sqC.fma(cardLift,lifted);}
                                     else if(applyLayer){sqA.add(sqLayerDir);sqB.add(sqLayerDir);sqC.add(sqLayerDir);}
                                     clearOver(triStart,sqA);clearOver(triStart,sqB);clearOver(triStart,sqC);
@@ -2173,6 +2260,10 @@ public final class YukkuriModel {
         }
     }
 
+    private Vector3f between(Vector3f[] corners,float a,float b,float c){
+        return keptFrom.set(corners[0]).mul(a).fma(b,corners[1]).fma(c,corners[2]);
+    }
+
     /** The kotatsu form's accessory parts (placement-fit kotatsu.py): the wooden table with its heater frame, and what glows while it burns. */
     private static final Set<String> TABLE=Set.of("hat_taper_1","hat_taper_2","brim_center"),HEATER=Set.of("hat_taper_2","hat_tip_end");
 
@@ -2219,7 +2310,7 @@ public final class YukkuriModel {
         wornAsDrawn(headwear);
         float fit=hatDamageDraw.fit();var seat=hatDamageDraw.seat();var board=new Matrix4f().scale(1/16f);
         if(fit<.999f)board.translate(seat).scale(fit).translate(-seat.x,-seat.y,-seat.z);
-        for(var part:parts)if(part.name.equals("hat_taper_1")){board.mul(world[bindings[part.start].first()]);break;}
+        for(var part:parts)if(part.name.equals("hat_taper_1")){board.mul(held(part.start)?rigid.frame(part.start):world[bindings[part.start].first()]);break;}
         hatDamageDraw.reset();
         return board.scale(16);
     }
@@ -2330,12 +2421,21 @@ public final class YukkuriModel {
             if (!wanted.active()) return;
             struggles.put(entity, held = new StruggleLimbs.Held(entity.getId()));
         }
-        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted)) {
+        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted, entity.growthScale() * entity.getScale())) {
             struggles.remove(entity);
             return;
         }
         struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), struggleArms(entity, stack, partial), hangingCloth(accessory));
+        StruggleDrops.fling(entity, held.flung());
+        squeezeState = squeezeState.wrung(held.wring());
+        squeezeCheekFill = Math.max(squeezeCheekFill, held.cheeks());
         struggling = true;
+    }
+
+    /** Whether this body has given up struggling for now and hangs panting in the hand. */
+    static boolean struggleSpent(YukkuriView entity) {
+        var held = struggles.get(entity);
+        return held != null && held.rhythm().spent();
     }
 
     /** The headwear this frame draws, for the strands to hang clear of: whole, or the quilt of a broken table wrapped round her. */
@@ -2515,7 +2615,7 @@ public final class YukkuriModel {
             if ((wear & CareWearRenderer.RAINCOAT) == 0) { raincoatFits.remove(entity); activeCoat = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggling=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggling=false;stretch=null;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
@@ -2625,7 +2725,7 @@ public final class YukkuriModel {
             if(accessory)renderReplacementHat(stack,buffers,light,overlay);
             renderJunkHat(in.junk(),stack,buffers,light,overlay);
         }finally{woundDisplay=null;drawingWoundedBody=false;drawingSurfaceMarks=false;hatScale=1;hatProp=null;hatDamageDraw.reset();setExpression("");
-            wear=0;retention=0;wearClear=false;coated=false;}
+            wear=0;retention=0;wearClear=false;coated=false;stretch=null;}
     }
     /**
      * Bakes the two layers of a split offered body (F14/G8): (1) the full splittable body, hair, face, headwear,
@@ -2716,6 +2816,12 @@ public final class YukkuriModel {
     private void renderReplacementHat(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
         String broken=brokenHat();
         if(broken!=null){
+            for(var part:parts)if(accessoryPart(part)){
+                if(!held(part.start))break;
+                stack.pushPose();stack.scale(1/16f,1/16f,1/16f);stack.mulPose(rigid.frame(part.start));stack.scale(16,16,16);
+                PropModels.render(broken,8,stack,evidenceBuffers("hat",buffers),light,overlay);
+                stack.popPose();return;
+            }
             if(squeezeState.active()||squeezeCollapsed){
                 PropModels.renderWarped(broken,8,0,crownMatrix(brokenHatBone()),stack,evidenceBuffers("hat",buffers),
                         light,overlay,squeezeState,squeezeFrame(),squeezeCollapsed,squeezeCollapseGrounded);
@@ -2939,9 +3045,52 @@ public final class YukkuriModel {
         for(int i=0;i<2;i++)result.add(world[gripBones[i]].transformPosition(new Vector3f(gripPoints[i])));
         return result.div(32);
     }
+    private RigidParts rigidParts(){
+        if(!rigidRead){
+            rigidRead=true;int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
+            for(int i=0;i<n;i++){names[i]=parts.get(i).name;starts[i]=parts.get(i).start;counts[i]=parts.get(i).count;}
+            rigid=RigidParts.of(id,names,starts,counts,bindings,restVertices,bones);
+        }
+        return rigid;
+    }
+    boolean hasHardParts(){return rigidParts()!=null;}
+    /** What a renderer scales the whole picture by on top of this model's space, for the coming draw: hard parts are not squashed by it. */
+    void setStretch(Matrix3f linear){stretch=linear;}
+    /** Places the hard pieces for this frame's final bones. */
+    private void poseRigid(boolean accessory){
+        rigidWorn=accessory&&hatProp==null&&!kotatsuWrap;
+        if(rigidParts()!=null)rigid.pose(this::carry,stretch);
+    }
+    private void carry(int vertex,Vector3f point){
+        carriedRest.set(point);
+        if(retention>0&&rigidGroups()[vertex]==1)point.z+=retention*retentionCrownZ();
+        Skin.blend(point,carriedSecond,bindings[vertex],world);
+        int feature=featureBones[vertex];if(feature>=0)featureTransforms[feature].transformPosition(point);
+        swell(vertex,carriedRest,point);
+        applySqueeze(point);
+    }
+    /** Whether this vertex is placed with its hard piece instead of skinned. */
+    private boolean held(int vertex){return rigid!=null&&rigid.holds(vertex)&&(rigidWorn||!woundAccessoryVertex(vertex));}
+    private boolean strandVertex(int vertex){
+        if(strandVertices==null){strandVertices=new boolean[bindings.length];
+            for(int i=0;i<bindings.length;i++)strandVertices[i]=WallYield.strand(bones,bindings[i].first());}
+        return strandVertices[vertex];
+    }
+    /** Where a soft vertex belongs before any squeeze: a swinging strand where its bones put it, everything else at rest. */
+    private Vector3f belongs(int vertex,Vector3f target){
+        if(strandVertex(vertex))skinBase(vertex,target);
+        else target.set(restVertices[vertex*8],restVertices[vertex*8+1],restVertices[vertex*8+2]);
+        return target;
+    }
+    private boolean housed(){return rigid!=null&&rigidWorn&&rigid.houses();}
+    /** The soft body stays inside the shell or table she has on. */
+    private void keep(int vertex,Vector3f point){
+        if(housed())rigid.keep(belongs(vertex,keptFrom),strandVertex(vertex),point);
+    }
     /** Per vertex: a hair part, which hangs freely at the dish instead of being pressed onto the rim (lazy). */
     private boolean[] hairVertices;
     void skin(int index, Vector3f target) {
+        if(held(index)){rigid.placed(index,target);if(wallTurns!=null)wallTurns.apply(index,target);return;}
         skinBase(index,target);
         skinOver(index,target);
     }
@@ -2954,6 +3103,7 @@ public final class YukkuriModel {
     private void skinOver(int index,Vector3f target){
         swell(index,restPoint.set(restVertices[index*8],restVertices[index*8+1],restVertices[index*8+2]),target);
         applySqueeze(target);
+        keep(index,target);
         clearOver(index,target);
     }
     private void clearOver(int index,Vector3f target){
@@ -3059,8 +3209,10 @@ public final class YukkuriModel {
     }
     /** Reprojected fragment retains the original triangle's exact blended bone binding. */
     void woundSkin(int triangle,float a,float b,float c,Vector3f rest,Vector3f target){
+        if(held(triangle)){rigid.place(triangle,target.set(rest));if(wallTurns!=null)wallTurns.apply(triangle,target);return;}
         woundSkinUnwarped(triangle,a,b,c,rest,target);
         applySqueeze(target);
+        if(housed())rigid.keep(strandVertex(triangle)?belongs(triangle,keptFrom):rest,strandVertex(triangle),target);
         woundFinishSkin(triangle,target);
     }
     private boolean woundAccessoryVertex(int vertex){

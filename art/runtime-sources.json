@@ -5173,7 +5173,7 @@
           "source_sha256": "472fe29234e30d49378ebc000bb19757e139835ce65c4861b7e43e290b8f0056",
           "snapshot": "art/source/rounded-runtime/alice/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/angry.png",
-          "sha256": "dfbe1f95e19e8eac42d259c1a64be5134c0cbf838e6d79be0d62099d50c101c0",
+          "sha256": "e68a6d2f777c0074067ec0fe45ab7a2aadfe712abf8f95a76f0527e5a9e7493e",
           "mature_face": false
         },
         "surprise": {

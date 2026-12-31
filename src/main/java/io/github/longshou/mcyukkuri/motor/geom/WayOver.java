@@ -105,13 +105,21 @@ public final class WayOver {
         return walked.stream().noneMatch(c -> Math.abs(c.x() - start.x()) == RADIUS || Math.abs(c.z() - start.z()) == RADIUS);
     }
 
-    /** Whether standing at {@code landing} gets the body meaningfully nearer the goal than {@code before}. */
-    private static boolean gains(Ground ground, Mover mover, Cell landing, Cell goal, double before, Map<Cell, Boolean> known) {
+    private static int maxY(Collection<Cell> cells) {
+        int best = Integer.MIN_VALUE;
+        for (var cell : cells) best = Math.max(best, cell.y());
+        return best;
+    }
+
+    /** Whether standing at {@code landing} gets the body meaningfully nearer the goal than {@code before},
+     *  or reaches strictly higher ground when the goal still lies above where walking could reach. */
+    private static boolean gains(Ground ground, Mover mover, Cell landing, Cell goal, double before, int beforeMaxY,
+                                 Map<Cell, Boolean> known) {
         var answer = known.get(landing);
         if (answer != null) return answer;
         var region = walk(ground, mover, landing).keySet();
         double after = nearness(region, goal);
-        boolean gain = arrives(after) || after < before - 2;
+        boolean gain = arrives(after) || after < before - 2 || goal.y() > beforeMaxY && maxY(region) > beforeMaxY;
         for (var cell : region) known.put(cell, gain);
         return gain;
     }
@@ -123,6 +131,7 @@ public final class WayOver {
         var walked = walk(ground, mover, start);
         if (!shutIn(walked.keySet(), start, goal)) return found;
         double before = nearness(walked.keySet(), goal);
+        int beforeMaxY = maxY(walked.keySet());
         var known = new HashMap<Cell, Boolean>();
         int across = (int) Math.floor(mover.reach()), up = (int) Math.floor(mover.rise());
         for (var from : walked.entrySet())
@@ -134,7 +143,7 @@ public final class WayOver {
                     for (int dy = -mover.drop(); dy <= (level < 1.5 ? Math.min(1, up) : up); dy++) {
                         var to = from.getKey().add(dx, dy, dz);
                         if (walked.containsKey(to) || !ground.stands(to) || !ground.open(from.getKey().up())
-                                || !gains(ground, mover, to, goal, before, known)) continue;
+                                || !gains(ground, mover, to, goal, before, beforeMaxY, known)) continue;
                         found.add(new Leap(from.getKey(), to, from.getValue() + LEAP_COST + level + Math.max(0, dy)));
                     }
                 }
@@ -148,10 +157,17 @@ public final class WayOver {
      * behind it. It is read from the ground as it lies, so a stair broken off is taken up where it stands.
      */
     public static Optional<Step> stair(Ground ground, Mover mover, Cell start, Cell goal, boolean carrying) {
+        return stair(ground, mover, start, goal, carrying, c -> true);
+    }
+
+    /** Same as {@link #stair(Ground, Mover, Cell, Cell, boolean)}, skipping any step whose standing cell fails {@code usableStand}. */
+    public static Optional<Step> stair(Ground ground, Mover mover, Cell start, Cell goal, boolean carrying,
+                                         java.util.function.Predicate<Cell> usableStand) {
         if (!mover.hops()) return Optional.empty();
         var walked = walk(ground, mover, start);
         if (!shutIn(walked.keySet(), start, goal)) return Optional.empty();
         double before = nearness(walked.keySet(), goal);
+        int beforeMaxY = maxY(walked.keySet());
         var known = new HashMap<Cell, Boolean>();
         Step best = null;
         for (var foot : walked.keySet())
@@ -159,15 +175,16 @@ public final class WayOver {
                 for (int h = 2; h <= STAIR_TOP; h++) {
                     var top = foot.add(side[0] * h, h, side[1] * h);
                     if (walked.containsKey(top) || !ground.stands(top) || !ground.open(foot.up())) continue;
-                    var step = next(ground, walked, foot, side, h, carrying);
-                    if (step != null && (best == null || step.cost() < best.cost()) && gains(ground, mover, top, goal, before, known))
+                    var step = next(ground, walked, foot, side, h, carrying, usableStand);
+                    if (step != null && (best == null || step.cost() < best.cost()) && gains(ground, mover, top, goal, before, beforeMaxY, known))
                         best = step;
                 }
         return Optional.ofNullable(best);
     }
 
     /** The next block of the stair of height {@code h} that starts from {@code foot} toward {@code side}, or null when none fits. */
-    private static Step next(Ground ground, Map<Cell, Integer> walked, Cell foot, int[] side, int h, boolean carrying) {
+    private static Step next(Ground ground, Map<Cell, Integer> walked, Cell foot, int[] side, int h, boolean carrying,
+                             java.util.function.Predicate<Cell> usableStand) {
         var height = new int[h];
         int column = 0, lowest = Integer.MAX_VALUE, blocks = 0;
         for (int m = 1; m < h; m++) {
@@ -183,7 +200,7 @@ public final class WayOver {
         if (column == 0) return null;
         var cell = foot.add(side[0] * column, lowest, side[1] * column);
         var stand = foot.add(side[0] * (column - 1), height[column - 1], side[1] * (column - 1));
-        if (!walked.containsKey(stand) || Math.abs(cell.y() - stand.y()) > 1 || !ground.holds(cell)) return null;
+        if (!walked.containsKey(stand) || !usableStand.test(stand) || Math.abs(cell.y() - stand.y()) > 1 || !ground.holds(cell)) return null;
         // Only a stair she can finish: the top block of each column is laid from the top of the one before, with earth in reach there.
         for (int m = 2; m < h; m++) {
             var later = foot.add(side[0] * (m - 1), m - 1, side[1] * (m - 1));
