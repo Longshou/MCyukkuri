@@ -114,12 +114,12 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "994cd9f96deb02abae671d92819ea999a4c9893b",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "50ef2e68b82cced135f20e0cddbf44e4925fe2bb",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "0e28d97fe75052f120280a01fa8695752598d337",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "a6d850bda54ce0464e54fef9cd3e467aa39048af",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "bcc6b98ee845f4597c8ba0607e62f614055221d8",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "bb0a66617da253bfacbf0dc0f7a1b5c70df5f61f",
     "standards/yukkuri-library/motions/variants/lore/side_profile.py": "ae8edf51a905df06d9b3e145bba4f1924daa7c59",
-    "standards/yukkuri-library/motions/variants/lore/stick.py": "cdc72687fc5f31446cf177572d5f7c9ead4e8a35"
+    "standards/yukkuri-library/motions/variants/lore/stick.py": "050c9d6907cbe886c1413097eaf8ce0bef8c1355"
   },
   "inputs": {
     "files": {
@@ -167,9 +167,9 @@
       "standards/yukkuri-library/motions/procedural/index.json": "be2788b10529f4fb049e5fe4a5b9782ccedbfe71",
       "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
       "standards/yukkuri-library/motions/procedural/packages/7a393afd9041c10d410f.zip": "76b698efff263e09ee0b85d12a1a3200ac9d94ac",
-      "standards/yukkuri-library/motions/tiers.json": "a98784f4816190a3291e604dff63b8b3b1904500",
+      "standards/yukkuri-library/motions/tiers.json": "ebed2087fa8b884910bbd6da293398b515bf95ab",
       "standards/yukkuri-library/motions/variants/contact-safe/README.md": "5b62b64c4dfd5dbd76a47440bd4bad9ec07239a4",
-      "standards/yukkuri-library/motions/variants/lore/README.md": "14832da9d4d6b156c97535b3c9c5a717dd7e6bb0",
+      "standards/yukkuri-library/motions/variants/lore/README.md": "0320f5ded7f56f8427bde9ca48a8e773893c6a37",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "47c34b823ebc77ce0190adf782e9cb2bd8ba5a16",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
@@ -178,7 +178,7 @@
       "standards/yukkuri-library/motions/variants/lore/care_acts.py": "12c30ebc0c7547ab9fe588aa0dc969f566d59dd3",
       "standards/yukkuri-library/motions/variants/lore/carry_geometry.py": "264195091e2ee9f427dbd55c5905427be838a38c",
       "standards/yukkuri-library/motions/variants/lore/first_voyage_preview.py": "3be536b044358c9ee12f89b7236e80ab6dce68a9",
-      "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "3b39fc0d9a70debffacea15d6a776ec9c8679afa",
+      "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "9a8ad650da828e7d3023cddd3a105c02ce3bb85f",
       "standards/yukkuri-library/motions/variants/lore/page.py": "e59373a8ce98d058d8de9b4efdbd63c267444ef6",
       "standards/yukkuri-library/motions/variants/lore/preview.py": "3251067758caff74b18753e24a2e7d06f9f4be0c",
       "standards/yukkuri-library/motions/variants/lore/weather_preview.py": "8833d8b60515b1c332927b783f1da5390a054a06",
@@ -229,9 +229,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "3ca47e64544c3f5aa9df5a7e1a4c3f9771e93a11",
-    "inputs_digest": "0eec7068d392d9e0dc0f608b6ca652c0fc6a7b963f9bd42209dee7491831f0b7",
-    "outputs_digest": "1fe18be4e42a255fc20d47c2a29e318d696c4f479066f82704e8f321a1223453"
+    "blob": "8cff046fc6639e70769cf627d5eaadcf3985dbfe",
+    "inputs_digest": "1793080d798d779d7e6a420dd93a75027949528e5715c75867929ea20abdc687",
+    "outputs_digest": "51c76722db68844a105aaf1ab9d20ede0cb58132e643fb4bcb1cb8e8f5cebb1d"
   },
   "input_slices": {
     "texture_names": "443173994e7282b0e6ab3b84c8ca285c886e470323f4d79301d688751eaf1122"

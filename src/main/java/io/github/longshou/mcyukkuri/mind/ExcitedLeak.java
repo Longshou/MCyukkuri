@@ -20,6 +20,27 @@ public final class ExcitedLeak {
     public static final float MIN_SHOCK = 0.08f;
     public static final float MAX_CHANCE = 0.92f;
     public static final float STREAM_LIFT = .01f;
+    /** Ticks of squeezing after which the time it has lasted weighs no more. */
+    public static final int SQUEEZE_WEAR_TICKS = 160;
+
+    /**
+     * What a squeeze is to the bladder: how hard the hand presses (0..1), how long it has been squeezing and how much the body
+     * fears the one squeezing (0..1). It comes as hard as it is ({@code suddenness} 1), and no hand at all is no stimulus.
+     */
+    public static float squeezeIntensity(float force, int ticks, float fear) {
+        float lasted = Math.clamp(ticks / (float) SQUEEZE_WEAR_TICKS, 0f, 1f);
+        return Math.clamp(force, 0f, 1f) * Math.clamp(.35f + .5f * lasted + .25f * Math.clamp(fear, 0f, 1f), 0f, 1f);
+    }
+
+    /** How long (ticks) a squeezed body that is giving way still holds it in: the more self-control, the longer. */
+    public static int holdInTicks(int selfControl) {
+        return 24 + Math.round(36f * Math.clamp(selfControl / 100f, 0f, 1f));
+    }
+
+    /** The face it holds it in with, the full bladder's own: a self-controlled one sets itself to endure, another's face crumples. */
+    public static String holdInFace(int selfControl) {
+        return selfControl >= 50 ? "endure" : "pressed_teary";
+    }
 
     /**
      * All live body and stimulus facts for a single continuous leak question.

@@ -450,6 +450,14 @@ public final class PresentationArbiter {
         if(e.coldStiff()){clearPreemptionState();overrideNow=true;return physical("stiff");}
         // A broken (非油症) mind holds one face from onset to death, over every other source (a hold, a clip, a blow, pain, hunger, dying).
         if(e.mind().active()){clearPreemptionState();overrideNow=true;return physical("seizure");}
+        // In the hand the bladder giving way has the face, holding it in and then letting go; only a mouth that is gushing says otherwise.
+        var held=e.operations().pose();
+        String leak=e.mind().leakFace();
+        boolean inHand=held==OperationLife.Pose.LIFT||held==OperationLife.Pose.GRIP;
+        if(inHand&&!leak.isEmpty()&&e.mind().givingWay()&&!e.operations().pressedMouth().startsWith("operation.gush")){
+            clearPreemptionState();overrideNow=true;
+            return physicalFace(from("leak","",leak));
+        }
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
@@ -465,6 +473,7 @@ public final class PresentationArbiter {
             String answer=state.reactionFace();
             // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
             if(!answer.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,GRIP,SLIDE->true;default->false;})return physicalFace(reaction(answer));
+            if(inHand&&!leak.isEmpty())return physicalFace(from("leak","",leak));
             return physical(switch(pose){
                 // Held up in the hand it settles by what it feels toward the one holding it (the sudden lift is a short surprise reaction of its own).
                 case LIFT->carriedState(e);
@@ -565,8 +574,7 @@ public final class PresentationArbiter {
         if(e.body().dying()){clearPreemptionState();overrideNow=true;return physical("death");}
         // Out of breath after an effort (motor Breathe) it pants, whatever it feels about it.
         if(YukkuriAction.CATCH_BREATH.id().equals(clip))return physicalFace(from("clip",clip,Breathe.face(e)));
-        String leakFace=e.mind().leakFace();
-        if(!leakFace.isEmpty())return reflexFace(from("leak","",leakFace));
+        if(!leak.isEmpty())return reflexFace(from("leak","",leak));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
         // A predator still pressing its hunt keeps its hunting face instead of crying (play-1227 mark #4).
         var condition = e.body().condition();
