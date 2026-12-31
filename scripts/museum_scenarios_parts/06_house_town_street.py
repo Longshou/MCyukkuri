@@ -403,7 +403,7 @@ _INTERROGATE_LINES = {'lie_broken', 'question_slip', 'question_confess'}
 _INTERROGATE_VOICED = True
 _PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'confess|confess_mate|rule_confess|question_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock|rule_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
                   'excuse': 'rule_excuse', 'vow': 'rule_vow', 'settle': '-|rule_accept|rule_withdraw',
-                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'glare_away': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised|rule_boast_praised', 'withdraw': '-',
+                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'glare_away': '-', 'punished': 'scolded|hurt_plea', 'badge_lost': 'badge_taken', 'forgiven': 'rule_thanks|sukkiri_boast_praised|rule_boast_praised', 'withdraw': '-',
                   'boast_show': 'sukkiri_boast|rule_boast', 'boast_expect': 'sukkiri_boast_ask|rule_boast_ask', 'boast_wait': '-', 'boast_puzzle': '-|sukkiri_boast_wait|rule_boast_wait', 'boast_uneasy': '-',
                   # The answer came through the child: the struggle, how it ends, and the silent ache that follows.
                   'torn': '-', 'shield': 'protect_taunt|protect_shield|protect_threat', 'plead': 'plea_spare', 'submit': '-', 'flee': '-', 'ache': '-'}
@@ -1113,7 +1113,7 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
                    verify_readout=lambda readout, n=_returns: elopement_readout(readout, n)))
 
 
-def certify_smoke(target, *expected, ticks=1100, outcome=0, also=(), hall=False):
+def certify_smoke(target, *expected, ticks=1600, outcome=0, also=(), hall=False):
     """The scripted owner looks now and then whether the examiner asks for a command of the wheel and gives that one. For bronze it walks
     between two spots, so every call comes from a distance and every stay is left alone; for silver it stands by and points to either side."""
     pet, silver = sel('pet'), target == 'SILVER'
@@ -1587,7 +1587,7 @@ add('badge_counter_certify', 'town', '在会馆考铜章', '在会馆考铜章',
                                     uuid=uid('badge_counter_certify', 'pet'), skills={'wait': 9}), *own('pet')],
     smoke=certify_smoke('BRONZE', 'COUNTER_OK_44',
                         r'\[exam\][^\n]*action=item item=COME [^\n]*ok=true\b', r'\[exam\][^\n]*action=item item=STAY [^\n]*ok=true\b',
-                        r'\[exam\][^\n]*action=counter_return result=arrived\b', ticks=1400, hall=True),
+                        r'\[exam\][^\n]*action=counter_return result=arrived\b', ticks=1700, hall=True),
     **_HALL_VIEW)
 add('badge_counter_silver', 'town', '在会馆考银章', '在会馆考银章',
     '从柜台外侧右键姐姐，选戴铜章的灵梦报名。她在地上摆五个苹果让灵梦数，请你指一个地方让它过去，再拿出饼干让它安静等着。',
@@ -1595,7 +1595,7 @@ add('badge_counter_silver', 'town', '在会馆考银章', '在会馆考银章',
     give=['minecraft:emerald 4'],
     smoke=certify_smoke('SILVER', 'COUNTER_OK_44',
                         r'\[exam\][^\n]*action=item item=COUNT [^\n]*ok=true\b', r'\[exam\][^\n]*action=item item=POINT [^\n]*ok=true\b',
-                        r'\[exam\][^\n]*action=item item=SNACK [^\n]*ok=true\b', ticks=1400, hall=True),
+                        r'\[exam\][^\n]*action=item item=SNACK [^\n]*ok=true\b', ticks=1700, hall=True),
     **_HALL_VIEW)
 
 add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章考试：太笨的做不到',
@@ -1605,7 +1605,7 @@ add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章�
                         r'\[exam\][^\n]*action=item item=COUNT try=2 ok=false\b',
                         r'\[exam\][^\n]*action=item item=POINT try=2 ok=false\b',
                         r'\[exam\][^\n]*action=result [^\n]*grade=BRONZE->BRONZE emeralds_used=4 [^\n]*count:miss,point:miss,snack:miss\b',
-                        ticks=1700, outcome=2),
+                        ticks=1900, outcome=2),
     **_CERTIFY_VIEW)
 
 

@@ -201,6 +201,7 @@ public final class PetScenes {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return true;
             if (!expired && (y.hasDelayedLine() || (fEndLine.isEmpty() ? y.speechEnd() > y.level().getGameTime() : !y.quiet())))
                 return false;
+            y.cancelReaction(); // a passer-by it glanced at meanwhile does not take the ending's face
             act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceRules.Tier.MEDIUM);
             y.beat("confiscate_end", fEndLine, "style=" + finalStyle);
             if (fStepAway && actor != null && actor.isAlive() && y.distanceToSqr(actor) <= 144) {

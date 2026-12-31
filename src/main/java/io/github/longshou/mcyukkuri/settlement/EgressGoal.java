@@ -1089,8 +1089,9 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         return kind;
     }
 
-    /** Food lies right by it (a bowl just filled, a portion thrown down): it eats that and stays. Looked for twice a second. */
+    /** It chews, or food lies right by it (a bowl just filled, a portion thrown down): it eats that and stays. Looked for twice a second. */
     private boolean mealBeside() {
+        if (entity.life().mealTicks() > 0) return true;
         long now = level().getGameTime();
         if (now >= nextMealLook) {
             nextMealLook = now + 10;

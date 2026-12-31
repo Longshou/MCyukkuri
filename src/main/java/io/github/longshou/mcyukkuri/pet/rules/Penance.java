@@ -513,7 +513,7 @@ public final class Penance {
             declare("ache", scared ? YukkuriAction.COWER : YukkuriAction.DROOP, scared ? "horrified" : "teary", "");
         } else if (verdict == Verdict.PUNISHED) {
             outcome = stripped ? "punished_badge" : blow ? "punished_blow" : "punished_scold";
-            if (stripped) declare("badge_lost", scared ? YukkuriAction.COWER : YukkuriAction.BEG, scared ? "horrified" : "open_cry", "badge_taken");
+            if (stripped) declare("badge_lost", scared ? YukkuriAction.COWER : YukkuriAction.BEG, scared ? "horrified" : "teary", "badge_taken");
             else declare("punished", scared ? YukkuriAction.COWER : YukkuriAction.DROOP,
                     scared ? "horrified" : blow ? "impact_teary" : "teary_frown",
                     blow && scared ? "hurt_plea" : "scolded");
