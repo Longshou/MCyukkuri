@@ -74,7 +74,7 @@ class StruggleLimbsTest {
                 }
             }
             float middle = (low.y + high.y) / 2, k = scale / 16;
-            limbs = new StruggleLimbs(model.id, model.bones, model.vertices, model.bindings, middle);
+            limbs = new StruggleLimbs(model.id, model.bones, model.vertices, model.bindings, middle, model.restSkin());
             squeeze = new SqueezeDeform.State(SqueezeDeform.modeFor(scale), pressure, 0, 0);
             frame = new SqueezeDeform.Frame(Math.max(-low.x, high.x), high.y / 2);
             float w = (high.x - low.x) / 2 * k, h = (high.y - low.y) / 2 * k, d = (high.z - low.z) / 2 * k;
@@ -113,7 +113,7 @@ class StruggleLimbsTest {
         for (String form : forms()) {
             var model = new OfflineModel(assets(), form);
             var strands = new TreeSet<String>();
-            for (int[] chain : new StruggleLimbs(form, model.bones, model.vertices, model.bindings, 5).joints()) {
+            for (int[] chain : new StruggleLimbs(form, model.bones, model.vertices, model.bindings, 5, model.restSkin()).joints()) {
                 assertTrue(chain.length > 0, form + " lacks the bones of an organ of its table");
                 String root = model.bones[chain[0]].name;
                 if (!root.startsWith("hand_") && !root.startsWith("sideburn")) continue;
@@ -254,6 +254,54 @@ class StruggleLimbsTest {
                     form + " the body answers the strike: tip " + tip + ", middle " + middle + ", root " + root + ", free end " + free + ", body " + whole);
         }
     }
+    /**
+     * What the user saw as arms: both locks of a pair held out all the time. In the hands they hang along the cheeks, as a tail or a lop ear does; a strike lifts
+     * one of them, it comes back down before it is lifted again, and the two are never each other's mirror image.
+     */
+    @Test void aPairOfSideStrandsHangsAndStrikesInTurn() throws Exception {
+        for (String form : List.of("reimu", "reimu_deibu", "patchouli")) for (float scale : new float[]{.25f, .62f, 1}) for (var motion : List.of(BOLD, TIMID)) {
+            var model = new OfflineModel(assets(), form);
+            var hand = new InHand(model, scale, .7f);
+            var chains = hand.limbs.joints();
+            int frames = 12 * FPS, both = 0;
+            var hanging = new int[2];
+            // A baby strikes small. Degrees the line from its root to its tip is off the one it hangs in before anything strikes.
+            var still = new Vector3f[]{new Vector3f(), new Vector3f()};
+            var up = new boolean[2];
+            var lifts = new int[2];
+            float most = 0, wide = 0;
+            for (int f = 0; f < frames; f++) {
+                hand.step(f, motion);
+                var lifted = new float[2];
+                var aside = new float[2];
+                var way = new Vector3f[]{new Vector3f(), new Vector3f()};
+                for (int i = 0; i < 2; i++) {
+                    int[] chain = chains.get(i);
+                    int last = chain[chain.length - 1];
+                    var root = model.world[chain[0]].transformPosition(new Vector3f(model.bones[chain[0]].x, model.bones[chain[0]].y, model.bones[chain[0]].z));
+                    var tip = model.world[last].transformPosition(new Vector3f(model.bones[last].x, model.bones[last].y - 1, model.bones[last].z));
+                    tip.sub(root, way[i]);
+                    if (f == FPS / 5) still[i].set(way[i]);
+                    lifted[i] = f < FPS / 5 ? 0 : (float) Math.toDegrees(way[i].angle(still[i]));
+                    aside[i] = Math.abs(tip.x) - Math.abs(root.x);
+                    if (lifted[i] > (scale < .3f ? 18 : 25) && !up[i]) { up[i] = true; lifts[i]++; }
+                    if (lifted[i] < 12) up[i] = false;
+                    most = Math.max(most, lifted[i]);
+                }
+                if (f == FPS / 5) wide = Math.max(aside[0], aside[1]);
+                for (int i = 0; i < 2; i++) if (lifted[i] < 15) hanging[i]++;
+                if (lifted[0] > 25 && lifted[1] > 25 && way[1].angle(new Vector3f(-way[0].x, way[0].y, way[0].z)) < Math.toRadians(8)) both++;
+            }
+            String what = form + " " + scale + (motion == BOLD ? " bold" : " timid");
+            System.out.printf("Pair %s: hang %.0f%% and %.0f%% of the time, alike and up %.0f%%, lifted %d and %d times, at most %.0f degrees, %.1f aside at rest%n", what, 100f * hanging[0] / frames,
+                    100f * hanging[1] / frames, 100f * both / frames, lifts[0], lifts[1], most, wide);
+            float least = 1f * Math.min(hanging[0], hanging[1]) / frames;
+            assertTrue(least > (motion == BOLD ? .6f : .8f), what + " is held up: it hangs only " + least + " of the time");
+            assertTrue(both < .03f * frames, what + " both are up and alike in " + 100 * both / frames + " of a hundred frames");
+            assertTrue(wide < 2, what + " stands off to the side at rest: " + wide);
+            if (motion == BOLD && !form.equals("patchouli")) assertTrue(lifts[0] > 2 && lifts[1] > 2 && most > (scale < .3f ? 25 : 40), what + " hardly strikes: " + lifts[0] + ", " + lifts[1] + ", " + most);
+        }
+    }
     private static float between(Quaternionf one, Quaternionf other) {
         float w = Math.abs(one.x * other.x + one.y * other.y + one.z * other.z + one.w * other.w);
         return (float) Math.toDegrees(2 * Math.acos(Math.min(1, w)));
@@ -371,7 +419,7 @@ class StruggleLimbsTest {
             if (cloth == null) continue;
             for (var organ : StruggleOrgans.of(form)) {
                 if (!organ.kind().strand()) continue;
-                for (int[] chain : new StruggleLimbs(form, model.bones, model.vertices, model.bindings, 5).joints()) {
+                for (int[] chain : new StruggleLimbs(form, model.bones, model.vertices, model.bindings, 5, model.restSkin()).joints()) {
                     var root = model.bones[chain[0]];
                     if (!root.name.equals(organ.root())) continue;
                     var tip = model.bones[chain[chain.length - 1]];

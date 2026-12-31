@@ -83,7 +83,7 @@ class RigidPartsTest {
                 assertUnbent(model, rigid, done.stretch, form + " " + done.name);
             }
             var model2 = new OfflineModel(assets(), form);
-            var hand = new StruggleLimbs(form, model2.bones, model2.vertices, model2.bindings, 5);
+            var hand = new StruggleLimbs(form, model2.bones, model2.vertices, model2.bindings, 5, model2.restSkin());
             var held = new StruggleLimbs.Held(4);
             for (float strength : STRENGTHS) {
                 var squeeze = new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, strength, 0, 0);

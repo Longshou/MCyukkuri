@@ -2415,7 +2415,11 @@ public final class YukkuriModel {
     }
 
     private StruggleLimbs struggleLimbs() {
-        if (struggleLimbs == null) struggleLimbs = new StruggleLimbs(id, bones, restVertices, bindings, bodyCenterY() * 16f);
+        if (struggleLimbs == null) {
+            int n = parts.size(); var names = new String[n]; var starts = new int[n]; var counts = new int[n];
+            for (int i = 0; i < n; i++) { names[i] = parts.get(i).name; starts[i] = parts.get(i).start; counts[i] = parts.get(i).count; }
+            struggleLimbs = new StruggleLimbs(id, bones, restVertices, bindings, bodyCenterY() * 16f, HairSim.skin(restVertices, bindings, names, starts, counts));
+        }
         return struggleLimbs;
     }
 
