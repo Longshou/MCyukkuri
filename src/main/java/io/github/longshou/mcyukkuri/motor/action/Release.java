@@ -84,7 +84,7 @@ public final class Release implements Action, MotorOwner {
     private SeatTarget seat;
     /** Retry checks run on game time (not entity tick parity): recheck world changes every 20 ticks, retry unchanged when allowed after 100. */
     private static final long RECHECK_TICKS = 20L, UNCHANGED_RETRY_TICKS = 100L;
-    private boolean released, cabinOnly, counted, nestOnly, allowBesideFallback, besideCandidate;
+    private boolean released, cabinOnly, counted, nestOnly, allowBesideFallback, besideCandidate, atWaterEdge;
     private BlockPos nest;
     private Vec3 endpoint, stand, preferNear;
     private String placement;
@@ -151,6 +151,13 @@ public final class Release implements Action, MotorOwner {
 
     /** True when this request allows the safe "ground beside me" fallback and unchanged-world backoff retry. */
     public boolean allowsBesideFallback() { return allowBesideFallback; }
+
+    /** A set-down on dry supported ground that may lie right at the water's edge: a hungry carrier's on a bank too narrow to keep a
+     *  dry margin, so that what she must do in the water is never shut for good by the young she holds. */
+    public Release atWaterEdge() {
+        this.atWaterEdge = true;
+        return this;
+    }
 
     /** A set-down inside {@code nest} only (e.g. a canopy aerie): never falls back to ground outside the nest. */
     public static Release insideNest(YukkuriEntity child, BlockPos nest) {
@@ -577,7 +584,7 @@ public final class Release implements Action, MotorOwner {
 
     private Feasibility space(YukkuriEntity carrier, Vec3 at) {
         if (!SurfaceApproach.supportedGround(child, at)) return Feasibility.of(Reason.NO_SUPPORT, 0, "unsupported_or_wet at=" + at);
-        if (!onPad(BedContainer.of(child, nest), at) && !SurfaceApproach.hasDryBankBuffer(child, at, DROP))
+        if (!atWaterEdge && !onPad(BedContainer.of(child, nest), at) && !SurfaceApproach.hasDryBankBuffer(child, at, DROP))
             return Feasibility.of(Reason.NO_SUPPORT, 0, "bank_edge at=" + at);
         var occupants = carrier.level().getEntitiesOfClass(YukkuriEntity.class, child.getDimensions(child.getPose()).makeBoundingBox(at).deflate(.005),
                 other -> other != child && other != carrier && !carrier.hasPassenger(other));

@@ -1,9 +1,12 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 
 /** Pure cache-key builders, aquatic gating decisions, and bounded candidate scanning shared across aquatic/care (no Minecraft classes). */
@@ -103,6 +106,31 @@ public final class WatersKeys {
      *  aboard the parent's hat with no own hat placed, the normal attempt budget applies so one drifted takeoff can re-evaluate. */
     static boolean firstVoyageAborts(boolean inWater, boolean wandering, boolean stillOnParentHat, int attemptsUsed) {
         return inWater || !wandering && !stillOnParentHat && attemptsUsed > 0;
+    }
+
+    /** Whether every cell under the straight line from (x0,z0) to (x1,z1) satisfies {@code open}, sampled each half block. */
+    static boolean clearLine(double x0, double z0, double x1, double z1, BiPredicate<Integer, Integer> open) {
+        int steps = (int) Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .5);
+        for (int i = 0; i <= steps; i++) {
+            double f = steps == 0 ? 0 : (double) i / steps;
+            if (!open.test((int) Math.floor(x0 + (x1 - x0) * f), (int) Math.floor(z0 + (z1 - z0) * f))) return false;
+        }
+        return true;
+    }
+
+    /** Everything connected to {@code start} over {@code next}, or null once it numbers {@code limit} or more (open ground). */
+    static <T> Set<T> enclosed(T start, Function<T, ? extends Iterable<T>> next, int limit) {
+        var seen = new HashSet<T>();
+        var open = new ArrayDeque<T>();
+        seen.add(start);
+        open.add(start);
+        while (!open.isEmpty()) {
+            for (var n : next.apply(open.poll())) if (seen.add(n)) {
+                if (seen.size() >= limit) return null;
+                open.add(n);
+            }
+        }
+        return seen;
     }
 
     /** Scans up to {@code limit} new candidates beyond {@code skip}, independent of how many entries {@code skip} already held. */
