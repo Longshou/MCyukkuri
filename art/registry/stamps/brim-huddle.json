@@ -43,7 +43,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/SideProfile.java": "5863b6a089d8ed0c4c49a628fc09b4a1b18dc9d2",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/Vec.java": "932ed4681385a850d27d4ce522b594546ef16d19",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ArmStain.java": "3782517c9880fea3fffca7fe62e3607cab12a28b",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Belly.java": "5088b2703039db39b08346b019e246c217318895",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Belly.java": "858f7a93ea1a1789da33e715484c700025c4a9e2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BellyHold.java": "314c62a24501883fabe828ab7f63a98fd84a0e0e",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BellySkin.java": "40b029dc062fd60c5cfb717338ce9f4fbd3e7e46",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BellySurface.java": "629e1bb4dc7d3035a84e623b82679d17b307e656",
@@ -117,16 +117,16 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "994cd9f96deb02abae671d92819ea999a4c9893b",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "50ef2e68b82cced135f20e0cddbf44e4925fe2bb",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "4fceb116f71c89399ff2ada87ff0db09d7f22d1d",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "a6d850bda54ce0464e54fef9cd3e467aa39048af",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "bcc6b98ee845f4597c8ba0607e62f614055221d8",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "bb0a66617da253bfacbf0dc0f7a1b5c70df5f61f",
     "standards/yukkuri-library/motions/variants/lore/side_profile.py": "ae8edf51a905df06d9b3e145bba4f1924daa7c59",
-    "standards/yukkuri-library/motions/variants/lore/stick.py": "31b68aa1b757961abb2d19653d70bf50be553714"
+    "standards/yukkuri-library/motions/variants/lore/stick.py": "050c9d6907cbe886c1413097eaf8ce0bef8c1355"
   },
   "inputs": {
     "files": {
-      "standards/yukkuri-library/motions/variants/lore/README.md": "2d34e4c173de178fd69acc99a8a076218a40fb9f",
+      "standards/yukkuri-library/motions/variants/lore/README.md": "0320f5ded7f56f8427bde9ca48a8e773893c6a37",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "47c34b823ebc77ce0190adf782e9cb2bd8ba5a16",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
@@ -135,7 +135,7 @@
       "standards/yukkuri-library/motions/variants/lore/care_acts.py": "12c30ebc0c7547ab9fe588aa0dc969f566d59dd3",
       "standards/yukkuri-library/motions/variants/lore/carry_geometry.py": "264195091e2ee9f427dbd55c5905427be838a38c",
       "standards/yukkuri-library/motions/variants/lore/first_voyage_preview.py": "3be536b044358c9ee12f89b7236e80ab6dce68a9",
-      "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "1febe40d1d4ddda2b8c0aea8a9dc02a584f664c7",
+      "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "9a8ad650da828e7d3023cddd3a105c02ce3bb85f",
       "standards/yukkuri-library/motions/variants/lore/page.py": "e59373a8ce98d058d8de9b4efdbd63c267444ef6",
       "standards/yukkuri-library/motions/variants/lore/preview.py": "3251067758caff74b18753e24a2e7d06f9f4be0c",
       "standards/yukkuri-library/motions/variants/lore/weather_preview.py": "8833d8b60515b1c332927b783f1da5390a054a06"
@@ -283,7 +283,7 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "b9324c546100236d679d87c975fdc294a664564df17f6a9c491cd8713d387031",
+    "lore_recipe_slice": "193e6c3454ebb51716ffe81d427a31a61ffa62885b7ec27de2270a9c14f7953c",
     "texture_names": "443173994e7282b0e6ab3b84c8ca285c886e470323f4d79301d688751eaf1122"
   },
   "output_slices": {
