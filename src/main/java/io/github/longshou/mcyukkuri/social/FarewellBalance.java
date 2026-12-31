@@ -176,9 +176,34 @@ public final class FarewellBalance {
                 && danger < STOP_DANGER;
     }
 
-    /** True when a juvenile (child, not baby) may join an already-started leaf burial with one clumsy leaf load. */
-    public static boolean childCanHelp(boolean juvenile, boolean baby, boolean weak, float nutrition, float energy, float danger) {
-        return juvenile && !baby && !weak && nutrition >= ACT_MIN_NUTRITION && energy >= ACT_MIN_ENERGY && danger < STOP_DANGER;
+    /**
+     * True when a juvenile (child, not baby) may bring one clumsy leaf to a heap a grown relative is burying. A young one
+     * never buries or drags a body by itself (user 2027-01-01).
+     */
+    public static boolean childCanHelp(boolean juvenile, boolean baby, boolean grownBurying, boolean weak, float nutrition,
+                                       float energy, float danger) {
+        return juvenile && !baby && grownBurying && !weak && nutrition >= ACT_MIN_NUTRITION && energy >= ACT_MIN_ENERGY
+                && danger < STOP_DANGER;
+    }
+
+    /** Size against a standard adult near which a young one can set out on its own: growth is continuous, so no age limit. */
+    public static final double LEAVE_SIZE = 0.45;
+    /** How far from the place of the loss counts as gone (blocks). */
+    public static final int LEAVE_DISTANCE = 24;
+
+    /**
+     * Whether a young one with nobody left can leave the place by itself (user 2027-01-01: otherwise it stays by the body
+     * and waits). Its size has to be enough for its nerve, its wounds and how fed and rested it is; under the floor of food
+     * or rest it cannot start at all.
+     *
+     * @param size   render scale against a standard adult
+     * @param health 0..1
+     */
+    public static boolean canLeaveAlone(double size, float nutrition, float energy, int boldness, double health, boolean weak) {
+        if (weak || nutrition < ACT_MIN_NUTRITION || energy < ACT_MIN_ENERGY) return false;
+        double vigour = 0.5 * clamp01((nutrition - 15.0) / 55.0) + 0.5 * clamp01((energy - 15.0) / 55.0);
+        double need = LEAVE_SIZE - 0.10 * (boldness - 50) / 50.0 + 0.20 * (1 - clamp01(health)) + 0.08 * (1 - vigour);
+        return size >= need;
     }
 
     /**

@@ -70,9 +70,29 @@ class FarewellBalanceTest {
     }
 
     @Test void juvenileCanHelpBurialButNotBaby() {
-        assertTrue(FarewellBalance.childCanHelp(true, false, false, 50f, 50f, 0.1f));
-        assertFalse(FarewellBalance.childCanHelp(false, true, false, 50f, 50f, 0.1f));
-        assertFalse(FarewellBalance.childCanHelp(true, false, false, 10f, 50f, 0.1f));
+        assertTrue(FarewellBalance.childCanHelp(true, false, true, false, 50f, 50f, 0.1f));
+        assertFalse(FarewellBalance.childCanHelp(false, true, true, false, 50f, 50f, 0.1f));
+        assertFalse(FarewellBalance.childCanHelp(true, false, true, false, 10f, 50f, 0.1f));
+    }
+
+    @Test void childNeverBuriesByItself() {
+        assertFalse(FarewellBalance.childCanHelp(true, false, false, false, 80f, 80f, 0f));
+    }
+
+    @Test void leavingAloneGoesByAbilityNotAge() {
+        // A newborn's size never gets away, however bold; a nearly grown young one does, however timid.
+        assertFalse(FarewellBalance.canLeaveAlone(0.2, 100f, 100f, 100, 1.0, false));
+        assertTrue(FarewellBalance.canLeaveAlone(0.7, 80f, 80f, 0, 1.0, false));
+        // In between it is nerve and wounds that tip it.
+        assertTrue(FarewellBalance.canLeaveAlone(0.42, 85f, 90f, 90, 1.0, false));
+        assertFalse(FarewellBalance.canLeaveAlone(0.42, 85f, 90f, 20, 1.0, false));
+        assertFalse(FarewellBalance.canLeaveAlone(0.42, 85f, 90f, 90, 0.4, false));
+    }
+
+    @Test void tooHungryTiredOrWeakCannotSetOut() {
+        assertFalse(FarewellBalance.canLeaveAlone(0.7, 10f, 80f, 90, 1.0, false));
+        assertFalse(FarewellBalance.canLeaveAlone(0.7, 80f, 5f, 90, 1.0, false));
+        assertFalse(FarewellBalance.canLeaveAlone(0.7, 80f, 80f, 90, 1.0, true));
     }
 
     @Test void leadershipIsDeterministic() {

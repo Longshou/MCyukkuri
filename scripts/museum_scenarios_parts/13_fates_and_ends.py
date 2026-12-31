@@ -17,6 +17,8 @@ _FATES = {
                         why='the smoke kills the father to widow the mother')],
     'grave_farewell': [dict(kind='death', who=f'uuid={_uuid_text("grave_farewell", "father")} ', match=r'cause=genericKill\b',
                             why='the scene kills the father so the family reacts naturally')],
+    'grave_orphan': [dict(kind='death', who=f'uuid={_uuid_text("grave_orphan", "mother")} ', match=r'cause=genericKill\b',
+                          why='the scene kills the mother so the child is left alone')],
     'family_absence': [dict(kind='death', who=f'uuid={_absent_uuid} ', match=r'cause=genericKill\b',
                             why='the ridge hides the forager at the moment of death')],
     'widow_repair': [dict(kind='death', match=r'cause=genericKill\b',

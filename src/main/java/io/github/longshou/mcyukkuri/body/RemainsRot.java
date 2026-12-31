@@ -165,6 +165,7 @@ public final class RemainsRot {
         };
         double bears = tolerance(base, closeness, grief, p.attachment());
         // Doing the last thing for it she holds her breath: a body still fresh does not drive her off the work.
-        return tending ? Math.max(bears, peak(STALE)) : bears;
+        // A young one with nowhere else to be does not leave them even when they rot.
+        return tending ? Math.max(bears, peak(observer.component(YukkuriComponents.FAREWELL).staying() ? ROTTEN : STALE)) : bears;
     }
 }

@@ -1193,6 +1193,13 @@ _smoke('grave_farewell', 8400, [
        readout=[f'yukkuri status {sel("mother")} raw'])
 
 
+_smoke('grave_orphan', 8400, [
+    r'\[body\][^\n]* death settled into remains',
+    rf'\[farewell\][^\n]*uuid={_uuid_text("grave_orphan", "child")} [^\n]* orphan stays dead='],
+       forbid=[r'\[farewell\][^\n]* begin (?:bury_build|clear_corpse|clear_stain)\b'],
+       readout=[f'yukkuri status {sel("child")} raw'])
+
+
 def _den_family_verify(log):
     mother, father, child = (_uuid_text('den_family', name) for name in ('mother', 'father', 'child'))
 

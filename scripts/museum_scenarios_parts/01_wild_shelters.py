@@ -55,6 +55,18 @@ add('grave_farewell', 'den', '亲油告别：清理或立坟迁徙', '亲油告�
     reads=[('读母油状态', f'yukkuri status {sel("mother")} raw'),
            ('读子油状态', f'yukkuri status {sel("child")} raw')])
 
+_om, _oc = (uid('grave_orphan', name) for name in ('mother', 'child'))
+add('grave_orphan', 'den', '孤子油守尸：走不了只能等', '孤子油守尸：走不了只能等',
+    '只剩母子两只，母油死去。胆小的子油掩埋不了也拖不走；初次哀悼缓和后它走不远，就挨着遗体缩着不出声地守着，没有谁凭空来救，也没有凭空出现的食物。',
+    '约 2–5 分钟（可五倍速）', [
+        yk('reimu', 0, 2, 'mother', uuid=_om, yaw=180),
+        yk('reimu', -1, 4, 'child', stage='child', uuid=_oc, yaw=180, lead=True, nutrition=85, boldness=20,
+           kin=f'Mother:{uuid_nbt(_om)}')],
+    env=DAY, spot='family', vantage=(0, 12),
+    late=[Retry(f'kill {sel("mother", 64)}', sel('mother', 64), tries=1, first=40)],
+    note='手持食物可以喂它；有能收养它的成体靠近时走现有的收养。',
+    reads=[('读子油状态', f'yukkuri status {sel("child")} raw')])
+
 _em, _ef, _ec, _eg = (uid('den_mold_exile', name) for name in ('healthy', 'molded', 'baby', 'grandparent'))
 add('den_mold_exile', 'den', '油霉亲油离巢', '油霉亲油离巢',
     '健康的亲油冷淡、不友善，先吓一跳「霉菌先生」，鼓脸警告，再辱骂着上前推；年长的亲油含泪道歉、不推。患病的亲油黏人又胆小，先愣住，再央求「我还能油库里」，被推开后转身离开，途中两次回头、最后一次道别；'
