@@ -1937,7 +1937,7 @@ public final class YukkuriModel {
             count++;
         }
         HeldHands.meet(entity, new HandTouch.Surface(holdBuffer, skin < 0 ? count : skin), new HandTouch.Surface(holdBuffer, count), touchFrame(view),
-                new Matrix4f(view).scale(1/16f), partial);
+                new Matrix4f(view).scale(1/16f), struggleLimbs().covered(hangingCloth(accessory)), partial);
     }
     private final Vector3f measured = new Vector3f();
 
@@ -2415,11 +2415,15 @@ public final class YukkuriModel {
     }
 
     private StruggleLimbs struggleLimbs() {
-        if (struggleLimbs == null) struggleLimbs = new StruggleLimbs(id, bones, restVertices, bindings, bodyCenterY() * 16f);
+        if (struggleLimbs == null) {
+            int n = parts.size(); var names = new String[n]; var starts = new int[n]; var counts = new int[n];
+            for (int i = 0; i < n; i++) { names[i] = parts.get(i).name; starts[i] = parts.get(i).start; counts[i] = parts.get(i).count; }
+            struggleLimbs = new StruggleLimbs(id, bones, restVertices, bindings, bodyCenterY() * 16f, HairSim.skin(restVertices, bindings, names, starts, counts));
+        }
         return struggleLimbs;
     }
 
-    /** The struggle of a held body over its pose, on its own clock; dead or spent in the hand it hangs limp. */
+    /** How a held body's strands give way to the hands, and its struggle over its pose, on its own clock; dead or spent in the hand it hangs limp. */
     private void applyStruggleLayer(YukkuriView entity, PoseStack stack, float partial, boolean accessory) {
         if (squeezeCollapsed) {
             struggleLimbs().limp(pose);
@@ -2428,19 +2432,21 @@ public final class YukkuriModel {
         if (entity.isDeadOrDying()) return;
         var wanted = SqueezeStruggle.fromSync(entity.squeezeStruggle(), entity.squeezeStruggleFlags());
         var held = struggles.get(entity);
+        var arms = HeldHands.arms(entity);
         if (held == null) {
-            if (!wanted.active()) return;
+            if (!wanted.active() && arms.isEmpty()) return;
             struggles.put(entity, held = new StruggleLimbs.Held(entity.getId()));
         }
-        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted, entity.growthScale() * entity.getScale())) {
+        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted, entity.growthScale() * entity.getScale(), !arms.isEmpty())) {
             struggles.remove(entity);
             return;
         }
-        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), HeldHands.arms(entity), hangingCloth(accessory));
+        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), arms, hangingCloth(accessory));
         StruggleDrops.fling(entity, held.flung());
         squeezeState = squeezeState.wrung(held.wring());
         squeezeCheekFill = Math.max(squeezeCheekFill, held.cheeks());
-        struggling = true;
+        // Held quietly, strands no hand lies in go on swinging by their own weight.
+        struggling = held.rhythm().strength() > 0 || held.givesWay();
     }
 
     /** Whether this body has given up struggling for now and hangs panting in the hand. */
@@ -2458,7 +2464,7 @@ public final class YukkuriModel {
             var ranges = new ArrayList<int[]>();
             for (var part : parts) if (part.anatomy.isEmpty() && accessoryPart(part) && !(away && TABLE.contains(part.name)))
                 ranges.add(new int[]{part.start, part.count});
-            cloths[state] = HangingCloth.of(restVertices, ranges, away);
+            cloths[state] = HangingCloth.of(restVertices, ranges, away, away || rigidParts() == null ? null : rigid.fastened());
         }
         return cloths[state];
     }
