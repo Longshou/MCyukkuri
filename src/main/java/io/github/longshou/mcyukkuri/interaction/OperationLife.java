@@ -758,8 +758,8 @@ public final class OperationLife {
      */
     private void takenUp(Player player){
         if (entity.life().groggy()) return;
-        if (kneading > 0) { kneadKindness(player); return; }
-        if (entity.pet().ownedBy(player.getUUID()) && entity.pet().isPet()) {
+        if (kneading > 0) kneadKindness(player);
+        else if (entity.pet().ownedBy(player.getUUID()) && entity.pet().isPet()) {
             if (!entity.pet().care().newcomerBeats(player)) {
                 var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PICKED_UP,
                         ownerHandSubject(entity, player.getUUID(), liftWarmed));
@@ -822,6 +822,8 @@ public final class OperationLife {
         var beat = AnswerBeat.rub(stats, new AnswerBeat.RubContext(damp.fBefore(), crouching, canMelt, beautyHat, mouthFull));
 
         if (damp.fBefore() < AnswerBeat.TRUST_WARM_LO) meltAwarded = false;
+        if (owned && beat.grantsJoy())
+            feeling.begin(EmotionCourse.Kind.JOY, RUB_JOY, player.getUUID(), entity.blockPosition());
         if (owned && beat.warmLift()) {
             warmedUntil = entity.level().getGameTime() + WARM_LIFT_TICKS;
             warmedBy = player.getUUID();
@@ -833,8 +835,11 @@ public final class OperationLife {
         rubFollow = null;
         if (carried) {
             String line = !fitsInHand() || mouthFull ? beat.line() : beat.welcome() >= .35f ? "kneaded_glad" : beat.welcome() <= -.3f ? "kneaded_squeal" : beat.line();
-            if (entity.showReaction(beat.face(), line, FaceRules.Tier.MEDIUM, player))
-                entity.beat("pet_rub_" + beat.branch(), line);
+            // The gladness just begun shows itself, and would keep the answer to the hand back: that comes first, but for pain, fright and loss.
+            boolean shown = !entity.strongMoment();
+            if (shown) entity.forceReaction(beat.face(), line, FaceRules.Tier.MEDIUM, player);
+            else shown = entity.showReaction(beat.face(), line, FaceRules.Tier.MEDIUM, player);
+            if (shown) entity.beat("pet_rub_" + beat.branch(), line);
         } else if (beat.hasWarning()) {
             // It holds until the answer takes over: a gap between the two would show the plain smile of a stroke.
             if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + WARN_HOLDS, FaceRules.Tier.MEDIUM, player)) {
@@ -845,9 +850,6 @@ public final class OperationLife {
             if (entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, player))
                 entity.beat("pet_rub_" + beat.branch(), beat.line());
         }
-        // The answer to the hand comes first: a gladness begun before it would show itself and keep the answer back.
-        if (owned && beat.grantsJoy())
-            feeling.begin(EmotionCourse.Kind.JOY, RUB_JOY, player.getUUID(), entity.blockPosition());
         GameplayLog.event(entity, "interaction",
                 "rub beat branch={} face={} clip={} warn={} f={} factor={} dread={} att={} bold={} crouch={} can_melt={} melted={} beauty_hat={} mouth_full={} player={}",
                 beat.branch(), beat.face(), beat.clip().id(),

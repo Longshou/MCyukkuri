@@ -4899,11 +4899,13 @@ _TW_PETS = ('tw_dirty', 'tw_baby', 'tw_reimu', 'tw_table', 'tw_shell')
 _TW_BONDS = [close('tw_dirty', 40), close('tw_baby', 45), close('tw_reimu', 45), close('tw_table', 40), close('tw_shell', 40)]
 _tw_cmds, _tw_end = _touch_course(
     40,
-    ('tw_dirty', ('owner_wet_cloth', 100), ('owner_wet_cloth', 110)),
+    ('tw_dirty', ('owner_wet_cloth', 100), ('owner_wet_cloth', 100), ('owner_wet_cloth', 120)),
     ('tw_baby', ('rub', 170), ('rub', 60), ('hand_stroke', 130), ('hand_end', 60)),
     ('tw_reimu', ('lift', 90), ('hand_end', 60)),
     ('tw_table', ('lift', 70), ('grip', 90), ('hand_end', 60)),
     ('tw_shell', ('lift', 70), ('grip', 90), ('hand_end', 60)))
+# Each keeps its place until the owner has come to it: neighbours do not play before the hand.
+_tw_cmds = [*((25, f'yukkuri scenario hold {sel(n)} on') for n in _TW_PETS), *((t + 12, f'yukkuri scenario hold {cmd.split("owner_at ")[1].rsplit(" ", 1)[0]} off') for t, cmd in _tw_cmds if 'owner_at' in cmd), *_tw_cmds]
 
 add('hand_work', 'house', '擦身、揉捏、拿起来，手绕开桌子和螺壳', '擦身揉捏拿起来',
     '五只亲你的自家宠物：一身泥的爱丽丝、灵梦幼油、灵梦、背着被炉的魔理沙、住螺壳的魔理沙。湿布贴着身体一处一处来回擦，泥跟着没了；'
@@ -4915,7 +4917,7 @@ add('hand_work', 'house', '擦身、揉捏、拿起来，手绕开桌子和螺�
         _touched('reimu', 0, 'tw_reimu', 'hand_work', label='亲你的', attachment=88),
         _touched('marisa', 4, 'tw_table', 'hand_work', label='背被炉', form='KOTATSU_MARISA'),
         _touched('marisa', 8, 'tw_shell', 'hand_work', label='住螺壳', form='SHELL_MARISA'),
-        *(cmd for n in _TW_PETS for cmd in own(n)), *for_visitor(_TW_BONDS)], env=DAY, vantage=(0, 8),
+        set_status('tw_dirty', 'marks.dirt', 3), *(cmd for n in _TW_PETS for cmd in own(n)), *for_visitor(_TW_BONDS)], env=DAY, vantage=(0, 8),
     give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]'],
     smoke=dict(ticks=_tw_end + 20, commands=[
         (1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_TW_PETS), *for_operator(20, _TW_BONDS), *_tw_cmds,
