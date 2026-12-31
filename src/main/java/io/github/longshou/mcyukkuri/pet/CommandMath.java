@@ -101,7 +101,9 @@ public final class CommandMath {
      * all at once, is likely to.
      */
     public static double defiance(int obedience, int boldness, double dread, double tie) {
-        return Math.clamp(1 - obedience / 100.0, 0, 1) * Math.clamp(boldness / 100.0, 0, 1) * (1 - Math.clamp(dread, 0, 1)) * (1 - .8 * Math.clamp(tie, 0, 1));
+        double unruly = Math.clamp(1 - obedience / 100.0, 0, 1) * Math.clamp(boldness / 100.0, 0, 1) * (1 - Math.clamp(dread, 0, 1))
+                * (1 - .8 * Math.clamp(tie, 0, 1));
+        return unruly * unruly;
     }
 
     // follow

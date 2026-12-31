@@ -64,7 +64,7 @@ public final class ExamSession {
             "no_fee", "occupied", "disqualified", "need_badge", "podium_area", "counter", "not_adopted", "full");
     private static final String LOCK = "exam";
     private static final int COOLDOWN = 1200;
-    private static final int DUTY_TICKS = 2400, APPROACH_TICKS = 180, LOOK_TICKS = 20, RESULT_TICKS = 90;
+    private static final int DUTY_TICKS = 2400, APPROACH_TICKS = 180, LOOK_TICKS = 50, RESULT_TICKS = 90;
     /** The pause before an item, the time its outcome stays on show, the examiner's reminder, and how long it waits for the owner in all. */
     private static final int BREATH = 30, SHOWN = 40, REMIND = 300, OWNER_TICKS = 2400;
     /** An owner calls from at least this far; a pet told to stay is watched alone this long; a pointed place lies at least this far off. */

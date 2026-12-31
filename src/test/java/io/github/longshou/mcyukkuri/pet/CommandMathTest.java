@@ -143,8 +143,8 @@ final class CommandMathTest {
     void onlyAnUnrulyBoldAndUnafraidPetIgnoresACall() {
         assertEquals(0, CommandMath.defiance(100, 100, 0, 0));
         assertEquals(0, CommandMath.defiance(0, 100, 1, 0), "one in dread comes");
-        assertTrue(CommandMath.defiance(50, 50, 0, .5) < .2, "an ordinary pet nearly always comes");
-        assertTrue(CommandMath.defiance(10, 90, 0, .1) > .6);
+        assertTrue(CommandMath.defiance(50, 50, 0, .5) < .03, "an ordinary pet comes");
+        assertTrue(CommandMath.defiance(10, 90, 0, .1) > .5);
     }
 
     @Test
