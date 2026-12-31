@@ -500,7 +500,7 @@ public final class NativeDialogue {
                  "kin_lift_peer_calm", "kin_lift_peer_tense", "wash_refused_guarded",
                  "eat_corpse", "corpse_guard_flee", "mold_cured_return", "mold_return_plea",
                  "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack",
-                 "migrate_look_back", "migrate_set_out", "migrate_arrive", "shard_gathered", "accessory_mended",
+                 "migrate_look_back", "migrate_set_out", "migrate_arrive", "grave_clear", "grave_bury", "shard_gathered", "accessory_mended",
                  "hatless_scorn", "hatless_jeer", "hatless_shoo", "hatless_whisper", "hatless_answer", "hatless_monster",
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).

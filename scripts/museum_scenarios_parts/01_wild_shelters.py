@@ -37,6 +37,24 @@ add('den_family', 'den', '一家三口住进土丘洞', '一家三口住进土�
     reads=[('读家的识别与母油觅食', f'yukkuri status {sel("mother")} raw'),
            ('读孩子生活', f'yukkuri status {sel("child")} raw')])
 
+_gm, _gf, _gc = (uid('grave_farewell', name) for name in ('mother', 'father', 'child'))
+add('grave_farewell', 'den', '亲油告别：清理或立坟迁徙', '亲油告别：清理或立坟迁徙',
+    '一家三口在树叶、草与木棍附近，父油死去。看母油和子油在初次哀悼缓和后，按自身数值选择悲伤地清理遗体和痕迹，或者用真实树叶草盖成叶坟、插上木棍、停默并离开伤心之地。',
+    '约 2–5 分钟（可五倍速）', [
+        yk('reimu', 0, 2, 'mother', uuid=_gm, yaw=180, lead=True, attachment=80, self_control=45,
+           kin=f'Partner:{uuid_nbt(_gf)}', **pair_ready()),
+        yk('marisa', 1, 2, 'father', uuid=_gf, yaw=180, kin=f'Partner:{uuid_nbt(_gm)}', **pair_ready()),
+        yk('reimu', -1, 3, 'child', stage='child', uuid=_gc, yaw=180, nutrition=85,
+           kin=f'Mother:{uuid_nbt(_gm)},Father:{uuid_nbt(_gf)}'),
+        box(-6, 0, -2, -4, 0, 2, 'minecraft:oak_leaves', 'keep'),
+        box(4, 0, -2, 6, 0, 2, 'minecraft:short_grass', 'keep')],
+    env=DAY, spot='family', vantage=(0, 12),
+    late=[
+        Retry(f'execute at {sel("mother", 64)} run summon minecraft:item ~2 ~0.5 ~1 {{Item:{{id:"minecraft:stick",count:2}}}}', sel('mother', 64), tries=1, first=30),
+        Retry(f'kill {sel("father", 64)}', sel('father', 64), tries=1, first=40)],
+    reads=[('读母油状态', f'yukkuri status {sel("mother")} raw'),
+           ('读子油状态', f'yukkuri status {sel("child")} raw')])
+
 _em, _ef, _ec, _eg = (uid('den_mold_exile', name) for name in ('healthy', 'molded', 'baby', 'grandparent'))
 add('den_mold_exile', 'den', '油霉亲油离巢', '油霉亲油离巢',
     '健康的亲油冷淡、不友善，先吓一跳「霉菌先生」，鼓脸警告，再辱骂着上前推；年长的亲油含泪道歉、不推。患病的亲油黏人又胆小，先愣住，再央求「我还能油库里」，被推开后转身离开，途中两次回头、最后一次道别；'

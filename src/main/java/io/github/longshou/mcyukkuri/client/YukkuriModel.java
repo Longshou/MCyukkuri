@@ -952,8 +952,11 @@ public final class YukkuriModel {
         skin(tip, point);
         return point.div(16);
     }
-    /** The current grip at the posed braid tuft, in blocks; absent while she holds nothing. */
+    /** The current grip at the posed braid tuft (or clip's own {@code props.item} frame), in blocks. */
     public Matrix4f itemAttachmentPose() { return itemAttachment; }
+    /** True when the currently selected clip authors its own {@code props.item} track (e.g. {@code grave_stick}). */
+    public boolean hasOwnClipItem() { return ownClipItem; }
+    private boolean ownClipItem;
     private void captureMouthAttachment() {
         Vector3f point=new Vector3f();
         int mouthBone=rootBone();boolean found=false;
@@ -1729,16 +1732,17 @@ public final class YukkuriModel {
         if(braidPose.active())braidPose.pose();
         if(pregnancyBelly>.001f)rideBraid(braidUse.contains(selected));
         itemAttachment=null;
-        if(attachItem){
-            // A clip with its own grip keys poses the item itself; otherwise the hold's own grip on the tuft carries it, wherever the
-            // braid is (the hold overlay above, a working clip's braid, a beat's reach). While a braid-using clip hands its braid
-            // over (hold>0) its keyed item comes from the hold's grip the same share.
-            boolean own=clipProps.containsKey(selected);String from=own?selected:heldClip();
+        var selectedProps=clipProps.get(selected);
+        ownClipItem=selectedProps!=null&&selectedProps.containsKey("item");
+        if(attachItem||ownClipItem){
+            // A clip with its own grip keys poses the item itself (opened for every body, braided or not, e.g. grave_stick);
+            // otherwise the hold's own grip on the tuft carries it, wherever the braid is.
+            boolean own=ownClipItem;String from=own?selected:heldClip();
             var props=clipProps.get(from);var prop=props==null?null:props.get("item");
             if(prop!=null){
                 var heldProps=own&&hold>0?clipProps.get(heldClip()):null;var grip=heldProps==null?null:heldProps.get("item");
                 itemAttachment=Overlays.item(bones,world,prop,grip,clips.get(from).time(own?adultTime:0),hold);
-                if(pregnancyBelly>.001f)itemAttachment.translateLocal(braidPose.tipLift().div(16));
+                if(!own&&pregnancyBelly>.001f)itemAttachment.translateLocal(braidPose.tipLift().div(16));
             }
         }
         Compose.features(bones,world,featureTransforms,featureParentInverse);

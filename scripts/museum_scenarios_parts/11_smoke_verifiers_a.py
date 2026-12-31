@@ -1184,6 +1184,12 @@ _smoke('den_family', 10200, [r'\[habitat\] reimu [^\n]* home chosen', r'\[habita
                             rf'\[speech\][^\n]*uuid={_uuid_text("den_family", "child")} [^\n]* line event=(?:vow_to_father|vow_blame_parent) '],
        readout=[f'yukkuri status {sel("mother")} raw'])
 
+_smoke('grave_farewell', 8400, [
+    r'\[body\][^\n]* death settled into remains',
+    r'\[remains\][^\n]* stain recorded ',
+    rf'\[farewell\][^\n]*uuid={_uuid_text("grave_farewell", "mother")} [^\n]* begin (?:bury_build|clear_corpse)\b'],
+       readout=[f'yukkuri status {sel("mother")} raw'])
+
 
 def _den_family_verify(log):
     mother, father, child = (_uuid_text('den_family', name) for name in ('mother', 'father', 'child'))

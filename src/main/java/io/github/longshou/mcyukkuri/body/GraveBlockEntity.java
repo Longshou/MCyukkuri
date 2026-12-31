@@ -1,26 +1,111 @@
 package io.github.longshou.mcyukkuri.body;
 
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
+import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.FarewellBalance;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Burial retains the identity and source size; breaking a grave does not mint another body. */
+/** Burial retains the identity, source size and real leaf/stick materials; breaking a grave never mints another body. */
 public final class GraveBlockEntity extends BlockEntity {
     /** In-game day index ({@code dayTime / 24000}) the body was buried on, kept in the buried record. */
     public static final String BURIED_DAY="BuriedDay";
     private CompoundTag remains=new CompoundTag();
+    private ListTag materials=new ListTag();
+    private boolean smoothed,noStick;
+    private float stickSide=-0.6f,stickHole=0.9359f,stickSunk=0.5417f,stickLean=6f;
+
     public GraveBlockEntity(BlockPos pos,BlockState state){super(ModBlocks.GRAVE_ENTITY.get(),pos,state);}
     public float sourceScale(){float value=remains.contains("SourceScale")?remains.getFloat("SourceScale"):1;return Float.isFinite(value)?Math.clamp(value,.05f,4f):1;}
-    public void bury(CompoundTag data){remains=data.copy();setChanged();if(level!=null)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
+    public boolean isLeafGrave(){return getBlockState().getValue(GraveBlock.LEAF);}
+    public int loads(){return getBlockState().getValue(GraveBlock.LOADS);}
+    public boolean hasStick(){return getBlockState().getValue(GraveBlock.STICK);}
+    public boolean smoothed(){return smoothed;}
+    public boolean noStick(){return noStick;}
+    public boolean finished(){return !isLeafGrave()||loads()>=FarewellBalance.LEAF_LOADS;}
+    public float stickSide(){return stickSide;}
+    public float stickHole(){return stickHole;}
+    public float stickSunk(){return stickSunk;}
+    public float stickLean(){return stickLean;}
+    public UUID identity(){return remains.hasUUID("Identity")?remains.getUUID("Identity"):null;}
+    public UUID partner(){return remains.hasUUID("Partner")?remains.getUUID("Partner"):null;}
+    public int materialCount(){return materials.size();}
+
+    public boolean matchesKin(YukkuriEntity observer){
+        UUID id=identity();
+        return id!=null&&Bonds.corpseKin(observer,id,partner());
+    }
+
+    public void bury(CompoundTag data){remains=data.copy();sync();}
+
+    /** Adds one real leaf or grass stack into this leaf grave (max 4 loads). Returns true if accepted. */
+    public boolean addLeafLoad(ItemStack realLeaf){
+        if(level==null||level.isClientSide||realLeaf.isEmpty()||!isLeafGrave())return false;
+        int now=loads();
+        if(now>=FarewellBalance.LEAF_LOADS)return false;
+        materials.add(realLeaf.copyWithCount(1).save(level.registryAccess()));
+        int next=now+1;
+        level.setBlockAndUpdate(worldPosition,getBlockState().setValue(GraveBlock.LOADS,next));
+        setChanged();
+        level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);
+        GameplayLog.world((ServerLevel)level,"remains","leaf grave load {} -> {} grave={} identity={}",now,next,worldPosition.toShortString(),identity());
+        return true;
+    }
+
+    public void markSmoothed(){
+        if(smoothed)return;
+        smoothed=true;
+        sync();
+    }
+
+    public void markNoStick(){
+        if(noStick)return;
+        noStick=true;
+        sync();
+    }
+
+    /** Places one real stick into this leaf grave using the burying clip's own parameters. */
+    public boolean addStick(ItemStack realStick,float side,float hole,float sunk,float lean){
+        if(level==null||level.isClientSide||realStick.isEmpty()||!isLeafGrave()||hasStick())return false;
+        materials.add(realStick.copyWithCount(1).save(level.registryAccess()));
+        stickSide=side;stickHole=hole;stickSunk=sunk;stickLean=lean;
+        level.setBlockAndUpdate(worldPosition,getBlockState().setValue(GraveBlock.STICK,true));
+        setChanged();
+        level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);
+        GameplayLog.world((ServerLevel)level,"remains","leaf grave stick placed grave={} identity={} side={} hole={} sunk={} lean={}",
+                worldPosition.toShortString(),identity(),side,hole,sunk,lean);
+        return true;
+    }
+
+    /** Conservation: when a player breaks a leaf grave, drop the exact real leaves/grass and stick that went into it. */
+    public void dropMaterials(ServerLevel server,BlockPos pos){
+        if(materials.isEmpty())return;
+        for(Tag raw:materials){
+            if(!(raw instanceof CompoundTag itemTag))continue;
+            var stack=ItemStack.parseOptional(server.registryAccess(),itemTag);
+            if(!stack.isEmpty())Containers.dropItemStack(server,pos.getX()+.5,pos.getY()+.1,pos.getZ()+.5,stack);
+        }
+        materials.clear();
+    }
+
+    private void sync(){setChanged();if(level!=null)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
+
     /**
      * Server side: the marker read like a sign, from the buried record only: the name if it had one, species, age stage,
      * cause-of-death category and burial day.
@@ -46,12 +131,37 @@ public final class GraveBlockEntity extends BlockEntity {
         String identity=remains.hasUUID("Identity")?remains.getUUID("Identity").toString():"none";
         int suppressed = GameplayLog.admit(player, "remains", "grave_read:"+identity, 100);
         if (suppressed >= 0) GameplayLog.limitedEvent(player, "remains", suppressed,
-                "grave read grave={} identity={} variant={} stage={} category={} buried_day={} named={}",
+                "grave read grave={} identity={} variant={} stage={} category={} buried_day={} named={} leaf={} loads={} stick={}",
                 worldPosition.toShortString(),identity,remains.getString("Variant"),stage.isEmpty()?"none":stage,category,
-                remains.contains(BURIED_DAY)?remains.getLong(BURIED_DAY):"none",name!=null);
+                remains.contains(BURIED_DAY)?remains.getLong(BURIED_DAY):"none",name!=null,isLeafGrave(),loads(),hasStick());
     }
-    @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries){super.saveAdditional(tag,registries);tag.put("Remains",remains.copy());}
-    @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries){super.loadAdditional(tag,registries);remains=tag.getCompound("Remains").copy();}
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries){var tag=new CompoundTag();tag.put("Remains",remains.copy());return tag;}
+    @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries){
+        super.saveAdditional(tag,registries);
+        tag.put("Remains",remains.copy());
+        if(!materials.isEmpty())tag.put("Materials",materials.copy());
+        if(smoothed)tag.putBoolean("Smoothed",true);
+        if(noStick)tag.putBoolean("NoStick",true);
+        tag.putFloat("StickSide",stickSide);tag.putFloat("StickHole",stickHole);
+        tag.putFloat("StickSunk",stickSunk);tag.putFloat("StickLean",stickLean);
+    }
+    @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries){
+        super.loadAdditional(tag,registries);
+        remains=tag.getCompound("Remains").copy();
+        materials=tag.getList("Materials",Tag.TAG_COMPOUND).copy();
+        smoothed=tag.getBoolean("Smoothed");
+        noStick=tag.getBoolean("NoStick");
+        if(tag.contains("StickSide"))stickSide=tag.getFloat("StickSide");
+        if(tag.contains("StickHole"))stickHole=tag.getFloat("StickHole");
+        if(tag.contains("StickSunk"))stickSunk=tag.getFloat("StickSunk");
+        if(tag.contains("StickLean"))stickLean=tag.getFloat("StickLean");
+    }
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries){
+        var tag=new CompoundTag();
+        tag.put("Remains",remains.copy());
+        tag.putBoolean("Smoothed",smoothed);
+        tag.putFloat("StickSide",stickSide);tag.putFloat("StickHole",stickHole);
+        tag.putFloat("StickSunk",stickSunk);tag.putFloat("StickLean",stickLean);
+        return tag;
+    }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
 }

@@ -171,11 +171,15 @@ final class HeldItemPresentation {
     private static Matrix4f frame(YukkuriView entity,YukkuriModel model,Held held,Place place,Matrix4f toOrigin,float partial) {
         return switch(place){
             case GRIP->{
-                var grip=ContactGeometry.braided(entity)?model.itemAttachmentPose():null;
-                // A body without a braid holds it crosswise at the mouth, as a Marisa does in hers.
+                boolean useClip=model.hasOwnClipItem()||ContactGeometry.braided(entity);
+                var grip=useClip?model.itemAttachmentPose():null;
+                // A body without a braid holds it crosswise at the mouth unless the clip itself authors props.item.
                 yield grip!=null?new Matrix4f(toOrigin).mul(grip):crosswise(model,toOrigin);
             }
-            case MOUTH->crosswise(model,toOrigin);
+            case MOUTH->{
+                var grip=model.hasOwnClipItem()?model.itemAttachmentPose():null;
+                yield grip!=null?new Matrix4f(toOrigin).mul(grip):crosswise(model,toOrigin);
+            }
             case HAT->{var grip=hatGrip(entity,held,partial);yield grip==null?null:lying(entity,grip,partial);}
             case GROUND->held.beat()==null||held.beat().ground()==null?null:lying(entity,new Grip(held.beat().ground(),facing(entity,partial),new Vec3(0,1,0)),partial);
         };

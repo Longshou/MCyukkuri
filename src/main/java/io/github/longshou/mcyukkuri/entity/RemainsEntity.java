@@ -41,6 +41,7 @@ import net.minecraft.world.phys.AABB;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
+import io.github.longshou.mcyukkuri.body.DeathStains;
 import io.github.longshou.mcyukkuri.body.HalfFood;
 import io.github.longshou.mcyukkuri.body.RemainsCause;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
@@ -385,6 +386,62 @@ public final class RemainsEntity extends Entity {
     private BlockPos graveTop(){return BlockPos.containing(getX(),getY()+.05,getZ());}
     /** Remains can be shovelled into a mound where they lie on soil, with room above. */
     private boolean buryable(BlockPos top){return onGround()&&level().getBlockState(top.below()).is(BlockTags.DIRT)&&level().isEmptyBlock(top);}
+    /** Remains can be covered with leaves/grass on any sturdy dry surface with replaceable space above. */
+    public boolean leafCoverable(){
+        BlockPos top=graveTop();var state=level().getBlockState(top);
+        return onGround()&&!isInWaterOrBubble()&&level().getBlockState(top.below()).isFaceSturdy(level(),top.below(),Direction.UP)
+                &&(state.isAir()||state.canBeReplaced())&&level().getFluidState(top).isEmpty();
+    }
+    /** Where these remains first lay (for drag distance tracking); falls back to current position. */
+    public Vec3 deathSpot(){
+        var d=data();
+        return d.contains("DeathX")?new Vec3(d.getDouble("DeathX"),d.getDouble("DeathY"),d.getDouble("DeathZ")):position();
+    }
+    public void recordDeathSpotIfAbsent(){
+        if(data().contains("DeathX"))return;
+        var stack=remains();var at=position();
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{tag.putDouble("DeathX",at.x);tag.putDouble("DeathY",at.y);tag.putDouble("DeathZ",at.z);});
+        setRemains(stack);
+    }
+    /** Moves these remains horizontally while being dragged backward (never through solid blocks). */
+    public boolean draggedBy(double dx,double dz){
+        if(level().isClientSide||isRemoved())return false;
+        recordDeathSpotIfAbsent();
+        var next=getBoundingBox().move(dx,0,dz);
+        if(!level().noCollision(this,next))return false;
+        setPos(getX()+dx,getY(),getZ()+dz);
+        setDeltaMovement(Vec3.ZERO);
+        return true;
+    }
+    /**
+     * Server side: cover these remains with the first real leaf or grass load, atomically replacing the corpse entity with
+     * a {@link GraveBlock} ({@code LEAF=true, LOADS=1}). Immediately stops smell and carrion eating.
+     */
+    public boolean coverWithLeaves(String burier,Direction looking,ItemStack realLeaf){
+        BlockPos top=graveTop();
+        if(level().isClientSide||isRemoved()||realLeaf.isEmpty()||!leafCoverable())return false;
+        putDownCarriedItems();
+        if(carriesItems)return false;
+        if(!putDownJunk())return false;
+        var facing=looking.getOpposite();
+        var state=ModBlocks.GRAVE.get().defaultBlockState().setValue(GraveBlock.FACING,facing)
+                .setValue(GraveBlock.LEAF,true).setValue(GraveBlock.LOADS,0).setValue(GraveBlock.STICK,false);
+        if(!level().setBlockAndUpdate(top,state))return false;
+        if(!(level().getBlockEntity(top) instanceof GraveBlockEntity grave)){
+            level().removeBlock(top,false);return false;
+        }
+        var buried=data();var name=remains().get(DataComponents.CUSTOM_NAME);
+        if(name!=null)buried.putString("Name",Component.Serializer.toJson(name,level().registryAccess()));
+        buried.putLong(GraveBlockEntity.BURIED_DAY,level().getDayTime()/24000);
+        grave.bury(buried);
+        grave.addLeafLoad(realLeaf);
+        if(level() instanceof ServerLevel server)DeathStains.clearNear(server,top,1.25);
+        GameplayLog.event(this,"remains","covered with leaves by {} grave={} facing={} identity={} variant={} item={}",
+                burier,top.toShortString(),facing.getName(),buried.hasUUID("Identity")?buried.getUUID("Identity"):"none",
+                buried.getString("Variant"),BuiltInRegistries.ITEM.getKey(realLeaf.getItem()));
+        discard();
+        return true;
+    }
     /**
      * Server side: shovel these remains into a mound where they lie (a player's shovel, or /yukkuri body bury as a showcase start).
      * The grave keeps the remains record plus its name and burial day; the marker faces {@code burier}, who looks {@code looking}.

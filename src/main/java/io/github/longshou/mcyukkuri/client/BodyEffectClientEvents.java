@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.network.BodyEffectNetworking;
+import io.github.longshou.mcyukkuri.network.DeathStainPayload;
 import io.github.longshou.mcyukkuri.network.PuddlePayload;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
@@ -11,6 +12,7 @@ public final class BodyEffectClientEvents {
         event.enqueueWork(() -> {
             BodyEffectNetworking.installClientReceiver(BodyEffectsRenderer::accept);
             PuddlePayload.installClientReceiver(BodyEffectsRenderer::acceptPuddle);
+            DeathStainPayload.installClientReceiver(BodyEffectsRenderer::acceptDeathStain);
             RemainsEntity.installDissolveEffect(RemainsRenderer::dissolve);
         });
     }
