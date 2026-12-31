@@ -4917,7 +4917,7 @@ add('hand_work', 'house', '擦身、揉捏、拿起来，手绕开桌子和螺�
         _touched('reimu', -4, 'tw_baby', 'hand_work', label='幼油', stage='baby', attachment=88),
         _touched('reimu', 0, 'tw_reimu', 'hand_work', label='亲你的', attachment=88),
         _touched('marisa', 4, 'tw_table', 'hand_work', label='背被炉', form='KOTATSU_MARISA'),
-        _touched('marisa', 8, 'tw_shell', 'hand_work', label='住螺壳', form='TSUMURI_MARISA'),
+        _touched('marisa', 8, 'tw_shell', 'hand_work', label='住螺壳', form='SHELL_MARISA'),
         *(cmd for n in _TW_PETS for cmd in own(n)), *for_visitor(_TW_BONDS)], env=DAY, vantage=(0, 8),
     give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]'],
     smoke=dict(ticks=_tw_end + 20, commands=[
