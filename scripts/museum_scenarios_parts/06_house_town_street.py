@@ -5245,3 +5245,99 @@ add('squeeze_roll', 'meadow', '挤压裂痕、吐馅、致死塌陷与推滚：�
                        rf'\[body\][^\n]*uuid={_sr_grown} [^\n]*death settled\b',
                        rf'\[body\][^\n]*uuid={_sr_roll} [^\n]*death settled\b',
                        rf'\[threat\][^\n]*uuid={_sr_roll} [^\n]*struck ']))
+
+
+# ====================================================================================================== squeezed hard, it may wet itself (MD-77)
+_sl_baby = _uuid_text('squeeze_leak', 'baby')
+_sl_young = _uuid_text('squeeze_leak', 'young')
+_sl_grown = _uuid_text('squeeze_leak', 'grown')
+
+
+def _sl_hold(t0, cx, role, urine, hold_ticks):
+    """Lift in the owner's hands, a soft hold, a squeeze of ``hold_ticks``, ease, a soft hold again, set down to one side and a
+    look down at what lies below. The bladder is filled only as the hand takes it: left full on the ground it would simply have
+    gone where it stood."""
+    target = sel(role)
+    squeeze = t0 + 140
+    return [
+        (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
+        (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
+        (t0 + 20, f'yukkuri scenario care_click {target} lift'),
+        (t0 + 20, set_status(role, 'urine', urine)),
+        (t0 + 76, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos'),
+        (squeeze, f'yukkuri scenario care_click {target} hand_squeeze'),
+        (squeeze + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
+        (squeeze + hold_ticks + 60, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
+        (squeeze + hold_ticks + 75, f'yukkuri scenario care_click {target} hand_end'),
+        (squeeze + hold_ticks + 76, set_status(role, 'urine', 10)),
+        # What came out fell close to the player's own feet: the head bows to look there.
+        (squeeze + hold_ticks + 105, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
+    ]
+
+
+_sl_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_owner_assign('sl_baby', 'sl_young', 'sl_grown'),
+    # Bay 1: a baby taken into the palm and kneaded, as full as the others: a soft hold, nothing comes of it.
+    (10, 'execute positioned ~-13.5 ~0 ~0 run yukkuri scenario tool_operator move'),
+    (12, f'yukkuri scenario tool_operator look {sel("sl_baby")}'),
+    (30, f'yukkuri scenario care_click {sel("sl_baby")} rub'),
+    # Filled once it is in the palm: with a full bladder on the ground it is too busy to be taken up.
+    (30, set_status('sl_baby', 'urine', 95)),
+    (190, set_status('sl_baby', 'urine', 10)),
+    # Bay 2: a timid young one squeezed for a while.
+    *_sl_hold(200, 0, 'sl_young', 100, 80),
+    # Bay 3: a grown, proud one squeezed long.
+    *_sl_hold(640, 12, 'sl_grown', 100, 220),
+    (1160, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _squeeze_leak_check(window):
+    def leaks(who):
+        return re.findall(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=(\w+) result=flow', window)
+    if not re.search(rf'\[interaction\][^\n]*uuid={_sl_baby} [^\n]*operation started;[^\n]*pose=LIFT', window):
+        return 'The baby was never taken into the palm'
+    if leaks(_sl_baby):
+        return f'A kneaded baby must not wet itself: {leaks(_sl_baby)}'
+    for who in (_sl_young, _sl_grown):
+        if not re.search(rf'\[interaction\][^\n]*uuid={who} [^\n]*squeeze started;', window):
+            return f'{who} was never squeezed'
+        if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=squeeze result=(?:dry|flow) ', window):
+            return f'The squeeze of {who} never asked the bladder'
+        if leaks(who) not in ([], ['squeeze']):
+            return f'{who} may leak once, under the squeeze only: {leaks(who)}'
+        if leaks(who):
+            flow = re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*result=flow [^\n]*pressure=([\d.]+) -> ([\d.]+) released=([\d.]+)', window)
+            before, after, out = (float(g) for g in flow.groups())
+            if abs(before - after - out) > .01 or out <= 0:
+                return f'The bladder must lose what came out: {before} -> {after} released={out}'
+            if not re.search(rf'\[needs\][^\n]*uuid={who} [^\n]*puddle placed', window):
+                return f'{who} flowed without a puddle below'
+            if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*self_reaction ', window):
+                return f'{who} did not answer its leak'
+    # Each squeeze is a chance, so either may hold out; both holding out this full would mean the squeeze is not asking in earnest.
+    if not leaks(_sl_young) and not leaks(_sl_grown):
+        return 'Neither squeezed body gave way'
+    return None
+
+
+add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的子油、要强的成体', '挤压漏尿：忍、滴落、水滩与反应',
+    '三间互相隔开的测试间，三只都憋得很满。第一间把赤油拿到手心里揉，不会漏；第二间双手拿起胆小的子油按住左键捏：先绷住发抖忍一会儿，再有水珠顺着手往下滴、脚下的地上积一滩，然后按年龄与性格哭或害臊；'
+    '第三间久捏要强的成体魔理沙：自制力强的忍得住、忍得久，多半要捏得很狠很久才失守，失守时会冲着捏它的人骂。松开左键后继续轻拿着，右键放下。',
+    '约 1 分钟', [
+        *_sr_bay(-12), *_sr_bay(0), *_sr_bay(12),
+        yk('reimu', -12.0, 0.0, 'sl_baby', uuid=uid('squeeze_leak', 'baby'), stage='baby', label='赤油·揉一揉', lead=True, yaw=90,
+           boldness=30, attachment=90, intelligence=40, self_control=10, urine=10, extra=_CALM),
+        yk('reimu', 0.0, 0.0, 'sl_young', uuid=uid('squeeze_leak', 'young'), stage='child', label='子油·胆小', yaw=90,
+           boldness=10, attachment=90, intelligence=40, self_control=5, friendliness=60, urine=10, energy=30, extra=_CALM),
+        yk('marisa', 12.0, 0.0, 'sl_grown', uuid=uid('squeeze_leak', 'grown'), stage='adult', label='成体·要强', yaw=90,
+           boldness=70, attachment=30, intelligence=60, self_control=45, friendliness=20, urine=10, energy=20, extra=_CALM),
+        *own('sl_baby'), *own('sl_young'), *own('sl_grown')],
+    env=DAY, vantage=(0, 3, 180, 20),
+    smoke=dict(ticks=1180, commands=_sl_cmds, verify=_squeeze_leak_check,
+               expect=[rf'\[interaction\][^\n]*uuid={_sl_young} [^\n]*squeeze started;',
+                       rf'\[leak\][^\n]*stimulus=squeeze result=flow ',
+                       rf'\[interaction\][^\n]*uuid={_sl_grown} [^\n]*squeeze started;'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b',
+                       rf'\[leak\][^\n]*uuid={_sl_baby} [^\n]*result=flow ']))

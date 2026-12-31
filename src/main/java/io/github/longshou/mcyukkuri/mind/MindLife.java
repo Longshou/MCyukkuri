@@ -641,6 +641,12 @@ public final class MindLife {
         startle(SPIKE);
     }
 
+    /** A squeezing hand's question to the bladder ({@link ExcitedLeakState#squeezed}); true when it starts to give way now. */
+    public boolean senseSqueeze(float force, int ticks, float fear, long heldSince, UUID by) {
+        return leak.squeezed(force, ticks, fear, heldSince, by);
+    }
+    public boolean givingWay() { return leak.givingWay(entity.level().getGameTime()); }
+
     public boolean leakCooling() { return leak.cooling(entity.level().getGameTime()); }
 
     public void deliberateLeak(float amount, float width) {

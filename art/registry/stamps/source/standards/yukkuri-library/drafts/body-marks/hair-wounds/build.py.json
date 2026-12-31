@@ -11,7 +11,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "747ea54841090309262d43c1a515aa9c57b28518",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "4de730cf771eead07782d841807419b9f092e0b1",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "e4e70d990487d4567866a6523a2f5418de9e05a6",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "906e0a36a0b6ff60e4b2f11ac48bf21b2a07a4c1",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "9a52956c4b4368c2ceb189cb9ede86ab198c2848",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
     "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "a599d13ebbca17a18d067c07f0f004cfbe58c37f",
@@ -85,7 +85,7 @@
   "reads": {
     "buckets": {
       "scripts/": "42edcade8751ce8973e69fcf032da746ea7d3e36dc7a9e438f579335b9132398",
-      "src/main/java/io/github/longshou/": "685a602846f47981f4a6da903ba06e70cda1ddd26a592fceedc90cce48aa445c",
+      "src/main/java/io/github/longshou/": "4b1c7d9702219139bb5f1eccb53b2e001e0ef69f5b01482fb870fb3fe3cda333",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
@@ -111,8 +111,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "b7df958ef01d64e4ba01a221568997bd0a552235",
-    "inputs_digest": "80729fe08002fb00a4daa6769eb0647c5569ac9f2646c37d42151492506be591",
+    "blob": "3183d3a26e0dbd79cb95c5f5abe1089658dc3175",
+    "inputs_digest": "46e86cdb0ab054d8324dc2a2d47704a45a334d01079af22b72d8036424c9fab7",
     "outputs_digest": "19cdaad5be0b38a499318d4b758dcc1933098279ff86eb79f30aae73aaaa78b4"
   }
 }
