@@ -11,7 +11,7 @@
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "2bc724be417c99c026cce92cb414e02ed6ddfcb3",
       "standards/yukkuri-library/presentation/placement-fit/README.md": "c11382d4612c26f7d7dbc0fb0254231c665aacac",
-      "standards/yukkuri-library/presentation/placement-fit/SIDE-LOCKS.md": "72c5ede365c02e14ec5f623b86ce864238b06f7c",
+      "standards/yukkuri-library/presentation/placement-fit/SIDE-LOCKS.md": "3c16a5de7858087d6dd2de9fa397c0b5d6071383",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "ad06279cbb46595cf8a368563a42867edeaafaaa",
       "standards/yukkuri-library/presentation/placement-fit/styles/alice.py": "6404b6717e4d72e05adfb4979b528ce46b675822",
       "standards/yukkuri-library/presentation/placement-fit/styles/build.py": "7d42438e8897c93f11fb1e814b478c273378a5d0",
@@ -23,7 +23,7 @@
       "standards/yukkuri-library/presentation/placement-fit/styles/myon.py": "16844cb1644d1123f2feacbfb0d317458901aec9",
       "standards/yukkuri-library/presentation/placement-fit/styles/patchouli.py": "c20ed414b76b16acc29acad9455c30a04c298e03",
       "standards/yukkuri-library/presentation/placement-fit/styles/reimu.py": "049d873f04d559d17b381627c1e434545e539676",
-      "standards/yukkuri-library/presentation/placement-fit/styles/side_locks.py": "b3be764412eff98f7f9ef579ac1523fcaac58608",
+      "standards/yukkuri-library/presentation/placement-fit/styles/side_locks.py": "ecc965511beeaa9da9a634218934879b4286bc82",
       "standards/yukkuri-library/presentation/placement-fit/styles/soft_reimu.py": "699789ad8b4c81c796ddeb860e3980fef7d59077",
       "standards/yukkuri-library/presentation/placement-fit/styles/thin.py": "35fd0c406fa982a4333fbb2963e2269af6139dbf",
       "standards/yukkuri-library/presentation/placement-fit/styles/wasa.py": "5abfa4171d3ccbc6bf31f017eb755bff20abe8bf",
@@ -79,8 +79,8 @@
       "standards/yukkuri-library/body-standard/features/hair-chains/": "6b17672a0da85fbf70435dce22b1866d2b65329bcc28843be56412e405681fa2",
       "standards/yukkuri-library/expressions/": "24e0ebd41654dcc14325b1b81442ee782ac50f968afefb90886270a2a38bdbf5",
       "standards/yukkuri-library/presentation/": "33f34cc971b906efcaa8bf426a8a18b0b69626d136092c33e0b996c12a16c514",
-      "standards/yukkuri-library/presentation/placement-fit/": "ffe4bb59fe1d357bd5ec1dfb3c73dd41b78d10332fea37e78d6778bdfc96329f",
-      "standards/yukkuri-library/presentation/placement-fit/styles/": "8d4243e79eeb9548150fd8a8ff8e0ab3c4339fc6e18ef6e83f5427d20304ffd9",
+      "standards/yukkuri-library/presentation/placement-fit/": "7090e6670ffa94a8f3eaef23b913f515d9e442caf2b6dad93ca17919b27b2242",
+      "standards/yukkuri-library/presentation/placement-fit/styles/": "0ee07f8926b92eb66061b1fed5eeb523c2f7535533776840de33a066f9984f3a",
       "standards/yukkuri-library/subspecies/rare-forms/": "22f1b00fbc78a5ffe0a5c92d243ebed9d2ec716b290568b5fd6d18ba49fd939e",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "78c1c4e03581e2c0a03de8716f9654e5c32445875fb8bc71605b6e7da11e195f",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "aa8437be3e33cf1612d48adfc1c30ee44a7d3be3c008aac5b3813dea3b5107c1",
@@ -123,8 +123,8 @@
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "3ce2ca9e32d3fe1c82edc3179fb6a779dd0458a7",
+    "blob": "2b592e869c26d837bf71f45f722cecff58c5acfb",
     "inputs_digest": "cb3b601e9d8564f8cb49f2a6675851475afc1cfa43b8b744ab828da1adeca461",
-    "outputs_digest": "868e213fa11cfd273052744e5dcb522c4bd657b326cf32bc224dbd0230ad4f07"
+    "outputs_digest": "d9c6aec64dccf4c51a84247a01e7656c5e2772e26e09e068edf7204ace46050a"
   }
 }

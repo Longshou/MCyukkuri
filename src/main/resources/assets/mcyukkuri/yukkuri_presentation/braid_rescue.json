@@ -2385,7 +2385,7 @@
   "source_model": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
   "source_model_sha256": "df5ef58ae16ef8f9c85f05d00ae7f18ce97d24502a6f870017e4140f22c949b4",
   "source_placement": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "source_placement_sha256": "9c2ba1b989f09bd521252ef18872d56045533f7e7c1b38ecd9341573473c2142",
+  "source_placement_sha256": "9faa54e7e17f1dd3abe2d3597d23d2c1df3c885919c19661e046de3115589425",
   "source_recipe": "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json",
   "source_recipe_sha256": "14f98a0ad4e248348106310d5250180b67960514753f978cf407f1de1752bcea",
   "source_braid_solver": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",

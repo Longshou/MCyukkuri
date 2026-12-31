@@ -16,7 +16,7 @@
     "buckets": {
       "art/source/placement-fit/swatches/": "cdfd5ec1008d17c23191ea0a51783c0aabcfe8fe9f2a8badd2b3eaedc21b2a68",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "81f692e393f39452c10b15321026b0afbf3eaab4966c369cbe5ce88d9a0680ae",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "eba1a0c0235aaabad9be1c689e7a9b447f9f707470308b167f52c84b22b21e61",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "ed2c329d87959ede1ebff5b86ba89ac5b9104c628b7c360303a71f9a96bbda33",
       "standards/yukkuri-library/body-standard/features/deibu-mature/": "b8b9dbaa9cb921bd1cab1e5613875ca7f86b673af834c8518911efede2c62bbe",
       "standards/yukkuri-library/drafts/remains/": "0ca09fd40cee3e65f588044f44ff39d5af82147962936adcb1fc07c9ac9ffe7e",
       "standards/yukkuri-library/expressions/presets/": "a5411b358c506af08a07e7884a91cf6e14ec091ed108e4adc78706ab309b729f"
@@ -226,7 +226,7 @@
       "art/source/rounded-runtime/reimu_deibu/textures/": "7ed81576ba834fff39253f810fbd0258b45450e186ce274d022c694719113ebc",
       "src/main/resources/assets/mcyukkuri/textures/": "1bd1b534779a70dfa1d69a3584858fed69584bb2a35e4726e41266b5a5c16c09",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "1ae853e47218336efbe578a5563771d0d98f55b7b4f6cf9e3a215fb8045413f3",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "eba1a0c0235aaabad9be1c689e7a9b447f9f707470308b167f52c84b22b21e61",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "ed2c329d87959ede1ebff5b86ba89ac5b9104c628b7c360303a71f9a96bbda33",
       "standards/yukkuri-library/": "4f7830c8006910df9c6d3896beae606502e40f12454d2e58f6019460c50ed451",
       "standards/yukkuri-library/assembled/alice/textures/": "32190a2d5d3fe9b3cf17d3f82ee539c7cc9cb587aef60a1c116a01e7b2f3574d",
       "standards/yukkuri-library/assembled/chen/textures/": "78405dc32aae15b48152e565648f42b932388aded73cbd8bff9f40b58cbd5f62",
@@ -251,7 +251,7 @@
   "listed": {},
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "placement-fit": "4181036578f46e22",
+    "placement-fit": "11ab067ff0dde064",
     "predator-assets": "8cdc23fc46bb9b9c",
     "rare-forms": "794045e65c7ee003",
     "subspecies": "a7b87bd84e03ce7b"
