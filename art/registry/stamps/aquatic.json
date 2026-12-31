@@ -115,16 +115,16 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "994cd9f96deb02abae671d92819ea999a4c9893b",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "50ef2e68b82cced135f20e0cddbf44e4925fe2bb",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "0e28d97fe75052f120280a01fa8695752598d337",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "a6d850bda54ce0464e54fef9cd3e467aa39048af",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "bcc6b98ee845f4597c8ba0607e62f614055221d8",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "bb0a66617da253bfacbf0dc0f7a1b5c70df5f61f",
     "standards/yukkuri-library/motions/variants/lore/side_profile.py": "ae8edf51a905df06d9b3e145bba4f1924daa7c59",
-    "standards/yukkuri-library/motions/variants/lore/stick.py": "cdc72687fc5f31446cf177572d5f7c9ead4e8a35"
+    "standards/yukkuri-library/motions/variants/lore/stick.py": "050c9d6907cbe886c1413097eaf8ce0bef8c1355"
   },
   "inputs": {
     "files": {
-      "standards/yukkuri-library/motions/variants/lore/README.md": "14832da9d4d6b156c97535b3c9c5a717dd7e6bb0",
+      "standards/yukkuri-library/motions/variants/lore/README.md": "0320f5ded7f56f8427bde9ca48a8e773893c6a37",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "47c34b823ebc77ce0190adf782e9cb2bd8ba5a16",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
@@ -133,7 +133,7 @@
       "standards/yukkuri-library/motions/variants/lore/care_acts.py": "12c30ebc0c7547ab9fe588aa0dc969f566d59dd3",
       "standards/yukkuri-library/motions/variants/lore/carry_geometry.py": "264195091e2ee9f427dbd55c5905427be838a38c",
       "standards/yukkuri-library/motions/variants/lore/first_voyage_preview.py": "3be536b044358c9ee12f89b7236e80ab6dce68a9",
-      "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "3b39fc0d9a70debffacea15d6a776ec9c8679afa",
+      "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "9a8ad650da828e7d3023cddd3a105c02ce3bb85f",
       "standards/yukkuri-library/motions/variants/lore/page.py": "e59373a8ce98d058d8de9b4efdbd63c267444ef6",
       "standards/yukkuri-library/motions/variants/lore/preview.py": "3251067758caff74b18753e24a2e7d06f9f4be0c",
       "standards/yukkuri-library/motions/variants/lore/weather_preview.py": "8833d8b60515b1c332927b783f1da5390a054a06"
@@ -281,7 +281,7 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "3d4d008476eb09b050f85be76f0662ea2597dc71538c30496a65f58764864f9d",
+    "lore_recipe_slice": "25cf4d9fe95cd19245e52192b87824e89d953d7d6bce0fb182ab75bc0d18ed9f",
     "texture_names": "443173994e7282b0e6ab3b84c8ca285c886e470323f4d79301d688751eaf1122"
   },
   "output_slices": {
