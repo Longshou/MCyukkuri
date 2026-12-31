@@ -1,6 +1,6 @@
-"""Builds the leaf heap yukkuri lay over a dead one of their own, load by load, and the stick that stands at it.
+"""Builds the leaf heap yukkuri lay over a dead one of their own, load by load, and the stick that stands in its top.
 
-Project design (user 2026-12-30: cover the body with leaves or grass and push a stick upright for a grave). Cubes of leaves, two units
+Project design (user 2026-12-30: cover the body with leaves or grass, a stick upright in it for a grave). Cubes of leaves, two units
 wide and one high, sampling the vanilla oak and birch leaves in place at one texel per unit; a dark moss lining a quarter unit under every
 face shows through the holes of the leaves, never the body. A few flat blades of vanilla short grass stand out of it.
 
@@ -8,8 +8,8 @@ face shows through the holes of the leaves, never the body. A few flat blades of
 side, 2 round it with the face still free (half), 3 over the face, 4 the top (whole). Sized for a standard adult's body lying in the
 natural remains form (recipe.json: 0.62 high); the hat or ribbon still looks out at the top. Same frame as the body: origin on the ground
 under its middle, face toward -Z; draw it at the body's own scale.
-`leaf_grave_stick`: the vanilla stick, its icon a pixel deep as `item/generated` builds it, stood on its lower end: origin where it enters
-the ground, +Y up, 13 units long. The held stack is the same picture at the same size (client/HeldItemPresentation.held).
+`leaf_grave_stick`: the vanilla stick, its icon a pixel deep as `item/generated` builds it, stood on its lower end: origin at its
+foot, +Y up, 13 units long. The held stack is the same picture at the same size (client/HeldItemPresentation.held).
 Outputs: yukkuri_props/leaf_grave.json, yukkuri_props/leaf_grave_stick.json and their entries in yukkuri_props/index.json (owner leaf_grave).
 Usage: python leaf_grave.py [--check]
 """
