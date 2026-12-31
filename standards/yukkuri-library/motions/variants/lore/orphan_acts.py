@@ -68,16 +68,17 @@ CLIPS['torn_look_left'] = dict(base='torn_look', label='同上，自己的孩子
 # ---- the first nuzzle, one clock -----------------------------------------------------------------------------------------------------
 D = 12.4
 TOUCH, LEAN, LET = 5.35, 7.7, 11.3
-CLIPS['shy_lean'] = row('怯怯靠上去：挪一步停一停，碰一下缩回来，再整个贴上', D, [[0, 3.35, 'shy_peek'], [3.35, 7.45, 'holding_tears'], [7.45, 9.5, 'teary_smile'], [9.5, EASED, 'closed_smile']],
-    dict(height_keys=[[.5, .95], [.9, .97], [1.5, .94], [2.0, 1.02], [2.6, .97], [3.1, 1.05], [3.5, .9], [4.3, .95], [4.8, 1.0], [TOUCH, 1.12], [5.6, 1.1], [5.9, .9], [6.7, .96], [7.1, 1.0], [LEAN, 1.1], [8.4, 1.05], [8.9, 1.12], [9.4, 1.04], [9.9, 1.11], [10.5, 1.05], [LET, 1.05], [11.9, 1.0]],
-         pitch_keys=[[.5, -6], [1.1, -6], [2.0, 5], [2.4, 0], [3.1, 7], [3.5, -8], [4.4, -5], [4.9, 2], [TOUCH, 7], [5.6, 6], [5.9, -7], [6.8, 3], [LEAN, 6], [10.9, 4], [11.9, 0]],
-         yaw_keys=[[.3, 0], [.6, 22], [1.1, 14], [1.6, 0], [3.2, 0], [3.5, 26], [4.4, 18], [4.9, 0], [5.6, 0], [5.9, 14], [6.8, 0], [LEAN, 16], [8.4, 8], [8.9, 18], [9.4, 8], [9.9, 18], [10.5, 14], [LET, 14], [11.9, 0]],
-         roll_keys=[[7.1, 0], [LEAN, 7], [8.4, 3], [8.9, 8], [9.4, 3], [9.9, 8], [10.5, 7], [LET, 7], [11.9, 0]],
-         sway_keys=[[7.6, 0], [8.4, -.03], [8.9, .03], [9.4, -.03], [9.9, .03], [10.5, 0]],
-         hops=[[1.05, 1.15, 1.4, 1.5, .07, .5], [2.2, 2.3, 2.52, 2.62, .06, .5]]),
-    near=[[1.12, 0], [1.42, .32], [2.27, .32], [2.55, .66], [3.25, .66], [3.55, .36], [4.6, .36], [TOUCH, 1], [5.6, 1], [5.92, .6], [6.9, .6], [LEAN, 1], [LET, 1], [12.1, 0]], press=[[0, .02], [6.9, .02], [LEAN, .12]],
-    requires=WILD, tilt_max=16, tilt_why='a child looks up into the face of one more than twice its size', markers={'touch': TOUCH, 'lean': LEAN, 'let': LET},
-    lore=USER+'Project design: two small steps, courage lost, one quick touch of the brow, back to see whether that was allowed, and only then its whole weight on her cheek.', triggers=['orphan: the first nuzzle, the child'])
+CLIPS['shy_lean'] = row('怯怯靠上去：挪一步停一停，缩回来，碰一下，再整个贴上', D, [[0, 3.35, 'shy_peek'], [3.35, 7.45, 'holding_tears'], [7.45, 9.5, 'teary_smile'], [9.5, EASED, 'closed_smile']],
+    dict(height_keys=[[.5, .95], [.9, .97], [1.5, .94], [2.0, 1.03], [2.6, .97], [3.1, 1.07], [3.5, .9], [4.3, .95], [4.8, 1.0], [TOUCH, 1.13], [5.6, 1.1], [5.9, .9], [6.7, .96], [7.1, 1.0], [LEAN, 1.1], [8.4, 1.03], [8.9, 1.13], [9.4, 1.03], [9.9, 1.12], [10.5, 1.05], [LET, 1.05], [11.9, 1.0]],
+         pitch_keys=[[.5, -7], [1.1, -6], [2.0, 5], [2.4, 0], [3.1, 8], [3.5, -9], [4.4, -5], [4.9, 2], [TOUCH, 7], [5.6, 6], [5.9, -8], [6.8, 4], [LEAN, 6], [10.9, 4], [11.9, 0]],
+         yaw_keys=[[.3, 0], [.6, -26], [1.1, -14], [1.6, 0], [3.2, 0], [3.5, -34], [4.4, -26], [4.9, -6], [5.6, -6], [5.9, -20], [6.8, 0], [LEAN, -24], [8.4, -14], [8.9, -28], [9.4, -14], [9.9, -28], [10.5, -24], [LET, -24], [11.9, 0]],
+         roll_keys=[[7.1, 0], [LEAN, -7], [8.4, -3], [8.9, -8], [9.4, -3], [9.9, -8], [10.5, -7], [LET, -7], [11.9, 0]],
+         reach_keys=[[3.3, 0], [3.52, -.2], [4.6, -.2], [5.2, 0], [5.6, 0], [5.92, -.1], [6.9, -.1], [7.6, 0]],
+         hops=[[1.05, 1.15, 1.4, 1.5, .09, .5], [2.2, 2.3, 2.52, 2.62, .09, .5], [3.28, 3.34, 3.52, 3.62, .05, .4], [5.64, 5.7, 5.9, 6.0, .06, .4]]),
+    near=[[4.6, 0], [TOUCH, 1], [5.62, 1], [5.92, 0], [6.9, 0], [LEAN, 1], [LET, 1], [12.1, 0]], press=[[0, .02], [6.9, .02], [LEAN, .12]],
+    requires=WILD, tilt_max=16, tilt_why='a child looks up into the face of one more than twice its size', markers={'step': 1.15, 'stepped': 1.4, 'step_again': 2.3, 'stepped_again': 2.52, 'touch': TOUCH, 'lean': LEAN, 'let': LET},
+    travel=.5, game_parameters=['travel'],
+    lore=USER+'Project design: two small steps, courage lost, one quick touch of the brow, back to see whether that was allowed, and only then its whole weight on her cheek. The body itself moves only between step and stepped and between step_again and stepped_again, by `travel` (its own heights) each time.', triggers=['orphan: the first nuzzle, the child'])
 CLIPS['shy_lean_met'] = row('等它靠过来：放低身子、侧过脸，贴上后轻轻回压', D, [[0, LEAN, 'quiet_content'], [LEAN, EASED, 'closed_smile']],
     dict(height_keys=[[.6, 1.03], [1.3, .99], [2.6, 1.02], [3.6, 1.0], [4.7, .9], [TOUCH, .905], [5.6, .89], [6.4, .905], [7.2, .9], [8.1, .885], [9.0, .91], [9.9, .89], [10.8, .915], [LET, .92], [12.0, 1.02]],
          pitch_keys=[[.6, -3], [3.6, -4], [4.7, -9], [LEAN, -9], [LET, -8], [12.0, 0]], yaw_keys=[[3.6, 0], [4.7, 20], [7.2, 20], [LEAN, 16], [8.9, 21], [9.9, 15], [10.8, 19], [LET, 18], [12.0, 0]],
@@ -88,24 +89,24 @@ CLIPS['shy_lean_met'] = row('等它靠过来：放低身子、侧过脸，贴上
 D = 7.8
 
 
-def sniffs(start, base, deep, n=3, gap=.24):
+def sniffs(start, base, deep, n=3, gap=.26):
     """`n` quick drawings of breath from `start`: the face dips to it and off again."""
     return dict(pitch_keys=[k for i in range(n) for k in ([start+gap*i, base], [start+gap*(i+.45), base-deep])]+[[start+gap*n, base]],
-                height_keys=[k for i in range(n) for k in ([start+gap*i, .99], [start+gap*(i+.45), .94])]+[[start+gap*n, .99]])
+                height_keys=[k for i in range(n) for k in ([start+gap*i, 1.0], [start+gap*(i+.45), .93])]+[[start+gap*n, 1.0]])
 
 
 CLIPS['sniff_over'] = row('围着新来的闻一圈，歪头想想', D, [[0, 5.5, 'curious'], [5.5, EASED, 'thinking']],
-    sniffs(1.1, -2, 6), sniffs(2.75, -2, 6), dict(height_keys=[[3.75, .95], [4.15, 1.17], [4.3, 1.13], [4.45, 1.17], [4.6, 1.13], [4.75, 1.16], [5.3, .95], [5.8, 1.03], [7.1, 1.02]],
-         pitch_keys=[[.5, 3], [3.8, -4], [4.15, 5], [4.75, 5], [5.3, -2], [5.8, 2], [7.2, 2]],
-         yaw_keys=[[.45, 0], [1.0, 24], [1.9, 24], [2.65, -24], [3.5, -24], [4.1, 0]], sway_keys=[[.45, 0], [1.0, .3], [1.9, .3], [2.65, -.3], [3.5, -.3], [4.1, 0]],
-         roll_keys=[[5.4, 0], [5.9, 9], [6.5, 9], [6.95, -7], [7.3, -7]],
-         hops=[[.4, .5, .85, 1.0, .06, .5], [1.98, 2.06, 2.5, 2.62, .06, .5]]),
-    near=[[.45, 0], [1.0, .62], [4.9, .62], [5.4, .1], [7.2, .1]], requires=WILD, markers={'sniff': 1.1, 'sniff_again': 2.75, 'top': 4.15, 'judge': 5.5},
+    sniffs(1.1, 0, 7), sniffs(2.85, 0, 7), dict(height_keys=[[3.8, .95], [4.15, 1.19], [4.3, 1.13], [4.45, 1.19], [4.6, 1.13], [4.75, 1.18], [5.3, .95], [5.8, 1.03], [7.1, 1.02]],
+         pitch_keys=[[.5, 3], [3.8, -4], [4.15, 6], [4.75, 6], [5.3, -2], [5.8, 2], [7.2, 2]],
+         yaw_keys=[[.45, 0], [1.0, 30], [1.95, 30], [2.75, -30], [3.65, -30], [4.1, 0]], sway_keys=[[.45, 0], [1.0, .42], [1.95, .42], [2.75, -.42], [3.65, -.42], [4.1, 0]],
+         roll_keys=[[5.4, 0], [5.9, 9], [6.5, 9], [6.95, -8], [7.3, -8]],
+         hops=[[.4, .5, .85, 1.0, .07, .5], [1.98, 2.06, 2.36, 2.44, .07, .5], [2.44, 2.5, 2.72, 2.8, .05, .4], [4.85, 4.93, 5.2, 5.32, .06, .5]]),
+    near=[[.45, 0], [1.0, .55], [1.98, .55], [2.36, .25], [2.75, .55], [3.7, .55], [4.1, .45], [4.85, .45], [5.25, 0]], requires=WILD, markers={'sniff': 1.1, 'sniff_again': 2.85, 'top': 4.15, 'judge': 5.5},
     lore=USER+'wiki/setting/ornament.md: they know each other by the ornament, so the last sniff goes up to it. Project design; what it thinks of the newcomer is the next act, not this one.', triggers=['orphan: brought home, a child of the house'])
 CLIPS['sniffed_over'] = row('被闻的那只：缩着躲来躲去，最后抬头看看', D, [[0, 5.3, 'confused_small'], [5.3, EASED, 'look_up_curious']],
-    dict(height_keys=[[.8, .93], [1.9, .92], [2.2, .97], [2.7, .92], [3.6, .92], [4.1, .885], [4.8, .885], [5.4, 1.06], [6.0, 1.03], [6.5, 1.07], [7.2, 1.02]],
-         pitch_keys=[[.8, 4], [1.9, 3], [2.75, 4], [3.6, 3], [4.1, -7], [4.8, -7], [5.4, 5], [7.2, 4]], yaw_keys=[[.6, 0], [1.1, 16], [1.95, 16], [2.75, -16], [3.6, -16], [4.1, 0]],
-         roll_keys=[[.6, 0], [1.1, -6], [1.95, -6], [2.75, 6], [3.6, 6], [4.1, 0], [5.7, 0], [6.0, 3], [6.4, -3], [6.8, 0]], sway_keys=[[.6, 0], [1.1, .07], [1.95, .07], [2.75, -.07], [3.6, -.07], [4.1, 0]]),
+    dict(height_keys=[[.8, .94], [1.9, .92], [2.3, .98], [2.75, .92], [3.65, .92], [4.1, .885], [4.8, .885], [5.4, 1.08], [6.0, 1.03], [6.5, 1.08], [7.2, 1.02]],
+         pitch_keys=[[.8, 4], [1.9, 3], [2.75, 4], [3.65, 3], [4.1, -8], [4.8, -8], [5.4, 6], [7.2, 4]], yaw_keys=[[.6, 0], [1.1, 24], [1.95, 24], [2.75, -24], [3.65, -24], [4.1, 0]],
+         roll_keys=[[.6, 0], [1.1, -7], [1.95, -7], [2.75, 7], [3.65, 7], [4.1, 0], [5.7, 0], [6.0, 4], [6.4, -4], [6.8, 0]], sway_keys=[[.6, 0], [1.1, .1], [1.95, .1], [2.75, -.1], [3.65, -.1], [4.1, 0]]),
     requires=WILD, lore=USER+'The newcomer under sniff_over, on the same clock: it leans from the nose on either side, ducks under it and comes up to see what they say.', triggers=['orphan: brought home, the orphan'])
 
 # ---- refused ------------------------------------------------------------------------------------------------------------------------
