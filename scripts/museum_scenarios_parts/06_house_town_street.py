@@ -1585,7 +1585,7 @@ add('exam_caught', 'town', '检查时看出有孕', '检查时看出有孕',
     '站在屏风北边右键考官，让他先走到窝边查看银章灵梦。看考官收章后再查看双亲的档案和手册。',
     '报名后约十秒', [*exam_hall(), *brood_parents('exam_caught'), box(-1, 0, 1, 1, 1, 1, 'minecraft:oak_planks')],
     late=[_PENDING_BROOD], give=['minecraft:emerald 4', 'mcyukkuri:field_notebook'], env={'time': 'dawn'}, vantage=(0, -2, 0),
-    smoke=dict(ticks=240, commands=[(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('pet', 'father'), (20, _owner_to(0, 4)),
+    smoke=dict(ticks=240, commands=[(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('pet', 'father'), (20, _owner_to(0, -2)),
                                     (45, f'yukkuri scenario certify {sel("judge")} {sel("pet")}'), (235, 'yukkuri scenario tool_operator leave')],
                expect=[r'\[badge\].*pending brood=', r'mother_grade=SILVER father_grade=BRONZE', r'\[exam\].*action=look target=GOLD',
                        *(rf'disqualified cause=exam .*parent={_uuid_text("exam_caught", role)} .*evidence=pregnancy .*observed=40'
