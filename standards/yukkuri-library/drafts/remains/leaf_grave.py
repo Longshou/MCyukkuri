@@ -1,6 +1,6 @@
-"""Builds the leaf heap yukkuri lay over a dead one of their own, load by load, and the stick that stands in its top.
+"""Builds the leaf heap yukkuri lay over a dead one of their own, load by load, and the stick that stands in its top or at its edge.
 
-Project design (user 2026-12-30: cover the body with leaves or grass, a stick upright in it for a grave). Cubes of leaves, two units
+Project design (user 2026-12-30: cover the body with leaves or grass, a stick upright for a grave). Cubes of leaves, two units
 wide and one high, sampling the vanilla oak and birch leaves in place at one texel per unit; a dark moss lining a quarter unit under every
 face shows through the holes of the leaves, never the body. A few flat blades of vanilla short grass stand out of it.
 

@@ -87,11 +87,27 @@ CLIPS['grave_stick'] = row('把木棍抛上去，插在叶堆上立住', 4.4, [[
          pitch_keys=[[.35, -2], [.6, 0], [.95, -5], [1.15, 7], [1.45, 5], [1.75, 8], [2.0, 5], [2.15, 2], [2.45, 5], [2.9, 4], [3.4, -8], [3.9, -8]],
          roll_keys=[[.4, 7], [.95, -9], [1.15, 5], [1.5, 0]], yaw_keys=[[.4, -8], [.95, 10], [1.15, 0]], sway_keys=[[.4, .05], [.95, -.06], [1.15, 0]], reach_keys=[[.6, 0], [.95, -.04], [1.15, .1], [1.45, -.05], [2.0, 0]],
          hops=[[.95, 1.06, 1.34, 1.5, .1, .3]]),
-    requires=['stick_mouth'], markers={'swing': .6, 'release': 1.15, 'land': 2.0, 'free': 2.7},
-    stick=dict(length=13., grip=1.5, thick=.35, release=1.15, land=2.0, free=2.7, fall=110., turns=1, depth=3.2, quiver=7., calm=5.5, touch=.6, deep=.5),
+    requires=['stick_mouth'], markers={'release': 1.15, 'land': 2.0, 'free': 2.7},
+    stick=dict(length=13., grip=1.5, thick=.35, release=1.15, land=2.0, free=2.7, held=[[0, 1.15]], fall=110., turns=1, depth=3.2, quiver=7., calm=5.5, touch=.6, deep=.5),
     side=.1, hole=1.655, sunk=-.6, lean=6., game_parameters=['side', 'hole', 'sunk', 'lean'],
-    lore=USER+'User 2026-12-31: nobody steps on the grave, the stick is tossed up and stands in the top of the leaves. In her lips until `release`, in the air until `land`, quivering in the leaves until `free`, the heap\'s from then on. It stands `side` to her side (+X) and `hole` before her middle, its foot `sunk` under the ground: negative, so that much above it, inside the leaves (heights of a standard adult); it leans `lean` degrees away from her. The middle of the heap lies .78 heights behind the stick, the hat of the dead one between them and its far side.',
+    lore=USER+'User 2026-12-31: nobody steps on the grave, the stick is tossed up and stands in the top of the leaves. In her lips until `release`, in the air until `land`, quivering in the leaves until `free`, the heap\'s from then on. It stands `side` to her side (+X) and `hole` before her middle, its foot `sunk` under the ground: negative, so that much above it, inside the leaves (heights of a standard adult); it leans `lean` degrees away from her. The middle of the heap lies .78 heights behind the stick.',
     triggers=['farewell: the stick in the leaves over the covered body'])
+
+# The other way: the stick planted at the foot of the heap.
+P = [[6.6, 6.9], [7.35, 7.65], [8.1, 8.4]]
+CLIPS['grave_stick_plant'] = row('用嘴把木棍立起来、压进土里', 11.2, [[0, 6.35, 'holding_tears'], [6.35, 8.7, 'squeezed_frown'], [8.7, EASED, 'teary']],
+    dict(height_keys=[[.55, .84], [.75, .95], [1.25, .97], [1.5, .84], [1.7, .86], [2.2, 1.12], [2.75, 1.06], [3.2, 1.0], [3.65, .84], [3.9, .86], [4.2, .93], [4.5, .86], [4.8, .94], [5.1, .85], [5.4, .93], [5.7, .85], [6.05, .98], [6.35, 1.05],
+                      *[k for a, b in P for k in ([a, 1.06], [b, .83])], [7.1, .86], [7.85, .86], [8.6, .9], [8.85, 1.08], [9.45, 1.12], [9.75, 1.1], [10.1, .97], [10.6, 1.0]],
+         pitch_keys=[[.55, -10], [.8, -3], [1.2, -3], [1.5, -10], [1.75, -8], [2.2, 7], [2.8, 4], [3.2, 0], [3.65, -10], [3.9, -9], [5.75, -9], [6.1, -5], [6.45, -3], *[k for a, b in P for k in ([a, -3], [b, -6])], [8.65, -3], [9.1, 5], [9.7, 4], [10.2, -5], [10.6, -4]],
+         yaw_keys=[[1.75, 0], [2.4, 36], [3.2, 0]], roll_keys=[[.75, 0], [.95, 4], [1.2, 0], [4.15, 0], [4.5, 3], [4.8, 0], [5.1, -3], [5.4, 0], [5.7, 3], [6.05, 0], [8.65, 0], [8.95, 2], [9.25, 0]],
+         sway_keys=[[.75, 0], [1.2, -.6], [1.75, -.6], [2.4, -.3], [3.2, -.6], [9.45, -.6], [10.2, 0]],
+         reach_keys=[[.55, .04], [.8, 0], [1.5, .04], [1.8, 0], [2.4, -.2], [3.2, -.46], [3.95, -.46], [4.15, -.44], [4.5, -.18], [4.8, -.18], [5.1, .09], [5.4, .09], [5.7, .36], [5.95, .34], [6.4, .495], [6.6, .5], [6.9, .39], [7.1, .4], [7.35, .5], [7.65, .39], [7.85, .4], [8.1, .5], [8.4, .385], [8.6, .415], [8.85, .44], [9.1, .468], [9.42, .468], [10.2, 0]],
+         hops=[[.72, .8, 1.05, 1.18, .08, .4], [2.42, 2.5, 2.72, 2.8, .05, .4], [2.84, 2.9, 3.1, 3.18, .04, .4], [9.45, 9.55, 9.8, 9.88, .08, .4], [9.88, 9.94, 10.12, 10.2, .05, .4]]),
+    requires=['stick_mouth'], markers={'set_down': .6, 'take': 1.55, 'swing': 1.8, 'swung': 2.8, 'down': 3.7, 'hole': 5.7, 'bite': 6.45, 'press': 6.9, 'press_again': 7.65, 'pressed': 8.4, 'release': 9.4, 'land': 9.4, 'free': 9.4},
+    stick=dict(length=13., grip=1.5, thick=.35, heap=[[2.0, 2.6], [4.0, 5.0], [6.0, 7.0]], bite_end=.7, set_down=.6, take=1.55, swing=1.8, swung=2.8, down=3.7, bite=6.45, presses=P, sunk=5.2, straight=8.6, lean=6., free=9.4, held=[[0, .6], [1.55, 3.7], [6.45, 9.4]], touch=.6, deep=.5),
+    sunk=round(5.2/9.6, 4), game_parameters=['side', 'hole', 'sunk', 'lean'],
+    lore=USER+'Project design: a mouth two units over the ground cannot lift a stick upright, so she lays it down, bites it again at its end, swings the far end onto the heap, shoves the near end in until it leans steep, bites it, bears down three times with all her weight and draws it straight. It stands `side` to her side (+X) and `hole` before her middle, `sunk` deep (body heights, the first two measured on each build by stick.py), and still leans `lean` degrees to the heap. The other way beside grave_stick (user 2026-12-31: keep both). Release, land and free are one moment here: she holds it until it stands.',
+    triggers=['farewell: the stick beside the covered body, planted'])
 
 # Standing before it.
 CLIPS['grave_vigil'] = row('站在坟前不动', 7.2, [[0, 3.0, 'teary'], [3.0, 5.6, 'squeezed_frown'], [5.6, 7.2, 'teary']],
