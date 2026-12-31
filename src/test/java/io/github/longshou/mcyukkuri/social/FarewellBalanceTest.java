@@ -116,4 +116,28 @@ class FarewellBalanceTest {
         assertFalse(FarewellBalance.migrationMayDepart(true, false));
         assertFalse(FarewellBalance.migrationMayDepart(false, true));
     }
+
+    @Test void clipOffsetTurnsWithTheBodyAsTheModelDoes() {
+        // Facing south (yaw 0) what lies before her is at +Z, and model +X comes out toward -X.
+        double[] south = FarewellBalance.clipOffset(0.5, 2.0, 0);
+        assertEquals(-0.5, south[0], 1e-9);
+        assertEquals(2.0, south[1], 1e-9);
+        // Facing west (yaw 90): before her is -X.
+        double[] west = FarewellBalance.clipOffset(0.5, 2.0, 90);
+        assertEquals(-2.0, west[0], 1e-9);
+        assertEquals(-0.5, west[1], 1e-9);
+    }
+
+    @Test void stickWayFollowsTemperAndBodyBeforeChance() {
+        for (double roll : new double[] {0, 0.5, 0.999}) {
+            // Quick, strong and bold: tossed. Patient, worn out, clumsy or small: planted.
+            assertTrue(FarewellBalance.tossesStick(0.1, 85, 70, 60, 1.0, roll));
+            assertFalse(FarewellBalance.tossesStick(0.9, 85, 50, 60, 1.0, roll));
+            assertFalse(FarewellBalance.tossesStick(0.4, 25, 40, 60, 1.0, roll));
+            assertFalse(FarewellBalance.tossesStick(0.3, 70, 50, 10, 1.0, roll));
+            assertFalse(FarewellBalance.tossesStick(0.1, 85, 70, 60, 0.6, roll));
+        }
+        assertTrue(FarewellBalance.tossFits(1.0, 1.0));
+        assertFalse(FarewellBalance.tossFits(0.5, 1.0));
+    }
 }

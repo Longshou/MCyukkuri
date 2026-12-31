@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.body;
 
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -154,7 +155,9 @@ public final class RemainsRot {
         if (!data.hasUUID("Identity")) return base;
         var dead = data.getUUID("Identity");
         double closeness = Bonds.corpseCloseness(observer, dead, data.hasUUID("Partner") ? data.getUUID("Partner") : null);
-        double grief = observer.cannibalism().guards(remains) ? 1 : switch (observer.mind().feeling().griefStageFor(dead)) {
+        // Watching over it, or doing something about it (social/FarewellLife), she bears it as in the first grief.
+        double grief = observer.cannibalism().guards(remains)
+                || observer.component(YukkuriComponents.FAREWELL).tends(dead) ? 1 : switch (observer.mind().feeling().griefStageFor(dead)) {
             case ONSET, PEAK -> 1;
             case EASING -> .55;
             case FADING -> .20;

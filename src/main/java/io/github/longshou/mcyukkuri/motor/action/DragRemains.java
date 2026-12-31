@@ -31,7 +31,7 @@ public final class DragRemains implements Action {
     private int pullStart, pullEnd, againStart, againEnd, cycleTicks;
     private double travelPerTick, againPerTick;
     private double backX, backZ;
-    private int t, stalled;
+    private int t, stalled, capTicks;
     private long startTick;
     private Vec3 origin;
 
@@ -82,6 +82,8 @@ public final class DragRemains implements Action {
         backX = dir.x;
         backZ = dir.z;
         startTick = body.level().getGameTime();
+        double left = Math.max(0, clearDistance - target.position().subtract(origin).horizontalDistance());
+        capTicks = cycleTicks * ((int) Math.ceil(left / Math.max(.01, travel + again)) + 6);
         t = 0;
         stalled = 0;
     }
@@ -93,7 +95,7 @@ public final class DragRemains implements Action {
         }
         double dist = target.position().subtract(origin).horizontalDistance();
         if (dist >= clearDistance) return new Outcome.Done("cleared dist=" + String.format(Locale.ROOT, "%.2f", dist));
-        if (t >= cycleTicks * 28) return new Outcome.Done("drag_cap dist=" + String.format(Locale.ROOT, "%.2f", dist));
+        if (t >= capTicks) return new Outcome.Done("drag_cap dist=" + String.format(Locale.ROOT, "%.2f", dist));
 
         // Face the corpse while moving backward away from the death spot.
         Motor.face(body, SurfaceApproach.yaw(body.position(), target.position()));

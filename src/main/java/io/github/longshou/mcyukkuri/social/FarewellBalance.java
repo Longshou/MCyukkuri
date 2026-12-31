@@ -19,8 +19,8 @@ public final class FarewellBalance {
     public static final float STOP_DANGER = 0.55f, BLOCK_DANGER = 0.75f;
     /** Number of real leaf/grass loads that finish the leaf heap (matches {@code yukkuri_props/leaf_grave.json} units 1..4). */
     public static final int LEAF_LOADS = 4;
-    /** Horizontal distance (blocks) a cleared corpse is dragged away from its death spot / home. */
-    public static final double CLEAR_DISTANCE = 12.0;
+    /** Horizontal distance (blocks) a cleared corpse is dragged away from its death spot. */
+    public static final double CLEAR_DISTANCE = 6.0;
     /** Minimum choice score for either farewell act to beat doing nothing. */
     public static final double MIN_CHOICE_SCORE = 0.35;
 
@@ -66,6 +66,48 @@ public final class FarewellBalance {
     ) {}
 
     public record Decision(Choice choice, double clearScore, double buryScore, boolean waitMigration) {}
+
+    // ---- where the clips put things, in heights of the body that plays them (lore/grave_acts.py) ---------------------------------
+
+    /** A standard adult is 9.6 model units high; this is that in blocks at render scale 1. */
+    public static final double BODY_HEIGHT = 9.6 / 16.0;
+    /** The heap's middle before her: where {@code grave_lay} throws to, and the one stand both stick clips share. */
+    public static final double LAY_AHEAD = 2.02, STICK_AHEAD = 2.44;
+    /** The child's leaf falls short, and the stain the tongue reaches. */
+    public static final double SMALL_LAY_AHEAD = 1.5, WIPE_AHEAD = 0.79;
+
+    /**
+     * World offset (x, z) of a point the clip places {@code side} toward model +X and {@code ahead} before a body facing
+     * {@code yaw} degrees: the same turn the renderer gives the model (180 - yaw about +Y, the face toward model -Z).
+     */
+    public static double[] clipOffset(double side, double ahead, double yaw) {
+        double turn = Math.toRadians(180 - yaw), cos = Math.cos(turn), sin = Math.sin(turn);
+        return new double[] {side * cos - ahead * sin, -side * sin - ahead * cos};
+    }
+
+    /**
+     * Whether she tosses the grave stick up onto the heap instead of planting it beside: the quick and strong toss, the patient,
+     * the tired, the clumsy and the small go the long careful way. {@code roll} (0..1) only decides the ones in between.
+     *
+     * @param patient      temperament, 0..1
+     * @param energy       0..100
+     * @param boldness     0..100
+     * @param intelligence 0..100, low is clumsy
+     * @param size         render scale against a standard adult
+     */
+    public static boolean tossesStick(double patient, float energy, int boldness, int intelligence, double size, double roll) {
+        double urge = 0.55 * (1 - clamp01(patient))
+                + 0.30 * clamp01((energy - 30) / 50.0)
+                + 0.15 * clamp01(boldness / 100.0)
+                - 0.35 * clamp01((50 - intelligence) / 35.0)
+                - 1.2 * Math.max(0, 0.95 - size);
+        return urge + 0.2 * (roll - 0.5) > 0.45;
+    }
+
+    /** The clips put a tossed stick at a height fitted to a heap of her own size; on a much bigger or smaller one it would hang or vanish. */
+    public static boolean tossFits(double heapScale, double size) {
+        return Math.abs(heapScale - size) <= 0.25 * size;
+    }
 
     public static Decision weigh(Inputs in) {
         if (!in.adult() || in.baby() || in.weak()

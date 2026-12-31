@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Burial retains the identity, source size and real leaf/stick materials; breaking a grave never mints another body. */
 public final class GraveBlockEntity extends BlockEntity {
@@ -29,7 +30,8 @@ public final class GraveBlockEntity extends BlockEntity {
     private CompoundTag remains=new CompoundTag();
     private ListTag materials=new ListTag();
     private boolean smoothed,noStick;
-    private float stickSide=-0.6f,stickHole=0.9359f,stickSunk=0.5417f,stickLean=6f;
+    /** Where the stick's foot stands from the block's bottom centre, the way its placer faced, its lean away from them and size. */
+    private float stickX,stickY,stickZ,stickYaw,stickLean,stickScale=1;
 
     public GraveBlockEntity(BlockPos pos,BlockState state){super(ModBlocks.GRAVE_ENTITY.get(),pos,state);}
     public float sourceScale(){float value=remains.contains("SourceScale")?remains.getFloat("SourceScale"):1;return Float.isFinite(value)?Math.clamp(value,.05f,4f):1;}
@@ -39,10 +41,12 @@ public final class GraveBlockEntity extends BlockEntity {
     public boolean smoothed(){return smoothed;}
     public boolean noStick(){return noStick;}
     public boolean finished(){return !isLeafGrave()||loads()>=FarewellBalance.LEAF_LOADS;}
-    public float stickSide(){return stickSide;}
-    public float stickHole(){return stickHole;}
-    public float stickSunk(){return stickSunk;}
+    public float stickX(){return stickX;}
+    public float stickY(){return stickY;}
+    public float stickZ(){return stickZ;}
+    public float stickYaw(){return stickYaw;}
     public float stickLean(){return stickLean;}
+    public float stickScale(){return stickScale;}
     public UUID identity(){return remains.hasUUID("Identity")?remains.getUUID("Identity"):null;}
     public UUID partner(){return remains.hasUUID("Partner")?remains.getUUID("Partner"):null;}
     public int materialCount(){return materials.size();}
@@ -80,16 +84,25 @@ public final class GraveBlockEntity extends BlockEntity {
         sync();
     }
 
-    /** Places one real stick into this leaf grave using the burying clip's own parameters. */
-    public boolean addStick(ItemStack realStick,float side,float hole,float sunk,float lean){
+    /** A child's own leaf beside the heap: it is part of the grave, but the heap does not grow by it. */
+    public boolean addOffering(ItemStack realLeaf){
+        if(level==null||level.isClientSide||realLeaf.isEmpty()||!isLeafGrave())return false;
+        materials.add(realLeaf.copyWithCount(1).save(level.registryAccess()));
+        setChanged();
+        GameplayLog.world((ServerLevel)level,"remains","leaf grave offering grave={} identity={}",worldPosition.toShortString(),identity());
+        return true;
+    }
+
+    /** Stands one real stick where the placing clip left it ({@code foot}: from the block's bottom centre). */
+    public boolean addStick(ItemStack realStick,Vec3 foot,float yaw,float lean,float scale){
         if(level==null||level.isClientSide||realStick.isEmpty()||!isLeafGrave()||hasStick())return false;
         materials.add(realStick.copyWithCount(1).save(level.registryAccess()));
-        stickSide=side;stickHole=hole;stickSunk=sunk;stickLean=lean;
+        stickX=(float)foot.x;stickY=(float)foot.y;stickZ=(float)foot.z;stickYaw=yaw;stickLean=lean;stickScale=scale;
         level.setBlockAndUpdate(worldPosition,getBlockState().setValue(GraveBlock.STICK,true));
         setChanged();
         level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);
-        GameplayLog.world((ServerLevel)level,"remains","leaf grave stick placed grave={} identity={} side={} hole={} sunk={} lean={}",
-                worldPosition.toShortString(),identity(),side,hole,sunk,lean);
+        GameplayLog.world((ServerLevel)level,"remains","leaf grave stick placed grave={} identity={} foot={} yaw={} lean={} scale={}",
+                worldPosition.toShortString(),identity(),foot,yaw,lean,scale);
         return true;
     }
 
@@ -141,8 +154,11 @@ public final class GraveBlockEntity extends BlockEntity {
         if(!materials.isEmpty())tag.put("Materials",materials.copy());
         if(smoothed)tag.putBoolean("Smoothed",true);
         if(noStick)tag.putBoolean("NoStick",true);
-        tag.putFloat("StickSide",stickSide);tag.putFloat("StickHole",stickHole);
-        tag.putFloat("StickSunk",stickSunk);tag.putFloat("StickLean",stickLean);
+        saveStick(tag);
+    }
+    private void saveStick(CompoundTag tag){
+        tag.putFloat("StickX",stickX);tag.putFloat("StickY",stickY);tag.putFloat("StickZ",stickZ);
+        tag.putFloat("StickYaw",stickYaw);tag.putFloat("StickLean",stickLean);tag.putFloat("StickScale",stickScale);
     }
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries){
         super.loadAdditional(tag,registries);
@@ -150,17 +166,15 @@ public final class GraveBlockEntity extends BlockEntity {
         materials=tag.getList("Materials",Tag.TAG_COMPOUND).copy();
         smoothed=tag.getBoolean("Smoothed");
         noStick=tag.getBoolean("NoStick");
-        if(tag.contains("StickSide"))stickSide=tag.getFloat("StickSide");
-        if(tag.contains("StickHole"))stickHole=tag.getFloat("StickHole");
-        if(tag.contains("StickSunk"))stickSunk=tag.getFloat("StickSunk");
-        if(tag.contains("StickLean"))stickLean=tag.getFloat("StickLean");
+        stickX=tag.getFloat("StickX");stickY=tag.getFloat("StickY");stickZ=tag.getFloat("StickZ");
+        stickYaw=tag.getFloat("StickYaw");stickLean=tag.getFloat("StickLean");
+        stickScale=tag.contains("StickScale")?tag.getFloat("StickScale"):1;
     }
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries){
         var tag=new CompoundTag();
         tag.put("Remains",remains.copy());
         tag.putBoolean("Smoothed",smoothed);
-        tag.putFloat("StickSide",stickSide);tag.putFloat("StickHole",stickHole);
-        tag.putFloat("StickSunk",stickSunk);tag.putFloat("StickLean",stickLean);
+        saveStick(tag);
         return tag;
     }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}

@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -37,6 +39,8 @@ public final class GraveBlock extends Block implements EntityBlock {
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(FACING,LEAF,LOADS,STICK);}
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new GraveBlockEntity(pos,state);}
+    /** Nobody steps or jumps on a grave: routes go round it. */
+    @Override public PathType getBlockPathType(BlockState state,BlockGetter level,BlockPos pos,Mob mob){return PathType.BLOCKED;}
 
     /** The head end of the mound, where the marker stands: away from the burier. */
     public static Direction head(BlockState state){return state.getValue(FACING).getOpposite();}

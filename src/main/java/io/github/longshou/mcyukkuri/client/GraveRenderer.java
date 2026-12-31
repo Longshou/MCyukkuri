@@ -13,13 +13,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
  * in 1–4 units ({@code leaf_grave}) with its optional data-bound leaning stick ({@code leaf_grave_stick}).
  */
 public final class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity>{
-    /** Stick mesh authored length in model units (yukkuri_props/leaf_grave_stick.json bounds Y 0..13). */
-    private static final float STICK_HEIGHT = 13f;
-    /** Body height in model units used by grave_stick parameters (standards/yukkuri-library/motions/variants/lore/grave_acts.py). */
-    private static final float REF_HEIGHT = 9.6f;
-    /** Heap edge offset behind the stick hole in model units (wp-grave-look-1230 report). */
-    private static final float HEAP_EDGE_BEHIND = 2.4f;
-
     public GraveRenderer(BlockEntityRendererProvider.Context context){}
     @Override public void render(GraveBlockEntity grave,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         var state=grave.getBlockState();
@@ -33,19 +26,6 @@ public final class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity
             pose.scale(scale,scale,scale);
             PropModels.render("leaf_grave",units,pose,buffers,light,overlay);
             pose.popPose();
-            if(state.getValue(GraveBlock.STICK)){
-                float stickHeight=PropModels.has("leaf_grave_stick")?PropModels.height("leaf_grave_stick")*16f:STICK_HEIGHT;
-                float sunk=grave.stickSunk()*REF_HEIGHT/16f*scale;
-                float holeX=(Math.max(grave.stickHole()*REF_HEIGHT*.5f,6f)+HEAP_EDGE_BEHIND)/16f*scale;
-                float sideZ=grave.stickSide()*REF_HEIGHT*.5f/16f*scale;
-                pose.pushPose();
-                pose.translate(holeX,-sunk,sideZ);
-                pose.mulPose(Axis.ZP.rotationDegrees(grave.stickLean()));
-                float s=Math.max(.5f,scale);
-                pose.scale(s,s,s);
-                PropModels.render("leaf_grave_stick",0,pose,buffers,light,overlay);
-                pose.popPose();
-            }
         }else{
             float marker=GraveBlock.markerScale(scale);
             pose.pushPose();pose.scale(scale,scale,scale);PropModels.render("burial_mound",8,pose,buffers,light,overlay);pose.popPose();
@@ -53,5 +33,16 @@ public final class GraveRenderer implements BlockEntityRenderer<GraveBlockEntity
             PropModels.render("grave_marker",8,pose,buffers,light,overlay);
         }
         pose.popPose();
+        if(state.getValue(GraveBlock.LEAF)&&state.getValue(GraveBlock.STICK)){
+            // The very place the placing clip left it: its foot, the way its placer faced, leaning away from them.
+            pose.pushPose();
+            pose.translate(.5+grave.stickX(),grave.stickY(),.5+grave.stickZ());
+            pose.mulPose(Axis.YP.rotationDegrees(180-grave.stickYaw()));
+            pose.mulPose(Axis.XP.rotationDegrees(-grave.stickLean()));
+            float size=grave.stickScale();
+            pose.scale(size,size,size);
+            PropModels.render("leaf_grave_stick",0,pose,buffers,light,overlay);
+            pose.popPose();
+        }
     }
 }

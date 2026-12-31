@@ -4652,11 +4652,23 @@
       ]
     },
     "behavior_grave_stick": {
-      "name": ["插木棍立坟", "用嘴把木棍压进土里立在叶坟旁"],
+      "name": ["抛起木棍立坟", "衔住木棍甩头抛上去，看它插在叶堆顶上"],
       "loop": false,
       "steps": [
         {
           "clip": "grave_stick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "holding_tears"], [1.15, "teary"], [3.0, "squeezed_frown"]]
+        }
+      ]
+    },
+    "behavior_grave_stick_plant": {
+      "name": ["插木棍立坟", "用嘴把木棍压进土里立在叶坟旁"],
+      "loop": false,
+      "steps": [
+        {
+          "clip": "grave_stick_plant",
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "holding_tears"], [6.35, "squeezed_frown"], [8.7, "teary"]]
@@ -11549,6 +11561,7 @@
     "grave_lay_small": "behavior_grave_lay_small",
     "grave_smooth": "behavior_grave_smooth",
     "grave_stick": "behavior_grave_stick",
+    "grave_stick_plant": "behavior_grave_stick_plant",
     "grave_vigil": "behavior_grave_vigil",
     "grave_last_look": "behavior_grave_last_look",
     "parting_gaze": "behavior_parting_gaze",

@@ -9,12 +9,18 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -23,76 +29,88 @@ import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.motor.action.DragRemains;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.settlement.Migration;
 import io.github.longshou.mcyukkuri.settlement.PlantBedding;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Self-driven farewell to a dead relative after the first grief (user 2026-12-30):
- * either sadly clear the body and its ground trace away, or cover it with real leaves/grass,
- * stand a real stick, hold a brief vigil, look back once, and trigger the shared migration weighing.
+ * Self-driven farewell to a dead relative after the first grief (user 2026-12-30): either sadly clear the body and its ground
+ * trace away, or cover it with real leaves or grass, stand a real stick, hold a brief vigil, look back once, and hand the household
+ * to the shared migration weighing.
  *
- * <p>No fixed list of steps: every tick reads the real world state (corpse, stain, partial grave,
- * carried leaf/stick) and any act can be broken off by hunger, warmth, danger, or night and resumed later.
+ * <p>No fixed list of steps: what to do is read from the world (body, stain, unfinished heap, what is in the mouth), so any act can be
+ * broken off by hunger, cold, danger or night and taken up again. The clock looks around and remembers what it found; reading the
+ * offers changes nothing.
  */
 public final class FarewellLife extends DriveGoal implements MotorOwner {
     public static final String DOMAIN = "farewell";
     private static final double SCAN_RANGE = 16.0;
     private static final int SCAN_PERIOD = 20;
     private static final double OFFER_WEIGHT = 62.0;
-    private static final int MAX_VISITED = 16;
+    private static final int MAX_REMEMBERED = 16;
 
     private enum Mode { NONE, CLEAR_CORPSE, CLEAR_STAIN, BURY_BUILD, BURY_VIGIL, LAST_LOOK, PASSING_PAUSE }
-    private enum Sub { IDLE, APPROACH, GATHER, ACT }
+    private enum Sub { IDLE, APPROACH, DOCK, ACT }
+
+    /** What the last look around found: the want, and whose body it is about. */
+    private record Found(String intent, Object target, double weight, UUID dead) {}
 
     private final YukkuriEntity body;
     private final PlantBedding plants;
     private final GoTo.Travel travel = new GoTo.Travel();
 
+    private Found found;
+    private Found held;
     private Mode mode = Mode.NONE;
     private Sub sub = Sub.IDLE;
     private String activity;
-    private boolean running;
-    private int actTicks, scanCooldown;
-    private boolean releasedAtMark, landedAtMark;
+    private int actTicks, dockTicks, scanCooldown;
+    private boolean landed, spokeLine;
     private boolean lick1Done, lick2Done;
-    private boolean spokeLine;
-    private int noStickTries;
-    private long gatherRetryAt;
-    private long dragFailedUntil;
+    private long gatherRetryAt, dragFailedUntil;
 
     private UUID targetDead;
-    private UUID targetCorpseEntity;
+    private UUID targetCorpse;
     private BlockPos targetGrave;
-    private int targetStainId = -1;
+    private int targetStain = -1;
     private ItemEntity targetPickup;
     private float lastBond;
-    private Vec3 lastLookAway;
+    private Vec3 stand;
+    private float standYaw;
+    private boolean tossing;
+    /** A stick already out of her lips' hold: where the clip leaves it, waiting for the clip to let it stand. */
+    private Vec3 stickFoot;
+    private float stickYaw, stickLean;
+    private Vec3 leaveTo;
 
-    private final Set<UUID> clearedCorpses = new HashSet<>();
-    private final Set<Long> visitedGraves = new HashSet<>();
-    private final Set<Long> finishedVigilGraves = new HashSet<>();
+    private final Set<UUID> clearedCorpses = new LinkedHashSet<>();
+    /** Heaps she worked on, heaps she has stood her vigil at or paused by, and heaps her own leaf is on. */
+    private final Set<Long> worked = new LinkedHashSet<>(), mourned = new LinkedHashSet<>(), offered = new LinkedHashSet<>();
 
     public FarewellLife(YukkuriEntity body) {
         super(body);
@@ -102,14 +120,23 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     }
 
     @Override public String ownerId() { return DOMAIN; }
-    @Override public boolean active() { return running && mode != Mode.NONE; }
+    @Override public boolean active() { return mode != Mode.NONE; }
     public String activity() { return active() ? activity : null; }
     @Override public Commitment commitment() { return mode == Mode.LAST_LOOK ? Commitment.SOFT : Commitment.NONE; }
 
-    public void clock() {
-        if (body.level().isClientSide) return;
-        if (scanCooldown > 0) scanCooldown--;
+    /** Whether she is about this dead one's farewell, or has made up her mind to be: its smell does not drive her off (body/RemainsRot). */
+    public boolean tends(UUID dead) {
+        if (dead == null) return false;
+        return active() ? dead.equals(targetDead) : found != null && dead.equals(found.dead());
     }
+
+    public void clock() {
+        if (!(body.level() instanceof ServerLevel level) || --scanCooldown > 0) return;
+        scanCooldown = SCAN_PERIOD;
+        found = !active() && eligible() ? look(level) : null;
+    }
+
+    @Override public boolean stillValid() { return active() && eligible(); }
 
     @Override
     protected boolean eligible() {
@@ -129,93 +156,100 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
 
     @Override
     protected List<Desire> wants() {
-        if (running && mode != Mode.NONE && stillValid()) {
-            String intent = mode.name().toLowerCase(Locale.ROOT);
-            Object key = targetKey();
-            return List.of(Desire.offer(DOMAIN, intent, key, OFFER_WEIGHT, 0, Tier.ORDINARY, () -> offerFacts(key), () -> intent));
-        }
-        if (scanCooldown > 0) return List.of();
-        scanCooldown = SCAN_PERIOD;
-        var offer = findBestOffer();
-        return offer == null ? List.of() : List.of(offer);
-    }
-
-    private Object offerFacts(Object key) {
-        return List.of(body.blockPosition(), (int) (body.life().nutrition() / 10f), (int) (body.life().energy() / 10f),
-                body.level().isNight(), String.valueOf(key));
-    }
-
-    private Object targetKey() {
-        return targetGrave != null ? targetGrave : targetCorpseEntity != null ? targetCorpseEntity : targetStainId >= 0 ? targetStainId : targetDead;
+        var want = active() ? held : found;
+        if (want == null || !active() && !stillThere(want)) return List.of();
+        Object key = want.target();
+        String intent = want.intent();
+        Supplier<Object> facts = () -> List.of(body.blockPosition(), (int) (body.life().nutrition() / 10f),
+                (int) (body.life().energy() / 10f), body.level().isNight(), String.valueOf(key));
+        return List.of(Desire.offer(DOMAIN, intent, key, want.weight(), 0, Tier.ORDINARY, facts, () -> intent));
     }
 
     private ServerLevel level() { return (ServerLevel) body.level(); }
 
-    private Desire findBestOffer() {
-        if (!(body.level() instanceof ServerLevel level)) return null;
-        if (body.isBaby()) return null;
-
-        // 1. Existing unfinished leaf grave of a kin (resume interrupted work, or collaborate!)
-        var partial = findLeafGrave(level, false);
-        if (partial != null) {
-            UUID deadId = partial.identity();
-            if (deadId != null && firstGriefPassed(deadId)) {
-                boolean adult = body.family().adult();
-                if (adult || (!partial.finished() && FarewellBalance.childCanHelp(
-                        !body.family().adult() && !body.isBaby(), body.isBaby(), body.body().weak(),
-                        body.life().nutrition(), body.life().energy(), body.danger().homeDanger()))) {
-                    BlockPos gpos = partial.getBlockPos();
-                    return Desire.offer(DOMAIN, "bury_build", gpos, OFFER_WEIGHT, 0, Tier.ORDINARY, () -> offerFacts(gpos), () -> "bury_build");
-                }
-            }
-        }
-
-        // 2. Existing unwiped death stain of a kin (if adult)
-        if (body.family().adult()) {
-            var stain = DeathStains.findForKin(level, body, SCAN_RANGE);
-            if (stain != null && firstGriefPassed(stain.deadId)) {
-                var nearbyCorpse = findKinCorpse(level);
-                if (nearbyCorpse == null || clearedCorpses.contains(nearbyCorpse.getUUID())
-                        || nearbyCorpse.position().subtract(nearbyCorpse.deathSpot()).horizontalDistance() >= FarewellBalance.CLEAR_DISTANCE - 1.0) {
-                    int sid = stain.id;
-                    return Desire.offer(DOMAIN, "clear_stain", sid, OFFER_WEIGHT - 1.0, 0, Tier.ORDINARY, () -> offerFacts(sid), () -> "clear_stain");
-                }
-            }
-        }
-
-        // 3. Exposed kin corpse (after first grief)
-        if (body.family().adult() && level.getGameTime() >= dragFailedUntil) {
-            var corpse = findKinCorpse(level);
-            if (corpse != null) {
-                var data = corpse.data();
-                UUID deadId = data.getUUID("Identity");
-                if (firstGriefPassed(deadId)) {
-                    var decision = weighFor(level, corpse);
-                    UUID cid = corpse.getUUID();
-                    if (decision.choice() == FarewellBalance.Choice.BURY_AND_LEAVE) {
-                        return Desire.offer(DOMAIN, "bury_build", cid, OFFER_WEIGHT, 0, Tier.ORDINARY, () -> offerFacts(cid), () -> "bury_build");
-                    } else if (decision.choice() == FarewellBalance.Choice.CLEAR) {
-                        return Desire.offer(DOMAIN, "clear_corpse", cid, OFFER_WEIGHT - 0.5, 0, Tier.ORDINARY, () -> offerFacts(cid), () -> "clear_corpse");
-                    }
-                }
-            }
-        }
-
-        // 4. Finished grave of a kin noticed while passing nearby (once per grave, never walks back to sweep!)
-        var grave = findLeafGrave(level, true);
-        if (grave != null && !visitedGraves.contains(grave.getBlockPos().asLong())
-                && body.distanceToSqr(Vec3.atCenterOf(grave.getBlockPos())) <= 8.0 * 8.0
-                && Senses.sees(body, Vec3.atCenterOf(grave.getBlockPos()),
-                        p -> p.equals(grave.getBlockPos()) || p.equals(grave.getBlockPos().below()), null)) {
-            BlockPos gpos = grave.getBlockPos();
-            return Desire.offer(DOMAIN, "passing_pause", gpos, 46.0, 0, Tier.ORDINARY, () -> offerFacts(gpos), () -> "passing_pause");
-        }
-        return null;
+    private boolean stillThere(Found want) {
+        if (want.target() instanceof BlockPos pos) return level().getBlockEntity(pos) instanceof GraveBlockEntity;
+        if (want.target() instanceof UUID id) return level().getEntity(id) instanceof RemainsEntity r && r.isAlive();
+        return want.target() instanceof Integer id && DeathStains.byId(level(), id) != null;
     }
 
-    private boolean firstGriefPassed(UUID deadId) {
-        if (deadId == null) return true;
-        var stage = body.mind().feeling().griefStageFor(deadId);
+    // ==== looking around ====
+
+    private Found look(ServerLevel level) {
+        boolean adult = body.family().adult();
+        var grave = nearestGrave(level, this::hasWorkAt);
+        if (grave != null) return new Found("bury_build", grave.getBlockPos(), OFFER_WEIGHT, grave.identity());
+
+        if (adult) {
+            var corpse = body.component(YukkuriComponents.MOUTH).canHold(Purpose.GRAVE) && level.getGameTime() >= dragFailedUntil
+                    ? findKinCorpse(level) : null;
+            var stain = DeathStains.findForKin(level, body, SCAN_RANGE);
+            if (stain != null && firstGriefPassed(stain.deadId) && (corpse == null || !corpse.identity().equals(stain.deadId))) {
+                return new Found("clear_stain", stain.id, OFFER_WEIGHT - 1.0, stain.deadId);
+            }
+            if (corpse != null && firstGriefPassed(corpse.identity())) {
+                var choice = weighFor(level, corpse).choice();
+                if (choice == FarewellBalance.Choice.BURY_AND_LEAVE) {
+                    return new Found("bury_build", corpse.getUUID(), OFFER_WEIGHT, corpse.identity());
+                }
+                if (choice == FarewellBalance.Choice.CLEAR) {
+                    return new Found("clear_corpse", corpse.getUUID(), OFFER_WEIGHT - 0.5, corpse.identity());
+                }
+            }
+        }
+
+        // A finished grave of kin noticed while passing near: once, and nobody walks back to it.
+        var passed = nearestGrave(level, g -> complete(g) && !mourned.contains(g.getBlockPos().asLong())
+                && body.distanceToSqr(Vec3.atCenterOf(g.getBlockPos())) <= 8.0 * 8.0
+                && Senses.sees(body, Vec3.atCenterOf(g.getBlockPos()),
+                        p -> p.equals(g.getBlockPos()) || p.equals(g.getBlockPos().below()), null));
+        return passed == null ? null : new Found("passing_pause", passed.getBlockPos(), 46.0, null);
+    }
+
+    /** Whether there is something left for her to do at this heap. */
+    private boolean hasWorkAt(GraveBlockEntity grave) {
+        if (!firstGriefPassed(grave.identity())) return false;
+        long at = grave.getBlockPos().asLong();
+        boolean adult = body.family().adult();
+        if (!grave.finished()) {
+            return adult || !offered.contains(at) && FarewellBalance.childCanHelp(true, body.isBaby(), body.body().weak(),
+                    body.life().nutrition(), body.life().energy(), body.danger().homeDanger());
+        }
+        if (!complete(grave)) return adult && leads(level(), grave.identity(), grave.partner(), Vec3.atCenterOf(grave.getBlockPos()));
+        return worked.contains(at) && !mourned.contains(at);
+    }
+
+    private boolean complete(GraveBlockEntity grave) {
+        return grave.finished() && grave.smoothed() && (grave.hasStick() || grave.noStick() || !knowsStick());
+    }
+
+    private boolean knowsStick() { return ClipMarkers.authored(body.subspecies().assetId(), "grave_stick"); }
+
+    /** The nearest leaf grave of her kin that passes {@code wanted}; read from the loaded block entities around her. */
+    private GraveBlockEntity nearestGrave(ServerLevel level, java.util.function.Predicate<GraveBlockEntity> wanted) {
+        GraveBlockEntity best = null;
+        double bestSq = SCAN_RANGE * SCAN_RANGE;
+        var around = body.blockPosition();
+        int range = (int) SCAN_RANGE;
+        for (int x = (around.getX() - range) >> 4; x <= (around.getX() + range) >> 4; x++) {
+            for (int z = (around.getZ() - range) >> 4; z <= (around.getZ() + range) >> 4; z++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+                if (chunk == null) continue;
+                for (var entity : chunk.getBlockEntities().values()) {
+                    if (!(entity instanceof GraveBlockEntity grave) || !grave.isLeafGrave()) continue;
+                    double sq = body.distanceToSqr(Vec3.atCenterOf(grave.getBlockPos()));
+                    if (sq >= bestSq || !grave.matchesKin(body) || !wanted.test(grave)) continue;
+                    best = grave;
+                    bestSq = sq;
+                }
+            }
+        }
+        return best;
+    }
+
+    private boolean firstGriefPassed(UUID dead) {
+        if (dead == null) return false;
+        var stage = body.mind().feeling().griefStageFor(dead);
         return stage != EmotionCourse.Stage.ONSET && stage != EmotionCourse.Stage.PEAK;
     }
 
@@ -223,51 +257,20 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         var box = body.getBoundingBox().inflate(SCAN_RANGE, 4, SCAN_RANGE);
         return level.getEntitiesOfClass(RemainsEntity.class, box, r -> {
             if (!r.isAlive() || r.isInWaterOrBubble() || clearedCorpses.contains(r.getUUID())) return false;
-            var d = r.data();
-            if (!d.hasUUID("Identity")) return false;
-            UUID deadId = d.getUUID("Identity");
-            UUID partnerId = d.hasUUID("Partner") ? d.getUUID("Partner") : null;
-            if (!Bonds.corpseKin(body, deadId, partnerId)) return false;
-            if (r.position().subtract(r.deathSpot()).horizontalDistance() >= FarewellBalance.CLEAR_DISTANCE) return false;
+            var data = r.data();
+            if (!data.hasUUID("Identity")) return false;
+            if (!Bonds.corpseKin(body, r.identity(), partnerOf(r))) return false;
+            if (r.position().subtract(r.deathSpot()).horizontalDistance() >= FarewellBalance.CLEAR_DISTANCE - 0.5) return false;
             return body.distanceToSqr(r) <= SCAN_RANGE * SCAN_RANGE && Senses.sees(body, r);
         }).stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
     }
 
-    private GraveBlockEntity findLeafGrave(ServerLevel level, boolean finishedOnly) {
-        BlockPos center = body.blockPosition();
-        GraveBlockEntity best = null;
-        double bestSq = SCAN_RANGE * SCAN_RANGE;
-        int r = (int) SCAN_RANGE;
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) {
-                if (dx * dx + dz * dz > r * r) continue;
-                for (int dy = -3; dy <= 3; dy++) {
-                    BlockPos pos = center.offset(dx, dy, dz);
-                    if (!level.hasChunkAt(pos)) continue;
-                    var state = level.getBlockState(pos);
-                    if (!state.getBlock().equals(io.github.longshou.mcyukkuri.registry.ModBlocks.GRAVE.get())) continue;
-                    if (!state.getValue(GraveBlock.LEAF)) continue;
-                    if (!(level.getBlockEntity(pos) instanceof GraveBlockEntity grave)) continue;
-                    if (!grave.matchesKin(body)) continue;
-                    boolean complete = grave.finished() && (grave.hasStick() || grave.noStick() || !canPlaceStickHere());
-                    if (finishedOnly != complete) continue;
-                    double dSq = body.distanceToSqr(Vec3.atCenterOf(pos));
-                    if (dSq < bestSq) { bestSq = dSq; best = grave; }
-                }
-            }
-        }
-        return best;
-    }
-
-    private boolean canPlaceStickHere() {
-        return ClipMarkers.authored(body.subspecies().assetId(), "grave_stick");
+    private static UUID partnerOf(RemainsEntity corpse) {
+        return corpse.data().hasUUID("Partner") ? corpse.data().getUUID("Partner") : null;
     }
 
     private FarewellBalance.Decision weighFor(ServerLevel level, RemainsEntity corpse) {
-        var data = corpse.data();
-        UUID deadId = data.getUUID("Identity");
-        UUID partnerId = data.hasUUID("Partner") ? data.getUUID("Partner") : null;
-        float bond = Bonds.corpseCloseness(body, deadId, partnerId);
+        float bond = Bonds.corpseCloseness(body, corpse.identity(), partnerOf(corpse));
         var p = body.life().personality();
         var shelter = body.habitat().shelter();
         float homeQuality = 0.25f;
@@ -280,523 +283,503 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             if (pile != null && pile.food() >= 4) homeQuality += 0.2f;
             if (shelter.moisture() < 60) homeQuality += 0.1f;
         }
-        for (var childId : io.github.longshou.mcyukkuri.family.FamilyData.get(level).children(body.getUUID())) {
+        for (var childId : FamilyData.get(level).children(body.getUUID())) {
             if (level.getEntity(childId) instanceof YukkuriEntity child && child.isAlive()) {
                 livingChildren++;
-                if (child.family().stage() == io.github.longshou.mcyukkuri.family.FamilyLife.Stage.BABY
-                        && child.family().age() < 6000) hasNewborn = true;
+                if (child.family().stage() == FamilyLife.Stage.BABY && child.family().age() < 6000) hasNewborn = true;
             }
         }
-        boolean hasLeaves = hasMaterialInMouth(false) || findNearbyPickup(level, false) != null || hasReachablePlant(level);
-        boolean hasStick = hasMaterialInMouth(true) || findNearbyPickup(level, true) != null;
-        boolean canLeave = body.status().identity().free() && !body.pet().isPet() && body.pet().owner() == null;
+        boolean leaves = corpse.leafCoverable()
+                && (hasMaterialInMouth(false) || findNearbyPickup(level, false) != null || hasReachablePlant(level));
+        boolean stick = hasMaterialInMouth(true) || findNearbyPickup(level, true) != null;
+        boolean canLeave = body.status().identity().free();
         return FarewellBalance.weigh(new FarewellBalance.Inputs(
                 bond, body.life().energy(), body.life().nutrition(),
                 body.family().adult(), body.isBaby(), body.body().weak(),
                 p.selfControl(), p.attachment(), p.boldness(),
                 homeQuality, livingChildren, body.danger().homeDanger(),
                 hasNewborn, body.life().temperature().freezing(),
-                hasLeaves, hasStick, canLeave));
+                leaves, stick, canLeave));
     }
 
-    private boolean isLeaderAmongKin(ServerLevel level, UUID deadId, UUID partnerId, Vec3 around) {
-        double myScore = leadScoreFor(body, deadId, partnerId);
+    /** One of those about this farewell leads: partner, leader, parent, then the closest and most composed. */
+    private boolean leads(ServerLevel level, UUID dead, UUID partner, Vec3 around) {
+        double mine = leadScore(body, dead, partner);
         var box = new AABB(around, around).inflate(14, 4, 14);
-        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, box,
-                y -> y != body && y.isAlive() && y.family().adult() && !y.body().weak()
-                        && y.life().nutrition() >= FarewellBalance.ACT_MIN_NUTRITION
-                        && y.life().energy() >= FarewellBalance.ACT_MIN_ENERGY
-                        && Bonds.corpseKin(y, deadId, partnerId))) {
-            double otherScore = leadScoreFor(other, deadId, partnerId);
-            if (!FarewellBalance.leadsOver(myScore, body.getUUID(), otherScore, other.getUUID())) return false;
+        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, box, y -> y != body && y.isAlive() && y.family().adult()
+                && y.component(YukkuriComponents.FAREWELL).tends(dead))) {
+            if (!FarewellBalance.leadsOver(mine, body.getUUID(), leadScore(other, dead, partner), other.getUUID())) return false;
         }
         return true;
     }
 
-    private static double leadScoreFor(YukkuriEntity y, UUID deadId, UUID partnerId) {
-        float bond = Bonds.corpseCloseness(y, deadId, partnerId);
+    private static double leadScore(YukkuriEntity y, UUID dead, UUID partner) {
         var p = y.life().personality();
-        boolean isGroupLeader = y.settlement().group() != null && y.getUUID().equals(y.settlement().group().leader);
-        boolean isPartner = Bonds.corpseMate(y, deadId, partnerId);
-        boolean isParent = deadId.equals(y.family().mother()) || deadId.equals(y.family().father());
-        // Wait: "isParent" of the dead means y is mother/father of dead; check FamilyData children
-        boolean parentOfDead = y.level() instanceof ServerLevel sl
-                && io.github.longshou.mcyukkuri.family.FamilyData.get(sl).children(y.getUUID()).contains(deadId);
-        return FarewellBalance.leadScore(bond, p.selfControl(), p.boldness(), isGroupLeader, isPartner, parentOfDead || isParent);
+        var group = y.settlement().group();
+        boolean parent = y.level() instanceof ServerLevel level && FamilyData.get(level).children(y.getUUID()).contains(dead);
+        return FarewellBalance.leadScore(Bonds.corpseCloseness(y, dead, partner), p.selfControl(), p.boldness(),
+                group != null && y.getUUID().equals(group.leader), Bonds.corpseMate(y, dead, partner), parent);
     }
 
+    // ==== the work ====
+
     @Override
-    public boolean begin(io.github.longshou.mcyukkuri.intent.Chooser.Offer<io.github.longshou.mcyukkuri.intent.Drive.Executor> offer) {
-        var desire = offer.desire();
+    public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        var want = offer.desire();
         resetSub();
-        running = true;
         spokeLine = false;
-        noStickTries = 0;
-        switch (desire.intentId()) {
+        switch (want.intentId()) {
             case "clear_corpse" -> {
-                if (!(desire.target() instanceof UUID id) || !(level().getEntity(id) instanceof RemainsEntity corpse)) return false;
+                if (!(want.target() instanceof UUID id) || !(level().getEntity(id) instanceof RemainsEntity corpse)) return false;
                 mode = Mode.CLEAR_CORPSE;
-                targetCorpseEntity = id;
+                targetCorpse = id;
                 targetDead = corpse.identity();
-                lastBond = Bonds.corpseCloseness(body, targetDead, corpse.data().hasUUID("Partner") ? corpse.data().getUUID("Partner") : null);
-                GameplayLog.event(body, DOMAIN, "begin clear_corpse dead={} bond={}", targetDead, String.format(Locale.ROOT, "%.2f", lastBond));
             }
             case "clear_stain" -> {
-                if (!(desire.target() instanceof Integer stainId)) return false;
-                var stain = DeathStains.byId(level(), stainId);
+                if (!(want.target() instanceof Integer id)) return false;
+                var stain = DeathStains.byId(level(), id);
                 if (stain == null) return false;
                 mode = Mode.CLEAR_STAIN;
-                targetStainId = stainId;
+                targetStain = id;
                 targetDead = stain.deadId;
-                GameplayLog.event(body, DOMAIN, "begin clear_stain id={} dead={}", stainId, targetDead);
             }
             case "bury_build" -> {
-                mode = Mode.BURY_BUILD;
-                if (desire.target() instanceof BlockPos pos && level().getBlockEntity(pos) instanceof GraveBlockEntity grave) {
+                if (want.target() instanceof BlockPos pos && level().getBlockEntity(pos) instanceof GraveBlockEntity grave) {
                     targetGrave = pos;
-                    targetCorpseEntity = null;
                     targetDead = grave.identity();
                     lastBond = Bonds.corpseCloseness(body, targetDead, grave.partner());
-                } else if (desire.target() instanceof UUID id && level().getEntity(id) instanceof RemainsEntity corpse) {
-                    targetCorpseEntity = id;
-                    targetGrave = null;
+                } else if (want.target() instanceof UUID id && level().getEntity(id) instanceof RemainsEntity corpse) {
+                    targetCorpse = id;
                     targetDead = corpse.identity();
-                    lastBond = Bonds.corpseCloseness(body, targetDead, corpse.data().hasUUID("Partner") ? corpse.data().getUUID("Partner") : null);
+                    lastBond = Bonds.corpseCloseness(body, targetDead, partnerOf(corpse));
                 } else {
                     return false;
                 }
-                GameplayLog.event(body, DOMAIN, "begin bury_build dead={} grave={} corpse={}", targetDead, targetGrave, targetCorpseEntity);
+                mode = Mode.BURY_BUILD;
             }
             case "passing_pause" -> {
-                if (!(desire.target() instanceof BlockPos pos)) return false;
+                if (!(want.target() instanceof BlockPos pos)) return false;
                 mode = Mode.PASSING_PAUSE;
                 targetGrave = pos;
-                addVisited(visitedGraves, pos);
-                GameplayLog.event(body, DOMAIN, "begin passing_pause grave={}", pos.toShortString());
+                remember(mourned, pos.asLong());
             }
             default -> { return false; }
         }
+        held = new Found(want.intentId(), want.target(), want.desire(), targetDead);
+        found = null;
+        GameplayLog.event(body, DOMAIN, "begin {} dead={} target={}", want.intentId(), targetDead, want.target());
         return true;
     }
 
     @Override
-    public boolean stillValid() {
-        return running && mode != Mode.NONE && eligible();
-    }
-
-    @Override
-    public io.github.longshou.mcyukkuri.intent.ExecutorGate.Step advance() {
-        if (!running || mode == Mode.NONE) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
+    public Step advance() {
         var level = level();
         return switch (mode) {
             case CLEAR_CORPSE -> tickClearCorpse(level);
             case CLEAR_STAIN -> tickClearStain(level);
             case BURY_BUILD -> tickBuryBuild(level);
             case BURY_VIGIL -> tickVigil(level);
-            case LAST_LOOK -> tickLastLook(level);
-            case PASSING_PAUSE -> tickPassingPause(level);
-            case NONE -> io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
+            case LAST_LOOK -> tickLastLook();
+            case PASSING_PAUSE -> tickPassingPause();
+            case NONE -> Step.DONE;
         };
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step tickClearCorpse(ServerLevel level) {
-        if (!(level.getEntity(targetCorpseEntity) instanceof RemainsEntity corpse) || !corpse.isAlive()) {
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
+    /** Walks toward {@code to} until {@code within} blocks of it. RUNNING while on the way, DONE when there, FAILED with no way. */
+    private Step walk(String id, Vec3 to, double speed, double within) {
+        if (body.position().subtract(to).horizontalDistance() <= within) {
+            travel.stop();
+            return Step.DONE;
         }
-        if (corpse.position().subtract(corpse.deathSpot()).horizontalDistance() >= FarewellBalance.CLEAR_DISTANCE) {
-            clearedCorpses.add(corpse.getUUID());
-            speakOnce("grave_clear");
-            GameplayLog.event(body, DOMAIN, "corpse cleared dead={} at={}", targetDead, GameplayLog.at(corpse.position()));
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        }
-        var motor = body.motor();
-        if (sub == Sub.ACT && motor.current() instanceof DragRemains) {
-            activity = Behaviors.GRAVE_DRAG;
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-        }
-        if (sub == Sub.ACT) {
-            // DragRemains ended
-            if (corpse.position().subtract(corpse.deathSpot()).horizontalDistance() >= FarewellBalance.CLEAR_DISTANCE - 0.5) {
-                clearedCorpses.add(corpse.getUUID());
-                speakOnce("grave_clear");
-                return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-            }
-            dragFailedUntil = level.getGameTime() + 200;
-            clearedCorpses.add(corpse.getUUID());
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
-        }
-        // Approach the corpse's back side (away from direction we'll drag).
-        double spacing = (body.getBbWidth() + corpse.getBbWidth()) * 0.5 + 0.1;
-        var stand = SurfaceApproach.beside(body, corpse, spacing, ContactGeometry.GRAB_HEIGHT, 6.0,
-                at -> SurfaceApproach.roomAt(body, at, corpse));
-        if (stand == null) stand = corpse.position();
-        final Vec3 targetStand = stand;
-        var res = travel.tick("farewell_corpse", body, targetStand, 0.85,
-                () -> ContactGeometry.mouthGap(body, corpse) <= ContactGeometry.GRAB_MARGIN + 0.3);
-        if (res == IntentRunner.Result.RUNNING) {
+        var result = travel.tick(id, body, to, speed, () -> body.position().subtract(to).horizontalDistance() <= within);
+        if (result == IntentRunner.Result.RUNNING) {
             activity = Behaviors.RETURN_HOME;
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-        }
-        if (res != IntentRunner.Result.DONE) {
-            dragFailedUntil = level.getGameTime() + 200;
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
+            return Step.RUNNING;
         }
         travel.stop();
-        corpse.recordDeathSpotIfAbsent();
-        if (!motor.run(this, new DragRemains(corpse, FarewellBalance.CLEAR_DISTANCE))) {
-            dragFailedUntil = level.getGameTime() + 200;
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
+        return result == IntentRunner.Result.DONE ? Step.DONE : Step.FAILED;
+    }
+
+    /** Walks to a stand {@code distance} from {@code goal}, chosen once on the side she comes from. */
+    private Step walkBeside(String id, Vec3 goal, double distance, double speed) {
+        if (sub != Sub.APPROACH) {
+            stand = beside(goal, distance);
+            sub = Sub.APPROACH;
+        }
+        var step = walk(id, stand, speed, 0.2);
+        if (step == Step.FAILED) sub = Sub.IDLE;
+        return step;
+    }
+
+    /** A point {@code distance} from {@code goal} on the side she stands. */
+    private Vec3 beside(Vec3 goal, double distance) {
+        Vec3 away = body.position().subtract(goal).multiply(1, 0, 1);
+        return goal.add((away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(0, 0, 1)).scale(distance));
+    }
+
+    private void face(Vec3 at) { SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), at)); }
+
+    private double scale() { return body.getScale() * body.growthScale(); }
+
+    /** One height of her own body in blocks: the measure the clips place things by. */
+    private double height() { return FarewellBalance.BODY_HEIGHT * scale(); }
+
+    private Step tickClearCorpse(ServerLevel level) {
+        if (!(level.getEntity(targetCorpse) instanceof RemainsEntity corpse) || !corpse.isAlive()) return Step.DONE;
+        double gone = corpse.position().subtract(corpse.deathSpot()).horizontalDistance();
+        if (sub == Sub.ACT) {
+            if (body.motor().current() instanceof DragRemains) {
+                activity = Behaviors.GRAVE_DRAG;
+                return Step.RUNNING;
+            }
+            if (gone < FarewellBalance.CLEAR_DISTANCE - 0.5) {
+                dragFailedUntil = level.getGameTime() + 1200;
+                return Step.FAILED;
+            }
+            remember(clearedCorpses, corpse.getUUID());
+            speakOnce("grave_clear");
+            GameplayLog.event(body, DOMAIN, "corpse cleared dead={} at={}", targetDead, GameplayLog.at(corpse.position()));
+            return Step.DONE;
+        }
+        if (ContactGeometry.mouthGap(body, corpse) > ContactGeometry.GRAB_MARGIN + 0.3) {
+            // On the side away from home, so that going backwards takes it off.
+            var home = body.habitat().shelter();
+            Vec3 out = home == null ? Vec3.ZERO : corpse.position().subtract(Vec3.atBottomCenterOf(home.getBlockPos())).multiply(1, 0, 1);
+            double spacing = (body.getBbWidth() + corpse.getBbWidth()) * 0.5 + 0.05;
+            Vec3 at = out.lengthSqr() > 1e-4 ? corpse.position().add(out.normalize().scale(spacing)) : null;
+            if (at == null || !SurfaceApproach.stands(body, at)) {
+                at = SurfaceApproach.beside(body, corpse, spacing, ContactGeometry.GRAB_HEIGHT, 6.0,
+                        p -> SurfaceApproach.roomAt(body, p, corpse));
+            }
+            if (at == null) return Step.FAILED;
+            var step = walk("farewell_corpse", at, 0.85, 0.2);
+            if (step != Step.DONE) return step;
+        }
+        travel.stop();
+        SurfaceApproach.halt(body);
+        face(corpse.position());
+        if (!body.motor().run(this, new DragRemains(corpse, FarewellBalance.CLEAR_DISTANCE))) {
+            dragFailedUntil = level.getGameTime() + 1200;
+            return Step.FAILED;
         }
         sub = Sub.ACT;
         activity = Behaviors.GRAVE_DRAG;
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        return Step.RUNNING;
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step tickClearStain(ServerLevel level) {
-        var stain = DeathStains.byId(level, targetStainId);
-        if (stain == null || stain.wipeStage >= 3) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
+    private Step tickClearStain(ServerLevel level) {
+        var stain = DeathStains.byId(level, targetStain);
         if (sub != Sub.ACT) {
-            double reach = 0.45 + body.getBbWidth() * 0.45;
-            Vec3 away = body.position().subtract(stain.position).multiply(1, 0, 1);
-            Vec3 dir = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(0, 0, 1);
-            Vec3 stand = stain.position.add(dir.scale(reach));
-            var res = travel.tick("farewell_stain", body, stand, 0.8,
-                    () -> body.position().subtract(stain.position).horizontalDistance() <= reach + 0.35);
-            if (res == IntentRunner.Result.RUNNING) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-            if (res != IntentRunner.Result.DONE) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
-            travel.stop();
+            if (stain == null || stain.wipeStage >= 3) return Step.DONE;
+            var step = walkBeside("farewell_stain", stain.position, FarewellBalance.WIPE_AHEAD * height(), 0.8);
+            if (step != Step.DONE) return step;
             SurfaceApproach.halt(body);
-            SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), stain.position));
             sub = Sub.ACT;
             actTicks = 0;
-            lick1Done = lick2Done = false;
             activity = Behaviors.GRAVE_WIPE;
         }
         var clip = ClipMarkers.of(body.subspecies().assetId(), "wipe_ground");
-        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), stain.position));
+        if (stain != null) face(stain.position);
         int t = ++actTicks;
-        if (!lick1Done && t >= clip.ticks("lick", 11)) {
-            lick1Done = true;
-            DeathStains.wipe(level, stain.id, 1);
+        if (stain != null) {
+            if (!lick1Done && t >= clip.ticks("lick", 11)) {
+                lick1Done = true;
+                DeathStains.wipe(level, stain.id, 1);
+            }
+            if (!lick2Done && t >= clip.ticks("lick_again", 29)) {
+                lick2Done = true;
+                DeathStains.wipe(level, stain.id, 2);
+            }
+            if (t >= clip.ticks("clean", 84)) {
+                DeathStains.wipe(level, stain.id, 3);
+                speakOnce("grave_clear");
+            }
         }
-        if (!lick2Done && t >= clip.ticks("lick_again", 29)) {
-            lick2Done = true;
-            DeathStains.wipe(level, stain.id, 2);
-        }
-        if (t >= clip.ticks("clean", 84)) {
-            DeathStains.wipe(level, stain.id, 3);
-            speakOnce("grave_clear");
-        }
-        if (t >= clip.length()) {
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        }
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        return t >= clip.length() ? Step.DONE : Step.RUNNING;
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step tickBuryBuild(ServerLevel level) {
-        GraveBlockEntity grave = targetGrave != null && level.getBlockEntity(targetGrave) instanceof GraveBlockEntity g && g.isLeafGrave() ? g : null;
-        RemainsEntity corpse = grave == null && targetCorpseEntity != null && level.getEntity(targetCorpseEntity) instanceof RemainsEntity r && r.isAlive() ? r : null;
-        if (grave == null && corpse == null) {
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        }
-        if (grave != null && targetDead == null) targetDead = grave.identity();
-        if (corpse != null && targetDead == null) targetDead = corpse.identity();
-
-        boolean needsLeaves = corpse != null || (grave != null && grave.loads() < FarewellBalance.LEAF_LOADS);
-        boolean needsSmooth = grave != null && !needsLeaves && !grave.smoothed();
-        boolean needsStick = grave != null && !needsLeaves && !grave.hasStick() && !grave.noStick() && canPlaceStickHere();
-        boolean isLeader = grave != null && isLeaderAmongKin(level, targetDead, grave.partner(), Vec3.atCenterOf(grave.getBlockPos()));
+    private Step tickBuryBuild(ServerLevel level) {
+        GraveBlockEntity grave = targetGrave != null && level.getBlockEntity(targetGrave) instanceof GraveBlockEntity g
+                && g.isLeafGrave() ? g : null;
+        RemainsEntity corpse = grave == null && targetCorpse != null && level.getEntity(targetCorpse) instanceof RemainsEntity r
+                && r.isAlive() ? r : null;
+        if (grave == null && corpse == null) return Step.DONE;
+        if (grave != null) remember(worked, targetGrave.asLong());
         boolean adult = body.family().adult();
-
-        if (!needsLeaves && (!adult || (!needsSmooth && !needsStick))) {
-            // Grave is done (or another adult handles smoothing/stick): hold brief vigil.
-            mode = Mode.BURY_VIGIL;
-            resetSub();
-            activity = Behaviors.GRAVE_VIGIL;
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        // A load on its way is seen through to the end of its throw.
+        if (sub == Sub.ACT && (activity == Behaviors.GRAVE_LAY || activity == Behaviors.GRAVE_LAY_SMALL)) {
+            return lay(level, corpse, grave, adult);
         }
-
-        if (needsLeaves) {
-            if (!hasMaterialInMouth(false)) {
-                return gatherMaterial(level, false);
-            }
-            Vec3 goalPos = corpse != null ? corpse.position() : Vec3.atBottomCenterOf(grave.getBlockPos());
-            return performLeafLay(level, corpse, grave, goalPos, adult);
+        if (corpse != null || !grave.finished()) {
+            if (!adult && offered.contains(targetGrave.asLong())) return standBy();
+            return hasMaterialInMouth(false) ? lay(level, corpse, grave, adult) : gather(level, false);
         }
-
-        if (needsSmooth && isLeader) {
-            return performSmooth(level, grave);
+        if (!adult || !leads(level, targetDead, grave.partner(), Vec3.atCenterOf(targetGrave))) return standBy();
+        if (!grave.smoothed() || sub == Sub.ACT && activity == Behaviors.GRAVE_SMOOTH) return smooth(grave);
+        if (sub == Sub.ACT && stickClip()) return placeStick(level, grave);
+        if (grave.hasStick() || grave.noStick() || !knowsStick()) return standBy();
+        if (hasMaterialInMouth(true)) return placeStick(level, grave);
+        if (targetPickup == null && findNearbyPickup(level, true) == null) {
+            // No stick to be had: the grave does without.
+            grave.markNoStick();
+            return Step.RUNNING;
         }
+        return gather(level, true);
+    }
 
-        if (needsStick && isLeader) {
-            if (!hasMaterialInMouth(true)) {
-                var res = gatherMaterial(level, true);
-                if (res == io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED) {
-                    if (++noStickTries >= 2) {
-                        grave.markNoStick();
-                        noStickTries = 0;
-                        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-                    }
-                }
-                return res;
-            }
-            return performStickPlace(level, grave);
-        }
+    private boolean stickClip() {
+        return activity == Behaviors.GRAVE_STICK || activity == Behaviors.GRAVE_STICK_PLANT;
+    }
 
-        // Helper waits quietly in vigil while the leader smooths / places stick.
+    private Step standBy() {
         mode = Mode.BURY_VIGIL;
         resetSub();
-        activity = Behaviors.GRAVE_VIGIL;
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        return Step.RUNNING;
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step gatherMaterial(ServerLevel level, boolean stick) {
+    private Step gather(ServerLevel level, boolean stick) {
         var mouth = body.component(YukkuriComponents.MOUTH);
-        if (!mouth.canHold(Purpose.GRAVE)) {
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
-        }
-        // 1. Check real dropped items nearby first (works for both sticks and leaves/grass!)
+        if (!mouth.canHold(Purpose.GRAVE)) return Step.FAILED;
+        // A dropped one close by serves for leaves and sticks alike.
         if (targetPickup == null || !targetPickup.isAlive() || !matchesItem(targetPickup.getItem(), stick)) {
-            targetPickup = findNearbyPickup(level, stick);
+            targetPickup = plants.active() ? null : findNearbyPickup(level, stick);
         }
         if (targetPickup != null) {
-            final ItemEntity drop = targetPickup;
-            var res = travel.tick("farewell_pickup", body, drop.position(), 0.9,
-                    () -> body.distanceToSqr(drop) <= 1.2 * 1.2);
-            if (res == IntentRunner.Result.RUNNING) {
-                sub = Sub.GATHER;
+            var step = walk("farewell_pickup", targetPickup.position(), 0.9, 1.0);
+            if (step == Step.RUNNING) {
                 activity = Behaviors.FORAGE_SEEK;
-                return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+                return step;
             }
-            if (res == IntentRunner.Result.DONE && drop.isAlive() && matchesItem(drop.getItem(), stick)) {
-                ItemStack one = drop.getItem().split(1);
-                if (drop.getItem().isEmpty()) drop.discard();
+            if (step == Step.DONE) {
+                ItemStack one = targetPickup.getItem().split(1);
+                if (targetPickup.getItem().isEmpty()) targetPickup.discard();
                 mouth.set(Purpose.GRAVE, one);
                 targetPickup = null;
-                sub = Sub.IDLE;
-                travel.stop();
-                return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+                return Step.RUNNING;
             }
             targetPickup = null;
-            travel.stop();
+            return Step.FAILED;
         }
-        if (stick) {
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
-        }
-        // 2. Harvest 1 real leaf or grass block nearby via shared PlantBedding.
+        if (stick) return Step.FAILED;
         if (!plants.active()) {
-            if (level.getGameTime() < gatherRetryAt) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-            if (!plants.find(body.blockPosition(), 14, pos -> {
-                var s = level.getBlockState(pos);
-                return s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.FERN);
-            })) {
+            if (level.getGameTime() < gatherRetryAt) return Step.RUNNING;
+            if (!plants.find(body.blockPosition(), 14, pos -> isLeafy(level.getBlockState(pos)))) {
+                if (plants.refused()) return Step.RUNNING;
                 gatherRetryAt = level.getGameTime() + 120;
-                return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
+                return Step.FAILED;
             }
         }
-        sub = Sub.GATHER;
         activity = Behaviors.FORAGE_HARVEST;
         ItemStack got = plants.tick();
         if (!got.isEmpty()) {
             mouth.set(Purpose.GRAVE, got.copyWithCount(1));
-            if (got.getCount() > 1) {
-                io.github.longshou.mcyukkuri.interaction.ItemContact.releaseSupported(body, got.copyWithCount(got.getCount() - 1), 20);
-            }
-            plants.stop();
-            sub = Sub.IDLE;
+            if (got.getCount() > 1) ItemContact.releaseSupported(body, got.copyWithCount(got.getCount() - 1), 20);
         }
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        return Step.RUNNING;
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step performLeafLay(
-            ServerLevel level, RemainsEntity corpse, GraveBlockEntity grave, Vec3 goalPos, boolean adult) {
+    /** One load: thrown up from where the clip reaches the heap's middle; it joins the heap when it lands. */
+    private Step lay(ServerLevel level, RemainsEntity corpse, GraveBlockEntity grave, boolean adult) {
+        Vec3 goal = corpse != null ? corpse.position() : Vec3.atBottomCenterOf(targetGrave);
         if (sub != Sub.ACT) {
-            double standDist = 0.75 + body.getBbWidth() * 0.4;
-            Vec3 away = body.position().subtract(goalPos).multiply(1, 0, 1);
-            Vec3 dir = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(0, 0, 1);
-            Vec3 stand = goalPos.add(dir.scale(standDist));
-            var res = travel.tick("farewell_lay", body, stand, 0.85,
-                    () -> body.position().subtract(goalPos).horizontalDistance() <= standDist + 0.4);
-            if (res == IntentRunner.Result.RUNNING) {
-                activity = Behaviors.RETURN_HOME;
-                return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-            }
-            if (res != IntentRunner.Result.DONE) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
-            travel.stop();
+            double ahead = (adult ? FarewellBalance.LAY_AHEAD : FarewellBalance.SMALL_LAY_AHEAD) * height();
+            var step = walkBeside("farewell_lay", goal, ahead, 0.85);
+            if (step != Step.DONE) return step;
             SurfaceApproach.halt(body);
-            SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), goalPos));
             sub = Sub.ACT;
             actTicks = 0;
-            releasedAtMark = landedAtMark = false;
+            landed = false;
             activity = adult ? Behaviors.GRAVE_LAY : Behaviors.GRAVE_LAY_SMALL;
         }
-        String clipId = adult ? "grave_lay" : "grave_lay_small";
-        var clip = ClipMarkers.of(body.subspecies().assetId(), clipId);
-        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), goalPos));
+        var clip = ClipMarkers.of(body.subspecies().assetId(), adult ? "grave_lay" : "grave_lay_small");
+        face(goal);
         int t = ++actTicks;
-        if (!releasedAtMark && t >= clip.ticks("release", adult ? 17 : 20)) {
-            releasedAtMark = true;
-        }
-        if (!landedAtMark && t >= clip.ticks("land", adult ? 24 : 25)) {
-            landedAtMark = true;
-            var mouth = body.component(YukkuriComponents.MOUTH);
+        if (t == clip.ticks("release", adult ? 17 : 20)) scatter(level, goal, 3);
+        if (!landed && t >= clip.ticks("land", adult ? 24 : 25)) {
+            landed = true;
             if (hasMaterialInMouth(false)) {
-                ItemStack leaf = mouth.takeOne(Purpose.GRAVE);
-                boolean placed = false;
-                if (corpse != null && corpse.isAlive()) {
-                    BlockPos pos = corpse.blockPosition();
+                ItemStack leaf = body.component(YukkuriComponents.MOUTH).takeOne(Purpose.GRAVE);
+                scatter(level, goal, 8);
+                boolean placed;
+                if (corpse != null) {
+                    BlockPos at = BlockPos.containing(corpse.getX(), corpse.getY() + .05, corpse.getZ());
                     placed = corpse.coverWithLeaves(body.getName().getString(), body.getDirection(), leaf);
                     if (placed) {
-                        targetGrave = pos;
-                        targetCorpseEntity = null;
-                        // Refresh in case block sat at graveTop slightly shifted
-                        if (!(level.getBlockEntity(targetGrave) instanceof GraveBlockEntity)) {
-                            for (int dy = -1; dy <= 1; dy++) {
-                                if (level.getBlockEntity(pos.above(dy)) instanceof GraveBlockEntity) {
-                                    targetGrave = pos.above(dy);
-                                    break;
-                                }
-                            }
-                        }
+                        targetGrave = at;
+                        targetCorpse = null;
+                        remember(worked, at.asLong());
                     }
-                } else if (grave != null && grave.loads() < FarewellBalance.LEAF_LOADS) {
+                } else if (adult) {
                     placed = grave.addLeafLoad(leaf);
+                } else {
+                    placed = grave.addOffering(leaf);
+                    if (placed) remember(offered, targetGrave.asLong());
                 }
                 if (!placed) {
-                    // Conservation: if the heap already filled up or ground refused, lay the leaf down safely.
-                    io.github.longshou.mcyukkuri.interaction.ItemContact.releaseSupported(body, leaf, 20);
+                    // The heap filled meanwhile, or the ground takes none: the leaf is set down, not lost.
+                    ItemContact.releaseSupported(body, leaf, 20);
+                    if (corpse != null) return Step.FAILED;
                 }
             }
         }
         if (t >= clip.length()) {
             sub = Sub.IDLE;
+            activity = null;
         }
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        return Step.RUNNING;
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step performSmooth(ServerLevel level, GraveBlockEntity grave) {
-        Vec3 goalPos = Vec3.atBottomCenterOf(grave.getBlockPos());
+    private static void scatter(ServerLevel level, Vec3 at, int count) {
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_LEAVES.defaultBlockState()),
+                at.x, at.y + .35, at.z, count, .15, .1, .15, .01);
+    }
+
+    private Step smooth(GraveBlockEntity grave) {
+        Vec3 goal = Vec3.atBottomCenterOf(targetGrave);
         if (sub != Sub.ACT) {
-            double standDist = 0.7 + body.getBbWidth() * 0.4;
-            Vec3 away = body.position().subtract(goalPos).multiply(1, 0, 1);
-            Vec3 dir = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(0, 0, 1);
-            Vec3 stand = goalPos.add(dir.scale(standDist));
-            var res = travel.tick("farewell_smooth", body, stand, 0.75,
-                    () -> body.position().subtract(goalPos).horizontalDistance() <= standDist + 0.4);
-            if (res == IntentRunner.Result.RUNNING) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-            if (res != IntentRunner.Result.DONE) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
-            travel.stop();
+            // Close enough that the cheek is on the leaves.
+            double reach = grave.sourceScale() * 7.5 / 16 + body.getBbWidth() * 0.5 + 0.05;
+            var step = walkBeside("farewell_smooth", goal, reach, 0.75);
+            if (step != Step.DONE) return step;
             SurfaceApproach.halt(body);
             sub = Sub.ACT;
             actTicks = 0;
             activity = Behaviors.GRAVE_SMOOTH;
         }
-        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), goalPos));
-        var clip = ClipMarkers.of(body.subspecies().assetId(), "grave_smooth");
-        if (++actTicks >= clip.length()) {
+        face(goal);
+        if (++actTicks >= ClipMarkers.of(body.subspecies().assetId(), "grave_smooth").length() * 2) {
             grave.markSmoothed();
             sub = Sub.IDLE;
+            activity = null;
         }
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        return Step.RUNNING;
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step performStickPlace(ServerLevel level, GraveBlockEntity grave) {
-        Vec3 goalPos = Vec3.atBottomCenterOf(grave.getBlockPos());
-        var clip = ClipMarkers.of(body.subspecies().assetId(), "grave_stick");
+    /**
+     * The stick: tossed up onto the heap or planted beside it, by her temper and body. She stands exactly where the chosen clip
+     * brings the stick to the heap, and the grave takes it where that clip leaves it.
+     */
+    private Step placeStick(ServerLevel level, GraveBlockEntity grave) {
+        Vec3 goal = Vec3.atBottomCenterOf(targetGrave);
+        if (sub == Sub.IDLE) {
+            var p = body.life().personality();
+            tossing = FarewellBalance.tossFits(grave.sourceScale(), scale()) && FarewellBalance.tossesStick(
+                    p.temperament().patient(), body.life().energy(), p.boldness(), p.intelligence(), scale(),
+                    body.getRandom().nextDouble());
+        }
+        String clipId = tossing ? "grave_stick" : "grave_stick_plant";
+        var clip = ClipMarkers.of(body.subspecies().assetId(), clipId);
+        double side = clip.parameters().getOrDefault("side", 0f), height = height();
+        if (sub == Sub.IDLE) {
+            standYaw = SurfaceApproach.yaw(body.position(), goal);
+            double[] heap = FarewellBalance.clipOffset(side, FarewellBalance.STICK_AHEAD, standYaw);
+            stand = goal.subtract(heap[0] * height, 0, heap[1] * height);
+            sub = Sub.APPROACH;
+        }
+        if (sub == Sub.APPROACH) {
+            var step = walk("farewell_stick", stand, 0.75, 0.3);
+            if (step == Step.FAILED) sub = Sub.IDLE;
+            if (step != Step.DONE) return step;
+            sub = Sub.DOCK;
+            dockTicks = 0;
+        }
+        if (sub == Sub.DOCK) {
+            double off = body.position().subtract(stand).horizontalDistance();
+            if (off > 0.06 && ++dockTicks < 40 && SurfaceApproach.tryStraightStep(body, stand, 0.4)) return Step.RUNNING;
+            SurfaceApproach.halt(body);
+            SurfaceApproach.face(body, standYaw);
+            if (Math.abs(Mth.wrapDegrees(body.yBodyRot - standYaw)) > 4 && ++dockTicks < 80) return Step.RUNNING;
+            sub = Sub.ACT;
+            actTicks = 0;
+            stickFoot = null;
+            activity = tossing ? Behaviors.GRAVE_STICK : Behaviors.GRAVE_STICK_PLANT;
+            GameplayLog.event(body, DOMAIN, "grave stick way={} grave={} patient={} energy={} off={}", tossing ? "toss" : "plant",
+                    targetGrave.toShortString(), String.format(Locale.ROOT, "%.2f", body.life().personality().temperament().patient()),
+                    Math.round(body.life().energy()), String.format(Locale.ROOT, "%.2f", off));
+        }
+        SurfaceApproach.face(body, standYaw);
+        int t = ++actTicks;
+        int release = clip.ticks("release", tossing ? 23 : 188), free = clip.ticks("free", tossing ? 54 : 188);
+        if (t == release) {
+            double ahead = clip.parameters().getOrDefault("hole", 1f), sunk = clip.parameters().getOrDefault("sunk", 0f);
+            double[] foot = FarewellBalance.clipOffset(side, ahead, body.yBodyRot);
+            stickFoot = body.position().add(foot[0] * height, -sunk * height, foot[1] * height);
+            stickYaw = body.yBodyRot;
+            stickLean = clip.parameters().getOrDefault("lean", 6f);
+        }
+        if (tossing && t == clip.ticks("land", 40) && stickFoot != null) {
+            scatter(level, new Vec3(stickFoot.x, goal.y + .2, stickFoot.z), 6);
+        }
+        if (t >= free) standStick(grave);
+        if (t >= clip.length()) {
+            sub = Sub.IDLE;
+            activity = null;
+        }
+        return Step.RUNNING;
+    }
+
+    /** The stick leaves her for the grave where the clip brought it (at {@code free}, or at once if she is cut off with it in the air). */
+    private void standStick(GraveBlockEntity grave) {
+        if (stickFoot == null || !hasMaterialInMouth(true)) return;
+        ItemStack stick = body.component(YukkuriComponents.MOUTH).takeOne(Purpose.GRAVE);
+        if (grave.addStick(stick, stickFoot.subtract(Vec3.atBottomCenterOf(grave.getBlockPos())), stickYaw, stickLean,
+                (float) scale())) {
+            speakOnce("grave_bury");
+        } else {
+            ItemContact.releaseSupported(body, stick, 20);
+        }
+        stickFoot = null;
+    }
+
+    private Step tickVigil(ServerLevel level) {
+        if (targetGrave == null || !(level.getBlockEntity(targetGrave) instanceof GraveBlockEntity grave)) return Step.DONE;
+        Vec3 goal = Vec3.atBottomCenterOf(targetGrave);
         if (sub != Sub.ACT) {
-            double standDist = 0.75 + body.getBbWidth() * 0.4;
-            Vec3 away = body.position().subtract(goalPos).multiply(1, 0, 1);
-            Vec3 dir = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(0, 0, 1);
-            Vec3 stand = goalPos.add(dir.scale(standDist));
-            var res = travel.tick("farewell_stick", body, stand, 0.75,
-                    () -> body.position().subtract(goalPos).horizontalDistance() <= standDist + 0.4);
-            if (res == IntentRunner.Result.RUNNING) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-            if (res != IntentRunner.Result.DONE) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.FAILED;
-            travel.stop();
+            double near = grave.sourceScale() * 7.5 / 16 + body.getBbWidth() * 0.5 + 0.5;
+            // With no way closer she stands where she is.
+            var step = walkBeside("farewell_vigil", goal, near, 0.7);
+            if (step == Step.RUNNING) return step;
             SurfaceApproach.halt(body);
             sub = Sub.ACT;
             actTicks = 0;
-            releasedAtMark = false;
-            activity = Behaviors.GRAVE_STICK;
         }
-        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), goalPos));
-        int t = ++actTicks;
-        if (!releasedAtMark && t >= clip.ticks("free", 188)) {
-            releasedAtMark = true;
-            var mouth = body.component(YukkuriComponents.MOUTH);
-            if (hasMaterialInMouth(true)) {
-                ItemStack stick = mouth.takeOne(Purpose.GRAVE);
-                float side = clip.parameters().getOrDefault("side", -0.6f);
-                float hole = clip.parameters().getOrDefault("hole", 0.9359f);
-                float sunk = clip.parameters().getOrDefault("sunk", 0.5417f);
-                float lean = clip.parameters().getOrDefault("lean", 6.0f);
-                if (!grave.addStick(stick, side, hole, sunk, lean)) {
-                    io.github.longshou.mcyukkuri.interaction.ItemContact.releaseSupported(body, stick, 20);
-                } else {
-                    speakOnce("grave_bury");
-                }
-            }
-        }
-        if (t >= clip.length()) {
-            sub = Sub.IDLE;
-        }
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-    }
-
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step tickVigil(ServerLevel level) {
-        if (targetGrave == null) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        if (finishedVigilGraves.contains(targetGrave.asLong())) {
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        }
-        Vec3 goalPos = Vec3.atBottomCenterOf(targetGrave);
-        SurfaceApproach.halt(body);
-        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), goalPos));
+        face(goal);
         activity = Behaviors.GRAVE_VIGIL;
-        var clip = ClipMarkers.of(body.subspecies().assetId(), "grave_vigil");
-        if (++actTicks >= clip.length()) {
-            addVisited(finishedVigilGraves, targetGrave);
-            addVisited(visitedGraves, targetGrave);
-            if (body.family().adult() && level.getBlockEntity(targetGrave) instanceof GraveBlockEntity grave
-                    && isLeaderAmongKin(level, targetDead, grave.partner(), goalPos)) {
-                Migration.recordBurial(level, body, targetGrave, lastBond);
-                // Turn away from the grave for the last look.
-                Vec3 away = body.position().subtract(goalPos).multiply(1, 0, 1);
-                lastLookAway = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(0, 0, 1);
-                mode = Mode.LAST_LOOK;
-                actTicks = 0;
-                activity = Behaviors.GRAVE_LAST_LOOK;
-                return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
-            }
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        }
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        if (++actTicks < ClipMarkers.of(body.subspecies().assetId(), "grave_vigil").length()) return Step.RUNNING;
+        // Waiting on an unfinished heap is not the farewell: she stands there again when it is done.
+        if (!complete(grave)) return Step.DONE;
+        remember(mourned, targetGrave.asLong());
+        if (!body.family().adult() || !leads(level, targetDead, grave.partner(), goal)) return Step.DONE;
+        Migration.recordBurial(level, body, targetGrave, lastBond);
+        leaveTo = beside(goal, body.position().subtract(goal).horizontalDistance() + 2.5);
+        mode = Mode.LAST_LOOK;
+        resetSub();
+        return Step.RUNNING;
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step tickLastLook(ServerLevel level) {
-        SurfaceApproach.halt(body);
-        if (lastLookAway != null) {
-            SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), body.position().add(lastLookAway.scale(4.0))));
+    /** A few steps off, her back to the grave, and one look back over the shoulder. */
+    private Step tickLastLook() {
+        Vec3 goal = Vec3.atBottomCenterOf(targetGrave);
+        if (sub != Sub.ACT) {
+            var step = walk("farewell_leave", leaveTo, 0.7, 0.4);
+            if (step == Step.RUNNING) return step;
+            SurfaceApproach.halt(body);
+            sub = Sub.ACT;
+            actTicks = 0;
         }
+        SurfaceApproach.face(body, SurfaceApproach.yaw(goal, body.position()));
         activity = Behaviors.GRAVE_LAST_LOOK;
-        var clip = ClipMarkers.of(body.subspecies().assetId(), "grave_last_look");
-        if (++actTicks >= clip.length()) {
-            GameplayLog.event(body, DOMAIN, "farewell finished grave={} dead={}", targetGrave, targetDead);
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        }
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        if (++actTicks < ClipMarkers.of(body.subspecies().assetId(), "grave_last_look").length()) return Step.RUNNING;
+        GameplayLog.event(body, DOMAIN, "farewell finished grave={} dead={}", targetGrave.toShortString(), targetDead);
+        return Step.DONE;
     }
 
-    private io.github.longshou.mcyukkuri.intent.ExecutorGate.Step tickPassingPause(ServerLevel level) {
-        if (targetGrave == null) return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        Vec3 goalPos = Vec3.atBottomCenterOf(targetGrave);
+    private Step tickPassingPause() {
         SurfaceApproach.halt(body);
-        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), goalPos));
+        face(Vec3.atBottomCenterOf(targetGrave));
         activity = Behaviors.GRAVE_VIGIL;
-        var clip = ClipMarkers.of(body.subspecies().assetId(), "grave_vigil");
-        if (++actTicks >= Math.max(40, clip.length() / 2)) {
-            return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.DONE;
-        }
-        return io.github.longshou.mcyukkuri.intent.ExecutorGate.Step.RUNNING;
+        int length = ClipMarkers.of(body.subspecies().assetId(), "grave_vigil").length();
+        return ++actTicks >= Math.max(40, length / 2) ? Step.DONE : Step.RUNNING;
     }
 
     private boolean hasMaterialInMouth(boolean stick) {
@@ -810,6 +793,10 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 : stack.is(ItemTags.LEAVES) || stack.is(Items.SHORT_GRASS) || stack.is(Items.FERN);
     }
 
+    private static boolean isLeafy(BlockState state) {
+        return state.is(BlockTags.LEAVES) || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.FERN);
+    }
+
     private ItemEntity findNearbyPickup(ServerLevel level, boolean stick) {
         var box = body.getBoundingBox().inflate(SCAN_RANGE, 3, SCAN_RANGE);
         return level.getEntitiesOfClass(ItemEntity.class, box,
@@ -819,15 +806,8 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
 
     private boolean hasReachablePlant(ServerLevel level) {
         BlockPos c = body.blockPosition();
-        for (int dx = -8; dx <= 8; dx += 2) {
-            for (int dz = -8; dz <= 8; dz += 2) {
-                for (int dy = -1; dy <= 2; dy++) {
-                    BlockPos p = c.offset(dx, dy, dz);
-                    if (!level.hasChunkAt(p)) continue;
-                    var s = level.getBlockState(p);
-                    if (s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.FERN)) return true;
-                }
-            }
+        for (var p : BlockPos.betweenClosed(c.offset(-8, -1, -8), c.offset(8, 2, 8))) {
+            if (level.hasChunkAt(p) && !level.getBlockState(p).is(ModBlocks.GRAVE.get()) && isLeafy(level.getBlockState(p))) return true;
         }
         return false;
     }
@@ -838,9 +818,9 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         Performances.play(body, "sad." + event, Facts.of(event));
     }
 
-    private void addVisited(Set<Long> set, BlockPos pos) {
-        if (set.size() >= MAX_VISITED) set.clear();
-        set.add(pos.asLong());
+    private static <T> void remember(Set<T> set, T value) {
+        set.add(value);
+        if (set.size() > MAX_REMEMBERED) set.remove(set.iterator().next());
     }
 
     private void resetSub() {
@@ -849,47 +829,48 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         sub = Sub.IDLE;
         actTicks = 0;
         targetPickup = null;
-        releasedAtMark = landedAtMark = lick1Done = lick2Done = false;
+        lick1Done = lick2Done = landed = false;
+        stickFoot = null;
         activity = null;
     }
 
+    /** Breaking off leaves nothing in her mouth (she must be able to eat): a stick already thrown is the grave's, the rest is set down. */
     @Override
     public void end(String reason) {
-        running = false;
+        if (stickFoot != null && targetGrave != null && body.level().getBlockEntity(targetGrave) instanceof GraveBlockEntity grave) {
+            standStick(grave);
+        }
+        body.component(YukkuriComponents.MOUTH).releaseItems(Purpose.GRAVE, 20);
         mode = Mode.NONE;
+        held = null;
         resetSub();
         targetDead = null;
-        targetCorpseEntity = null;
+        targetCorpse = null;
         targetGrave = null;
-        targetStainId = -1;
-        lastLookAway = null;
+        targetStain = -1;
     }
 
+    /** Fright, pain, a command, death: whatever she was doing about it is broken off. */
     public void interrupt(String reason) {
-        if (!running && mode == Mode.NONE) return;
-        body.component(YukkuriComponents.MOUTH).releaseItems(Purpose.GRAVE, 20);
-        end(reason);
+        if (active()) end(reason);
     }
 
     public CompoundTag save() {
         var tag = new CompoundTag();
-        var visited = new ListTag();
-        for (long l : visitedGraves) visited.add(LongTag.valueOf(l));
-        if (!visited.isEmpty()) tag.put("Visited", visited);
-        var vigils = new ListTag();
-        for (long l : finishedVigilGraves) vigils.add(LongTag.valueOf(l));
-        if (!vigils.isEmpty()) tag.put("Vigils", vigils);
+        tag.putLongArray("Worked", worked.stream().mapToLong(Long::longValue).toArray());
+        tag.putLongArray("Mourned", mourned.stream().mapToLong(Long::longValue).toArray());
+        tag.putLongArray("Offered", offered.stream().mapToLong(Long::longValue).toArray());
         return tag;
     }
 
     public void load(CompoundTag tag) {
-        visitedGraves.clear();
-        for (Tag raw : tag.getList("Visited", Tag.TAG_LONG)) {
-            if (raw instanceof LongTag lt) visitedGraves.add(lt.getAsLong());
-        }
-        finishedVigilGraves.clear();
-        for (Tag raw : tag.getList("Vigils", Tag.TAG_LONG)) {
-            if (raw instanceof LongTag lt) finishedVigilGraves.add(lt.getAsLong());
-        }
+        load(worked, tag, "Worked");
+        load(mourned, tag, "Mourned");
+        load(offered, tag, "Offered");
+    }
+
+    private static void load(Set<Long> set, CompoundTag tag, String key) {
+        set.clear();
+        for (long packed : tag.getLongArray(key)) set.add(packed);
     }
 }

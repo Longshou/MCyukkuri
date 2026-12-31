@@ -125,6 +125,7 @@ public final class Behaviors {
     /** Farewell to a dead relative (social/FarewellLife): dragging away, wiping the stain, laying leaves, smoothing, stick, vigil, last look. */
     public static final String GRAVE_DRAG = "grave_drag", GRAVE_WIPE = "grave_wipe", GRAVE_LAY = "grave_lay",
             GRAVE_LAY_SMALL = "grave_lay_small", GRAVE_SMOOTH = "grave_smooth", GRAVE_STICK = "grave_stick",
+            GRAVE_STICK_PLANT = "grave_stick_plant",
             GRAVE_VIGIL = "grave_vigil", GRAVE_LAST_LOOK = "grave_last_look";
     /** Driving out a moldy member (settlement/MoldExile): the residents' notice, warning, sorrow and scorn; the sick one's plea or
      *  protest, its walk away and its looks back. */
