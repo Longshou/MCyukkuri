@@ -23,7 +23,7 @@
       "standards/yukkuri-library/presentation/placement-fit/styles/myon.py": "16844cb1644d1123f2feacbfb0d317458901aec9",
       "standards/yukkuri-library/presentation/placement-fit/styles/patchouli.py": "c20ed414b76b16acc29acad9455c30a04c298e03",
       "standards/yukkuri-library/presentation/placement-fit/styles/reimu.py": "049d873f04d559d17b381627c1e434545e539676",
-      "standards/yukkuri-library/presentation/placement-fit/styles/side_locks.py": "08894498140d1f6a085fe705777ed46ad972daed",
+      "standards/yukkuri-library/presentation/placement-fit/styles/side_locks.py": "b3be764412eff98f7f9ef579ac1523fcaac58608",
       "standards/yukkuri-library/presentation/placement-fit/styles/soft_reimu.py": "699789ad8b4c81c796ddeb860e3980fef7d59077",
       "standards/yukkuri-library/presentation/placement-fit/styles/thin.py": "35fd0c406fa982a4333fbb2963e2269af6139dbf",
       "standards/yukkuri-library/presentation/placement-fit/styles/wasa.py": "5abfa4171d3ccbc6bf31f017eb755bff20abe8bf",
@@ -80,7 +80,7 @@
       "standards/yukkuri-library/expressions/": "24e0ebd41654dcc14325b1b81442ee782ac50f968afefb90886270a2a38bdbf5",
       "standards/yukkuri-library/presentation/": "33f34cc971b906efcaa8bf426a8a18b0b69626d136092c33e0b996c12a16c514",
       "standards/yukkuri-library/presentation/placement-fit/": "e6f38f393d485ab6730f06eec99a91ad2f7637cd4cc10cc5746c004b7826f6ce",
-      "standards/yukkuri-library/presentation/placement-fit/styles/": "2a4e0a945a66617f8275190e317cc068762275446f3cf4574e19c47a94b66061",
+      "standards/yukkuri-library/presentation/placement-fit/styles/": "8d4243e79eeb9548150fd8a8ff8e0ab3c4339fc6e18ef6e83f5427d20304ffd9",
       "standards/yukkuri-library/subspecies/rare-forms/": "22f1b00fbc78a5ffe0a5c92d243ebed9d2ec716b290568b5fd6d18ba49fd939e",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "78c1c4e03581e2c0a03de8716f9654e5c32445875fb8bc71605b6e7da11e195f",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "aa8437be3e33cf1612d48adfc1c30ee44a7d3be3c008aac5b3813dea3b5107c1",
@@ -123,8 +123,8 @@
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "fd69edc34c494db75aafdad2d986c652ef97becf",
+    "blob": "3ce2ca9e32d3fe1c82edc3179fb6a779dd0458a7",
     "inputs_digest": "cb3b601e9d8564f8cb49f2a6675851475afc1cfa43b8b744ab828da1adeca461",
-    "outputs_digest": "b8f70e49f09d33100cb9e1959bec57d76371c39181b241002e2009466686b0f2"
+    "outputs_digest": "868e213fa11cfd273052744e5dcb522c4bd657b326cf32bc224dbd0230ad4f07"
   }
 }
