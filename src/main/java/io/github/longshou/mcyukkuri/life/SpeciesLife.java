@@ -98,9 +98,11 @@ public final class SpeciesLife {
     /** Whether a meal was swallowed within {@code ticks}: the body is fed enough not to complain of hunger so soon. */
     public boolean recentlyAte(long ticks) { return entity.level().getGameTime() - lastMeal < ticks; }
 
-    /** Called at propulsion, leaving the navigation request and its safe retreat path intact. */
+    /** Called at propulsion, leaving the navigation request and its safe retreat path intact. A frail body does not sprint: it
+     *  waddles at its walk, spending no stamina it would then have to win back at half pace. */
     public double stride(double request) {
-        if (request <= 0 || entity.isInLiquid() || !(Gait.fast(request)
+        if (request <= 0 || entity.isInLiquid() || BodyAbility.frail(entity) && !BodyAbility.runsOnAdrenaline(entity)
+                || !(Gait.fast(request)
                 || entity.getNavigation() instanceof YukkuriGroundNavigation ground
                 && (ground.retreating() || entity.isPanicking()
                 || entity.status().reactions().threat().stage() == ThreatReaction.Stage.RETREAT))) {

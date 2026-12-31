@@ -184,8 +184,8 @@ final class PredatorFlight {
     /** The energy a grown one would come down with after a flight of {@code distance}, at the plain cost of 1 a second. */
     static double arrival(double energy, double distance, double pace) { return energy - perchSeconds(distance, pace); }
 
-    /** What a flight home that came to nothing is refused on: in the open the spot, under a roof the roof, for the way out is the same from every spot
-     *  below it; and whether she was tired, for a rested one flies farther. */
+    /** What a flight home that came to nothing is refused on: in the open the patch of ground (a step aside is the same way, and each try
+     *  costs strength she needs for the weather), under a roof the roof, for the way out is the same from every spot below it; and whether she was tired, for a rested one flies farther. */
     static Object returnFacts(boolean roofed, Object spot, double energy) {
         return List.of(roofed ? "roofed" : spot, energy < PredatorNeeds.TIRED);
     }

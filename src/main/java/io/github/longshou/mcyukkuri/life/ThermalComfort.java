@@ -122,12 +122,19 @@ public final class ThermalComfort {
 
     static double warmthDesire(boolean unsafeSleep, boolean cold, boolean freezing, double exposureShare,
                                boolean mustReturn, boolean foodFirst, boolean recovering) {
+        return warmthDesire(unsafeSleep, cold, freezing, exposureShare, mustReturn, foodFirst, recovering, 0);
+    }
+
+    /** {@code caution} 0..1: a cautious temper treats freezing as urgent from almost the first chill, a bold one a quarter of the way in. */
+    static double warmthDesire(boolean unsafeSleep, boolean cold, boolean freezing, double exposureShare,
+                               boolean mustReturn, boolean foodFirst, boolean recovering, double caution) {
         double s = Math.clamp(exposureShare, 0, 1);
         if (recovering) return Math.clamp(86.0 + 9.0 * Math.clamp((s - 0.25) / 0.50, 0, 1), 86.0, 95.0);
         if (!unsafeSleep) return 42;
         if (!cold) return 78;
         if (foodFirst) return Math.min(28.0, 16.0 + 16.0 * s);
-        if (!mustReturn && s < 0.25) return 20.0 + 120.0 * s; // 20..50 on ordinary tier
+        double early = freezing ? 0.25 - 0.2 * Math.clamp(caution, 0, 1) : 0.25;
+        if (!mustReturn && s < early) return 20.0 + 120.0 * s; // 20..50 on ordinary tier
         if (!mustReturn && !freezing) return 20.0 + 40.0 * s; // mild chill stays ordinary
         double urgent = 64.0 + 31.0 * Math.clamp((s - 0.25) / 0.50, 0, 1) + (mustReturn ? 12.0 : 0.0) + (freezing ? 4.0 : 0.0);
         return Math.clamp(urgent, 64.0, 95.0);

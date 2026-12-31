@@ -188,7 +188,20 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         return body.isAlive() && !body.inert() && !body.level().isClientSide
                 && (!body.inHostileWater() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
                 && !body.life().isSleeping() && !body.life().carrierRestOpen() && !heldInBraidOrMouth() && !body.family().carry().setDownDue()
-                && (body.profile().aquatic() || body.profile().amphibious() || AquaticLife.parent(body) != null || body.getVehicle() instanceof PlacedHatEntity);
+                && (waterFamily() || youngInWater());
+    }
+
+    private boolean waterFamily() {
+        return body.profile().aquatic() || body.profile().amphibious() || AquaticLife.parent(body) != null
+                || body.getVehicle() instanceof PlacedHatEntity;
+    }
+
+    /** One of its young has an open water incident: any parent answers that, one of a land family from the bank. */
+    private boolean youngInWater() {
+        if (!body.family().adult()) return false;
+        var ledger = AskLedger.server();
+        for (var id : body.component(YukkuriComponents.COMPANION_MEMORY).dependents()) if (ledger.openOf(id, "water") != null) return true;
+        return false;
     }
 
     /** A body a carrier holds is driven by it; a young sitting on her head keeps its own day (it can look, hide and be fed there). */
@@ -323,6 +336,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 : body.childhood().canSail() && AquaticLife.selfReliant(body);
         var splashing = adult ? AquaticLife.splashing(body) : List.<YukkuriEntity>of();
         if (adult) help = observeHelp(splashing);
+        // A land family has no day on the water: only the young in it brought it here.
+        if (!waterFamily()) return;
         if (owner) day = observeOwner(saving(splashing));
         else if (!adult) {
             observeRodeHat();
