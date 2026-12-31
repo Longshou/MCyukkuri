@@ -30,6 +30,8 @@ FIXTURE = ROOT / 'scripts/fixtures/hand-timeline.json.gz'
 FACES = json.loads((ROOT / 'standards/yukkuri-library/expressions/registry.json').read_text(encoding='utf-8'))['faces']
 # How long after it was put down a body is still followed; how far a beat may move and still be the same beat; shorter looks are blinks.
 AFTER, DRIFT, BLINK = 100, 12, 6
+# A face is held at least this long before the next one (holds.json `min`), so what a leak's answer delays is the leak's doing too.
+FLOOR = 10
 LEAK_FACES = {'leak_startle', 'leak_flow'}
 STRUGGLE_OPENS = ('squeezed_frown', 'squeezed_sob')
 TRACE = '[trace] '
@@ -68,10 +70,9 @@ def read(lines):
                     bodies[uid]['face'][-1] = (*bodies[uid]['face'][-1][:2], sources[uid])
             else:
                 state = row.get('st') or {}
-                if state.get('face'):
-                    bodies[uid]['face'].append((row['t'], state['face'], sources.get(uid, '')))
-                if state.get('animation'):
-                    bodies[uid]['clip'].append((row['t'], state['animation']))
+                for kind, *shown in (('face', state.get('face'), sources.get(uid, '')), ('clip', state.get('animation'))):
+                    if shown[0] and (not bodies[uid][kind] or bodies[uid][kind][-1][1:] != tuple(shown)):
+                        bodies[uid][kind].append((row['t'], *shown))
         elif match := EVENT.search(line):
             _, uid, tick, text = match.groups()
             for kind, pattern in HAPPENS:
@@ -121,9 +122,13 @@ def timeline(lines):
     """{'<uuid> <hold>': {'name', 'phases': [{'phase', 'ticks', 'face', 'clip', 'event'}]}}"""
     out = {}
     for uid, body in read(lines).items():
-        # The face that comes with a body's answer to its leak is the leak's.
+        # The face and the clip that come with a body's answer to its leak are the leak's.
         answers = {t for t, kind, what in body['events'] if kind == 'leak' and what == 'self_reaction'}
         body['face'] = [(t, face, 'leak:answer' if t in answers else source) for t, face, source in body['face']]
+        for before, short, late in zip(body['face'], body['face'][1:], body['face'][2:]):
+            if before[2] == 'leak:answer' and late[0] - short[0] < FLOOR:
+                body['face'][body['face'].index(late)] = (*late[:2], 'leak:wake')
+        body['clip'] = [(t, clip, 'leak:answer' if t in answers else '') for t, clip in body['clip']]
         for number, phases in enumerate(holds(body), 1):
             out[f'{uid} {number}'] = dict(name=body['name'], phases=[dict(
                 phase=phase, ticks=end - begin,
@@ -154,7 +159,7 @@ def allowed(phase, old, source, new):
 
 
 def compare_phase(old, new):
-    """{(old face, new face, letter or 'FAULT'): ticks} over a phase of one run of each; a beat that only moved is no difference."""
+    """{(old face, new face, letter or '?'): ticks} over a phase of one run of each; a beat that only moved is no difference."""
     out = Counter()
     ticks = min(old['ticks'], new['ticks'])
     for tick in range(ticks):
@@ -166,7 +171,7 @@ def compare_phase(old, new):
         if letter:
             out[was[2], now[2], letter] += 1
         elif was[2] not in near and was[1] >= BLINK:
-            out[was[2], now[2], 'FAULT'] += 1
+            out[was[2], now[2], '?'] += 1
     return out
 
 
@@ -192,13 +197,19 @@ def lost(originals, runs):
                 if not then or not now:
                     continue
                 seen = [Counter() for _ in now]
-                if kind == 'face':  # what an allowed difference has put in its place stands for it
-                    sources = {row[2]: row[3] for run in originals if key in run and index < len(run[key]['phases']) for row in run[key]['phases'][index]['face']}
+                sources = {}
+                for run in originals:
+                    if key in run and index < len(run[key]['phases']):
+                        for row in run[key]['phases'][index][kind]:
+                            if sources.get(row[2], 'leak').startswith('leak'):
+                                sources[row[2]] = row[3]
                 for name in set.intersection(*(set(one) for one in then)):
                     least = min(one[name] for one in then)
                     if least < BLINK:
                         continue
-                    for total, one in zip(seen, now):
+                    if sources[name].startswith('leak'):
+                        continue
+                    for total, one in zip(seen, now):  # what an allowed difference has put in its place stands for it
                         total[name] = one[name] + (sum(ticks for other, ticks in one.items() if allowed(phase['phase'], name, sources[name], other))
                                                    if kind == 'face' else 0)
                     most = max(one[name] for one in seen)
@@ -250,7 +261,7 @@ def report(originals, runs, out=print):
                         out(row)
                 for what, ticks in compare_phase(old, new).items():
                     pairs[(old_run[key]['name'], old['phase'], *what)] += ticks
-    out('\nFaces that differ at the same tick (body, phase, original -> now, ticks over all runs, exception):')
+    out('\nFaces that differ at the same tick (body, phase, original -> now, ticks over all runs, exception; ? is judged over all runs below):')
     for (name, phase, was, now, letter), ticks in sorted(pairs.items()):
         out(f'  {name:16} {phase:10} {was:20} -> {now:20} {ticks:5}  {letter}')
     gone = lost(originals, runs)
