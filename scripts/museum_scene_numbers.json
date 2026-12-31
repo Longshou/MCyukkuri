@@ -537,6 +537,7 @@
     "cold_stiff_call_player": "FG-31",
     "egress_over": "FG-32",
     "pet_guard_home": "MD-76",
-    "pet_touch": "HS-20"
+    "pet_touch": "HS-20",
+    "hand_work": "HS-21"
   }
 }

@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "io.github.longshou.mcyukkuri.client.hand.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerModelHandMixin"],
+  "client": ["PlayerModelHandMixin", "ItemInHandLayerHandMixin"],
   "injectors": {"defaultRequire": 1}
 }
