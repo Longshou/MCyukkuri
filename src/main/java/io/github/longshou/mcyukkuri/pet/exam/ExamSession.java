@@ -349,6 +349,7 @@ public final class ExamSession {
             say(owner, "exam.mcyukkuri.say.again");
             return;
         }
+        Staging.removeCard(level, replyCard);
         marks.put(item, !ok ? Mark.MISS : missed ? Mark.RETRY : Mark.PASS);
         putAway();
         missed = false;
@@ -465,17 +466,20 @@ public final class ExamSession {
         }
     }
 
-    /** Five apples in a row before the candidate, on whichever side of it has room, nearest the examiner first. */
+    /** Where the five apples lie before the candidate, across and ahead: three and two, narrow enough for the room beside a podium. */
+    private static final double[][] APPLE_SPOTS = {{-.3, 0}, {0, 0}, {.3, 0}, {-.15, .3}, {.15, .3}};
+
+    /** The apples go on whichever side of the candidate has room, nearest the examiner first, and it turns to them. */
     private void layApples() {
         clearApples();
         var toExaminer = examiner.position().subtract(candidate.position());
-        float yaw = (float) Math.toDegrees(Math.atan2(toExaminer.z, toExaminer.x));
-        for (int turn : new int[]{0, 90, -90, 180}) {
-            var ahead = Vec3.directionFromRotation(0, yaw - 90 + turn);
+        float yaw = (float) Math.toDegrees(Math.atan2(toExaminer.z, toExaminer.x)) - 90;
+        for (int turn : new int[]{0, 45, -45, 90, -90, 135, -135, 180}) {
+            var ahead = Vec3.directionFromRotation(0, yaw + turn);
             var across = new Vec3(-ahead.z, 0, ahead.x);
-            var middle = candidate.position().add(ahead.scale(candidate.getBbWidth() / 2 + .6)).add(0, .1, 0);
+            var near = candidate.position().add(ahead.scale(candidate.getBbWidth() / 2 + .45)).add(0, .1, 0);
             var spots = new ArrayList<Vec3>();
-            for (int i = 0; i < ExamItem.APPLES; i++) spots.add(middle.add(across.scale((i - (ExamItem.APPLES - 1) / 2.0) * .36)));
+            for (var spot : APPLE_SPOTS) spots.add(near.add(across.scale(spot[0])).add(ahead.scale(spot[1])));
             if (turn != 180 && !spots.stream().allMatch(spot -> level.noCollision(new AABB(spot, spot).inflate(.13, 0, .13).expandTowards(0, .25, 0))
                     && !level.noCollision(new AABB(spot, spot).inflate(.1, 0, .1).expandTowards(0, -.3, 0)))) continue;
             for (var spot : spots) {
@@ -486,6 +490,7 @@ public final class ExamSession {
             }
             break;
         }
+        face(apples.get(1));
         hold(ItemStack.EMPTY);
         examiner.swing(InteractionHand.MAIN_HAND);
     }
@@ -622,6 +627,7 @@ public final class ExamSession {
         answeredAt = phaseTicks;
         var line = NativeDialogue.byKey(candidate.getDialogueKey());
         voiced = spoken && line != null && line.events().contains(event);
+        Staging.removeCard(level, replyCard); // one answer at a time
         if (voiced) replyCard = Staging.card(level, candidate.position().add(0, candidate.getBbHeight() + .6, 0), reply,
                 (int) Math.max(60, candidate.speechEnd() - level.getGameTime()), 1.3f);
         examiner.swing(InteractionHand.MAIN_HAND);

@@ -137,6 +137,8 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Nullable private WaysOver.Way activeOver;
     /** The walk to the stand of a way over, then its one action. */
     @Nullable private Action overAction;
+    private long nextMealLook;
+    private boolean mealBeside;
     @Nullable private UUID lifting;
     @Nullable private UUID walkedTo;
     private final List<YukkuriEntity> takenUp = new ArrayList<>();
@@ -1087,7 +1089,18 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         return kind;
     }
 
+    /** Food lies right by it (a bowl just filled, a portion thrown down): it eats that and stays. Looked for twice a second. */
+    private boolean mealBeside() {
+        long now = level().getGameTime();
+        if (now >= nextMealLook) {
+            nextMealLook = now + 10;
+            mealBeside = entity.life().foodAtHand();
+        }
+        return mealBeside;
+    }
+
     @Override protected boolean eligible() {
+        if (entity.onGround() && (overAction == null || overAction.interruptible()) && activeHop == null && mealBeside()) return false;
         if (committed()) return !finished && activeKind != EgressPolicy.StepKind.NONE && stillValid();
         updateStuckTracker();
         if (!baseCanRun()) return false;

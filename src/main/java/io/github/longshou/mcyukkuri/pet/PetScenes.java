@@ -178,6 +178,7 @@ public final class PetScenes {
         // Beat 1 (Cause): brief startle on the moment the badge is taken. The three beats are the answer to the player's act, so they
         // interrupt lingering ambient chatter (e.g. plaza boast/humble) and hold at MEDIUM like the other owner-facing answers.
         y.interruptSpeech();
+        y.cancelReaction(); // the smile of a greeting under way ends here
         act(y, "startle", "surprise", "", 14, actor, FaceRules.Tier.MEDIUM);
         y.beat("confiscate_cause", "", "style=" + style);
         final String finalStyle = style;

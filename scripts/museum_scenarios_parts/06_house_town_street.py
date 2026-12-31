@@ -1114,14 +1114,13 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
 
 
 def certify_smoke(target, *expected, ticks=1100, outcome=0, also=(), hall=False):
-    """The scripted owner tries the commands of the wheel now and then (the exam takes only the one it asks for). For bronze it walks
+    """The scripted owner looks now and then whether the examiner asks for a command of the wheel and gives that one. For bronze it walks
     between two spots, so every call comes from a distance and every stay is left alone; for silver it stands by and points to either side."""
     pet, silver = sel('pet'), target == 'SILVER'
     spots = ((3.5, .5, 2), (-5, .5, 2)) if hall else ((-1, 9), (5, 1))
     if silver: owner = [(56 if hall else 20, _owner_to(*((-2, -2.4, 2) if hall else (0, 6))))]
     else: owner = [(t, _owner_to(*spots[t // 260 % 2])) for t in range(280 if hall else 20, ticks - 20, 260)]
-    clicks = [(t + i * 7, f'yukkuri scenario care_click {pet} {command}') for t in range(60, ticks - 40, 40)
-              for i, command in enumerate(['cmd_point'] if silver else ['cmd_come', 'cmd_stay'])]
+    clicks = [(t, f'yukkuri scenario care_click {pet} exam_asked') for t in range(60, ticks - 40, 40)]
     finger = [(t, _look_op('pet', 2.4 if (t // 90) % 2 else -2.4, 2.8 if hall else 3.2)) for t in range(75, ticks - 20, 90)] if silver else []
     # In the real hall the owner signs up over the counter; on the bare ground the examiner is booked directly.
     booking = [*counter_owner_setup(), (5, f'item replace entity {_COUNTER_OWNER} hotbar.1 with minecraft:emerald 4'),
