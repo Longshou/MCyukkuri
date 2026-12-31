@@ -74,4 +74,14 @@ class BanditMathTest {
         assertTrue(BanditMath.wantsToLeave(aloneFollower));
         assertFalse(BanditMath.wantsToLeave(boldBoss));
     }
+
+    @Test void hungryBanditWithVisibleOrSmelledFoodStaysInsteadOfMovingCamp() {
+        double seenBowl = BanditMath.raidScore(new TargetInputs(TargetKind.BOWL, true, false, false, true, 4, 7, 30f, 82, 2, 1, 9, false, 0.0));
+        double smelledBowl = BanditMath.raidScore(new TargetInputs(TargetKind.BOWL, false, true, false, true, 4, 9, 42f, 65, 2, 1, 9, false, 0.0));
+        assertTrue(BanditMath.staysForFood(seenBowl, 30f, false));
+        assertTrue(BanditMath.staysForFood(smelledBowl, 42f, false));
+        assertFalse(BanditMath.staysForFood(seenBowl, 30f, true), "active threat pushes camp to move");
+        assertFalse(BanditMath.staysForFood(-1.0, 30f, false), "no perceived food lets camp move");
+        assertFalse(BanditMath.staysForFood(0.20, 62f, false), "weak target + low hunger lets camp move");
+    }
 }

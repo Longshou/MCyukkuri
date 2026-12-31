@@ -14,6 +14,7 @@ public final class BanditMath {
     public static final int MAX_BAND_SIZE = 6;
     public static final double JOIN_THRESHOLD = 0.34;
     public static final double LEAVE_THRESHOLD = 0.68;
+    public static final double STAY_FOR_FOOD_THRESHOLD = 0.35;
 
     private BanditMath() {}
 
@@ -162,6 +163,16 @@ public final class BanditMath {
 
     public static boolean wantsToLeave(LeaveInputs in) {
         return leaveScore(in) >= LEAVE_THRESHOLD;
+    }
+
+    /**
+     * Whether a hungry band member that sees or smells a raidable target outweighs moving camp right now.
+     * Reuses the unified raid score and member hunger rather than holding the camp by a fixed delay.
+     */
+    public static boolean staysForFood(double bestRaidScore, float nutrition, boolean hasThreat) {
+        if (hasThreat || bestRaidScore <= 0.0) return false;
+        double hunger = 1.0 - ramp(nutrition, 15.0, GANG_HUNGRY + 10.0);
+        return 0.65 * Math.clamp(bestRaidScore, 0.0, 1.0) + 0.35 * hunger >= STAY_FOR_FOOD_THRESHOLD;
     }
 
 }

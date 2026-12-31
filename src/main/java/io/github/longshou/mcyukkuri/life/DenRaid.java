@@ -166,6 +166,15 @@ final class DenRaid implements MotorOwner {
         return !body.life().personality().temperament().is(Gate.TIMID) && hungry(HUNGRY);
     }
 
+    /** Read-only best raid score this hungry scout currently sees or smells, or negative when none. */
+    double perceivedRaidScore() {
+        if (den != null) return 1.0;
+        if (!scoutWants()) return -1.0;
+        if (seenTarget != null && now() - seenAt <= SCAN_EVERY * 2L) return seenTarget.score();
+        var target = scoutTarget();
+        return target == null ? -1.0 : target.score();
+    }
+
     /** The passive clock's look (YukkuriLife.tick): remember a target it sees or smells and no companion is already watching. */
     void look() {
         if (den != null || !scoutWants()) return;

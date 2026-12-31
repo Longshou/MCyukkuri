@@ -146,8 +146,29 @@ public final class SettlementTicker {
             // Give the members their first goal selection before sending the pack away from a visible den.
             if (group.roveAt == 0) group.roveAt = now + 3;
             else if (now >= group.roveAt && !level.isRaining() && !level.isNight()
-                    && members.stream().noneMatch(m -> m.entity().life().raidDen() != null))
-                moveCamp(members.getFirst().entity(), group, null);
+                    && members.stream().noneMatch(m -> m.entity().life().raidDen() != null)) {
+                boolean hasThreat = group.threatPos != null && now - group.threatTime < 3600;
+                double bestScore = -1.0;
+                YukkuriEntity stayed = null;
+                for (var m : members) {
+                    var body = m.entity();
+                    double score = body.life().perceivedRaidScore();
+                    if (BanditMath.staysForFood(score, body.life().nutrition(), hasThreat) && score > bestScore) {
+                        bestScore = score;
+                        stayed = body;
+                    }
+                }
+                if (stayed != null) {
+                    group.roveAt = now + 240;
+                    data.setDirty();
+                    GameplayLog.event(stayed, "settlement",
+                            "band camp stayed at={} reason=food_weighing score={} nutrition={} next={}",
+                            group.center.toShortString(), Math.round(bestScore * 100) / 100.0,
+                            Math.round(stayed.life().nutrition()), group.roveAt);
+                } else {
+                    moveCamp(members.getFirst().entity(), group, null);
+                }
+            }
         }
         boolean succession = LeaderSuccession.due(group, now);
         boolean sampled = false;

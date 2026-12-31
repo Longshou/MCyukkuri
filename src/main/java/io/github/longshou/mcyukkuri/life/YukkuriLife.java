@@ -236,6 +236,10 @@ public final class YukkuriLife {
     /** Only rejected food destinations in reach of the present approach origin. */
     private final Map<BlockPos, Vec3> refusedServings = new HashMap<>();
     private Vec3 refusedServingFrom;
+    /** Dynamic dish-guard refusal: reopens as soon as the blocker moves away from the dish or the backoff passes. */
+    private BlockPos refusedDishPos;
+    private UUID refusedDishGuard;
+    private long refusedDishUntil;
     /** Dry stand beside its large nest when it finds no room there tonight. */
     private Vec3 overflowSpot;
     private Vec3 walkStart;
@@ -1355,6 +1359,8 @@ public final class YukkuriLife {
     public UUID swallowGiver() { return meal.swallowGiver(); }
     /** Own task state for meal, expulsion and camp coordination. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
+    /** Best visible/smelled raid target score for a hungry band member weighing whether to stay before moving camp. */
+    public double perceivedRaidScore() { return denRaid.perceivedRaidScore(); }
     DenRaid raid() { return denRaid; }
     public BanditMath.TargetKind raidTargetKind() { return task == Task.RAID ? denRaid.targetKind() : BanditMath.TargetKind.DEN_PILE; }
     public void interruptRaidForBreakup(String reason, BlockPos site, int avoidTicks) {
@@ -3444,8 +3450,23 @@ public final class YukkuriLife {
     private boolean penned() { return entity.settlement().duties().pit().penned(); }
 
     boolean servingRouteAvailable(Vec3 source) {
+        var block = BlockPos.containing(source);
+        if (refusedDishPos != null && refusedDishPos.equals(block)) {
+            if (level().getGameTime() >= refusedDishUntil) {
+                refusedDishPos = null;
+                refusedDishGuard = null;
+            } else {
+                var guard = refusedDishGuard == null ? null : level().getEntity(refusedDishGuard);
+                if (guard == null || !guard.isAlive() || guard.distanceToSqr(Vec3.atBottomCenterOf(block)) > 4) {
+                    refusedDishPos = null;
+                    refusedDishGuard = null;
+                } else {
+                    return false;
+                }
+            }
+        }
         if (refusedServingFrom == null || entity.distanceToSqr(refusedServingFrom) >= 4) return true;
-        var refused = refusedServings.get(BlockPos.containing(source));
+        var refused = refusedServings.get(block);
         return refused == null || refused.distanceToSqr(source) >= .16;
     }
 
@@ -3656,7 +3677,7 @@ public final class YukkuriLife {
             var waiting = personality.temperament();
             Performances.play(entity, "sad.dish_gave_up", Facts.of("dish_wait_giveup").band(waiting.is(Gate.WARY) ? "wary" : "plain"));
             GameplayLog.event(entity, "meal", "dish wait gave_up supply={} guard={} waited={}", targetBlock, guard.getUUID(), queueTicks);
-            refuseDishRoute("dish_guarded");
+            refuseDishGuarded(targetBlock, guard.getUUID());
             return true;
         }
         entity.getLookControl().setLookAt(guard, 30, 30);
@@ -3752,6 +3773,21 @@ public final class YukkuriLife {
             lagging |= entity.distanceTo(child) > ShoreCare.LAG;
         }
         return tended ? ShoreCare.beside(BodyAbility.groundTravel(entity, 1), slowest, lagging) : ShoreCare.HURRY_REQUEST;
+    }
+
+    private void refuseDishGuarded(BlockPos dish, UUID guard) {
+        refusedDishPos = dish.immutable();
+        refusedDishGuard = guard;
+        refusedDishUntil = level().getGameTime() + Math.max(200, personality.waitingTicks() * 2L);
+        boolean drink = task == Task.DRINK;
+        String category = drink ? "needs" : "meal";
+        int suppressed = GameplayLog.admit(entity, category, drink ? "water_route" : "food_route", 200);
+        if (suppressed >= 0) GameplayLog.limitedEvent(entity, category, suppressed,
+                "{} approach refused source={} stand={} reason=dish_guarded", drink ? "water" : "food",
+                GameplayLog.at(Vec3.atBottomCenterOf(dish)), bowlStand == null ? "-" : GameplayLog.at(bowlStand.feet()));
+        SurfaceApproach.stopWalking(entity);
+        stopGoal();
+        replanNow();
     }
 
     private void refuseDishRoute(String reason) {
@@ -4941,6 +4977,8 @@ public final class YukkuriLife {
         }
         personality.load(tag.getCompound("Personality"));
         task=denRaid.load(tag) ? Task.RAID : Task.NONE;
-        targetFood=null; targetBlock=null; walkStart=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
+        targetFood=null; targetBlock=null; walkStart=null; refusedServings.clear(); refusedServingFrom=null;
+        refusedDishPos=null; refusedDishGuard=null; refusedDishUntil=0;
+        resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
     }
 }
