@@ -15,7 +15,7 @@
   "inputs": {
     "buckets": {
       "art/source/placement-fit/swatches/": "cdfd5ec1008d17c23191ea0a51783c0aabcfe8fe9f2a8badd2b3eaedc21b2a68",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "c798477e5fe6b97d81a7c8394a591ca2cf8a4dcb2dccfa2767af56b42f10f4dd",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "81f692e393f39452c10b15321026b0afbf3eaab4966c369cbe5ce88d9a0680ae",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "3bd508ed345acf486ae5cfdbf6c0af706b347b6e47b0e9b25682191925ae2b81",
       "standards/yukkuri-library/body-standard/features/deibu-mature/": "b8b9dbaa9cb921bd1cab1e5613875ca7f86b673af834c8518911efede2c62bbe",
       "standards/yukkuri-library/drafts/remains/": "0ca09fd40cee3e65f588044f44ff39d5af82147962936adcb1fc07c9ac9ffe7e",

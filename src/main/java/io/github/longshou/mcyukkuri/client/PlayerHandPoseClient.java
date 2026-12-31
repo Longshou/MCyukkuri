@@ -1,10 +1,13 @@
 package io.github.longshou.mcyukkuri.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.network.HandPayload;
+import io.github.longshou.mcyukkuri.pose.ClothDrape;
 import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.HashMap;
@@ -21,6 +24,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -116,6 +120,7 @@ public final class PlayerHandPoseClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ViewportEvent.ComputeFov.class, PlayerHandPoseClient::captureFov);
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, PlayerHandPoseClient::renderFirstPersonHand);
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, PlayerHandPoseClient::renderHeldArmsInWorld);
+        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, PlayerHandPoseClient::renderCloths);
     }
 
     private static void captureFov(ViewportEvent.ComputeFov event) {
@@ -156,6 +161,7 @@ public final class PlayerHandPoseClient {
         POINTING.clear();
         WAVING.clear();
         RAISED.clear();
+        HeldHands.clear();
     }
 
     private static void tick(ClientTickEvent.Post event) {
@@ -233,6 +239,15 @@ public final class PlayerHandPoseClient {
                     player.getMainArm() == HumanoidArm.LEFT, player.isCrouching(),
                     netHeadYawDeg * Mth.DEG_TO_RAD, headPitchDeg * Mth.DEG_TO_RAD, ageInTicks, squeeze);
         }
+        if (pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE) {
+            var right = held(player, true, ageInTicks);
+            var left = held(player, false, ageInTicks);
+            if (right != null || left != null) {
+                raised.pose = new HandArmMath.ThirdPerson(right == null ? HandArmMath.ArmAngles.OFF : HandArmMath.reaching(right), left == null ? HandArmMath.ArmAngles.OFF : HandArmMath.reaching(left));
+                if (right != null) model.rightArm.yScale = Mth.lerp(raised.share, 1, HandArmMath.stretch(right));
+                if (left != null) model.leftArm.yScale = Mth.lerp(raised.share, 1, HandArmMath.stretch(left));
+            }
+        }
         raised.share += ((pose.mode == HandArmMath.Mode.NONE ? 0 : 1) - raised.share) * closed(ageInTicks - raised.at);
         raised.at = ageInTicks;
         if (pose.mode == HandArmMath.Mode.NONE && raised.share < .02f) {
@@ -241,6 +256,17 @@ public final class PlayerHandPoseClient {
         }
         turn(model.rightArm, rightSleeve, raised.pose.right(), raised.share);
         turn(model.leftArm, leftSleeve, raised.pose.left(), raised.share);
+    }
+
+    /** Where the hand that holds a body lies on it, from the shoulder of that arm (right, up, ahead of the trunk); null while nothing is laid. */
+    private static HandArmMath.Vec held(Player player, boolean right, float ageInTicks) {
+        float partial = ageInTicks - (float) Math.floor(ageInTicks);
+        var hand = HeldHands.world(player, right, partial);
+        if (hand == null) return null;
+        var at = hand.subtract(player.getEyePosition(partial));
+        float yaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
+        return new HandArmMath.Vec((float) (-at.x * Mth.cos(yaw) - at.z * Mth.sin(yaw)) - (right ? HandArmMath.SHOULDER_X : -HandArmMath.SHOULDER_X),
+                (float) at.y - HandArmMath.shoulderOffsetY(player.isCrouching()), (float) (-at.x * Mth.sin(yaw) + at.z * Mth.cos(yaw)));
     }
 
     /** The arm that touches a body reaches to where the hand lies on it; one who stands bends from the hips to get there. */
@@ -452,6 +478,12 @@ public final class PlayerHandPoseClient {
             } else {
                 arm.turn.rotationTo(new Vector3f(0f, 1f, 0f), new Vector3f(goal.dirX(), goal.dirY(), goal.dirZ()));
             }
+            // On what is drawn of the body and of what it wears.
+            var laid = HeldHands.laid(player, right, partialTick);
+            if (laid != null) {
+                invCam.mul(new Quaternionf().setFromNormalized(laid.turn()), arm.turn);
+                arm.pivot.set(invCam.transform(laid.tip())).sub(arm.turn.transform(new Vector3f(0, HandArmMath.ARM_TIP_BLOCKS, 0)));
+            }
             if (away > 0 || took < 1) {
                 var tip = arm.turn.transform(new Vector3f(0, HandArmMath.ARM_TIP_BLOCKS, 0)).add(arm.pivot);
                 // One hand takes a body from beside it, over the ground, and is under it only once it is up: so the little one stays to be seen.
@@ -535,28 +567,84 @@ public final class PlayerHandPoseClient {
         poseStack.mulPose(camRot);
         drawArm(player, renderer, poseStack, buffers, light, touch.right, player.getSkin().model() == PlayerSkin.Model.SLIM, drawn, ItemStack.EMPTY);
         var item = touch.held(now);
-        if (!item.isEmpty()) drawTouching(player, touch, item, poseStack, buffers, light, startTip, along, toCam.transform(touch.out()));
+        if (touch.cloth() != null) carried = new Vector3f[]{camRot.transform(new Vector3f(startTip)), camRot.transform(new Vector3f(along))};
+        else if (!item.isEmpty()) drawBite(player, item, poseStack, buffers, light, startTip, along);
         poseStack.popPose();
         buffers.endBatch();
     }
 
-    /** What the hand has in it: a cloth flat between it and the skin, a bite held out before it. */
-    private static void drawTouching(Player player, PetTouchClient.Touch touch, ItemStack item, PoseStack stack,
-            MultiBufferSource buffers, int light, Vector3f tip, Vector3f along, Vector3f out) {
-        boolean cloth = touch.kind == HandTouch.Kind.WIPE;
-        // The cloth lies across the skin; the bite shows its face to the eyes.
-        var faces = cloth ? out : new Vector3f(0, 0, 1);
+    /** The bite held out before the hand, its face to the eyes. */
+    private static void drawBite(Player player, ItemStack item, PoseStack stack, MultiBufferSource buffers, int light, Vector3f tip, Vector3f along) {
+        var faces = new Vector3f(0, 0, 1);
         var up = new Vector3f(along).fma(-along.dot(faces), faces).normalize();
-        var at = cloth ? new Vector3f(tip).fma(-(HandArmMath.ARM_HALF + .013f), out).fma(-.06f, along) : new Vector3f(tip).fma(.085f, along);
+        var at = new Vector3f(tip).fma(.085f, along);
         stack.pushPose();
         stack.translate(at.x, at.y, at.z);
-        var across = up.cross(faces, new Vector3f());
-        stack.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(across, up, faces)));
-        float size = cloth ? .42f : .3f;
-        stack.scale(size, size, cloth ? size * .5f : size);
+        stack.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(up.cross(faces, new Vector3f()), up, faces)));
+        stack.scale(.3f, .3f, .3f);
         Minecraft.getInstance().getItemRenderer().renderStatic(player, item, ItemDisplayContext.NONE, false, stack, buffers, player.level(), light, OverlayTexture.NO_OVERLAY, 0);
         stack.popPose();
     }
+
+    private static final ResourceLocation WHITE = MCYukkuri.id("textures/props/body_cavity_white.png");
+    private static final HandTouch.Surface NOTHING = new HandTouch.Surface(new float[0], 0);
+    /** The colours of the wash cloth's own picture: its weave, the light threads and the hem. */
+    private static final int WEAVE = 0xA6CDE8, THREAD = 0xC3E0F3, HEM = 0x78A8CC;
+    /** Where this player's own hand has just been drawn on its way with the cloth, and which way its arm points (relative to the camera, unturned). */
+    private static Vector3f[] carried;
+
+    /** The cloths that lie on bodies, for whoever wipes with them, in the first person and seen from outside. */
+    private static void renderCloths(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double now = PetTouchClient.now(partial);
+        var buffers = mc.renderBuffers().bufferSource();
+        for (var each : PetTouchClient.cloths(now)) {
+            var player = each.getKey();
+            var touch = each.getValue();
+            float share = touch.share(now);
+            if (share <= 0) continue;
+            if (!touch.laid(now)) {
+                // In the hand on its way it is only a crumpled handful.
+                boolean own = player == mc.player && mc.options.getCameraType().isFirstPerson();
+                var tip = touch.tip(now);
+                var along = touch.turn().getColumn(1, new Vector3f());
+                if (own) {
+                    if (carried == null) continue;
+                    tip = carried[0];
+                    along = carried[1];
+                } else {
+                    float yaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD, side = touch.right ? .36f : -.36f;
+                    var hip = player.getPosition(partial).subtract(event.getCamera().getPosition()).toVector3f().add(-Mth.cos(yaw) * side, .72f, -Mth.sin(yaw) * side);
+                    tip = hip.lerp(tip, share);
+                }
+                touch.cloth().lay(NOTHING, new Vector3f(tip).fma(-HandArmMath.ARM_HALF, touch.out()), touch.out(), along, new Vector3f(), .55f * (1 - share));
+            }
+            drawCloth(touch.cloth(), event.getPoseStack().last(), buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE)), mc.getEntityRenderDispatcher().getPackedLightCoords(player, partial));
+        }
+        carried = null;
+        buffers.endBatch(RenderType.entityCutoutNoCull(WHITE));
+    }
+
+    private static void drawCloth(ClothDrape cloth, PoseStack.Pose pose, VertexConsumer buffer, int light) {
+        int n = ClothDrape.CORNERS;
+        var normal = new Vector3f();
+        for (int y = 0; y + 1 < n; y++) for (int x = 0; x + 1 < n; x++) {
+            Vector3f a = cloth.points[y * n + x], b = cloth.points[y * n + x + 1], c = cloth.points[(y + 1) * n + x + 1], d = cloth.points[(y + 1) * n + x];
+            new Vector3f(b).sub(a).cross(new Vector3f(d).sub(a), normal);
+            if (normal.lengthSquared() > 1e-12f) normal.normalize(); else normal.set(0, 1, 0);
+            if (normal.y < 0) normal.negate();
+            boolean hem = x == 0 || y == 0 || x == n - 2 || y == n - 2;
+            int colour = 0xFF000000 | (hem ? HEM : (x + y) % 2 == 0 ? THREAD : WEAVE);
+            for (var corner : new Vector3f[]{a, b, c, d})
+                buffer.addVertex(pose, corner.x, corner.y, corner.z).setColor(colour).setUv(.5f, .5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
+        }
+    }
+
+    /** Whether what this player holds is drawn on a body and not in its hand (seen from outside). */
+    public static boolean clothAway(Player player) { return PetTouchClient.clothAway(player); }
 
     private static void drawArm(Player player, PlayerRenderer renderer, PoseStack poseStack,
                                 MultiBufferSource buffer, int light,

@@ -4439,20 +4439,20 @@ def _lifted_check(window):
             return f'{n} must beam sparkle with joy_hop unmuffled on lift, got {bad}'
     for n in ('lf_wild', 'lf_baby'):
         flew, answered = flights(n), rows(n, r'lifted beat=0 ()')
-        if not rows(n, r'line event=airborne ()'):
-            return f'{n} must shout airborne when a stranger lifts it, got {flew}'
+        if not rows(n, r'line event=lifted_sky ()'):
+            return f'{n} must shout that it flies in the sky when a stranger lifts it, got {flew}'
         if not answered or answered[0][0] - flew[0][0] < flew[0][1] - 1:
             return f'{n} must answer the stranger only after its flight {flew}, got {answered}'
     scared_flew, scared_ans = flights('lf_scared'), rows('lf_scared', r'(?:owner_hand moment=picked_up |beat=newcomer_lift_)()')
-    if not rows('lf_scared', r'line event=airborne ()'):
-        return 'lf_scared must shout airborne even after being flicked while dreading its owner'
+    if not rows('lf_scared', r'line event=lifted_sky ()'):
+        return 'lf_scared must shout that it flies in the sky even after being flicked while dreading its owner'
     if not scared_ans or scared_ans[0][0] - scared_flew[0][0] < scared_flew[0][1] - 1:
         return f'lf_scared must answer its owner only after its flight {scared_flew}, got {scared_ans}'
     twice = flights('lf_twice')
     if len(twice) != 2 or twice[0][2] != -1 or twice[1][2] < 0 or twice[1][1] >= twice[0][1]:
         return f'the pet lifted again knows the hand: two flights, the second shorter, got {twice}'
-    if len(rows('lf_twice', r'line event=airborne ()')) < 2:
-        return f'the pet lifted twice must shout airborne both times, got {rows("lf_twice", r"line event=airborne ()")}'
+    if len(rows('lf_twice', r'line event=lifted_sky ()')) < 2:
+        return f'the pet lifted twice must shout that it flies in the sky both times, got {rows("lf_twice", r"line event=lifted_sky ()")}'
     brief = flights('lf_brief')
     if len(brief) != 1:
         return f'the pet set down in mid-flight must have flown once, got {brief}'
@@ -4902,6 +4902,39 @@ add('pet_touch', 'house', '你的手碰到它：摸、擦、喂、弹', '手碰�
         (_tp_end + 5, 'yukkuri scenario tool_operator leave')],
         expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ', r'\[choreo\][^\n]*beat=pet_rub_fear_flinch face=teary_frown ', r'\[choreo\][^\n]*beat=pet_rub_peek face=shy_peek ',
                 r'\[wash\][^\n]*stage=ease ', r'\[meal\][^\n]* swallowed item=mcyukkuri:sweet_candy '],
+        forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
+
+
+# The same hand at longer work: a dirty pet wiped from place to place, a little one taken up and kneaded, a grown one lifted, and two whose table and shell the
+# hands have to go under.
+_TW_PETS = ('tw_dirty', 'tw_baby', 'tw_reimu', 'tw_table', 'tw_shell')
+_TW_BONDS = [close('tw_dirty', 40), close('tw_baby', 45), close('tw_reimu', 45), close('tw_table', 40), close('tw_shell', 40)]
+_tw_cmds, _tw_end = _touch_course(
+    40,
+    ('tw_dirty', ('owner_wet_cloth', 100), ('owner_wet_cloth', 100), ('owner_wet_cloth', 120)),
+    ('tw_baby', ('rub', 170), ('rub', 60), ('hand_stroke', 130), ('hand_end', 60)),
+    ('tw_reimu', ('lift', 90), ('hand_end', 60)),
+    ('tw_table', ('lift', 70), ('grip', 90), ('hand_end', 60)),
+    ('tw_shell', ('lift', 70), ('grip', 90), ('hand_end', 60)))
+# Each keeps its place until the owner has come to it: neighbours do not play before the hand.
+_tw_cmds = [*((25, f'yukkuri scenario hold {sel(n)} on') for n in _TW_PETS), *((t + 12, f'yukkuri scenario hold {cmd.split("owner_at ")[1].rsplit(" ", 1)[0]} off') for t, cmd in _tw_cmds if 'owner_at' in cmd), *_tw_cmds]
+
+add('hand_work', 'house', '擦身、揉捏、拿起来，手绕开桌子和螺壳', '擦身揉捏拿起来',
+    '五只亲你的自家宠物：一身泥的爱丽丝、灵梦幼油、灵梦、背着被炉的魔理沙、住螺壳的魔理沙。湿布贴着身体一处一处来回擦，泥跟着没了；'
+    '幼油太小，摸它就是拿到手心里揉一揉再放回去；拿起来的喊好像在天上飞；被炉和螺壳的从边沿下面托住，手不穿过去。',
+    '约 1 分 10 秒', [
+        *_call_court,
+        _touched('alice', -8, 'tw_dirty', 'hand_work', label='一身泥', lead=True, boldness=40, hygiene=5, nutrition=80),
+        _touched('reimu', -4, 'tw_baby', 'hand_work', label='幼油', stage='baby', attachment=88),
+        _touched('reimu', 0, 'tw_reimu', 'hand_work', label='亲你的', attachment=88),
+        _touched('marisa', 4, 'tw_table', 'hand_work', label='背被炉', form='KOTATSU_MARISA'),
+        _touched('marisa', 8, 'tw_shell', 'hand_work', label='住螺壳', form='SHELL_MARISA'),
+        set_status('tw_dirty', 'marks.dirt', 3), *(cmd for n in _TW_PETS for cmd in own(n)), *for_visitor(_TW_BONDS)], env=DAY, vantage=(0, 8),
+    give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]'],
+    smoke=dict(ticks=_tw_end + 20, commands=[
+        (1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_TW_PETS), *for_operator(20, _TW_BONDS), *_tw_cmds,
+        (_tw_end + 5, 'yukkuri scenario tool_operator leave')],
+        expect=[r'\[wash\][^\n]*stage=\w+ streak=2 ', r'line event=kneaded_glad ', r'line event=lifted_sky ', r'\[interaction\][^\n]*squeeze started; '],
         forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
 
 

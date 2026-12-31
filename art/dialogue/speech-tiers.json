@@ -76771,7 +76771,8 @@
       "species": "reimu",
       "age": "baby",
       "events": [
-        "airborne"
+        "airborne",
+        "lifted_sky"
       ],
       "japanese": "ゆっ！ おそら とんでるみたいー！",
       "chinese": "油！好像在天上灰——",
@@ -76797,7 +76798,8 @@
       "species": "reimu",
       "age": "adult",
       "events": [
-        "airborne"
+        "airborne",
+        "lifted_sky"
       ],
       "japanese": "ゆっ！ れいむ おそら とんでるみたい！",
       "chinese": "油！灵梦像在天上飞哟！",
@@ -172725,7 +172727,8 @@
       "species": "reimu",
       "age": "baby",
       "events": [
-        "airborne"
+        "airborne",
+        "lifted_sky"
       ],
       "japanese": "れいみゅ、おそら を とんでる みたい にぇ！",
       "chinese": "灵缪好像在天上飞捏！",
@@ -172738,7 +172741,8 @@
       "species": "marisa",
       "age": "baby",
       "events": [
-        "airborne"
+        "airborne",
+        "lifted_sky"
       ],
       "japanese": "まりちゃ、おそら を とんでる みたい の じぇ！",
       "chinese": "麻里恰好像在天上飞惹杰！",
@@ -172751,7 +172755,8 @@
       "species": "alice",
       "age": "adult",
       "events": [
-        "airborne"
+        "airborne",
+        "lifted_sky"
       ],
       "japanese": "ありす、おそら を とんでる みたい わ！",
       "chinese": "爱丽丝好像在天上飞呢！",
@@ -172764,7 +172769,8 @@
       "species": "chen",
       "age": "adult",
       "events": [
-        "airborne"
+        "airborne",
+        "lifted_sky"
       ],
       "japanese": "そら を とんでる みたい にゃー！",
       "chinese": "橙好像在天上飞喵——！",
@@ -172777,7 +172783,8 @@
       "species": "alice",
       "age": "baby",
       "events": [
-        "airborne"
+        "airborne",
+        "lifted_sky"
       ],
       "japanese": "おそら とんでる わ！",
       "chinese": "好像在天空中灰哇！",
@@ -238672,6 +238679,285 @@
       "origin": "project-original",
       "basis": "P",
       "variant": "cocky"
+    },
+    {
+      "id": "reimu.juvenile.sc_lifted_sky_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "れいみゅ、 おそら とんでる みたい！",
+      "chinese": "灵缪好像在天上飞哟！",
+      "english": "Reimyu is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1"
+    },
+    {
+      "id": "marisa.juvenile.sc_lifted_sky_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "まりちゃ、 おそら とんでる みたい だじぇ！",
+      "chinese": "麻里恰好像在天上飞惹杰！",
+      "english": "Maricha is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0183_1"
+    },
+    {
+      "id": "marisa.adult.sc_lifted_sky_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "まりさ、 おそら とんでる みたい だぜー！",
+      "chinese": "魔理沙好像在天上飞贼——！",
+      "english": "Marisa is like flying in the sky, ze!",
+      "origin": "project-original",
+      "basis": "nov_ch004_L0183_1"
+    },
+    {
+      "id": "alice.juvenile.sc_lifted_sky_1",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "ありす、 おそら とんでる みたい よ！",
+      "chinese": "爱丽丝好像在天上飞哟！",
+      "english": "Alice is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1"
+    },
+    {
+      "id": "patchouli.baby.sc_lifted_sky_1",
+      "species": "patchouli",
+      "age": "baby",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "むきゅ！ おそら とんでる みたい！",
+      "chinese": "姆啾！好像在天上灰惹！",
+      "english": "Mukyu! Like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1"
+    },
+    {
+      "id": "patchouli.juvenile.sc_lifted_sky_1",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "むきゅ！ ぱちぇ、 おそら とんでる みたい！",
+      "chinese": "姆啾！帕秋好像在天上飞！",
+      "english": "Mukyu! Patche is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1"
+    },
+    {
+      "id": "patchouli.adult.sc_lifted_sky_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "むきゅ…… おそら を とんでる みたい。",
+      "chinese": "姆啾……好像在天上飞一样。",
+      "english": "Mukyu... it is like flying in the sky.",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1"
+    },
+    {
+      "id": "chen.baby.sc_lifted_sky_1",
+      "species": "chen",
+      "age": "baby",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "おそら とんでる みたい みゃ！",
+      "chinese": "好像在天上灰喵！",
+      "english": "Like flying in the sky, mya!",
+      "origin": "project-original",
+      "basis": "nov_ch234_L0265_1"
+    },
+    {
+      "id": "chen.juvenile.sc_lifted_sky_1",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "にゃ！ ちぇん、 おそら とんでる みたい！",
+      "chinese": "喵！橙好像在天上飞！",
+      "english": "Nya! Chen is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch234_L0265_1"
+    },
+    {
+      "id": "myon.miyo.baby.sc_lifted_sky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "みょん！ おそら とんでる みたい！",
+      "chinese": "咪呦！好像在天上灰！",
+      "english": "Myon! Like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.miyo.juvenile.sc_lifted_sky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "みょん！ おそら とんでる みたい だよ！",
+      "chinese": "咪呦！好像在天上飞哦！",
+      "english": "Myon! It is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.miyo.adult.sc_lifted_sky_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "みょん！ ようむ、 おそら とんでる みたい！",
+      "chinese": "咪呦！妖梦好像在天上飞！",
+      "english": "Myon! Youmu is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.kinbao.baby.sc_lifted_sky_1",
+      "species": "myon",
+      "age": "baby",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "ちーんぽ！ おそら とんでる みたい！",
+      "chinese": "金寶！好像在天上灰！",
+      "english": "Myon! Like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "myon.kinbao.juvenile.sc_lifted_sky_1",
+      "species": "myon",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "ちーんぽ！ おそら とんでる みたい だよ！",
+      "chinese": "金寶！好像在天上飞哦！",
+      "english": "Myon! It is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "myon.kinbao.adult.sc_lifted_sky_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "ちーんぽ！ ようむ、 おそら とんでる みたい！",
+      "chinese": "金寶！妖梦好像在天上飞！",
+      "english": "Myon! Youmu is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch189_L0321_1",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "remilia.baby.sc_lifted_sky_1",
+      "species": "remilia",
+      "age": "baby",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "うー、 おそら とんでる みたい どー！",
+      "chinese": "呜——好像在天上灰咚！",
+      "english": "Uu, like flying in the sky, do!",
+      "origin": "project-original",
+      "basis": "nov_ch234_L0315_1"
+    },
+    {
+      "id": "remilia.juvenile.sc_lifted_sky_1",
+      "species": "remilia",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "うー、 おそら とんでる みたい だどー！",
+      "chinese": "呜——好像在天上飞咚！",
+      "english": "Uu, it is like flying in the sky, dado!",
+      "origin": "project-original",
+      "basis": "nov_ch234_L0315_1"
+    },
+    {
+      "id": "remilia.adult.sc_lifted_sky_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "うー、 れみりあ、 おそら とんでる みたい だどー！",
+      "chinese": "呜——蕾米好像在天上飞咚！",
+      "english": "Uu, Remi is like flying in the sky, dado!",
+      "origin": "project-original",
+      "basis": "nov_ch234_L0315_1"
+    },
+    {
+      "id": "flandre.baby.sc_lifted_sky_1",
+      "species": "flandre",
+      "age": "baby",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "うー、 おそら とんでる みたい！",
+      "chinese": "呜～好像在天上灰哦！",
+      "english": "Uu, like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch234_L0315_1"
+    },
+    {
+      "id": "flandre.juvenile.sc_lifted_sky_1",
+      "species": "flandre",
+      "age": "juvenile",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "ふらん、 おそら とんでる みたい だよ！",
+      "chinese": "芙兰好像在天上飞哦！",
+      "english": "Flan is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch234_L0315_1"
+    },
+    {
+      "id": "flandre.adult.sc_lifted_sky_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "lifted_sky"
+      ],
+      "japanese": "うー、 ふらん、 おそら とんでる みたい！",
+      "chinese": "呜～芙兰好像在天上飞！",
+      "english": "Uu, Flan is like flying in the sky!",
+      "origin": "project-original",
+      "basis": "nov_ch234_L0315_1"
     }
   ]
 }

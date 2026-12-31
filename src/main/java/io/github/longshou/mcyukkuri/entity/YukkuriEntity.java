@@ -2270,7 +2270,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return voiced;
     }
     /** Fixed reflex (no mood lead-in, overrides prior reaction and speech, bound so concurrent beats cannot overwrite it until ended). */
-    public boolean reflexReaction(YukkuriAction action, String expression, String event, int ticks) {
+    public boolean reflexReaction(YukkuriAction action, String expression, String event, String style, int ticks) {
         if (level().isClientSide) return false;
         if (level().getGameTime() < speechEnd()) interruptSpeech();
         cancelReaction();
@@ -2278,7 +2278,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = action;
         faceBound = true;
         reactionReflex = true;
-        return sayNow(asked(event, null, 0, null, null));
+        return sayNow(asked(event, style, 0, null, null));
     }
     /** Pain and danger, the reactions a held one gives way to: the hurt line and the urgent speech classes (wounds, fright, loss). */
     private static boolean urgent(String event) { return event != null && (event.equals("hurt") || NativeDialogue.priority(event) >= 3); }
