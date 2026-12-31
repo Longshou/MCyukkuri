@@ -15,14 +15,14 @@ import org.joml.Vector3f;
 final class SideStrands {
     /** How far a big strike lifts the tip, by the bend of all its joints, in degrees; how far the root leans ahead of it. */
     private static final float LIFT = 108, LEAN = 4;
-    /** Seconds after the tip has struck in which the lifted root begins to fall, how much later its tip does, and how long a strand of {@link #LONG} units falls. */
-    private static final float UP = .28f, TRAIL = .10f, FALL = .24f, LONG = 8;
+    /** Seconds after the tip has struck in which the lifted root begins to fall, how much later its tip does, how long it takes to get clear of an arm it lay on, and how long a strand of {@link #LONG} units falls. */
+    private static final float CLEARS = .2f, UP = .28f, TRAIL = .10f, FALL = .24f, LONG = 8;
     /** How far in it is moved at most to hang inside a hand, in degrees, and from how many on it counts as held in there. */
-    private static final float INSIDE = 26, HELD = 8;
+    static final float INSIDE = 28, ALONE = 28, HELD = 8;
     /** The share of its half thickness by which it keeps off the skin and off the hand: hair gives. */
     private static final float SKIN = 1, HAND = .9f;
     /** A wide strand is pressed flat by the hand: no more of it than this counts. */
-    private static final float WIDE = 1.25f;
+    private static final float WIDE = 1.6f;
     /** It goes in round the front of the cheek: so much forward for one part in. */
     private static final float ROUND = .9f;
 
@@ -60,7 +60,8 @@ final class SideStrands {
     /** How far in it has to hang (degrees) so that no hand is in it; the arms are in the space of the drawn body, {@code head} carries the strand. */
     float inside(Matrix4f head, SqueezeDeform.State squeeze, SqueezeDeform.Frame frame, List<StruggleLimbs.ArmBox> arms) {
         if (free(0, head, squeeze, frame, arms)) return 0;
-        float low = 0, high = INSIDE;
+        // A single thick one is not squeezed in at the face for a hand it cannot get clear of.
+        float low = 0, high = limb.paired ? INSIDE : ALONE;
         for (int step = 0; step < 7; step++) {
             float middle = (low + high) / 2;
             if (free(middle, head, squeeze, frame, arms)) high = middle; else low = middle;
@@ -86,28 +87,36 @@ final class SideStrands {
         float held = Math.min(1, in / HELD);
         at.set(root);
         for (int k = 0; k < piece.length; k++) {
-            float need = StruggleLimbs.mix(Math.min(room[k], SKIN * thick[k]), SKIN * thick[k], held), length = Math.max(1, limb.length[k]);
-            for (int step = 0; step < 3; step++) {
+            float need = StruggleLimbs.mix(Math.min(room[k], SKIN * thick[k]), SKIN * thick[k], limb.paired ? held : 1), length = Math.max(1, limb.length[k]);
+            for (int step = 0; step < 8; step++) {
                 at.add(aim(limb.side, limb.out[k], limb.fore[k], turn).transform(piece[k], way), end);
                 // A piece lies on the skin with its end or with its middle.
                 float here = (float) skin.applyAsDouble(end), half = k == 0 ? here : (float) skin.applyAsDouble(at.lerp(end, .5f, spot));
                 if (half < here) here = half; else spot.set(end);
                 float deep = need - here;
                 if (deep <= .01f) break;
-                float x = (float) skin.applyAsDouble(drawn.set(spot.x + .1f, spot.y, spot.z)) - here, z = (float) skin.applyAsDouble(drawn.set(spot.x, spot.y, spot.z + .1f)) - here;
-                float all = Math.max(1e-4f, (float) Math.sqrt(x * x + z * z)), more = (float) Math.toDegrees(Math.min(.35f, deep / length));
-                limb.out[k] += limb.side * x / all * more;
-                limb.fore[k] -= z / all * more;
+                off(skin, spot, here, drawn);
+                float more = (float) Math.toDegrees(Math.min(.35f, deep / length));
+                limb.out[k] += limb.side * drawn.x * more;
+                limb.fore[k] -= drawn.z * more;
             }
             at.set(end);
         }
     }
 
+    /** The way off the skin, level, at a point that is {@code here} from it. */
+    static Vector3f off(ToDoubleFunction<Vector3f> skin, Vector3f at, float here, Vector3f out) {
+        float x = (float) skin.applyAsDouble(out.set(at.x + .1f, at.y, at.z)) - here, z = (float) skin.applyAsDouble(out.set(at.x, at.y, at.z + .1f)) - here;
+        return out.set(x, 0, z).div(Math.max(1e-4f, (float) Math.sqrt(x * x + z * z)));
+    }
+
     /**
      * Where every joint is in this frame. {@code clock} is this strand's own; {@code share} says how much of each strike it takes, {@code in} how far in it
-     * hangs; the head tilts by {@code pitch} and {@code roll}, and what hangs stays plumb under it.
+     * hangs; the head tilts by {@code pitch} and {@code roll}, and what hangs stays plumb under it. {@code height} is the share of its lift it has room for.
+     * With {@code from} before {@code to} it does not strike: it is swung up over the arm at the one and comes back at the other (seconds of its clock), and
+     * something else moves it in between.
      */
-    void strike(SqueezeStruggle.Rhythm r, int which, float clock, float[] share, float in, float pitch, float roll) {
+    void strike(SqueezeStruggle.Rhythm r, int which, float clock, float[] share, float in, float pitch, float roll, float height, float from, float to) {
         var b = r.burst();
         int n = piece.length;
         float pace = b.pace(), held = Math.min(1, in / HELD), hard = StruggleLimbs.force(r) * limb.lash.size(), jerk = r.timid() ? 1.55f : 1.5f;
@@ -125,17 +134,30 @@ final class SideStrands {
             for (int i = 0; i < share.length; i++) {
                 float since = (clock - b.at()[i]) / pace, size = b.size()[i], force = hard * share[i];
                 if (i == 0) add(k, k > 1 ? 0 : LEAN * limb.lash.size() * share[0] * StruggleLimbs.smooth((r.clock() + b.gather()) / (.4f * b.gather())) * (1 - StruggleLimbs.smooth((since - .3f) / .2f)), 1, held, 20);
-                if (since <= 0 || share[i] == 0) continue;
+                if (since <= 0 || share[i] == 0 || from < to) continue;
                 float up = StruggleLimbs.smooth((since - StruggleLimbs.ALONE - StruggleLimbs.WAVE * (1 - q)) / .12f) * fall((since - UP - TRAIL * q) / (FALL * slow));
                 // A small strike is a flick of the tip alone: what it lifts shrinks faster than that.
-                float most = LIFT * (.55f + .45f * size) * (r.timid() ? .6f : 1) * force * share[i];
+                float most = height * LIFT * (.55f + .45f * size) * (r.timid() ? .6f : 1) * force * share[i];
                 float whip = StruggleLimbs.mix(StruggleLimbs.WHIP, StruggleLimbs.WHIP_MOST, size) * jerk * force * whip(since - StruggleLimbs.WAVE * (1 - q));
                 // Round the hand: up in front of it, outward over it if it comes that high, and back down in front of it.
                 float high = StruggleLimbs.smooth((most - 30) / 40) * StruggleLimbs.smooth((since - .02f) / .34f) * (1 - StruggleLimbs.smooth((since - UP - .5f * TRAIL) / (.9f * FALL * slow)));
                 float lean = b.way()[i] * (10 + 24 * r.chance(b.number(), 50 + i)), over = 5 + 35 * r.chance(b.number(), 70 + 2 * i + which);
-                float to = StruggleLimbs.mix(lean, StruggleLimbs.mix(90, over, high), held);
-                add(k, bent * most * up + (k == 0 ? 5 * force * up : 0), 1, held, to);
-                add(k, own * whip, 1, held, to);
+                float toward = StruggleLimbs.mix(lean, StruggleLimbs.mix(90, over, high), held);
+                add(k, bent * most * up + (k == 0 ? 5 * force * up : 0), 1, held, toward);
+                add(k, own * whip, 1, held, toward);
+            }
+        }
+        if (from < to && clock > from) {
+            // Off the arm it goes forward while it is still up, and falls in front of it.
+            float since = (clock - from) / pace, off = (clock - to) / pace, down = off - CLEARS;
+            bent = own = 0;
+            for (int k = 0; k < n; k++) {
+                float q = limb.along[k], over = StruggleLimbs.smooth((since - .02f) / .28f) * (1 - StruggleLimbs.smooth(off / CLEARS));
+                bent += limb.share[k];
+                own += limb.tip[k];
+                float up = StruggleLimbs.smooth((since - StruggleLimbs.ALONE - StruggleLimbs.WAVE * (1 - q)) / .12f) * fall((down - TRAIL * q) / (FALL * slow));
+                float tip = StruggleLimbs.WHIP_MOST * (StruggleLimbs.line(since - StruggleLimbs.WAVE * (1 - q), 0, 0, .08f, 1, .3f, 0) + StruggleLimbs.line(down - .1f * q, 0, 0, .12f, .45f, .28f, -.3f, .44f, .08f, .56f, 0));
+                add(k, (bent * LIFT * up + own * tip) * hard, 1, held, StruggleLimbs.mix(90, 12, over));
             }
         }
         for (int k = 0; k < n; k++) {

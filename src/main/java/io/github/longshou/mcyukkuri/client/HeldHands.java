@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /**
  * The hands that hold a body right now, laid on what is drawn of it and of what it wears ({@link HoldFit}): the body's own drawing calls {@link #meet}, the
@@ -94,9 +95,10 @@ final class HeldHands {
 
     /**
      * Lays the holder's hands on the body just drawn: {@code skin} is the first part of {@code all}, the skin with what is worn; both and {@code frame} are
-     * relative to the camera, {@code model} takes model units there.
+     * relative to the camera, {@code model} takes model units there; {@code covered} is where a strand comes out from under what it wears
+     * ({@link StruggleLimbs#covered}), or null.
      */
-    static void meet(YukkuriView body, HandTouch.Surface skin, HandTouch.Surface all, HandTouch.Frame frame, Matrix4f model, float partial) {
+    static void meet(YukkuriView body, HandTouch.Surface skin, HandTouch.Surface all, HandTouch.Frame frame, Matrix4f model, Vector4f covered, float partial) {
         var player = holder(body);
         if (skin.count() == 0) return;
         var mc = Minecraft.getInstance();
@@ -123,6 +125,8 @@ final class HeldHands {
         float low = HoldFit.low(squeeze.mode() == SqueezeDeform.Mode.GRIP ? squeeze.gripTotal() : squeeze.clampTotal());
         double ticks = Double.isNaN(hold.metAt) ? 40 : Math.clamp(now - hold.metAt, 0, 40);
         float share = 1 - (float) Math.pow(1 - SETTLE, ticks);
+        var root = covered == null ? null : model.transformPosition(new Vector3f(covered.x, covered.y, covered.z));
+        float room = covered == null ? 0 : covered.w * model.transformDirection(new Vector3f(0, 1, 0)).length();
         boolean changed = hold.drawn != all.count();
         hold.drawn = all.count();
         for (int i = 0; i < 2; i++) {
@@ -138,7 +142,7 @@ final class HeldHands {
                 var under = new Vector3f(frame.middle()).fma(-frame.halfHeight(), frame.up());
                 shoulder.set(under).fma(arm * .3f - new Vector3f(under).sub(eye).dot(right), right).fma(-.54f, up);
             }
-            if (hand.goal == null || changed) hand.goal = hold.two ? HoldFit.place(skin, all, frame, side, shoulder, limb) : HoldFit.Place.UNDER;
+            if (hand.goal == null || changed) hand.goal = hold.two ? HoldFit.place(skin, all, frame, side, shoulder, limb, root, room) : HoldFit.Place.UNDER;
             hand.place = hand.place == null ? hand.goal : hand.place.toward(hand.goal, share);
             var rest = HoldFit.lay(all, frame, hand.place, low, side, shoulder, limb);
             float rise = Float.isNaN(hand.rise) || rest.rise() > hand.rise ? rest.rise() : hand.rise + (rest.rise() - hand.rise) * share;

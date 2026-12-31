@@ -125,6 +125,9 @@ public final class RigidParts {
         return new RigidParts(pieces, owner, cloth, middle, rest);
     }
 
+    /** Where, at rest, the first of its pieces is fastened. */
+    public Vector3f fastened() { return new Vector3f(pieces[0].anchor); }
+
     /** Whether a piece stands round enough of her that the soft body has to give way to it. */
     public boolean houses() { return houses; }
 

@@ -26,6 +26,8 @@ public final class HoldFit {
     private static final float[] TURNS = {0, 20, 40, 60, 80}, AHEAD = {-.12f, .2f, .5f, .8f};
     /** What a degree further under and a half depth further ahead weigh against a gap between hand and skin, in half widths of the body. */
     private static final float TURN = .0022f, STEP = .06f;
+    /** What it weighs that the hand lies on the root of a braid under a hem. */
+    private static final float COVERED = .22f;
     /** How far below the middle a quiet hold is, in half heights. */
     private static final float LOW = .5f;
 
@@ -33,9 +35,10 @@ public final class HoldFit {
 
     /**
      * The nearest place where the arm of this side ({@code side}: -1 or 1 along {@link HandTouch.Frame#across}) reaches the skin past what is worn over it.
-     * {@code all} is the skin and what is worn together; {@code body}'s back points away from the holder.
+     * {@code all} is the skin and what is worn together; {@code body}'s back points away from the holder. {@code root} is where a braid comes out from under a hem or
+     * a rim, or null, and {@code room} how much it takes: a hand on it would fill the only way out, and one ahead of it is nothing the braid could lie on, so one under it is preferred.
      */
-    public static Place place(HandTouch.Surface skin, HandTouch.Surface all, HandTouch.Frame body, float side, Vector3f shoulder, Limb limb) {
+    public static Place place(HandTouch.Surface skin, HandTouch.Surface all, HandTouch.Frame body, float side, Vector3f shoulder, Limb limb, Vector3f root, float room) {
         Place best = null;
         float least = Float.POSITIVE_INFINITY;
         for (float under : TURNS) for (float ahead : AHEAD) {
@@ -43,9 +46,17 @@ public final class HoldFit {
             // The hand is there in the quiet hold and in the squeeze.
             float off = Math.max(gap(skin, all, body, place, LOW, side, shoulder, limb), gap(skin, all, body, place, 0, side, shoulder, limb));
             float cost = off / body.halfWidth() + TURN * under + STEP * Math.abs(ahead - Place.FLANK.ahead);
+            if (root != null) cost += COVERED * wrong(lay(all, body, place, 0, side, shoulder, limb), limb, root, room);
             if (cost < least) { least = cost; best = place; }
         }
         return best;
+    }
+
+    /** How badly a hand lies for a braid that comes out at {@code point} and takes {@code room}: on it, or so far ahead that the braid comes out past its finger tips. */
+    private static float wrong(HandTouch.Rest arm, Limb limb, Vector3f point, float room) {
+        var at = arm.turn().transformTranspose(new Vector3f(point).sub(arm.tip()));
+        float deep = Math.min(room - at.y, Math.min(limb.halfX + room - Math.abs(at.x), limb.halfZ + room - Math.abs(at.z)));
+        return (Math.clamp(deep, 0, room) + Math.clamp(at.y, 0, room)) / room;
     }
 
     /** How far what is worn keeps the hand of this side off the skin at a place. */

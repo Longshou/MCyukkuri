@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.pose.cli;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonParser;
-import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.pose.HangingCloth;
 import io.github.longshou.mcyukkuri.pose.LeashRing;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
@@ -18,7 +17,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.IntFunction;
 import java.util.function.UnaryOperator;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -55,7 +53,7 @@ class StruggleLimbsTest {
         final StruggleLimbs.Held held = new StruggleLimbs.Held(4);
         final SqueezeDeform.State squeeze;
         final SqueezeDeform.Frame frame;
-        final List<StruggleLimbs.ArmBox> arms = new ArrayList<>();
+        final List<StruggleLimbs.ArmBox> arms;
         /** The drawn headwear, as the game gives it to the struggle: with its table, or the quilt of a broken one wrapped round. */
         HangingCloth cloth;
         InHand(OfflineModel model, float scale, float pressure) throws Exception {
@@ -73,25 +71,26 @@ class StruggleLimbsTest {
                     high.max(at);
                 }
             }
-            float middle = (low.y + high.y) / 2, k = scale / 16;
+            float middle = (low.y + high.y) / 2;
             limbs = new StruggleLimbs(model.id, model.bones, model.vertices, model.bindings, middle, model.restSkin());
             squeeze = new SqueezeDeform.State(SqueezeDeform.modeFor(scale), pressure, 0, 0);
             frame = new SqueezeDeform.Frame(Math.max(-low.x, high.x), high.y / 2);
-            float w = (high.x - low.x) / 2 * k, h = (high.y - low.y) / 2 * k, d = (high.z - low.z) / 2 * k;
-            var off = HandArmMath.heldBodyOffset(w, h, 0, scale, false, false);
-            var c = new HandArmMath.Vec(off.x(), off.y(), -off.forward());
-            // The body faces the one who holds it: its x and z are the view's mirrored.
-            for (var a : HandArmMath.firstPersonInFrame(HandArmMath.Mode.SQUEEZE, scale, false, c, new HandArmMath.Vec(1, 0, 0), new HandArmMath.Vec(0, 1, 0),
-                    new HandArmMath.Vec(0, 0, -1), w, h, d, pressure, HandArmMath.ARM_HALF, HandArmMath.ARM_HALF)) {
-                var b = a.basis();
-                arms.add(new StruggleLimbs.ArmBox(new Vector3f(-(a.pivotX() - c.x()) / k, (a.pivotY() - c.y()) / k + middle, -(a.pivotZ() - c.z()) / k),
-                        new Matrix3f(-b.x().x(), b.x().y(), -b.x().z(), -b.y().x(), b.y().y(), -b.y().z(), -b.z().x(), b.z().y(), -b.z().z()),
-                        HandArmMath.ARM_HALF / k, HandArmMath.ARM_TIP_BLOCKS / k, HandArmMath.ARM_HALF / k));
-            }
+            arms = hands(model, scale, pressure);
+        }
+        private static final java.util.Map<String, List<StruggleLimbs.ArmBox>> HANDS = new java.util.concurrent.ConcurrentHashMap<>();
+        /** The hands as the game lays them on what is drawn. */
+        private static List<StruggleLimbs.ArmBox> hands(OfflineModel model, float scale, float pressure) throws Exception {
+            String key = model.id + scale + "/" + pressure;
+            var arms = HANDS.get(key);
+            if (arms != null) return arms;
+            var holding = new HeldHandsTest.Holding(new OfflineModel(assets(), model.id), HeldHandsTest.accessories(model.id), scale, 0);
+            holding.pose(0, null, pressure);
+            HANDS.put(key, arms = holding.arms(pressure));
+            return arms;
         }
         void step(int at, SqueezeStruggle.Motion motion) {
             rest();
-            held.step(at / (double) FPS, motion, scale);
+            held.step(at / (double) FPS, motion, scale, true);
             limbs.pose(model.pose, model.world, model.compose, held, squeeze, frame, arms, cloth);
             model.compose();
         }
@@ -210,7 +209,7 @@ class StruggleLimbsTest {
                 var end = new Vector3f();
                 for (int f = 0; f < frames; f++) {
                     held.rest();
-                    held.held.step(f / (double) fps, BOLD, 1);
+                    held.held.step(f / (double) fps, BOLD, 1, true);
                     held.limbs.pose(model.pose, model.world, model.compose, held.held, held.squeeze, held.frame, held.arms, held.cloth);
                     model.compose();
                     wrung[f] = held.held.wring().roll();
@@ -265,6 +264,9 @@ class StruggleLimbsTest {
             var chains = hand.limbs.joints();
             int frames = 12 * FPS, both = 0;
             var hanging = new int[2];
+            // Between the bursts, once it has come down.
+            int rests = 0, quiet = 0;
+            var restful = new int[2];
             // A baby strikes small. Degrees the line from its root to its tip is off the one it hangs in before anything strikes.
             var still = new Vector3f[]{new Vector3f(), new Vector3f()};
             var up = new boolean[2];
@@ -290,14 +292,19 @@ class StruggleLimbsTest {
                 }
                 if (f == FPS / 5) wide = Math.max(aside[0], aside[1]);
                 for (int i = 0; i < 2; i++) if (lifted[i] < 15) hanging[i]++;
+                quiet = hand.held.rhythm().spent() ? quiet + 1 : 0;
+                if (quiet > FPS / 2) { rests++; for (int i = 0; i < 2; i++) if (lifted[i] < 15) restful[i]++; }
                 if (lifted[0] > 25 && lifted[1] > 25 && way[1].angle(new Vector3f(-way[0].x, way[0].y, way[0].z)) < Math.toRadians(8)) both++;
             }
             String what = form + " " + scale + (motion == BOLD ? " bold" : " timid");
             System.out.printf("Pair %s: hang %.0f%% and %.0f%% of the time, alike and up %.0f%%, lifted %d and %d times, at most %.0f degrees, %.1f aside at rest%n", what, 100f * hanging[0] / frames,
                     100f * hanging[1] / frames, 100f * both / frames, lifts[0], lifts[1], most, wide);
             float least = 1f * Math.min(hanging[0], hanging[1]) / frames;
-            assertTrue(least > (motion == BOLD ? .6f : .8f), what + " is held up: it hangs only " + least + " of the time");
-            assertTrue(both < .03f * frames, what + " both are up and alike in " + 100 * both / frames + " of a hundred frames");
+            // On the arm that holds her a bold Reimu beats through the whole burst; everything else only ever leaves the cheek for a moment.
+            boolean beats = motion == BOLD && scale > .5f && !form.equals("patchouli");
+            assertTrue(least > (beats ? .3f : motion == BOLD ? .6f : .8f), what + " is held up: it hangs only " + least + " of the time");
+            assertTrue(rests > FPS && Math.min(restful[0], restful[1]) > .9f * rests, what + " does not hang between the bursts: " + restful[0] + " and " + restful[1] + " of " + rests + " frames");
+            assertTrue(both < (beats ? .1f : .03f) * frames, what + " both are up and alike in " + 100 * both / frames + " of a hundred frames");
             assertTrue(wide < 2, what + " stands off to the side at rest: " + wide);
             if (motion == BOLD && !form.equals("patchouli")) assertTrue(lifts[0] > 2 && lifts[1] > 2 && most > (scale < .3f ? 25 : 40), what + " hardly strikes: " + lifts[0] + ", " + lifts[1] + ", " + most);
         }
@@ -409,7 +416,7 @@ class StruggleLimbsTest {
         return out;
     }
     private static HangingCloth cloth(OfflineModel model, boolean wrapped) throws Exception {
-        return HangingCloth.of(model.vertices, drawnHeadwear(model, wrapped), wrapped);
+        return HangingCloth.of(model.vertices, drawnHeadwear(model, wrapped), wrapped, wrapped || model.rigid() == null ? null : model.rigid().fastened());
     }
 
     @Test void onlyWhatCoversAStrandIsAnOutline() throws Exception {
@@ -543,7 +550,7 @@ class StruggleLimbsTest {
             if (f % 4 == 0) before = Math.max(before, cut(model, points, p -> model.world[bound].transformPosition(p), model::skin));
         }
         assertTrue(before > most, "the unheld braid cuts only " + before);
-        for (float pressure : new float[]{.2f, .9f}) for (float scale : new float[]{.62f, 1}) for (var motion : List.of(BOLD, TIMID)) {
+        for (float pressure : new float[]{.2f, .5f, .9f}) for (float scale : new float[]{.62f, 1}) for (var motion : List.of(BOLD, TIMID)) {
             var held = new InHand(model, scale, pressure);
             held.cloth = cloth(model, wrapped);
             int[] chain = held.limbs.joints().get(0);
@@ -574,6 +581,83 @@ class StruggleLimbsTest {
             assertTrue(root <= ROOT_MAX, what + " root turns " + root);
             assertTrue(high - low > 1.5f, what + " the tip hardly moves: " + low + " to " + high);
             assertTrue(jump < 1.5f, what + " the tip jumps " + jump);
+        }
+    }
+
+    /** How the strands of one form meet the arms, as drawn, over the first seconds in the hands. */
+    private record Met(float deepest, float mean, float touching, int[] hits) {}
+    private static Met met(String form, float scale, SqueezeStruggle.Motion motion, int seconds) throws Exception {
+        var model = new OfflineModel(assets(), form);
+        var hand = new InHand(model, scale, .6f);
+        var chains = hand.limbs.joints();
+        var mine = new ArrayList<Integer>();
+        for (int v = 0; v < model.bindings.length; v++) for (int[] chain : chains)
+            if (hand.name(model.bindings[v].first()).startsWith(hand.name(chain[0]) + "_")) mine.add(v);
+        var hits = new int[chains.size()];
+        var up = new boolean[hits.length];
+        float deepest = 0, sum = 0;
+        int touching = 0, frames = 0;
+        for (int f = 0; f < seconds * FPS; f++) {
+            hand.step(f, motion);
+            for (int i = 0; i < hits.length; i++) {
+                int[] chain = chains.get(i);
+                int last = chain[chain.length - 1];
+                var tip = hand.squeeze.warp(hand.frame, model.world[last].transformPosition(new Vector3f(model.bones[last].x, model.bones[last].y - 1, model.bones[last].z)));
+                for (var arm : hand.arms) {
+                    var b = arm.basis();
+                    boolean flat = Math.abs(b.m01) > Math.abs(b.m21);
+                    var back = flat ? new Vector3f(b.m00, b.m01, b.m02) : new Vector3f(b.m20, b.m21, b.m22);
+                    if (back.y < 0) back.negate();
+                    var across = flat ? new Vector3f(b.m20, b.m21, b.m22) : new Vector3f(b.m00, b.m01, b.m02);
+                    var at = tip.sub(arm.origin(), new Vector3f());
+                    if (across.x * arm.origin().x < 0) across.negate();
+                    float past = at.dot(across), wide = flat ? arm.hz() : arm.hx();
+                    // On this side of it she only swings at her cheek.
+                    if (past < -wide - 1.5f || arm.origin().x * at.set(tip).x < 0) continue;
+                    float high = tip.sub(arm.origin(), at).dot(back) - (flat ? arm.hx() : arm.hz());
+                    // Raised over the back of the arm, and then down on it.
+                    if (high > 2.2f) up[i] = true;
+                    if (up[i] && high < 1.5f && past < wide + 1.5f) { up[i] = false; hits[i]++; }
+                }
+            }
+            if (f < FPS / 3 || f % 3 != 0) continue;
+            float deep = -1;
+            for (int v : mine) {
+                var p = hand.squeeze.warp(hand.frame, new Vector3f(model.skin(v)));
+                for (var arm : hand.arms) deep = Math.max(deep, arm.depth(p, .2f) - .2f);
+            }
+            frames++;
+            deepest = Math.max(deepest, deep);
+            sum += Math.max(0, deep);
+            if (deep > -.2f) touching++;
+        }
+        return new Met(deepest, sum / frames, 1f * touching / frames, hits);
+    }
+    /**
+     * What the user asked for: like somebody held by the throat she claws at the hand, and hair never goes through it. The braid lies on the outside of the
+     * hand nearly all the time, no deeper than the corners of its blocks; laid along the top of the arm as before it was 1.6 deep all the time and 2.3 at worst.
+     */
+    @Test void theBraidLiesOnTheHandItClawsAt() throws Exception {
+        for (String form : List.of("marisa", "marisa_kotatsu", "marisa_tsumuri")) for (float scale : new float[]{.62f, 1}) for (var motion : List.of(BOLD, TIMID)) {
+            var met = met(form, scale, motion, 5);
+            String what = form + " " + scale + (motion == BOLD ? " bold" : " timid");
+            System.out.printf("Claw %s: %.2f deep, %.2f on average, on the hand %.0f%% of the time, %d times thrown onto it%n", what, met.deepest, met.mean, 100 * met.touching, met.hits[0]);
+            assertTrue(met.deepest < 1.4f && met.mean < .9f, what + " the braid goes " + met.deepest + " into the hand, " + met.mean + " on average");
+            assertTrue(met.touching > .7f, what + " the braid is on the hand only " + met.touching + " of the time");
+            // Under a rim there is no room for a throw that high.
+            if (motion == BOLD && form.equals("marisa")) assertTrue(met.hits[0] > 1, what + " is thrown onto the hand " + met.hits[0] + " times");
+        }
+    }
+    /** Reimu lifts her locks over the arms that hold her and beats on them from above, each on the arm of its side; frightened she only lets them hang. */
+    @Test void boldReimuBeatsOnTheArmsFromAbove() throws Exception {
+        for (String form : List.of("reimu", "reimu_deibu")) for (float scale : new float[]{.62f, 1}) {
+            var bold = met(form, scale, BOLD, 6);
+            var timid = met(form, scale, TIMID, 6);
+            String what = form + " " + scale;
+            System.out.printf("Beat %s: %d and %d times, %.2f deep, %.2f on average; timid %d and %d times%n", what, bold.hits[0], bold.hits[1], bold.deepest, bold.mean, timid.hits[0], timid.hits[1]);
+            assertTrue(Math.min(bold.hits[0], bold.hits[1]) > 3, what + " beats the arms only " + bold.hits[0] + " and " + bold.hits[1] + " times");
+            assertTrue(bold.deepest < 1.7f && bold.mean < .5f, what + " a lock goes " + bold.deepest + " into the arm, " + bold.mean + " on average");
+            assertEquals(0, timid.hits[0] + timid.hits[1], what + " timid beats the arms");
         }
     }
 

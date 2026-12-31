@@ -30,7 +30,7 @@ class HeldHandsTest {
     }
 
     /** One form at one size in the hands, the camera level with it or looking up or down by {@code pitch} degrees. */
-    private static final class Holding {
+    static final class Holding {
         final OfflineModel model;
         final float scale, middle, w, h, d;
         final StruggleLimbs limbs;
@@ -72,7 +72,7 @@ class HeldHandsTest {
             }
             middle = (low.y + high.y) / 2;
             float k = scale / 16;
-            limbs = new StruggleLimbs(model.id, model.bones, model.vertices, model.bindings, middle);
+            limbs = new StruggleLimbs(model.id, model.bones, model.vertices, model.bindings, middle, model.restSkin());
             frame = new SqueezeDeform.Frame(Math.max(-low.x, high.x), high.y / 2);
             rigid = model.rigid();
             w = (high.x - low.x) / 2 * k; h = (high.y - low.y) / 2 * k; d = (high.z - low.z) / 2 * k;
@@ -96,7 +96,7 @@ class HeldHandsTest {
         void pose(double seconds, SqueezeStruggle.Motion motion, float pressure) {
             for (int i = 0; i < model.pose.length; i++) System.arraycopy(model.defaults[i], 0, model.pose[i], 0, 9);
             squeeze = new SqueezeDeform.State(SqueezeDeform.modeFor(scale), pressure, 0, 0);
-            if (motion != null && held.step(seconds, motion, scale)) {
+            if (motion != null && held.step(seconds, motion, scale, true)) {
                 limbs.pose(model.pose, model.world, model.compose, held, squeeze, frame, List.of(), null);
                 squeeze = squeeze.wrung(held.wring());
             }
@@ -148,16 +148,24 @@ class HeldHandsTest {
             boolean two = HandArmMath.twoHands(HandArmMath.Mode.HOLD, scale);
             var out = new ArrayList<Box>();
             if (places == null) places = new HoldFit.Place[2];
+            var covered = limbs.covered(HangingCloth.of(model.vertices, worn.stream().map(part -> new int[]{part[0], part[1] - part[0]}).toList(), false, null));
+            var root = covered == null ? null : new Vector3f(covered.x, covered.y, covered.z);
             for (int i = 0; i < (two ? 2 : 1); i++) {
                 float side = i == 0 ? -1 : 1;
                 // The right hand is on the side of the model's -X: she faces the holder.
                 var shoulder = toModel.transformPosition(two ? new Vector3f(-side * .48f, -.42f, -.08f) : new Vector3f(.3f, c.y() - .8f, c.z()));
-                if (places[i] == null) places[i] = two ? HoldFit.place(skin, all, body, side, shoulder, limb) : HoldFit.Place.UNDER;
+                if (places[i] == null) places[i] = two ? HoldFit.place(skin, all, body, side, shoulder, limb, root, covered == null ? 0 : covered.w) : HoldFit.Place.UNDER;
                 var arm = HoldFit.lay(all, body, places[i], HoldFit.low(pressure), side, shoulder, limb);
                 gap = Math.max(gap, HoldFit.gap(skin, all, body, places[i], HoldFit.low(pressure), side, shoulder, limb));
                 out.add(new Box(arm.tip(), arm.turn(), limb.halfX(), limb.length()));
             }
             return out;
+        }
+        /** The same as {@link StruggleLimbs} takes them from the hold. */
+        List<StruggleLimbs.ArmBox> arms(float pressure) {
+            float k = scale / 16;
+            return fitted(pressure).stream().map(box -> new StruggleLimbs.ArmBox(new Vector3f(box.tip).fma(-HandArmMath.ARM_TIP_BLOCKS / k, box.turn.getColumn(1, new Vector3f())), box.turn, box.half,
+                    HandArmMath.ARM_TIP_BLOCKS / k, box.half)).toList();
         }
         float gap;
         /** The deepest point of every worn thing in the arms, by its name. */
