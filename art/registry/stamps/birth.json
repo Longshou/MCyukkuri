@@ -65,6 +65,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Gush.java": "0606c3faf064e4195eb02566095a1df4f6417215",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HairLod.java": "7bdafdab5d717003beb078f9ae36418ff4b1880c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java": "b7109eea82747be09a164a2514bf1dca71b086aa",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/HandTouch.java": "615d162fcaadc5d1254d17e0833a22bdbf62f0e3",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HangingCloth.java": "4b41437891cc1ae9e289b141fb94a3096800d652",
     "src/main/java/io/github/longshou/mcyukkuri/pose/IceShell.java": "cbe6e6337fa368814087c409f0893541af57228f",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
@@ -86,9 +87,9 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/SoftSkin.java": "9b9f2aee635657d64305b2515101341778a35d1a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Splice.java": "54c4a1032abff18b69670434a0bd8631246362a0",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SplitMesh.java": "3b0304fd5eaeb1fc35633fc5105816eb9ce27225",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/SqueezeDeform.java": "1a9755ef13d922db2573020837c3df3f2261e63b",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/SqueezeDeform.java": "11327253befa2b4c31f64786e16900875011b4fb",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SqueezeStruggle.java": "f1393deb999d8573267dc81732048d19f94a3d24",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/StruggleLimbs.java": "7cce4fd887096fc693e231a4f628ebf86007cbca",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/StruggleLimbs.java": "4f9e1f140bf86f92900a7da9ea5ac6c482fa3be2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/StruggleOrgans.java": "f9d31c92de638e4f4e06235987f19e9e0a2455f5",
     "src/main/java/io/github/longshou/mcyukkuri/pose/TrunkBow.java": "c37e0118f8b661cc149beb79140db6ae667f70f7",
     "src/main/java/io/github/longshou/mcyukkuri/pose/WallYield.java": "e328ee58089a8e4cda8a39a17392687b40a627f8",
@@ -242,7 +243,7 @@
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "57eb0868ee94",
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "56e0b97dd7f2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice": "0b06885e5f81",
