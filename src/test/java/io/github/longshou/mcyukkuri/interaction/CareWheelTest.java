@@ -96,7 +96,7 @@ final class CareWheelTest {
         for (var mode : List.of(CareWheel.Mode.PENANCE, CareWheel.Mode.SUSPECTED)) {
             var groups = CareWheel.groups(mode);
             assertEquals(CareWheel.FULL_WHEEL, groups.get(groups.size() - 1).key(), mode.name());
-            assertEquals(5, groups.size(), mode.name());
+            assertEquals(mode == CareWheel.Mode.PENANCE ? 6 : 5, groups.size(), mode.name());
         }
         var serving = CareWheel.groups(CareWheel.Mode.SERVING);
         assertEquals("allow_eat", serving.get(0).key(), "allow_eat sits at sector 0 (easiest place)");

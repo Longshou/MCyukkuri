@@ -103,6 +103,12 @@ public final class RulesMath {
         return new Discipline(0, fresh ? 2 * gain : gain);
     }
 
+    /**
+     * What letting a found-out breach pass costs in obedience: more than the catch itself taught. Pardoning a pet that owned up only takes that
+     * lesson back; praising one that boasts of it teaches it that the rule means nothing.
+     */
+    public static int indulgence(boolean ownedUp, boolean praisedBoast) { return ownedUp ? 4 : praisedBoast ? 10 : 6; }
+
     public record BystanderLearning(int obedience, int fear, int cautionTicks) {}
 
     /**

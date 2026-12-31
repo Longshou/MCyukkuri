@@ -44,6 +44,8 @@ public final class Penance {
     private static final int TORN_FEAR_SCOLD = 8, TORN_FEAR_BLOW = 12;
     /** A punishment after a broken lie weighs this much more on its aftermath than one after a plain catch (.4 -> .55). */
     private static final float LIE_WEIGHT = .15f;
+    /** Losing the badge is felt this much longer than a scold. */
+    private static final float BADGE_WEIGHT = .15f;
     /** Farther than this from the owner the pet has lost its audience. */
     static final double AUDIENCE_SQ = 24 * 24;
     /** Eight seconds for the most defiant, fifteen for the most guilty; a broken lie waits three seconds longer. */
@@ -66,7 +68,7 @@ public final class Penance {
     private int window, segment;
     private long waitUntil = -1, judgedAt = -1;
     private Verdict verdict;
-    private boolean blow, shown, reported, voiced, asked;
+    private boolean blow, stripped, shown, reported, voiced, asked;
     // The child whose treatment was the answer (null when the owner's hand was on the parent), and how the parent ends its struggle.
     private YukkuriEntity child;
     private StruggleOdds.Choice struggle;
@@ -180,7 +182,7 @@ public final class Penance {
             blow = hit;
             judgedAt = now();
             GameplayLog.event(pet, "rules", "penance verdict={} by={} phase={} after={} via={} child={}", answer,
-                    answer == Verdict.FORGIVEN ? "stroke" : hit ? "blow" : "scold", phase, now() - startedAt,
+                    answer == Verdict.FORGIVEN ? "stroke" : stripped ? "badge" : hit ? "blow" : "scold", phase, now() - startedAt,
                     child == null ? "owner" : "child", child == null ? "-" : child.getUUID());
             if (answer == Verdict.PUNISHED && child == null) {
                 pet.pet().conscience().witnessDiscipline(owner, houseRule, true, hit);
@@ -188,6 +190,13 @@ public final class Penance {
             }
         }
         return true;
+    }
+
+    /** The owner takes its badge away for this: a punishment with an ending of its own. An answer already given stands. */
+    void stripped() {
+        if (phase == Phase.DONE || verdict != null) return;
+        stripped = true;
+        judged(Verdict.PUNISHED, false);
     }
 
     /** The owner's answer reached the pet through its own young: the same verdict, taken once, remembering whose treatment it was. */
@@ -503,15 +512,18 @@ public final class Penance {
             outcome = blow ? "punished_child_blow" : "punished_child_scold";
             declare("ache", scared ? YukkuriAction.COWER : YukkuriAction.DROOP, scared ? "horrified" : "teary", "");
         } else if (verdict == Verdict.PUNISHED) {
-            outcome = blow ? "punished_blow" : "punished_scold";
-            declare("punished", scared ? YukkuriAction.COWER : YukkuriAction.DROOP,
+            outcome = stripped ? "punished_badge" : blow ? "punished_blow" : "punished_scold";
+            if (stripped) declare("badge_lost", scared ? YukkuriAction.COWER : YukkuriAction.BEG, scared ? "horrified" : "open_cry", "badge_taken");
+            else declare("punished", scared ? YukkuriAction.COWER : YukkuriAction.DROOP,
                     scared ? "horrified" : blow ? "impact_teary" : "teary_frown",
                     blow && scared ? "hurt_plea" : "scolded");
             // The punishment leaves its aftermath once the performance has shown it (a broken lie weighs heavier).
             pet.mind().feeling().disciplined(owner, EmotionCourse.Discipline.PENANCE,
-                    EmotionCourse.Discipline.PENANCE.power + (entrance == Entrance.CAUGHT_LIE ? LIE_WEIGHT : 0));
+                    EmotionCourse.Discipline.PENANCE.power + (entrance == Entrance.CAUGHT_LIE ? LIE_WEIGHT : 0) + (stripped ? BADGE_WEIGHT : 0));
+            pet.pet().conscience().minds(houseRule, stripped);
         } else if (verdict == Verdict.FORGIVEN) {
             outcome = "forgiven";
+            indulged(entrance == Entrance.BOAST);
             if (entrance == Entrance.BOAST) {
                 declare("forgiven", !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "happy",
                         broodBoast() ? "sukkiri_boast_praised" : "rule_boast_praised");
@@ -523,11 +535,18 @@ public final class Penance {
             pet.pet().addStress(-6);
         } else {
             outcome = "withdrew";
+            indulged(false);
             GameplayLog.event(pet, "rules", "penance verdict=IGNORED by=none phase=WAIT after={}", now() - startedAt);
             declare("withdraw", YukkuriAction.LOOK_AROUND, entrance == Entrance.BOAST ? "confused_small" : "side_teary", "");
             pet.pet().addStress(6);
         }
         beatTicks = RESOLVE_TICKS;
+    }
+
+    /** Found out and let off: the rule weighs less from now on, least of all after praise. */
+    private void indulged(boolean praisedBoast) {
+        pet.pet().indulged(owner.getUUID(), RulesMath.indulgence(entrance == Entrance.CONFESSION, praisedBoast));
+        pet.pet().conscience().unminds(houseRule);
     }
 
     /** The beat shows once the owner's hand has let go (a stroke is a 40-tick contact, a blow a flinch), so the beat shows its own face. */

@@ -939,7 +939,30 @@ add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自�
         *own('rule_pet'), home('rule_pet', 0, -4)],
     env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_commands, verify=_eat_caught, verify_trace=True, forbid=[r'penance abandoned'],
-               expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
+               expect=[r'\[rules\][^\n]*owner told how=broken rule=no_eating_unasked', r'\[rules\][^\n]*obedience reason=indulged',
+                       r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
+
+def _eat_badge(window, trace):
+    """A silver pet caught at the bowl whose owner takes its badge: that is the punishment, performed by the penance itself, and the owner has it."""
+    beats = _penance_beats(window, 'CAUGHT', 'no_eating_unasked')
+    problem = _penance_problem(beats, ['startle', 'apology'], ['badge_lost'])
+    if problem:
+        return problem
+    shifts = re.findall(r'\[rules\][^\n]*obedience reason=(caught|scold|badge_taken) [^\n]*shift=(-?\d+) -> (-?\d+)', window)
+    gains = {reason: int(after) - int(before) for reason, before, after in shifts}
+    return None if gains == {'caught': 4, 'scold': 4, 'badge_taken': 2} else f'Unexpected lessons {gains}'
+
+
+add('rule_eat_badge', 'house', '禁止擅自吃：被抓后没收徽章', '禁止擅自吃：被抓后没收徽章',
+    '给戴银章的灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它偷吃被你看见时，物品栏上方写出它违反了哪条；伏下认错时按住 R 选「没收徽章」：它大哭求还，章到了你手里。想还给它，拿着章右键它就别回去。', '约 1 分钟', [
+        *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
+        yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=50, attachment=80, intelligence=30, grade=2),
+        *own('rule_pet'), home('rule_pet', 0, -4)],
+    env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
+    smoke=dict(ticks=2400, commands=[(tick, command.replace(f'care_click {_rule_pet} rub', f'care_click {_rule_pet} confiscate_badge_own'))
+                                     for tick, command in _eat_commands], verify=_eat_badge, verify_trace=True, forbid=[r'penance abandoned', r'confiscate_react'],
+               expect=[r'\[rules\][^\n]*owner told how=broken rule=no_eating_unasked', r'\[rules\][^\n]*penance verdict=PUNISHED by=badge',
+                       r'\[badge\][^\n]*confiscated by=player [^\n]*grade=SILVER', r'\[rules\][^\n]*penance end outcome=punished_badge']))
 
 add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅自吃：被抓后挨打',
     '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它偷吃被你看见，伏下认错时弹它两下额头：它不逃也不鼓脸，缩成一团老实受罚；旁边胆小的魔理沙看见了，也吓得缩起来。', '约 1 分钟', [

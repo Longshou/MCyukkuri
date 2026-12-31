@@ -73,13 +73,15 @@ public final class Conscience {
     /** How the pending catch is staged: by sight, owned up or slipped under questioning, or a denial broken (see {@link Penance.Entrance}). */
     private Penance.Entrance catchEntrance = Penance.Entrance.CAUGHT;
     private boolean catchSlip;
+    /** The owner has been told on screen that they found this breach. */
+    private boolean announced;
     /** The newest answer to a question: an older one still waiting to be shown is stale. */
     private int replySeq;
     /** When the owner's last question or stroke that is answered by a reply came in (the answer's latency is measured from it). */
     private long askedAt;
     private Penance penance;
     private Penance.Verdict early;
-    private boolean earlyBlow;
+    private boolean earlyBlow, earlyBadge;
     /** The young whose treatment was an answer given before the penance opened, or null when the owner's own hand gave it. */
     private YukkuriEntity earlyChild;
     /** The owner before whom the pet stands waiting for its opening line; the owner's hand or its child's treatment is already its answer. */
@@ -580,6 +582,7 @@ public final class Conscience {
         guilt = rule;
         at = pet.level().getGameTime();
         guiltOwner = pet.pet().owner();
+        announced = false;
         secret.breach();
         catchAt = -1;
         early = null;
@@ -696,9 +699,19 @@ public final class Conscience {
         }
     }
 
+    /** The line above the owner's hotbar, once a breach: whom they found out and which rule it broke. */
+    private void announce(String how) {
+        if (announced || !policy.enabled(guilt) || !(pet.pet().presentOwner() instanceof Player owner)) return;
+        announced = true;
+        owner.displayClientMessage(Component.translatable("rules.mcyukkuri." + how, pet.getDisplayName(),
+                Component.translatable("rules.mcyukkuri." + guilt.key())), true);
+        GameplayLog.event(pet, "rules", "owner told how={} rule={} owner={}", how, guilt.key(), owner.getUUID());
+    }
+
     private void noted(OwnerEvidence found, LivingEntity owner) {
         if (secret.perceived(found, now()))
             GameplayLog.event(pet, "rules", "owner evidence kind={} rule={} owner={}", found, guilt.key(), owner.getUUID());
+        if (found == OwnerEvidence.SAW_SECRET_ACT) announce("broken");
     }
 
     /**
@@ -862,6 +875,7 @@ public final class Conscience {
         boolean denied = secret.state(now()) == GuiltState.SUSPECTED;
         if (denied && catchEntrance == Penance.Entrance.CAUGHT) catchEntrance = Penance.Entrance.CAUGHT_LIE;
         secret.expose();
+        announce(evidence.equals("confession") || catchEntrance == Penance.Entrance.ACCUSED ? "owned_up" : "broken");
         pet.setSilencedOwner(-1);
         nextHumNoteAt = -1;
         replySeq++;
@@ -944,6 +958,7 @@ public final class Conscience {
             guilt = HouseRule.NO_SUKKIRI;
             guiltOwner = owner.getUUID();
             at = now() - ACTIVE_BREACH - 1;
+            announced = false;
             secret.breach();
         }
         var state = guilt != null && pet.pet().ownedBy(guiltOwner) ? secret.state(now()) : GuiltState.NONE;
@@ -1083,6 +1098,7 @@ public final class Conscience {
         // is answered once it has.
         if (early != null) {
             if (earlyChild != null) running.judgedViaChild(earlyChild, early, earlyBlow);
+            else if (earlyBadge) running.stripped();
             else running.judged(early, earlyBlow);
         }
         early = null;
@@ -1119,10 +1135,28 @@ public final class Conscience {
         if (early == null) {
             early = verdict;
             earlyBlow = blow;
+            earlyBadge = false;
             earlyChild = null;
         }
         return true;
     }
+
+    /** The owner takes the badge from a pet that is paying penance to them (or about to): true when that is their answer to the breach. */
+    public boolean badgeTaken(LivingEntity actor) {
+        if (!taking(actor)) return false;
+        if (penance != null) penance.stripped();
+        else if (early == null) {
+            early = Penance.Verdict.PUNISHED;
+            earlyBlow = false;
+            earlyBadge = true;
+            earlyChild = null;
+        }
+        return true;
+    }
+
+    /** Punished for it, the pet keeps this rule better for a day, for two when it cost the badge. */
+    void minds(HouseRule rule, boolean badge) { addCaution(rule, (badge ? 2 : 1) * RulesMath.CAUTION_WINDOW); }
+    void unminds(HouseRule rule) { cautionUntil.remove(rule); }
 
     /**
      * The owner's stroke, scold or blow on this young reaches each parent that is paying penance to that owner and sees or
