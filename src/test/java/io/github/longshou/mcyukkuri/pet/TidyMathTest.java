@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 
 class TidyMathTest {
     @Test void aBrightPetKeepsMoreBoxesInMindAndSortsMoreSurely() {
-        assertEquals(1, TidyMath.boxes(0));
-        assertEquals(5, TidyMath.boxes(100));
+        assertEquals(2, TidyMath.boxes(0));
+        assertEquals(6, TidyMath.boxes(100));
         assertEquals(0, TidyMath.sorts(10, 3));
         assertEquals(1, TidyMath.sorts(90, 3), 1e-9);
         for (int intelligence = 0; intelligence < 100; intelligence += 5) {

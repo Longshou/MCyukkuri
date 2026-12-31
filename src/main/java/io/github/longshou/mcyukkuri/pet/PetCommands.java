@@ -146,9 +146,8 @@ public final class PetCommands {
         if (command != Command.POINT) return false;
         boolean watched = untaughtWatched;
         var who = by;
-        // Sent for a thing or off to a box with one, it finishes that and stays nowhere (TidyGoal takes it on).
-        var tidying = pet.pet().care().tidying();
-        if (tidying.ordered() && !tidying.holding()) stayAt = null;
+        // Sent for a thing, it finishes that and stays nowhere (TidyGoal takes it on).
+        if (pet.pet().care().tidying().ordered()) stayAt = null;
         end(reason);
         if (watched && who != null && "lowered".equals(reason)) pet.pet().lessons().refreshFeedback(who, Ability.READ_HAND);
         if (stayAt == null) return true;

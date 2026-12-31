@@ -175,6 +175,7 @@ public final class Tidying implements MotorOwner {
         box = null;
         stand = null;
         begun = driven = now();
+        eatAt = Long.MAX_VALUE;
         itemStand.clear();
         phase = Phase.TO_ITEM;
         GameplayLog.event(pet, "tidy", "begin ordered={} drop={} item={} count={} grade={} boxes={}", byOrder, thing.getUUID(),
@@ -422,7 +423,7 @@ public final class Tidying implements MotorOwner {
             boxes.add(known);
             while (boxes.size() > TidyMath.boxes(pet.life().personality().intelligence())) boxes.removeFirst();
         }
-        if (known != null && looked) known.seen = kinds(container(at));
+        if (known != null && looked && isBox(pet.level(), at)) known.seen = kinds(container(at));
     }
 
     private void forget(BlockPos at, String why) {

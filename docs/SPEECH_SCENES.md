@@ -2,7 +2,7 @@
 
 本页由 `<py> scripts/build_speech_scenes.py --write` 从已完成章节自动生成（`--check` 仅作按需核对，不进门禁）。仅含本项目自撰的场景说明、事件列表、台词数量与缺口清单，不含外部原文或路径。
 
-- 已完成章节：71 章
+- 已完成章节：72 章
 
 | 章节 | 标题 | 事件数 | 新台词 | 旧句保留/改动/替换/删除 | 缺口 |
 | --- | --- | ---: | ---: | --- | ---: |
@@ -46,6 +46,7 @@
 | `pet_rules_change` | 家规收紧/放宽与旁观 | 18 | 276 | 0 / 0 / 1591 / 0 | 5 |
 | `pet_rules_confess` | 犯规坦白、辩解与受罚收尾 | 18 | 228 | 0 / 552 / 1386 / 0 | 4 |
 | `pet_talk_1230` | 宠物与主人的日常互动（补句与改句） | 194 | 2087 | 4893 / 0 / 252 / 0 | 0 |
+| `pet_tidy_1231` | 替主人收拾东西 | 3 | 20 | 0 / 0 / 0 / 0 | 0 |
 | `player_basket_transport` | 外出笼与收容 | 6 | 198 | 0 / 0 / 149 / 0 | 5 |
 | `player_gentle_touch` | 玩家抚摸与温柔安抚 | 8 | 323 | 3 / 57 / 1121 / 131 | 11 |
 | `player_hand_hold` | 玩家抓起、放下与丢弃 | 16 | 255 | 0 / 2 / 1043 / 89 | 7 |
@@ -744,6 +745,13 @@
 - `treated_wound`（由 `treated` 细分，25）：用橙汁治疗伤口、修复灼伤脚底或回满生命时（非主人治疗）。
 
 
+## 替主人收拾东西（`pet_tidy_1231`）
+
+学会收拾的宠物看见院里掉着的东西，叼去放进箱子；没弄懂的放在箱子旁边
+
+**事件与台词数**：`tidy_beside`（5）、`tidy_done`（9）、`tidy_start`（6）
+
+
 ## 外出笼与收容（`player_basket_transport`）
 
 玩家手持外出笼右键收容油库里，或将笼中油库里放到地面；宠物店或鬼店店员也会用外出笼搬运、转移或售卖油库里。收容前先检查是否镇静或冻僵（若是则无声收容），再判定是否自愿进笼：受信任且未受惊/起火/受伤/捕食中时自愿进笼（GUARDED 说戒备语，GRATEFUL 改说 request_thanks，其余说 basket_enter）；不自愿且未被虚弱压制时按情绪与虚弱度分别说赌气、戒备、挑衅或虚弱拒笼；放出到地面、店窝或鬼店围栏地面且未镇静/未冻僵时说 basket_exit，放到束缚台或冷冻柜时保持沉默。
@@ -1144,7 +1152,7 @@
 
 ## 学校与认证考试（`town_exam`）
 
-玩家带宠物前往徽章会馆参加认证考试（ExamSession）：等待阶段第 1 tick 仅胆小（TIMID）性格播 exam_nervous，其余性格静音做动作。每级开场自我介绍（exam_intro）。铜章再问认不认得主人（exam_answer_owner，严格按 SpeechAddress.ownerTerm 固定称呼饲主先生/主人/大哥哥/大姐姐），其后「过来」「待着」用平时使唤的台词；银章数苹果用数数练习的台词、看手势用指路的台词、等点心用等待课的台词。没被收养的不能考，主人在考官处点认证时它播 exam_answer_owner_becoming。公布结果时通过播 exam_pass（随后戴章骄傲复用 badge_proud/badge_pinned）；失败按性格分流：TIMID/ATTACHED 播 exam_fail，BOLD/HARSH 复用 request_sulk，其余播 exam_sorry。另有 3 个事件虽挂在 town_exam 名下但并非考场：exam_answer（PetStudy:85 数数练习成功且 count==0）、exam_unsure（PetStudy:85 数数练习失败）、exam_hide_fail（ConscienceGoal:298 智商<45 藏私胎拙劣露馅）。
+玩家带宠物前往徽章会馆参加认证考试（ExamSession）：等待阶段第 1 tick 仅胆小（TIMID）性格播 exam_nervous，其余性格静音做动作。接着自我介绍（复用 introduced），再被问及认不认得主人：已有主人的播 exam_answer_owner（严格按 SpeechAddress.ownerTerm 固定称呼饲主先生/主人/大哥哥/大姐姐），尚未正式认主的播 exam_answer_owner_becoming。公布结果时通过播 exam_pass（随后戴章骄傲复用 badge_proud/badge_pinned）；失败按性格分流：TIMID/ATTACHED 播 exam_fail，BOLD/HARSH 复用 request_sulk，其余播 exam_sorry。另有 3 个事件虽挂在 town_exam 名下但并非考场：exam_answer（PetStudy:85 数数练习成功且 count==0）、exam_unsure（PetStudy:85 数数练习失败）、exam_hide_fail（ConscienceGoal:298 智商<45 藏私胎拙劣露馅）。
 
 **事件与台词数**：`exam_answer`（14）、`exam_answer_owner`（9）、`exam_answer_owner_becoming`（14）、`exam_fail`（15）、`exam_hide_fail`（14）、`exam_nervous`（14）、`exam_pass`（23）、`exam_sorry`（13）、`exam_unsure`（14）
 

@@ -12,8 +12,8 @@ public final class TidyMath {
 
     private TidyMath() {}
 
-    /** How many boxes a pet keeps in mind: one for the dullest, five for the brightest; a new one pushes out the one shown longest ago. */
-    public static int boxes(int intelligence) { return 1 + Math.clamp(intelligence, 0, 100) / 25; }
+    /** How many boxes a pet keeps in mind: two for the dullest, six for the brightest; a new one pushes out the one shown longest ago. */
+    public static int boxes(int intelligence) { return 2 + Math.clamp(intelligence, 0, 100) / 25; }
 
     /** The chance that a pet looks for the box a thing belongs in, instead of using the nearest one. */
     public static double sorts(int intelligence, int grade) {

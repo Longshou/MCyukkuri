@@ -298,6 +298,7 @@ public final class PetCare {
     /** Death: worn cloth or raincoat stays behind where the pet fell. */
     public void died() {
         if (animal.level().isClientSide) return;
+        tidying.abort("died");
         if (animal.isLeashed()) animal.dropLeash(true, true);
         if (swaddle) { animal.spawnAtLocation(swaddleStyle.stack()); GameplayLog.event(animal, "interaction", "swaddle off reason=death dropped=1 style={}", swaddleStyle.id); }
         if (raincoat) { animal.spawnAtLocation(new ItemStack(ModItems.RAINCOAT.get())); GameplayLog.event(animal, "interaction", "raincoat off reason=death dropped=1"); }
