@@ -190,7 +190,8 @@ public final class PetScenes {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return;
             if (finalStyle.equals("stray_run"))
                 y.mind().feeling().begin(EmotionCourse.Kind.GRIEF, .5f, actor == null ? null : actor.getUUID(), y.blockPosition());
-            act(y, fReactAction, fReactFace, fReactLine, 45, actor, FaceRules.Tier.MEDIUM, fReactStyle);
+            // Held until the ending cuts it, so no glance at a passer-by slips in between.
+            act(y, fReactAction, fReactFace, fReactLine, 45, actor, FaceRules.Tier.LONG, fReactStyle);
             y.beat("confiscate_react", fReactLine, "style=" + finalStyle);
         });
         // Beat 3 (Ending): sulk / droop / cower, or turn round and walk/run away for a stray.
@@ -201,7 +202,7 @@ public final class PetScenes {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return true;
             if (!expired && (y.hasDelayedLine() || (fEndLine.isEmpty() ? y.speechEnd() > y.level().getGameTime() : !y.quiet())))
                 return false;
-            y.cancelReaction(); // a passer-by it glanced at meanwhile does not take the ending's face
+            y.cancelReaction();
             act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceRules.Tier.MEDIUM);
             y.beat("confiscate_end", fEndLine, "style=" + finalStyle);
             if (fStepAway && actor != null && actor.isAlive() && y.distanceToSqr(actor) <= 144) {
