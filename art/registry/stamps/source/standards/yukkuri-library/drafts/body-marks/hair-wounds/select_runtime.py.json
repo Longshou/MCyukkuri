@@ -15,7 +15,7 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "c798477e5fe6b97d81a7c8394a591ca2cf8a4dcb2dccfa2767af56b42f10f4dd",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "81f692e393f39452c10b15321026b0afbf3eaab4966c369cbe5ce88d9a0680ae",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "985192166864929072bc97bb0394a2b6856ce542de33b10427ef7b6be0a2e4a7",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "5858a90a307939baacc1f5f42736d41f530ec9a2cc817b809be3c08e2668792f",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "f7455a782c6bb5e2b862be007890a5cf9abe9e6acd233147cacd854a8dc66d06"
@@ -60,7 +60,7 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "c798477e5fe6b97d81a7c8394a591ca2cf8a4dcb2dccfa2767af56b42f10f4dd",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "81f692e393f39452c10b15321026b0afbf3eaab4966c369cbe5ce88d9a0680ae",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "985192166864929072bc97bb0394a2b6856ce542de33b10427ef7b6be0a2e4a7",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "a9c9209941f4d6b6a15ae89a59a6ecba5c1d15eeccc9b4651ebcf1789c51b65e",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "87f5d03c7d4451ee7c7ed43a60511732a1f32635ee5e2f449f9afb4bc1c92355"
