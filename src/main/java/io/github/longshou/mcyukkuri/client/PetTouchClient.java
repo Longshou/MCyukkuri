@@ -113,7 +113,6 @@ final class PetTouchClient {
         ClothDrape cloth() { return cloth; }
         /** Whether the cloth lies where the body's drawing has laid it, and is not in a hand on its way. */
         boolean laid(double now) { return share(now) >= 1; }
-        Vec3 camera() { return camera; }
         Matrix3f turn() { return new Matrix3f(turn); }
         float bend() { return bend; }
         Vec3 world(double now) {
