@@ -96,12 +96,12 @@ public final class FarewellBalance {
      * @param size         render scale against a standard adult
      */
     public static boolean tossesStick(double patient, float energy, int boldness, int intelligence, double size, double roll) {
-        double urge = 0.55 * (1 - clamp01(patient))
-                + 0.30 * clamp01((energy - 30) / 50.0)
+        double urge = 0.60 * (1 - clamp01(patient))
+                + 0.25 * Math.clamp((energy - 55) / 30.0, -1.0, 1.0)
                 + 0.15 * clamp01(boldness / 100.0)
                 - 0.35 * clamp01((50 - intelligence) / 35.0)
-                - 1.2 * Math.max(0, 0.95 - size);
-        return urge + 0.2 * (roll - 0.5) > 0.45;
+                - 1.6 * Math.max(0, 0.95 - size);
+        return urge + 0.2 * (roll - 0.5) > 0.50;
     }
 
     /** The clips put a tossed stick at a height fitted to a heap of her own size; on a much bigger or smaller one it would hang or vanish. */

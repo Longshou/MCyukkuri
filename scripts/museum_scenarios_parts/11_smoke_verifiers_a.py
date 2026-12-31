@@ -1187,7 +1187,9 @@ _smoke('den_family', 10200, [r'\[habitat\] reimu [^\n]* home chosen', r'\[habita
 _smoke('grave_farewell', 8400, [
     r'\[body\][^\n]* death settled into remains',
     r'\[remains\][^\n]* stain recorded ',
-    rf'\[farewell\][^\n]*uuid={_uuid_text("grave_farewell", "mother")} [^\n]* begin (?:bury_build|clear_corpse)\b'],
+    rf'\[farewell\][^\n]*uuid={_uuid_text("grave_farewell", "mother")} [^\n]* begin (?:bury_build|clear_corpse)\b',
+    # Whichever she chooses is carried through: the heap finished, stick and all, and left; or the body dragged off.
+    r'\[farewell\][^\n]* (?:farewell finished grave=|corpse cleared dead=)'],
        readout=[f'yukkuri status {sel("mother")} raw'])
 
 
