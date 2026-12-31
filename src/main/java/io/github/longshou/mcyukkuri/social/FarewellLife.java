@@ -96,6 +96,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     private boolean landed, spokeLine;
     private boolean lick1Done, lick2Done;
     private long gatherRetryAt, dragFailedUntil;
+    private double draggedFrom;
 
     private UUID targetDead;
     private UUID targetCorpse;
@@ -461,6 +462,11 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 return Step.RUNNING;
             }
             if (gone < FarewellBalance.CLEAR_DISTANCE - 0.5) {
+                // The way behind ran out with some of it covered: she takes hold again from another side.
+                if (gone - draggedFrom > 0.4) {
+                    sub = Sub.IDLE;
+                    return Step.RUNNING;
+                }
                 dragFailedUntil = level.getGameTime() + 1200;
                 return fail("drag_short");
             }
@@ -469,20 +475,18 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             GameplayLog.event(body, DOMAIN, "corpse cleared dead={} at={}", targetDead, GameplayLog.at(corpse.position()));
             return Step.DONE;
         }
-        if (ContactGeometry.mouthGap(body, corpse) > ContactGeometry.GRAB_MARGIN + 0.3) {
-            // On the side away from home, so that going backwards takes it off.
-            var home = body.habitat().shelter();
-            Vec3 out = home == null ? Vec3.ZERO : corpse.position().subtract(Vec3.atBottomCenterOf(home.getBlockPos())).multiply(1, 0, 1);
-            double spacing = (body.getBbWidth() + corpse.getBbWidth()) * 0.5 + 0.05;
-            Vec3 at = out.lengthSqr() > 1e-4 ? corpse.position().add(out.normalize().scale(spacing)) : null;
-            if (at == null || !SurfaceApproach.stands(body, at)) {
-                at = SurfaceApproach.beside(body, corpse, spacing, ContactGeometry.GRAB_HEIGHT, 6.0,
-                        p -> SurfaceApproach.roomAt(body, p, corpse));
+        if (sub != Sub.APPROACH) {
+            stand = dragStand(corpse);
+            if (stand == null) {
+                dragFailedUntil = level.getGameTime() + 1200;
+                return fail("no_drag_stand");
             }
-            if (at == null) return fail("no_drag_stand");
-            var step = walk("farewell_corpse", at, 0.85, 0.2);
-            if (step != Step.DONE) return step;
+            sub = Sub.APPROACH;
         }
+        var step = walk("farewell_corpse", stand, 0.85, 0.2);
+        if (step == Step.FAILED) sub = Sub.IDLE;
+        if (step != Step.DONE) return step;
+        draggedFrom = gone;
         travel.stop();
         SurfaceApproach.halt(body);
         face(corpse.position());
@@ -493,6 +497,37 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         sub = Sub.ACT;
         activity = Behaviors.GRAVE_DRAG;
         return Step.RUNNING;
+    }
+
+    /**
+     * Where to take hold: a side with a clear way to back off along, leading on from the death spot and, to begin with, away
+     * from home. The side she is already on wins a tie; with no long way anywhere the longest serves.
+     */
+    private Vec3 dragStand(RemainsEntity corpse) {
+        Vec3 spot = corpse.position(), gone = spot.subtract(corpse.deathSpot()).multiply(1, 0, 1);
+        double want = Math.min(2.0, FarewellBalance.CLEAR_DISTANCE - gone.horizontalDistance());
+        var home = body.habitat().shelter();
+        Vec3 first = home == null ? body.position().subtract(spot) : spot.subtract(Vec3.atBottomCenterOf(home.getBlockPos()));
+        double from = Math.atan2(first.z, first.x), spacing = (body.getBbWidth() + corpse.getBbWidth()) * 0.5 + 0.05;
+        boolean touching = ContactGeometry.mouthGap(body, corpse) <= ContactGeometry.GRAB_MARGIN + 0.3;
+        Vec3 best = null;
+        double longest = 0.5;
+        for (int turn : new int[]{0, 1, -1, 2, -2, 3, -3, 4}) {
+            double angle = from + turn * Math.PI / 4;
+            Vec3 way = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+            if (gone.horizontalDistance() > 0.5 && way.dot(gone.normalize()) < -0.2) continue;
+            Vec3 at = spot.add(way.scale(spacing));
+            Vec3 current = body.position().subtract(spot).multiply(1, 0, 1).normalize();
+            if (touching && current.dot(way) > 0.92) at = body.position();
+            else if (!SurfaceApproach.stands(body, at) || !travel.admits(body, at) || !SurfaceApproach.canApproach(body, at)) continue;
+            double clear = DragRemains.lane(body, corpse, at, way, want);
+            if (clear >= want) return at;
+            if (clear > longest) {
+                longest = clear;
+                best = at;
+            }
+        }
+        return best;
     }
 
     private Step tickClearStain(ServerLevel level) {

@@ -46,6 +46,23 @@ public final class DragRemains implements Action {
 
     @Override public String id() { return ID; }
 
+    /**
+     * How far (blocks, up to {@code far}) she can back away from {@code from} along {@code way} over dry standing ground with
+     * room for {@code load}, which is wider than she is, to come along.
+     */
+    public static double lane(YukkuriEntity body, RemainsEntity load, Vec3 from, Vec3 way, double far) {
+        Vec3 at = from;
+        double clear = 0;
+        while (clear < far) {
+            Vec3 next = at.add(way.scale(.25));
+            if (!SurfaceApproach.stands(body, next) || !SurfaceApproach.dryStep(body, at, next)
+                    || !load.level().noCollision(load, load.getBoundingBox().move(way.scale(clear + .25)).deflate(.01))) break;
+            at = next;
+            clear += .25;
+        }
+        return clear;
+    }
+
     /** The clip only moves them during its two pulls: the watchdog has to see past the rest between one cycle and the next. */
     @Override public int progressWindow() { return Math.max(40, cycleTicks + 20); }
 
@@ -73,10 +90,8 @@ public final class DragRemains implements Action {
         travelPerTick = travel / (pullEnd - pullStart);
         againPerTick = again / (againEnd - againStart);
 
-        Vec3 away = body.position().subtract(origin).multiply(1, 0, 1);
-        if (away.lengthSqr() < 1e-4) {
-            away = body.position().subtract(target.position()).multiply(1, 0, 1);
-        }
+        // Backward is away from what is in her mouth: whoever chose where she stands chose the way it goes.
+        Vec3 away = body.position().subtract(target.position()).multiply(1, 0, 1);
         if (away.lengthSqr() < 1e-4) {
             double yawRad = Math.toRadians(body.getYRot());
             away = new Vec3(Math.sin(yawRad), 0, -Math.cos(yawRad));
