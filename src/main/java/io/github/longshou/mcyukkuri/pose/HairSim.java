@@ -356,6 +356,12 @@ public final class HairSim {
         return new Ring(first, second, weight, y, cx, cz, angle, px, pz);
     }
 
+    /** How far a rest point is off the rest body (negative inside), level with it. */
+    public static java.util.function.ToDoubleFunction<Vector3f> skin(float[] rest, Skin.Binding[] bindings, String[] names, int[] starts, int[] counts) {
+        var rings = rings(rest, bindings, names, starts, counts);
+        return p -> clearance(rings, p);
+    }
+
     /** Horizontal clearance of a rest point from the rest body (negative inside); the body goes straight on past its end rings. */
     private static float clearance(Ring[] rings, Vector3f p) {
         int i = 0;

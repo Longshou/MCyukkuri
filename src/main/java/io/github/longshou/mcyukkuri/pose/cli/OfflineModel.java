@@ -104,6 +104,12 @@ final class OfflineModel implements Overlays.Contact {
         return SkinGap.between(gapBody(), world[root], other.body.gapBody(), theirs, new Vector3f(other.at.x, 0, other.at.z).normalize(), 0);
     }
     public void compose() { compose.world(pose, world, -1, 1, null); }
+    /** How far a point is off the body of this form at rest. */
+    java.util.function.ToDoubleFunction<Vector3f> restSkin() {
+        var parts = data.getAsJsonArray("parts"); int n = parts.size(); var names = new String[n]; var starts = new int[n]; var counts = new int[n];
+        for (int i = 0; i < n; i++) { var p = parts.get(i).getAsJsonObject(); names[i] = p.get("name").getAsString(); starts[i] = p.get("start").getAsInt(); counts[i] = p.get("count").getAsInt(); }
+        return HairSim.skin(vertices, bindings, names, starts, counts);
+    }
     /** The hard things this form wears or lives in, or null. */
     RigidParts rigid() {
         var parts = data.getAsJsonArray("parts"); int n = parts.size(); var names = new String[n]; var starts = new int[n]; var counts = new int[n];
