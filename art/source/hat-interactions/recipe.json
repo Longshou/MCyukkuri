@@ -39,7 +39,7 @@
   "exporter": "scripts/export_hat_interactions.py",
   "exporter_sha256": "2f6acb28b23973d2487f24f5eed4ad391bf94085d7c281661cea8826d8bf7830",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_interactions.json",
-  "runtime_sha256": "eaa03994afab6c7874f35222053d61ef8a5c3467c8f8a0e527fd71584411e31a",
+  "runtime_sha256": "7aee0f713fbe7b6f2046f3e7ab48f61b56adbcee0563080701b1ffe8be83344c",
   "sources": {
     "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "9d53caf1e2f8f8769347bdb9d29ad4f3acac40feaa6851f1b7f6a8b68f41086f",
     "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "98cc02eb4d983bbdea0387fcc14c0d0b112865d3b76763b81882145e51f499db",
@@ -67,5 +67,5 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "4307eb88f414b8b80957d7d491eb369168d25f53e90b35875b56c1e3824c449d"
   },
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "f225ecc858bfcd28a3fde932ab0a373f0253fd31575cff500b36a3eba0e48642"
+  "placement_fit_sha256": "9c2ba1b989f09bd521252ef18872d56045533f7e7c1b38ecd9341573473c2142"
 }

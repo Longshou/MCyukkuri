@@ -64,7 +64,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Fine.java": "ba8a3ac6d14561339c905464cf3531744d2795bd",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Gush.java": "0606c3faf064e4195eb02566095a1df4f6417215",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HairLod.java": "7bdafdab5d717003beb078f9ae36418ff4b1880c",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java": "b7109eea82747be09a164a2514bf1dca71b086aa",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java": "9da80fa3af894b94d476dacca8e2b6c4bffa1a8c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HandTouch.java": "615d162fcaadc5d1254d17e0833a22bdbf62f0e3",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HangingCloth.java": "4b41437891cc1ae9e289b141fb94a3096800d652",
     "src/main/java/io/github/longshou/mcyukkuri/pose/IceShell.java": "cbe6e6337fa368814087c409f0893541af57228f",
@@ -80,6 +80,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java": "7353a5d3f0148e6f7749e3abe84b63d3101e6145",
     "src/main/java/io/github/longshou/mcyukkuri/pose/RigidParts.java": "32e653608227386c4ddfbb942b125eda1732d676",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/SideStrands.java": "d54ed39b361ee4306d6912c0e26e7cbbb153dc59",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java": "6f2be3f790307e8edc107484b8615b927d23481c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SkinFront.java": "1bc5f427875a2bfe1f73df5b0af37520dee67d00",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SkinGap.java": "d81fdf455ff27a1ae66b488ffc38d3b28dc2c532",
@@ -89,7 +90,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/SplitMesh.java": "3b0304fd5eaeb1fc35633fc5105816eb9ce27225",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SqueezeDeform.java": "11327253befa2b4c31f64786e16900875011b4fb",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SqueezeStruggle.java": "f1393deb999d8573267dc81732048d19f94a3d24",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/StruggleLimbs.java": "4f9e1f140bf86f92900a7da9ea5ac6c482fa3be2",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/StruggleLimbs.java": "b391c531b99166dadd954c6c503e4e0a9b5120a3",
     "src/main/java/io/github/longshou/mcyukkuri/pose/StruggleOrgans.java": "f9d31c92de638e4f4e06235987f19e9e0a2455f5",
     "src/main/java/io/github/longshou/mcyukkuri/pose/TrunkBow.java": "c37e0118f8b661cc149beb79140db6ae667f70f7",
     "src/main/java/io/github/longshou/mcyukkuri/pose/WallYield.java": "e328ee58089a8e4cda8a39a17392687b40a627f8",
@@ -98,7 +99,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseGeometry.java": "c6d70f67d933e4712ae3dbfcfcff18dd902ab3b9",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/Authoring.java": "19780d0ad9fc11c25e9349d0905a2df8f813a563",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/HairReplay.java": "6d8c82ecb33ae2c4d76ac45980a8095a61aeec42",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "53a258edea11615a05624dcc05b652edd7cbe242",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "38974b9c30d150a0aa3aa724947a41a56bffee42",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "3f9f8e813b8b9663be7a2f924c3e631e97260d2a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "08f193dbb0cf481f6483348a5dc658bced198563",
@@ -232,7 +233,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "b526237d967de2ddb8565a439bf890d64c199c81",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "c66ba27febcf30ee588d97e934027a3dd96bcaf2",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "80e2c0bd7a19e16824e97531cb1141afbd72c20a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "8e7f99278a083dd6f32096394f4eabd028ed9c81",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
       "standards/yukkuri-library/expressions/registry.json": "8827729015995d0ddf2fe0b65761e42c4c1358a3",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
@@ -243,7 +244,7 @@
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "56e0b97dd7f2",
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "9f4aaeab22d9",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice": "0b06885e5f81",
@@ -272,7 +273,7 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "0d7a0721465c"
   },
   "producers": {
-    "placement-fit": "6ceb74b749ef9a54"
+    "placement-fit": "4181036578f46e22"
   },
   "untraced": [
     "java"
