@@ -366,9 +366,9 @@ def _look_op(pet, right, ahead):
             f'positioned ^{-right} ^-0.05 ^{ahead} run yukkuri scenario tool_operator look_pos')
 
 
-def _owner_to(dx, dz):
+def _owner_to(dx, dz, dy=0):
     """The owner (the scenario's observer) stands exactly here, whatever the pets' headings are (owner_at searches round the pet)."""
-    return f'execute positioned ~{dx} ~ ~{dz} run yukkuri scenario tool_operator move'
+    return f'execute positioned ~{dx} ~{dy or ""} ~{dz} run yukkuri scenario tool_operator move'
 
 
 def _rule_owner(mask, at=11):
@@ -1094,8 +1094,8 @@ def certify_smoke(target, *expected, ticks=1100, outcome=0, also=(), hall=False)
     """The scripted owner tries the commands of the wheel now and then (the exam takes only the one it asks for). For bronze it walks
     between two spots, so every call comes from a distance and every stay is left alone; for silver it stands by and points to either side."""
     pet, silver = sel('pet'), target == 'SILVER'
-    spots = ((3.5, .5), (-5, .5)) if hall else ((-1, 9), (5, 1))
-    if silver: owner = [(56 if hall else 20, _owner_to(*((-2, -2.4) if hall else (0, 6))))]
+    spots = ((3.5, .5, 2), (-5, .5, 2)) if hall else ((-1, 9), (5, 1))
+    if silver: owner = [(56 if hall else 20, _owner_to(*((-2, -2.4, 2) if hall else (0, 6))))]
     else: owner = [(t, _owner_to(*spots[t // 260 % 2])) for t in range(280 if hall else 20, ticks - 20, 260)]
     clicks = [(t + i * 7, f'yukkuri scenario care_click {pet} {command}') for t in range(60, ticks - 40, 40)
               for i, command in enumerate(['cmd_point'] if silver else ['cmd_come', 'cmd_stay'])]
