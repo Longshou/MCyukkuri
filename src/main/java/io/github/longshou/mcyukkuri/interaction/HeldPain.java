@@ -1,32 +1,34 @@
 package io.github.longshou.mcyukkuri.interaction;
 
-import java.util.Set;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 
 /**
- * What a hand that crushes a body leaves on its face (body.md: no anger while it hurts). Pain is the strongest of its feelings: while the hand presses, its
- * face is one of the states below whatever is said, done or happens to it. No Minecraft imports.
+ * The two things a hand that crushes a body changes about the faces it would show anyway (body.md): nothing it is made to say or feel shows as anger there, and
+ * a mouth set against the pain opens in the end. Every other face stays with its own source (PresentationArbiter, OperationLife). No Minecraft imports.
  */
 public final class HeldPain {
-    /** Ticks it pants after the hand has eased, before it takes in what else there is. */
-    public static final int PANT_TICKS = 40;
-    /** The feelings one at the mercy of a hand that has hurt it can show (families of the face registry). */
-    private static final Set<String> AT_MERCY = Set.of("sad", "fear", "shy");
-
     private HeldPain() {}
 
     /** How long (ticks) a bold body keeps its mouth shut against the pain before the hard squeeze opens it: the more self-control, the longer. */
-    public static int bitten(boolean gritsTeeth, int selfControl) {
-        return gritsTeeth ? 30 + Math.round(.7f * Math.clamp(selfControl, 0, 100)) : 0;
+    static int bitten(int selfControl) { return 30 + Math.round(.7f * Math.clamp(selfControl, 0, 100)); }
+
+    /** The face of the struggle of a body squeezed for {@code ticks}. */
+    static String struggling(boolean gritsTeeth, int selfControl, int ticks) {
+        return gritsTeeth && ticks < bitten(selfControl) ? "squeezed_frown" : "squeezed_sob";
     }
 
-    /** The state (StateOverrides) of a body squeezed for {@code ticks}; one that is all but dead ({@code failing}) only stares through its tears. */
-    public static String squeezed(int ticks, int bitten, boolean failing) {
-        return failing ? "operation.grip_failing" : ticks < bitten ? "operation.grip_bitten" : "operation.grip";
+    /** The face of an answer given in a hand that has hurt it, while {@code shown} is on its face: an angry one is not shown, the pain on it goes on; "" for the hold's own face. */
+    public static String answered(String answer, String shown) {
+        if (!defiant(answer)) return answer;
+        return family(shown).equals("sad") || family(shown).equals("fear") ? shown : "";
     }
 
-    /** The state of a body still in the hand {@code ticks} after it eased; "" once the pain has ebbed. */
-    public static String eased(int ticks) { return ticks < PANT_TICKS ? "operation.grip_spent" : ""; }
+    /** Anger, scorn and boredom are one family of the face registry; the eyes a blow shuts are filed with them and are none of these. */
+    static boolean defiant(String face) { return family(face).equals("anger") && !face.equals(StateOverrides.face("struck.knock")); }
 
-    /** Whether a body at the mercy of a hand that has hurt it can show a face of this family. */
-    public static boolean canShow(String family) { return AT_MERCY.contains(family); }
+    private static String family(String face) {
+        var classified = PresentationFit.RULES.faces().get(face);
+        return classified == null ? "" : classified.family();
+    }
 }

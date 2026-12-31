@@ -20,6 +20,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from museum_dsl import (yk, yk_on_nest, human, item, doll, rolling_toy, kept_treasure, block, large_nest, box, shed, furniture, home, sel, sel_all, tag, say, uid, uuid_nbt, family, remains, aquatic_spawn, _text, scene_label_nbt)  # noqa: E402
 from museum_fields import FIELDS, BY_ID, FEET, den  # noqa: E402
+import hand_timeline  # noqa: E402,F401  (for the scene parts: what the original shows in the hand)
 from smoke_expect import AnyOf  # noqa: E402,F401  (for the scene parts: one expect entry met by any of several patterns)
 
 # Scene numbers: the field's code and a two-digit index (``PD-03``), so a visitor can name a scene out loud. The file is the

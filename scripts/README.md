@@ -114,6 +114,7 @@
 |`film_stages.py`|Shot-sheet validation, fixed-tripod…|
 |`gates.py`|One table of the checks a change must pass…|
 |`hair_swatches.py`|The swatches of the fine hair and…|
+|`hand_timeline.py`|What a body in the hand shows, tick by…|
 |`javac_check.sh`|Compile src/main/java with javac…|
 |`javac_serial.py`|Run scripts/javac_check.sh for one…|
 |`jfr_summary.py`|Summarize a client JFR profile from the…|
@@ -339,6 +340,7 @@
 |`test_face_parts.py`|Negative-control unit tests for…|
 |`test_film_stages.py`|Unit tests for scripts/film_stages.py.|
 |`test_gates.py`|gates.py: trigger matching, land/ci…|
+|`test_hand_timeline.py`|Unit tests for scripts/hand_timeline.py…|
 |`test_library_validation.py`|Negative controls for the rounded source…|
 |`test_life_record.py`|Unit tests for scripts/life_record.py…|
 |`test_moments.py`|Negative reference checks…|

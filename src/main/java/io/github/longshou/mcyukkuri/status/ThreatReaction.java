@@ -119,6 +119,11 @@ public final class ThreatReaction {
     /** A struck flight on a lead that pulled the runner up short: the stance is judged again with no way out (see StruckResponse). */
     public boolean heldBack() { return response.heldBack(); }
     public boolean fightingBack() { return response.fighting(); }
+    /** Out of a hand that crushed it: how it bore the bruises there is over, and it gets away or crumples (OwnerHandReaction). */
+    public void outOfCrushingHand() {
+        response.clear("out_of_hand");
+        y.setPanicTicks(0);
+    }
     public UUID fightingOpponent() { return response.fightingOpponent(); }
     public boolean seesThreat() { return perceived() != null; }
     public YukkuriAction stanceAction() { return response.action(); }
@@ -791,7 +796,8 @@ public final class ThreatReaction {
             // The owner's blow on its own pet (a flick, a strike, a slap of the hand) is a beat of the aftermath: after a scold it wails.
             // If woken into a daze by the blow, hold it until the head clears so wake_dazed plays first.
             // A pet that stands defiant (PUFF_FIGHT) keeps its anger rather than switching into a disciplined grief/terror beat.
-            if (human && loss > 0 && !dazed && choice != StruckStance.PUFF_FIGHT)
+            // In the owner's crushing hand it has none to keep.
+            if (human && loss > 0 && !dazed && (choice != StruckStance.PUFF_FIGHT || y.operations().squeezedInHand()))
                 y.mind().feeling().disciplined(actor, EmotionCourse.Discipline.BLOW, EmotionCourse.Discipline.blow(loss));
         }
     }

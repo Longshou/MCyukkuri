@@ -38,14 +38,11 @@ public final class SqueezeStruggle {
                 : Math.clamp((distress - 0.20f) / 0.60f, 0f, 0.65f);
         if (base <= 0.01f) return Motion.NONE;
 
-        boolean bold = gritsTeeth(in.boldness(), in.selfControl());
+        boolean bold = in.boldness() >= 58 || (in.boldness() - in.selfControl()) >= 15;
         boolean timid = !bold && in.boldness() <= 38;
         float temperAmp = bold ? 1.0f + 0.25f * ((in.boldness() - 50f) / 50f) : timid ? 0.85f : 0.92f;
         return new Motion(Math.clamp(base * temperAmp * strengthFade, 0f, 1f), timid, bold);
     }
-
-    /** Whether a body of this temper sets its teeth against a hand that squeezes it. */
-    public static boolean gritsTeeth(int boldness, int selfControl) { return boldness >= 58 || boldness - selfControl >= 15; }
 
     public static Motion fromSync(float intensity, int flags) {
         if (!Float.isFinite(intensity) || intensity <= 0.02f) return Motion.NONE;

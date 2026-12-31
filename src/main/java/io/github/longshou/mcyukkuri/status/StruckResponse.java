@@ -114,14 +114,6 @@ final class StruckResponse implements MotorOwner {
 
     StruckStance decide(LivingEntity danger, float loss, BodyHit.Kind kind) {
         homeFrom = null;
-        // In the hand that crushes it there is no stance to take: it only hurts and frightens (HeldPain has the face, OperationLife the lines).
-        if (body.operations().squeezedInHand()) {
-            clear("struck");
-            body.setPanicTicks(0);
-            frightened(danger);
-            GameplayLog.limited(body, "threat", "struck_in_hand", 40, "struck stance=NONE attacker={} loss={} reason=in_the_crushing_hand", danger.getUUID(), loss);
-            return StruckStance.ENDURE;
-        }
         if (body.life().dazedFromStrike()) {
             clear("struck");
             body.setPanicTicks(0);
@@ -191,7 +183,10 @@ final class StruckResponse implements MotorOwner {
         }
         else {
             // Fighting back overtakes fright/grief so face and feeling stay aligned; if the body cannot feel anger (e.g. disciplined by this owner), it endures instead.
-            if (choice == StruckStance.PUFF_FIGHT && !body.mind().feeling().fightBack(danger.getUUID(), threatPower(danger)))
+            // In the hand that crushes it the defiance is all outside: what stays with it is the fright.
+            boolean crushed = body.operations().squeezedInHand();
+            if (choice == StruckStance.PUFF_FIGHT && (crushed ? body.mind().feeling().chastened()
+                    : !body.mind().feeling().fightBack(danger.getUUID(), threatPower(danger))))
                 choice = StruckStance.ENDURE;
             actor = danger;
             stance = choice;
@@ -211,7 +206,7 @@ final class StruckResponse implements MotorOwner {
                 case ENDURE -> hold(YukkuriAction.STAND_GROUND, inputs.baby() ? "cry" : "teary", line, 40);
                 case FLEE, LEAD_AWAY, SEAL, DAZED -> throw new IllegalStateException("Cannot hold " + choice);
             }
-            if (choice != StruckStance.PUFF_FIGHT) frightened(danger);
+            if (choice != StruckStance.PUFF_FIGHT || crushed) frightened(danger);
         }
         GameplayLog.event(body, "threat", "struck stance={} attacker={} loss={} exit={} blocked={} held={} identity={} duration={} dialogue={}",
                 choice, danger.getUUID(), loss, inputs.exitOpen(), blocked, tetherHolds(), id.id(),

@@ -142,7 +142,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
     }
 
     /** What a squeezed body shows while it fights the hand (OperationLife). */
-    private static final Set<String> STRUGGLING = Set.of(StateOverrides.face("operation.grip"), StateOverrides.face("operation.grip_bitten"));
+    private static final Set<String> STRUGGLING = Set.of(StateOverrides.face("operation.grip"), "squeezed_frown", "squeezed_sob");
 
     private static String expression(YukkuriView entity) {
         if ((entity.visibleSigns() & BodySigns.DYING) != 0 && entity.contactPose().equals("GRIP")) {

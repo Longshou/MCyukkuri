@@ -451,20 +451,23 @@ public final class PresentationArbiter {
         if(e.coldStiff()){clearPreemptionState();overrideNow=true;return physical("stiff");}
         // A broken (非油症) mind holds one face from onset to death, over every other source (a hold, a clip, a blow, pain, hunger, dying).
         if(e.mind().active()){clearPreemptionState();overrideNow=true;return physical("seizure");}
-        // In a hand that crushes it there is only the pain (HeldPain): no answer, line or blow has the face before it.
-        String hurt=e.operations().painState();
-        if(!hurt.isEmpty()){clearPreemptionState();overrideNow=true;return physical(hurt);}
+        // At the mercy of a hand that has hurt it nothing it is made to say or feel shows as anger: the face it has goes on (HeldPain).
+        String answered=state.reactionFace();
+        if(e.operations().squeezedInHand())answered=HeldPain.answered(answered,e.getExpressionId());
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
-                &&!state.reactionFace().isEmpty()&&!defiantAtMercy(e,state.reactionFace()))return reaction(state.reactionFace());
+                &&!answered.isEmpty())return reaction(answered);
         // A pinned body keeps its own pain, fear and sweetness faces through the normal arbiter (no forced closed-eye face).
         if(e.operations().active()&&e.operations().pose()!=OperationLife.Pose.PIN){
             clearPreemptionState();
             overrideNow=true;
             var pose=e.operations().pose();
-            String answer=state.reactionFace();
-            if(!answer.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,SLIDE->true;default->false;})return physicalFace(reaction(answer));
+            // A mouth its own filling is pressed into can show no other answer.
+            String pressed=e.operations().pressedMouth();
+            if(!pressed.isEmpty())return physical(pressed);
+            // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
+            if(!answered.isEmpty()&&switch(pose){case FIXED,WRAPPED,HOOK,VIBRATE,BOX,GRIP,SLIDE->true;default->false;})return physicalFace(reaction(answered));
             return physical(switch(pose){
                 // Held up in the hand it settles by what it feels toward the one holding it (the sudden lift is a short surprise reaction of its own).
                 case LIFT->carriedState(e);
@@ -761,11 +764,6 @@ public final class PresentationArbiter {
         String face = state.reactionFace().isEmpty() ? state.lingerFace() : state.reactionFace();
         boolean reflex = !state.reactionFace().isEmpty() && state.reactionReflex();
         return !face.isEmpty() && !angerOnFlight(e, face) && !distressOnHunt(e, face) && !joyOnDiscomfort(e, face, reflex);
-    }
-
-    /** Held by the hand that has just crushed it, a body shows neither anger, scorn nor calm, whatever it is made to say. */
-    private static boolean defiantAtMercy(YukkuriEntity e,String face){
-        return e.operations().squeezedInHand()&&!HeldPain.canShow(FaceRules.family(face));
     }
 
     /** A body bolting, hiding or cowering never wears an angry face (HD-04): a held angry-stare or puff beat yields to the fright. */
