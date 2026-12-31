@@ -1318,7 +1318,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     private Object returnFacts() {
         var here = animal.blockPosition();
-        return PredatorFlight.returnFacts(HouseholdEcology.covered(level(), here), here, animal.life().energy());
+        var patch = new BlockPos(here.getX() >> 2, here.getY() >> 2, here.getZ() >> 2);
+        return PredatorFlight.returnFacts(HouseholdEcology.covered(level(), here), patch, animal.life().energy());
     }
 
     /** Whether her way to {@code to} is a flight home that stands open: her wings carry her there, nothing closed is above her, nobody holds her

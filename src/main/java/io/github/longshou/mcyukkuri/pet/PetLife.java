@@ -1,7 +1,7 @@
 package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.cognition.Ability;
-import io.github.longshou.mcyukkuri.badge.BadgeRequirements;
+import io.github.longshou.mcyukkuri.cognition.SkillMath;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
@@ -153,7 +153,7 @@ public final class PetLife {
     public boolean collectible() { return visibleGrade() != BadgeGrade.NONE && (voidBadge || owner() == null || disqualified()); }
     public int talent() {
         var p = animal.life().personality();
-        return BadgeRequirements.talent(p.potential(Trait.INTELLIGENCE), p.potential(Trait.SELF_CONTROL),
+        return SkillMath.talent(p.potential(Trait.INTELLIGENCE), p.potential(Trait.SELF_CONTROL),
                 p.potential(Trait.FRIENDLINESS), p.potential(Trait.ATTACHMENT));
     }
     public BadgeGrade visibleGrade() { return worn && animal.life().hasAccessory() ? grade : BadgeGrade.NONE; }
@@ -940,7 +940,7 @@ public final class PetLife {
         }
         if (lockKind != null) {
             boolean present = lockedBy == null || animal.level().getPlayerByUUID(lockedBy) != null
-                    || ((ServerLevel)animal.level()).getEntity(lockedBy) != null || ExamSession.ownerPresent(animal, lockedBy);
+                    || ((ServerLevel)animal.level()).getEntity(lockedBy) != null;
             if (present) lockGone = 0; else if (++lockGone > 200) unlock(null);
         }
     }

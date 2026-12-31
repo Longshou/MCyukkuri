@@ -298,7 +298,7 @@
     "certify_bronze": "TN-43",
     "certify_silver_pass": "TN-44",
     "certify_silver_fail": "TN-45",
-    "certify_platinum_talent": "TN-46",
+    "badge_counter_silver": "TN-46",
     "pred_spawn_nest": "PT-01",
     "pred_build_nest": "PT-02",
     "pred_perch_hunt": "PT-03",

@@ -24,9 +24,9 @@ class SkillMathTest {
     void competenceAndWillingnessPartitionAttemptsAtTheirEdges() {
         double[] can = {.15, .55, .80, .95};
         for (int grade = 0; grade < can.length; grade++) {
-            assertEquals(CLUMSY, SkillMath.attempt(grade, .5, can[grade], 0));
-            assertEquals(DEFIED, SkillMath.attempt(grade, .5, Math.nextDown(can[grade]), .5));
-            assertEquals(DONE, SkillMath.attempt(grade, .5, Math.nextDown(can[grade]), Math.nextDown(.5)));
+            assertEquals(CLUMSY, SkillMath.attempt(SkillMath.can(grade), .5, can[grade], 0));
+            assertEquals(DEFIED, SkillMath.attempt(SkillMath.can(grade), .5, Math.nextDown(can[grade]), .5));
+            assertEquals(DONE, SkillMath.attempt(SkillMath.can(grade), .5, Math.nextDown(can[grade]), Math.nextDown(.5)));
         }
     }
 

@@ -2317,7 +2317,7 @@ public final class YukkuriLife {
                 boolean foodFirst = !recovering && temperature.cold() && !temperature.urgentWarmthTier()
                         && (nutrition < HungerDrive.STARVING || temperature.activeFoodTrip());
                 yield NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
-                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst, recovering);
+                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst, recovering, temperature.caution());
             }
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();
@@ -4314,6 +4314,7 @@ public final class YukkuriLife {
                 : bowlStand.reaches(entity))) return false;
         foodChoice = Choice.ALLOW;
         permissionWait = 0;
+        entity.pet().lessons().performed(Ability.WAIT, true);
         GameplayLog.event(entity, "rules", "permitted rule=no_eating_unasked owner={} source={}", owner.getUUID(), GameplayLog.at(contact));
         seekFood();
         return true;

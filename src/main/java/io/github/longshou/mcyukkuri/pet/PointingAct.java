@@ -208,6 +208,7 @@ final class PointingAct {
         if (grade == 0) {
             hand().markUntaughtWatched();
             pet.pet().lessons().openFeedback(owner, Ability.READ_HAND, true);
+            hand().read(PetCommands.Reading.MISSED);
             var puzzle = PointingManner.puzzle(reader(), roll());
             GameplayLog.event(pet, "command", "point attempt grade=0 result=LOOK_HAND seq={} puzzle={}", handled, puzzle);
             switch (puzzle) {
@@ -222,7 +223,9 @@ final class PointingAct {
             }
             return;
         }
-        switch (pet.skills().attempt(Ability.READ_HAND)) {
+        var attempt = pet.skills().attempt(Ability.READ_HAND);
+        if (attempt != Attempt.DONE) hand().read(PetCommands.Reading.MISSED);
+        switch (attempt) {
             case DONE -> {
                 target = spot;
                 hand().heading(spot);
@@ -316,6 +319,7 @@ final class PointingAct {
         fallback = null;
         there = true;
         hand().setUnderstood(target);
+        hand().read(PetCommands.Reading.ARRIVED);
         enter(Phase.PUZZLED, ANSWER_TICKS);
         towardOwner();
         say(Performances.play(pet, "joy.point_arrived", facts(manner())), "cmd_point_arrived");
@@ -329,6 +333,7 @@ final class PointingAct {
         GameplayLog.event(pet, "command", "point unreachable seq={} spot={} closest={}", handled, PetCommands.format(target), PetCommands.format(stopped));
         target = fallback = null;
         hand().heading(null);
+        hand().read(PetCommands.Reading.NO_WAY);
         halt();
         enter(Phase.PUZZLED, PUZZLED_TICKS);
         towardOwner();

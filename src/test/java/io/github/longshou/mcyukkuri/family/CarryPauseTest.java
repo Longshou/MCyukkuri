@@ -163,6 +163,26 @@ class CarryPauseTest {
         assertFalse(CarryPause.shouldRetryRelease(true, true, 20, 500, false, 20, false, 100));
     }
 
+    @Test void theClockAskingFirstNeverUsesUpARetry() {
+        // The passive clock reads every tick and the goal only on even ones: a retry that opens on an odd tick still reaches the goal.
+        var retry = new CarryPause.Retry(20, 100);
+        retry.failed(1);
+        for (long now = 2; now < 21; now++) assertFalse(retry.open(now, () -> true, true), "too soon at " + now);
+        assertTrue(retry.open(21, () -> true, true), "the clock reads it first");
+        assertTrue(retry.open(22, () -> false, true), "the goal reads the same answer a tick later");
+        retry.failed(22);
+        assertFalse(retry.open(23, () -> true, true), "the next failure shuts it again");
+        // An unchanged world opens it after the backoff, where the request allows that.
+        var backoff = new CarryPause.Retry(20, 100);
+        var never = new CarryPause.Retry(20, 100);
+        backoff.failed(1);
+        never.failed(1);
+        for (long now = 2; now <= 101; now++) {
+            assertEquals(now >= 101, backoff.open(now, () -> false, true), "tick " + now);
+            assertFalse(never.open(now, () -> false, false), "tick " + now);
+        }
+    }
+
     @Test void refusedEverywhereAllowsSafeBesideFallbackOnly() {
         // At home, walking child is allowed beside carrier if safe and clear.
         assertTrue(CarryPause.allowsBesideFallback(true, true, false, false, false, false, false, false));

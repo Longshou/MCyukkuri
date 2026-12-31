@@ -28,6 +28,9 @@ public final class PetCommands {
     private UUID by;
     private long issued, deadline;
     private boolean started, recalled;
+    /** Why the last command ended, and what came of the last place the finger rested on. */
+    private String ended = "";
+    private Reading reading = Reading.NONE;
     /** Runtime pointing state: current stillness tracker, last settled spot (and its counter), last place understood, and optional STAY anchor. */
     private PointingMath.State stillness = PointingMath.State.EMPTY;
     private Vec3 settledSpot, understoodSpot, anchorOverride;
@@ -37,11 +40,21 @@ public final class PetCommands {
     private boolean untaughtWatched, beckoned;
     private long lastBeckon = -1;
 
+    /** What the pet made of a place shown to it: it went there, it did not understand or heed it, or there was no way. */
+    public enum Reading { NONE, ARRIVED, MISSED, NO_WAY }
+
     PetCommands(YukkuriEntity pet) { this.pet = pet; }
 
     public Command current() { return command; }
     public boolean active() { return command != null; }
     public boolean started() { return started; }
+    public String ended() { return ended; }
+    void read(Reading what) { reading = what; }
+    public Reading takeReading() {
+        var was = reading;
+        reading = Reading.NONE;
+        return was;
+    }
     /** The tick this command was given: a goal that took up an earlier call of the same kind sees it was replaced. */
     long issued() { return issued; }
     int settledSeq() { return settledSeq; }
@@ -198,8 +211,11 @@ public final class PetCommands {
 
     long deadline() { return deadline; }
 
-    void end(String why) {
+    public void end(String why) {
         if (command == null) return;
+        ended = why;
+        if (command == Command.STAY && started && !"strayed".equals(why) && pet.level().getGameTime() - issued >= CommandMath.STAY_LEARNT)
+            pet.pet().lessons().performed(Ability.WAIT, true);
         GameplayLog.event(pet, "command", "ended kind={} reason={} started={} after={}", command, why, started, pet.level().getGameTime() - issued);
         if (command == Command.POINT) HandHold.gesture(pet, by, HandHold.Gesture.NONE);
         HandHold.commanded(pet, by, null);
@@ -214,6 +230,7 @@ public final class PetCommands {
         stillness = PointingMath.State.EMPTY;
         settledSpot = understoodSpot = anchorOverride = aimed = heading = null;
         settledSeq = 0;
+        reading = Reading.NONE;
         untaughtWatched = beckoned = false;
     }
 

@@ -107,6 +107,17 @@ public final class Motor {
                 if (suppressed >= 0) GameplayLog.limitedEvent(body, "move", suppressed, "rim step toward water waits for the turn at={}", GameplayLog.at(from));
             }
         }
+        if (!body.level().isClientSide && driving && limited.horizontalDistanceSqr() > 1.0E-10 && body.onGround() && !body.isInLiquid()
+                && !body.isPassenger() && (body.motor().current() == null || body.motor().current() instanceof Walk)) {
+            var from = body.position();
+            var to = from.add(limited.x, 0, limited.z);
+            if (SurfaceApproach.stopsAtEdge(body, from, to)) {
+                limited = limited.multiply(0, 1, 0);
+                int suppressed = GameplayLog.admit(body, "move", "edge", 100);
+                if (suppressed >= 0) GameplayLog.limitedEvent(body, "move", suppressed, "stops at an edge at={} toward={}",
+                        GameplayLog.at(from), GameplayLog.at(to));
+            }
+        }
         var beforeDeparture = limited;
         if (!body.level().isClientSide) limited = body.motor().departureStep(limited);
         if (limited != motion) body.setDeltaMovement(limited);
