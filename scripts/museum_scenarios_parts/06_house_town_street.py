@@ -403,7 +403,7 @@ _INTERROGATE_LINES = {'lie_broken', 'question_slip', 'question_confess'}
 _INTERROGATE_VOICED = True
 _PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'confess|confess_mate|rule_confess|question_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock|rule_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
                   'excuse': 'rule_excuse', 'vow': 'rule_vow', 'settle': '-|rule_accept|rule_withdraw',
-                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'glare_away': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised|rule_boast_praised', 'withdraw': '-',
+                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'glare_away': '-', 'punished': 'scolded|hurt_plea', 'badge_lost': 'badge_taken', 'forgiven': 'rule_thanks|sukkiri_boast_praised|rule_boast_praised', 'withdraw': '-',
                   'boast_show': 'sukkiri_boast|rule_boast', 'boast_expect': 'sukkiri_boast_ask|rule_boast_ask', 'boast_wait': '-', 'boast_puzzle': '-|sukkiri_boast_wait|rule_boast_wait', 'boast_uneasy': '-',
                   # The answer came through the child: the struggle, how it ends, and the silent ache that follows.
                   'torn': '-', 'shield': 'protect_taunt|protect_shield|protect_threat', 'plead': 'plea_spare', 'submit': '-', 'flee': '-', 'ache': '-'}
@@ -939,7 +939,30 @@ add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自�
         *own('rule_pet'), home('rule_pet', 0, -4)],
     env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_commands, verify=_eat_caught, verify_trace=True, forbid=[r'penance abandoned'],
-               expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
+               expect=[r'\[rules\][^\n]*owner told how=broken rule=no_eating_unasked', r'\[rules\][^\n]*obedience reason=indulged',
+                       r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
+
+def _eat_badge(window, trace):
+    """A silver pet caught at the bowl whose owner takes its badge: that is the punishment, performed by the penance itself, and the owner has it."""
+    beats = _penance_beats(window, 'CAUGHT', 'no_eating_unasked')
+    problem = _penance_problem(beats, ['startle', 'apology'], ['badge_lost'])
+    if problem:
+        return problem
+    shifts = re.findall(r'\[rules\][^\n]*obedience reason=(caught|scold|badge_taken) [^\n]*shift=(-?\d+) -> (-?\d+)', window)
+    gains = {reason: int(after) - int(before) for reason, before, after in shifts}
+    return None if gains == {'caught': 4, 'scold': 4, 'badge_taken': 2} else f'Unexpected lessons {gains}'
+
+
+add('rule_eat_badge', 'house', '禁止擅自吃：被抓后没收徽章', '禁止擅自吃：被抓后没收徽章',
+    '给戴银章的灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它偷吃被你看见时，物品栏上方写出它违反了哪条；伏下认错时按住 R 选「没收徽章」：它大哭求还，章到了你手里。想还给它，拿着章右键它就别回去。', '约 1 分钟', [
+        *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
+        yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=50, attachment=80, intelligence=30, grade=2),
+        *own('rule_pet'), home('rule_pet', 0, -4)],
+    env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
+    smoke=dict(ticks=2400, commands=[(tick, command.replace(f'care_click {_rule_pet} rub', f'care_click {_rule_pet} confiscate_badge_own'))
+                                     for tick, command in _eat_commands], verify=_eat_badge, verify_trace=True, forbid=[r'penance abandoned', r'confiscate_react'],
+               expect=[r'\[rules\][^\n]*owner told how=broken rule=no_eating_unasked', r'\[rules\][^\n]*penance verdict=PUNISHED by=badge',
+                       r'\[badge\][^\n]*confiscated by=player [^\n]*grade=SILVER', r'\[rules\][^\n]*penance end outcome=punished_badge']))
 
 add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅自吃：被抓后挨打',
     '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它偷吃被你看见，伏下认错时弹它两下额头：它不逃也不鼓脸，缩成一团老实受罚；旁边胆小的魔理沙看见了，也吓得缩起来。', '约 1 分钟', [
@@ -1090,15 +1113,14 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
                    verify_readout=lambda readout, n=_returns: elopement_readout(readout, n)))
 
 
-def certify_smoke(target, *expected, ticks=1100, outcome=0, also=(), hall=False):
-    """The scripted owner tries the commands of the wheel now and then (the exam takes only the one it asks for). For bronze it walks
+def certify_smoke(target, *expected, ticks=1600, outcome=0, also=(), hall=False):
+    """The scripted owner looks now and then whether the examiner asks for a command of the wheel and gives that one. For bronze it walks
     between two spots, so every call comes from a distance and every stay is left alone; for silver it stands by and points to either side."""
     pet, silver = sel('pet'), target == 'SILVER'
     spots = ((3.5, .5, 2), (-5, .5, 2)) if hall else ((-1, 9), (5, 1))
     if silver: owner = [(56 if hall else 20, _owner_to(*((-2, -2.4, 2) if hall else (0, 6))))]
     else: owner = [(t, _owner_to(*spots[t // 260 % 2])) for t in range(280 if hall else 20, ticks - 20, 260)]
-    clicks = [(t + i * 7, f'yukkuri scenario care_click {pet} {command}') for t in range(60, ticks - 40, 40)
-              for i, command in enumerate(['cmd_point'] if silver else ['cmd_come', 'cmd_stay'])]
+    clicks = [(t, f'yukkuri scenario care_click {pet} exam_asked') for t in range(60, ticks - 40, 40)]
     finger = [(t, _look_op('pet', 2.4 if (t // 90) % 2 else -2.4, 2.8 if hall else 3.2)) for t in range(75, ticks - 20, 90)] if silver else []
     # In the real hall the owner signs up over the counter; on the bare ground the examiner is booked directly.
     booking = [*counter_owner_setup(), (5, f'item replace entity {_COUNTER_OWNER} hotbar.1 with minecraft:emerald 4'),
@@ -1565,7 +1587,7 @@ add('badge_counter_certify', 'town', '在会馆考铜章', '在会馆考铜章',
                                     uuid=uid('badge_counter_certify', 'pet'), skills={'wait': 9}), *own('pet')],
     smoke=certify_smoke('BRONZE', 'COUNTER_OK_44',
                         r'\[exam\][^\n]*action=item item=COME [^\n]*ok=true\b', r'\[exam\][^\n]*action=item item=STAY [^\n]*ok=true\b',
-                        r'\[exam\][^\n]*action=counter_return result=arrived\b', ticks=1400, hall=True),
+                        r'\[exam\][^\n]*action=counter_return result=arrived\b', ticks=1700, hall=True),
     **_HALL_VIEW)
 add('badge_counter_silver', 'town', '在会馆考银章', '在会馆考银章',
     '从柜台外侧右键姐姐，选戴铜章的灵梦报名。她在地上摆五个苹果让灵梦数，请你指一个地方让它过去，再拿出饼干让它安静等着。',
@@ -1573,7 +1595,7 @@ add('badge_counter_silver', 'town', '在会馆考银章', '在会馆考银章',
     give=['minecraft:emerald 4'],
     smoke=certify_smoke('SILVER', 'COUNTER_OK_44',
                         r'\[exam\][^\n]*action=item item=COUNT [^\n]*ok=true\b', r'\[exam\][^\n]*action=item item=POINT [^\n]*ok=true\b',
-                        r'\[exam\][^\n]*action=item item=SNACK [^\n]*ok=true\b', ticks=1400, hall=True),
+                        r'\[exam\][^\n]*action=item item=SNACK [^\n]*ok=true\b', ticks=1700, hall=True),
     **_HALL_VIEW)
 
 add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章考试：太笨的做不到',
@@ -1583,7 +1605,7 @@ add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章�
                         r'\[exam\][^\n]*action=item item=COUNT try=2 ok=false\b',
                         r'\[exam\][^\n]*action=item item=POINT try=2 ok=false\b',
                         r'\[exam\][^\n]*action=result [^\n]*grade=BRONZE->BRONZE emeralds_used=4 [^\n]*count:miss,point:miss,snack:miss\b',
-                        ticks=1700, outcome=2),
+                        ticks=1900, outcome=2),
     **_CERTIFY_VIEW)
 
 
@@ -5223,3 +5245,99 @@ add('squeeze_roll', 'meadow', '挤压裂痕、吐馅、致死塌陷与推滚：�
                        rf'\[body\][^\n]*uuid={_sr_grown} [^\n]*death settled\b',
                        rf'\[body\][^\n]*uuid={_sr_roll} [^\n]*death settled\b',
                        rf'\[threat\][^\n]*uuid={_sr_roll} [^\n]*struck ']))
+
+
+# ====================================================================================================== squeezed hard, it may wet itself (MD-77)
+_sl_baby = _uuid_text('squeeze_leak', 'baby')
+_sl_young = _uuid_text('squeeze_leak', 'young')
+_sl_grown = _uuid_text('squeeze_leak', 'grown')
+
+
+def _sl_hold(t0, cx, role, urine, hold_ticks):
+    """Lift in the owner's hands, a soft hold, a squeeze of ``hold_ticks``, ease, a soft hold again, set down to one side and a
+    look down at what lies below. The bladder is filled only as the hand takes it: left full on the ground it would simply have
+    gone where it stood."""
+    target = sel(role)
+    squeeze = t0 + 140
+    return [
+        (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
+        (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
+        (t0 + 20, f'yukkuri scenario care_click {target} lift'),
+        (t0 + 20, set_status(role, 'urine', urine)),
+        (t0 + 76, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos'),
+        (squeeze, f'yukkuri scenario care_click {target} hand_squeeze'),
+        (squeeze + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
+        (squeeze + hold_ticks + 60, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
+        (squeeze + hold_ticks + 75, f'yukkuri scenario care_click {target} hand_end'),
+        (squeeze + hold_ticks + 76, set_status(role, 'urine', 10)),
+        # What came out fell close to the player's own feet: the head bows to look there.
+        (squeeze + hold_ticks + 105, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
+    ]
+
+
+_sl_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_owner_assign('sl_baby', 'sl_young', 'sl_grown'),
+    # Bay 1: a baby taken into the palm and kneaded, as full as the others: a soft hold, nothing comes of it.
+    (10, 'execute positioned ~-13.5 ~0 ~0 run yukkuri scenario tool_operator move'),
+    (12, f'yukkuri scenario tool_operator look {sel("sl_baby")}'),
+    (30, f'yukkuri scenario care_click {sel("sl_baby")} rub'),
+    # Filled once it is in the palm: with a full bladder on the ground it is too busy to be taken up.
+    (30, set_status('sl_baby', 'urine', 95)),
+    (190, set_status('sl_baby', 'urine', 10)),
+    # Bay 2: a timid young one squeezed for a while.
+    *_sl_hold(200, 0, 'sl_young', 100, 80),
+    # Bay 3: a grown, proud one squeezed long.
+    *_sl_hold(640, 12, 'sl_grown', 100, 220),
+    (1160, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _squeeze_leak_check(window):
+    def leaks(who):
+        return re.findall(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=(\w+) result=flow', window)
+    if not re.search(rf'\[interaction\][^\n]*uuid={_sl_baby} [^\n]*operation started;[^\n]*pose=LIFT', window):
+        return 'The baby was never taken into the palm'
+    if leaks(_sl_baby):
+        return f'A kneaded baby must not wet itself: {leaks(_sl_baby)}'
+    for who in (_sl_young, _sl_grown):
+        if not re.search(rf'\[interaction\][^\n]*uuid={who} [^\n]*squeeze started;', window):
+            return f'{who} was never squeezed'
+        if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=squeeze result=(?:dry|flow) ', window):
+            return f'The squeeze of {who} never asked the bladder'
+        if leaks(who) not in ([], ['squeeze']):
+            return f'{who} may leak once, under the squeeze only: {leaks(who)}'
+        if leaks(who):
+            flow = re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*result=flow [^\n]*pressure=([\d.]+) -> ([\d.]+) released=([\d.]+)', window)
+            before, after, out = (float(g) for g in flow.groups())
+            if abs(before - after - out) > .01 or out <= 0:
+                return f'The bladder must lose what came out: {before} -> {after} released={out}'
+            if not re.search(rf'\[needs\][^\n]*uuid={who} [^\n]*puddle placed', window):
+                return f'{who} flowed without a puddle below'
+            if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*self_reaction ', window):
+                return f'{who} did not answer its leak'
+    # Each squeeze is a chance, so either may hold out; both holding out this full would mean the squeeze is not asking in earnest.
+    if not leaks(_sl_young) and not leaks(_sl_grown):
+        return 'Neither squeezed body gave way'
+    return None
+
+
+add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的子油、要强的成体', '挤压漏尿：忍、滴落、水滩与反应',
+    '三间互相隔开的测试间，三只都憋得很满。第一间把赤油拿到手心里揉，不会漏；第二间双手拿起胆小的子油按住左键捏：先绷住发抖忍一会儿，再有水珠顺着手往下滴、脚下的地上积一滩，然后按年龄与性格哭或害臊；'
+    '第三间久捏要强的成体魔理沙：自制力强的忍得住、忍得久，多半要捏得很狠很久才失守，失守时会冲着捏它的人骂。松开左键后继续轻拿着，右键放下。',
+    '约 1 分钟', [
+        *_sr_bay(-12), *_sr_bay(0), *_sr_bay(12),
+        yk('reimu', -12.0, 0.0, 'sl_baby', uuid=uid('squeeze_leak', 'baby'), stage='baby', label='赤油·揉一揉', lead=True, yaw=90,
+           boldness=30, attachment=90, intelligence=40, self_control=10, urine=10, extra=_CALM),
+        yk('reimu', 0.0, 0.0, 'sl_young', uuid=uid('squeeze_leak', 'young'), stage='child', label='子油·胆小', yaw=90,
+           boldness=10, attachment=90, intelligence=40, self_control=5, friendliness=60, urine=10, energy=30, extra=_CALM),
+        yk('marisa', 12.0, 0.0, 'sl_grown', uuid=uid('squeeze_leak', 'grown'), stage='adult', label='成体·要强', yaw=90,
+           boldness=70, attachment=30, intelligence=60, self_control=45, friendliness=20, urine=10, energy=20, extra=_CALM),
+        *own('sl_baby'), *own('sl_young'), *own('sl_grown')],
+    env=DAY, vantage=(0, 3, 180, 20),
+    smoke=dict(ticks=1180, commands=_sl_cmds, verify=_squeeze_leak_check,
+               expect=[rf'\[interaction\][^\n]*uuid={_sl_young} [^\n]*squeeze started;',
+                       rf'\[leak\][^\n]*stimulus=squeeze result=flow ',
+                       rf'\[interaction\][^\n]*uuid={_sl_grown} [^\n]*squeeze started;'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b',
+                       rf'\[leak\][^\n]*uuid={_sl_baby} [^\n]*result=flow ']))

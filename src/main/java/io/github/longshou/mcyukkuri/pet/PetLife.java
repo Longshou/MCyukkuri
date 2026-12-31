@@ -220,7 +220,9 @@ public final class PetLife {
             worn = false;
             disciplined(p.getUUID(), false, 8);
             addStress(4);
-            PetScenes.confiscated(animal, p, true);
+            // Taken for a broken rule it is the owner's answer, and the penance performs it.
+            if (conscience.badgeTaken(p)) learn(p.getUUID(), 2, "badge_taken");
+            else PetScenes.confiscated(animal, p, true);
             GameplayLog.event(animal, "badge", "confiscated by=player player={} grade={} serial={} reason=owner_removal delivery={}",
                     p.getUUID(), previousGrade, previousSerial, delivery.name().toLowerCase(Locale.ROOT));
         } else {
@@ -304,6 +306,8 @@ public final class PetLife {
         if (ownedBy(actor) && isPet()) learn(actor, feedback.gain, feedback.name().toLowerCase(Locale.ROOT));
     }
     public void caught(UUID owner) { learn(owner, 4, "caught"); }
+    /** The owner found the breach and let it pass. */
+    public void indulged(UUID owner, int loss) { learn(owner, -loss, "indulged"); }
     /** A denial broken by the owner's evidence teaches harder than a plain catch, and the punishment after it harder again. */
     public void exposedLie(UUID owner) { learn(owner, 5, "lie_exposed"); }
     public void punishedLie(UUID owner) {

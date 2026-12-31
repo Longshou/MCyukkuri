@@ -1228,6 +1228,13 @@ public final class ScenarioCommands {
             if ((act == CareAction.GRIP || act == CareAction.LIFT) && observerAt(c, 2, 0, true, false) == 0) return 0;
             return InteractionDispatch.perform(hand, target, act) ? 1 : 0;
         }
+        if (item.equals("exam_asked")) {
+            // The owner in an exam: whatever command the examiner is asking for now, nothing between the items.
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
+            for (var act : List.of(CareAction.CMD_COME, CareAction.CMD_STAY, CareAction.CMD_POINT))
+                if (ExamSession.asks(target, owner, act)) return InteractionDispatch.perform(owner, target, act) ? 1 : 0;
+            return 0;
+        }
         if (WHEEL_CLICKS.contains(item)) {
             if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
             if (item.equals("profile")) return WheelService.profile(owner, target, false) ? 1 : 0;

@@ -46,6 +46,42 @@ class ExcitedLeakTest {
         assertTrue(babyPred > 0.10f && babyPred < 0.65f, "babyPred=" + babyPred);
     }
 
+    /** The chance a squeeze has reached: the body's age and temper, its bladder, and how hard, long and frightening the hand. */
+    private static float squeeze(float growth, int selfControl, int boldness, float urine, float force, int ticks, float fear) {
+        return ExcitedLeak.chance(new ExcitedLeak.Inputs(urine, Long.MAX_VALUE, growth,
+                ExcitedLeak.squeezeIntensity(force, ticks, fear), 1f, selfControl, boldness, 90f, false, false, true, false));
+    }
+
+    @Test void squeezingIsLikelierHarderLongerMoreFrightenedAndFuller() {
+        float base = squeeze(.4f, 50, 50, 60f, .6f, 40, .2f);
+        assertTrue(squeeze(.4f, 50, 50, 60f, 1f, 40, .2f) > base);
+        assertTrue(squeeze(.4f, 50, 50, 60f, .6f, 160, .2f) > base);
+        assertTrue(squeeze(.4f, 50, 50, 60f, .6f, 40, .9f) > base);
+        assertTrue(squeeze(.4f, 50, 50, 90f, .6f, 40, .2f) > base);
+        assertEquals(0f, squeeze(.4f, 50, 50, 60f, 0f, 160, 1f), "no pressure, no leak");
+        assertEquals(0f, squeeze(0f, 0, 0, 0f, 1f, 160, 1f), "an empty bladder never leaks");
+        assertEquals(squeeze(.4f, 50, 50, 60f, 1f, ExcitedLeak.SQUEEZE_WEAR_TICKS, .2f),
+                squeeze(.4f, 50, 50, 60f, 1f, ExcitedLeak.SQUEEZE_WEAR_TICKS * 3, .2f), "time stops weighing once worn");
+    }
+
+    @Test void theSmallGiveWayFirstAndTheGrownMostlyWhenItIsReallyHard() {
+        float baby = squeeze(0f, 50, 50, 80f, 1f, 8, 0f);
+        float young = squeeze(.4f, 50, 50, 80f, 1f, 8, 0f);
+        float grown = squeeze(1f, 50, 50, 80f, 1f, 8, 0f);
+        assertTrue(baby > young && young > grown);
+        assertTrue(baby > .5f, "baby=" + baby);
+        assertTrue(grown < .15f, "a grown one rarely at a squeeze just begun: " + grown);
+        assertTrue(squeeze(1f, 30, 30, 90f, 1f, 160, .6f) > .5f, "a timid grown one under a long hard squeeze");
+    }
+
+    @Test void strongSelfControlHoldsOutAndHoldsLonger() {
+        float weak = squeeze(1f, 10, 50, 90f, 1f, 160, .3f), strong = squeeze(1f, 100, 50, 90f, 1f, 160, .3f);
+        assertTrue(weak > 2 * strong, "weak=" + weak + " strong=" + strong);
+        assertTrue(ExcitedLeak.holdInTicks(90) > ExcitedLeak.holdInTicks(20));
+        assertEquals("endure", ExcitedLeak.holdInFace(90));
+        assertEquals("pressed_teary", ExcitedLeak.holdInFace(20));
+    }
+
     @Test void restoredBeatAndTraceFadeAndAfterFace() {
         var beat = new ExcitedLeak.Beat(10, 18, 58, 138, .5f, 20, false, false, "ashamed");
         assertEquals("leak_startle", beat.face(10));
