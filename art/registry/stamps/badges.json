@@ -6,7 +6,7 @@
   "code": {
     "art/props/badges/author_badges.py": "2e374f12a5906b4843822754e6742aee483b8735",
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
-    "scripts/export_badges.py": "d8dafa3572320800adbacade3f43f61100d909e6",
+    "scripts/export_badges.py": "654deabfab44279c1821411372664fa4728a7b94",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a"
   },
   "inputs": {
@@ -162,7 +162,7 @@
     "subspecies": "a7b87bd84e03ce7b"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "1fa66f064f494db7525bcefa7b672b106309bb78ada97755f3dc9dc33e83f98f",
-    "src/main/resources/assets/mcyukkuri/lang/en_us.json": "c30c7ab0e8a3cbb94c492c51cc25c8ece02ce497e81805861589b27f100117d6"
+    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "edf775d89bdf07e3e8b56a9b555f49dbaad47025fcfb5031659a1b205153d8bb",
+    "src/main/resources/assets/mcyukkuri/lang/en_us.json": "e1606389944868b884d587b73a8db4a2547c16fa138ad2c029f4bf29c241155e"
   }
 }

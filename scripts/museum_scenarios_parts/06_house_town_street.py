@@ -1090,16 +1090,21 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
                    verify_readout=lambda readout, n=_returns: elopement_readout(readout, n)))
 
 
-def certify_smoke(target, *expected, ticks=1100, outcome=0, also=()):
+def certify_smoke(target, *expected, ticks=1100, outcome=0, also=(), hall=False):
     """The scripted owner tries the commands of the wheel now and then (the exam takes only the one it asks for). For bronze it walks
     between two spots, so every call comes from a distance and every stay is left alone; for silver it stands by and points to either side."""
     pet, silver = sel('pet'), target == 'SILVER'
-    owner = [(20, _owner_to(0, 6))] if silver else [(t, _owner_to(*((-1, 9) if (t // 260) % 2 == 0 else (5, 1)))) for t in range(20, ticks - 20, 260)]
+    spots = ((3.5, .5), (-5, .5)) if hall else ((-1, 9), (5, 1))
+    if silver: owner = [(56 if hall else 20, _owner_to(*((-2, -2.4) if hall else (0, 6))))]
+    else: owner = [(t, _owner_to(*spots[t // 260 % 2])) for t in range(280 if hall else 20, ticks - 20, 260)]
     clicks = [(t + i * 7, f'yukkuri scenario care_click {pet} {command}') for t in range(60, ticks - 40, 40)
               for i, command in enumerate(['cmd_point'] if silver else ['cmd_come', 'cmd_stay'])]
-    finger = [(t, _look_op('pet', 2.4 if (t // 90) % 2 else -2.4, 3.2)) for t in range(75, ticks - 20, 90)] if silver else []
-    return dict(ticks=ticks, commands=[(1, 'yukkuri scenario tool_operator enter'), *owner, *also,
-                                       (45, f'yukkuri scenario certify {sel("judge")} {pet}'), *clicks, *finger,
+    finger = [(t, _look_op('pet', 2.4 if (t // 90) % 2 else -2.4, 2.8 if hall else 3.2)) for t in range(75, ticks - 20, 90)] if silver else []
+    # In the real hall the owner signs up over the counter; on the bare ground the examiner is booked directly.
+    booking = [*counter_owner_setup(), (5, f'item replace entity {_COUNTER_OWNER} hotbar.1 with minecraft:emerald 4'),
+               *counter_action(40, 'open', 1), *counter_action(44, 'certify', 1)] if hall else [
+        (1, 'yukkuri scenario tool_operator enter'), (45, f'yukkuri scenario certify {sel("judge")} {pet}')]
+    return dict(ticks=ticks, commands=[*booking, *owner, *also, *clicks, *finger,
                                        (ticks - 10, 'yukkuri scenario tool_operator leave')],
                 expect=[rf'\[exam\][^\n]*action=start [^\n]*target={target}\b',
                         rf'\[exam\][^\n]*action=look target={target}\b',
@@ -1109,8 +1114,8 @@ def certify_smoke(target, *expected, ticks=1100, outcome=0, also=()):
                 readout=[f'data get entity {pet} YukkuriPet.History'])
 
 
-def silver_candidate(intelligence, practised):
-    return yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, attachment=75, intelligence=intelligence, self_control=95, nutrition=70,
+def silver_candidate(intelligence, practised, x=0, z=3, **place):
+    return yk('reimu', x, z, 'pet', **place, label='灵梦', lead=True, attachment=75, intelligence=intelligence, self_control=95, nutrition=70,
               grade=1, skills={'wait': practised, 'read_hand': practised, 'counting': 9}, cap=4 if intelligence > 30 else 3)
 
 
@@ -1552,6 +1557,24 @@ add('certify_silver_pass', 'town', '银章考试：数苹果、看手势、等�
                         r'\[exam\][^\n]*action=result [^\n]*grade=BRONZE->SILVER emeralds_used=4\b'
                         r'[^\n]*old_token=[0-9a-f-]{36} old_token_inventory_delta=1\b'),
     **_CERTIFY_VIEW)
+
+_HALL_VIEW = dict(env=DAY, vantage=(1, -3, 25, 12, 2), reads=_CERTIFY_VIEW['reads'])
+add('badge_counter_certify', 'town', '在会馆考铜章', '在会馆考铜章',
+    '从柜台外侧右键姐姐，选灵梦报名。她走出柜台，在讲台旁问名字和主人；你在大厅里退开几步叫它过来，再叫它待着、自己走开。',
+    '约 1 分钟', [_COUNTER_HALL, yk('reimu', -2, 1, 'pet', dy=2, label='灵梦', lead=True, attachment=75, boldness=25, self_control=80,
+                                    uuid=uid('badge_counter_certify', 'pet'), skills={'wait': 9}), *own('pet')],
+    smoke=certify_smoke('BRONZE', 'COUNTER_OK_44',
+                        r'\[exam\][^\n]*action=item item=COME [^\n]*ok=true\b', r'\[exam\][^\n]*action=item item=STAY [^\n]*ok=true\b',
+                        r'\[exam\][^\n]*action=counter_return result=arrived\b', ticks=1400, hall=True),
+    **_HALL_VIEW)
+add('badge_counter_silver', 'town', '在会馆考银章', '在会馆考银章',
+    '从柜台外侧右键姐姐，选戴铜章的灵梦报名。她在地上摆五个苹果让灵梦数，请你指一个地方让它过去，再拿出饼干让它安静等着。',
+    '约 1 分钟', [_COUNTER_HALL, silver_candidate(85, 9, x=-2, z=1, dy=2, uuid=uid('badge_counter_silver', 'pet')), *own('pet')],
+    give=['minecraft:emerald 4'],
+    smoke=certify_smoke('SILVER', 'COUNTER_OK_44',
+                        r'\[exam\][^\n]*action=item item=COUNT [^\n]*ok=true\b', r'\[exam\][^\n]*action=item item=POINT [^\n]*ok=true\b',
+                        r'\[exam\][^\n]*action=item item=SNACK [^\n]*ok=true\b', ticks=1400, hall=True),
+    **_HALL_VIEW)
 
 add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章考试：太笨的做不到',
     '右键考官选认证。这只灵梦练得再久也很笨：数苹果只会说「好多」，看不懂手指，一听见「给点心」就扑上去。每项都给第二次机会，最后仍留着铜章，考官逐项说明，照收 4 绿宝石。',
