@@ -848,6 +848,11 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         targetCorpse = null;
         targetGrave = null;
         targetStain = -1;
+        // One act done, the next is wanted at once: without this she would stop bearing the smell until the next look around.
+        if (reason.equals("done") && body.level() instanceof ServerLevel level) {
+            found = eligible() ? look(level) : null;
+            scanCooldown = SCAN_PERIOD;
+        }
     }
 
     /** Fright, pain, a command, death: whatever she was doing about it is broken off. */
