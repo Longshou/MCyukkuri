@@ -125,6 +125,8 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
 
     @Override public String ownerId() { return DOMAIN; }
     @Override public boolean active() { return mode != Mode.NONE; }
+    /** Placing herself for a clip or playing it: the clip counts on her staying where she is, so she is not idle for a passer-by. */
+    public boolean acting() { return active() && (sub == Sub.DOCK || sub == Sub.ACT); }
     public String activity() { return active() ? activity : null; }
     @Override public Commitment commitment() { return mode == Mode.LAST_LOOK ? Commitment.SOFT : Commitment.NONE; }
 
@@ -139,6 +141,9 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         scanCooldown = SCAN_PERIOD;
         found = !active() && eligible() ? look(level) : null;
     }
+
+    /** Too little to do anything about it. ({@code isBaby()} is true of every child, which can bring its leaf.) */
+    private boolean newborn() { return body.lifeStage() == FamilyLife.Stage.BABY.ordinal(); }
 
     @Override public boolean stillValid() { return active() && eligible(); }
 
@@ -155,7 +160,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         return FarewellBalance.canActNow(
                 life.nutrition(), life.energy(), body.danger().homeDanger(),
                 body.level().isNight(), life.temperature().freezing(),
-                body.body().weak(), body.isBaby());
+                body.body().weak(), newborn());
     }
 
     @Override
@@ -219,7 +224,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         boolean adult = body.family().adult();
         // A child brings its one leaf whenever it gets there before the grown ones are through.
         if (!adult && !complete(grave)) {
-            return !offered.contains(at) && FarewellBalance.childCanHelp(true, body.isBaby(), body.body().weak(),
+            return !offered.contains(at) && FarewellBalance.childCanHelp(true, newborn(), body.body().weak(),
                     body.life().nutrition(), body.life().energy(), body.danger().homeDanger());
         }
         if (!grave.finished()) return true;
@@ -309,7 +314,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         boolean canLeave = body.status().identity().free();
         return FarewellBalance.weigh(new FarewellBalance.Inputs(
                 bond, body.life().energy(), body.life().nutrition(),
-                body.family().adult(), body.isBaby(), body.body().weak(),
+                body.family().adult(), newborn(), body.body().weak(),
                 p.selfControl(), p.attachment(), p.boldness(),
                 homeQuality, livingChildren, body.danger().homeDanger(),
                 hasNewborn, body.life().temperature().freezing(),
@@ -652,6 +657,8 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         Vec3 goal = corpse != null ? corpse.position() : Vec3.atBottomCenterOf(targetGrave);
         if (sub != Sub.ACT) {
             double ahead = (adult ? FarewellBalance.LAY_AHEAD : FarewellBalance.SMALL_LAY_AHEAD) * height();
+            // A little one's throw would have it standing on the grave: it stands at its side and the leaf lands on the near edge.
+            if (grave != null) ahead = Math.max(ahead, 0.5 + body.getBbWidth() * 0.5 + 0.05);
             var step = walkBeside("farewell_lay", goal, ahead, 0.85);
             if (step != Step.DONE) return step;
             SurfaceApproach.halt(body);
