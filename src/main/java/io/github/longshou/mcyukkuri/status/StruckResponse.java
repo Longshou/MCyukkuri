@@ -183,10 +183,7 @@ final class StruckResponse implements MotorOwner {
         }
         else {
             // Fighting back overtakes fright/grief so face and feeling stay aligned; if the body cannot feel anger (e.g. disciplined by this owner), it endures instead.
-            // In the hand that crushes it the defiance is all outside: what stays with it is the fright.
-            boolean crushed = body.operations().squeezedInHand();
-            if (choice == StruckStance.PUFF_FIGHT && (crushed ? body.mind().feeling().chastened()
-                    : !body.mind().feeling().fightBack(danger.getUUID(), threatPower(danger))))
+            if (choice == StruckStance.PUFF_FIGHT && !body.mind().feeling().fightBack(danger.getUUID(), threatPower(danger)))
                 choice = StruckStance.ENDURE;
             actor = danger;
             stance = choice;
@@ -206,7 +203,7 @@ final class StruckResponse implements MotorOwner {
                 case ENDURE -> hold(YukkuriAction.STAND_GROUND, inputs.baby() ? "cry" : "teary", line, 40);
                 case FLEE, LEAD_AWAY, SEAL, DAZED -> throw new IllegalStateException("Cannot hold " + choice);
             }
-            if (choice != StruckStance.PUFF_FIGHT || crushed) frightened(danger);
+            if (choice != StruckStance.PUFF_FIGHT) frightened(danger);
         }
         GameplayLog.event(body, "threat", "struck stance={} attacker={} loss={} exit={} blocked={} held={} identity={} duration={} dialogue={}",
                 choice, danger.getUUID(), loss, inputs.exitOpen(), blocked, tetherHolds(), id.id(),
@@ -406,6 +403,11 @@ final class StruckResponse implements MotorOwner {
     }
 
     /** Every end of a stance goes through here; a lead away says how it ended (the one line the scene and the log read). */
+    void outOfHand(LivingEntity holder) {
+        clear("out_of_hand");
+        if (body.mind().feeling().ragesAt(holder.getUUID())) frightened(holder);
+    }
+
     void clear(String reason) {
         if (stance == StruckStance.LEAD_AWAY)
             GameplayLog.event(body, "threat", "lead away ended reason={} fromDen={} elapsed={}", reason,

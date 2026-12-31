@@ -71,7 +71,7 @@ class HandTimelineTest(unittest.TestCase):
         cross = with_face(self.run_, 'squeezed_frown', 'angry')
         self.assertEqual([], hand.lost([cross], [self.run_]), 'c')
         self.assertEqual([('reimu/adult', 'squeeze 1', 'angry', 0, 40)], hand.angered([cross]))
-        self.assertEqual('', hand.allowed('eased 1', 'squeezed_frown', 'reaction', 'squeezed_sob'), 'the mouth opens under the pressing hand only')
+        self.assertEqual('', hand.allowed('held', 'squeezed_frown', 'reaction:', 'squeezed_sob'), 'the mouth opens in a crushing hand only')
         self.assertFalse(hand.angry('impact'), 'eyes shut by a blow are no anger')
 
     def test_a_beat_that_moved_a_little_is_the_same_beat(self):

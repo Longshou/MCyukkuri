@@ -1633,7 +1633,6 @@ public final class OperationLife {
         entity.syncTableTool(Pose.NONE.name());
         entity.syncOperationWound(null);
         entity.getNavigation().stop();
-        if (wasGrip) entity.status().reactions().threat().outOfCrushingHand();
         if (recover && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.isPanicking() && entity.hurtTime == 0)
             Performances.play(entity, "sad.released_from_hand", Facts.of(""));
         // Only a hand setting her down is a put-down; a blow or a capture that ends the carry is not.
@@ -1652,6 +1651,7 @@ public final class OperationLife {
             KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
         }
         if (wasGrip && holder instanceof LivingEntity hand) {
+            entity.status().reactions().threat().outOfCrushingHand(hand);
             if (hand instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()
                     && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire()) {
                 var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.GRIP_RELEASE,

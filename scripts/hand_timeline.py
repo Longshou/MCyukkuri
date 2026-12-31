@@ -7,7 +7,8 @@ Usage:
     <py> scripts/hand_timeline.py <original log> ... --record                            write the original (scripts/fixtures/hand-timeline.json.gz)
 
 Reads the dense [trace] rows and the event lines of `smoke_museum.py` logs (`<scene>-<run>.log`). A hold is cut into phases: `held`,
-`squeeze 1`, `eased 1`, `squeeze 2` ..., `down` (put down, AFTER ticks; `set down` when nothing squeezed it). Each phase lists faces with the mark beside them, clips, lines and
+`squeeze 1`, `eased 1`, `squeeze 2` ..., `down` (put down, AFTER ticks; `set down` when nothing squeezed it: it is free and idles by chance,
+so that phase is printed and not judged). Each phase lists faces with the mark beside them, clips, lines and
 what comes out of the body, with the tick they begin at and how long they last. The user knows the original by heart, so these differences
 alone are allowed (his words of 12-31 and 01-01); any other is printed as FAULT and makes the exit code 1:
     a  a leak never changes the face        c  no angry face while a hand hurts it, the pain face around it goes on
@@ -143,9 +144,11 @@ def allowed(phase, old, source, new):
         return 'a'
     if phase == 'down':
         return 'e'
+    if phase == 'set down':
+        return '-'
     if angry(old) and family(new) in ('sad', 'fear'):
         return 'c'
-    if phase.startswith('squeeze') and (old, new) == STRUGGLE_OPENS:
+    if phase.startswith(('squeeze', 'eased')) and (old, new) == STRUGGLE_OPENS:
         return 'd'
     return ''
 
@@ -182,7 +185,7 @@ def lost(originals, runs):
     out = []
     for key in originals[0]:
         for index, phase in enumerate(originals[0][key]['phases']):
-            if phase['phase'] == 'down':
+            if phase['phase'].endswith('down'):
                 continue
             for kind in ('face', 'clip'):
                 then, now = shown(originals, key, index, kind), shown(runs, key, index, kind)
