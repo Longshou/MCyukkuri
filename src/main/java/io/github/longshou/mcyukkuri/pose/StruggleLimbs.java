@@ -389,7 +389,7 @@ public final class StruggleLimbs {
         float roll = 0, yaw = 0, push = 0, kick = 0, twist = 0, tilt = 0, open = 0;
         held.flung = 0;
         float away = 0;
-        for (var limb : limbs) if (limb.pried != null) away = -limb.side;
+        for (var limb : limbs) if (limb.pried != null && !limb.paired) away = -limb.side;
         for (int i = 0; i < b.at().length; i++) {
             float way = away == 0 ? b.way()[i] : away;
             float since = (clock - b.at()[i]) / pace - first, size = b.size()[i], end = answer(since), whole = answer(since - (moving ? .05f : .14f));
@@ -677,7 +677,7 @@ public final class StruggleLimbs {
             if (!limb.kind.strand()) continue;
             if (limb.paired) {
                 // Strong enough to be thrown over the arm, and not too frightened to.
-                var hand = limb.lash.size < 1 ? null : limb.pry.hand(arms, world[bones[limb.bones[0]].parent], squeeze, frame);
+                var hand = limb.lash.size < 1 || held.rhythm.timid() ? null : limb.pry.hand(arms, world[bones[limb.bones[0]].parent], squeeze, frame);
                 limb.pried = hand != null && (limb.near == null || limb.pry.fits(hand, world[bones[limb.bones[0]].parent], squeeze, frame, limb.near, held.on)) ? hand : null;
                 held.on |= limb.pried != null;
             } else {

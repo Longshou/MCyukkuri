@@ -18,11 +18,11 @@ final class SideStrands {
     /** Seconds after the tip has struck in which the lifted root begins to fall, how much later its tip does, how long it takes to get clear of an arm it lay on, and how long a strand of {@link #LONG} units falls. */
     private static final float CLEARS = .2f, UP = .28f, TRAIL = .10f, FALL = .24f, LONG = 8;
     /** How far in it is moved at most to hang inside a hand, in degrees, and from how many on it counts as held in there. */
-    static final float INSIDE = 28, ALONE = 28, HELD = 8;
+    static final float INSIDE = 26, ALONE = 28, HELD = 8;
     /** The share of its half thickness by which it keeps off the skin and off the hand: hair gives. */
     private static final float SKIN = 1, HAND = .9f;
-    /** A wide strand is pressed flat by the hand: no more of it than this counts. */
-    private static final float WIDE = 1.6f;
+    /** A wide strand is pressed flat by the hand: no more of it than this counts, of one of a pair and of a single one. */
+    private static final float WIDE = 1.25f, LOOSE = 1.6f;
     /** It goes in round the front of the cheek: so much forward for one part in. */
     private static final float ROUND = .9f;
 
@@ -75,7 +75,7 @@ final class SideStrands {
         for (int k = 0; k < piece.length; k++) {
             at.add(aim(limb.side, limb.out[k], limb.fore[k], turn).transform(piece[k], way));
             squeeze.warp(frame, head.transformPosition(at, drawn));
-            if (k > 0) for (var arm : arms) if (arm.depth(drawn, HAND * Math.min(WIDE, thick[k])) > 0) return false;
+            if (k > 0) for (var arm : arms) if (arm.depth(drawn, HAND * Math.min(limb.paired ? WIDE : LOOSE, thick[k])) > 0) return false;
         }
         return true;
     }
@@ -88,7 +88,7 @@ final class SideStrands {
         at.set(root);
         for (int k = 0; k < piece.length; k++) {
             float need = StruggleLimbs.mix(Math.min(room[k], SKIN * thick[k]), SKIN * thick[k], limb.paired ? held : 1), length = Math.max(1, limb.length[k]);
-            for (int step = 0; step < 8; step++) {
+            for (int step = 0; step < (limb.paired ? 3 : 8); step++) {
                 at.add(aim(limb.side, limb.out[k], limb.fore[k], turn).transform(piece[k], way), end);
                 // A piece lies on the skin with its end or with its middle.
                 float here = (float) skin.applyAsDouble(end), half = k == 0 ? here : (float) skin.applyAsDouble(at.lerp(end, .5f, spot));

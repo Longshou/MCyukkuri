@@ -36,7 +36,7 @@ public final class HoldFit {
     /**
      * The nearest place where the arm of this side ({@code side}: -1 or 1 along {@link HandTouch.Frame#across}) reaches the skin past what is worn over it.
      * {@code all} is the skin and what is worn together; {@code body}'s back points away from the holder. {@code root} is where a braid comes out from under a hem or
-     * a rim, or null, and {@code room} how much it takes: a hand on it would fill the only way out, and one ahead of it is nothing the braid could lie on, so one under it is preferred.
+     * a rim, or null, and {@code room} how much it takes: a hand on it would fill the only way out, and one ahead of it is nothing the braid could lie on, so on its side one under it is preferred.
      */
     public static Place place(HandTouch.Surface skin, HandTouch.Surface all, HandTouch.Frame body, float side, Vector3f shoulder, Limb limb, Vector3f root, float room) {
         Place best = null;
@@ -46,7 +46,7 @@ public final class HoldFit {
             // The hand is there in the quiet hold and in the squeeze.
             float off = Math.max(gap(skin, all, body, place, LOW, side, shoulder, limb), gap(skin, all, body, place, 0, side, shoulder, limb));
             float cost = off / body.halfWidth() + TURN * under + STEP * Math.abs(ahead - Place.FLANK.ahead);
-            if (root != null) cost += COVERED * wrong(lay(all, body, place, 0, side, shoulder, limb), limb, root, room);
+            if (root != null && new Vector3f(root).sub(body.middle()).dot(body.across()) * side > 0) cost += COVERED * wrong(lay(all, body, place, 0, side, shoulder, limb), limb, root, room);
             if (cost < least) { least = cost; best = place; }
         }
         return best;
