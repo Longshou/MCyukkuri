@@ -14,7 +14,10 @@ import net.minecraft.world.level.pathfinder.PathType;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import java.util.UUID;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
+import io.github.longshou.mcyukkuri.motor.geom.WayOut;
+import net.minecraft.world.entity.EntityDimensions;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.social.FatReimuShift;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.BirthProfile;
@@ -306,7 +309,24 @@ public final class SubspeciesLife {
         var dimensions=LiveBirthGeometry.bodyDimensions(entity,entity.family().scale()*1.5f,0).scale(entity.getScale());
         var box=dimensions.makeBoundingBox(position);
         return entity.level().getWorldBorder().isWithinBounds(box)&&entity.level().noCollision(entity,box)&&!entity.level().containsAnyLiquid(box)
-                &&entity.level().getEntities(entity,box,e->e.isAlive()&&!e.isSpectator()).isEmpty();
+                &&entity.level().getEntities(entity,box,e->e.isAlive()&&!e.isSpectator()).isEmpty()
+                &&leavesWayOut(dimensions,position);
+    }
+    /** Farther off than the deepest hollow they scrape or settle in reaches (blocks). */
+    private static final double HOLLOW_REACH=8;
+    /** A body never grows past its way out: one too big for a one-block opening grows only where it can still get away, so in a den
+     *  it stays the size that passes its doorway until it is outside. */
+    public boolean leavesWayOut(EntityDimensions size,Vec3 at) {
+        if(size.width()<1&&size.height()<1)return true;
+        var level=entity.level();
+        return WayOut.leads(at.x,at.y,at.z,HOLLOW_REACH,(x,z,y)->{
+            // Level first, then a step down or up onto the next floor.
+            for(double step:new double[]{0,-1,1}){
+                var floor=SurfaceApproach.restingFloor(level,size,new Vec3(x,y+step,z));
+                if(floor!=null&&Math.abs(floor.y-y)<=1.05)return floor.y;
+            }
+            return Double.NaN;
+        },(x,y,z)->level.canSeeSky(BlockPos.containing(x,y+.5,z)));
     }
     public long nearbySpaceSignature() {
         BlockPos origin=entity.blockPosition();long result=origin.asLong();

@@ -2070,8 +2070,8 @@ public final class FamilyLife {
         // The size standard (GrowthSize): one curve over nourishment, capped by the time stage reached, never shrinking.
         float desired=Math.max(scale,GrowthSize.scale(stage,nourishment,maturity,adultScale,entity.profile().houseBody(),birthScale));
         if(Math.abs(desired-scale)<=.001f)return false;
-        var box=LiveBirthGeometry.bodyDimensions(entity,desired*entity.subspecies().formScale(),liveBelly()).scale(entity.getScale()).makeBoundingBox(entity.position());
-        if(!level().noCollision(entity,box))return false;
+        var size=LiveBirthGeometry.bodyDimensions(entity,desired*entity.subspecies().formScale(),liveBelly()).scale(entity.getScale());
+        if(!level().noCollision(entity,size.makeBoundingBox(entity.position()))||!entity.subspecies().leavesWayOut(size,entity.position()))return false;
         scale=desired;
         entity.syncFamily();
         if(entity.getRootVehicle() instanceof SurfaceHost host)host.loadChanged(entity,"growth");
