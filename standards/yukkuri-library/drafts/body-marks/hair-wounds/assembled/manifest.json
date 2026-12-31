@@ -91,7 +91,7 @@
     "standards/yukkuri-library/runtime/render.js": "5c9dc4d8e7dd219c8774eaa7de6ffafbb17629706db406c243bb1838d8bc5286",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "dff14d63bf011a92677853a82b2e80e1560ff00d32388c1a85f43566efd2768c",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "17523487a05309bbe6efc1af61a5229afd3ac37751e7074a2efacf25e725ab87",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "fa2343bd9a7b2cefe517b3fee5d8545ccbef1dda532c5a5a098b5dff5c59ae51",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "47df9f8ab3e8d1b9c331dadd9e7d1cab8391def93972de58abdde9c2ed231d8c",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "09a6f11eb5fb6101247735b8748e1bec0c7d07146cec9e351ab0bcb7fb660bab",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "c0467a28afd4eedafff2ce4a9a878cf23585d1ab153e01bd0dcd7422234dd0e5",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "786a413ba32563c712c7b9a6bed1b7545b7ba20c79222d2afa97fae4ff38954f",
