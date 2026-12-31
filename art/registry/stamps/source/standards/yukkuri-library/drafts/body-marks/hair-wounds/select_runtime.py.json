@@ -16,9 +16,9 @@
   "inputs": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/yukkuri/": "81f692e393f39452c10b15321026b0afbf3eaab4966c369cbe5ce88d9a0680ae",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4d3f1ab98e021f1a334c7fd7b0e9b2bfd75d2b1e122222e53f4b29ba30a1c7aa",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "985192166864929072bc97bb0394a2b6856ce542de33b10427ef7b6be0a2e4a7",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "5858a90a307939baacc1f5f42736d41f530ec9a2cc817b809be3c08e2668792f",
-      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "cc2c00c598048577360e8b7c04902ee3bd371f7f18a3cfe91655c6cc9a444c91"
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "2e20278be3e85fe3e4a305b2f267dd8274ddbfa46a084bc9659dca734a178658"
     }
   },
   "outputs": {
@@ -61,7 +61,7 @@
   "reads": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/yukkuri/": "81f692e393f39452c10b15321026b0afbf3eaab4966c369cbe5ce88d9a0680ae",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4d3f1ab98e021f1a334c7fd7b0e9b2bfd75d2b1e122222e53f4b29ba30a1c7aa",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "985192166864929072bc97bb0394a2b6856ce542de33b10427ef7b6be0a2e4a7",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "a9c9209941f4d6b6a15ae89a59a6ecba5c1d15eeccc9b4651ebcf1789c51b65e",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "87f5d03c7d4451ee7c7ed43a60511732a1f32635ee5e2f449f9afb4bc1c92355"
     }
@@ -94,7 +94,7 @@
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "placement-fit": "4181036578f46e22",
+    "placement-fit": "6ceb74b749ef9a54",
     "predator-assets": "8cdc23fc46bb9b9c",
     "rare-forms": "794045e65c7ee003",
     "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "69ae3c6be18e9824",
@@ -103,8 +103,8 @@
   "ledger": {
     "path": "art/source/hair-wounds/manifest.json",
     "kind": "manifest_files",
-    "blob": "429c3669e8c90468aff8d42f04f0a7779200c78c",
+    "blob": "b10e29a9f0be8d8a2a13dd6bf8fabff4eadd7f53",
     "inputs_digest": "70bf25d0546330aacf896a813468990abd0e54d8e90b263c5d584e247efd5ad3",
-    "outputs_digest": "3905ccd8c0d086d10821a649f92e2da556565e6fd3e461f1f08cc90773f21d82"
+    "outputs_digest": "92d2c82c71f6852529a4b9199ad15142e436aeb15b919ed1ba6990d42c78be48"
   }
 }
