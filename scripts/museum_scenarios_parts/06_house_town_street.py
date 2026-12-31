@@ -1090,14 +1090,14 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
                    verify_readout=lambda readout, n=_returns: elopement_readout(readout, n)))
 
 
-def certify_smoke(target, *expected, ticks=1900, outcome=0, also=()):
-    """The scripted owner tries each command of the wheel now and then (the exam takes only the one it asks for), points at places on
-    both sides, and walks between two spots, so every call comes from a distance and every stay is left alone."""
-    pet = sel('pet')
-    owner = [(t, _owner_to(*((-1, 9) if (t // 260) % 2 == 0 else (5, 1)))) for t in range(20, ticks - 20, 260)]
+def certify_smoke(target, *expected, ticks=1100, outcome=0, also=()):
+    """The scripted owner tries the commands of the wheel now and then (the exam takes only the one it asks for). For bronze it walks
+    between two spots, so every call comes from a distance and every stay is left alone; for silver it stands by and points to either side."""
+    pet, silver = sel('pet'), target == 'SILVER'
+    owner = [(20, _owner_to(0, 6))] if silver else [(t, _owner_to(*((-1, 9) if (t // 260) % 2 == 0 else (5, 1)))) for t in range(20, ticks - 20, 260)]
     clicks = [(t + i * 7, f'yukkuri scenario care_click {pet} {command}') for t in range(60, ticks - 40, 40)
-              for i, command in enumerate(('cmd_come', 'cmd_stay', 'cmd_point'))]
-    finger = [(t, _look_op('pet', 2.2 if (t // 90) % 2 else -2.2, 1.2)) for t in range(75, ticks - 20, 90)] if target == 'SILVER' else []
+              for i, command in enumerate(['cmd_point'] if silver else ['cmd_come', 'cmd_stay'])]
+    finger = [(t, _look_op('pet', 2.4 if (t // 90) % 2 else -2.4, 3.2)) for t in range(75, ticks - 20, 90)] if silver else []
     return dict(ticks=ticks, commands=[(1, 'yukkuri scenario tool_operator enter'), *owner, *also,
                                        (45, f'yukkuri scenario certify {sel("judge")} {pet}'), *clicks, *finger,
                                        (ticks - 10, 'yukkuri scenario tool_operator leave')],
@@ -1560,7 +1560,7 @@ add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章�
                         r'\[exam\][^\n]*action=item item=COUNT try=2 ok=false\b',
                         r'\[exam\][^\n]*action=item item=POINT try=2 ok=false\b',
                         r'\[exam\][^\n]*action=result [^\n]*grade=BRONZE->BRONZE emeralds_used=4 [^\n]*count:miss,point:miss,snack:miss\b',
-                        ticks=2400, outcome=2),
+                        ticks=1700, outcome=2),
     **_CERTIFY_VIEW)
 
 

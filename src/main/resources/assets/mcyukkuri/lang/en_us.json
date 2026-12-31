@@ -22628,7 +22628,7 @@
   "exam.mcyukkuri.ask.come_far": "Too close. Step back a few paces and call again.",
   "exam.mcyukkuri.ask.stay": "Owner, tell it to stay here.",
   "exam.mcyukkuri.ask.walk_off": "Good. Now walk off a few paces and leave it there.",
-  "exam.mcyukkuri.ask.point": "Owner, point at a spot and send it there.",
+  "exam.mcyukkuri.ask.point": "Owner, stand by it and point at a spot for it to go to.",
   "exam.mcyukkuri.ask.point_far": "Too close. Point a little farther off.",
   "exam.mcyukkuri.ask.point_other": "It cannot get there. Point somewhere else.",
   "exam.mcyukkuri.say.again": "Never mind, try once more.",
