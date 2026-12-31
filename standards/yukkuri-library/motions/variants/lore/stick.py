@@ -1,8 +1,10 @@
-"""A held stick stood upright with the mouth alone (recipe `stick`, first used by grave_acts.py): its path is solved from the posed lips and
-written as the clip's `props.item`, the keys the game draws a held stack by. Lengths in model units of a standard adult (9.6 high).
+"""A held stick stood upright with the mouth alone (recipe `stick`, first used by grave_acts.py), tossed up so that it comes down on its foot or
+planted by pushing and pressing: its path is solved from the posed lips and written as the clip's `props.item`, the keys the game draws a held stack by. Lengths in model units of a standard adult (9.6 high).
 """
 import math
 import numpy as np
+
+TALL = 9.6
 
 
 def smooth(a, b, t):
@@ -14,6 +16,37 @@ def lips(tools, model, tracks, t, skin):
     M = tools['palette'](model, tracks, t); R = tools['polar'](M[tools['bone_index'](model, 'face_mouth')][:3, :3])
     at = tools['posed'](M, skin)@R; low, high = at.min(0), at.max(0)
     return R@np.array([(low[0]+high[0])/2, (low[1]+high[1])/2, low[2]]), R
+
+
+def toss_stick(tools, model, samples, tracks, c):
+    """`props.item` of a clip that tosses the held stick up to stand in a heap: the stick's grip frame per sample, on `world_motion` (the ground
+    she stands on), +Y toward its top end, the grip `grip` below it. Held crosswise it follows the lips until `release`; then its middle flies
+    as anything thrown does (`fall`, units per second squared) while it turns `turns` times and a quarter end over end, and at `land` its foot
+    meets the leaves. It slides `depth` into them along its own line, quivers about its foot and stands still at `free`: foot `side` to her side
+    (+X), `hole` before her middle and `sunk` under the ground (above it when negative), in heights of a standard adult, leaning `lean` degrees
+    away from her. The same place for every build; only the way there starts at its own lips."""
+    s = c['stick']; skin = tools['skinned'](model, lambda n: n == 'face_mouth'); unit = lambda v: v/np.linalg.norm(v)
+    lean = math.radians(c['lean']); stands = np.array([0, math.cos(lean), -math.sin(lean)]); half = s['length']/2
+    foot = np.array([c['side'], -c['sunk'], -c['hole']])*TALL; fall = np.array([0, -s['fall'], 0])
+    start, R = lips(tools, model, tracks, s['release'], skin); held = R[:, 0]; time = s['land']-s['release']
+    speed = (foot+stands*(s['depth']+half)-start)/time-fall*time/2; slide = 2*s['depth']/-(speed+fall*time)[1]    # it comes to rest from the speed it lands with
+    axis = unit(np.cross(held, stands)); whole = 2*math.pi*s['turns']+math.acos(held@stands); swing = whole/time/(2*math.pi*s['quiver'])
+    rows, frame = [], None
+    for t in samples:
+        if t <= s['release']: L, R = lips(tools, model, tracks, t, skin); up, middle = R[:, 0], L
+        else:
+            q, after = t-s['release'], max(0., t-s['land'])
+            left = max(0., whole*(1-q/time)) if not after else -swing*math.exp(-s['calm']*after)*math.sin(2*math.pi*s['quiver']*after)*(t < s['free'])
+            up = stands*math.cos(left)-np.cross(axis, stands)*math.sin(left)
+            middle = start+speed*q+fall*q*q/2 if not after else foot+stands*s['depth']*(1-min(1., after/slide))**2+up*half
+        frame = tools['polar'](np.c_[np.cross(up, R[:, 2]), up, R[:, 2]]) if frame is None else tools['polar'](tools['aim'](frame[:, 1], up)@frame)  # the smallest turn from the last sample
+        rows.append([t, *(middle+up*(half-s['grip'])), *tools['to_euler'](frame)])
+    turned = tools['unwrap']([r[4:] for r in rows])
+    keys = [[round(r[0], 8), *[round(float(v), 5) for v in (*r[1:4], *e)]] for r, e in zip(rows, turned)]
+    stick_gate(tools, model, samples, tracks, keys, c, skin)
+    low = min(end[1] for k in keys for end in stick_line(tools, k, s))
+    if low < s['thick']: raise ValueError(f"{model['id']}: the stick swings through the ground ({low:.2f})")
+    return keys
 
 
 def propped(foot, spec):
@@ -32,7 +65,7 @@ def placed(tools, model, tracks, c, height):
     return dict(c, stick=dict(s, side=side, hole=hole), side=round(side/height, 4), hole=round(hole/height, 4))
 
 
-def stand_stick(tools, model, samples, tracks, c):
+def plant_stick(tools, model, samples, tracks, c):
     """`props.item` of a clip that stands the held stick up with the mouth alone: the stick's grip frame per sample, on `world_motion` (the ground
     she stands on), +Y toward its top end, the grip `grip` below it. Held crosswise she lays it down (`set_down`), bites it again at its end
     (`take`), swings the far end over until it lies on the heap (`swung`), lets the near end down (`down`), shoves it along the ground until it
@@ -75,7 +108,14 @@ def stand_stick(tools, model, samples, tracks, c):
     turned = tools['unwrap']([r[4:] for r in rows])
     keys = [[round(r[0], 8), *[round(float(v), 5) for v in (*r[1:4], *e)]] for r, e in zip(rows, turned)]
     stick_gate(tools, model, samples, tracks, keys, c, skin); c['lean'] = round(90-upright, 2)
-    return {'item': {'prop': 'held_item', 'bone': 'world_motion', 'keys': keys}}
+    return keys
+
+
+def stick_props(tools, model, samples, tracks, c, height):
+    """The clip with its place for the stick, and its `props`: tossed where the recipe has a `release`, planted by the mouth otherwise."""
+    if 'release' in c['stick']: keys = toss_stick(tools, model, samples, tracks, c)
+    else: c = placed(tools, model, tracks, c, height); keys = plant_stick(tools, model, samples, tracks, c)
+    return c, {'item': {'prop': 'held_item', 'bone': 'world_motion', 'keys': keys}}
 
 
 def stick_line(tools, key, s):
@@ -86,7 +126,7 @@ def stick_line(tools, key, s):
 def stick_gate(tools, model, samples, tracks, keys, c, skin):
     """Fail the clip where the stick lies deeper in her body, hair or headwear than `deep` (how far forward it would have to move to be out;
     what is within the lips is not counted; hanging locks are printed only: a stick held crosswise lies through
-    Patchouli's in every hold and pushes them aside), or is further than `touch` from the lips that hold it."""
+    Patchouli's in every hold and pushes them aside), or is further than `touch` from the lips while they hold it (`held`)."""
     s = c['stick']; V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
     parts = [p for p in model['parts'] if not p.get('anatomy') and not p['name'].startswith(('puff_', 'face_'))]
     pick = [i for p in parts for i in range(p['start'], p['start']+p['count'])]; names = [p['name'] for p in parts for _ in range(p['count']//3)]
@@ -94,7 +134,7 @@ def stick_gate(tools, model, samples, tracks, keys, c, skin):
     deep, away = {}, (0., 0.)
     for t, key in zip(samples, keys):
         A, B = stick_line(tools, key, s); L = lips(tools, model, tracks, t, skin)[0]; along = (B-A)/s['length']
-        if t <= s['set_down'] or s['take'] <= t <= s['down'] or s['bite'] <= t <= s['free']:
+        if any(a <= t <= b for a, b in s['held']):
             away = max(away, (float(np.linalg.norm(L-A-along*min(s['length'], max(0., (L-A)@along)))), t))
         P = tools['posed'](tools['palette'](model, tracks, t), points).reshape(-1, 3, 3); a, b, d = P[:, 0], P[:, 1], P[:, 2]
         det = (b[:, 1]-d[:, 1])*(a[:, 0]-d[:, 0])+(d[:, 0]-b[:, 0])*(a[:, 1]-d[:, 1]); ok = abs(det) > 1e-7; det = np.where(ok, det, 1)
