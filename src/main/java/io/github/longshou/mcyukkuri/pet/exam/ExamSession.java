@@ -343,6 +343,8 @@ public final class ExamSession {
         if (!again || item != ExamItem.POINT || !loose) takeHold();
         if (again) {
             missed = true;
+            // Only what the finger shows from here on is the second try.
+            candidate.pet().care().commands().takeReading();
             say(owner, "exam.mcyukkuri.say.again");
             return;
         }
