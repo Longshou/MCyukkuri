@@ -180,11 +180,13 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
 
     private Found look(ServerLevel level) {
         boolean adult = body.family().adult();
-        var grave = nearestGrave(level, this::hasWorkAt);
+        // All of the work is done with the mouth: with something else in it she sees to that first.
+        boolean mouthFree = body.component(YukkuriComponents.MOUTH).canHold(Purpose.GRAVE);
+        var grave = mouthFree ? nearestGrave(level, this::hasWorkAt) : null;
         if (grave != null) return new Found("bury_build", grave.getBlockPos(), OFFER_WEIGHT, grave.identity());
 
-        if (adult) {
-            var corpse = body.component(YukkuriComponents.MOUTH).canHold(Purpose.GRAVE) && level.getGameTime() >= dragFailedUntil
+        if (adult && mouthFree) {
+            var corpse = level.getGameTime() >= dragFailedUntil
                     ? findKinCorpse(level) : null;
             var stain = DeathStains.findForKin(level, body, SCAN_RANGE);
             if (stain != null && firstGriefPassed(stain.deadId) && (corpse == null || !corpse.identity().equals(stain.deadId))) {
@@ -390,6 +392,11 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         };
     }
 
+    private Step fail(String why) {
+        GameplayLog.limited(body, DOMAIN, "failed_" + why, 100, "cannot go on mode={} why={}", mode, why);
+        return Step.FAILED;
+    }
+
     /** Walks toward {@code to} until {@code within} blocks of it. RUNNING while on the way, DONE when there, FAILED with no way. */
     private Step walk(String id, Vec3 to, double speed, double within) {
         if (body.position().subtract(to).horizontalDistance() <= within) {
@@ -449,7 +456,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             }
             if (gone < FarewellBalance.CLEAR_DISTANCE - 0.5) {
                 dragFailedUntil = level.getGameTime() + 1200;
-                return Step.FAILED;
+                return fail("drag_short");
             }
             remember(clearedCorpses, corpse.getUUID());
             speakOnce("grave_clear");
@@ -466,7 +473,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 at = SurfaceApproach.beside(body, corpse, spacing, ContactGeometry.GRAB_HEIGHT, 6.0,
                         p -> SurfaceApproach.roomAt(body, p, corpse));
             }
-            if (at == null) return Step.FAILED;
+            if (at == null) return fail("no_drag_stand");
             var step = walk("farewell_corpse", at, 0.85, 0.2);
             if (step != Step.DONE) return step;
         }
@@ -475,7 +482,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         face(corpse.position());
         if (!body.motor().run(this, new DragRemains(corpse, FarewellBalance.CLEAR_DISTANCE))) {
             dragFailedUntil = level.getGameTime() + 1200;
-            return Step.FAILED;
+            return fail("drag_refused");
         }
         sub = Sub.ACT;
         activity = Behaviors.GRAVE_DRAG;
@@ -553,7 +560,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
 
     private Step gather(ServerLevel level, boolean stick) {
         var mouth = body.component(YukkuriComponents.MOUTH);
-        if (!mouth.canHold(Purpose.GRAVE)) return Step.FAILED;
+        if (!mouth.canHold(Purpose.GRAVE)) return fail("mouth_taken");
         // A dropped one close by serves for leaves and sticks alike.
         if (targetPickup == null || !targetPickup.isAlive() || !matchesItem(targetPickup.getItem(), stick)) {
             targetPickup = plants.active() ? null : findNearbyPickup(level, stick);
@@ -581,13 +588,13 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             targetPickup = null;
             return Step.RUNNING;
         }
-        if (stick) return Step.FAILED;
+        if (stick) return fail("no_stick");
         if (!plants.active()) {
             if (level.getGameTime() < gatherRetryAt) return Step.RUNNING;
             if (!plants.find(body.blockPosition(), 14, pos -> isLeafy(level.getBlockState(pos)))) {
                 if (plants.refused()) return Step.RUNNING;
                 gatherRetryAt = level.getGameTime() + 120;
-                return Step.FAILED;
+                return fail("no_leaves");
             }
         }
         activity = Behaviors.FORAGE_HARVEST;
@@ -639,13 +646,12 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 if (!placed) {
                     // The heap filled meanwhile, or the ground takes none: the leaf is set down, not lost.
                     ItemContact.releaseSupported(body, leaf, 20);
-                    if (corpse != null) return Step.FAILED;
+                    if (corpse != null) return fail("no_cover");
                 }
             }
         }
         if (t >= clip.length()) {
             sub = Sub.IDLE;
-            activity = null;
         }
         return Step.RUNNING;
     }
@@ -671,7 +677,6 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         if (++actTicks >= ClipMarkers.of(body.subspecies().assetId(), "grave_smooth").length() * 2) {
             grave.markSmoothed();
             sub = Sub.IDLE;
-            activity = null;
         }
         return Step.RUNNING;
     }
@@ -732,7 +737,6 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         if (t >= free) standStick(grave);
         if (t >= clip.length()) {
             sub = Sub.IDLE;
-            activity = null;
         }
         return Step.RUNNING;
     }
