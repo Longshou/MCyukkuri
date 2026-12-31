@@ -733,7 +733,7 @@ public final class OperationLife {
             case LIFT -> KinWitness.seen(entity,player,KinWitness.Act.LIFT);
             case GRIP -> {
                 // The young squeezed in the hand wails (the cry its parent hears, Cue.HELD_CRY); one grown past a young's voice has no wail.
-                entity.speak("kin_grip_cry");
+                entity.speakCue("kin_grip_cry", "hurt_bad");
                 KinWitness.seen(entity,player,KinWitness.Act.GRIP);
             }
             case COLD -> { if (!entity.life().groggyScoldPending()) KinWitness.seen(entity,player,KinWitness.Act.SCOLD); }

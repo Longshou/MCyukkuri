@@ -16,7 +16,7 @@
     "operation.slide": {"priority": 39, "face": "impact_teary", "bypass": true},
     "operation.roll": {"priority": 40, "face": "flick_dull", "bypass": true},
     "operation.other": {"priority": 41, "face": "surprise", "bypass": true},
-    "operation.cheeks_full": {"priority": 42, "face": "mouth_full_worried", "bypass": true},
+    "operation.cheeks_full": {"priority": 42, "face": "squeezed_frown", "bypass": true},
     "operation.gushing": {"priority": 43, "face": "squeezed_sob", "bypass": true},
     "operation.gushed": {"priority": 44, "face": "teary_frown", "bypass": true},
     "operation.grip_spent": {"priority": 45, "face": "teary_pant", "bypass": true},

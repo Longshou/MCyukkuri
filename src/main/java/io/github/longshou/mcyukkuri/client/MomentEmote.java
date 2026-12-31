@@ -103,7 +103,8 @@ final class MomentEmote {
      * on the plane of the eye cards and moves, bends and swells with them.
      */
     static void mark(YukkuriView e, String face, YukkuriModel model, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (unseen(e)) return;
+        // Beside a body in a hand the drops of a sweat mark read as water coming out of it, and its face says enough.
+        if (unseen(e) || e.contactPose().equals("GRIP") || e.contactPose().equals("LIFT")) return;
         var step = ofStep(e, partial);
         var icon = step != null && step.cell == null ? step : ICONS.get(FaceLibrary.mark(e, face));
         if (icon == null) return;

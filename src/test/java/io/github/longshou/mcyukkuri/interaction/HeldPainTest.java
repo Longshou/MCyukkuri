@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** In a hand that crushes it a body shows its pain and nothing else (body.md: no anger while it hurts). */
 class HeldPainTest {
     private static Set<String> statesUnderPressure() {
-        var states = new LinkedHashSet<>(List.of("operation.gushing", "operation.gushed", "operation.grip_spent"));
+        var states = new LinkedHashSet<>(List.of("operation.cheeks_full", "operation.gushing", "operation.gushed", "operation.grip_spent"));
         for (boolean grits : new boolean[]{false, true}) for (int control = 0; control <= 100; control += 25)
             for (int ticks = 0; ticks < 400; ticks++) for (boolean failing : new boolean[]{false, true})
                 states.add(HeldPain.squeezed(ticks, HeldPain.bitten(grits, control), failing));
