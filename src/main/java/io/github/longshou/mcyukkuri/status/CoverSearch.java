@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import java.util.ArrayList;
@@ -54,8 +55,13 @@ public final class CoverSearch {
         return null;
     }
 
-    /** Shared cover query: home is always preferred at any distance so fled or roaming bodies run to their den as on main. */
+    /** Shared cover query: home is preferred at any distance so fled or roaming bodies run to their den; a frail body out of the
+     *  weather takes the nearest cover that helps at all instead, and goes home only when it sees none. */
     static CoverChoice chooseCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied) {
+        if (danger == null && BodyAbility.frail(y)) {
+            var near = nearestCover(y, allowed, allowOccupied);
+            return near != null ? near : homeCover(y, danger, allowed);
+        }
         var homeChoice = homeCover(y, danger, allowed);
         if (homeChoice != null) return homeChoice;
         return scanCover(y, danger, offset, allowed, allowOccupied);
@@ -79,22 +85,48 @@ public final class CoverSearch {
         return found != null ? found : scanCover(y, danger, offset, allowed, allowOccupied, 6);
     }
 
-    private static CoverChoice scanCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied, int maxDy) {
+    /** How many covers a frail body plans a walk to, and how far below its feet it looks: off a canopy or a bank the nearest
+     *  roof lies underneath. */
+    private static final int FRAIL_ROUTES = 12, FRAIL_BELOW = 8;
+
+    private record Scored(BlockPos pos, int depth, double crowd, double score) {}
+
+    /** The cover with the shortest walk: what a body with little strength left can still reach, however deep it lies. */
+    private static CoverChoice nearestCover(YukkuriEntity y, Predicate<BlockPos> allowed, boolean allowOccupied) {
+        double preferred = preferredDepth(y, (ServerLevel) y.level());
+        var candidates = candidates(y, null, allowed, allowOccupied, FRAIL_BELOW, 6, preferred, false);
+        Scored best = null;
+        double shortest = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < Math.min(FRAIL_ROUTES, candidates.size()); i++) {
+            var c = candidates.get(i);
+            // No walk is shorter than the straight line: nothing further down the list can beat the walk in hand.
+            if (c.score() >= shortest) break;
+            double walk = SurfaceApproach.routeLength(y, Vec3.atBottomCenterOf(c.pos()), null) + c.crowd();
+            if (walk < shortest) {
+                shortest = walk;
+                best = c;
+            }
+        }
+        return best == null ? null : new CoverChoice(best.pos(), best.depth(), preferred, best.crowd());
+    }
+
+    /** Covered dry stands between {@code below} under and {@code above} over its feet, one a column, best first: by distance alone,
+     *  or also by how near each lies to the depth this body likes. */
+    private static List<Scored> candidates(YukkuriEntity y, Vec3 danger, Predicate<BlockPos> allowed, boolean allowOccupied,
+                                           int below, int above, double preferred, boolean byDepth) {
         var level = (ServerLevel) y.level();
         var life = y.life();
-        double preferred = preferredDepth(y, level);
         var origin = y.blockPosition();
         // Taking cover from rain or a threat is escape, never a voluntary baby errand (TravelRange): babies search past their home tether.
         int radius = Math.max(16, TravelRange.search(y, 16));
         var nearby = level.getEntitiesOfClass(YukkuriEntity.class, new AABB(origin).inflate(radius + 2, 4, radius + 2),
                 o -> o != y && o.isAlive() && !y.hasPassenger(o) && y.getVehicle() != o);
-        record Scored(BlockPos pos, int depth, double crowd, double score) {}
         var candidates = new ArrayList<Scored>();
         for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
             int x = origin.getX() + dx, z = origin.getZ() + dz;
             if (!level.hasChunkAt(new BlockPos(x, origin.getY(), z))) continue;
             int roof = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-            for (int ry = origin.getY() + maxDy; ry >= origin.getY() - 2; ry--) {
+            for (int ry = origin.getY() + above; ry >= origin.getY() - below; ry--) {
                 if (roof <= ry) continue;                          // open sky at this height
                 var pos = new BlockPos(x, ry, z);
                 if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;
@@ -112,14 +144,22 @@ public final class CoverSearch {
                 double stench = RemainsRot.feltPressure(y, spot);
                 double diff = depth - preferred;
                 double wetFactor = Math.clamp(y.life().wetness() / 50.0, 0.0, 1.0);
-                double distWeight = 1.6 + 2.4 * wetFactor;
-                double diffWeight = 3.0 * (1.0 - 0.5 * wetFactor);
+                double distWeight = byDepth ? 1.6 + 2.4 * wetFactor : 1;
+                double diffWeight = byDepth ? 3.0 * (1.0 - 0.5 * wetFactor) : 0;
                 double score = distWeight * Math.sqrt(pos.distSqr(origin)) + diffWeight * diff * diff + crowd + (stench > 0 ? 40.0 * stench : 0.0);
                 candidates.add(new Scored(pos.immutable(), depth, crowd, score));
                 break;
             }
         }
         candidates.sort(Comparator.comparingDouble(Scored::score));
+        return candidates;
+    }
+
+    private static CoverChoice scanCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied, int maxDy) {
+        var life = y.life();
+        var origin = y.blockPosition();
+        double preferred = preferredDepth(y, (ServerLevel) y.level());
+        var candidates = candidates(y, danger, allowed, allowOccupied, 2, maxDy, preferred, true);
         if (candidates.isEmpty()) return null;
         int depthLimit = Math.min(24, candidates.size());
         for (int tried = 0; tried < depthLimit; tried++) {
