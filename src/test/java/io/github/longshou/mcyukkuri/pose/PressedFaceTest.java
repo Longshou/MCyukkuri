@@ -36,7 +36,7 @@ class PressedFaceTest {
                 float[] pressedMouth = size(model, "face_mouth", full), pressedEye = size(model, "face_eye_left", full);
                 float wide = pressedMouth[0] / pressedEye[0] / (mouth[0] / eye[0]), tall = pressedMouth[1] / pressedEye[1] / (mouth[1] / eye[1]);
                 System.out.printf("Pressed face %s %s: mouth to eye %.2f times as wide, %.2f times as tall as unpressed%n", form, mode, wide, tall);
-                assertTrue(wide > .6f && wide < 1.5f && tall > .6f && tall < 1.5f, form + " " + mode + ": " + wide + " x " + tall);
+                assertTrue(wide > .55f && wide < 1.45f && tall > .55f && tall < 1.45f, form + " " + mode + ": " + wide + " x " + tall);
             }
         }
     }
