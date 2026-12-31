@@ -268,13 +268,6 @@ public final class ToiletContact {
         }
     }
 
-    /** One drop of a running leak leaving the outlet, to fall by the particle's own gravity. */
-    public static void drip(YukkuriEntity actor) {
-        var at = urineOutlet(actor);
-        double spread = actor.getBbWidth() * .08;
-        ((ServerLevel) actor.level()).sendParticles(ParticleTypes.FALLING_WATER, at.x, at.y, at.z, 2, spread, 0, spread, 0);
-    }
-
     /** Stand on the actual collision surface, facing along the tray's longer axis. */
     public static Vec3 facilitySeat(YukkuriEntity actor, BlockPos pos, ToiletNeeds.Kind kind) {
         if (pos == null || !(actor.level().getBlockEntity(pos) instanceof CareBlockEntity care)

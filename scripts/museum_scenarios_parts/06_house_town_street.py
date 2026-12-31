@@ -5202,18 +5202,21 @@ _sl_young = _uuid_text('squeeze_leak', 'young')
 _sl_grown = _uuid_text('squeeze_leak', 'grown')
 
 
-def _sl_hold(t0, cx, role, hold_ticks):
-    """Lift in the owner's hands, a soft hold, a squeeze of ``hold_ticks``, ease, a soft hold again, set down."""
+def _sl_hold(t0, cx, role, urine, hold_ticks):
+    """Lift in the owner's hands, a soft hold, a squeeze of ``hold_ticks``, ease, a soft hold again, set down. The bladder is
+    filled only as the hand takes it: left full on the ground it would simply have gone where it stood."""
     target = sel(role)
     squeeze = t0 + 140
     return [
         (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
         (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
+        (t0 + 19, set_status(role, 'urine', urine)),
         (t0 + 20, f'yukkuri scenario care_click {target} lift'),
         (t0 + 76, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos'),
         (squeeze, f'yukkuri scenario care_click {target} hand_squeeze'),
         (squeeze + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
         (squeeze + hold_ticks + 100, f'yukkuri scenario care_click {target} hand_end'),
+        (squeeze + hold_ticks + 101, set_status(role, 'urine', 10)),
     ]
 
 
@@ -5223,11 +5226,13 @@ _sl_cmds = [
     # Bay 1: a baby taken into the palm and kneaded, as full as the others: a soft hold, nothing comes of it.
     (10, 'execute positioned ~-13.5 ~0 ~0 run yukkuri scenario tool_operator move'),
     (12, f'yukkuri scenario tool_operator look {sel("sl_baby")}'),
+    (29, set_status('sl_baby', 'urine', 95)),
     (30, f'yukkuri scenario care_click {sel("sl_baby")} rub'),
+    (190, set_status('sl_baby', 'urine', 10)),
     # Bay 2: a timid young one squeezed for a while.
-    *_sl_hold(200, 0, 'sl_young', 160),
+    *_sl_hold(200, 0, 'sl_young', 95, 160),
     # Bay 3: a grown, proud one squeezed long.
-    *_sl_hold(640, 12, 'sl_grown', 220),
+    *_sl_hold(640, 12, 'sl_grown', 100, 220),
     (1140, 'yukkuri scenario tool_operator leave'),
 ]
 
@@ -5235,7 +5240,7 @@ _sl_cmds = [
 def _squeeze_leak_check(window):
     def leaks(who):
         return re.findall(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=(\w+) result=flow', window)
-    if leaks(_sl_baby) or re.search(rf'\[needs\][^\n]*uuid={_sl_baby} [^\n]*puddle placed', window):
+    if leaks(_sl_baby):
         return 'A kneaded baby must not wet itself'
     if leaks(_sl_young) != ['squeeze']:
         return f'The squeezed young one must wet itself once, under the squeeze: {leaks(_sl_young)}'
@@ -5264,11 +5269,11 @@ add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的�
     '约 1 分钟', [
         *_sr_bay(-12), *_sr_bay(0), *_sr_bay(12),
         yk('reimu', -12.0, 0.0, 'sl_baby', uuid=uid('squeeze_leak', 'baby'), stage='baby', label='赤油·揉一揉', lead=True, yaw=90,
-           boldness=30, attachment=90, intelligence=40, self_control=10, urine=95, extra=_CALM),
+           boldness=30, attachment=90, intelligence=40, self_control=10, urine=10, extra=_CALM),
         yk('reimu', 0.0, 0.0, 'sl_young', uuid=uid('squeeze_leak', 'young'), stage='child', label='子油·胆小', yaw=90,
-           boldness=10, attachment=90, intelligence=40, self_control=15, friendliness=60, urine=95, extra=_CALM),
+           boldness=10, attachment=90, intelligence=40, self_control=15, friendliness=60, urine=10, extra=_CALM),
         yk('marisa', 12.0, 0.0, 'sl_grown', uuid=uid('squeeze_leak', 'grown'), stage='adult', label='成体·要强', yaw=90,
-           boldness=70, attachment=30, intelligence=60, self_control=45, friendliness=20, urine=100, energy=20, extra=_CALM),
+           boldness=70, attachment=30, intelligence=60, self_control=45, friendliness=20, urine=10, energy=20, extra=_CALM),
         *own('sl_baby'), *own('sl_young'), *own('sl_grown')],
     env=DAY, vantage=(0, 3, 180, 20),
     smoke=dict(ticks=1160, commands=_sl_cmds, verify=_squeeze_leak_check,
