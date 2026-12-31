@@ -1283,8 +1283,16 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!level().isClientSide) {
             sync().syncBodyYaw(yBodyRot);
             sync().syncColdStiff();
+            seatUntickedRiders();
         } else sync().tickHatPhase();
         HumanCommerce.tickAnimal(this);
+    }
+
+    /** Vanilla seats a rider only on the rider's own tick, so one picked up out of a chunk beyond the simulation (or swung into one at
+     *  its edge) would stay where it lay while its carrier walked off, and its carry could never end: she seats that rider herself. */
+    private void seatUntickedRiders() {
+        for (var rider : getPassengers())
+            if (!((ServerLevel) level()).isPositionEntityTicking(rider.blockPosition())) positionRider(rider);
     }
 
     /** The motor owns the body's facing on the server; the client draws the facing it synchronized, never vanilla's own estimate

@@ -2291,7 +2291,7 @@ public final class YukkuriLife {
                 boolean foodFirst = !recovering && temperature.cold() && !temperature.urgentWarmthTier()
                         && (nutrition < HungerDrive.STARVING || temperature.activeFoodTrip());
                 yield NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
-                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst, recovering);
+                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst, recovering, temperature.caution());
             }
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();

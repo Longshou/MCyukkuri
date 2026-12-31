@@ -1694,10 +1694,13 @@ public final class FoundShelter implements MotorOwner {
                 : shelter != null && (shelter.rainStage() > 0 || !shelter.sound()) ? "soaked_or_unsafe"
                 : streetSpot != null && (!streetSpotValid() || !streetStandValid()) ? "street_spot_gone"
                 : streetSpot == null && gap != null && !gapAt(gap) ? "cover_gone"
+                : body.life().temperature().coverFails() ? "cold_cover"
                 : body.tickCount % 20 == 0 && !level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(5),
                         y -> y.isAlive() && y.profile().dangerToYukkuri() && Senses.sees(body, y)).isEmpty() ? "predator"
                 : restingInPlainGap() && familyDutyPreempts(body.tickCount % 20 == 0) ? "family_duty" : null;
         if (reason == null && (waking || body.life().isSleeping() || wantsCover() || streetSpot != null && level().isRaining())) return true;
+        // A place that let it chill through is not gone back to for a while.
+        if ("cold_cover".equals(reason)) remember(target(), BLOCKED_REST, reason);
         leave(reason == null ? "rested" : reason);
         return false;
     }
