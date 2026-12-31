@@ -148,8 +148,8 @@ final class ExcitedLeakState {
         return true;
     }
 
-    /** Whether a squeezed body is still giving way: holding it in, or letting go. */
-    boolean givingWay(long now) { return forcedBy != null && beat != null && now < beat.puddleAt(); }
+    /** Whether the body is still giving way: holding it in, or letting go. */
+    boolean givingWay(long now) { return beat != null && now < beat.puddleAt(); }
 
     private ExcitedLeak.Inputs inputs(float intensity, float suddenness, boolean heldOrSqueezed, boolean joy) {
         var life = entity.life();
@@ -183,7 +183,11 @@ final class ExcitedLeakState {
         if (deduper.hasPending()) evaluate(deduper.consumePending(), now);
         if (beat == null) return;
         // In a hand the flow runs over it and falls to the ground below, drop after drop, while it lasts.
-        if (now >= beat.flowAt() && now < beat.puddleAt() && now % DRIP_TICKS == 0 && inHand() && !entity.life().wrappedUp()) ToiletContact.drip(entity);
+        // The stream on its skin runs from the first drop there too, whatever its mouth is doing under the hand.
+        if (now >= beat.flowAt() && now < beat.puddleAt() && inHand() && !entity.life().wrappedUp()) {
+            if (entity.leakTraceAt() != beat.flowAt()) wet(beat.flowAt());
+            if (now % DRIP_TICKS == 0) ToiletContact.drip(entity);
+        }
         if (now >= beat.puddleAt()) {
             boolean wrapped = entity.life().wrappedUp();
             if (!wrapped && entity.leakTraceAt() != beat.puddleAt()) wet(beat.puddleAt());
@@ -251,7 +255,11 @@ final class ExcitedLeakState {
         }
     }
 
-    String face(long now) { return beat == null ? "" : beat.face(now); }
+    String face(long now) {
+        if (beat == null) return "";
+        if (forcedBy != null && now < beat.flowAt()) return ExcitedLeak.holdInFace(entity.life().personality().selfControl());
+        return beat.face(now);
+    }
 
     void save(CompoundTag mind) {
         if (beat == null) return;

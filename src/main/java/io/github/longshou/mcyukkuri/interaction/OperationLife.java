@@ -1233,8 +1233,8 @@ public final class OperationLife {
                         if (gushFaceTicks > 0) gushFaceTicks--;
                         float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                         float vomitTrait = io.github.longshou.mcyukkuri.entity.SpeciesTraits.of(entity.getVariant()).vomit();
-                        // Nothing gathers behind a mouth that is still emptying.
-                        if (gushFaceTicks == 0) vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
+                        // Nothing gathers behind a mouth that is still emptying, nor in a body clenched to hold its water.
+                        if (gushFaceTicks == 0 && !entity.mind().givingWay()) vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
                         float cheekFill = gushFaceTicks > 0 ? 0f : SqueezeMarks.cheekFillFor(vomitBuildup);
                         entity.body().setSqueezeCheekFill(cheekFill);
                         if (vomitBuildup >= 1f) {

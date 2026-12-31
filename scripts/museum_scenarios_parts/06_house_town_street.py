@@ -5210,8 +5210,8 @@ def _sl_hold(t0, cx, role, urine, hold_ticks):
     return [
         (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
         (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
-        (t0 + 19, set_status(role, 'urine', urine)),
         (t0 + 20, f'yukkuri scenario care_click {target} lift'),
+        (t0 + 20, set_status(role, 'urine', urine)),
         (t0 + 76, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos'),
         (squeeze, f'yukkuri scenario care_click {target} hand_squeeze'),
         (squeeze + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
