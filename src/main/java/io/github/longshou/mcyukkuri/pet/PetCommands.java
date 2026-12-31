@@ -13,6 +13,8 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -36,6 +38,9 @@ public final class PetCommands {
     private Vec3 settledSpot, understoodSpot, anchorOverride;
     /** Where the finger is right now, and the place the pet has read from it and is on its way to; both null when there is none. */
     private Vec3 aimed, heading;
+    /** What lies, and what box stands, where the finger has settled; null when there is none. */
+    private ItemEntity settledThing;
+    private BlockPos settledBox;
     private int settledSeq;
     private boolean untaughtWatched, beckoned;
     private long lastBeckon = -1;
@@ -59,6 +64,8 @@ public final class PetCommands {
     long issued() { return issued; }
     int settledSeq() { return settledSeq; }
     Vec3 settledSpot() { return settledSpot; }
+    ItemEntity settledThing() { return settledThing; }
+    BlockPos settledBox() { return settledBox; }
     Vec3 aimed() { return aimed; }
     Vec3 takeAnchorOverride() {
         var out = anchorOverride;
@@ -139,6 +146,9 @@ public final class PetCommands {
         if (command != Command.POINT) return false;
         boolean watched = untaughtWatched;
         var who = by;
+        // Sent for a thing or off to a box with one, it finishes that and stays nowhere (TidyGoal takes it on).
+        var tidying = pet.pet().care().tidying();
+        if (tidying.ordered() && !tidying.holding()) stayAt = null;
         end(reason);
         if (watched && who != null && "lowered".equals(reason)) pet.pet().lessons().refreshFeedback(who, Ability.READ_HAND);
         if (stayAt == null) return true;
@@ -229,6 +239,8 @@ public final class PetCommands {
     private void forgetFinger() {
         stillness = PointingMath.State.EMPTY;
         settledSpot = understoodSpot = anchorOverride = aimed = heading = null;
+        settledThing = null;
+        settledBox = null;
         settledSeq = 0;
         reading = Reading.NONE;
         untaughtWatched = beckoned = false;
@@ -270,8 +282,11 @@ public final class PetCommands {
             if (stillness.settledNow()) {
                 var a = stillness.anchor();
                 settledSpot = new Vec3(a.x(), a.y(), a.z());
+                settledBox = PointingAim.box(owner);
+                settledThing = settledBox == null ? PointingAim.thing(owner, settledSpot) : null;
                 settledSeq++;
-                GameplayLog.event(pet, "command", "point settled seq={} spot={} still={}", settledSeq, format(settledSpot), stillness.stillTicks());
+                GameplayLog.event(pet, "command", "point settled seq={} spot={} still={} thing={} box={}", settledSeq, format(settledSpot), stillness.stillTicks(),
+                        settledThing == null ? "-" : settledThing.getItem().getItem(), settledBox == null ? "-" : settledBox.toShortString());
             }
         }
     }

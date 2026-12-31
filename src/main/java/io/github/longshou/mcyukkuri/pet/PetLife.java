@@ -296,6 +296,7 @@ public final class PetLife {
     public void disciplined(UUID actor, boolean hurt, int fearGain) { disciplined(actor, hurt, fearGain, 1f); }
     public void disciplined(UUID actor, boolean hurt, int fearGain, float factor) {
         conscience.ownerIntervened(actor);
+        if (ownedBy(actor)) care.tidying().scolded();
         var effect = RulesMath.discipline(ownedBy(actor) && isPet(), hurt, conscience.breachAge(actor));
         int closeness = Math.round(effect.closeness() * factor);
         int learning = Math.round(effect.learning() * factor);

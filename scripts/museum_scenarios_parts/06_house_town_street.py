@@ -3980,6 +3980,102 @@ add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原�
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*running=cmd_stay\b'],
                forbid=[r'\[command\][^\n]*ended kind=STAY reason=(?:danger|need|unanswered|asleep|busy|lost_owner)']))
 
+# ====================================================================================================== tidying up for the owner (badge three)
+def _finger(x, y, z):
+    """The owner's finger goes to exactly this point."""
+    return f'execute positioned ~{x} ~{y} ~{z} run yukkuri scenario tool_operator look_pos'
+
+
+def _lying(item_id, count, x, z, name):
+    """A thing that has lain here long enough to be forgotten."""
+    return item(item_id, count, x, z, name).replace('PickupDelay:0s,', 'PickupDelay:0s,Age:400s,')
+
+
+_tidy_pupil = _uuid_text('pet_tidy_teach', 'pupil')
+_tidy_teach_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'), *_owner_assign('tidy_pupil'), (20, _owner_to(0, 8)),
+    # Each round: the thing, then the barrel; a sweet for putting it in.
+    *((start + t, line) for start in (40, 700) for t, line in (
+        (0, f'yukkuri scenario care_click {sel("tidy_pupil")} cmd_point'),
+        (6, _finger(-2.5, .1, 4.5) if start == 40 else _finger(-1.5, .1, 6.5)),
+        (180, _finger(3.5, .5, 5.0)),
+        *((offset, f'yukkuri scenario care_click {sel("tidy_pupil")} owner_sweet_candy') for offset in range(300, 560, 40)),
+        (580, f'yukkuri scenario care_click {sel("tidy_pupil")} hand_end'),
+        (600, f'yukkuri scenario care_click {sel("tidy_pupil")} hand_end'))),
+    (2300, 'yukkuri scenario tool_operator leave')]
+
+
+def _tidy_rows(window, pet, prefix):
+    return re.findall(rf'\[tidy\] [^\n]*?uuid={pet} t=\d+ [^\n]*?({re.escape(prefix)}[^\n]*)', window)
+
+
+def _tidy_teach_check(window):
+    if not _tidy_rows(window, _tidy_pupil, 'picked up '):
+        return 'The pet takes the thing the finger rests on into its mouth'
+    if not _tidy_rows(window, _tidy_pupil, 'learned box='):
+        return 'It keeps in mind the barrel it was shown'
+    if not re.search(rf'\[skill\][^\n]*uuid={_tidy_pupil} [^\n]*practice ability=TIDYING source=feedback', window):
+        return 'Praise or a sweet for it teaches tidying'
+    return None
+
+
+add('pet_tidy_teach', 'meadow', '教它收拾：先指东西，再指木桶', '教它收拾：先指东西，再指木桶',
+    '会看手势的灵梦：轮盘「指那边」先指地上的圆石，它叼起来望着你；再指木桶，它送过去放进桶里（没弄懂的放在桶边）。放进去后四秒内夸它或给甜食，两三次就学会，之后院里剩下的东西它自己去收拾。',
+    '约 2 分钟', [
+        *_call_court, block(3, 0, 5, 'minecraft:barrel[facing=up]'),
+        yk('reimu', 0, 3, 'tidy_pupil', uuid=uid('pet_tidy_teach', 'pupil'), lead=True, intelligence=85, self_control=95, boldness=45, attachment=85,
+           skills={'read_hand': 9}, extra=_CALM), *own('tidy_pupil'),
+        item('minecraft:cobblestone', 5, -3, 4, 'tidy_a', lasting=True), item('minecraft:stick', 3, -2, 6, 'tidy_b', lasting=True),
+        _lying('minecraft:oak_log', 4, -4, 7, 'tidy_c')], env=DAY, vantage=(0, 8, 180, 20), give=['mcyukkuri:sweet_candy 8'],
+    smoke=dict(ticks=2320, commands=_tidy_teach_cmds, verify=_tidy_teach_check,
+               expect=[r'\[command\][^\n]*point settled [^\n]*thing=(?!-)', r'\[command\][^\n]*point settled [^\n]*box=(?!-)',
+                       r'\[tidy\][^\n]*put in box='],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled']))
+
+_TIDY_YARD = {name: _uuid_text('pet_tidy_yard', name) for name in ('clever', 'dull', 'greedy')}
+
+
+def _tidy_pen(x, seeds, things):
+    return [*(block(x + dx, 0, -4, 'minecraft:chest[facing=south]') for dx in seeds),
+            *(f'item replace block ~{x + dx} ~ ~-4 container.0 with {what} 4' for dx, what in seeds.items()),
+            *(_lying(what, count, x + dx, dz, f'tidy_yard_{x}_{i}'.replace('-', 'm')) for i, (what, count, dx, dz) in enumerate(things))]
+
+
+def _tidy_yard_check(window):
+    clever, dull, greedy = (_TIDY_YARD[name] for name in ('clever', 'dull', 'greedy'))
+    put = _tidy_rows(window, clever, 'put in ')
+    if len(put) < 2:
+        return f'The clever one puts its things into the chests by itself, got {put}'
+    if not _tidy_rows(window, dull, 'laid beside ') and not _tidy_rows(window, dull, 'put in '):
+        return 'The dull one tidies too, in its own way'
+    if not _tidy_rows(window, greedy, 'ate '):
+        return 'The hungry greedy one eats what it was to put away'
+    return None
+
+
+add('pet_tidy_yard', 'meadow', '自己收拾院子：聪明的分箱，笨的乱放，贪吃的偷吃', '自己收拾院子：三只各有各的收拾法',
+    '三间院子，各住一只学会收拾的灵梦，两只箱子一只装石头、一只装木头。左边聪明的把石头和木头分开放；中间笨的常放错箱子或放在箱子旁边；右边又饿又贪吃的被立了「不准擅自吃东西」，叼着苹果走几步就吃掉了。',
+    '约 1 分钟', [
+        *_call_court, box(-4, 0, -8, -4, 1, 8, 'minecraft:stone_bricks'), box(4, 0, -8, 4, 1, 8, 'minecraft:stone_bricks'),
+        *_tidy_pen(-7, {-2: 'minecraft:stone', 2: 'minecraft:oak_log'}, [('minecraft:birch_log', 3, -2, 1), ('minecraft:stone', 6, 2, 2)]),
+        *_tidy_pen(0, {-2: 'minecraft:stone', 2: 'minecraft:oak_log'}, [('minecraft:birch_log', 3, -2, 1), ('minecraft:stone', 6, 2, 2)]),
+        *_tidy_pen(7, {0: 'minecraft:apple'}, [('minecraft:apple', 1, -2, 1), ('minecraft:apple', 1, 2, 2)]),
+        yk('reimu', -7, 3, 'tidy_clever', uuid=uid('pet_tidy_yard', 'clever'), label='聪明的', lead=True, intelligence=95, self_control=95,
+           attachment=85, skills={'tidying': 9}, extra=_CALM), *own('tidy_clever'),
+        yk('reimu', 0, 3, 'tidy_dull', uuid=uid('pet_tidy_yard', 'dull'), label='笨的', intelligence=24, self_control=90, attachment=85,
+           skills={'tidying': 9}, extra=_CALM), *own('tidy_dull'),
+        yk('reimu', 7, 3, 'tidy_greedy', uuid=uid('pet_tidy_yard', 'greedy'), label='贪吃的', intelligence=60, self_control=0, boldness=80,
+           nutrition=45, attachment=60, skills={'tidying': 9}, extra=_CALM), *own('tidy_greedy')],
+    late=[*(f'yukkuri scenario tidy_box {sel("tidy_clever")} ~{x} ~ ~-4' for x in (-9, -5)),
+          *(f'yukkuri scenario tidy_box {sel("tidy_dull")} ~{x} ~ ~-4' for x in (-2, 2)),
+          f'yukkuri scenario tidy_box {sel("tidy_greedy")} ~7 ~ ~-4'],
+    env=DAY, vantage=(0, 11, 180, 25),
+    smoke=dict(ticks=1300, commands=[(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('tidy_clever', 'tidy_dull', 'tidy_greedy'),
+                                     (18, f'yukkuri scenario house_rules {sel("tidy_greedy")} 8'), (20, _owner_to(0, 11)),
+                                     (1290, 'yukkuri scenario tool_operator leave')],
+               verify=_tidy_yard_check, expect=[r'\[tidy\][^\n]*chose box=[^\n]*sorts=true'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled']))
+
 _nest_scold, _nest_plain = (_uuid_text('pet_call_nest', n) for n in ('scold', 'plain'))
 _nest_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('nest_plain', 'nest_scold'),
               (20, _owner_to(-5, 8)),

@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * owns the body while this runs.
  */
 final class PointingAct {
-    private enum Phase { WATCH, PUZZLED, SNIFF, GUESS, READ, TURN, GO, COME, SEEK, AVERTED, DIZZY }
+    private enum Phase { WATCH, PUZZLED, SNIFF, GUESS, READ, TURN, GO, TIDY, COME, SEEK, AVERTED, DIZZY }
 
     /** The hand is at an arm's length from the owner: a pet this near stands under it. */
     private static final double UNDER_HAND = 1.3;
@@ -75,6 +75,7 @@ final class PointingAct {
     }
 
     private PetCommands hand() { return pet.pet().care().commands(); }
+    private Tidying tidying() { return pet.pet().care().tidying(); }
     private long now() { return pet.level().getGameTime(); }
     private boolean over() { return now() - since >= span; }
     private int grade() { return pet.skills().grade(Ability.READ_HAND); }
@@ -104,6 +105,7 @@ final class PointingAct {
             handled = hand().settledSeq();
             read(hand().settledSpot());
         }
+        if (phase != Phase.TIDY && tidying().holding()) tidy();
         followSwirl();
         switch (phase) {
             case WATCH -> watching();
@@ -122,9 +124,13 @@ final class PointingAct {
             case TURN -> {
                 halt();
                 toward(target);
-                if (over() && now() >= nodEnds) enter(Phase.GO, CommandMath.WALK);
+                if (over() && now() >= nodEnds) enter(tidying().ordered() && !tidying().holding() ? Phase.TIDY : Phase.GO, CommandMath.WALK);
             }
             case GO -> going();
+            case TIDY -> {
+                keepFace(face("go"));
+                tidy();
+            }
             case COME -> coming();
             case SEEK -> seeking();
             case DIZZY -> spinning();
@@ -201,6 +207,14 @@ final class PointingAct {
     // reading it
 
     private void read(Vec3 spot) {
+        var box = hand().settledBox();
+        if (box != null && tidying().ordered()) {
+            bring(box);
+            return;
+        }
+        var thing = hand().settledThing();
+        if (thing != null && tidying().fetching(thing)) return;
+        if (tidying().ordered() && !tidying().holding()) tidying().abort("pointed_elsewhere");
         target = fallback = aside = null;
         there = false;
         hand().heading(null);
@@ -228,7 +242,11 @@ final class PointingAct {
         switch (attempt) {
             case DONE -> {
                 target = spot;
-                hand().heading(spot);
+                if (thing != null && Senses.sees(pet, thing) && tidying().takes(thing)) {
+                    target = thing.position();
+                    tidying().fetch(thing);
+                }
+                hand().heading(target);
                 nodEnds = now() + NOD_TICKS;
                 enter(Phase.READ, PointingManner.readTicks(reader()));
                 say(Performances.play(pet, "joy.point_understood", facts(manner())), "cmd_point_go");
@@ -244,6 +262,54 @@ final class PointingAct {
                 say(Performances.play(pet, "anger.point_unheeded", facts(pet.life().personality().boldness() >= 50 ? "bold" : "")), "cmd_point_defy");
                 GameplayLog.event(pet, "command", "point attempt grade={} result=DEFIED seq={}", grade, handled);
             }
+        }
+    }
+
+    // sent for a thing, and with it to a box
+
+    /** The finger is on a box and it has the thing, or is on its way to it: whether it goes in is what it has learnt of tidying, led by the hand. */
+    private void bring(BlockPos box) {
+        var attempt = pet.skills().attempt(Ability.TIDYING, grade());
+        GameplayLog.event(pet, "command", "point box seq={} box={} holding={} result={}", handled, box.toShortString(), tidying().holding(), attempt);
+        if (attempt == Attempt.DEFIED) {
+            tidying().abort("defied");
+            hand().heading(null);
+            enter(Phase.AVERTED, AVERTED_TICKS);
+            say(Performances.play(pet, "anger.point_unheeded", facts(pet.life().personality().boldness() >= 50 ? "bold" : "")), "cmd_point_defy");
+            return;
+        }
+        boolean sets = tidying().holding();
+        tidying().bring(box, attempt == Attempt.DONE);
+        if (!sets) return;
+        target = hand().settledSpot();
+        hand().heading(target);
+        nodEnds = now() + NOD_TICKS;
+        enter(Phase.READ, PointingManner.readTicks(reader()));
+        Performances.play(pet, "joy.point_understood", facts(manner()));
+    }
+
+    private void tidy() {
+        var step = tidying().step();
+        if (step == Tidying.Step.GOING || step == Tidying.Step.HOLDING && phase != Phase.TIDY) return;
+        GameplayLog.event(pet, "command", "point tidy seq={} result={}", handled, step);
+        target = null;
+        hand().heading(null);
+        switch (step) {
+            case PUT, LAID -> {
+                hand().read(PetCommands.Reading.ARRIVED);
+                enter(Phase.PUZZLED, PUZZLED_TICKS);
+                towardOwner();
+                boolean put = step == Tidying.Step.PUT;
+                Performances.play(pet, put ? "joy.tidy_done" : "neutral.tidy_beside", Facts.of(put ? "tidy_done" : "tidy_beside").to(owner));
+                pet.pet().lessons().openFeedback(owner, Ability.TIDYING, put);
+            }
+            case FAILED -> {
+                hand().read(PetCommands.Reading.NO_WAY);
+                enter(Phase.PUZZLED, PUZZLED_TICKS);
+                say(Performances.play(pet, "sad.point_unreachable", facts("")), "cmd_lost");
+            }
+            // With the thing in its mouth it looks up: and now where?
+            default -> watch(Glance.FACE);
         }
     }
 
