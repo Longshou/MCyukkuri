@@ -46,6 +46,9 @@ public final class DragRemains implements Action {
 
     @Override public String id() { return ID; }
 
+    /** The clip only moves them during its two pulls: the watchdog has to see past the rest between one cycle and the next. */
+    @Override public int progressWindow() { return Math.max(40, cycleTicks + 20); }
+
     @Override public Feasibility check(YukkuriEntity body) {
         if (!target.isAlive() || target.level() != body.level()) return Feasibility.of(Reason.TARGET_GONE, 0, "target_gone");
         if (!body.onGround() || !target.onGround()) return Feasibility.of(Reason.NO_SUPPORT, 0, "not_grounded");

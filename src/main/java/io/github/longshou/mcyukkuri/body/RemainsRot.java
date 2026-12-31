@@ -156,13 +156,15 @@ public final class RemainsRot {
         var dead = data.getUUID("Identity");
         double closeness = Bonds.corpseCloseness(observer, dead, data.hasUUID("Partner") ? data.getUUID("Partner") : null);
         // Watching over it, or doing something about it (social/FarewellLife), she bears it as in the first grief.
-        double grief = observer.cannibalism().guards(remains)
-                || observer.component(YukkuriComponents.FAREWELL).tends(dead) ? 1 : switch (observer.mind().feeling().griefStageFor(dead)) {
+        boolean tending = observer.component(YukkuriComponents.FAREWELL).tends(dead);
+        double grief = tending || observer.cannibalism().guards(remains) ? 1 : switch (observer.mind().feeling().griefStageFor(dead)) {
             case ONSET, PEAK -> 1;
             case EASING -> .55;
             case FADING -> .20;
             case NONE -> 0;
         };
-        return tolerance(base, closeness, grief, p.attachment());
+        double bears = tolerance(base, closeness, grief, p.attachment());
+        // Doing the last thing for it she holds her breath: a body still fresh does not drive her off the work.
+        return tending ? Math.max(bears, peak(STALE)) : bears;
     }
 }

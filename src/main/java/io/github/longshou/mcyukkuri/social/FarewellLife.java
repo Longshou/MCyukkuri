@@ -189,7 +189,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             var corpse = level.getGameTime() >= dragFailedUntil
                     ? findKinCorpse(level) : null;
             var stain = DeathStains.findForKin(level, body, SCAN_RANGE);
-            if (stain != null && firstGriefPassed(stain.deadId) && (corpse == null || !corpse.identity().equals(stain.deadId))) {
+            if (stain != null && firstGriefPassed(stain.deadId) && !bodyLiesOn(level, stain)) {
                 return new Found("clear_stain", stain.id, OFFER_WEIGHT - 1.0, stain.deadId);
             }
             if (corpse != null && firstGriefPassed(corpse.identity())) {
@@ -258,6 +258,12 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         if (dead == null) return false;
         var stage = body.mind().feeling().griefStageFor(dead);
         return stage != EmotionCourse.Stage.ONSET && stage != EmotionCourse.Stage.PEAK;
+    }
+
+    /** The dead one still lies on the spot: it cannot be licked clean until the body is off it. */
+    private boolean bodyLiesOn(ServerLevel level, DeathStains.Stain stain) {
+        return !level.getEntitiesOfClass(RemainsEntity.class, new AABB(stain.position, stain.position).inflate(1.0),
+                r -> r.isAlive() && stain.deadId.equals(r.identity())).isEmpty();
     }
 
     private RemainsEntity findKinCorpse(ServerLevel level) {
