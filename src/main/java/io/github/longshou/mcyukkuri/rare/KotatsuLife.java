@@ -146,10 +146,10 @@ public final class KotatsuLife {
             @Override public Vec3 at() { return potAt(); }
         };
     }
-    /** In a hand that has hurt her, and while the fright of it lasts, she has no thought for her pot. */
+    /** Put down by a hand that hurt her, or frightened otherwise, she has no thought for her pot while the fright lasts; held, she eats as ever. */
     private boolean frightened() {
         var feeling = entity.mind().feeling();
-        return entity.operations().squeezedInHand() || feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
+        return !entity.operations().squeezedInHand() && feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
     }
     private void emptied() {
         eater = null;

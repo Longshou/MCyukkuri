@@ -7,7 +7,7 @@ Usage:
     <py> scripts/hand_timeline.py <original log> ... --record                            write the original (scripts/fixtures/hand-timeline.json.gz)
 
 Reads the dense [trace] rows and the event lines of `smoke_museum.py` logs (`<scene>-<run>.log`). A hold is cut into phases: `held`,
-`squeeze 1`, `eased 1`, `squeeze 2` ..., `down` (put down, AFTER ticks). Each phase lists faces with the mark beside them, clips, lines and
+`squeeze 1`, `eased 1`, `squeeze 2` ..., `down` (put down, AFTER ticks; `set down` when nothing squeezed it). Each phase lists faces with the mark beside them, clips, lines and
 what comes out of the body, with the tick they begin at and how long they last. The user knows the original by heart, so these differences
 alone are allowed (his words of 12-31 and 01-01); any other is printed as FAULT and makes the exit code 1:
     a  a leak never changes the face        c  no angry face while a hand hurts it, the pain face around it goes on
@@ -62,7 +62,7 @@ def read(lines):
             if row['k'] == 'pr':
                 bodies[uid]['name'] = f"{row['species']}/{row['stage']}"
             elif row['k'] == 'fs':
-                sources[uid] = row.get('from', '')
+                sources[uid] = f"{row.get('from', '')}:{row.get('id', '')}"
                 if bodies[uid]['face'] and bodies[uid]['face'][-1][0] == row['t']:
                     bodies[uid]['face'][-1] = (*bodies[uid]['face'][-1][:2], sources[uid])
             else:
@@ -81,11 +81,12 @@ def read(lines):
 
 
 def holds(body):
-    """[[(phase, begin, end)]] of every hold in which the body was squeezed at least once; ticks of the log."""
+    """[[(phase, begin, end)]] of every hold; ticks of the log."""
     out, now, squeezes = [], None, 0
     for tick, kind, what in body['events']:
         if kind == 'operation started' and what in ('LIFT', 'GRIP') and now is None:
-            now, squeezes = [['held', tick, None]], 0
+            squeezes = int(what == 'GRIP')
+            now = [['squeeze 1' if squeezes else 'held', tick, None]]
         elif now and kind == 'squeeze':
             if what == 'eased' and not squeezes:
                 continue
@@ -94,9 +95,8 @@ def holds(body):
             now.append([f"{'squeeze' if what == 'started' else 'eased'} {squeezes}", tick, None])
         elif now and kind == 'ended':
             now[-1][2] = tick
-            now.append(['down', tick, tick + AFTER])
-            if squeezes:
-                out.append([tuple(phase) for phase in now])
+            now.append(['down' if squeezes else 'set down', tick, tick + AFTER])
+            out.append([tuple(phase) for phase in now])
             now = None
     return out
 
@@ -120,6 +120,9 @@ def timeline(lines):
     """{'<uuid> <hold>': {'name', 'phases': [{'phase', 'ticks', 'face', 'clip', 'event'}]}}"""
     out = {}
     for uid, body in read(lines).items():
+        # The face that comes with a body's answer to its leak is the leak's.
+        answers = {t for t, kind, what in body['events'] if kind == 'leak' and what == 'self_reaction'}
+        body['face'] = [(t, face, 'leak:answer' if t in answers else source) for t, face, source in body['face']]
         for number, phases in enumerate(holds(body), 1):
             out[f'{uid} {number}'] = dict(name=body['name'], phases=[dict(
                 phase=phase, ticks=end - begin,
@@ -136,7 +139,7 @@ def at(rows, tick):
 
 def allowed(phase, old, source, new):
     """The letter of the user's exception that lets ``new`` stand where the original showed ``old``, or ''."""
-    if old in LEAK_FACES or source == 'leak':
+    if old in LEAK_FACES or source.startswith('leak'):
         return 'a'
     if phase == 'down':
         return 'e'
@@ -204,7 +207,7 @@ def lost(originals, runs):
 def angered(runs):
     """Angry faces shown in a hand that has squeezed the body: [(body, phase, face, tick, ticks)]"""
     return [(hold['name'], phase['phase'], row[2], row[0], row[1]) for run in runs for hold in run.values()
-            for phase in hold['phases'][1:-1] for row in phase['face'] if angry(row[2])]
+            for phase in hold['phases'] if phase['phase'].startswith(('squeeze', 'eased')) for row in phase['face'] if angry(row[2])]
 
 
 def words(row, kind):
