@@ -77,6 +77,7 @@ def build(out, ident, shape):
     for name, pivot in shape.LOCK_PIVOTS.items():
         root = min((b for b in rig['bones'] if b['name'].startswith('soft_head_slice_')),
                    key=lambda b: abs(b['pivot'][1]-pivot[1]))['name']
+        root = getattr(shape, 'PARENTS', {}).get(name, root)
         bones[name] = len(rig['bones'])
         rig['bones'].append(dict(name=name, parent=root, pivot=pivot))
         model['bones'].append(dict(name=name, parent=bones[root], pivot=pivot))
@@ -86,6 +87,8 @@ def build(out, ident, shape):
     shape.cap(h)
     for name, faces in h.parts.items():
         element = surface(name, faces, cap_name)
+        if name in shape.LOCK_PIVOTS:
+            element['bone'] = name
         elements.append(element)
         vv = standard.vertices(element, 256)
         model['parts'].append(dict(name=name, start=len(model['weights']), count=len(vv)//8, anatomy=''))
@@ -107,7 +110,10 @@ def build(out, ident, shape):
         if b['parent']:
             nodes[b['parent']]['children'].append(nodes[b['name']])
     for face in shape.FACES:
-        atlas(face, h.strip, shape.FACE_INK).save(out / ((ident if face == 'neutral' else face)+'.png'))
+        image = atlas(face, h.strip, shape.FACE_INK)
+        if hasattr(shape, 'finish_atlas'):
+            shape.finish_atlas(face, image)
+        image.save(out / ((ident if face == 'neutral' else face)+'.png'))
     png = out / (ident+'.png')
     tex = bb['textures'][0]
     tex.update(name=png.name, path=png.name, uuid=uid('atlas'),

@@ -66,3 +66,25 @@ def sheet(path, title, subtitle, rows, columns, span, cy, accent):
     path.parent.mkdir(exist_ok=True, parents=True)
     canvas.save(path)
     print(path)
+
+
+def hat_detail(path, out, title, caption, accent):
+    """Isolate the removable group at high magnification, including its real attachment."""
+    model = json.loads((out/'runtime.model.json').read_bytes())
+    model['parts'] = [p for p in model['parts'] if p['name'].startswith(HAT)]
+    texture = Image.open(out/(model['id']+'.png')).convert('RGBA')
+    jobs = [dict(key='cap', az=az, el=el, span=7.2, cy=12.4, file=str(i))
+            for i, (az, el) in enumerate(((.55, .18), (1.570796, .015)))]
+    with tempfile.TemporaryDirectory(dir=ROOT/'.local/tmp', prefix='hat-') as tmp:
+        tiles = RENDER({'cap': (model, texture)}, jobs, (960, 640), Path(tmp))
+    canvas = Image.new('RGB', (1800, 785), '#e2e8ee')
+    text(canvas, 50, 26, title, 40, bold=True)
+    text(canvas, 50, 96, caption, 24, accent)
+    ImageDraw.Draw(canvas).line((50, 156, 1750, 156), fill=accent, width=2)
+    for i, label in enumerate(('斜前', '正侧')):
+        tile = tiles[str(i)]
+        tile = tile.crop(tile.getbbox())
+        canvas.paste(tile, (470+875*i-tile.width//2, 435-tile.height//2), tile)
+        text(canvas, 446+875*i, 710, label, 24, accent)
+    canvas.save(path)
+    print(path)
