@@ -666,7 +666,8 @@ public final class YukkuriLife {
     private boolean strongFeeling() {
         var feeling = entity.mind().feeling();
         var kind = feeling.kind();
-        return kind != null && kind != EmotionCourse.Kind.JOY && feeling.stage() != EmotionCourse.Stage.FADING;
+        return kind != null && kind != EmotionCourse.Kind.JOY && kind != EmotionCourse.Kind.GRIEF
+                && feeling.stage() != EmotionCourse.Stage.FADING;
     }
     /** True while this body knows of a live or freshly remembered danger, a shunned person in sight, a person who harmed it still in mind, a fresh blow, or active terror. */
     public boolean knownDangerNear() {

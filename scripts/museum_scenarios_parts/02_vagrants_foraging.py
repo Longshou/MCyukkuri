@@ -873,7 +873,7 @@ add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪�
         # Both followers are hungry enough to answer the rally, so they run in and wait by the heap as the boss's crew.
         yk('marisa', -3, 7, 'mate', uuid=_STAND['mate'], label='匪帮·跟班', nutrition=50, energy=100, boldness=70, friendliness=30,
            self_control=36, picky=95, also=('band',)),
-        yk('marisa', -2, 8, 'fed', uuid=_STAND['fed'], label='匪帮·跟班', nutrition=50, energy=100, boldness=66, friendliness=32,
+        yk('marisa', 3, 7, 'fed', uuid=_STAND['fed'], label='匪帮·跟班', nutrition=50, energy=100, boldness=66, friendliness=32,
            self_control=40, picky=95, also=('band',)),
     ], at_spawn=[home('host', 0, -1),
                  f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],

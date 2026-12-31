@@ -109,6 +109,7 @@ final class LifeMeal {
     private boolean ranOffWithMouthful;
     private int dollOfferTicks;
     private PlacedDollEntity dollOfferTarget;
+    private boolean dollOfferDone;
     /** Nutrition above which it wants no more food: the bite that takes it past this leaves it full. */
     static final float FULL = 75;
     /** This meal left it full and it lets itself melt in contentment after the swallow (meal_content); transient, like the clock below. */
@@ -710,6 +711,7 @@ final class LifeMeal {
         cropWarning = null;
         dollOfferTicks = 0;
         dollOfferTarget = null;
+        dollOfferDone = false;
         swallowGiver = null; swallowSpicy = false; swallowSkipHop = false;
         feeder = null; mealTicks = 0; chewExtra = 0; mealVerdict = Verdict.PLAIN; refusedSpitAt = null; sharedMeal = false; shareTried = false; preparedMeal = false; gloating = false;
     }
@@ -726,7 +728,8 @@ final class LifeMeal {
     private void tryOfferToDoll() {
         var donor = o.entity();
         if (donor.family().adult() || mouth().isEmpty() || Consumables.oral(mouth())) return;
-        if (!donor.keepsake().mealOfferEligible() || !Keepsakes.attachedOrTimid(donor)) return;
+        if (dollOfferDone || !donor.keepsake().mealOfferEligible() || !Keepsakes.attachedOrTimid(donor)) return;
+        if (!donor.faceReady("open_smile")) return;
         if (Keepsakes.hasAwakePeerNear(o.level(), donor, 6.0)) return;
         PlacedDollEntity doll = Keepsakes.nearestVisibleDoll(o.level(), donor, 3.0, true);
         if (doll == null) return;
@@ -737,19 +740,18 @@ final class LifeMeal {
         int hold = Math.max(10, Math.round(full * (0.45f + 0.55f * (o.personality().selfControl() / 100f))));
         dollOfferTicks = hold;
         dollOfferTarget = doll;
+        dollOfferDone = true;
         Performances.play(donor, "joy.offer_bite", Facts.of("share_doll"));
         donor.keepsake().beat("offer", "share_doll", "mouth", "hold=" + hold + " food=" + mouth().getCount());
     }
 
-    void tryShare() { tryShare(true); }
-    void tryShare(boolean allowNonKinOffer) {
+    void tryShare() { tryShare(true, true); }
+    void tryShare(boolean allowKindness, boolean allowDoll) {
         var donor = o.entity();
         var peer = nearbyHungryKin();
         if (peer == null) {
-            if (allowNonKinOffer) {
-                if (canOfferMeal()) donor.kindness().offerMeal();
-                if (!donor.kindness().active()) tryOfferToDoll();
-            }
+            if (allowKindness && canOfferMeal()) donor.kindness().offerMeal();
+            if (allowDoll && !donor.kindness().active()) tryOfferToDoll();
             return;
         }
         if (mouth().isEmpty()) return;
@@ -820,8 +822,10 @@ final class LifeMeal {
             mealTicks++;
             if (mealTicks % MEAL_SIGHT_INTERVAL == 0 && canOfferMeal()
                     && (o.entity().kindness().offerMealToWaiter(() -> nearbyHungryKin() == null) || BadgeSocial.mealSeen(o.entity()))) return true;
-            if (mealVerdict != Verdict.REFUSE && mealTicks >= 6 && mealTicks < TAKE_TICKS && !sharedMeal && !shareTried && o.nutrition() >= 35)
-                tryShare(mealTicks == 6);
+            if (mealVerdict != Verdict.REFUSE && mealTicks >= 6 && !sharedMeal && !shareTried && o.nutrition() >= 35) {
+                if (mealTicks < TAKE_TICKS) tryShare(mealTicks == 6, !dollOfferDone);
+                else if (!dollOfferDone && mealTicks < swallowAt - 4) tryOfferToDoll();
+            }
             if (mealTicks == swallowAt && !mouthBodyFood().isEmpty()) {
                 swallowBodyFood();
             } else if (mealTicks == swallowAt && !mouth.isEmpty()) {
