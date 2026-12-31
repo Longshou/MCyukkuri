@@ -79,12 +79,16 @@ public final class PlayBlock extends Block implements EntityBlock {
         if(type!=PathComputationType.LAND)return false;
         return PlayGeometry.shape(kind,state.getValue(FACING),state.getValue(PART)).isEmpty();}
 
-    /** Whether {@code feet} is open room resting on a facility: nobody plans a way up there, and a body that is up there steps off. */
+    /** A rim or step this low is crossed both ways: nobody is stranded on it, and it is the way out of the basin it rings. */
+    private static final double LIP=.5;
+
+    /** Whether {@code feet} is open room up on a facility: nobody plans a way up there, and a body that is up there steps off. */
     public static boolean carries(BlockGetter level,BlockPos feet){
         var below=feet.below();
         var state=level.getBlockState(below);
-        return state.getBlock() instanceof PlayBlock&&!state.getCollisionShape(level,below).isEmpty()
-                &&level.getBlockState(feet).getCollisionShape(level,feet).isEmpty();
+        if(!(state.getBlock() instanceof PlayBlock)||!level.getBlockState(feet).getCollisionShape(level,feet).isEmpty())return false;
+        var shape=state.getCollisionShape(level,below);
+        return !shape.isEmpty()&&below.getY()-root(below,state).getY()+shape.max(Direction.Axis.Y)>LIP;
     }
 
     public static boolean onTrampolineBed(Entity entity) {
