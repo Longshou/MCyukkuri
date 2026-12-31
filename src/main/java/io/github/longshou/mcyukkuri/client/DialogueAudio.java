@@ -48,7 +48,7 @@ public final class DialogueAudio {
                         || now >= y.speechEnd()) continue;
                 String sound = line.soundFor(y.getVariant().dialogueSpecies(), y.speechVoiceTier());
                 if (sound.isEmpty()) continue;
-                Voice voice = new Voice(source, sound, line.events().contains("airborne") && !source.speechMuffled());
+                Voice voice = new Voice(source, sound, (line.events().contains("lifted_sky") || line.events().contains("airborne")) && !source.speechMuffled());
                 ACTIVE.put(id, voice); mc.getSoundManager().play(voice);
             }
             if (hadEntries) {

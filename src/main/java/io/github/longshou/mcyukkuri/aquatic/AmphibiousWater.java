@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
+import io.github.longshou.mcyukkuri.motor.WaterEntry;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Intent;
@@ -75,6 +76,7 @@ final class AmphibiousWater {
         private List<Supplier<Step>> derive() {
             var target = Vec3.atBottomCenterOf(bed);
             if (!body.isInWaterOrBubble() || body.distanceToSqr(target) > 2.25) {
+                if (!body.isInWaterOrBubble() && !WaterEntry.check(body, target).ok()) return null;
                 return List.of(() -> new Step.Do(new Walk(target)));
             }
             if (!body.onGround()) {

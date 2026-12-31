@@ -328,7 +328,7 @@ public final class PetRequests {
         if (credited && owner != null && !meal) { animal.life().personality().answeredRequest(owner); pet.contact(owner, true); }
         pet.addStress(-2);
         if (credited && !meal) {
-            Performances.play(animal, "joy.request_thanks", Facts.of("request_thanks"));
+            Performances.play(animal, "joy.request_thanks", Facts.of("request_thanks").to(animal.pet().presentOwner()));
             GameplayLog.event(animal,"request","beat=thanks face=happy line=request_thanks kind={} via={}",kind,via);
         }
         if (credited) Staging.sparkle(level(), markPos());
@@ -379,7 +379,7 @@ public final class PetRequests {
         }
         if (++ignoredNear >= SULK_AT && !sulked) {
             sulked = true;
-            Performances.play(animal, "anger.request_sulk", Facts.of("request_sulk"));
+            Performances.play(animal, "anger.request_sulk", Facts.of("request_sulk").to(nearbyOwner));
         }
         GameplayLog.event(animal,"request","expired kind={} owner={} ownerNearby=true ignoredToday={} sulking={} stress={} -> {}",
                 kind,nearbyOwner.getUUID(),ignoredNear,sulked,stressBefore,pet.stress());

@@ -420,7 +420,8 @@ final class SetOut implements Intent {
         if (owner.family().headcount().seekingAny()) return null;
         if (hat == null) {
             if (lastBerthStand != null && owner.motor().last() instanceof io.github.longshou.mcyukkuri.motor.Outcome.Blocked blocked
-                    && blocked.reason() == Reason.NO_PATH && Walk.ID.equals(owner.motor().lastAction())) {
+                    && (blocked.reason() == Reason.NO_PATH || blocked.reason() == Reason.NO_PROGRESS)
+                    && Walk.ID.equals(owner.motor().lastAction())) {
                 triedBerths.add(lastBerthStand);
                 lastBerthStand = null;
             }
@@ -634,7 +635,8 @@ final class SetOut implements Intent {
             shores.add(current.stand());
             current = null;
         }
-        return current != null ? current : Waters.farShore(owner, shores);
+        return current != null ? current : Waters.farShore(owner, shores,
+                p -> owner.forageTrip().pilfer().isBare(p, owner.level().getGameTime()));
     }
 
     /** One of her own perceived young standing on this berth's boarding stand, or null. */

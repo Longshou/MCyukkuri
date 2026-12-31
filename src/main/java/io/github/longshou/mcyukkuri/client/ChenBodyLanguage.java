@@ -30,14 +30,14 @@ final class ChenBodyLanguage {
     /** A tail is held up by muscle: springy, looser toward the tip, and it feels most of what the body does. */
     static final HairSim.Profile TAIL = new HairSim.Profile(
             new float[]{7.5f, 6.5f, 5.5f, 4.8f, 4.2f, 3.6f, 3.2f}, new float[]{.95f, .85f, .75f, .65f, .6f, .55f, .5f},
-            new float[]{40, 45, 50, 55, 60, 65, 70}, new float[]{0}, .8f, 1, 0, 0, 99, .5f, .35f, 0, .05f, .6f);
+            new float[]{40, 45, 50, 55, 60, 65, 70}, new float[]{0}, .8f, 1, .5f, .35f, 0, .05f, .6f);
     /** An ear is gristle: stiff at its foot, its tip gives a little. */
     static final HairSim.Profile EAR = new HairSim.Profile(
-            new float[]{12, 9, 7, 5.5f}, new float[]{1, .7f, .55f, .45f}, new float[]{20, 25, 35, 45}, new float[]{0}, .5f, 1, 0, 0, 99, 0, 0, 1, 0, .8f);
+            new float[]{12, 9, 7, 5.5f}, new float[]{1, .7f, .55f, .45f}, new float[]{20, 25, 35, 45}, new float[]{0}, .5f, 1, 0, 0, 1, 0, .8f);
 
     /** Her earring hangs by its own weight from where it goes through the ear. */
     static final HairSim.Profile EARRING = new HairSim.Profile(
-            new float[]{1.6f}, new float[]{.35f}, new float[]{75}, new float[]{0}, 1, 1, 0, 0, 99, 0, 0, 0, 1, 1);
+            new float[]{1.6f}, new float[]{.35f}, new float[]{75}, new float[]{0}, 1, 1, 0, 0, 0, 1, 1);
 
     /** The muscles of an ear: laid back, opening turned outward, folded down to the side, the bend of each joint along it (rolling it in, minus: out) and its outer rim, likewise. */
     private static final int BACK = 0, TURN = 1, OUT = 2, CURL = 3, RIM = 6, EAR_MUSCLES = 7;

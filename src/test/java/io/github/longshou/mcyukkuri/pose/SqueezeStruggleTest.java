@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.pose;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 final class SqueezeStruggleTest {
@@ -37,37 +39,70 @@ final class SqueezeStruggleTest {
         assertFalse(dead.active());
     }
 
-    @Test void theRhythmComesInUnevenBurstsAndFadesWithoutAJump() {
-        var bold = new SqueezeStruggle.Motion(1f, false, true);
+    /** The bursts one body goes through in a minute. */
+    private static List<SqueezeStruggle.Burst> bursts(int seed, SqueezeStruggle.Motion motion, float grown) {
+        var rhythm = new SqueezeStruggle.Rhythm(seed);
+        var out = new ArrayList<SqueezeStruggle.Burst>();
+        for (int f = 0; f < 60 * 60; f++) {
+            rhythm.step(f / 60.0, motion, grown);
+            if (out.isEmpty() || out.getLast() != rhythm.burst()) out.add(rhythm.burst());
+        }
+        out.removeLast();
+        return out;
+    }
+    private static final SqueezeStruggle.Motion BOLD = new SqueezeStruggle.Motion(1f, false, true), TIMID = new SqueezeStruggle.Motion(0.8f, true, false), WEAK = new SqueezeStruggle.Motion(0.3f, false, true);
+
+    @Test void itIsStillThenStrikesAFewSeparateTimesThenHangsSpent() {
+        for (int seed = 0; seed < 8; seed++) for (var b : bursts(seed, BOLD, 1)) {
+            assertTrue(b.gather() >= .45f && b.gather() <= .7f, "still before the burst for " + b.gather());
+            assertTrue(b.at().length >= 3 && b.at().length <= 5, b.at().length + " strikes");
+            float least = 9, most = 0, small = 9, big = 0;
+            for (int i = 0; i < b.at().length; i++) {
+                small = Math.min(small, b.size()[i]);
+                big = Math.max(big, b.size()[i]);
+                if (i == 0) continue;
+                float apart = b.at()[i] - b.at()[i - 1];
+                least = Math.min(least, apart);
+                most = Math.max(most, apart);
+                assertEquals(-b.way()[i - 1], b.way()[i], "strikes go to one side and the other");
+            }
+            assertTrue(least >= .3f && most <= .53f, "strikes " + least + " to " + most + " apart");
+            assertTrue(big == 1 && small < .9f, "strikes of one size: " + small + " to " + big);
+            float rest = b.end() - b.fall() - b.settle();
+            assertTrue(rest > .79f && rest <= 2.5f, "rests for " + rest);
+            assertTrue(b.settle() >= .3f && b.settle() <= .5f && b.jerk() > b.fall() + b.settle() && b.jerk() + .5f * b.pace() < b.end(), "the twitch falls into the rest");
+        }
+    }
+
+    @Test void theSmallAreQuickTheTimidStrikeLittleAndTheWeakRestLonger() {
+        float[] strikes = new float[4], rest = new float[4], force = new float[4];
+        for (int seed = 0; seed < 8; seed++) for (int k = 0; k < 4; k++) {
+            var all = bursts(seed, k == 1 ? TIMID : k == 2 ? WEAK : BOLD, k == 3 ? 0 : 1);
+            for (var b : all) {
+                strikes[k] += b.at().length / 8f / all.size();
+                rest[k] += (b.end() - b.fall() - b.settle()) / 8f / all.size();
+                force[k] += b.force() / 8f / all.size();
+                if (k == 3) assertTrue(b.pace() >= .5f && b.pace() <= .65f, "a baby is quick: " + b.pace());
+            }
+        }
+        String what = java.util.Arrays.toString(strikes) + java.util.Arrays.toString(rest) + java.util.Arrays.toString(force);
+        assertTrue(strikes[3] > strikes[0] + .7f && force[3] < .8f * force[0], "the small one strikes once more, smaller " + what);
+        assertTrue(strikes[1] < .6f * strikes[0] && force[1] < .9f * force[0], "the timid one " + what);
+        assertTrue(strikes[2] < .5f * strikes[0] && rest[2] > 1.4f * rest[0], "the weak one " + what);
+        assertTrue(bursts(3, new SqueezeStruggle.Motion(.15f, false, true), 1).stream().allMatch(b -> b.at().length == 0), "with nothing left only the twitch remains");
+    }
+
+    @Test void itFadesWithoutAJump() {
         var rhythm = new SqueezeStruggle.Rhythm(5);
         double now = 0;
-        for (; now < 5; now += 1 / 60.0) rhythm.step(now, bold);
-        int strokes = 0, pauses = 0;
-        float least = 1, most = 0;
-        for (long beat = 0; beat < 60; beat++) {
-            float size = rhythm.size(beat, 0);
-            if (size < 0.1f) pauses++; else { strokes++; least = Math.min(least, size); most = Math.max(most, size); }
-        }
-        assertTrue(strokes > pauses && pauses >= 8, "bursts with pauses: " + strokes + " strokes, " + pauses + " pauses");
-        assertTrue(most - least > 0.2f, "strokes of uneven size");
-        rhythm.step(now, bold);
+        for (; now < 5; now += 1 / 60.0) rhythm.step(now, BOLD, 1);
+        rhythm.step(now, BOLD, 1);
         float before = rhythm.strength();
-        while (rhythm.step(now += 1 / 60.0, SqueezeStruggle.Motion.NONE)) {
+        while (rhythm.step(now += 1 / 60.0, SqueezeStruggle.Motion.NONE, 1)) {
             assertTrue(before - rhythm.strength() < 0.13f, "strength jumps");
             before = rhythm.strength();
         }
         assertEquals(0, rhythm.strength());
         assertTrue(now < 6.5, "it comes to rest");
-    }
-
-    @Test void theWeakAndTheTimidBeatSmaller() {
-        var sizes = new float[3];
-        var motions = new SqueezeStruggle.Motion[]{new SqueezeStruggle.Motion(1f, false, true), new SqueezeStruggle.Motion(0.8f, true, false), new SqueezeStruggle.Motion(0.25f, false, true)};
-        for (int i = 0; i < 3; i++) {
-            var rhythm = new SqueezeStruggle.Rhythm(9);
-            for (int t = 0; t < 200; t++) rhythm.step(t / 20.0, motions[i]);
-            for (long beat = 0; beat < 120; beat++) sizes[i] += rhythm.size(beat, 0);
-        }
-        assertTrue(sizes[0] > 1.4f * sizes[1] && sizes[0] > 2 * sizes[2], sizes[0] + " " + sizes[1] + " " + sizes[2]);
     }
 }

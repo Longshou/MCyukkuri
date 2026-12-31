@@ -59,6 +59,14 @@ public final class HungerDrive {
         long travel = Math.round(distance / pacePerTick);
         return Math.clamp(travel * 2L, UNREACHABLE_MIN_TTL, UNREACHABLE_MAX_TTL);
     }
+
+    /** Memory duration (ticks) for an unreachable plant, fading smoothly with hunger below {@link #URGENT}
+     *  (full travel-based memory when fed, down to 10% and at least 120t at starvation so trapped or freed bodies retry). */
+    public static long unreachableTtl(double distance, double pacePerTick, float nutrition) {
+        long base = unreachableTtl(distance, pacePerTick);
+        float p = Math.clamp(nutrition / URGENT, 0f, 1f);
+        return Math.max(120L, Math.round(base * (0.1 + 0.9 * p * p)));
+    }
     /** Timid crop thieves yield almost at once. Bold, selfish eaters risk another second, never a swallow. */
     static int cropYieldTick(Temperament traits, int bite, int swallow) {
         double defiance = .65 * (1 - traits.timid()) + .35 * traits.selfish();
@@ -68,7 +76,7 @@ public final class HungerDrive {
     /** A food sighting that could not be walked to is left alone this long unless the creature has moved on. */
     static final int REJECT_TICKS = 600;
     /** Moving this far from where the sighting was refused is a changed condition: the route is asked again. */
-    static final double REJECT_MOVED = 8;
+    public static final double REJECT_MOVED = 8;
     /** Most sightings kept; the oldest are dropped first. */
     static final int REJECT_CAP = 16;
 

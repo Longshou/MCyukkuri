@@ -10,14 +10,15 @@
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/item-icons/draw.py": "20d4ed788987bc38382dc6a9a27e04200278a0a3",
+    "standards/yukkuri-library/drafts/item-icons/compass.py": "4e136740223e20c309e5540d7a33a2eebdc488c7",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "e38275ba232f9937659e58c47d530ca2259afe3b",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
   "inputs": {
     "files": {
       "art/props/house-care/README.md": "3d39c312495a2f72f2db997a578bb95332e5fc9f",
       "art/props/house-care/recipe.json": "0724c75b78e399605b9121d6271e777c7bda289b",
-      "art/props/runtime-peripheral/recipe.json": "da0ae09509fcf50072249f366eada7111af8d4c2"
+      "art/props/runtime-peripheral/recipe.json": "cd0deb11cd00fc26d6accb5f416b6b72f3707c45"
     }
   },
   "outputs": {
@@ -30,7 +31,7 @@
   "reads": {
     "files": {
       "art/props/house-care/recipe.json": "0724c75b78e399605b9121d6271e777c7bda289b",
-      "art/props/runtime-peripheral/recipe.json": "da0ae09509fcf50072249f366eada7111af8d4c2"
+      "art/props/runtime-peripheral/recipe.json": "cd0deb11cd00fc26d6accb5f416b6b72f3707c45"
     }
   },
   "listed": {},

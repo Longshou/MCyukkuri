@@ -6,6 +6,8 @@ import io.github.longshou.mcyukkuri.human.*;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.cognition.Ability;
+import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.exam.ExamItem;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
 import io.github.longshou.mcyukkuri.predator.PredatorLife;
 import java.util.*;
@@ -43,7 +45,8 @@ public final class BadgeMenu extends AbstractContainerMenu {
     }
     /** Fixed wire values; reserved slots and ranges remain unchanged. */
     public static final class Data {
-        public static final int SKILL_POINTS_START = 61;
+        public static final int READINESS = 61;
+        public static final int SKILL_POINTS_START = 62;
         public static final int COUNT = SKILL_POINTS_START + Ability.values().length;
         public static final int LEGACY_ENTITY_ID = 0;
         public static final int SUBJECT_COUNT = 1;
@@ -118,6 +121,7 @@ public final class BadgeMenu extends AbstractContainerMenu {
         data.set(Data.SERIAL, b.serial() == null ? 0 : (int)(b.serial().getLeastSignificantBits() & 0xffff));
         for (var skill : Ability.values()) data.set(Data.SKILL_POINTS_START + skill.ordinal(), y.skills().points(skill));
         data.set(Data.INTELLIGENCE, y.life().personality().intelligence()); data.set(Data.STRESS, b.stress());
+        if (b.isPet() && b.grade().id() < BadgeGrade.GOLD.id()) data.set(Data.READINESS, ExamItem.pack(b.grade().higher(), ExamSession.pupil(y)));
         var history = b.history();
         if (!history.isEmpty()) {
             var last = history.getLast(); data.set(Data.LAST_OUTCOME, last.outcome() + 1); data.set(Data.LAST_GRADE, last.result().id());

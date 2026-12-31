@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Arrival;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.play.RollingToyEntity;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -57,8 +58,8 @@ public final class PetCommandGoal extends DriveGoal {
     private Command command;
     private Arrival arrival;
     private long begun, startedAt, commandBegan, lureAt, lookingUntil, yawnUntil;
-    private int wait, dwell, lookbacks, comeRing;
-    private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall, bedtime;
+    private int wait, alone, strayAfter, dwell, lookbacks, comeRing;
+    private boolean trailing, distracted, fidgeted, restless, strays, afterOwner, hopOk, scolded, settled, facingWall, bedtime;
     private Entity lure;
     private Vec3 anchor, comeOwnerAt;
     /** The farthest a staying pet has been pushed from where it was told to stay. */
@@ -121,7 +122,7 @@ public final class PetCommandGoal extends DriveGoal {
         hopOk = !BodyAbility.cannotSpring(pet) && pet.childhood().canJump();
         begun = startedAt = pet.level().getGameTime();
         commandBegan = commands().issued();
-        trailing = distracted = fidgeted = settled = facingWall = bedtime = false;
+        afterOwner = trailing = distracted = fidgeted = settled = facingWall = bedtime = false;
         lookbacks = 0;
         comeRing = 0;
         comeOwnerAt = owner.position();
@@ -133,8 +134,17 @@ public final class PetCommandGoal extends DriveGoal {
         drift = 0;
         restless = pet.getRandom().nextDouble() < CommandMath.restlessness(traits.selfControl());
         int obedience = pet.pet().obedience();
+        alone = 0;
+        strays = pet.getRandom().nextDouble() < CommandMath.straying(obedience, traits.selfControl(), pet.skills().grade(Ability.WAIT));
+        strayAfter = CommandMath.strayAfter(traits.selfControl(), pet.getRandom().nextDouble());
         switch (command) {
             case COME -> {
+                if (pet.getRandom().nextDouble() < CommandMath.defiance(obedience, traits.boldness(), dread, SocialDisposition.ownerTie(pet))) {
+                    if (Performances.play(pet, "anger.point_unheeded", Facts.of("").band("bold").stage(pet.family().adult() ? "adult" : "young").to(owner)))
+                        pet.speakCueTo(BadgeSocial.reactionLine(pet, "cmd_point_defy", owner), null, owner);
+                    commands().end("defied");
+                    return;
+                }
                 var breach = pet.pet().conscience().breachAge(owner.getUUID());
                 wait = CommandMath.hesitation(breach.isPresent() && breach.getAsLong() < 2400, traits.selfControl(), pet.getRandom().nextDouble());
                 commands().started(CommandMath.WALK + wait);
@@ -329,6 +339,14 @@ public final class PetCommandGoal extends DriveGoal {
         var traits = pet.life().personality();
         int stay = CommandMath.stayTicks(pet.pet().obedience(), traits.selfControl(), pet.skills().grade(Ability.WAIT));
         long age = pet.level().getGameTime() - begun;
+        if (afterOwner) {
+            // Left behind, it will not have it: it trots after its owner and stays with them.
+            var stand = SurfaceApproach.beside(pet, owner, 1.5, 1, 2.5);
+            pet.getLookControl().setLookAt(owner, 30, 30);
+            if (pet.distanceToSqr(owner) <= 6.25 || stand == null
+                    || SurfaceApproach.walkResult(pet, stand, owner, hopOk ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED) commands().end("strayed");
+            return;
+        }
         drift = Math.max(drift, Math.sqrt(pet.distanceToSqr(anchor)));
         if (pet.distanceToSqr(anchor) > 2.25) {
             if (SurfaceApproach.walkResult(pet, anchor, null, 1) == SurfaceApproach.Result.BLOCKED) commands().end("pushed_away");
@@ -336,6 +354,14 @@ public final class PetCommandGoal extends DriveGoal {
         }
         SurfaceApproach.halt(pet);
         pet.getLookControl().setLookAt(owner, 30, 30);
+        if (strays && pet.distanceTo(owner) >= CommandMath.LEFT_ALONE && ++alone >= strayAfter) {
+            afterOwner = SocialDisposition.ownerTie(pet) >= pet.getRandom().nextDouble();
+            GameplayLog.event(pet, "command", "stay strayed after={} manner={}", age, afterOwner ? "after_owner" : "off");
+            beat(afterOwner ? YukkuriAction.STARTLE : YukkuriAction.LOOK_AROUND, afterOwner ? "teary" : "happy",
+                    afterOwner ? "cmd_follow_hurry" : "cmd_follow_distracted");
+            if (!afterOwner) commands().end("strayed");
+            return;
+        }
         if (restless && !fidgeted && age >= CommandMath.fidgetAt(stay, traits.selfControl())) {
             fidgeted = true;
             beat(YukkuriAction.LOOK_AROUND, "confused_small", "cmd_stay_fidget");

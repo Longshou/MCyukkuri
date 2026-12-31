@@ -95,6 +95,12 @@ public final class WashProgression {
         return new Beat(Stage.EASE, YukkuriAction.SWAY, "closed_smile", "", Math.max(20, YukkuriAction.SWAY.durationTicks()), false, false, flinches);
     }
 
+    /** The face of one that has the cloth on it once the first cold touch is over: at ease, or bearing it near tears or with its mouth shut tight. */
+    public static String underCloth(Subject s, Stage stage) {
+        if (stage != Stage.FLINCH) return "closed_smile";
+        return s.dread() >= 0.35 || s.boldness() < 35 ? "teary_frown" : "pursed";
+    }
+
     private static double cutoff(double lo, double hi, long seed, int salt, double shift) {
         double half = (hi - lo) * 0.5;
         double mix = 0.5 * domainOffset(seed, salt) + 0.5 * Math.clamp(shift, -1.0, 1.0);

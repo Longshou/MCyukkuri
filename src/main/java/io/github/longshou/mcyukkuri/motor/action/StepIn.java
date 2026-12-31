@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.motor.Progress;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
+import io.github.longshou.mcyukkuri.motor.WaterEntry;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
@@ -42,8 +43,9 @@ public final class StepIn implements Action {
     @Override public Feasibility check(YukkuriEntity body) {
         if (!(Attach.of(body) instanceof AttachState.Free free) || free.inWater() || !body.onGround())
             return Feasibility.of(Reason.NO_SUPPORT, 0, "not_ashore");
-        return body.level().getFluidState(BlockPos.containing(water)).is(FluidTags.WATER)
-                ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_water at=" + GameplayLog.at(water));
+        if (!body.level().getFluidState(BlockPos.containing(water)).is(FluidTags.WATER))
+            return Feasibility.of(Reason.NO_PATH, 0, "no_water at=" + GameplayLog.at(water));
+        return WaterEntry.check(body, water);
     }
 
     @Override public void start(YukkuriEntity body) {

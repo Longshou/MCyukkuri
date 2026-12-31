@@ -256,7 +256,7 @@ public final class NativeDialogue {
                  "child_spotted", "pile_thief_seen", "pile_call_others",
                  "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge",
                  "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more",
-                 "kin_grip_cry", "kin_released_sob", "person_came_running", "airborne",
+                 "kin_grip_cry", "kin_released_sob", "person_came_running", "airborne", "lifted_sky",
                  "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                  "greet_beaten", "greet_angry", "greet_plead", "greet_broken" -> true;
             default -> false;
@@ -333,7 +333,7 @@ public final class NativeDialogue {
                     "shelter_removed_fear", "street_kicked",
                     "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
                     "person_insolent_struck", "doll_snatch_flee",
-                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne",
+                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne", "lifted_sky",
                     "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                     "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
                     "renamed_protest", "renamed_despair", "renamed_broken",
@@ -343,7 +343,7 @@ public final class NativeDialogue {
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
                  "play_too_big_bold", "play_too_big_vain", "play_too_big_timid", "play_too_big_parent" -> 2;
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory", "accessory_reassembled", "accessory_returned_player",
+            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "kneaded_glad", "kneaded_squeal", "wash_cold", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory", "accessory_reassembled", "accessory_returned_player",
                     "treated", "treated_owner", "treated_wound", "treated_scar", "treated_mold", "newborn", "hatched", "awake", "awake_morning", "lesson_learned",
                     "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
                     "first_sail_hello", "owner_reunion", "succession_hello", "settlement_hello",
@@ -419,7 +419,7 @@ public final class NativeDialogue {
                  "partner_blame",
                  // The owner's voice commands: each answers the call just given.
                  "cmd_come", "cmd_come_eager", "cmd_come_afraid", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",
-                 "cmd_point_defy", "cmd_point_puzzled", "cmd_point_go", "cmd_point_arrived",
+                 "cmd_point_defy", "cmd_point_puzzled", "cmd_point_go", "cmd_point_arrived", "tidy_start", "tidy_done", "tidy_beside",
                  // Its answer to a wheel click, the waking scold and each rung a kindness lifts it up after discipline.
                  "pet_praised", "invite_refuse", "wake_startle", "wake_grumpy", "owner_picked_up", "owner_put_down",
                  // Peer wake answers (take turns after the waker's call/shout) and the failed-wake murmur.
@@ -505,7 +505,7 @@ public final class NativeDialogue {
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).
             case "mouth_muffle" -> 2;
-            case "sleep", "sleep_carrier", "sleep_cover", "sleep_corner", "house_peek", "peer", "peer_badge_greet", "known_peer" -> 0;
+            case "sleep", "sleep_carrier", "sleep_cover", "sleep_corner", "house_peek", "peer", "peer_badge_greet", "known_peer", "idle" -> 0;
             // Ambient restlessness during a still-running period yields to everything else.
             case "heat_want" -> 0;
             default -> event.startsWith("count_children_") || event.startsWith("count_stock_") ? 2 : 1;

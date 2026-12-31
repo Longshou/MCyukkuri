@@ -2,7 +2,7 @@
 
 本页由 `<py> scripts/build_speech_scenes.py --write` 从已完成章节自动生成（`--check` 仅作按需核对，不进门禁）。仅含本项目自撰的场景说明、事件列表、台词数量与缺口清单，不含外部原文或路径。
 
-- 已完成章节：69 章
+- 已完成章节：72 章
 
 | 章节 | 标题 | 事件数 | 新台词 | 旧句保留/改动/替换/删除 | 缺口 |
 | --- | --- | ---: | ---: | --- | ---: |
@@ -38,6 +38,7 @@
 | `family_sever_siblings` | 断绝关系：兄弟姐妹旁观与求情 | 15 | 174 | 0 / 0 / 1151 / 540 | 4 |
 | `family_stem_baby` | 茎生幼体与认亲/孤生 | 6 | 31 | 0 / 0 / 13 / 0 | 2 |
 | `family_vow_farewell` | 丧亲誓言与独立告别 | 13 | 183 | 5 / 34 / 13 / 1 | 5 |
+| `hands_r2` | 拿起来、揉捏与擦身 | 4 | 33 | 0 / 0 / 0 / 0 | 0 |
 | `hatless_sanction` | 无帽歧视、嘲笑与驱逐 | 8 | 132 | 1 / 7 / 185 / 0 | 5 |
 | `house_egg_nest_life` | 家屋、蛋与窝生活 | 7 | 38 | 6 / 0 / 69 / 0 | 2 |
 | `pet_boasting` | 吹嘘守规矩与吹嘘爽快 | 10 | 116 | 0 / 0 / 344 / 715 | 5 |
@@ -45,6 +46,7 @@
 | `pet_rules_change` | 家规收紧/放宽与旁观 | 18 | 276 | 0 / 0 / 1591 / 0 | 5 |
 | `pet_rules_confess` | 犯规坦白、辩解与受罚收尾 | 18 | 228 | 0 / 552 / 1386 / 0 | 4 |
 | `pet_talk_1230` | 宠物与主人的日常互动（补句与改句） | 194 | 2087 | 4893 / 0 / 252 / 0 | 0 |
+| `pet_tidy_1231` | 替主人收拾东西 | 3 | 20 | 0 / 0 / 0 / 0 | 0 |
 | `player_basket_transport` | 外出笼与收容 | 6 | 198 | 0 / 0 / 149 / 0 | 5 |
 | `player_gentle_touch` | 玩家抚摸与温柔安抚 | 8 | 323 | 3 / 57 / 1121 / 131 | 11 |
 | `player_hand_hold` | 玩家抓起、放下与丢弃 | 16 | 255 | 0 / 2 / 1043 / 89 | 7 |
@@ -68,6 +70,7 @@
 | `special_kotatsu` | 被炉取暖与炖菜 | 6 | 27 | 0 / 0 / 11 / 0 | 2 |
 | `stray_begging` | 乞讨与流浪求生 | 22 | 179 | 2 / 2 / 1195 / 193 | 3 |
 | `stray_junk_headwear` | 破烂头饰与饰品损毁修补 | 8 | 165 | 0 / 0 / 221 / 8 | 7 |
+| `sweet_grown_1231` | 好甜好甜自己长出来了 | 12 | 148 | 0 / 0 / 0 / 0 | 0 |
 | `taboo_carrion_corpse` | 食腐、守尸与同类相食 | 17 | 189 | 1 / 2 / 535 / 0 | 5 |
 | `taboo_offer_corpse` | 献身饲亲与哀悼拒食 | 10 | 136 | 0 / 1 / 856 / 0 | 7 |
 | `town_badges` | 徽章荣耀、羡慕与嘲讽 | 22 | 194 | 1 / 3 / 550 / 259 | 3 |
@@ -621,6 +624,13 @@
 - 离别回头 `farewell_look_back` 的 `band=long` 未接入台词变体：`IndependenceLife.java:510` 计算了 `lookBackTicks > 60 ? "long" : ""`，但台词侧没有对应的长久凝望短句。
 
 
+## 拿起来、揉捏与擦身（`hands_r2`）
+
+手把它拿起来、放在手心里揉、用凉布擦它
+
+**事件与台词数**：`kneaded_glad`（3）、`kneaded_squeal`（3）、`lifted_sky`（24）、`wash_cold`（3）
+
+
 ## 无帽歧视、嘲笑与驱逐（`hatless_sanction`）
 
 当一只油库里看见失去帽子或蝴蝶结、且自己认不出来的同类（智力低于 75、不是水生魔理沙、也没有亲眼或亲耳得知孩子丢帽）时，Contempt 会触发鄙夷阶梯：首次见面播 hatless_scorn，第 2–3 轮按性格与旁观者条件选 hatless_jeer（嘲笑）、hatless_shoo（驱赶）或 hatless_whisper（有第三者在场时小声议论）；受辱方看见并按胆量与自尊选择惊吓、麻木、逃走或鼓脸回嘴 hatless_answer。若无帽者同时重伤显出可怕模样，目击者会惊呼 hatless_monster 并逃跑，或由凶狠的自由成体发起制裁。凶狠、健康且自由的成体还可能对无帽者开案制裁（Sanction），走近宣布 hatless_sanction（或 monster 理由复用 hatless_monster），执行数次欺负动作后在最后一拍喊 hatless_sanction_drive 驱逐对方。
@@ -733,6 +743,13 @@
 - `treated_mold`（由 `treated` 细分，20）：用除霉剂清除霉菌时（非主人治疗；晚期霉菌走部分缓解分支）。
 - `treated_scar`（由 `treated` 细分，20）：用面粉糊消除已愈合的旧疤痕时（非主人治疗）。
 - `treated_wound`（由 `treated` 细分，25）：用橙汁治疗伤口、修复灼伤脚底或回满生命时（非主人治疗）。
+
+
+## 替主人收拾东西（`pet_tidy_1231`）
+
+学会收拾的宠物看见院里掉着的东西，叼去放进箱子；没弄懂的放在箱子旁边
+
+**事件与台词数**：`tidy_beside`（5）、`tidy_done`（9）、`tidy_start`（6）
 
 
 ## 外出笼与收容（`player_basket_transport`）
@@ -1073,6 +1090,22 @@
 - 碎片拼合复原（仍带缝痕 TORN）与玩家亲手归还完好头饰的区分：Headwear:690 与 LifeAccessory:75,89 共用 returned_accessory，且前者拼合后仍带破损缝痕，却无法说出「拼回来了」或向归还者道谢。
 - 垃圾头饰具体材质（纸盒/瓶盖/冰淇淋筒）的台词反应：设定卡列出三种垃圾头饰外观（JunkHeadwear 枚举），当前台词接口不区分具体戴的是哪一种。
 - 失饰后被熟人/同伴认不出时的困惑回应：本章节聚焦头饰本体状态；失饰后的社交冷落与嘲弄在另一章，但受害者视角除 junk_afraid 外缺少「认不出我吗」的过渡句。
+
+
+## 好甜好甜自己长出来了（`sweet_grown_1231`）
+
+嚣张的幼油看见人类、食物或饿了
+
+**事件与台词数**：`ask_food`（18）、`food_found`（18）、`food_found_bowl`（9）、`forage_caught_defy`（4）、`forage_claim`（3）、`human_food_demand`（22）、`hungry`（18）、`owner_welcome_aloof`（3）、`person_insolent_food`（18）、`person_insolent_near`（18）、`person_insolent_refuse`（3）、`take_food`（14）
+
+**细分事件**：
+- `hungry_child_mash`（由 `hungry` 细分，13）：仍处于新生照料期、需糊糊喂养的普通种赤油/子油营养低于45且无需辅助首便时，按120刻周期哭闹讨糊糊（不含捕食种、家油与成油）
+- `hungry_empty_nest`（由 `hungry` 细分，3）：家油成油营养低于30、窝里和附近都没食物且精力够出门时，离开窝去远处侦察觅食
+- `hungry_pet_cmd_cancel`（由 `hungry` 细分，8）：宠物营养低于30时，因饿中途放弃正在执行的指点指令
+- `hungry_pet_refuse`（由 `hungry` 细分，16）：宠物营养低于30时，拒绝开始训练课程
+- `hungry_quarrel`（由 `hungry` 细分，12）：围住的窝里没食物且有成员营养低于30、触发窝址争执（COLLAPSING）时，在场所有非成油幼体喊饿劝架（本人营养未必低于30）
+- `hungry_stem`（由 `hungry` 细分，10）：头上有快生茎的普通种成油母体，预计剩余养分与体力不够支撑茎成熟（营养未必归零），每窝触发一次求救警告
+- `hungry_stranded`（由 `hungry` 细分，20）：仍需糊糊喂养的赤油/早期子油营养低于10时，每1200刻判定是否硬着头皮自行觅食（afraid不敢找 / desperate自己去找；未必与亲油走散）
 
 
 ## 食腐、守尸与同类相食（`taboo_carrion_corpse`）

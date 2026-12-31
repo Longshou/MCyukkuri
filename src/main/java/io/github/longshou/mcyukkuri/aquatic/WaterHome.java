@@ -142,6 +142,20 @@ public final class WaterHome {
         return energy <= paddleCost(bankDist, speedPerTick, costPerTick) * 1.5 + 4.0;
     }
 
+    /**
+     * Whether hunger, tiredness, or a heavy load requires ending the current voyage for the nearest usable shore in time,
+     * weighing the energy cost and rough travel span to shore against what remains.
+     */
+    public static boolean voyageMustEnd(float nutrition, double energy, double bankDist, double speedPerTick,
+                                        double costPerTick, boolean hasFoodInReach, boolean heavy) {
+        double shoreCost = paddleCost(bankDist, speedPerTick, costPerTick);
+        if (energy <= shoreCost * 1.5 + 4.0) return true;
+        if (nutrition < io.github.longshou.mcyukkuri.life.HungerDrive.STARVING && !hasFoodInReach) return true;
+        if (heavy && (nutrition < io.github.longshou.mcyukkuri.life.HungerDrive.URGENT || energy <= shoreCost * 2.0 + 10.0)) return true;
+        double shoreTicks = Math.max(0.0, bankDist) / Math.max(speedPerTick, 0.01);
+        return !hasFoodInReach && nutrition < io.github.longshou.mcyukkuri.life.HungerDrive.URGENT && shoreTicks * 0.05 > nutrition;
+    }
+
     /** Reserve kept for getting back to the nearest bank (1.5x the direct stroke cost, at least a short turning allowance). */
     static double shoreReserve(double bankDistance, double speedPerTick, double costPerTick) {
         return Math.max(costPerTick * 40, paddleCost(bankDistance, speedPerTick, costPerTick) * 1.5);

@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.pet.WashProgression;
 import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -45,6 +46,8 @@ import io.github.longshou.mcyukkuri.family.ShoreCare;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pose.DishFit;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
+import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
@@ -219,6 +222,9 @@ public final class YukkuriLife {
     private Object wildFor;
     private long lastWashAt = Long.MIN_VALUE / 2;
     private int washStreak;
+    /** What it shows next in the wipe that goes on (runtime only), at which game time, and to whom. */
+    private Runnable washNext;
+    private long washNextAt;
     private static final int NOTICE_COOLDOWN = 600;
     /** A pane takes at most this many begging bodies at its stand; extras take another stand or watch from farther. */
     private static final int PANE_HOLDERS = 2;
@@ -1805,6 +1811,7 @@ public final class YukkuriLife {
         tickSleepAlert();
         tickSleepApproach();
         accessory.tick();
+        tickWash();
         denRaid.look();
         foundCover.look();
         if (!paperCover.isEmpty() && (!hasPaperCover() || !keepsPaperCover())) releasePaperCover("state_changed");
@@ -2024,6 +2031,17 @@ public final class YukkuriLife {
 
     public long lastWashAt() { return lastWashAt; }
 
+    private void washNext(int ticks, Runnable next) {
+        washNext = next;
+        washNextAt = level().getGameTime() + ticks;
+    }
+    private void tickWash() {
+        if (washNext == null || level().getGameTime() < washNextAt) return;
+        var next = washNext;
+        washNext = null;
+        if (!entity.isPanicking() && !isSleeping() && !entity.body().dying()) next.run();
+    }
+
     public boolean wash(Player player) { return wash(player.getUUID(), player); }
 
     private boolean wash(UUID player, Entity actor) {
@@ -2036,6 +2054,7 @@ public final class YukkuriLife {
         entity.operations().stopForWash();
         var contact = SocialDisposition.contact(entity, actor);
         var response = contact.response(true);
+        float welcome = -.7f;
         releasePaperCover("wash");
         float before = hygiene;
         hygiene = Math.min(100, hygiene + WashProgression.HYGIENE_PER_WIPE); wetness = Math.min(100, wetness + 5);
@@ -2053,6 +2072,8 @@ public final class YukkuriLife {
             washStreak = now - lastWashAt <= WashProgression.SESSION_WINDOW ? washStreak + 1 : 1;
             lastWashAt = now;
             if (entity.pet().ownedBy(player)) entity.pet().contact(player, true);
+            // It keeps still under its owner's cloth and turns to them for as long as the hand is on it.
+            if (actor instanceof Player owner && entity.pet().ownedBy(player)) entity.pet().conscience().attend(owner, HandTouch.Kind.WIPE.stay + HandTouch.Kind.WIPE.leave);
             boolean beautyAccessory = hasAccessory() && switch (entity.getVariant()) {
                 case ALICE, PATCHOULI, MARISA, REMILIA -> true;
                 default -> false;
@@ -2063,20 +2084,37 @@ public final class YukkuriLife {
                     personality.temperament().cocky(), beautyAccessory, hasAccessory(),
                     entity.getUUID().getLeastSignificantBits());
             var beat = WashProgression.decide(subject, washStreak, cleanNow);
+            int wipes = HandTouch.Kind.WIPE.stay;
+            welcome = switch (beat.stage()) {
+                case FLINCH -> -.55f;
+                case EASE -> .5f;
+                case FRESH_CHEER -> .8f;
+            };
             if (beat.stage() != WashProgression.Stage.FLINCH) entity.mind().soothe(cleanNow ? 2 : 1, "wash");
             if (cleanNow) entity.dailyLife().comfort(12);
-            boolean shown = cleanNow && response == SocialDisposition.Response.GRATEFUL
-                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks_wash").to(actor))
-                    : cleanNow && !beat.bigCheer() && !beat.accessorySway()
-                    ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()).to(actor))
-                    : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
-            if (shown) entity.beat("wash_" + beat.stage().id(),
-                    cleanNow && response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : beat.line());
+            var first = WashProgression.decide(subject, washStreak, false);
+            String bears = WashProgression.underCloth(subject, first.stage());
+            // It holds still under the cloth: only the first cold touch makes it start.
+            boolean flinches = first.stage() == WashProgression.Stage.FLINCH;
+            if (flinches ? entity.showReaction(first.clip(), first.face(), "wash_cold", first.clipTicks(), FaceRules.Tier.SHORT, actor)
+                    : entity.showReaction(bears, "", FaceRules.Tier.MEDIUM, actor))
+                entity.beat("wash_" + first.stage().id(), flinches ? "wash_cold" : "");
+            // The hand is at work for a while: it bears the rest of it, or is glad once it is clean and the cloth has gone.
+            if (cleanNow) washNext(wipes, () -> {
+                boolean shown = response == SocialDisposition.Response.GRATEFUL
+                        ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks_wash").to(actor))
+                        : !beat.bigCheer() && !beat.accessorySway()
+                        ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()).to(actor))
+                        : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
+                if (shown) entity.beat("wash_" + beat.stage().id(), response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : beat.line());
+            });
+            else if (flinches) washNext(first.clipTicks(), () -> entity.showReaction(bears, "", FaceRules.Tier.MEDIUM, actor));
             GameplayLog.event(entity, "wash",
                     "stage={} streak={} flinch_cap={} clip={} face={} accessory_sway={} big_cheer={} clean={} hygiene={} dirt={} player={}",
                     beat.stage().id(), washStreak, beat.flinchCap(), beat.clip().id(), beat.face(),
                     beat.accessorySway(), beat.bigCheer(), cleanNow, Math.round(hygiene), marks.dirt(), player);
         }
+        HandHold.touch(entity, actor, HandTouch.Kind.WIPE, welcome, new ItemStack(ModItems.WASH_CLOTH.get()));
         GameplayLog.event(entity, "interaction", "wash player={} response={} esteem={} wariness={} hygiene={}->{} dirt={}->{}",
                 player, response.id(), contact.esteem(), contact.wariness(), before, hygiene, dirt, marks.dirt());
         return true;
@@ -2308,7 +2346,7 @@ public final class YukkuriLife {
                 boolean foodFirst = !recovering && temperature.cold() && !temperature.urgentWarmthTier()
                         && (nutrition < HungerDrive.STARVING || temperature.activeFoodTrip());
                 yield NeedDesire.warmth(temperature.unsafeSleep(), temperature.cold(), temperature.freezing(),
-                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst, recovering);
+                        temperature.exposureShare(), temperature.shouldHeadHomeForWarmth(), foodFirst, recovering, temperature.caution());
             }
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();
@@ -4346,6 +4384,7 @@ public final class YukkuriLife {
                 : bowlStand.reaches(entity))) return false;
         foodChoice = Choice.ALLOW;
         permissionWait = 0;
+        entity.pet().lessons().performed(Ability.WAIT, true);
         GameplayLog.event(entity, "rules", "permitted rule=no_eating_unasked owner={} source={}", owner.getUUID(), GameplayLog.at(contact));
         seekFood();
         return true;
@@ -4805,10 +4844,16 @@ public final class YukkuriLife {
     }
     private boolean comesBack(Path route) {
         double regain = entity.getAttributeValue(Attributes.STEP_HEIGHT) + BodyAbility.of(entity).hopHeight();
+        double safeDrop = BodyAbility.of(entity).safeDrop(entity.family().adult());
         var end = route.getNodePos(route.getNodeCount() - 1);
         for (int i = 1; i < route.getNodeCount(); i++) {
             var top = route.getNodePos(i - 1);
             int drop = top.getY() - route.getNodePos(i).getY();
+            if (drop > safeDrop) {
+                GameplayLog.limited(entity, "move", "unsafe_drop", 400,
+                        "walk refused: drop of {} blocks at {} exceeds safe drop {}", () -> new Object[]{drop, top, safeDrop});
+                return false;
+            }
             if (drop <= regain) continue;
             if (dryRouteFrom(end, Set.of(top))) continue;
             GameplayLog.limited(entity, "move", "one_way_drop", 400,

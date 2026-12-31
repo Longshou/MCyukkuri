@@ -5,12 +5,12 @@
   "args": [],
   "code": {
     "scripts/FaceUsage.java": "910c91593c5aa1bda3fe3608deffc2eb252e2c0d",
-    "scripts/check_face_parts.py": "01cf4746a053925523362451f362f4a7aaa834c3",
+    "scripts/check_face_parts.py": "e66d20ded33cd112f8b332c682df644ee90f35a6",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
     "scripts/export_subspecies.py": "c487e6f3608e5bb05a5233c7824ce156595c4215",
-    "scripts/face_usage.py": "5de16337529364b1feb144939a54ebfe1b750892",
+    "scripts/face_usage.py": "329d2b7aaaeb7f1643619917e7ecf154e9b6b492",
     "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
-    "scripts/runtime_face_library.py": "48906147be7d2d3e7d6697c4e355658e46c4af27",
+    "scripts/runtime_face_library.py": "6e6dec17f1097cf5d7df085140035535b12f51e5",
     "standards/yukkuri-library/subspecies/deficient/bean_face.py": "cd63ee2acb03620ba851abb0160ae67ec71d18f8",
     "standards/yukkuri-library/subspecies/deficient/bean_hair.py": "29726e4fd52fc773d61d270c88f8c861849a2bd3"
   },
@@ -21,11 +21,11 @@
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_face/": "34db8f63d8d7882418fb4f48cabb4583af44d9fac46be1a7369922cd04619b17",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_sparse/": "65e3ad2f8b2267e4803883a7418976aaee38e5deaf2787c98d040386de4c96ee",
       "standards/yukkuri-library/subspecies/deficient/assembled/reimu_bean/": "f93bba781d2585584ad0c6e8ce4d2041c6b30384c1d1986173a849f0cc2e88a5",
-      "standards/yukkuri-library/subspecies/deficient/assembled/reimu_face/": "d86d6994b0ecc6b5b1774005758747f541c85ae6a4ed66ae232f1e8db3402c59",
-      "standards/yukkuri-library/subspecies/deficient/assembled/reimu_sparse/": "607f36de121eb85240fcd1fabf50ff9cafa52bf709394e123e350f58142fc7df",
+      "standards/yukkuri-library/subspecies/deficient/assembled/reimu_face/": "6ad92330fedd02dd00a71321175f6e1410f1bf9a7e26ac80e21ba36e827bf222",
+      "standards/yukkuri-library/subspecies/deficient/assembled/reimu_sparse/": "5ea90af1dd8d5b263f6ac5087e7293aa9fb2a589b8e8e9781463af3c2df0b00b",
       "standards/yukkuri-library/subspecies/deficient/rounded-marisa/": "aae9c97eb0425c9fef665e88d9b947775cf417b7c27edb9a1c88a6c664b8d573",
       "standards/yukkuri-library/subspecies/deficient/rounded-marisa/inputs/": "1dd452e50fac3b833a309e1ff6b4611af1db6ef7941e7720206602e2d651242e",
-      "standards/yukkuri-library/subspecies/deficient/rounded-reimu/": "44a13ad8343d3eca8d90af60b4685820d7dae99583d6d2642b3db4744fc95e8a",
+      "standards/yukkuri-library/subspecies/deficient/rounded-reimu/": "4293c082ed1e429588fb98dda989b046ec35ac97052adb8d33a80105f4f58a0c",
       "standards/yukkuri-library/subspecies/deficient/rounded-reimu/inputs/": "91183fccb4e5993383026a21316ba3886ea9150ddf48f7b8a39a90027e09d417"
     }
   },
@@ -73,9 +73,9 @@
       "art/source/ecology/textures/house_reimu/open_smile.png": "7f906e1bb6f58b57be9d735402c276004f5381fd",
       "art/source/ecology/textures/house_reimu/satisfied.png": "a787620196d2e953c3c203a336fc1ecd83d17f75",
       "art/source/placement-fit/swatches/house_marisa.png": "bd448a789a1908f61de07a9f6369780897c60d81",
-      "art/source/placement-fit/swatches/house_reimu.png": "d06d61704748cbf83d9044b962817c732c8cfd5f",
+      "art/source/placement-fit/swatches/house_reimu.png": "8883521afb39641d6ccd33dc2b67047f1abbee44",
       "art/source/placement-fit/swatches/marisa_bean.png": "90774e993c32b102aad52ac224d683bf8bfff492",
-      "art/source/placement-fit/swatches/reimu_bean.png": "d0835d947e7e384819fc0253825a4ca60487059c",
+      "art/source/placement-fit/swatches/reimu_bean.png": "6ad5ce19eac390da3767ff24273f4bdf526706c9",
       "art/source/standard-runtime/marisa/animation-rig.json": "6f635e9c68b766cd9730cce91be3f83d8db67a88",
       "art/source/standard-runtime/marisa/marisa.bbmodel": "16aa245571b913bacbf023257c6920cdbd5dbdb1",
       "art/source/standard-runtime/marisa/runtime.model.json": "1a769023e5fa947e7a8253c01a09606b112bb5ce",
@@ -107,7 +107,7 @@
       "art/source/subspecies-runtime/marisa_bean/marisa_bean.bbmodel": "9fc8d838677c97502f4090d6ef22dfaa29260016",
       "art/source/subspecies-runtime/reimu_bean/reimu_bean.bbmodel": "c9b8526dc98202a553d29a53b606c37bd5bc9e4b",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/angry.png": "9dd1003e89415919f490d0a11936c75690982df8",
-      "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/angry.png": "0b57f890200530d761d91de4b3dcf66643493487",
+      "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/angry.png": "e040cf9fe690f4cfbf9bbe4fcd8bf8060710fb40",
       "standards/yukkuri-library/ecology/house-yukkuri/config.json": "ac59ed426a17b3dbdce9bb1c09be0a453662e27b",
       "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
       "standards/yukkuri-library/expressions/presets/angry.json": "2e9215d10d9ef0cdd13fd68df21e4c423dab8429",
@@ -115,9 +115,9 @@
       "standards/yukkuri-library/expressions/presets/closed_smile.json": "6b360f4fa6986bc63a7b86555a69650215a13fa1",
       "standards/yukkuri-library/expressions/presets/open_smile.json": "35f0db3d3fa226de7fe9925049912c97d8c24ca5",
       "standards/yukkuri-library/expressions/presets/satisfied.json": "16fdba654e114148274d98bc7b0ebd893bfd0966",
-      "standards/yukkuri-library/expressions/runtime.json": "545af5ad267937bf2a59edc8b0a5167d87f17b31",
+      "standards/yukkuri-library/expressions/runtime.json": "70c845ccb7b8395b29a16f7ea7890ee1ea757abd",
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/provenance/standard-expressions.json": "f31ba46e5b7c9513d02d9c1a90591547958b5093"
+      "standards/yukkuri-library/provenance/standard-expressions.json": "bf63eda099611c27320cb5151d441e08142dc7b2"
     }
   },
   "listed": {},
@@ -125,8 +125,8 @@
   "ledger": {
     "path": "art/source/subspecies-runtime/manifest.json",
     "kind": "subspecies_textures",
-    "blob": "e08d0a3d7340904cf4a05c22a520b821a4722182",
+    "blob": "64faafe8d6a4928b2e49ae1649ecb2b97a00d404",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "9da6c0519e9d30374c332a20ef6023c8a8b2e004a525ca60bcc797a0e9aefaba"
+    "outputs_digest": "ec7a14d24a5f7c32a45c6e32708345e910f08bf82921cef34769f084b24d5efa"
   }
 }

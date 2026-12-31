@@ -157,4 +157,15 @@ class HungerDriveTest {
                 "slow body walking 6 blocks needs memory longer than its trip");
         assertEquals(HungerDrive.UNREACHABLE_MAX_TTL, HungerDrive.unreachableTtl(20, 0.001));
     }
+
+    @Test
+    void unreachableTtlFadesWithHungerSoTrappedAndFreedBodiesRetry() {
+        long base = HungerDrive.unreachableTtl(20, 0.001);
+        assertEquals(base, HungerDrive.unreachableTtl(20, 0.001, HungerDrive.URGENT));
+        assertEquals(base, HungerDrive.unreachableTtl(20, 0.001, 50f));
+        long half = HungerDrive.unreachableTtl(20, 0.001, HungerDrive.URGENT / 2f);
+        long starving = HungerDrive.unreachableTtl(20, 0.001, 0f);
+        assertTrue(starving < half && half < base, "expected starving < half < urgent TTL");
+        assertTrue(starving >= 120L && HungerDrive.unreachableTtl(12, 0.07, 0f) >= 120L);
+    }
 }

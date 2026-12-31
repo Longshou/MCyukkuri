@@ -47,6 +47,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 /** Shared server checks for player interaction. Care buttons use the same refusal as execution. */
 public final class InteractionDispatch {
     static final double TOOL_REACH = 5;
+    /** How far (feet to feet) the bare hand gets to a body to stroke it, as with a bite or a cloth in it. */
+    private static final double HAND_REACH = 3.2;
     private InteractionDispatch() {}
 
     public static String rangeRefusal(LivingEntity actor,YukkuriEntity target,double range){
@@ -352,13 +354,15 @@ public final class InteractionDispatch {
         if(action.tool!=null)return toolRefusal(player,target,action);
         double range=switch(action){
             case ADOPT, ABANDON, DECLINE_EVENT, SING, EXERCISE -> 4;
+            case RUB -> HAND_REACH;
             default -> 5;
         };
         // A command, or a scold or question from beyond arm's reach, is said aloud: the voice carries (the pet then has to hear it), no line of sight needed.
         boolean voiced=action.command()||action.voice()&&player.distanceToSqr(target)>range*range;
         String reason=voiced?rangeRefusal(player,target,VOICE_REACH):reachRefusal(player,target,range);
         if(reason!=null)return reason;
-        if(ExamSession.running(target))return "busy";
+        boolean examAsks=ExamSession.asks(target,player,action);
+        if(ExamSession.running(target)&&!examAsks)return "busy";
         var operation=target.operations();
         if(action==CareAction.RELEASE){
             if(!operation.canRelease())return "no_operation";
@@ -382,7 +386,7 @@ public final class InteractionDispatch {
             if(!ownsPet(player,target))return "owner";
         }
         if(voiced&&!ownsPet(player,target))return "owner";
-        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.CMD_POINT||action.command())&&target.pet().busy())return OCCUPIED;
+        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.CMD_POINT||action.command())&&target.pet().busy()&&!examAsks)return OCCUPIED;
         // The call is a mild sound: a wall softens it, a sleeper or a distant ear misses it, and the pet then gives no sign it was called.
         // A scold is loud: a sleeper hears it (it wakes), within its shorter carry and through a wall as softly as any sound.
         // A body in drugged sleep cannot be woken by voice and must not be scolded while sleeping on.

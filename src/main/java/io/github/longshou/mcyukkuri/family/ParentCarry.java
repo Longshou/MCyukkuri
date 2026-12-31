@@ -40,6 +40,7 @@ import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Release;
+import io.github.longshou.mcyukkuri.motor.action.Stow;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.motor.geom.CarryGeometry;
@@ -2990,10 +2991,13 @@ public final class ParentCarry {
         write(carrier, child.getUUID(), e);
         if (purpose == null) adopt(child, carrier.level().getGameTime());
         giveUp = why;
-        if (failedRelease != null && failedRelease.child() == child) {
+        if (failedRelease != null && failedRelease.child() == child
+                && (carrier.getVehicle() instanceof SurfaceHost || failedRelease.allowsBesideFallback())) {
             settingDown = failedRelease;
             settingWhy = why;
             settingNeedCause = null;
+        } else if (failedRelease != null && failedRelease.child() == child) {
+            failedRelease = null;
         }
     }
 
@@ -3003,7 +3007,15 @@ public final class ParentCarry {
             private Map.Entry<YukkuriEntity, String> admitted;
             private boolean finishingSleep;
             { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-            @Override public boolean canUse() { admitted = due(); return admitted != null; }
+            private boolean needsMouthFreeForFood() {
+                return carrier.life().nutrition() < HungerDrive.URGENT
+                        && !ours().isEmpty()
+                        && Stow.freeMouth(carrier, "hunger") != null;
+            }
+            @Override public boolean canUse() {
+                admitted = due();
+                return admitted != null || needsMouthFreeForFood();
+            }
             private boolean dangerEndedSleep() {
                 return carrier.isPanicking() || carrier.status().reactions().threat().evidence() != null
                         || carrier.status().reactions().weather().running()
@@ -3011,19 +3023,25 @@ public final class ParentCarry {
             }
             @Override public boolean canContinueToUse() {
                 if (finishingSleep && dangerEndedSleep()) return false;
-                if (due() != null) return true;
+                if (due() != null || needsMouthFreeForFood()) return true;
                 return finishingSleep && carrying() && !(settingDown != null && carrier.motor().current() != settingDown
                         && !settingDown.changed(carrier, setDownHost(), setDownHome(settingDown.child())));
             }
             @Override public boolean requiresUpdateEveryTick() { return true; }
             @Override public void start() {
                 setting = true;
-                finishingSleep = "carrier_sleeping".equals(admitted.getValue());
-                GameplayLog.event(carrier, "family", "carry set down started reason={} child={}", admitted.getValue(), admitted.getKey().getUUID());
+                finishingSleep = admitted != null && "carrier_sleeping".equals(admitted.getValue());
+                if (admitted != null)
+                    GameplayLog.event(carrier, "family", "carry set down started reason={} child={}", admitted.getValue(), admitted.getKey().getUUID());
             }
             @Override public void tick() {
                 var next = due();
                 if (next != null) { tickSetDown(next.getKey(), next.getValue()); return; }
+                if (needsMouthFreeForFood() && carrier.motor().current() == null) {
+                    var stow = Stow.freeMouth(carrier, "hunger");
+                    if (stow != null) carrier.motor().run(owner, stow);
+                    return;
+                }
                 if (finishingSleep && carrying()) tickSetDown(ours().getFirst(), "carrier_sleeping");
             }
             @Override public void stop() {

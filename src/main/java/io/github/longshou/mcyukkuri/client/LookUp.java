@@ -35,7 +35,7 @@ final class LookUp {
 
     /** Hands tip a held body until its face is square to the eyes of the one who holds it; on its way down it comes upright again. */
     private static float toHolder(YukkuriEntity body, float partial) {
-        if (!(body.level().getEntity(body.contactOperator()) instanceof LivingEntity holder)) return 0;
+        if (body.lowered() || !(body.level().getEntity(body.contactOperator()) instanceof LivingEntity holder)) return 0;
         var to = holder.getEyePosition(partial).subtract(body.getPosition(partial).add(0, body.getBbHeight() * .5, 0));
         return Mth.clamp((float) Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())), 0, HELD);
     }

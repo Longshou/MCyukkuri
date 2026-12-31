@@ -2473,20 +2473,25 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
     body_check_verts = []
     water_check_verts = []  # wet hair hangs into the water: a front lock (sideburn, cheek lock) is not held above the waterline
     front_lock_verts = []
+    loose_ends = set()  # joints of the free part of Reimu's brush, which the game bends on the floor (HairPenetrationGateTest measures that)
     authored_bones = set()
     root_bones = set()
     distal_bones = set()
     raw_v = np.array(model['vertices']).reshape(-1, 8)[:, :3]
+    corners = {}  # a corner that several triangles share is measured once
+    for i, at in enumerate(zip(map(tuple, raw_v), map(tuple, model['weights']))): corners.setdefault(at, i)
+    single = set(corners.values())
     for bone, spec in spec_map.items():
         idx, group, parts = appendage_group(model, bone)
         root_bones.add(idx)
         chain = hair_chain_bones(model, bone)
         if chain:
+            loose_ends.update([*BRAID_KEYS['fine_joints'](model, chain)][-BRAID_KEYS['LOOSE']:])
             authored_bones.update(chain)
             distal_bones.update(chain[1:])
         else:
             authored_bones.add(idx)
-        verts = sorted({i for p in parts for i in span(p)})
+        verts = sorted({i for p in parts for i in span(p) if i in single})
         app_verts.extend(verts)
         if group == 'chen_tail':
             # Chen's single-bone tail pivot sits slightly behind the rump (z=6.27 vs body_z=5.90); the short buried
@@ -2501,6 +2506,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
         else:
             water_check_verts.extend(checked)
     app_verts = sorted(set(app_verts))
+    on_floor = np.array([int(model['weights'][i][model['weights'][i][2] > .5]) not in loose_ends for i in app_verts])
     body_check_verts = sorted(set(body_check_verts))
     water_check_verts = sorted(set(water_check_verts))
     front_lock_verts = sorted(set(front_lock_verts))
@@ -2592,7 +2598,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
         by_min, by_max = float(P[body_check_verts, 1].min()), float(P[body_check_verts, 1].max())
         min_y_seen = min(min_y_seen, by_min); max_y_seen = max(max_y_seen, by_max)
         if check_floor:
-            note('app_floor', -float(B[:, 1].min()), t)
+            note('app_floor', -float(B[on_floor, 1].min()), t)
         if water_min_y is not None:
             note('app_water', water_min_y - float(P[water_check_verts, 1].min()), t)
         if front_lock_verts and eye_verts:
@@ -3288,8 +3294,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
         elif 'appendage_keys' in c or 'hair_chain_keys' in c:
             appendage_gate(model, name, samples, tracks, c, height, TOOLS['palette'])
         if 'stick' in c:
-            c = STICK['placed'](TOOLS, model, tracks, c, height)
-            fields['props'] = STICK['stand_stick'](TOOLS, model, samples, tracks, c)
+            c, fields['props'] = STICK['stick_props'](TOOLS, model, samples, tracks, c, height)
         if pair_fields(c): fields['pair'] = pair_fields(c)
         out[name] = {'duration': d, 'loop': c['loop'], 'tracks': tracks,
                      'expression_spans': faces(cfg, c, ident), 'expression_yield': cfg['expression_yield'], **fields}

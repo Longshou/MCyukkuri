@@ -298,7 +298,7 @@
     "certify_bronze": "TN-43",
     "certify_silver_pass": "TN-44",
     "certify_silver_fail": "TN-45",
-    "certify_platinum_talent": "TN-46",
+    "badge_counter_silver": "TN-46",
     "pred_spawn_nest": "PT-01",
     "pred_build_nest": "PT-02",
     "pred_perch_hunt": "PT-03",
@@ -537,8 +537,14 @@
     "cold_stiff_call_player": "FG-31",
     "egress_over": "FG-32",
     "pet_guard_home": "MD-76",
-    "gang_yard_raid": "MD-77",
-    "gang_answers": "MD-78",
-    "spoil_recovery": "MD-79"
+    "pet_touch": "HS-20",
+    "hand_work": "HS-21",
+    "rule_eat_badge": "HS-22",
+    "squeeze_leak": "MD-77",
+    "pet_tidy_teach": "MD-78",
+    "pet_tidy_yard": "MD-79",
+    "gang_yard_raid": "MD-80",
+    "gang_answers": "MD-81",
+    "spoil_recovery": "MD-82"
   }
 }

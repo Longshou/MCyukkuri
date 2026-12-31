@@ -23,8 +23,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Set one held mouth item down at a {@link Site} with the mouth-item clip: she turns to the spot, holds still, and at the clip's
- * {@code release} marker the one item is put on the supported ground and leaves the mouth in the same tick. The site owns the
- * admission, the item's world form there, and how the placement is reported; that form is {@link #released()}.
+ * {@code release} marker the one item is put on the supported ground, or into what the site keeps things in, and leaves the mouth in the
+ * same tick. The site owns the admission, how much goes at once, the item's world form there, and how the placement is reported; that
+ * form is {@link #released()}.
  */
 public final class PlaceMouthItem implements Action {
     public static final String ID = "place_mouth_item";
@@ -38,6 +39,10 @@ public final class PlaceMouthItem implements Action {
         default Feasibility admission(YukkuriEntity body) { return Feasibility.pass(); }
         /** Why the mouth may not let go at {@code mouth}; asked once, at the clip's release marker. */
         Feasibility mouthAt(YukkuriEntity body, Vec3 mouth);
+        /** How much of the held stack goes down at once. */
+        default ItemStack portion(ItemStack held) { return held.copyWithCount(1); }
+        /** Takes the portion into the site itself, a chest, say; false when it goes down as a world form ({@link #release}). */
+        default boolean keeps(YukkuriEntity body, ItemStack portion) { return false; }
         /** The world form of one mouth item at the release point, or null when the spot refuses it; the item leaves the mouth only
          *  when this succeeds. A site whose item lies as a loose stack keeps this. */
         default Entity release(YukkuriEntity body, ItemStack one) { return ItemContact.releaseSupported(body, one, 20); }
@@ -53,6 +58,7 @@ public final class PlaceMouthItem implements Action {
     private long startTick;
     private int ticks;
     private Entity released;
+    private boolean letGo;
 
     public PlaceMouthItem(MouthOccupancy.Purpose purpose, Site site) {
         this.purpose = purpose;
@@ -61,6 +67,9 @@ public final class PlaceMouthItem implements Action {
 
     /** The world form this placement put down, once the item has left the mouth. */
     public Entity released() { return released; }
+
+    /** The item has left the mouth, on to the ground or into the site. */
+    public boolean letGo() { return letGo; }
 
     @Override public String id() { return ID; }
 
@@ -87,6 +96,7 @@ public final class PlaceMouthItem implements Action {
         startTick = body.level().getGameTime();
         ticks = 0;
         released = null;
+        letGo = false;
     }
 
     @Override public Progress tick(YukkuriEntity body) {
@@ -97,18 +107,20 @@ public final class PlaceMouthItem implements Action {
         if (body.position().subtract(site.at()).horizontalDistanceSqr() > 0.01)
             Motor.face(body, SurfaceApproach.yaw(body.position(), site.at()));
         Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), CLIP);
-        if (released == null && ticks >= releaseTick) {
+        if (!letGo && ticks >= releaseTick) {
             var mouth = body.component(YukkuriComponents.MOUTH);
             if (mouth.purpose() != purpose || mouth.items(purpose).isEmpty())
                 return Outcome.of(Reason.NO_CONTACT, 0, "mouth_empty");
             Vec3 mouthPos = MouthPlacement.position(body);
             var mouthAt = site.mouthAt(body, mouthPos);
             if (!mouthAt.ok()) return Outcome.of(mouthAt.reason(), mouthAt.shortfall(), mouthAt.detail());
-            ItemStack one = mouth.stack(purpose).copyWithCount(1);
-            Entity drop = site.release(body, one);
-            if (drop == null) return Outcome.of(Reason.NO_ROOM, 0, "drop_refused");
-            mouth.takeOne(purpose);
-            released = drop;
+            ItemStack portion = site.portion(mouth.stack(purpose));
+            if (!site.keeps(body, portion)) {
+                released = site.release(body, portion);
+                if (released == null) return Outcome.of(Reason.NO_ROOM, 0, "drop_refused");
+            }
+            mouth.take(purpose, portion.getCount());
+            letGo = true;
         }
         if (++ticks >= length) return new Outcome.Done(site.detail());
         return new Running(length - ticks, TravelMode.PASS);

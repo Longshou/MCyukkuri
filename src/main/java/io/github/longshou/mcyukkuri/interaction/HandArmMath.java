@@ -46,6 +46,26 @@ public final class HandArmMath {
         return crouching ? SHOULDER_DY_CROUCH : SHOULDER_DY_STAND;
     }
 
+    /** The height of the hips and of the shoulders over them, in player model blocks. */
+    private static final float HIPS = 12f / 16f, TRUNK = 10f / 16f;
+    /** How far a standing player bends from the hips (radians) for something {@code ahead} blocks before it and {@code up} blocks over the ground. */
+    public static float bendTo(float ahead, float up) {
+        float far = (float) Math.hypot(ahead, (HIPS + TRUNK) * PLAYER_SCALE - up);
+        return clamp((far / ARM_REACH - 1f) * 0.75f, 0.001f, 0.9f);
+    }
+
+    /** A shoulder of a player bent like that: to its right, over the ground and ahead (blocks). */
+    public static Vec bentShoulder(float bend, boolean right) {
+        return new Vec(right ? SHOULDER_X : -SHOULDER_X, (HIPS + TRUNK * (float) Math.cos(bend)) * PLAYER_SCALE, TRUNK * (float) Math.sin(bend) * PLAYER_SCALE);
+    }
+
+    /** The turn of an arm whose hand is {@code to} from its shoulder (right, up, ahead of the trunk), and how much longer than itself it has to be. */
+    public static ArmAngles reaching(Vec to) {
+        var d = unit(to);
+        return new ArmAngles(true, (float) -Math.acos(clamp(-d.y, -1f, 1f)), (float) Math.atan2(d.x, d.z), 0f);
+    }
+    public static float stretch(Vec to) { return Math.max(1f, (float) Math.sqrt(dot(to, to)) / ARM_REACH); }
+
     /** Vanilla HumanoidModel Euler rotations in radians; {@code active == false} leaves that arm untouched. */
     public record ArmAngles(boolean active, float xRot, float yRot, float zRot) {
         public static final ArmAngles OFF = new ArmAngles(false, 0f, 0f, 0f);

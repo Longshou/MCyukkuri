@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.pose.Gush;
+import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
 import io.github.longshou.mcyukkuri.body.WoundKind;
@@ -112,8 +113,12 @@ public final class OperationLife {
     private static final double PLACE_SPEED = .3, CARRY_SPEED = 1;
     /** Ticks a hand takes to lift a body up to where it holds it, and to set it down again (less than half a second). */
     private static final int HAND_TICKS = 9;
+    /** The turn a held pose is synced with while the hand lowers the body to where it is set down. */
+    private static final float LOWERED = 1;
     /** An own pet's gladness at a stroke: the strength of play (EmotionEvent.PLAYED .2), a little under praise (.25). */
     private static final float RUB_JOY = .2f;
+    /** Lifted again within this many ticks of the last hold it still knows the feeling. */
+    private static final int SKY_AGAIN = 1200;
     /** Below this nutrition the gentle sling no longer soothes: it wants to come down (MindLife). */
     public static final float SLING_HUNGER = 20;
     /** Exposed shank beside the embedded tip, in blocks at adult render scale. */
@@ -155,12 +160,23 @@ public final class OperationLife {
     /** Transient E01 rub state: pending post-warning beat during Pose.RUB, 200t warmed-lift window, and once-per-round melt award. */
     private static final int WARM_LIFT_TICKS = 200;
     private AnswerBeat.RubBeat rubFollow;
+    private static final int WARN_HOLDS = 6;
+    /** It drew off from the hand that strokes it now, but not so far gone in fear that it dares not look once the hand has left. */
+    private boolean peeksAfter;
     private long warmedUntil;
     private UUID warmedBy;
     private boolean liftWarmed, meltAwarded;
     /** Flying in the sky, just lifted (runtime only): its whole length, what is left of it, and when a hand last had her. */
     private int skyLeft;
     private long heldAt = -1;
+    /** Whether the last lift was cried out about as flying in the sky: lifted again at once it says something else. */
+    private boolean saidSky;
+    /** A little one taken up only to be kneaded (runtime only): the ticks left of it, where it stood, and whether it goes back there by itself. */
+    private int kneading;
+    private Vec3 kneadedFrom;
+    private boolean goesBack;
+    /** Ticks after a little one is taken up at which the other hand sets out to it. */
+    private static final int KNEAD_AFTER = 8;
     /** How a long hold wears on the held one, what it does about it and when it next weighs it (runtime only). */
     private final HeldCourse course = new HeldCourse();
     private HeldCourse.Own doing = HeldCourse.Own.ASK;
@@ -305,6 +321,11 @@ public final class OperationLife {
         entity.body().syncSqueezeMarksNow();
         entity.syncOperation(pose.name(),0);
     }
+    /** How much it fears the one holding it (0..1): its owner by its dread of that owner, anyone else by what it has learnt of them. */
+    private float fearOf(Entity actor){
+        return entity.pet().ownedBy(actor.getUUID())&&entity.pet().isPet()?(float)SocialDisposition.ownerDread(entity,actor.getUUID())
+                :entity.life().personality().fear(actor.getUUID())/100f;
+    }
     private void resolveGripSites(LivingEntity actor){
         boolean leftMain=actor instanceof Player p&&p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
         float pitchRad=actor.getXRot()*(float)(Math.PI/180.0);
@@ -314,6 +335,7 @@ public final class OperationLife {
     private void squeeze(){
         // What it still showed about being lifted ends under the pressing hand.
         entity.cancelReaction(); // a squeeze shows at once, whatever face was held before
+        kneading=0;
         skyLeft=0;
         pose=Pose.GRIP;squeezeTicks=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;squeezed=true;
         if(loadedOperator() instanceof LivingEntity actor)resolveGripSites(actor);
@@ -327,9 +349,14 @@ public final class OperationLife {
         if(!limpInHand)ease();
         // Set down before it knew the hand: the wonder ends here, not at the bottom of the way down.
         endWonder();
-        setDown=pose==Pose.LIFT||limpInHand?pointedSpot(player):null;
-        lowering=0;
-        entity.syncOperationOperator(-1);
+        lower(player,pose==Pose.LIFT||limpInHand?pointedSpot(player):null);
+    }
+    /** The hand lowers what it holds to this place; without one it drops from the hand. */
+    private void lower(Player player,Vec3 spot){
+        setDown=spot;
+        lowering=kneading=0;
+        // The hand stays on it until it stands: it is only on its way down now.
+        entity.syncOperation(pose.name(),LOWERED);
         HandHold.tell(entity,operator,HandHold.Lasting.NONE);
         GameplayLog.event(entity,"interaction","let go; actor={} pose={} limp={} elapsed={} at={}",operator,pose,limpInHand,elapsed,setDown==null?"in_place":setDown);
         if(setDown==null)end("released");
@@ -584,14 +611,31 @@ public final class OperationLife {
             case RUB -> {
                 // A carried pet is stroked where it is held: the stroke's own pose would be a second owner of the body.
                 boolean carried = pose == Pose.LIFT;
-                if(carried){stroked(player);soothed(player);}
+                // Too small for the hand to stroke on the ground: it is taken up and kneaded in the palm.
+                if(!carried&&fitsInHand()&&InteractionDispatch.refusal(player,entity,CareAction.LIFT)==null){
+                    var stood=entity.position();
+                    if(!perform(player,CareAction.LIFT))yield false;
+                    kneading=KNEAD_AFTER+HandTouch.Kind.KNEAD.total();
+                    kneadedFrom=stood;
+                    goesBack=true;
+                    yield true;
+                }
+                // Stroked again in the hand it is to stay there.
+                if(carried){stroked(player);soothed(player);goesBack=false;}
                 else if(!begin(player,Pose.RUB,40,null))yield false;
                 var damp = entity.life().personality().talkDamped(player.getUUID(), true);
                 float factor = damp.factor();
                 if(factor>0)entity.mind().easeScaled(Math.abs(EmotionEvent.COMFORTED.delta()),factor,"warm",player.getUUID());
                 // A stroke on a pet that denied drops the matter; otherwise it answers a penance, or plays the E01 reaction beat.
                 var conscience=entity.pet().conscience();
-                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))rubKindness(player,damp,carried);
+                // One that is being forgiven, or is still sore, takes the hand by how much it dreads its owner.
+                float welcome=welcome(player);
+                if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player)){
+                    var beat=rubKindness(player,damp,carried);
+                    if(beat!=null)welcome=beat.welcome();
+                }
+                peeksAfter=!carried&&welcome<=-.5f&&welcome>-1;
+                HandHold.touch(entity,player,carried&&fitsInHand()?HandTouch.Kind.KNEAD:HandTouch.Kind.STROKE,welcome,ItemStack.EMPTY);
                 entity.pet().conscience().treatedBy(player,Penance.Verdict.FORGIVEN,false);
                 // A stroke settles a quarrel this pet started, and housemates who see the hand busy with it may be jealous.
                 entity.social().ownerVerdict(player,"rub");
@@ -601,6 +645,7 @@ public final class OperationLife {
             case FLICK -> {
                 entity.pet().conscience().judged(player,Penance.Verdict.PUNISHED,true);
                 if(!strike(player,FLICK_DAMAGE,WoundShape.NONE,true))yield false;
+                HandHold.touch(entity,player,HandTouch.Kind.FLICK,-.6f,ItemStack.EMPTY);
                 // A held body takes the blow where it hangs: it is not knocked loose and the hold goes on.
                 if(!restrained()){
                     var away=entity.position().subtract(player.position()).multiply(1,0,1).normalize();
@@ -703,14 +748,17 @@ public final class OperationLife {
         var clip=muffled?YukkuriAction.LOOK_AROUND:YukkuriAction.JOY_HOP;
         // The lift is the hand's act, whoever's hand it is: its shout cuts prior lines and ignores gaps/chorus.
         entity.ownerAction();
-        entity.reflexReaction(clip,face,"airborne",ticks);
+        // Taken up once more while it still knows the feeling, it does not cry the same again.
+        boolean again=saidSky&&since>=0&&since<SKY_AGAIN;
+        saidSky=!again;
+        entity.reflexReaction(clip,face,"lifted_sky",again?"again":"plain",ticks);
         skyLeft=ticks;
         GameplayLog.event(entity,"interaction","flying; actor={} ticks={} since_held={} face={} clip={} muffled={}",
                 operator,ticks,since,face,clip.id(),muffled);
     }
     /** The wonder leaves the face at once; whatever the body feels, or the hand has since done to it, shows. */
     private void endWonder(){
-        if(skyLeft>0&&entity.reactingTo("airborne"))entity.cancelReaction();
+        if(skyLeft>0&&entity.reactingTo("lifted_sky"))entity.cancelReaction();
     }
     /**
      * What the body makes of the hand holding it: an owned pet (past newcomer settling) by its own numbers and its relation, any other
@@ -718,7 +766,8 @@ public final class OperationLife {
      */
     private void takenUp(Player player){
         if (entity.life().groggy()) return;
-        if (entity.pet().ownedBy(player.getUUID()) && entity.pet().isPet()) {
+        if (kneading > 0) kneadKindness(player);
+        else if (entity.pet().ownedBy(player.getUUID()) && entity.pet().isPet()) {
             if (!entity.pet().care().newcomerBeats(player)) {
                 var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PICKED_UP,
                         ownerHandSubject(entity, player.getUUID(), liftWarmed));
@@ -730,13 +779,37 @@ public final class OperationLife {
         // The first answer is heard out before the hold begins to wear on it.
         beatAt = entity.level().getGameTime() + BEAT_EVERY;
     }
+    /** Whether it fits in one hand: such a one is kneaded in the palm where a bigger one is stroked. */
+    private boolean fitsInHand(){return entity.growthScale()*entity.getScale()<SqueezeDeform.TWO_HAND_SCALE;}
+    /** How one takes a hand it has not answered yet: by how much it dreads its owner, or a stranger. */
+    private float welcome(Entity player){return (float)Math.clamp(.5-1.6*SocialDisposition.ownerDread(entity,player.getUUID()),-1,1);}
+    /** The kneading of one taken up for it: the other hand comes, and when it is over the little one goes back to where it stood unless more was done with it. */
+    private void tickKnead(Player player){
+        if(--kneading==HandTouch.Kind.KNEAD.total())HandHold.touch(entity,player,HandTouch.Kind.KNEAD,welcome(player),ItemStack.EMPTY);
+        if(kneading>0||!goesBack)return;
+        var spot=kneadedFrom.distanceToSqr(player.position())<=SET_DOWN_REACH*SET_DOWN_REACH
+                &&entity.level().noCollision(entity,entity.getDimensions(entity.getPose()).makeBoundingBox(kneadedFrom).deflate(.01))?kneadedFrom:pointedSpot(player);
+        // Nowhere to put it: it stays in the hand until the player says where.
+        if(spot!=null)lower(player,spot);
+    }
+    /** What it says to being kneaded: it giggles with a hand it likes and squeals in one it does not. */
+    private void kneadKindness(Player player){
+        stroked(player);soothed(player);
+        var damp=entity.life().personality().talkDamped(player.getUUID(),true);
+        if(damp.factor()>0)entity.mind().easeScaled(Math.abs(EmotionEvent.COMFORTED.delta()),damp.factor(),"warm",player.getUUID());
+        var conscience=entity.pet().conscience();
+        if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player))rubKindness(player,damp,true);
+        conscience.treatedBy(player,Penance.Verdict.FORGIVEN,false);
+        entity.social().ownerVerdict(player,"rub");
+        OwnerAttention.attends(entity,player);
+    }
     /**
      * A stroke that no penance took (E01): during an aftermath it lifts the recovery ladder one rung; otherwise its
-     * face, bounded clip and optional pre-warning beat are split by the pet's own numbers and {@code "warm"} fatigue.
+     * face, bounded clip and optional pre-warning beat are split by the pet's own numbers and {@code "warm"} fatigue. Null: the ladder answered.
      */
-    private void rubKindness(Player player, Sweetness.Damp damp, boolean carried) {
+    private AnswerBeat.RubBeat rubKindness(Player player, Sweetness.Damp damp, boolean carried) {
         var feeling = entity.mind().feeling();
-        if (feeling.soothed(EmotionCourse.Kindness.RUB) != null) return;
+        if (feeling.soothed(EmotionCourse.Kindness.RUB) != null) return null;
         boolean owned = entity.pet().ownedBy(player.getUUID());
         boolean canMelt = owned && !carried && !entity.isPassenger() && !entity.isInWaterOrBubble()
                 && !entity.life().isSleeping()
@@ -769,11 +842,15 @@ public final class OperationLife {
         }
         rubFollow = null;
         if (carried) {
-            if (entity.showReaction(beat.face(), beat.line(), FaceRules.Tier.MEDIUM, player))
-                entity.beat("pet_rub_" + beat.branch(), beat.line());
+            String line = !fitsInHand() || mouthFull ? beat.line() : beat.welcome() >= .35f ? "kneaded_glad" : beat.welcome() <= -.3f ? "kneaded_squeal" : beat.line();
+            // The gladness just begun shows itself, and would keep the answer to the hand back: that comes first, but for pain, fright and loss.
+            boolean shown = !entity.strongMoment();
+            if (shown) entity.forceReaction(beat.face(), line, FaceRules.Tier.MEDIUM, player);
+            else shown = entity.showReaction(beat.face(), line, FaceRules.Tier.MEDIUM, player);
+            if (shown) entity.beat("pet_rub_" + beat.branch(), line);
         } else if (beat.hasWarning()) {
-            // +1 tick so reactionTicks stays >0 on the tick Pose.RUB hands over to the follow-up clip with no 1-tick gap.
-            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + 1, FaceRules.Tier.MEDIUM, player)) {
+            // It holds until the answer takes over: a gap between the two would show the plain smile of a stroke.
+            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + WARN_HOLDS, FaceRules.Tier.MEDIUM, player)) {
                 rubFollow = beat;
                 entity.beat("pet_rub_warn_" + beat.branch(), "");
             }
@@ -787,6 +864,7 @@ public final class OperationLife {
                 beat.hasWarning() ? beat.warnClip().id() + ":" + beat.warnFace() : "none",
                 round2(damp.fBefore()), round2(damp.factor()), round2(stats.dread()),
                 stats.attachment(), stats.boldness(), crouching, canMelt, beat.melted(), beautyHat, mouthFull, player.getUUID());
+        return beat;
     }
     /** Plain praise that lands (not already soothed, E02): range-shifted pet_praised beat, clip and repeat deepening. */
     private void praiseKindness(Player player, float fBefore){
@@ -853,7 +931,7 @@ public final class OperationLife {
         stopForContact(actor, rough, "contact");
         if (next != Pose.ROLL) entity.component(YukkuriComponents.BODY_ROLL).stop("operation");
         if ((next == Pose.LIFT || next == Pose.GRIP) && !inHand()) takeHold();
-        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=0;squeezeTicks=lowering=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();anchorYaw=entity.bodyYaw();
+        pose=next;operator=actor.getUUID();remaining=duration;elapsed=skyLeft=kneading=0;squeezeTicks=lowering=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;squeezed=next==Pose.GRIP;setDown=null;turn=abrasion=0;anchor=last=entity.position();anchorYaw=entity.bodyYaw();
         rollAction=null;rollStarted=false;
         ceiling=support;
         attachedWound=wound==null?null:wound.id();
@@ -957,7 +1035,16 @@ public final class OperationLife {
                         :InteractionDispatch.reachRefusal(actor,entity,InteractionDispatch.TOOL_REACH))!=null){end("operator_unreachable");return;}
         // A hand that holds a body carries it through water and fire too: where it goes is the player's doing.
         if(!inHand()&&(entity.isInWaterOrBubble()||entity.isOnFire())){end("danger");return;}
-        if(remaining!=OperationRules.UNTIL_LET_GO&&--remaining<=0){end("timeout");return;}
+        if(remaining!=OperationRules.UNTIL_LET_GO&&--remaining<=0){
+            boolean peeks=pose==Pose.RUB&&peeksAfter;
+            end("timeout");
+            if(peeks&&entity.showReaction("shy_peek","",FaceRules.Tier.MEDIUM,actor)){
+                // The hand is gone: it turns to who that was and risks a look up.
+                entity.pet().conscience().attend(actor,FaceRules.Tier.SHORT.hi);
+                entity.beat("pet_rub_peek","");
+            }
+            return;
+        }
         if(attachedWound!=null&&!entity.body().hasWound(attachedWound)){end("wound_closed");return;}
         if ((switch (pose) {
             case WRAPPED, HOOK, BOX, VIBRATE, ASSIST, GRIP, ROLL -> true;
@@ -989,11 +1076,11 @@ public final class OperationLife {
         if(pose==Pose.RUB){
             // The stroke holds within the same hand reach it started at (the operator check above), like every other hand action.
             if(entity.life().hasUrgentNeed()||entity.isPanicking()){end();return;}
-            if(rubFollow!=null&&elapsed==rubFollow.warnTicks()){
-                var follow=rubFollow;
+            // The answer comes once the face before it has been read, which may take a tick or two longer than the warning itself.
+            if(rubFollow!=null&&elapsed>=rubFollow.warnTicks()
+                    &&entity.showReaction(rubFollow.clip(),rubFollow.face(),rubFollow.line(),rubFollow.clipTicks(),FaceRules.Tier.MEDIUM,actor)){
+                entity.beat("pet_rub_"+rubFollow.branch(),rubFollow.line());
                 rubFollow=null;
-                if(entity.showReaction(follow.clip(),follow.face(),follow.line(),follow.clipTicks(),FaceRules.Tier.MEDIUM,actor))
-                    entity.beat("pet_rub_"+follow.branch(),follow.line());
             }
             if(elapsed==30)stroked((Player)actor);
         }
@@ -1024,11 +1111,15 @@ public final class OperationLife {
             // In the hand its face is to the one who holds it, wherever that one turns.
             Motor.face(entity,actor.getYRot()+180);
             if(pose==Pose.NONE)return;
-            if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
-                entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,
-                        pose==Pose.GRIP?"squeezed":"sudden_lift", "handling", 120L);
+            // Snatched up it startles; a soft hold does not: taken into the palm to be kneaded, or lifted by an owner it takes the hand of gladly.
+            if(elapsed==1&&pose==Pose.LIFT&&kneading==0&&!(entity.pet().ownedBy(actor.getUUID())&&welcome(actor)>0))
+                entity.mind().senseStimulus(0.72f, 0.90f, false, "sudden_lift", "handling", 120L);
+            if(kneading>0&&pose==Pose.LIFT){
+                tickKnead((Player)actor);
+                if(setDown!=null)return;
+            }
             if(skyLeft>0&&--skyLeft==0){
-                if(entity.reactingTo("airborne"))entity.cancelReaction();
+                if(entity.reactingTo("lifted_sky"))entity.cancelReaction();
                 // A hand that is squeezing by now has its own answer; otherwise the lift gets the one it is owed.
                 if(pose==Pose.LIFT){
                     // What it says now answers the hand: the "flying" line, heard long enough by now, does not swallow it.
@@ -1047,18 +1138,20 @@ public final class OperationLife {
             {
                 var p = entity.life().personality();
                 boolean own = entity.pet().ownedBy(actor.getUUID()) && entity.pet().isPet();
-                float fear = own ? (float) SocialDisposition.ownerDread(entity, actor.getUUID()) : p.fear(actor.getUUID()) / 100f;
+                float fear = fearOf(actor);
                 float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                 float energyRatio = entity.life().energy() / 100f;
                 float pain = Math.clamp((1f - healthRatio) + (pose == Pose.GRIP ? SqueezeMarks.pressForce(squeezeTicks) * 0.55f : 0f), 0f, 1f);
-                var sm = SqueezeStruggle.compute(new SqueezeStruggle.Inputs(
+                // Giving way under the hand it stops fighting it: all it has is going into holding on, and then it cannot.
+                var sm = entity.mind().givingWay() ? SqueezeStruggle.Motion.NONE : SqueezeStruggle.compute(new SqueezeStruggle.Inputs(
                         true, pose == Pose.GRIP, entity.isAlive(), entity.body().dying(),
                         entity.life().isSleeping(), entity.coldStiff(),
                         fear, pain, p.boldness(), p.selfControl(), healthRatio, energyRatio));
                 entity.body().setSqueezeStruggle(sm.intensity(), SqueezeStruggle.styleFlags(sm));
                 if (pose == Pose.GRIP && entity.isAlive() && !entity.body().dying()) {
                     boolean glazing = SqueezeMarks.isSqueezeGlazing(healthRatio, entity.body().wounds());
-                    if (squeezeTicks % 16 == 0) {
+                    // The hand's grimaces stand back while the bladder has the face: holding it in, the flow and what it makes of it.
+                    if (squeezeTicks % 16 == 0 && entity.mind().leakFace().isEmpty()) {
                         if (glazing) entity.showReaction("glazed_teary", "", FaceRules.Tier.SHORT, actor);
                         else if (sm.active()) entity.showReaction(sm.gritTeeth() ? "squeezed_frown" : "squeezed_sob", "", FaceRules.Tier.SHORT, actor);
                     }
@@ -1073,11 +1166,14 @@ public final class OperationLife {
             }
             if (pose == Pose.GRIP) {
                 squeezeTicks++;
+                float force = SqueezeMarks.pressForce(squeezeTicks);
+                if (force >= 1f && squeezeTicks % 4 == 0 && entity.isAlive() && !entity.body().dying()
+                        && entity.mind().senseSqueeze(force, squeezeTicks, fearOf(actor), entity.level().getGameTime() - elapsed, operator))
+                    entity.body().setSqueezeStruggle(0f, 0);
                 if (gripSites.isEmpty()) resolveGripSites(actor);
                 if (gripSites.isEmpty()) {
                     if (squeezeTicks % 40 == 0) strike(actor, 1, WoundShape.BLUNT);
                 } else {
-                    float force = SqueezeMarks.pressForce(squeezeTicks);
                     double ws = entity.growthScale() * entity.getScale();
                     boolean deibu = (entity.subspeciesFlags() & SubspeciesLife.DEIBU_FLAG) != 0;
                     float softness = SqueezeMarks.softness(ws, deibu);
@@ -1140,8 +1236,8 @@ public final class OperationLife {
                         if (gushFaceTicks > 0) gushFaceTicks--;
                         float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                         float vomitTrait = io.github.longshou.mcyukkuri.entity.SpeciesTraits.of(entity.getVariant()).vomit();
-                        // Nothing gathers behind a mouth that is still emptying.
-                        if (gushFaceTicks == 0) vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
+                        // Nothing gathers behind a mouth that is still emptying, nor in a body clenched to hold its water.
+                        if (gushFaceTicks == 0 && !entity.mind().givingWay()) vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
                         float cheekFill = gushFaceTicks > 0 ? 0f : SqueezeMarks.cheekFillFor(vomitBuildup);
                         entity.body().setSqueezeCheekFill(cheekFill);
                         if (vomitBuildup >= 1f) {
@@ -1515,7 +1611,7 @@ public final class OperationLife {
         // Still in the air: it never took the hand for what it is, so there is no being put down to answer either.
         boolean midAir = skyLeft > 0;
         endWonder();
-        skyLeft = 0;
+        skyLeft = kneading = 0;
         if (inHand()) heldAt = entity.level().getGameTime();
         boolean wasLimp = limpInHand;
         limpInHand = false;
@@ -1648,6 +1744,7 @@ public final class OperationLife {
         hatMotion = "HAT_REMOVE";
         hatTicks = takeLift;
         entity.syncHatMotion(hatMotion, 0);
+        if (!inHand()) HandHold.touch(entity, player, HandTouch.Kind.DRESS, -.2f, ItemStack.EMPTY);
         if (!active()) begin(player, Pose.HAT_REMOVE, takeLift + 2, null);
         else if (remaining < takeLift + 2) remaining = takeLift + 2;
         GameplayLog.event(entity, "headwear", "hat motion={} player={} hold={} stage=lift", hatMotion, player.getUUID(), pose());
@@ -1728,6 +1825,7 @@ public final class OperationLife {
         if(WornHatGeometry.ornament(entity.assetId())==null)return;
         hatMotion=returning?"HAT_RETURN":"HAT_REMOVE";hatTicks=HAT_TICKS;
         entity.syncHatMotion(hatMotion,0);
+        if(!inHand())HandHold.touch(entity,player,HandTouch.Kind.DRESS,returning?.3f:-.2f,returning?new ItemStack(ModItems.accessoryFor(entity)):ItemStack.EMPTY);
         if(pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN)end();
         if(!active())begin(player,returning?Pose.HAT_RETURN:Pose.HAT_REMOVE,HAT_TICKS,null);
         GameplayLog.event(entity,"headwear","hat motion={} player={} hold={}",hatMotion,player.getUUID(),pose());

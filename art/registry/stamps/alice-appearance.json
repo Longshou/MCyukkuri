@@ -48,7 +48,6 @@
     "standards/yukkuri-library/assembled/alice/textures/remains_frozen.png",
     "standards/yukkuri-library/assembled/alice/textures/remains_natural.png",
     "standards/yukkuri-library/assembled/alice/textures/remains_offered.png",
-    "standards/yukkuri-library/assembled/alice/textures/remains_retained.png",
     "standards/yukkuri-library/assembled/alice/textures/remains_sick.png",
     "standards/yukkuri-library/assembled/alice/textures/remains_starved.png",
     "standards/yukkuri-library/assembled/alice/textures/remains_stem_fruit.png",
@@ -68,12 +67,12 @@
   ],
   "reads": {
     "buckets": {
-      "art/source/adult-states/": "e6715662de3961ac883340ffc459f9816823b1e4a7422cfb07f8447af4e288b3",
+      "art/source/adult-states/": "60cb0f12c6f5fce5834cfb147671a7ae91e8ce193d6cdf77eaca24005d4f405f",
       "art/source/placement-fit/swatches/": "4ceeb8349dc17d7d56e887ab0872949f631214244684ecd2a97d4e6e21710abf",
       "art/source/rounded-runtime/alice/textures/": "290ab88a34e62f771509f71cd0af5d3ee528c2caa6516e008fdeb06c4bec060b",
       "src/main/resources/assets/mcyukkuri/textures/": "36a3b48e6bdbe1600d3c61250c2fed321742b54489f0e7a3acb8b6f5966c0c15",
-      "standards/yukkuri-library/": "1eab733f916bf1d040ced036031927c41c10d16442275e94ac3f60582659749d",
-      "standards/yukkuri-library/assembled/alice/textures/": "218d2c0eaa0c434400167f8e0879caabf2951ff4ab2beec772f8c8f76fde133d",
+      "standards/yukkuri-library/": "592ae5d924d45c2b79f06f5bb9a383af8fcc381b962e693e888d8dd497d5300b",
+      "standards/yukkuri-library/assembled/alice/textures/": "12743561824270381a23f6f1094ab29c90167a83bd18e201ed09bc0a3a4a8b68",
       "standards/yukkuri-library/bindings/": "8910bb210602f29c7767e71981183b49ed7df9e780f3224e9f06bbb56804e663",
       "standards/yukkuri-library/body-standard/features/alice-hakkei/": "1aa0c965c7936469ae9e73584d451891354ee879d23a5081bc3f7433559a8bd4",
       "standards/yukkuri-library/characters/": "f5030c2fd20cc8721abc423adf13ac160a0f73db8ab50aafd2787c5d83e21234",
@@ -81,13 +80,13 @@
       "standards/yukkuri-library/drafts/rapem-alice/overlays/": "36d8e671cfe7ef0ae2927000e7b609933c11fda62d25a8e459f69fc239036df7",
       "standards/yukkuri-library/drafts/rapem-alice/preview/": "f9a49b41235cc8502a2d9bf633da31ccd6bf73042a47bb5280a815458597785c",
       "standards/yukkuri-library/drafts/rapem-alice/variant/": "36e672fa123cdcc40bc940000e758b100b8f793aaab6b8b7cde3312a0c48b74f",
-      "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
-      "standards/yukkuri-library/provenance/": "24c92bdf82f8cc0f9703e2d392ae8a131a2a5d9b9f1a7718605b675f805765ce",
+      "standards/yukkuri-library/expressions/": "24e0ebd41654dcc14325b1b81442ee782ac50f968afefb90886270a2a38bdbf5",
+      "standards/yukkuri-library/provenance/": "b39438b2994eb598b56082bda2b089b346ce6e939c558ce3c03545457aab8828",
       "standards/yukkuri-library/tools/": "9eb72f4f51d2c5d2cfb9478c07307100c31703d5c3954f06d44bc38008a23c17"
     }
   },
   "listed": {
-    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "8cf59c834bf5",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "0b06885e5f81",
     "standards/yukkuri-library/assembled/alice/textures": "f3970adebd06",
     "standards/yukkuri-library/drafts/rapem-alice/variant": "f0b536d137d8"
   },

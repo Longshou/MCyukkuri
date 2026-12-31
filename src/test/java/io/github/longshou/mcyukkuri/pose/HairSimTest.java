@@ -29,14 +29,17 @@ class HairSimTest {
     record Rig1(String id, String[] names, float[][] pivots, float[] hand, float[] end, float[] half) {}
 
     static final String[] TUFTED = {"hand_right_lock_1", "hand_right_lock_2", "hand_right_lock_3", "hand_right_lock_4", "hand_right_tip", "hand_right_tip_2"};
-    static final Rig1 REIMU = new Rig1("reimu", TUFTED,
-            new float[][]{{6.93f, 7.8f, -3.11f}, {6.93f, 6.55f, -3.29f}, {6.93f, 5.25f, -3.31f}, {6.93f, 4, -3.38f}, {6.93f, 1.75f, -3.52f}, {6.93f, 1.13f, -3.52f}},
-            new float[]{6.93f, 9.33f, -3.15f}, new float[]{6.93f, .52f, -3.52f}, new float[]{.53f, .68f});
     static final Rig1 PATCHOULI = new Rig1("patchouli", TUFTED,
             new float[][]{{7.23f, 7.45f, -4.42f}, {7.79f, 5.5f, -4.89f}, {8.37f, 3.55f, -5.31f}, {8.69f, 1.9f, -5.62f}, {8.65f, .8f, -6.27f}, {8.75f, .39f, -7.18f}},
             new float[]{6.93f, 9.33f, -3.15f}, new float[]{8.9f, .05f, -7.6f}, new float[]{.8f, .8f});
+    /** Reimu's lock on its fine joints (standards/yukkuri-library/body-standard/features/hair-chains/author.py: STRANDS). */
+    static final Rig1 REIMU = new Rig1("reimu",
+            new String[]{"hand_right_strand_1", "hand_right_strand_2", "hand_right_strand_3", "hand_right_strand_4", "hand_right_strand_5", "hand_right_strand_6", "hand_right_strand_7", "hand_right_strand_8", "hand_right_strand_9"},
+            new float[][]{{6.62f, 7.70f, -3.12f}, {6.76f, 6.85f, -3.20f}, {6.90f, 6.05f, -3.32f}, {7, 5.25f, -3.47f}, {7.07f, 4.45f, -3.64f}, {7.12f, 3.70f, -3.82f}, {7.15f, 2.95f, -4}, {7.16f, 1.95f, -4.21f}, {7.11f, 1.10f, -4.38f}},
+            new float[]{6.93f, 9.33f, -3.15f}, new float[]{7.10f, .3f, -4.45f}, new float[]{.6f, .7f});
+    static final Rig1[] RIGS = {REIMU, PATCHOULI};
     /**
-     * Reimu's tuft as first rigged, with the profile it had: three joints in the 1.2 units under the cuff (segments 0.6, 0.4 and
+     * Reimu's old tuft as first rigged, with the profile it had: three joints in the 1.2 units under the cuff (segments 0.6, 0.4 and
      * 0.1 long on hair 1.1 wide) and the softest joints of the chain. The control of {@link #tuftTurnsNoFasterThanTheLock}.
      */
     static final Rig1 SHORT_TUFT = new Rig1("reimu",
@@ -46,7 +49,7 @@ class HairSimTest {
     static final HairSim.Profile SOFT_TUFT = new HairSim.Profile(
             new float[]{10.2f, 6.8f, 5.1f, 3.8f, 3.4f, 2.55f, 2.04f, 1.785f}, new float[]{1.3f, 1.28f, 1.22f, 1.22f, 1.22f, 1.15f, 1.15f, 1.15f},
             new float[]{12, 25, 30, 35, 25, 55, 55, 60}, new float[]{0, 0, .01f, .015f, .015f, .01f, 0, 0},
-            3, 1, 10, 8, 6, .7f, .5f, 0);
+            3, 1, .7f, .5f, 0);
 
     static Rig.Bone[] bones(Rig1 r) {
         var b = new Rig.Bone[3 + r.names.length];
@@ -181,7 +184,7 @@ class HairSimTest {
         // The light feel: hardly any overshoot, no reversal, settled within 10% and 2% in time, the end crossing half the step
         // after the root (never before it), and a static drop that reads as weight without sagging like a rope.
         record Target(Rig1 rig, float settle10, float settle2, float onsetMax, float dropMin, float dropMax) {}
-        for (var t : new Target[]{new Target(REIMU, .5f, .65f, .3f, .25f, .6f), new Target(PATCHOULI, .2f, .3f, .1f, .25f, .6f)}) {
+        for (var t : new Target[]{new Target(REIMU, .5f, .65f, .3f, .25f, 1.2f), new Target(PATCHOULI, .2f, .3f, .1f, .25f, .6f)}) {
             var r = step(t.rig, false);
             report(t.rig.id, r);
             String at = t.rig.id + ": " + r;
@@ -195,7 +198,7 @@ class HairSimTest {
     @Test
     void farLocksKeepTheFeel() {
         // Coarse substeps (HairLod.Level.COARSE): still no rebound, settled within a quarter second of the full-detail lock.
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var fine = step(rig, false);
             var coarse = step(rig, true);
             report(rig.id + " coarse", coarse);
@@ -208,7 +211,7 @@ class HairSimTest {
     @Test
     void rootDrivesTheEndFollowsLate() {
         // While the root turns, the end lags it, and the joint below the root has covered more of its way than the end.
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var sim = sim(rig);
             var s = settle(sim, rig);
             var pivot = new Vector3f(rig.hand[0], rig.hand[1], rig.hand[2]);
@@ -236,7 +239,7 @@ class HairSimTest {
     void impulseDiesOut() {
         // Root snap 15 deg out and back in 0.15 s: 0.9 s later the end's peak-to-peak motion is under 10% of its peak swing (a
         // thick lock dragged on the floor may stay where friction holds it; that is not motion).
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var sim = sim(rig);
             var s = settle(sim, rig);
             var pivot = new Vector3f(rig.hand[0], rig.hand[1], rig.hand[2]);
@@ -281,7 +284,7 @@ class HairSimTest {
     @Test
     void worldMotionTrailsSwingsOnceAndRests() {
         // The end trails the slide, swings past at most once when the body stops (within 15% of the slide), then rests.
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var r = slide(rig);
             String at = rig.id + " trail/swing/reversals/still " + Arrays.toString(r);
             System.out.println("HairSim slide " + at);
@@ -314,17 +317,18 @@ class HairSimTest {
     @Test
     void aTurnLeavesAHintOfSoftnessNotABounce() {
         // Feeling the whole turn, Reimu's lock trailed 8 degrees and flicked 5 past its line when the body stopped.
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
-            var r = quarterTurn(rig);
-            System.out.println("HairSim quarter turn " + rig.id + " lag/past " + Arrays.toString(r));
-            assertTrue(r[0] > 1 && r[0] < 5 && r[1] < 1.5f, rig.id + " " + Arrays.toString(r));
-        }
+        // Her long sleeve trails farther than Patchouli's thick hair, and neither passes its line by much.
+        float[] sleeve = quarterTurn(REIMU), thick = quarterTurn(PATCHOULI);
+        String at = "HairSim quarter turn lag/past: reimu " + Arrays.toString(sleeve) + " patchouli " + Arrays.toString(thick);
+        System.out.println(at);
+        assertTrue(thick[0] > 1 && thick[0] < 5 && thick[1] < 1.5f, at);
+        assertTrue(sleeve[0] > 1.5f * thick[0] && sleeve[0] < 12 && sleeve[1] < 1.5f, at);
     }
 
     @Test
     void aSquashedBodyTurnsRoundWithoutAJolt() {
         // Read with its scale in it, the turn of the body jumped at 120 degrees and the lock flicked a third of a unit in one frame.
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) for (int way = -1; way <= 1; way += 2) {
+        for (var rig : RIGS) for (int way = -1; way <= 1; way += 2) {
             var sim = sim(rig);
             var s = sim.state();
             Vector3f last = null, step = null;
@@ -346,7 +350,7 @@ class HairSimTest {
     void freeSwingDiesDown() {
         // Released from 50 deg out with the root fixed: after the fastest moment each burst of speed is smaller than the last, and
         // it comes to rest.
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var sim = sim(rig);
             var s = sim.state();
             sim.step(s, pose(rig, 50, 0), 0, null);
@@ -372,7 +376,7 @@ class HairSimTest {
     @Test
     void frameRateIndependent() {
         // The same one-second input at 20, 60 and 144 frames a second ends within 0.05 units (each from 2 s of settled rest).
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             BiFunction<Float, HairSim, Vector3f> run = (fps, sim) -> {
                 var s = settle(sim, rig);
                 int frames = Math.round(fps);
@@ -392,7 +396,7 @@ class HairSimTest {
 
     @Test
     void deterministic() {
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var runs = new Vector3f[2];
             for (int n = 0; n < 2; n++) {
                 var sim = sim(rig);
@@ -437,34 +441,33 @@ class HairSimTest {
 
     @Test
     void tuftTurnsNoFasterThanTheLock() {
-        // Through hops and snaps the tuft under Reimu's cuff (segments 6 and 7) turns about as fast as the lock above it. The
-        // tuft as first rigged (three short soft segments) twitched several times faster: that was the flicker at her lock end.
+        // Through hops and snaps the brush below Reimu's sleeve (segments 8 to 10) turns about as fast as the sleeve above it. Her tuft
+        // as first rigged (three short soft segments) twitched several times faster: that was the flicker at her lock end.
         var now = turns(REIMU, HairSim.SIDEBURN);
         var short3 = turns(SHORT_TUFT, SOFT_TUFT);
         System.out.println("HairSim turns reimu " + Arrays.toString(now) + " short soft tuft " + Arrays.toString(short3));
         float lock = 0;
-        for (int k = 1; k <= 5; k++) lock = Math.max(lock, now[k]);
-        float tuft = Math.max(now[6], now[7]), shortTuft = Math.max(short3[6], Math.max(short3[7], short3[8]));
+        for (int k = 1; k <= 7; k++) lock = Math.max(lock, now[k]);
+        float tuft = Math.max(now[8], Math.max(now[9], now[10])), shortTuft = Math.max(short3[6], Math.max(short3[7], short3[8]));
         assertTrue(tuft <= 2 * lock, "tuft " + tuft + " deg/frame, lock " + lock);
         assertTrue(shortTuft > 3 * tuft, "the short soft tuft twitches: " + shortTuft + " against " + tuft);
     }
 
     @Test
     void restingLockKeepsItsShape() {
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var sim = sim(rig);
             var s = settle(sim, rig);
             var posed = sim.state();
             sim.step(posed, pose(rig, 0, 0), 0, null);
-            // Reimu's tuft carries its small built-in hook; above it, and everywhere on Patchouli's lock, the rest holds.
-            int upTo = rig == REIMU ? 5 : s.points(0) - 1;
-            for (int k = 1; k <= upTo; k++) assertTrue(s.point(0, k).distance(posed.point(0, k)) < .15f, rig.id + " point " + k);
+            // Reimu's brush hangs a little freer than it is modelled; above it, and everywhere on Patchouli's lock, the rest holds.
+            for (int k = 1; k <= (rig == REIMU ? 7 : s.points(0) - 1); k++) assertTrue(s.point(0, k).distance(posed.point(0, k)) < .15f, rig.id + " point " + k);
         }
     }
 
     @Test
     void lengthsStayExactWhenDrawn() {
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var sim = sim(rig);
             var s = settle(sim, rig);
             for (int i = 0; i < 15; i++) sim.step(s, pose(rig, 40, 0), 1/60f, null);
@@ -487,7 +490,7 @@ class HairSimTest {
     /** A body squashed on a landing shortens its authored lock; the simulated lock has those lengths, so it is the drawn one. */
     @Test
     void squashedBodyShortensTheLock() {
-        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+        for (var rig : RIGS) {
             var sim = sim(rig);
             var s = settle(sim, rig);
             var bones = bones(rig);
@@ -507,24 +510,22 @@ class HairSimTest {
     }
 
     @Test
-    void floorHoldsTheLockAndTheReimuTuftCurls() {
+    void theFloorBendsReimusBrushWithoutFoldingIt() {
         var sim = sim(REIMU);
         var s = settle(sim, REIMU);
-        for (int i = 0; i < 180; i++) sim.step(s, pose(REIMU, 0, -.7f), 1/60f, null);
-        // Every particle rests on or above the floor, and the tuft end, lowered 0.7 from 0.52 above it, has met it.
-        for (int k = 1; k < s.points(0); k++) assertTrue(s.point(0, k).y > -.01f, "above floor " + k + ": " + s.point(0, k).y);
-        assertTrue(s.end(0).y < .52f, "the tuft end rests on the floor: " + s.end(0).y);
-        // The tuft lays into a curl over both of its joints (not a single hinge at the tube).
+        for (int i = 0; i < 180; i++) sim.step(s, pose(REIMU, 0, -1f), 1/60f, null);
+        // Lowered 1 from .3 above the floor, the loose strands stand in it by no more than they give; the joints above them stay clear.
+        for (int k = 1; k < s.points(0); k++) assertTrue(s.point(0, k).y > (k == s.points(0) - 1 ? -HairSim.GIVE - .05f : 0) - .01f, "above floor " + k + ": " + s.point(0, k).y);
         float total = 0;
-        for (int k = 6; k <= 7; k++) {
+        for (int k = 8; k <= 10; k++) {
             var above = s.point(0, k - 1).sub(s.point(0, k - 2));
             var segment = s.point(0, k).sub(s.point(0, k - 1));
             float turn = (float) Math.toDegrees(above.angle(segment));
-            System.out.println("HairSim floor curl segment " + k + ": " + turn);
-            assertTrue(turn > 4 && turn < 70, "segment " + k + " turns " + turn);
+            System.out.println("HairSim floor bend segment " + k + ": " + turn);
+            assertTrue(turn < 70, "segment " + k + " turns " + turn);
             total += turn;
         }
-        assertTrue(total > 25, "curl of " + total + " degrees");
+        assertTrue(total > 25, "the brush bends by " + total + " degrees in all");
     }
 
     @Test
@@ -612,7 +613,7 @@ class HairSimTest {
             for (int i = 0; i < 90; i++) { sim.step(s, pose(REIMU, 30, 0), 1/60f, null); series[i] = chord(s, pivot) - start; }
             for (int i = 0; i < 600; i++) sim.step(s, pose(REIMU, 30, 0), 1/60f, null);
             float fin = chord(s, pivot) - start;
-            for (int i = 0; i < 90; i++) if (Math.abs(series[i] - fin) > .1f * fin) settle[n] = (i + 1) / 60f;
+            for (int i = 0; i < 90; i++) if (Math.abs(series[i] - fin) > .02f * fin) settle[n] = (i + 1) / 60f;
         }
         assertTrue(settle[1] < settle[0], "adult " + settle[0] + " s, half size " + settle[1] + " s");
     }

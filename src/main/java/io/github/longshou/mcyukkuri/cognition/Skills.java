@@ -60,11 +60,20 @@ public final class Skills {
 
     public int speechCap() { return entity.family().youngVoice() ? Math.min(cap(), SpeechCount.BABY_CAP) : cap(); }
 
-    public void countSucceeded(int counted) {
-        int before = cap();
+    private int capAfter(int counted) {
         int ceiling = entity.getVariant() == YukkuriVariant.PATCHOULI
                 ? SpeechCount.PATCHOULI_CAP : SkillMath.capCeiling(entity.life().personality().intelligence());
-        cap = SkillMath.capAfterCount(before, counted, ceiling);
+        return SkillMath.capAfterCount(cap(), counted, ceiling);
+    }
+
+    /** How far this body would get, out loud, on a good count of so many things. */
+    public int countReach(int counted) {
+        return entity.family().youngVoice() ? Math.min(capAfter(counted), SpeechCount.BABY_CAP) : capAfter(counted);
+    }
+
+    public void countSucceeded(int counted) {
+        int before = cap();
+        cap = capAfter(counted);
         if (cap != before) GameplayLog.event(entity, "skill", "counting cap={} -> {}", before, cap);
     }
 
@@ -145,13 +154,16 @@ public final class Skills {
                 companion ? pet.neglect() : 0, companion ? pet.obedience() / 100.0 : .5);
     }
 
-    public SkillMath.Attempt attempt(Ability ability) {
-        int grade = grade(ability);
-        double will = will();
+    public SkillMath.Attempt attempt(Ability ability) { return attempt(ability, 0); }
+
+    /** The same while being led through it: it does no worse than {@code led}, the grade of what it follows. */
+    public SkillMath.Attempt attempt(Ability ability, int led) {
+        int grade = Math.max(grade(ability), led);
+        double will = will(), can = SkillMath.can(grade) * (ability.told ? SkillMath.grasp(entity.life().personality().intelligence()) : 1);
         var random = entity.getRandom();
-        var result = SkillMath.attempt(grade, will, random.nextDouble(), random.nextDouble());
+        var result = SkillMath.attempt(can, will, random.nextDouble(), random.nextDouble());
         GameplayLog.limited(entity, "skill", ability.key() + ".attempt", 100,
-                "attempt ability={} grade={} can={} will={} result={}", () -> new Object[]{ability, grade, SkillMath.can(grade), will, result});
+                "attempt ability={} grade={} can={} will={} result={}", () -> new Object[]{ability, grade, can, will, result});
         return result;
     }
 

@@ -14,7 +14,7 @@
       "art/source/placement-fit/swatches/chen_longtail.png": "66a697edf6703fafe2c1d882ad565090333d4215",
       "art/source/placement-fit/swatches/chen_roundtail.png": "66a697edf6703fafe2c1d882ad565090333d4215",
       "art/source/placement-fit/swatches/house_marisa.png": "bd448a789a1908f61de07a9f6369780897c60d81",
-      "art/source/placement-fit/swatches/house_reimu.png": "d06d61704748cbf83d9044b962817c732c8cfd5f",
+      "art/source/placement-fit/swatches/house_reimu.png": "8883521afb39641d6ccd33dc2b67047f1abbee44",
       "art/source/placement-fit/swatches/marisa.png": "7af6ed1f5e6ac77508cb148089f10cb4bf7b9d76",
       "art/source/placement-fit/swatches/marisa_bean.png": "90774e993c32b102aad52ac224d683bf8bfff492",
       "art/source/placement-fit/swatches/marisa_face.png": "e65e79bb4cfb34d1f83c67024ace37b262e8dc4e",
@@ -24,11 +24,11 @@
       "art/source/placement-fit/swatches/myon.png": "3415bc2fc37d6f56f08eb060d35ee45e2916c2a0",
       "art/source/placement-fit/swatches/myon_redeye.png": "3415bc2fc37d6f56f08eb060d35ee45e2916c2a0",
       "art/source/placement-fit/swatches/patchouli.png": "78dde47657b0c7494fa04d0e19dfa77aa1dee9d0",
-      "art/source/placement-fit/swatches/reimu.png": "942b080d852403adff734cbbf6761b799263258c",
-      "art/source/placement-fit/swatches/reimu_bean.png": "d0835d947e7e384819fc0253825a4ca60487059c",
-      "art/source/placement-fit/swatches/reimu_deibu.png": "cc3dc1cc9d098d947db65d71858bd6c8f92ec9ff",
-      "art/source/placement-fit/swatches/reimu_face.png": "942b080d852403adff734cbbf6761b799263258c",
-      "art/source/placement-fit/swatches/reimu_sparse.png": "176ca8ea242989e3869f14b0e3c7f2fd92c0a403",
+      "art/source/placement-fit/swatches/reimu.png": "e397737a44a12976d79b2476f17b019f5d8202cf",
+      "art/source/placement-fit/swatches/reimu_bean.png": "6ad5ce19eac390da3767ff24273f4bdf526706c9",
+      "art/source/placement-fit/swatches/reimu_deibu.png": "26eb8fe3e1f2fdac2cbc5715ff387dd864e9c749",
+      "art/source/placement-fit/swatches/reimu_face.png": "e397737a44a12976d79b2476f17b019f5d8202cf",
+      "art/source/placement-fit/swatches/reimu_sparse.png": "b65da24f97b2428d790dbce6ce92f6ad0cff1a31",
       "art/source/placement-fit/swatches/reimu_wasa.png": "bee4d7032b1132b36f0588fc45585a9b67c4c512",
       "art/source/placement-fit/swatches/reimu_wasa_deibu.png": "bee4d7032b1132b36f0588fc45585a9b67c4c512",
       "standards/yukkuri-library/drafts/rapem-alice/README.md": "d6fe1073ab670ce49369999472195abb9dfdf76c",
@@ -88,7 +88,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/squeezed_cry_tears.png": "7cea2fc7b8528e880004db43f7f661e79cfebad4",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/squeezed_cry_tears.png": "e09f86a5b4db97dd52b0b23e7b67ae2e9e70fdfa",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/squeezed_cry_tears.png": "e87e514a4e6ee56398f083576a7e44a6e6a662d6",
-      "src/main/resources/assets/mcyukkuri/textures/entity/reimu/squeezed_cry_tears.png": "fb419777e9bdf009e4a13807cf4af1db09f25065",
+      "src/main/resources/assets/mcyukkuri/textures/entity/reimu/squeezed_cry_tears.png": "e386dd88fff85d9c7ddf563489fc765414c90cd0",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/adult_states.json": "131f027e778f472a65f8f8a185467bdc702cbe7b"
     }
   },
@@ -121,7 +121,7 @@
       "art/source/placement-fit/swatches/marisa.png": "7af6ed1f5e6ac77508cb148089f10cb4bf7b9d76",
       "art/source/placement-fit/swatches/marisa_tsumuri.png": "91cbd22ce57975ad61e7d515b38db655285fcb0a",
       "art/source/placement-fit/swatches/patchouli.png": "78dde47657b0c7494fa04d0e19dfa77aa1dee9d0",
-      "art/source/placement-fit/swatches/reimu.png": "942b080d852403adff734cbbf6761b799263258c",
+      "art/source/placement-fit/swatches/reimu.png": "e397737a44a12976d79b2476f17b019f5d8202cf",
       "standards/yukkuri-library/assembled/alice/textures/open_drool.png": "97bb53e0d3e801edecb61c00845a7158c5a7c496",
       "standards/yukkuri-library/assembled/alice/textures/squeezed_cry_tears.png": "48086510c8e2d74f7230523c6f97bc7cf8561c6e",
       "standards/yukkuri-library/assembled/chen/textures/squeezed_cry_tears.png": "3bc7c7979289287f505a94f604a47bd30971e2a4",
@@ -135,11 +135,11 @@
       "standards/yukkuri-library/drafts/rapem-alice/variant/state_recover.png": "d2a1d8b336ec3b57923339d9435678a0295e1f23",
       "standards/yukkuri-library/expressions/presets/open_drool.json": "fedb3ff9d2a568ca4ac234c62ddb3d78e479aaca",
       "standards/yukkuri-library/expressions/presets/squeezed_cry_tears.json": "544e7428ed4a47c8a970fd0fcce5d0ac52da4be9",
-      "standards/yukkuri-library/provenance/standard-expressions.json": "4660b8c7aebb97df890b3f74393938fdd3a2933e"
+      "standards/yukkuri-library/provenance/standard-expressions.json": "bf63eda099611c27320cb5151d441e08142dc7b2"
     }
   },
   "listed": {},
   "producers": {
-    "placement-fit": "92056054a7b16513"
+    "placement-fit": "11ab067ff0dde064"
   }
 }

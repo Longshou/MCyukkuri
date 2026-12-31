@@ -12,7 +12,7 @@ from adult_study import HAT, LIB, standard
 import adult_sheets
 
 ROOT = LIB.parents[1]
-OUTPUT = ROOT / '.local/previews/nitori-refined'
+OUTPUT = ROOT / '.local/previews/nitori-teeth'
 RENDER = runpy.run_path(str(LIB / 'body-standard/features/alice-hakkei/preview.py'))['render']
 PAPER = '#f4f3e9'
 INK = '#183f3c'
@@ -55,10 +55,10 @@ def main():
     args = parser.parse_args()
     OUTPUT.mkdir(exist_ok=True, parents=True)
     if args.before_rev:
-        adult_sheets.sheet(OUTPUT/'00-精修对比.png', '荷取种', 'NITORI    /    无背包成体',
-                           [('初版', OUT, args.before_rev), ('精修', OUT, None)],
-                           [('正面', 'neutral', True, 0, .025), ('斜前', 'neutral', True, .61, .23),
-                            ('帽冠与双束', 'neutral', True, -.72, .67)], 8.9, 6.1, '#23715d')
+        adult_sheets.sheet(OUTPUT/'00-鲨鱼牙对照.png', '荷取种', 'NITORI    /    鲨鱼牙',
+                           [('原版', OUT, args.before_rev), ('鲨鱼牙', OUT, None)],
+                           [('常态', 'neutral', True, 0, .025), ('闭眼笑', 'closed_smile', True, 0, .025),
+                            ('生气', 'angry', True, 0, .025)], 8.9, 6.1, '#23715d')
     temp_root = ROOT/'.local/tmp'
     temp_root.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=temp_root, prefix='nitori-') as tmp:

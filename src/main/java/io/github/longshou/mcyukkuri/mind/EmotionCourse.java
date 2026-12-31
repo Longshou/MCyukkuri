@@ -910,7 +910,7 @@ public final class EmotionCourse {
         rung = cowed ? Math.min(before, entry) : entry;
         rungSince = entity.level().getGameTime();
         if (face != null && !entity.life().justWoken()) {
-            entity.forceReaction(clip, face, line, FaceRules.Tier.MEDIUM);
+            entity.forceReaction(clip, face, line, FaceRules.Tier.MEDIUM, by);
             if (contrast) contrastAt = entity.level().getGameTime();
         }
         GameplayLog.event(entity, "course", "disciplined beat={} act={} face={} kind={} stage={} rung={} strength={} length={} elapsed={} shrink={} dread={} by={}",
@@ -1110,8 +1110,9 @@ public final class EmotionCourse {
                 case 4 -> "";
                 default -> "soothe_recovered";
             };
-            if (next == 1) entity.forceReaction(CourseFaces.DAZED, "soothe_dazed", FaceRules.Tier.MEDIUM);
-            else entity.forceReaction(clip, to, line, FaceRules.Tier.MEDIUM);
+            Entity listener = about == null ? null : entity.level().getPlayerByUUID(about);
+            if (next == 1) entity.forceReaction(CourseFaces.DAZED, "soothe_dazed", FaceRules.Tier.MEDIUM, listener);
+            else entity.forceReaction(clip, to, line, FaceRules.Tier.MEDIUM, listener);
         }
         if (next == CourseFaces.LADDER.size() - 1) {
             GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={} by=kindness", kind.name().toLowerCase(Locale.ROOT), length, about);

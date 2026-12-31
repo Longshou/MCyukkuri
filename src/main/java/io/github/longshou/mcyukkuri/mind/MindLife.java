@@ -95,7 +95,7 @@ public final class MindLife {
 
     private final YukkuriEntity entity;
     private float unease, sweetness, sampleRate, lossLoad;
-    private int breakingTicks, courseTicks, namings, shoutClock, moanClock, witherClock, poseTicks;
+    private int breakingTicks, courseTicks, namings, shoutClock, moanClock, idleClock = -1, witherClock, poseTicks;
     /** Steady comfort paid out between two sampler steps outside it ({@link #soothe}); the next step counts it with its own causes. Transient. */
     private float soothed;
     /** This minute's sweetening, steady fall and one-off fall, and the steps it has run, for the `[mind] sweet` line. Transient. */
@@ -641,6 +641,12 @@ public final class MindLife {
         startle(SPIKE);
     }
 
+    /** A squeezing hand's question to the bladder ({@link ExcitedLeakState#squeezed}); true when it starts to give way now. */
+    public boolean senseSqueeze(float force, int ticks, float fear, long heldSince, UUID by) {
+        return leak.squeezed(force, ticks, fear, heldSince, by);
+    }
+    public boolean givingWay() { return leak.givingWay(entity.level().getGameTime()); }
+
     public boolean leakCooling() { return leak.cooling(entity.level().getGameTime()); }
 
     public void deliberateLeak(float amount, float width) {
@@ -919,6 +925,15 @@ public final class MindLife {
         } else if (!nonYukkuri() && unease >= UNEASY && unease < DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 36 + entity.getRandom().nextInt(36);
             if (entity.getRandom().nextInt(3) == 0) Performances.play(entity, "fear.unease_moan", Facts.of(pick("uneasy", "mood_bad")));
+        } else if (!nonYukkuri() && unease < UNEASY && calm() && !life.isSleeping()
+                && life.activity().equals(Behaviors.IDLE) && !entity.hasReaction()
+                && !entity.mouthObstructed() && !entity.isPassenger() && !entity.isInWaterOrBubble()) {
+            // Seldom, quiet ambient murmur (priority 0): yields to every beat and never forces a face.
+            if (idleClock < 0) idleClock = 6 + entity.getRandom().nextInt(18);
+            else if (--idleClock <= 0) {
+                idleClock = 18 + entity.getRandom().nextInt(24);
+                entity.speakCue("idle");
+            }
         }
     }
 

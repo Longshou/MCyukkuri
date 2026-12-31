@@ -106,6 +106,11 @@ public final class Belly {
         out.identity().lerp(head,Math.clamp(belly,0,1));out.m31(out.m31()-press(belly,contraction));return out;
     }
     private float press(float belly,float contraction){return PRESS*lift*Math.clamp(belly,0,1)*contraction;}
+    /** What a one-block opening lets through (blocks). The swelling is soft: it presses through rather than widen or heighten the
+     *  collision box past this, so a belly that grows inside a den never seals her in. A body already larger keeps its size. */
+    public static final float OPENING_WIDTH=.9f,OPENING_HEIGHT=.95f;
+    /** The collision box along one axis: the swelling adds to her own size only as far as {@code opening}. */
+    public static float pressed(float own,float swollen,float opening){return Math.min(swollen,Math.max(own,opening));}
     /** How far this belly reaches past half the ordinary width at its farthest. */
     public float reach(float belly){return reach*Math.clamp(belly,0,1);}
     /** This body's width, height and reach forward against the standard one's. */

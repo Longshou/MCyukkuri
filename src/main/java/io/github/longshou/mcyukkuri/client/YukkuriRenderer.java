@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.motor.BodyRoll;
 import io.github.longshou.mcyukkuri.motor.TimelineClock;
 import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.nbt.CompoundTag;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
@@ -140,12 +141,17 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         return textureAt(entity, expression(entity));
     }
 
+    /** What a squeezed body shows while it fights the hand (OperationLife). */
+    private static final Set<String> STRUGGLING = Set.of(StateOverrides.face("operation.grip"), "squeezed_frown", "squeezed_sob");
+
     private static String expression(YukkuriView entity) {
         if ((entity.visibleSigns() & BodySigns.DYING) != 0 && entity.contactPose().equals("GRIP")) {
             // Immediate death face: blank lifeless eyes during last words, shut eyes in silent limp death, once the last filling is out.
             return FillingLumps.gushing(entity) ? "squeezed_sob" : entity.level().getGameTime() < entity.speechEnd() ? "dying_blank" : "dying_closed";
         }
         String face = ParentCarryPresentation.expression(entity, entity.getExpressionId());
+        // The face of the struggle is held through a whole burst; between two bursts she has no breath left for it.
+        if (STRUGGLING.contains(face) && entity.contactPose().equals("GRIP") && YukkuriModel.struggleSpent(entity)) face = StateOverrides.face("operation.grip_spent");
         if (FaceLibrary.openMouth(face) && !ParentCarryPresentation.openingMouth(entity)
                 && !StateOverrides.face("death").equals(face)) {
             if (HeldItemPresentation.stashedFull(entity)) face = StateOverrides.face("mouth.full_worried");
@@ -239,6 +245,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(entity.stemDepletionWarning()&&!entity.getAnimationId().equals("tremble"))
                 pose.mulPose(Axis.ZP.rotationDegrees(2*Mth.sin((entity.ageTicks()+partialTick)*1.7f)));
             pose.scale(entity.getScale(),entity.getScale(),entity.getScale());
+            // Her size alone: whatever scales the picture unevenly after this squashes her body but not the shell or table she has on.
+            var unsquashed=new Matrix3f(pose.last().pose()).scale(entity.growthScale());
             // Keep the body, badges, carried items and stem family under the same daily-motion transform.
             if(!hatCarrier&&!carried)dailyMotion(entity,partialTick,pose);
             pose.pushPose();pose.scale(entity.growthScale(),entity.growthScale(),entity.growthScale());
@@ -440,6 +448,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             model.setSqueeze(squeezeState);
             model.setSqueezeCollapsed(dyingGrip);
             try {
+            model.setStretch(unsquashed.invert().mul(new Matrix3f(pose.last().pose())));
             toolContact=model.renderLiving(operated||behavior.equals(Behaviors.SLIDE_DOWN)?"idle":action, operated?0:clock, pose, buffer, packedLight, overlay,
                     entity.hasVisibleAccessory(), operated?Behaviors.IDLE:behavior,phaseTicks,entity.visibleHairLoss(),entity,expression,buffers,wallClearance,
                     adultPose,mode,partialTick);
@@ -632,8 +641,9 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         float wave=(float)Math.sin(phaseTicks*Math.PI/20);
         YukkuriView young;
         // The nuzzle, sing and sway clips carry the rubbing and swaying; only the approach stays here.
-        if(YukkuriModel.get(entity.assetId()).hasClip(entity.getAnimationId())&&!contact.equals("RUB"))wave=0;
-        if(!operated&&behavior.equals(Behaviors.NUZZLE)||contact.equals("RUB")) {
+        if(YukkuriModel.get(entity.assetId()).hasClip(entity.getAnimationId()))wave=0;
+        PetTouchClient.lean(entity,partialTick,pose);
+        if(!operated&&behavior.equals(Behaviors.NUZZLE)) {
             float lean=0;
             YukkuriView peer;
             // Only face-to-face rubbing closes a gap along the face. The greeting and the shared side press

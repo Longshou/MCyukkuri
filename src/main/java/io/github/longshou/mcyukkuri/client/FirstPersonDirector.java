@@ -152,7 +152,12 @@ public final class FirstPersonDirector {
             }
             case ITEM -> {
                 if (step < 12 || !onTarget(self, target) && step < 40) yield false;
-                if (!press(mc.options.keyUse)) yield false;
+                // The click goes through once; the thing stays in the hand until the hand has got there with it.
+                if (sub == 0) {
+                    if (press(mc.options.keyUse)) sub = 1;
+                    yield false;
+                }
+                if (PetTouchClient.onItsWay()) yield false;
                 var server = mc.getSingleplayerServer();
                 var uuid = self.getUUID();
                 server.execute(() -> server.getPlayerList().getPlayer(uuid).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));

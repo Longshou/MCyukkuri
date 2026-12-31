@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.PersonGoal;
 import io.github.longshou.mcyukkuri.social.SelfOffering;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
+import io.github.longshou.mcyukkuri.pet.TidyGoal;
 import io.github.longshou.mcyukkuri.explore.ExpeditionDrive;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
@@ -88,6 +89,7 @@ public final class PresentationGoals {
     public static final Source<ForageTrip> FORAGE_TRIP = observed("forage_trip", ForageTrip::activity);
     public static final Source<ForageGoal> FORAGE = observed("forage", ForageGoal::activity);
     public static final Source<TreasureLife> TREASURE = observed("treasure", TreasureLife::activity);
+    public static final Source<TidyGoal> TIDY = observed("tidy", TidyGoal::activity);
     public static final Source<Goal> HABITAT = state("habitat", e -> e.habitat().active() ? e.habitat().activity() : null);
     public static final Source<Goal> DEN_SEAL = state("den_seal", e -> e.status().reactions().threat().seal().familyActivity());
     public static final Source<Goal> INDEPENDENCE = state("independence", e -> e.independence().active() ? e.independence().activity() : null);

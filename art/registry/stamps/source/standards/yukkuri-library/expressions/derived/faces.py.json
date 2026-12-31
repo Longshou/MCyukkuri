@@ -10,7 +10,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "0875f20dd591679562ddedf4f90911da9bb77d6f",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "2bc724be417c99c026cce92cb414e02ed6ddfcb3",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "16e4601da97217988f47a2dbb6f6b10150641344",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "d208798924dcda445a48aa74b4ddc108e51d881f",
@@ -26,18 +26,18 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/myon.json": "bfb3940bfd3157230c3d09ab8c0b8d3a0701f526",
       "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json": "09cdd4b13b3c40d32d86a53aba5d2c300712d157",
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "c064d4020b57c41d20c6fea885c648fadd551c7d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "e234a10d216fc60fda48cbfe39ec0924485b51ae",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "d1d230b5bf063be2d7bc066bcab050e93ae54fa2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_bean.json": "e56826b24ac0251e206a780845927270c62e92cf",
-      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json": "754854050b07ccfbe797d9b46ff121e0b521d406",
-      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json": "025af01dec5ac3f189f6ff0eea8ce3ca9a2195bb",
-      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json": "79cc5215155160ab0ba4d4859c98ceb6c353ebf6",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json": "25fb53c8148a3897d7e31db2b8325480078d4568",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "9fb32ad671946707091820410b25a691e29322b1",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
       "standards/yukkuri-library/body-standard/features/deibu-mature/README.md": "be67a893a9d7cb3d1cdd76ede15f2d48111a27d9",
       "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "9a52956c4b4368c2ceb189cb9ede86ab198c2848",
       "standards/yukkuri-library/body-standard/features/deibu-mature/candidate.json": "dc39804cd01696db449da48e5c21cbd716dac4c1",
-      "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json": "b093b708a28a5bf973f5d4d22dbee92f11c648c3",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json": "b91d09b259a56198a839ffbaef7d8e4011844e54",
       "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py": "2f188a0d71a9028cb963e17260bbca4eb216af96",
       "standards/yukkuri-library/body-standard/features/deibu-mature/recipe.json": "744f780c410228a0cc0b0e4dc4b8959cd9a9a0c4",
       "standards/yukkuri-library/expressions/derived/leak_preview.py": "318f8d94c338f7e374cacb160d3328d5d3de2f06"
@@ -47,6 +47,8 @@
     "files": {}
   },
   "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png",
+    "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png",
     "src/main/resources/assets/mcyukkuri/yukkuri/",
     "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json",
     "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
@@ -56,8 +58,10 @@
   ],
   "reads": {
     "files": {
+      "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png": "c1d48c333ff6df08f3c725f1c713a76c5ce9c3cc",
+      "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png": "571fb3bdf458a7f3f9fd421eb4fc33fc999108e9",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "0875f20dd591679562ddedf4f90911da9bb77d6f",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "2bc724be417c99c026cce92cb414e02ed6ddfcb3",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "16e4601da97217988f47a2dbb6f6b10150641344",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "d208798924dcda445a48aa74b4ddc108e51d881f",
@@ -73,15 +77,15 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/myon.json": "bfb3940bfd3157230c3d09ab8c0b8d3a0701f526",
       "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json": "09cdd4b13b3c40d32d86a53aba5d2c300712d157",
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "c064d4020b57c41d20c6fea885c648fadd551c7d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "e234a10d216fc60fda48cbfe39ec0924485b51ae",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "d1d230b5bf063be2d7bc066bcab050e93ae54fa2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_bean.json": "e56826b24ac0251e206a780845927270c62e92cf",
-      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json": "754854050b07ccfbe797d9b46ff121e0b521d406",
-      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json": "025af01dec5ac3f189f6ff0eea8ce3ca9a2195bb",
-      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json": "79cc5215155160ab0ba4d4859c98ceb6c353ebf6",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json": "25fb53c8148a3897d7e31db2b8325480078d4568",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "9fb32ad671946707091820410b25a691e29322b1",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json": "b093b708a28a5bf973f5d4d22dbee92f11c648c3",
+      "standards/yukkuri-library/body-standard/features/deibu-mature/faces.json": "b91d09b259a56198a839ffbaef7d8e4011844e54",
       "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py": "2f188a0d71a9028cb963e17260bbca4eb216af96",
       "standards/yukkuri-library/body-standard/features/deibu-mature/recipe.json": "744f780c410228a0cc0b0e4dc4b8959cd9a9a0c4",
       "standards/yukkuri-library/character_appearance.py": "a8ec969e087846507f27725625b6d3605bf3a225",
@@ -93,8 +97,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "6d753e1ef768ffceccd069b3fb0fecd721ee1dce",
+    "blob": "813eff78dd43eba8c5526d48a6af0f01368abb53",
     "inputs_digest": "d1679891d9a0bedc6ef54b3bc12c48489c2b581b283e23309606d2a83fe5f110",
-    "outputs_digest": "fe51acf3aaa9b0df736409dc4cdc8e979b1616142e11b4d068bd5797155c21e7"
+    "outputs_digest": "cae4672666b3f9f38e30a037c322e251baabcb355a5c38cb3b9e5517e3269cd4"
   }
 }

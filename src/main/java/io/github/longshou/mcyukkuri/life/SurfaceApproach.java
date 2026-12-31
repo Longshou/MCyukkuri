@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
@@ -10,6 +12,7 @@ import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.StepIn;
+import io.github.longshou.mcyukkuri.motor.WaterEntry;
 import io.github.longshou.mcyukkuri.motor.action.Swim;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
@@ -232,6 +235,24 @@ public final class SurfaceApproach {
 
     public static boolean safeRetreatStep(YukkuriEntity actor, Vec3 from, Vec3 to) {
         return Double.isFinite(retreatLanding(actor, from, to, safeDrop(actor)));
+    }
+
+    /**
+     * Whether a walker stops short of this step: it leads off an edge over water or over a fall no route ever takes. It looks before it
+     * steps; a bold young one now and then misjudges an edge (the same edge for a while, not anew each tick).
+     */
+    public static boolean stopsAtEdge(YukkuriEntity actor, Vec3 from, Vec3 to) {
+        if (actor.profile().aquatic() || actor.profile().amphibious()) return false;
+        double drop = Math.max(safeDrop(actor), actor.getMaxFallDistance());
+        if (Double.isFinite(retreatLanding(actor, from, to, drop))) return false;
+        // A hull lies on the water: stepping down onto it is boarding, not falling in.
+        if (!actor.level().getEntitiesOfClass(PlacedHatEntity.class, actor.getBoundingBox().move(to.subtract(from)).inflate(.5, drop, .5))
+                .isEmpty()) return false;
+        if (actor.family().adult()) return true;
+        double bold = actor.life().personality().boldness() / 100.0;
+        double errs = Math.max(0, bold - .5) * (actor.family().stage() == FamilyLife.Stage.BABY ? .4 : .2);
+        long roll = actor.getUUID().getLeastSignificantBits() ^ BlockPos.containing(to).asLong() ^ actor.level().getGameTime() / 600;
+        return Math.floorMod(Long.hashCode(roll * 0x9E3779B97F4A7C15L), 1000) >= errs * 1000;
     }
 
     /** Include the exact final step when the escape is a surface approach rather than a vanilla node target. */
@@ -1161,7 +1182,13 @@ public final class SurfaceApproach {
         }
         // Nearest the item first: only as many ways are planned as it takes to find one.
         banks.sort(Comparator.comparingDouble(bank -> bank.stand().distanceToSqr(item.position())));
-        for (var bank : banks) if (canApproach(actor, bank.stand())) return arrived(actor, bank.stand()) ? new StepIn(bank.water()) : new Walk(bank.stand());
+        for (var bank : banks) if (canApproach(actor, bank.stand())) {
+            if (!arrived(actor, bank.stand())) return new Walk(bank.stand());
+            var release = WaterEntry.setDown(actor, bank.water());
+            if (release != null) return release;
+            // a load that would melt keeps her out of this water
+            if (WaterEntry.check(actor, bank.water()).ok()) return new StepIn(bank.water());
+        }
         return null;
     }
 

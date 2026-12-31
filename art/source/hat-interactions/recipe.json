@@ -39,7 +39,7 @@
   "exporter": "scripts/export_hat_interactions.py",
   "exporter_sha256": "2f6acb28b23973d2487f24f5eed4ad391bf94085d7c281661cea8826d8bf7830",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_interactions.json",
-  "runtime_sha256": "fd5c171ea7bd791139581fdc59b1cb686f724a3aece369f678288460141b0f15",
+  "runtime_sha256": "659c2957d49e3a6db324fd6dc5130cd750f8520fc2b1185de47891a2617c4860",
   "sources": {
     "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "9d53caf1e2f8f8769347bdb9d29ad4f3acac40feaa6851f1b7f6a8b68f41086f",
     "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "98cc02eb4d983bbdea0387fcc14c0d0b112865d3b76763b81882145e51f499db",
@@ -57,15 +57,15 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/myon.json": "95467df064f6172df73264e510a8b58dac60126254270cd9badea7d47b307a4e",
     "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json": "dec391c1b83a687fc633dec1d09c3cced8289af24e202e0e35ed81bb394042a0",
     "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "0d929818a7066fb558dd9c731df17e9e48b68ae9f56b11522ddf44a78be233e8",
-    "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "74a51f0c17e440e7b69bfa02087fbc115944e4895615ab37d65cfe698cf2631a",
+    "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "f8c7ce357abf42cd32a21e2b4f29e2bfc8fbaaa6098725fc46245862812d0f2e",
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu_bean.json": "18bd5b83730aa20ebaf19ca9300e71cdeb90a82cb4b7c34102db49112273a9ab",
-    "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json": "f194c93968bf2042f8fa0ea9bd4ed2554b6cf32ea8feb62c0544755cfa1bec20",
-    "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json": "7a61edd70643720861e134f2e87b7952b7be72464907235dde64ae00c7db682d",
-    "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "24da8c9a7f3b6ac3f94a41c57a5bbf3460c18a6744c68716e7f7b4e9eba1c7a2",
+    "src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json": "35ab2815a017c3aac4d83bcc59eb098f7784ea3034ad93fc9097e45bac49c1ca",
+    "src/main/resources/assets/mcyukkuri/yukkuri/reimu_face.json": "d6ebedc36d72ea962b2144706d179794e73d063cc515655346009125c265256f",
+    "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "4422f1968f5c14700eb46bfa9c7623d8bba10f2914a26cfe96456be02db3c254",
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "d3c6170d883c410348f6f81bdcb0bfcfefea02e49c11ab59c6944ba359d17b2b",
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "3e2b5981b263337ac5d457261ed21c52ffe2e2572b46b5682bd4b4fb132ce6fa",
     "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "4307eb88f414b8b80957d7d491eb369168d25f53e90b35875b56c1e3824c449d"
   },
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "2382654ed46c40209316fd67f040257c6b345a97f6cf942b0a58c591ec9bdfed"
+  "placement_fit_sha256": "9faa54e7e17f1dd3abe2d3597d23d2c1df3c885919c19661e046de3115589425"
 }
