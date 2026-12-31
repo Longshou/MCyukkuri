@@ -1,7 +1,7 @@
 package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.cognition.Ability;
-import io.github.longshou.mcyukkuri.badge.BadgeRequirements;
+import io.github.longshou.mcyukkuri.cognition.SkillMath;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
@@ -153,7 +153,7 @@ public final class PetLife {
     public boolean collectible() { return visibleGrade() != BadgeGrade.NONE && (voidBadge || owner() == null || disqualified()); }
     public int talent() {
         var p = animal.life().personality();
-        return BadgeRequirements.talent(p.potential(Trait.INTELLIGENCE), p.potential(Trait.SELF_CONTROL),
+        return SkillMath.talent(p.potential(Trait.INTELLIGENCE), p.potential(Trait.SELF_CONTROL),
                 p.potential(Trait.FRIENDLINESS), p.potential(Trait.ATTACHMENT));
     }
     public BadgeGrade visibleGrade() { return worn && animal.life().hasAccessory() ? grade : BadgeGrade.NONE; }
@@ -220,7 +220,9 @@ public final class PetLife {
             worn = false;
             disciplined(p.getUUID(), false, 8);
             addStress(4);
-            PetScenes.confiscated(animal, p, true);
+            // Taken for a broken rule it is the owner's answer, and the penance performs it.
+            if (conscience.badgeTaken(p)) learn(p.getUUID(), 2, "badge_taken");
+            else PetScenes.confiscated(animal, p, true);
             GameplayLog.event(animal, "badge", "confiscated by=player player={} grade={} serial={} reason=owner_removal delivery={}",
                     p.getUUID(), previousGrade, previousSerial, delivery.name().toLowerCase(Locale.ROOT));
         } else {
@@ -304,6 +306,8 @@ public final class PetLife {
         if (ownedBy(actor) && isPet()) learn(actor, feedback.gain, feedback.name().toLowerCase(Locale.ROOT));
     }
     public void caught(UUID owner) { learn(owner, 4, "caught"); }
+    /** The owner found the breach and let it pass. */
+    public void indulged(UUID owner, int loss) { learn(owner, -loss, "indulged"); }
     /** A denial broken by the owner's evidence teaches harder than a plain catch, and the punishment after it harder again. */
     public void exposedLie(UUID owner) { learn(owner, 5, "lie_exposed"); }
     public void punishedLie(UUID owner) {
@@ -940,7 +944,7 @@ public final class PetLife {
         }
         if (lockKind != null) {
             boolean present = lockedBy == null || animal.level().getPlayerByUUID(lockedBy) != null
-                    || ((ServerLevel)animal.level()).getEntity(lockedBy) != null || ExamSession.ownerPresent(animal, lockedBy);
+                    || ((ServerLevel)animal.level()).getEntity(lockedBy) != null;
             if (present) lockGone = 0; else if (++lockGone > 200) unlock(null);
         }
     }

@@ -2,7 +2,7 @@
 
 本页由 `<py> scripts/build_speech_scenes.py --write` 从已完成章节自动生成（`--check` 仅作按需核对，不进门禁）。仅含本项目自撰的场景说明、事件列表、台词数量与缺口清单，不含外部原文或路径。
 
-- 已完成章节：69 章
+- 已完成章节：71 章
 
 | 章节 | 标题 | 事件数 | 新台词 | 旧句保留/改动/替换/删除 | 缺口 |
 | --- | --- | ---: | ---: | --- | ---: |
@@ -38,6 +38,7 @@
 | `family_sever_siblings` | 断绝关系：兄弟姐妹旁观与求情 | 15 | 174 | 0 / 0 / 1151 / 540 | 4 |
 | `family_stem_baby` | 茎生幼体与认亲/孤生 | 6 | 31 | 0 / 0 / 13 / 0 | 2 |
 | `family_vow_farewell` | 丧亲誓言与独立告别 | 13 | 183 | 5 / 34 / 13 / 1 | 5 |
+| `hands_r2` | 拿起来、揉捏与擦身 | 4 | 33 | 0 / 0 / 0 / 0 | 0 |
 | `hatless_sanction` | 无帽歧视、嘲笑与驱逐 | 8 | 132 | 1 / 7 / 185 / 0 | 5 |
 | `house_egg_nest_life` | 家屋、蛋与窝生活 | 7 | 38 | 6 / 0 / 69 / 0 | 2 |
 | `pet_boasting` | 吹嘘守规矩与吹嘘爽快 | 10 | 116 | 0 / 0 / 344 / 715 | 5 |
@@ -68,6 +69,7 @@
 | `special_kotatsu` | 被炉取暖与炖菜 | 6 | 27 | 0 / 0 / 11 / 0 | 2 |
 | `stray_begging` | 乞讨与流浪求生 | 22 | 179 | 2 / 2 / 1195 / 193 | 3 |
 | `stray_junk_headwear` | 破烂头饰与饰品损毁修补 | 8 | 165 | 0 / 0 / 221 / 8 | 7 |
+| `sweet_grown_1231` | 好甜好甜自己长出来了 | 12 | 148 | 0 / 0 / 0 / 0 | 0 |
 | `taboo_carrion_corpse` | 食腐、守尸与同类相食 | 17 | 189 | 1 / 2 / 535 / 0 | 5 |
 | `taboo_offer_corpse` | 献身饲亲与哀悼拒食 | 10 | 136 | 0 / 1 / 856 / 0 | 7 |
 | `town_badges` | 徽章荣耀、羡慕与嘲讽 | 22 | 194 | 1 / 3 / 550 / 259 | 3 |
@@ -160,7 +162,7 @@
 - 吃坏/辣食物与撞玻璃共用 hurt：吞咽辣食物（LifeMeal.java:992）与撞玻璃（Bash.java:140）都走 hurt，无法区分「好辣/难吃」和「好硬/撞疼」。
 - 伤口持续漏馅与摔落共用 wounded：BodyLife.java:578（漏馅）和 ThreatReaction.java:764（摔落）等 6 处共用 wounded，只能讲通用疼痛，无法按设定区分「馅要漏了」或「摔疼了」。
 - 商店橱窗被冷落缺少专属台词：ShopWindow.java:371,572 与收养被拒共用 plea_sad，缺少「橱窗里卖萌没人买」的专属短句。
-- ~~hurt_tame_plea 缺少 owner_bro / owner_sis / owner_master 分支~~（已补共享 `owner_bro`/`owner_sis`/`owner_master` 变体，wp-gaps-b-1230）。
+- hurt_tame_plea 缺少 owner_bro / owner_sis / owner_master 分支：被信任饲主打伤求饶（hurt_tame_plea）目前只有 plain/timid/hurt_bad/again/polite，未对接宠物对主人的固定称呼分支。
 - plea_sad 命名混淆（收养被拒/商店冷落）：新台词已按拒绝语境重写，重命名需同步迁移所有调用方，暂缓。
 - 旁观打架非胆小个体静音与剪毛区分操作者：属节奏/行为偏好，留作后续按需扩展。
 
@@ -299,7 +301,7 @@
 - `wait_turn_food`（由 `wait_turn` 细分，17）：地面食物份量不够时，排在更饿或先吃的同伴后面暂时等待。
 
 **缺口与待补**：
-- idle 闲置自言自语：已补 `situation.json` 事件 `idle` 与 3 条低优先级（0）静音共享句，由 `MindLife.sample()` 在平静闲置时低频调用（wp-gaps-b-1230）。
+- idle 闲置自言自语（62 条旧台词全部不可听见）：idle 在 Java 代码中没有任何语音调用点（全为动作/状态字符串），玩家永远听不到那 62 条旧闲置台词。若需要日常安静时的轻声哼歌/自言自语，需接入低优先级（0）的闲置语音调用。
 - 被打招呼时的『必须回礼但心情不情愿』分级差异（wiki/setting/speech.md 已定）：虽然 GreetingReflex 已区分 GLAD/SHY/SLEEPY/MOUTH_FULL/HURT/AFRAID/BEATEN/ANGRY 等状态，但普通日常被同伴或人类反复打招呼（折磨感）目前缺乏与『正常打招呼』清晰衔接的渐进烦躁语序说明。
 - 打招呼『有来有回』后的回应拍（wiki/setting/peer.md）：普通同伴打招呼时对方会回礼，但『对方回了没回』之后缺乏对应的满意/失落收尾（如小说里『不回打招呼，很不油库里！』）。
 - heard 拆分后的 5 种专属情绪台词：本包只为 heard 写了中性兼容句，首领死讯悲伤、目击违规怒气、迁徙恐慌、应门开心和轮盘疑惑 5 个细分时刻仍缺各自专属事件与台词。
@@ -415,7 +417,7 @@
 
 **缺口与待补**：
 - 抢夺宝物时的得意/嚣张台词（TreasureLife:928）：与捡宝、夜里看宝、玩耍、存窝共用 thing_san，无法单独表达“抢到手了”的情绪。
-- ~~其他六种油库里对玩偶说话（doll_talk）~~：`Keepsakes.fond()` / `kinDoll()` 已通过 `DollTaste.likesDoll` 按依恋、胆怯、友好度与情绪对全部八种族开放，同时保留灵梦/魔理沙同种玩偶规则（wp-gaps-b-1230）。
+- 其他六种油库里对玩偶说话（doll_talk）：Keepsakes.fond() 硬限定仅 REIMU 与 MARISA，爱丽丝/帕秋莉/橙/妖梦/蕾米/芙兰永远不会触发 doll_talk，实跑 0 次。
 - 叶衣/布衣反应实跑覆盖不足（swaddle_proud / swaddle_show / swaddle_ashamed / swaddle_shrink / wrap_ask）：实跑统计均为 0 次，主要因需要成体/亚成宠物穿布包巾且满足性格阈值及周边同伴条件；wrap_ask 则容易直接跳到 wrap_stuck（2236 次）。
 - swaddle_on 缺少对“花边款（frill）”羞耻或炫耀的材质区分：SwaddleReaction 已把 frill 风格计入羞耻加分（+0.30），但台词事件未区分花边与普通款。
 - toy 事件混用多种语境：同时覆盖发现纪念物、赤油把玩偶放回窝、Task.TOY 玩玩具、第一次推球（RollingToy），旧 runtime-lines 台词却写「我也要玩」，语境错位。
@@ -621,6 +623,13 @@
 - 离别回头 `farewell_look_back` 的 `band=long` 未接入台词变体：`IndependenceLife.java:510` 计算了 `lookBackTicks > 60 ? "long" : ""`，但台词侧没有对应的长久凝望短句。
 
 
+## 拿起来、揉捏与擦身（`hands_r2`）
+
+手把它拿起来、放在手心里揉、用凉布擦它
+
+**事件与台词数**：`kneaded_glad`（3）、`kneaded_squeal`（3）、`lifted_sky`（24）、`wash_cold`（3）
+
+
 ## 无帽歧视、嘲笑与驱逐（`hatless_sanction`）
 
 当一只油库里看见失去帽子或蝴蝶结、且自己认不出来的同类（智力低于 75、不是水生魔理沙、也没有亲眼或亲耳得知孩子丢帽）时，Contempt 会触发鄙夷阶梯：首次见面播 hatless_scorn，第 2–3 轮按性格与旁观者条件选 hatless_jeer（嘲笑）、hatless_shoo（驱赶）或 hatless_whisper（有第三者在场时小声议论）；受辱方看见并按胆量与自尊选择惊吓、麻木、逃走或鼓脸回嘴 hatless_answer。若无帽者同时重伤显出可怕模样，目击者会惊呼 hatless_monster 并逃跑，或由凶狠的自由成体发起制裁。凶狠、健康且自由的成体还可能对无帽者开案制裁（Sanction），走近宣布 hatless_sanction（或 monster 理由复用 hatless_monster），执行数次欺负动作后在最后一拍喊 hatless_sanction_drive 驱逐对方。
@@ -785,7 +794,7 @@
 - 非手抓高空坠落（airborne 拆分）：目前与手抓两秒开心反射共用 airborne，玩家无法听到真正的跌落惊呼。
 - 被久抓呼救（held_call）与脱力（held_spent）：speech-tiers.json 与 runtime-lines.json 中均无条目，触发即沉默。
 - 当着父母抱走孩子时，父母的反应联动：设定卡 human.md 要求“当着父母抱走孩子，父母必须有反应（拦、骂、求、跟着、不敢动）”，本章仅覆盖被抱者自身；需与亲族/目击章节核对是否完整对接。
-- owner_put_down / owner_grip_release / owner_abandoned 的固定主人称呼：已补齐共享 `owner_bro`/`owner_sis`/`owner_master` 变体（wp-gaps-b-1230）。
+- owner_put_down / owner_grip_release / owner_abandoned 的固定主人称呼：只有 owner_picked_up 的 melt 分支有 _owner_bro/_sis/_master，其余三个瞬间缺称呼变体。
 - lifted_stranger_start 缺乏 proud/insolent/timid 专属台词（旧库）：旧库 51 条主要集中在 plain/welcoming/polite，导致嚣张与胆小个体的第一反应扁平；本章已补齐。
 - owner_put_down / owner_grip_release / owner_abandoned 补齐 _owner_bro/_sis/_master 变体：Java 路由已支持，仅缺语料条目。
 
@@ -829,7 +838,7 @@
 **事件与台词数**：`harness_tug`（13）、`lead_alarm`（16）、`lead_hurry`（19）、`lead_pet_on`（25）、`lead_relief`（14）、`lead_spent`（13）、`lead_stranger_look`（8）、`lead_stranger_off`（17）、`lead_stranger_on`（18）、`lead_struggle`（25）、`lead_struggle_tired`（11）、`walk_enjoy`（13）
 
 **缺口与待补**：
-- 散步享受反馈（walk_enjoy）：`PetWalk` 已改用 `PetWalkMath.enjoyDistance` 按心情与性格在 24–96 格内触发（原为固定 192 格），并补齐 `owner_bro`/`owner_sis`/`owner_master` 变体（wp-gaps-b-1230）。
+- 散步满 3 段前缺乏更早的轻快反馈（walk_enjoy 实跑 0 次）：PetWalk.java:123 只有在走满整整 3 段（3×64=192 格）才触发一次 walk_enjoy，短途散步玩家几乎听不到宠物享受出门的声音。
 - 紧急需求挡住跟走时没有说出具体需求：PetWalk.java:108-111 只要 hasUrgentNeed() 为真就统一播 harness_tug，玩家听不出它是因为饿、渴还是急着排泄而不肯走。
 - lead_stranger_look 极低频（实跑仅 2 次）且仅覆盖 flee 分支：只有 leave==1（害怕逃走）才会回头确认，flick（哼着走开）和 linger（原地观望）没有后续回望/嘀咕。
 - 缺少幼体对陌生人套绳与解绳的细分反应：小贝比被陌生人套绳时更应直接哭喊妈妈/爸爸（若亲油在附近），但当前事件没有传 with_kin/parent_near 上下文。
@@ -866,7 +875,7 @@
 - shaken_after（3,765 次）、shaken_check（1,566 次）、shaken_over（202 次）缺少八种族专属台词：三个高频事件此前只落在 situation.json 的 species='*' 泛用池里，所有种族听起来一模一样且偏人类口吻。
 - renamed_upset 缺少宠物称呼与性格变体：speech-tiers.json 中 renamed_protest/despair/broken 各有 108 条（含 owner_bro/sis/master），但 renamed_upset 仅 27 条且无 owner_* 或 cocky/timid 分支。
 - renamed_* 缺少 young（亚成油）声线档：speech-tiers.json 仅提供 baby、juvenile、adult 三档，亚成油改名时被迫回退其他档位。
-- 改名压力阈值：已将 `ForcedCall.NAME_WEIGHT` 从 `1.95f` 提至 `2.55f`，并保持性格/年龄容忍度区间，连改 2–3 次即见递进抗议/绝望/崩溃（wp-gaps-b-1230）。
+- 改名压力阈值偏高导致后两阶难见：ForcedCall.NAME_WEIGHT=1.95、BROKEN_AT=6.80（连击窗口 25 秒），正常游玩极少连改 4 次以上，renamed_despair/broken 几乎听不到。
 - 设定卡提及『幼体被取名会吐馅』：wiki/setting/ornament.md 写有幼体吐馅，但 Naming.java:33 按用户 10-18 裁定不致死并封顶于 breakpoint-5，因此当前只表现哭泣与不安涨值，不会吐馅。
 - 被叫到本种名时的肯定回应（joy.name_intro）：Naming.java:106 在种名命中时播放 joy.name_intro，属于同一改名流程但未列入本章 course，后续应在对应喜悦/命名章补齐。
 - Naming.java:95 员工使用名牌跳过 renamed_* 台词：属于行为与演出设计决定
@@ -886,7 +895,7 @@
 - 安抚台阶 rung 4 的静音说明：代码刻意留空只播 GREET，若玩家期待过渡台词会觉得少了一句，但目前设计为防连说。
 - 本章 47 个被遮蔽键（situation.json 与 speech-tiers.json 冲突）：scold_endure(4)、scold_shrink(3)、scold_break(3)、soothe_teary_smile(5)、soothe_recovered(5) 等键被优先级更高的池遮蔽，实际永远播不到。
 - betrayed 与 caught_guilty 缺少 temper/variant 差分：MindLife:503 调用 pick("betrayed", "") 无性格分支，嚣张与胆小个体反应差异只能靠种族线区分。
-- 宠主关系称呼（大哥哥/大姐姐/主人）差分：已补齐 `scold_endure`/`shrink`/`break`/`crushed` 与 `soothe_dazed`/`teary_smile`/`nuzzle`/`recovered` 的共享 `owner_bro`/`owner_sis`/`owner_master` 变体，并在 `EmotionCourse` 传入触发者/主人实体（wp-gaps-b-1230）。
+- 宠主关系称呼（大哥哥/大姐姐/主人）差分：设定卡要求宠物对主人固定用饲主先生/大哥哥/大姐姐/主人之一，目前管教与安抚阶梯台词多未按 owner_bro/sis/master 分支。
 - scolded 的 band(plead/tremble) 与 EmotionCourse.disciplined 同 tick 覆盖、ScornLadder 1/3 概率：均为有意设计，暂缓。
 
 
@@ -928,7 +937,7 @@
 - 被吃醋同伴挤开后的专属回应：jealous_shove 会调用 Provocation.puffAt 并推开同伴，但玩家期待看到被推那只委屈抱怨「先是我被摸的」或得意护宠。
 - 吃醋没挤过去后的主人安抚回响：jealous_gave_up 目前无后续；若玩家随后转头抚摸那只生闷气的宠物，能有一句破涕为笑的台词会更完整。
 - owner_slight 对不同关系等级与年龄的细腻差分：当前仅 19 条旧句，且没有 baby/juvenile 专属幼语；本批已补主干差分，落地时可继续补齐幼龄档。
-- 宠物多称呼（owner_bro / owner_sis / owner_master）覆盖：已补齐 `owner_welcome_calm`/`hang_back`/`torn`/`aloof` 与 `pet_report_*_owner`、`tool_appease_owner`、`afraid_owner`、`gentle_owner_*`、`renamed_broken`、`ask_*`、`request_thanks`/`sulk`、`lead_pet_on`/`harness_tug` 的共享变体（wp-gaps-b-1230）。
+- 宠物多称呼（owner_bro / owner_sis / owner_master）覆盖：目前只有 owner_welcome_leap 与 1 条 owner_slight 有称呼分支，calm/hang_back/torn/aloof 若要全部用上固定称呼仍需按需扩展。
 
 
 ## 捕食种与猎物互动（`predator_life`）
@@ -938,7 +947,7 @@
 **事件与台词数**：`predator_cornered`（10）、`predator_defy`（6）、`predator_meal_tasty`（9）、`predator_obey`（7）、`predator_restrain`（8）、`predator_swat`（10）
 
 **缺口与待补**：
-- 捕食种主动扑猎/俯冲时的威吓尖啸（predator_screech）：已在 `PredatorLife` 进入俯冲（`Pass.STOOP`）时调用 `screech(target, "swoop")`（带 `SCREECH_GAP` 冷却，非嬉戏且当前无反应时触发，wp-gaps-b-1230）。
+- 捕食种主动扑猎/俯冲时的威吓尖啸（predator_screech）：代码仅有常量未接语音，扑猎时缺少压迫感十足的“嘎喔——！”。
 - 捕食种饿极但找不到猎物时的抱怨：目前只有吃上美味猎物时的 predator_meal_tasty，缺乏空飞扑空或挨饿找肉时的专属吐槽。
 
 
@@ -1075,6 +1084,22 @@
 - 失饰后被熟人/同伴认不出时的困惑回应：本章节聚焦头饰本体状态；失饰后的社交冷落与嘲弄在另一章，但受害者视角除 junk_afraid 外缺少「认不出我吗」的过渡句。
 
 
+## 好甜好甜自己长出来了（`sweet_grown_1231`）
+
+嚣张的幼油看见人类、食物或饿了
+
+**事件与台词数**：`ask_food`（18）、`food_found`（18）、`food_found_bowl`（9）、`forage_caught_defy`（4）、`forage_claim`（3）、`human_food_demand`（22）、`hungry`（18）、`owner_welcome_aloof`（3）、`person_insolent_food`（18）、`person_insolent_near`（18）、`person_insolent_refuse`（3）、`take_food`（14）
+
+**细分事件**：
+- `hungry_child_mash`（由 `hungry` 细分，13）：仍处于新生照料期、需糊糊喂养的普通种赤油/子油营养低于45且无需辅助首便时，按120刻周期哭闹讨糊糊（不含捕食种、家油与成油）
+- `hungry_empty_nest`（由 `hungry` 细分，3）：家油成油营养低于30、窝里和附近都没食物且精力够出门时，离开窝去远处侦察觅食
+- `hungry_pet_cmd_cancel`（由 `hungry` 细分，8）：宠物营养低于30时，因饿中途放弃正在执行的指点指令
+- `hungry_pet_refuse`（由 `hungry` 细分，16）：宠物营养低于30时，拒绝开始训练课程
+- `hungry_quarrel`（由 `hungry` 细分，12）：围住的窝里没食物且有成员营养低于30、触发窝址争执（COLLAPSING）时，在场所有非成油幼体喊饿劝架（本人营养未必低于30）
+- `hungry_stem`（由 `hungry` 细分，10）：头上有快生茎的普通种成油母体，预计剩余养分与体力不够支撑茎成熟（营养未必归零），每窝触发一次求救警告
+- `hungry_stranded`（由 `hungry` 细分，20）：仍需糊糊喂养的赤油/早期子油营养低于10时，每1200刻判定是否硬着头皮自行觅食（afraid不敢找 / desperate自己去找；未必与亲油走散）
+
+
 ## 食腐、守尸与同类相食（`taboo_carrion_corpse`）
 
 普通油库里极度饥饿且友善/自制较低时，被遗体腐臭吸引靠近（carrion_drawn），凑近嗅闻打量（carrion_look）。若忍受不了腐臭或被守尸者威吓，则退避（carrion_stench_retreat）；否则按性格与状态进入诱惑独白（corpse_eater_tempt 及 ashamed/greedy/desperate/hollow 四档），然后张嘴咬下第一口（eat_kin，代码实际未校验死者是否为亲属）。同族守尸者看到食腐者张嘴或开咬时，会发现呵斥（corpse_eater_seen）、警告（corpse_guard_warn）、交替鼓脸/扑击驱赶（corpse_guard_drive）；食腐者按勇气与处境羞愧逃跑（corpse_eater_ashamed）或顶嘴反呛（corpse_eater_defiant）。守尸最终以对方被赶走放松（corpse_guard_relent），或力竭/被反鼓脸吓跑放弃（corpse_guard_give_up）收尾；不愿守的旁观亲属则播放目击不适（corpse_eater_unwilling）。
@@ -1119,7 +1144,7 @@
 
 ## 学校与认证考试（`town_exam`）
 
-玩家带宠物前往徽章会馆参加认证考试（ExamSession）：等待阶段第 1 tick 仅胆小（TIMID）性格播 exam_nervous，其余性格静音做动作。接着自我介绍（复用 introduced），再被问及认不认得主人：已有主人的播 exam_answer_owner（严格按 SpeechAddress.ownerTerm 固定称呼饲主先生/主人/大哥哥/大姐姐），尚未正式认主的播 exam_answer_owner_becoming。公布结果时通过播 exam_pass（随后戴章骄傲复用 badge_proud/badge_pinned）；失败按性格分流：TIMID/ATTACHED 播 exam_fail，BOLD/HARSH 复用 request_sulk，其余播 exam_sorry。另有 3 个事件虽挂在 town_exam 名下但并非考场：exam_answer（PetStudy:85 数数练习成功且 count==0）、exam_unsure（PetStudy:85 数数练习失败）、exam_hide_fail（ConscienceGoal:298 智商<45 藏私胎拙劣露馅）。
+玩家带宠物前往徽章会馆参加认证考试（ExamSession）：等待阶段第 1 tick 仅胆小（TIMID）性格播 exam_nervous，其余性格静音做动作。每级开场自我介绍（exam_intro）。铜章再问认不认得主人（exam_answer_owner，严格按 SpeechAddress.ownerTerm 固定称呼饲主先生/主人/大哥哥/大姐姐），其后「过来」「待着」用平时使唤的台词；银章数苹果用数数练习的台词、看手势用指路的台词、等点心用等待课的台词。没被收养的不能考，主人在考官处点认证时它播 exam_answer_owner_becoming。公布结果时通过播 exam_pass（随后戴章骄傲复用 badge_proud/badge_pinned）；失败按性格分流：TIMID/ATTACHED 播 exam_fail，BOLD/HARSH 复用 request_sulk，其余播 exam_sorry。另有 3 个事件虽挂在 town_exam 名下但并非考场：exam_answer（PetStudy:85 数数练习成功且 count==0）、exam_unsure（PetStudy:85 数数练习失败）、exam_hide_fail（ConscienceGoal:298 智商<45 藏私胎拙劣露馅）。
 
 **事件与台词数**：`exam_answer`（14）、`exam_answer_owner`（9）、`exam_answer_owner_becoming`（14）、`exam_fail`（15）、`exam_hide_fail`（14）、`exam_nervous`（14）、`exam_pass`（23）、`exam_sorry`（13）、`exam_unsure`（14）
 

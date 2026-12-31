@@ -1021,7 +1021,11 @@
     {"id":"afraid_human","event":"afraid_human","zh":"因人类动作惩戒或没收而受惊畏惧","ja":"にんげんのこうどうにおびえる","en":"Fear triggered by a human action, punishment, or seizure","basis":["P"],"status":"ready"},
     {"id":"grave_clear","event":"grave_clear","zh":"悲伤地清理完亲油遗体与痕迹","ja":"なかまのなきがらとあとをかなしみながらかたづける","en":"Sadly clearing away a dead relative and its traces","basis":["P"],"status":"ready"},
     {"id":"grave_bury","event":"grave_bury","zh":"用树叶草和木棍为亲油立坟","ja":"はっぱときのでおつかをつくる","en":"Covering a dead relative with leaves and setting a stick marker","basis":["P"],"status":"ready"},
-    {"id":"idle","event":"idle","zh":"安静独处时的轻声自言自语","ja":"しずかなときのひとりごと","en":"Quiet ambient murmur while calm and idle","basis":["P"],"status":"ready"}
+    {"id":"idle","event":"idle","zh":"安静独处时的轻声自言自语","ja":"しずかなときのひとりごと","en":"Quiet ambient murmur while calm and idle","basis":["P"],"status":"ready"},
+    {"id":"kneaded_glad","event":"kneaded_glad","zh":"kneaded_glad","ja":"kneaded_glad","en":"kneaded_glad","basis":["P"],"status":"ready"},
+    {"id":"kneaded_squeal","event":"kneaded_squeal","zh":"kneaded_squeal","ja":"kneaded_squeal","en":"kneaded_squeal","basis":["P"],"status":"ready"},
+    {"id":"lifted_sky","event":"lifted_sky","zh":"lifted_sky","ja":"lifted_sky","en":"lifted_sky","basis":["P"],"status":"ready"},
+    {"id":"wash_cold","event":"wash_cold","zh":"wash_cold","ja":"wash_cold","en":"wash_cold","basis":["P"],"status":"ready"}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -3740,7 +3744,22 @@
     {"id":"sc_soothe_recovered_owner_sis_1","event":"soothe_recovered","variant":"owner_sis","zh":"好啦！大姐姐最喜欢啦♪","ja":"やった！ おねえさん だいすき！","en":"Yay! Love big sister!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"sc_soothe_recovered_owner_master_1","event":"soothe_recovered","variant":"owner_master","zh":"和主人和好啦，好开心哦！","ja":"ごしゅじんと なかなおり、うれしい！","en":"Made up with master, so happy!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"sc_pet_praised_proud_owner_sis_1","event":"pet_praised","variant":"proud_owner_sis","zh":"大姐姐，{self}是不是最厉害！","ja":"おねえさん、いちばん えらい？","en":"Big sister, is {self} the best?","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"sc_pet_praised_relieved_owner_master_1","event":"pet_praised","variant":"relieved_owner_master","zh":"呼……主人没有讨厌{self}……","ja":"ふぅ…… ごしゅじん きらって なかった……","en":"Phew... master didn't hate {self}...","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"sc_pet_praised_relieved_owner_master_1","event":"pet_praised","variant":"relieved_owner_master","zh":"呼……主人没有讨厌{self}……","ja":"ふぅ…… ごしゅじん きらって なかった……","en":"Phew... master didn't hate {self}...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_forage_claim_cocky_2","event":"forage_claim","zh":"好甜好甜自己长出来的，归{self}！","ja":"あまあまは かってに はえてきたから、 {self}の！","en":"Sweet-sweets grew by themselves, so they are {self}'s!","basis":["P"],"status":"ready","shared_runtime":true,"variant":"cocky"},
+    {"id":"sc_forage_caught_defy_cocky_2","event":"forage_caught_defy","zh":"好甜好甜是自己长出来的！","ja":"あまあまは かってに はえてくるんだよ！","en":"Sweet-sweets grow by themselves!","basis":["P"],"status":"ready","shared_runtime":true,"variant":"cocky"},
+    {"id":"sc_forage_caught_defy_1","event":"forage_caught_defy","zh":"这是地里自己长出来的！","ja":"これは かってに はえてきたんだよ！","en":"This grew here by itself!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_lifted_sky_again_1","event":"lifted_sky","zh":"又飞起来啦！","ja":"また とんだ よ！","en":"Flying again!","basis":["nov_ch191_L0011_1"],"status":"ready","shared_runtime":true,"variant":"again"},
+    {"id":"sc_lifted_sky_again_2","event":"lifted_sky","zh":"再飞高高！","ja":"もっと たかく とぶよ！","en":"Higher, higher!","basis":["nov_ch191_L0011_1"],"status":"ready","shared_runtime":true,"variant":"again"},
+    {"id":"sc_lifted_sky_again_3","event":"lifted_sky","zh":"还在天上飞！","ja":"まだ おそら とんでる！","en":"Still flying in the sky!","basis":["nov_ch191_L0011_1"],"status":"ready","shared_runtime":true,"variant":"again"},
+    {"id":"sc_kneaded_glad_1","event":"kneaded_glad","zh":"嘻嘻，好痒好痒！","ja":"えへへ、 くすぐったい！","en":"Hehe, it tickles!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
+    {"id":"sc_kneaded_glad_2","event":"kneaded_glad","zh":"揉揉好舒服！","ja":"もみもみ きもちいい！","en":"Kneading feels nice!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
+    {"id":"sc_kneaded_glad_3","event":"kneaded_glad","zh":"软乎乎的，再来再来！","ja":"むにむに、 もっかい もっかい！","en":"Squishy! Again, again!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
+    {"id":"sc_kneaded_squeal_1","event":"kneaded_squeal","zh":"油噗！要扁掉啦！","ja":"ゆぴっ！ つぶれちゃう！","en":"Yupi! I will go flat!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
+    {"id":"sc_kneaded_squeal_2","event":"kneaded_squeal","zh":"不要捏来捏去！","ja":"むにむに しないで！","en":"No squishing!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
+    {"id":"sc_kneaded_squeal_3","event":"kneaded_squeal","zh":"住手哟！放开哟！","ja":"やめてね！ はなしてね！","en":"Stop it! Let go!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
+    {"id":"sc_wash_cold_1","event":"wash_cold","zh":"凉冰冰！","ja":"つめたい！","en":"So cold!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
+    {"id":"sc_wash_cold_timid_1","event":"wash_cold","zh":"呜……快点擦完……","ja":"うぅ…… はやく おわって……","en":"Uu... be done soon...","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true,"variant":"timid"},
+    {"id":"sc_wash_cold_cocky_1","event":"wash_cold","zh":"哼！轻一点擦哟！","ja":"ぷん！ やさしく ふいてね！","en":"Hmph! Wipe gently!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true,"variant":"cocky"}
   ],
   "planned": [
     {

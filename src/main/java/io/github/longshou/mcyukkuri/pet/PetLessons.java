@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.cognition.Ability;
-import io.github.longshou.mcyukkuri.cognition.SkillMath.Attempt;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -205,16 +204,17 @@ public final class PetLessons {
 
     public void swallowed(UUID feeder, ItemStack food) {
         if (practicing(Ability.WAIT) && animal.pet().director() instanceof Run run
-                && run.snackGiven && owner.equals(feeder) && Sweets.is(food)) run.swallowed = true;
+                && run.treat != null && run.treat.given() && owner.equals(feeder) && Sweets.is(food)) run.swallowed = true;
     }
 
     private final class Run implements PetLife.Director {
         private final Player player;
         private final Ability skill;
         private final PetStudy.Exercise exercise;
-        private int ticks, waitTicks;
+        private int ticks;
         private UUID card;
-        private boolean snackGiven, swallowed, success;
+        private WaitTreat treat;
+        private boolean swallowed;
 
         Run(Player player, Ability skill) {
             this.player = player; this.skill = skill;
@@ -234,30 +234,11 @@ public final class PetLessons {
         private void waitForSnack() {
             animal.getNavigation().stop();
             animal.getLookControl().setLookAt(player, 30, 30);
-            if (ticks == 1) {
-                waitTicks = animal.life().personality().waitingTicks();
-                success = animal.skills().attempt(skill) == Attempt.DONE;
-                Performances.play(animal, "body.lesson_drool", Facts.of("lesson_wait_start"));
-                card = Staging.card(level(), player.position().add(0, player.getBbHeight() + 1.1, 0),
-                        Component.translatable("pet.mcyukkuri.card.promise"), waitTicks + FEEDBACK_WINDOW, 1.0f);
-            }
-            if (!snackGiven && ticks < (success ? waitTicks : waitTicks / 2)) return;
-            if (!snackGiven) {
-                var sweet = snack(player);
-                if (sweet == null || animal.distanceToSqr(player) > 4 || !animal.hasLineOfSight(player)) { interrupt(); return; }
-                var one = sweet.copyWithCount(1);
-                if (!animal.life().beginWaitTreat(one, player.getUUID(), success)) { interrupt(); return; }
-                if (!player.getAbilities().instabuild) sweet.shrink(1);
-                snackGiven = true;
-                if(success)Performances.play(animal,"joy.lesson_wait_learned",Facts.of("wait_learned"));
-                else Performances.play(animal, "sad.lesson_refused", Facts.of("lesson_refused"));
-                GameplayLog.event(animal, "lesson", "wait treat taken owner={} early={} waited={} required={} item={}",
-                        player.getUUID(), !success, ticks, waitTicks, one.getItem());
-            }
-            if (snackGiven && animal.life().mealTicks() == 0) {
-                if (swallowed) performed(skill, success);
-                else interrupt();
-            }
+            if (treat == null) treat = new WaitTreat(animal, player);
+            var step = treat.tick(() -> animal.distanceToSqr(player) <= 4 && animal.hasLineOfSight(player) ? snack(player) : null);
+            if (step == WaitTreat.Step.GOING) return;
+            if (step != WaitTreat.Step.GONE && swallowed) performed(skill, step == WaitTreat.Step.WAITED);
+            else interrupt();
         }
         private void study() {
             animal.getNavigation().stop();
@@ -272,9 +253,13 @@ public final class PetLessons {
                 PetStudy.answer(animal, actual);
             }
         }
-        private void interrupt() { if (card != null) Staging.removeCard(level(), card); PetLessons.this.interrupt(player); }
-        @Override public void stop(YukkuriEntity ignored) {
+        private void clearCard() {
             if (card != null) Staging.removeCard(level(), card);
+            if (treat != null) treat.close();
+        }
+        private void interrupt() { clearCard(); PetLessons.this.interrupt(player); }
+        @Override public void stop(YukkuriEntity ignored) {
+            clearCard();
             if (state == State.RUNNING) {
                 state = State.IDLE;
             }

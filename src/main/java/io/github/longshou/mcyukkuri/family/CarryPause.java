@@ -24,6 +24,35 @@ public final class CarryPause {
     }
 
     /**
+     * The retry of one failed set-down, read by the passive clock and by the goal alike: the world is compared at most once per
+     * {@code recheckTicks}, and once the retry has opened it stays open until the next failure, so the reader that asks first
+     * never uses it up (goals run on every other tick, the clock on every one).
+     */
+    public static final class Retry {
+        private final long recheckTicks, retryAfterTicks;
+        private long failedAt, checkedAt;
+        private boolean open;
+
+        public Retry(long recheckTicks, long retryAfterTicks) {
+            this.recheckTicks = recheckTicks;
+            this.retryAfterTicks = retryAfterTicks;
+        }
+
+        public void failed(long now) {
+            failedAt = checkedAt = now;
+            open = false;
+        }
+
+        public boolean open(long now, java.util.function.BooleanSupplier worldChanged, boolean allowUnchangedRetry) {
+            if (open || now - checkedAt < recheckTicks) return open;
+            checkedAt = now;
+            open = shouldRetryRelease(true, true, recheckTicks, now - failedAt, worldChanged.getAsBoolean(), recheckTicks,
+                    allowUnchangedRetry, retryAfterTicks);
+            return open;
+        }
+    }
+
+    /**
      * Pure retry gate for a failed {@link io.github.longshou.mcyukkuri.motor.action.Release}: never relies on tick-count parity.
      * Reopens immediately on a new target, after {@code recheckTicks} when the world changed, or after {@code retryAfterTicks}
      * when {@code allowUnchangedRetry} permits retrying so setting down never ends for good.

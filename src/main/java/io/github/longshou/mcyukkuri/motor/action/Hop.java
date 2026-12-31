@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.motor.Progress;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
+import io.github.longshou.mcyukkuri.motor.WaterEntry;
 import io.github.longshou.mcyukkuri.motor.geom.ArcSolver;
 import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
 import io.github.longshou.mcyukkuri.motor.geom.BankStand;
@@ -199,6 +200,10 @@ public final class Hop implements Action {
     /** {@link #check(YukkuriEntity)} within one decision that also asks other hops, sharing its memo. */
     public Feasibility check(YukkuriEntity body, Search search) {
         if (onEntryFloor(body)) return Feasibility.pass();
+        if (seatHost == null && target != null && !body.isInWaterOrBubble()) {
+            var entry = WaterEntry.check(body, target);
+            if (!entry.ok()) return entry;
+        }
         long started = System.nanoTime();
         var ready = solve(body, runUp == null ? takeoffTicks() - 1 : 0, search).ready();
         timing(body, "check", started);

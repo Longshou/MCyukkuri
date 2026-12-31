@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.HumanWorld;
 import io.github.longshou.mcyukkuri.human.TownMarkers;
+import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.PetLife.Delivery;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
@@ -29,7 +30,7 @@ public final class ExamMenu extends AbstractContainerMenu {
         private ButtonId() {}
     }
     public static final class Data {
-        public static final int SUBJECT_COUNT = 0, SUBJECT_INDEX = 1, RELATION = 2, GRADE = 3, TARGET = 4, NEED = 5,
+        public static final int SUBJECT_COUNT = 0, SUBJECT_INDEX = 1, RELATION = 2, GRADE = 3, TARGET = 4, READINESS = 5,
                 EMERALDS = 6, SPECIES = 7, LAST_OUTCOME = 8, LAST_GRADE = 9, CERTIFY_REFUSAL = 10, REISSUE_REFUSAL = 11,
                 COUNT = 12;
         private Data() {}
@@ -110,14 +111,13 @@ public final class ExamMenu extends AbstractContainerMenu {
         data.set(Data.EMERALDS, Math.min(Short.MAX_VALUE, ExamSession.emeralds(viewer)));
         if (y == null) return;
         var pet = y.pet();
-        var next = pet.grade().higher();
-        var need = ExamSession.firstMissing(next, y);
+        var next = BadgeGrade.of(Math.min(pet.grade().higher().id(), BadgeGrade.GOLD.id()));
         data.set(Data.SUBJECT_COUNT, subjects.size());
         data.set(Data.SUBJECT_INDEX, selected + 1);
         data.set(Data.RELATION, pet.owned(viewer) ? 1 : 2);
         data.set(Data.GRADE, pet.effectiveGrade().id());
         data.set(Data.TARGET, next.id());
-        data.set(Data.NEED, need == null ? 0 : need.ordinal() + 1);
+        data.set(Data.READINESS, ExamItem.pack(next, ExamSession.pupil(y)));
         data.set(Data.SPECIES, y.getVariant().ordinal() + 1);
         var history = pet.history();
         if (!history.isEmpty()) {
@@ -144,14 +144,12 @@ public final class ExamMenu extends AbstractContainerMenu {
         if (id == ButtonId.LOG) {
             var history = y.pet().history();
             if (history.isEmpty()) return false;
-            var last = history.getLast();
-            p.sendSystemMessage(Component.translatable("exam.mcyukkuri.log_title", y.getDisplayName()));
-            p.sendSystemMessage(Component.translatable("exam.mcyukkuri.outcome." + last.outcome(), ExamSession.gradeName(last.result())));
-            if (!last.need().isEmpty()) p.sendSystemMessage(Component.translatable("exam.mcyukkuri.need." + last.need()));
+            ExamSession.report(p, y, history.getLast());
             return true;
         }
         if (id == ButtonId.CERTIFY) {
             var reason = ExamSession.start(target, p, y, counter);
+            if ("not_adopted".equals(reason)) y.speakCueTo("exam_answer_owner_becoming", null, 2, p, spoken -> {});
             if (reason != null) return refuse(p, reason);
             p.closeContainer();
             return true;

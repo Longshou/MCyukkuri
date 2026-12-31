@@ -53,4 +53,12 @@ class RulesMathTest {
         assertTrue(RulesMath.demandsSnack(before));
         assertFalse(RulesMath.demandsSnack(praised));
     }
+
+    @Test
+    void lettingABreachPassCostsMoreThanTheCatchTaught() {
+        int taught = 4;
+        assertEquals(taught, RulesMath.indulgence(true, false), "pardoning one that owned up only takes the lesson back");
+        assertTrue(RulesMath.indulgence(false, false) > taught);
+        assertTrue(RulesMath.indulgence(false, true) > RulesMath.indulgence(false, false), "praise for a boast is the worst lesson");
+    }
 }

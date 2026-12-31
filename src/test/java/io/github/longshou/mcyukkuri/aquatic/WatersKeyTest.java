@@ -7,6 +7,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WatersKeyTest {
+    @Test void aSwimLineAcrossABarIsNotOpenWater() {
+        assertTrue(WatersKeys.clearLine(.5, .5, 9.5, .5, (x, z) -> true));
+        assertFalse(WatersKeys.clearLine(.5, .5, 9.5, .5, (x, z) -> x != 4));
+    }
+
+    @Test void aCutOffPatchIsEnclosedAndOpenGroundIsNot() {
+        // cells in a row from 0: a spit ends after its last cell, a mainland goes on
+        java.util.function.Function<Integer, List<Integer>> spit = i -> i < 3 ? List.of(i + 1) : List.of();
+        java.util.function.Function<Integer, List<Integer>> mainland = i -> List.of(i + 1);
+        assertEquals(Set.of(0, 1, 2, 3), WatersKeys.enclosed(0, spit, 24));
+        assertNull(WatersKeys.enclosed(0, mainland, 24));
+    }
+
     @Test void routeAndLandingKeysSeparateHatsScalesAndOwners() {
         var hatA = new UUID(0, 1);
         var hatB = new UUID(0, 2);

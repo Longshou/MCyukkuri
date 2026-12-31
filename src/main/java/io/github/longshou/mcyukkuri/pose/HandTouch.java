@@ -12,7 +12,7 @@ import org.joml.Vector3f;
 public final class HandTouch {
     /** What the hand does, with the ticks it takes to get there, stays and goes back in. */
     public enum Kind {
-        STROKE(6, 28, 9), WIPE(6, 20, 8), FEED(6, 3, 8), FLICK(7, 2, 7), DRESS(6, 18, 8);
+        STROKE(6, 28, 9), WIPE(6, WipeCourse.TICKS, 8), KNEAD(7, 66, 8), FEED(6, 3, 8), FLICK(7, 2, 7), DRESS(6, 18, 8);
 
         public final int reach, stay, leave;
 
@@ -24,7 +24,7 @@ public final class HandTouch {
 
         public int total() { return reach + stay + leave; }
         /** Whether what is asked of the server waits until the hand is there: the food is at the lips, the cloth on the skin, the finger at the brow, the hat in the hand. */
-        public boolean actsOnContact() { return this != STROKE; }
+        public boolean actsOnContact() { return this != STROKE && this != KNEAD; }
     }
 
     /** Where on the body: the top of the head (or of a flat hat), the cheek below a hat that comes to a point, the lips, the brow, the side of its ornament. */
@@ -54,8 +54,8 @@ public final class HandTouch {
         }
     }
 
-    /** One pass of a stroking hand there and back, and one round of a wiping one. */
-    private static final float PASS = 14, ROUND = 10;
+    /** One pass of a stroking hand there and back, and one press of a kneading one. */
+    private static final float PASS = 14, PRESS = 13.2f;
     /** The most a body leans to a hand (the tangent of some eight degrees) and stretches up to it. */
     private static final float MOST = .15f, RISE = .06f;
     /** Ticks a body looks after a hand it wanted more of. */
@@ -90,13 +90,28 @@ public final class HandTouch {
                 yield place == Place.CROWN ? new float[]{.06f * (float) Math.sin(phase), -.12f - .34f * along}
                         : new float[]{.1f * (float) Math.sin(phase), .02f + .16f * along};
             }
-            case WIPE -> {
-                double phase = 2 * Math.PI * s / ROUND;
-                yield new float[]{.16f * (float) Math.sin(phase), .04f + .2f * (float) Math.cos(phase)};
-            }
-            case FEED, FLICK, DRESS -> new float[]{0, 0};
+            // It rolls the little one under the hand, one way and then the other.
+            case KNEAD -> new float[]{.24f * rolled(t), .16f - .07f * pressed(t)};
+            // The wipe has a course of its own (WipeCourse).
+            case WIPE, FEED, FLICK, DRESS -> new float[]{0, 0};
         };
     }
+
+    /** How hard a kneading hand presses (0..1): slowly down, held a moment and quicker up, the presses not all alike. */
+    public static float pressed(float t) {
+        float s = t - Kind.KNEAD.reach;
+        if (s <= 0 || s >= Kind.KNEAD.stay) return 0;
+        int press = (int) (s / PRESS);
+        float x = s / PRESS - press;
+        return (press % 2 == 0 ? .82f : 1) * smooth(x / .42f) * (1 - smooth((x - .6f) / .4f));
+    }
+    /** Which way (-1..1) it rolls what it kneads. */
+    private static float rolled(float t) {
+        float s = Math.clamp(t - Kind.KNEAD.reach, 0, Kind.KNEAD.stay);
+        return (float) Math.sin(Math.PI * s / PRESS) * Math.min(1, (Kind.KNEAD.stay - s) / 8);
+    }
+    /** How the little one gives in the kneading: rolled over to the side the hand goes, and its cheeks out as the hand comes down. */
+    public static SqueezeDeform.Wring kneaded(float t) { return new SqueezeDeform.Wring(9 * rolled(t), 5 * rolled(t - 2), pressed(t)); }
 
     /** How far the finger stands off the brow before it snaps, in half sizes of the body. */
     public static float cocked(Kind kind, float t) {
@@ -115,7 +130,7 @@ public final class HandTouch {
             float off = t < kind.reach ? smooth(Math.min(1, t / (kind.reach * .7f))) : smooth(1 - Math.clamp((t - kind.reach - kind.stay) / 20f, 0, 1));
             return new Lean(-from.side * w * off * (place == Place.CHEEK ? 1.1f : .6f), -from.front * w * off * (place == Place.CHEEK ? .7f : 1.6f), 0);
         }
-        if (kind == Kind.FLICK) return Lean.NONE;
+        if (kind == Kind.FLICK || kind == Kind.KNEAD) return Lean.NONE;
         float after = kind.reach + kind.stay, gone = t - after;
         var with = under(kind, place, from, w, welcome * RISE, Math.min(t, after));
         if (gone <= 0) return with;
@@ -129,6 +144,11 @@ public final class HandTouch {
     private static Lean under(Kind kind, Place place, From from, float w, float rise, float t) {
         var over = over(kind, place, t);
         float press = smooth(Math.clamp((t - kind.reach * .6f) / 5f, 0, 1));
+        // It leans into the cloth and is rocked by every stroke.
+        if (kind == Kind.WIPE) {
+            float rocked = .22f * (float) Math.sin(2 * Math.PI * (t - kind.reach) / 8.5f);
+            return new Lean(from.side * w * press * (.85f + rocked), from.front * w * press * (.7f - rocked), .3f * rise * press);
+        }
         return place == Place.CHEEK
                 ? new Lean(from.side * w * press * (.9f + over[1]), from.front * w * .6f * press, 0)
                 : new Lean(from.side * w * (.5f + over[0]) * press, -over[1] * w * 1.1f * press, rise * press);
@@ -137,7 +157,7 @@ public final class HandTouch {
     /** How long after the arm set out the body still answers to it. */
     public static int lasts(Kind kind) { return kind.reach + kind.stay + Math.max(20, kind.leave); }
 
-    private static float smooth(float x) {
+    static float smooth(float x) {
         float v = Math.clamp(x, 0, 1);
         return v * v * (3 - 2 * v);
     }
@@ -149,7 +169,7 @@ public final class HandTouch {
         }
         Vector3f way(float x, float y, float z) { return new Vector3f().fma(x, across).fma(y, up).fma(z, back).normalize(); }
         /** How far a point lies along each axis from the middle, in half sizes. */
-        Vector3f shares(float x, float y, float z) {
+        public Vector3f shares(float x, float y, float z) {
             float dx = x - middle.x, dy = y - middle.y, dz = z - middle.z;
             return new Vector3f((dx * across.x + dy * across.y + dz * across.z) / halfWidth, (dx * up.x + dy * up.y + dz * up.z) / halfHeight,
                     (dx * back.x + dy * back.y + dz * back.z) / halfDepth);
@@ -164,17 +184,34 @@ public final class HandTouch {
      * whole head; those are stroked on the cheek, a small one with the fingertips.
      */
     public static Place strokePlace(Surface drawn, Frame body, float half) {
-        if (half > SMALL * body.halfWidth) return Place.CHEEK;
+        return half > SMALL * body.halfWidth || pointed(drawn, body) ? Place.CHEEK : Place.CROWN;
+    }
+    /** Whether what it wears on its head comes to a point. */
+    public static boolean pointed(Surface drawn, Frame body) {
         float top = 1;
         for (int i = 0; i < drawn.count; i++) {
             var s = body.shares(drawn.points[i * 3], drawn.points[i * 3 + 1], drawn.points[i * 3 + 2]);
             if (Math.abs(s.x) < .6f && Math.abs(s.z) < .6f) top = Math.max(top, s.y);
         }
-        return top - 1 > POINTED ? Place.CHEEK : Place.CROWN;
+        return top - 1 > POINTED;
+    }
+    /** Whether something wide sits on its head, that a hand on the brow would come under. */
+    public static boolean brimmed(Surface drawn, Frame body) {
+        for (int i = 0; i < drawn.count; i++) {
+            var s = body.shares(drawn.points[i * 3], drawn.points[i * 3 + 1], drawn.points[i * 3 + 2]);
+            if (s.y > .75f && s.y < 1.7f && s.z < -1.22f) return true;
+        }
+        return false;
     }
 
     /** The outward way of the skin where the hand rests, and the point of the body it is over (before it has come down on anything). */
     public record Spot(Vector3f at, Vector3f out) {}
+
+    /** Where the cloth is on this body at this moment of its course. */
+    public static Spot spot(WipeCourse course, From from, float t, Frame body) {
+        var at = course.at(t - Kind.WIPE.reach);
+        return WipeCourse.spot(at.turn(), at.up(), from, body);
+    }
 
     /** {@code mark}: the lips, or the middle of the ornament for {@link Place#BRIM}. */
     public static Spot spot(Kind kind, Place place, From from, float t, Frame body, Vector3f mark) {

@@ -62,7 +62,7 @@ public final class CareWheel {
     private static final List<Group> FREE = single("lift", "rub", "sing", "adopt", "decline_event", WheelService.PROFILE,
             "unwrap", "take_accessory", "remove_badge", "lay_down", "flick", "cold");
     private static final List<Group> OTHER = single("rub", WheelService.PROFILE);
-    private static final List<Group> PENANCE = single("rub", "cold", "flick", "cmd_nest", FULL_WHEEL);
+    private static final List<Group> PENANCE = single("rub", "cold", "flick", "cmd_nest", "remove_badge", FULL_WHEEL);
     private static final List<Group> SUSPECTED = single("question", "cold", "flick", "rub", FULL_WHEEL);
     private static final List<Group> SERVING = single("allow_eat", "cold", "flick", FULL_WHEEL);
     private static final List<Group> BOUND = single("release", "cold", "flick", "take_accessory");
@@ -109,6 +109,7 @@ public final class CareWheel {
         if (mode == Mode.FREE && key.equals("cold")) return "cold.free";
         if (mode == Mode.YARD && !key.equals(WheelService.HAIL)) return key + ".all";
         if (mode == Mode.PENANCE && key.equals("cmd_nest")) return "cmd_nest.penance";
+        if (mode == Mode.PENANCE && key.equals("remove_badge")) return "remove_badge.penance";
         if (mode == Mode.PINNED && key.equals("release")) return "release.pin";
         return key;
     }

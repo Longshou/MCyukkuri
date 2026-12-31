@@ -1,8 +1,7 @@
 {
   "en_us": {
     "pet.mcyukkuri.skill.greeting": "Greet visitors",
-    "pet.mcyukkuri.skill.food_guard": "Food guard",
-    "pet.mcyukkuri.skill.manners": "Manners",
+    "pet.mcyukkuri.skill.food_guard": "Table rules",
     "pet.mcyukkuri.skill.counting": "Count",
     "pet.mcyukkuri.skill.den_seal": "Seal a den",
     "pet.mcyukkuri.skill.sailing": "Sail",
@@ -42,8 +41,7 @@
   },
   "zh_cn": {
     "pet.mcyukkuri.skill.greeting": "迎客",
-    "pet.mcyukkuri.skill.food_guard": "护食",
-    "pet.mcyukkuri.skill.manners": "用餐礼仪",
+    "pet.mcyukkuri.skill.food_guard": "用餐规矩",
     "pet.mcyukkuri.skill.counting": "数数",
     "pet.mcyukkuri.skill.den_seal": "封洞",
     "pet.mcyukkuri.skill.sailing": "航行",
@@ -83,8 +81,7 @@
   },
   "ja_jp": {
     "pet.mcyukkuri.skill.greeting": "来客への挨拶",
-    "pet.mcyukkuri.skill.food_guard": "餌を守る",
-    "pet.mcyukkuri.skill.manners": "食事作法",
+    "pet.mcyukkuri.skill.food_guard": "食事のきまり",
     "pet.mcyukkuri.skill.counting": "数える",
     "pet.mcyukkuri.skill.den_seal": "巣穴を塞ぐ",
     "pet.mcyukkuri.skill.sailing": "航行",

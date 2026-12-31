@@ -41,7 +41,7 @@ public final class SqueezeDeform {
     private static final float SETTLED_VEL = 0.02f;
 
     /** Combined live squeeze + wound-backed kept deformation along both axes; one authority for mesh, props, wounds, and hitbox. */
-    public record State(Mode mode, float pressure, float keptGrip, float keptClamp, float heave, Wring wring) {
+    public record State(Mode mode, float pressure, float keptGrip, float keptClamp, float heave, Wring wring, Press press) {
         public static final State NONE = new State(Mode.GRIP, 0f, 0f, 0f);
         public State {
             if (mode == null) mode = Mode.GRIP;
@@ -50,13 +50,15 @@ public final class SqueezeDeform {
             keptClamp = Float.isFinite(keptClamp) ? Math.clamp(keptClamp, 0f, MAX_KEPT) : 0f;
             heave = Float.isFinite(heave) ? Math.clamp(heave, 0f, 1.2f) : 0f;
         }
-        public State(Mode mode, float pressure, float keptGrip, float keptClamp, float heave) { this(mode, pressure, keptGrip, keptClamp, heave, Wring.NONE); }
+        public State(Mode mode, float pressure, float keptGrip, float keptClamp, float heave) { this(mode, pressure, keptGrip, keptClamp, heave, Wring.NONE, null); }
         public State(Mode mode, float pressure, float keptGrip, float keptClamp) { this(mode, pressure, keptGrip, keptClamp, 0f); }
         /** The same grip on a body that lurches ({@link Gush#heave}). */
-        public State heaving(float amount) { return new State(mode, pressure, keptGrip, keptClamp, amount, wring); }
+        public State heaving(float amount) { return new State(mode, pressure, keptGrip, keptClamp, amount, wring, press); }
         /** The same grip on a body that wrings itself in it ({@link StruggleLimbs}). */
-        public State wrung(Wring by) { return new State(mode, pressure, keptGrip, keptClamp, heave, by); }
-        public boolean active() { return pressure != 0f || keptGrip != 0f || keptClamp != 0f || heave != 0f || !wring.equals(Wring.NONE); }
+        public State wrung(Wring by) { return new State(mode, pressure, keptGrip, keptClamp, heave, by, press); }
+        /** The same body with a hand lying on one place of it ({@link HandTouch}); null: none. */
+        public State under(Press hand) { return new State(mode, pressure, keptGrip, keptClamp, heave, wring, hand); }
+        public boolean active() { return pressure != 0f || keptGrip != 0f || keptClamp != 0f || heave != 0f || !wring.equals(Wring.NONE) || press != null; }
         public float gripTotal() { return Math.clamp(keptGrip + (mode == Mode.GRIP ? pressure : 0f), MIN_P, MAX_P); }
         public float clampTotal() { return Math.clamp(keptClamp + (mode == Mode.CLAMP ? pressure : 0f), MIN_P, MAX_P); }
         public float scaleX() { return active() ? warp(Frame.STANDARD, new Vector3f(REF_W, REF_CY, 0f)).x / REF_W : 1f; }
@@ -70,6 +72,7 @@ public final class SqueezeDeform {
             if (c != 0f) warpSingle(Mode.CLAMP, c, frame, point);
             if (heave != 0f) lurch(mode, heave, frame, point);
             if (!wring.equals(Wring.NONE)) wrench(mode, wring, frame, point);
+            if (press != null) press.give(frame, point);
             return point;
         }
     }
@@ -80,6 +83,26 @@ public final class SqueezeDeform {
      */
     public record Wring(float roll, float yaw, float push) {
         public static final Wring NONE = new Wring(0f, 0f, 0f);
+    }
+
+    /**
+     * A hand that lies on the skin at {@code at} (model units, {@code out} the way off the skin): the skin goes in {@code deep} under it, stands up a little round
+     * it and is taken along by {@code drag} the way it rubs.
+     */
+    public record Press(Vector3f at, Vector3f out, float deep, Vector3f drag, float radius) {
+        /** The share of the depth that comes up round the hand. */
+        private static final float WALL = .3f;
+        void give(Frame frame, Vector3f point) {
+            float dx = point.x - at.x, dy = point.y - at.y, dz = point.z - at.z, off = dx * out.x + dy * out.y + dz * out.z;
+            // Only this side of the body feels it, less the farther under the skin.
+            float inside = 1 - Math.clamp(-off / (.9f * frame.halfWidth), 0f, 1f);
+            if (inside <= 0f || off > radius) return;
+            float far = (float) Math.sqrt(Math.max(0f, dx * dx + dy * dy + dz * dz - off * off)) / radius;
+            if (far >= 1.8f) return;
+            float under = far < 1f ? (1 - far * far) * (1 - far * far) : 0f, wall = (float) Math.exp(-(far - 1.05f) * (far - 1.05f) / .07f);
+            float in = inside * deep * (WALL * wall - under), along = inside * Math.max(under, .5f * wall);
+            point.fma(in, out).fma(along, drag);
+        }
     }
 
     /** Rest body half-width and vertical midpoint (in model units, with feet at {@code y = 0}). */

@@ -42,7 +42,6 @@ import io.github.longshou.mcyukkuri.pose.Rig.Bone;
 import io.github.longshou.mcyukkuri.body.SqueezeMarks;
 import io.github.longshou.mcyukkuri.body.SqueezeMarksTags;
 import io.github.longshou.mcyukkuri.body.WoundShape;
-import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.SqueezeStruggle;
 import io.github.longshou.mcyukkuri.pose.HangingCloth;
@@ -102,16 +101,12 @@ import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -1820,6 +1815,7 @@ public final class YukkuriModel {
             prepareRaincoat(entity,stack,accessory,hairLoss,partial);
             renderPosed(action,stack,buffer,light,overlay,accessory,hairLoss,observe);
             if(entity!=null&&PetTouchClient.touched(entity))meetHand(entity,stack,accessory,hairLoss,partial);
+            if(entity!=null&&HeldHands.holds(entity))meetHolder(entity,stack,accessory,partial);
             if(entity!=null&&(wear&CareWearRenderer.PAPER_COVER)!=0)
                 paperTentGrid=paperTent(entity,stack,accessory,hairLoss,Headwear.visualJunk(entity.visibleHeadwear()));
             activeIceShell=entity!=null&&entity.visibleStiff()
@@ -1885,16 +1881,69 @@ public final class YukkuriModel {
             touchBuffer[count*3] = point.x; touchBuffer[count*3+1] = point.y; touchBuffer[count*3+2] = point.z;
             count++;
         }
+        var mark = dress ? low.add(high).div(2) : view.transformPosition(mouthPoint().div(16));
+        PetTouchClient.meet(entity, new HandTouch.Surface(touchBuffer, count), touchFrame(view), mark, new Matrix4f(view).scale(1/16f), partial);
+    }
+    /** The body's own frame as it is drawn. */
+    private HandTouch.Frame touchFrame(Matrix4f view) {
         var frame = new Matrix4f(view).scale(1/16f).mul(world[rootBone()]);
         var middle = frame.transformPosition(new Vector3f(bodyCenterX()*16, bodyCenterY()*16, remainsSkinFrame == null ? 0 : remainsSkinFrame[1]));
         var left = frame.transformDirection(new Vector3f(1, 0, 0));
         var up = frame.transformDirection(new Vector3f(0, 1, 0));
         var back = frame.transformDirection(new Vector3f(0, 0, 1));
         float w = left.length()*bodyHalfWidth()*16, h = up.length()*bodyHalfHeight()*16, d = back.length()*bodyHalfDepth()*16;
-        var mark = dress ? low.add(high).div(2) : view.transformPosition(mouthPoint().div(16));
-        PetTouchClient.meet(entity, new HandTouch.Surface(touchBuffer, count),
-                new HandTouch.Frame(middle, left.normalize(), up.normalize(), back.normalize(), w, h, d), mark, partial);
+        return new HandTouch.Frame(middle, left.normalize(), up.normalize(), back.normalize(), w, h, d);
     }
+
+    /** Points of the skin (first) and of what is worn over it, the middles of wide faces included: a corner, the way to its neighbours. */
+    private record HoldPoint(int part, int first, float b, float c) {}
+    private static final float HOLD_STEP = 1;
+    private List<HoldPoint> holdPoints;
+    private float[] holdBuffer;
+    private List<HoldPoint> holdPoints() {
+        if (holdPoints != null) return holdPoints;
+        holdPoints = new ArrayList<>();
+        var seen = new HashSet<Long>();
+        for (boolean worn : new boolean[]{false, true}) for (int p = 0; p < parts.size(); p++) {
+            var part = parts.get(p);
+            if (part.face || !part.anatomy.isEmpty() || part.name.contains("puff") || !(worn ? accessoryPart(part) : bodySurface(part.name))) continue;
+            for (int first = part.start; first < part.start + part.count; first += 3) {
+                float longest = 0;
+                for (int c = 0; c < 3; c++) {
+                    int a = (first + c) * 8, b = (first + (c + 1) % 3) * 8;
+                    float dx = restVertices[b]-restVertices[a], dy = restVertices[b+1]-restVertices[a+1], dz = restVertices[b+2]-restVertices[a+2];
+                    longest = Math.max(longest, dx*dx+dy*dy+dz*dz);
+                }
+                int n = Math.max(1, (int) Math.ceil(Math.sqrt(longest) / HOLD_STEP));
+                for (int i = 0; i <= n; i++) for (int j = 0; j <= n - i; j++) {
+                    float b = i / (float) n, c = j / (float) n, a = 1 - b - c;
+                    long x = Math.round(16*(a*restVertices[first*8]+b*restVertices[first*8+8]+c*restVertices[first*8+16])), y = Math.round(16*(a*restVertices[first*8+1]+b*restVertices[first*8+9]+c*restVertices[first*8+17])),
+                            z = Math.round(16*(a*restVertices[first*8+2]+b*restVertices[first*8+10]+c*restVertices[first*8+18]));
+                    if (seen.add((x & 0xFFFF) << 32 | (y & 0xFFFF) << 16 | z & 0xFFFF)) holdPoints.add(new HoldPoint(p, first, b, c));
+                }
+            }
+        }
+        holdBuffer = new float[holdPoints.size() * 3];
+        return holdPoints;
+    }
+    /** Lays the hands that hold this body on what has just been drawn of it and of what it wears. */
+    private void meetHolder(YukkuriView entity, PoseStack stack, boolean accessory, float partial) {
+        var view = stack.last().pose();
+        int count = 0, skin = -1, last = -1;
+        for (var at : holdPoints()) {
+            boolean worn = accessoryPart(parts.get(at.part));
+            if (worn && skin < 0) skin = count;
+            if (worn && !accessory) break;
+            if (at.first != last) for (int c = 0; c < 3; c++) skin(at.first + c, triangle[c]);
+            last = at.first;
+            var point = view.transformPosition(measured.set(triangle[0]).mul(1 - at.b - at.c).fma(at.b, triangle[1]).fma(at.c, triangle[2]).div(16));
+            holdBuffer[count*3] = point.x; holdBuffer[count*3+1] = point.y; holdBuffer[count*3+2] = point.z;
+            count++;
+        }
+        HeldHands.meet(entity, new HandTouch.Surface(holdBuffer, skin < 0 ? count : skin), new HandTouch.Surface(holdBuffer, count), touchFrame(view),
+                new Matrix4f(view).scale(1/16f), partial);
+    }
+    private final Vector3f measured = new Vector3f();
 
     private void solveWallAndWear(PoseStack stack, boolean locks, boolean tails) {
         wallTurns=null;
@@ -2374,40 +2423,6 @@ public final class YukkuriModel {
         return struggleLimbs;
     }
 
-    /** The arms of the one who holds it, as {@link PlayerHandPoseClient} draws them in first person, in this body's drawn model units. */
-    private List<StruggleLimbs.ArmBox> struggleArms(YukkuriView entity, PoseStack stack, float partial) {
-        String contact = entity.contactPose();
-        if (!contact.equals("GRIP") && !contact.equals("LIFT") || !(entity.level().getEntity(entity.contactOperator()) instanceof Player holder)) return List.of();
-        float scale = Math.max(0.05f, entity.growthScale() * entity.getScale()), units = 16f / scale;
-        boolean leftMain = holder.getMainArm() == HumanoidArm.LEFT;
-        float halfX = holder instanceof AbstractClientPlayer skin && skin.getSkin().model() == PlayerSkin.Model.SLIM ? HandArmMath.ARM_HALF_SLIM : HandArmMath.ARM_HALF;
-        // From model units to the holder's view: x to its right, y up, z toward it.
-        var eye = holder.getEyePosition(partial);
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(eye);
-        var view = new Matrix4f().rotationY((holder.getViewYRot(partial) - 180f) * Mth.DEG_TO_RAD).rotateLocalX(holder.getViewXRot(partial) * Mth.DEG_TO_RAD)
-                .translate((float) camera.x, (float) camera.y, (float) camera.z).mul(stack.last().pose());
-        var middle = view.transformPosition(new Vector3f(0f, bodyCenterY() * 16f, 0f));
-        var right = view.transformDirection(new Vector3f(1f, 0f, 0f)).normalize();
-        var up = view.transformDirection(new Vector3f(0f, 1f, 0f)).normalize();
-        var back = view.transformDirection(new Vector3f(0f, 0f, 1f)).normalize();
-        if (right.x < 0f) right.negate();
-        if (back.z > 0f) back.negate();
-        var mode = contact.equals("GRIP") ? HandArmMath.Mode.SQUEEZE : HandArmMath.Mode.HOLD;
-        float pressure = squeezeState.mode() == SqueezeDeform.Mode.GRIP ? squeezeState.gripTotal() : squeezeState.clampTotal();
-        var home = view.invert(new Matrix4f());
-        var out = new ArrayList<StruggleLimbs.ArmBox>(2);
-        for (var arm : HandArmMath.firstPersonInFrame(mode, scale, leftMain, vec(middle), vec(right), vec(up), vec(back),
-                bodyHalfWidth() * scale, bodyHalfHeight() * scale, bodyHalfDepth() * scale, pressure, halfX, HandArmMath.ARM_HALF)) {
-            var axes = arm.basis();
-            out.add(new StruggleLimbs.ArmBox(home.transformPosition(new Vector3f(arm.pivotX(), arm.pivotY(), arm.pivotZ())),
-                    new Matrix3f(axis(home, axes.x()), axis(home, axes.y()), axis(home, axes.z())),
-                    halfX * units, HandArmMath.ARM_TIP_BLOCKS * units, HandArmMath.ARM_HALF * units));
-        }
-        return out;
-    }
-    private static HandArmMath.Vec vec(Vector3f v) { return new HandArmMath.Vec(v.x, v.y, v.z); }
-    private static Vector3f axis(Matrix4f home, HandArmMath.Vec v) { return home.transformDirection(new Vector3f(v.x(), v.y(), v.z())).normalize(); }
-
     /** The struggle of a held body over its pose, on its own clock; dead or spent in the hand it hangs limp. */
     private void applyStruggleLayer(YukkuriView entity, PoseStack stack, float partial, boolean accessory) {
         if (squeezeCollapsed) {
@@ -2425,7 +2440,7 @@ public final class YukkuriModel {
             struggles.remove(entity);
             return;
         }
-        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), struggleArms(entity, stack, partial), hangingCloth(accessory));
+        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), HeldHands.arms(entity), hangingCloth(accessory));
         StruggleDrops.fling(entity, held.flung());
         squeezeState = squeezeState.wrung(held.wring());
         squeezeCheekFill = Math.max(squeezeCheekFill, held.cheeks());

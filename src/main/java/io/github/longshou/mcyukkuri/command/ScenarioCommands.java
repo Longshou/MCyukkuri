@@ -163,13 +163,10 @@ public final class ScenarioCommands {
 
     private static int certify(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var level = context.getSource().getLevel();
-        if (context.getSource().getEntity() != null || !level.players().isEmpty()) return 0;
+        // The owner takes part (calls, points, walks off), so the scripted player must already stand there.
+        var owner = operator(context.getSource(), TOOL_OPERATOR_NAME);
         var candidate = yukkuri(context, "candidate");
-        if (candidate == null || !(EntityArgument.getEntity(context, "examiner") instanceof HumanNpc examiner)) return 0;
-        // NeoForge's ordinary FakePlayer discards every award. The exam operator uses vanilla criterion
-        // progress for this booking, without loading a player's history or registering automatic triggers.
-        var owner = museumWitness(level, FakePlayerFactory.getMinecraft(level).getGameProfile());
-        owner.setPos(candidate.getX(), candidate.getY(), candidate.getZ() + 1);
+        if (owner == null || candidate == null || !(EntityArgument.getEntity(context, "examiner") instanceof HumanNpc examiner)) return 0;
         int fee = ExamSession.fee(candidate.pet().grade().higher());
         if (fee > 0) owner.getInventory().add(new ItemStack(Items.EMERALD, fee));
         Custody.assign(candidate, owner.getUUID(), Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
@@ -1230,6 +1227,13 @@ public final class ScenarioCommands {
             var act = CareAction.valueOf(item.substring("stranger_".length()).toUpperCase(java.util.Locale.ROOT));
             if ((act == CareAction.GRIP || act == CareAction.LIFT) && observerAt(c, 2, 0, true, false) == 0) return 0;
             return InteractionDispatch.perform(hand, target, act) ? 1 : 0;
+        }
+        if (item.equals("exam_asked")) {
+            // The owner in an exam: whatever command the examiner is asking for now, nothing between the items.
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
+            for (var act : List.of(CareAction.CMD_COME, CareAction.CMD_STAY, CareAction.CMD_POINT))
+                if (ExamSession.asks(target, owner, act)) return InteractionDispatch.perform(owner, target, act) ? 1 : 0;
+            return 0;
         }
         if (WHEEL_CLICKS.contains(item)) {
             if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;

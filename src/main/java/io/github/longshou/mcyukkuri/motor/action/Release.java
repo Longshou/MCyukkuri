@@ -82,9 +82,9 @@ public final class Release implements Action, MotorOwner {
     private Walk approach;
     private final SurfaceHost destination;
     private SeatTarget seat;
-    /** Retry checks run on game time (not entity tick parity): recheck world changes every 20 ticks, retry unchanged when allowed after 100. */
-    private static final long RECHECK_TICKS = 20L, UNCHANGED_RETRY_TICKS = 100L;
-    private boolean released, cabinOnly, counted, nestOnly, allowBesideFallback, besideCandidate;
+    /** A failed set-down looks at the world again every 20 ticks and, when allowed, retries it unchanged after 100. */
+    private final CarryPause.Retry retry = new CarryPause.Retry(20, 100);
+    private boolean released, cabinOnly, counted, nestOnly, allowBesideFallback, besideCandidate, atWaterEdge;
     private BlockPos nest;
     private Vec3 endpoint, stand, preferNear;
     private String placement;
@@ -94,7 +94,6 @@ public final class Release implements Action, MotorOwner {
     /** Why the last search left candidates out, by refusal, for its exhaustion line. */
     private final Map<String, Integer> refused = new TreeMap<>();
     private int tries, failedWorld, settling;
-    private long failedAt = Long.MIN_VALUE / 2, lastCheckAt = Long.MIN_VALUE / 2;
     private double approachBest;
     private long approachSince;
     private Vec3 previousLocal;
@@ -151,6 +150,13 @@ public final class Release implements Action, MotorOwner {
 
     /** True when this request allows the safe "ground beside me" fallback and unchanged-world backoff retry. */
     public boolean allowsBesideFallback() { return allowBesideFallback; }
+
+    /** A set-down on dry supported ground that may lie right at the water's edge: a hungry carrier's on a bank too narrow to keep a
+     *  dry margin, so that what she must do in the water is never shut for good by the young she holds. */
+    public Release atWaterEdge() {
+        this.atWaterEdge = true;
+        return this;
+    }
 
     /** A set-down inside {@code nest} only (e.g. a canopy aerie): never falls back to ground outside the nest. */
     public static Release insideNest(YukkuriEntity child, BlockPos nest) {
@@ -577,7 +583,7 @@ public final class Release implements Action, MotorOwner {
 
     private Feasibility space(YukkuriEntity carrier, Vec3 at) {
         if (!SurfaceApproach.supportedGround(child, at)) return Feasibility.of(Reason.NO_SUPPORT, 0, "unsupported_or_wet at=" + at);
-        if (!onPad(BedContainer.of(child, nest), at) && !SurfaceApproach.hasDryBankBuffer(child, at, DROP))
+        if (!atWaterEdge && !onPad(BedContainer.of(child, nest), at) && !SurfaceApproach.hasDryBankBuffer(child, at, DROP))
             return Feasibility.of(Reason.NO_SUPPORT, 0, "bank_edge at=" + at);
         var occupants = carrier.level().getEntitiesOfClass(YukkuriEntity.class, child.getDimensions(child.getPose()).makeBoundingBox(at).deflate(.005),
                 other -> other != child && other != carrier && !carrier.hasPassenger(other));
@@ -897,25 +903,16 @@ public final class Release implements Action, MotorOwner {
         if (result.reason() == null) return;
         outcome = result;
         failedWorld = world(carrier);
-        failedAt = carrier.level().getGameTime();
-        lastCheckAt = failedAt;
+        retry.failed(carrier.level().getGameTime());
         if (brimHop == null || child.getVehicle() == carrier) carrier.family().carry().releaseFailed(this);
         GameplayLog.limited(carrier, "family", "release." + child.getUUID() + "." + result.reason(), 200,
                 "carry put down refused child={} outcome={} tries={}", child.getUUID(), result, tries);
     }
 
-    /** Whether a set-down of this child onto {@code host} (null: the ground) at {@code target} may be tried anew. Uses game-time
-     *  intervals instead of entity tick parity so odd-ticked bodies never lock out retries, and allows backoff retry when enabled. */
+    /** Whether a set-down of this child onto {@code host} (null: the ground) at {@code target} may be tried anew. */
     public boolean changed(YukkuriEntity carrier, SurfaceHost host, BlockPos target) {
-        boolean sameTarget = destination == host && Objects.equals(nest, target);
-        if (outcome == null || !sameTarget) return true;
-        long now = carrier.level().getGameTime();
-        long sinceCheck = now - lastCheckAt;
-        if (sinceCheck < RECHECK_TICKS) return false;
-        lastCheckAt = now;
-        boolean worldChanged = failedWorld != world(carrier);
-        return CarryPause.shouldRetryRelease(true, true, sinceCheck, now - failedAt, worldChanged,
-                RECHECK_TICKS, allowBesideFallback, UNCHANGED_RETRY_TICKS);
+        if (outcome == null || destination != host || !Objects.equals(nest, target)) return true;
+        return retry.open(carrier.level().getGameTime(), () -> failedWorld != world(carrier), allowBesideFallback);
     }
 
     private int world(YukkuriEntity carrier) {

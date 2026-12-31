@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.client;
 
-import io.github.longshou.mcyukkuri.badge.BadgeRequirements.Need;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.exam.ExamMenu;
@@ -51,7 +50,8 @@ public final class ExamScreen extends AbstractContainerScreen<ExamMenu> {
     private void updateButtons() {
         boolean has = menu.value(Data.SUBJECT_COUNT) > 0;
         actions[ButtonId.PREVIOUS].active = actions[ButtonId.NEXT].active = menu.value(Data.SUBJECT_COUNT) > 1;
-        actions[ButtonId.CERTIFY].active = has && menu.value(Data.CERTIFY_REFUSAL) == 0;
+        actions[ButtonId.CERTIFY].active = has && (menu.value(Data.CERTIFY_REFUSAL) == 0
+                || ExamSession.REASONS.get(menu.value(Data.CERTIFY_REFUSAL)).equals("not_adopted"));
         actions[ButtonId.REISSUE].active = has && menu.value(Data.REISSUE_REFUSAL) == 0;
         actions[ButtonId.LOG].active = has && menu.value(Data.LAST_OUTCOME) != 0;
         if (has) {
@@ -90,10 +90,9 @@ public final class ExamScreen extends AbstractContainerScreen<ExamMenu> {
             g.drawString(font, ellipsize(font, last, 300), 16, 45, SOFT, false);
             refusal(g, Data.CERTIFY_REFUSAL, CERTIFY_Y + 7);
             refusal(g, Data.REISSUE_REFUSAL, REISSUE_Y + 7);
-            int need = menu.value(Data.NEED);
-            if (need != 0 && grade != BadgeGrade.PLATINUM.id())
-                g.drawString(font, ellipsize(font, Component.translatable("exam.mcyukkuri.need." + Need.values()[need - 1].key()), 300),
-                        16, CERTIFY_Y + 25, WARN, false);
+            if (grade < BadgeGrade.GOLD.id())
+                g.drawString(font, ellipsize(font, readiness(BadgeGrade.of(menu.value(Data.TARGET)), menu.value(Data.READINESS)), 300),
+                        16, CERTIFY_Y + 25, SOFT, false);
         }
         g.drawString(font, Component.translatable("exam.mcyukkuri.ui.emeralds", menu.value(Data.EMERALDS)), 16, FOOT + 5, SOFT, false);
     }

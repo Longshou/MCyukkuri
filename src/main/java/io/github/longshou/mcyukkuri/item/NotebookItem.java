@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.item;
 
-import io.github.longshou.mcyukkuri.badge.BadgeRequirements;
+import io.github.longshou.mcyukkuri.cognition.SkillMath;
 import io.github.longshou.mcyukkuri.badge.BadgeConduct;
 import io.github.longshou.mcyukkuri.pet.PetPrivileges;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -103,7 +103,7 @@ public final class NotebookItem extends Item {
     public static List<Component> observe(YukkuriEntity entity, Player player) {
         var life = entity.life(); var personality = life.personality();
         int talent = entity.pet().talent();
-        String talentBand = talent >= BadgeRequirements.TALENT ? "high" : talent >= 75 ? "good" : "plain";
+        String talentBand = talent >= SkillMath.TALENTED ? "high" : talent >= 75 ? "good" : "plain";
         Component home = life.home() == null ? Component.translatable("notebook.mcyukkuri.homeless") : Component.literal(
                 life.home().dimension().location() + "\n" + life.home().pos().toShortString());
         var pages = new ArrayList<Component>(List.of(

@@ -360,9 +360,15 @@ def _owner_assign(*names):
     return [(10 + i, f'yukkuri scenario owner_at {sel(name)} away') for i, name in enumerate(names)]
 
 
-def _owner_to(dx, dz):
+def _look_op(pet, right, ahead):
+    """The finger goes to a place on the ground as seen by one who faces this pet: so many blocks to the right and ahead."""
+    return (f'execute at @p[name=MuseumOperator,distance=..48] facing entity {sel(pet)} feet rotated ~ 0 '
+            f'positioned ^{-right} ^-0.05 ^{ahead} run yukkuri scenario tool_operator look_pos')
+
+
+def _owner_to(dx, dz, dy=0):
     """The owner (the scenario's observer) stands exactly here, whatever the pets' headings are (owner_at searches round the pet)."""
-    return f'execute positioned ~{dx} ~ ~{dz} run yukkuri scenario tool_operator move'
+    return f'execute positioned ~{dx} ~{dy or ""} ~{dz} run yukkuri scenario tool_operator move'
 
 
 def _rule_owner(mask, at=11):
@@ -397,7 +403,7 @@ _INTERROGATE_LINES = {'lie_broken', 'question_slip', 'question_confess'}
 _INTERROGATE_VOICED = True
 _PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'confess|confess_mate|rule_confess|question_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock|rule_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
                   'excuse': 'rule_excuse', 'vow': 'rule_vow', 'settle': '-|rule_accept|rule_withdraw',
-                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'glare_away': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised|rule_boast_praised', 'withdraw': '-',
+                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'glare_away': '-', 'punished': 'scolded|hurt_plea', 'badge_lost': 'badge_taken', 'forgiven': 'rule_thanks|sukkiri_boast_praised|rule_boast_praised', 'withdraw': '-',
                   'boast_show': 'sukkiri_boast|rule_boast', 'boast_expect': 'sukkiri_boast_ask|rule_boast_ask', 'boast_wait': '-', 'boast_puzzle': '-|sukkiri_boast_wait|rule_boast_wait', 'boast_uneasy': '-',
                   # The answer came through the child: the struggle, how it ends, and the silent ache that follows.
                   'torn': '-', 'shield': 'protect_taunt|protect_shield|protect_threat', 'plead': 'plea_spare', 'submit': '-', 'flee': '-', 'ache': '-'}
@@ -933,7 +939,30 @@ add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自�
         *own('rule_pet'), home('rule_pet', 0, -4)],
     env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_commands, verify=_eat_caught, verify_trace=True, forbid=[r'penance abandoned'],
-               expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
+               expect=[r'\[rules\][^\n]*owner told how=broken rule=no_eating_unasked', r'\[rules\][^\n]*obedience reason=indulged',
+                       r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
+
+def _eat_badge(window, trace):
+    """A silver pet caught at the bowl whose owner takes its badge: that is the punishment, performed by the penance itself, and the owner has it."""
+    beats = _penance_beats(window, 'CAUGHT', 'no_eating_unasked')
+    problem = _penance_problem(beats, ['startle', 'apology'], ['badge_lost'])
+    if problem:
+        return problem
+    shifts = re.findall(r'\[rules\][^\n]*obedience reason=(caught|scold|badge_taken) [^\n]*shift=(-?\d+) -> (-?\d+)', window)
+    gains = {reason: int(after) - int(before) for reason, before, after in shifts}
+    return None if gains == {'caught': 4, 'scold': 4, 'badge_taken': 2} else f'Unexpected lessons {gains}'
+
+
+add('rule_eat_badge', 'house', '禁止擅自吃：被抓后没收徽章', '禁止擅自吃：被抓后没收徽章',
+    '给戴银章的灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它偷吃被你看见时，物品栏上方写出它违反了哪条；伏下认错时按住 R 选「没收徽章」：它大哭求还，章到了你手里。想还给它，拿着章右键它就别回去。', '约 1 分钟', [
+        *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
+        yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=50, attachment=80, intelligence=30, grade=2),
+        *own('rule_pet'), home('rule_pet', 0, -4)],
+    env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
+    smoke=dict(ticks=2400, commands=[(tick, command.replace(f'care_click {_rule_pet} rub', f'care_click {_rule_pet} confiscate_badge_own'))
+                                     for tick, command in _eat_commands], verify=_eat_badge, verify_trace=True, forbid=[r'penance abandoned', r'confiscate_react'],
+               expect=[r'\[rules\][^\n]*owner told how=broken rule=no_eating_unasked', r'\[rules\][^\n]*penance verdict=PUNISHED by=badge',
+                       r'\[badge\][^\n]*confiscated by=player [^\n]*grade=SILVER', r'\[rules\][^\n]*penance end outcome=punished_badge']))
 
 add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅自吃：被抓后挨打',
     '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它偷吃被你看见，伏下认错时弹它两下额头：它不逃也不鼓脸，缩成一团老实受罚；旁边胆小的魔理沙看见了，也吓得缩起来。', '约 1 分钟', [
@@ -1084,18 +1113,32 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
                    verify_readout=lambda readout, n=_returns: elopement_readout(readout, n)))
 
 
-def certify_smoke(target, *expected):
-    return dict(ticks=480, commands=[(45, f'yukkuri scenario certify {sel("judge")} {sel("pet")}')],
+def certify_smoke(target, *expected, ticks=1600, outcome=0, also=(), hall=False):
+    """The scripted owner looks now and then whether the examiner asks for a command of the wheel and gives that one. For bronze it walks
+    between two spots, so every call comes from a distance and every stay is left alone; for silver it stands by and points to either side."""
+    pet, silver = sel('pet'), target == 'SILVER'
+    spots = ((3.5, .5, 2), (-5, .5, 2)) if hall else ((-1, 9), (5, 1))
+    if silver: owner = [(56 if hall else 20, _owner_to(*((-2, -2.4, 2) if hall else (0, 6))))]
+    else: owner = [(t, _owner_to(*spots[t // 260 % 2])) for t in range(280 if hall else 20, ticks - 20, 260)]
+    clicks = [(t, f'yukkuri scenario care_click {pet} exam_asked') for t in range(60, ticks - 40, 40)]
+    finger = [(t, _look_op('pet', 2.4 if (t // 90) % 2 else -2.4, 2.8 if hall else 3.2)) for t in range(75, ticks - 20, 90)] if silver else []
+    # In the real hall the owner signs up over the counter; on the bare ground the examiner is booked directly.
+    booking = [*counter_owner_setup(), (5, f'item replace entity {_COUNTER_OWNER} hotbar.1 with minecraft:emerald 4'),
+               *counter_action(40, 'open', 1), *counter_action(44, 'certify', 1)] if hall else [
+        (1, 'yukkuri scenario tool_operator enter'), (45, f'yukkuri scenario certify {sel("judge")} {pet}')]
+    return dict(ticks=ticks, commands=[*booking, *owner, *also, *clicks, *finger,
+                                       (ticks - 10, 'yukkuri scenario tool_operator leave')],
                 expect=[rf'\[exam\][^\n]*action=start [^\n]*target={target}\b',
                         rf'\[exam\][^\n]*action=look target={target}\b',
-                        *expected, rf'\[exam\][^\n]*action=end target={target} reason=result\b'],
+                        *expected, rf'\[exam\][^\n]*action=result [^\n]*outcome={outcome}\b',
+                        rf'\[exam\][^\n]*action=end target={target} reason=result\b'],
                 forbid=[r'\[exam\][^\n]*action=interrupt'],
-                readout=[f'data get entity {sel("pet")} YukkuriPet.History'])
+                readout=[f'data get entity {pet} YukkuriPet.History'])
 
 
-def silver_candidate(wait_points, friendliness=70):
-    return yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, attachment=75, friendliness=friendliness,
-              grade=1, skills={'wait': wait_points, 'toilet': 5, 'greeting': 2, 'counting': 5}, cap=4)
+def silver_candidate(intelligence, practised, x=0, z=3, **place):
+    return yk('reimu', x, z, 'pet', **place, label='灵梦', lead=True, attachment=75, intelligence=intelligence, self_control=95, nutrition=70,
+              grade=1, skills={'wait': practised, 'read_hand': practised, 'counting': 9}, cap=4 if intelligence > 30 else 3)
 
 
 _CERTIFY_VIEW = dict(env={'time': 'dawn'}, vantage=(0, 5),
@@ -1213,11 +1256,11 @@ def _plaza_pos(x, z):
 def _plaza_wearer(kind, name, x, grade, z=-6):
     serial = uuid_nbt(uid(_PLAZA, name + '_serial'))
     examiner = uuid_nbt(uid(_PLAZA, 'previous_examiner'))
-    history = ','.join(f'{{Type:8,Time:{g - grade - 1}L,Result:{g},Outcome:0,Examiner:{examiner},Need:""}}'
+    history = ','.join(f'{{Type:8,Time:{g - grade - 1}L,Result:{g},Outcome:0,Examiner:{examiner},Items:""}}'
                        for g in range(1, grade + 1))
     return [
         yk(kind, x, z, name, grade=grade, uuid=uid(_PLAZA, name), friendliness=88, boldness=70, attachment=22,
-           skills=dict.fromkeys(('wait', 'toilet', 'counting', 'food_guard', 'manners', 'greeting'), 9), cap=9,
+           skills=dict.fromkeys(('wait', 'toilet', 'counting', 'food_guard', 'greeting'), 9), cap=9,
            nutrition=100, extra='YukkuriDailyLife:{Boredom:90,Affection:45}')
         .replace('Worn:1b,IssuedAt:0L,Source:3,Cooldown:0,History:[]',
                  f'Worn:1b,IssuedAt:-1L,Source:8,Cooldown:0,History:[{history}],Serial:{serial},Issuer:{examiner}'),
@@ -1512,43 +1555,57 @@ add(_CONF, 'town', '没收自家宠物与流浪油的徽章', '没收自家宠�
     + [('读他人宠物', f'yukkuri status {sel("conf_other")} raw')])
 
 
-add('certify_bronze', 'town', '领铜章：报名后焦急等结果', '领铜章：报名后焦急等结果',
-    '右键考官选认证。看考官先问叫什么名字、再问有没有主人和主人是谁；灵梦（哪怕不够善良）自我介绍并认得主人，最后免费领到铜章。',
-    '接触后约 15 秒', [*exam_hall(), yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, boldness=25, friendliness=10), *own('pet')],
-    smoke={**certify_smoke('BRONZE',
-                        r'\[exam\][^\n]*key=exam\.mcyukkuri\.question\.who\b',
-                        r'\[exam\][^\n]*action=introduce voice=true name_card=[0-9a-f-]{36}\b',
-                        r'\[exam\][^\n]*key=exam\.mcyukkuri\.question\.owner\b',
-                        r'\[exam\][^\n]*action=owner_answer owned=true voice=true [^\n]*owner_card=[0-9a-f-]{36}\b',
-                        r'\[exam\][^\n]*action=result [^\n]*outcome=0 grade=NONE->BRONZE emeralds_used=0\b'), 'ticks': 600},
+add('certify_bronze', 'town', '铜章考试：报名字、叫过来、待着', '铜章考试：报名字、叫过来、待着',
+    '右键考官选认证。灵梦先报名字、认主人；然后照考官说的，退开几步用轮盘叫它「过来」，再叫它「待在这儿」、自己走开。全做到就免费领铜章，做错的可以再来一次。旁边的豆形不足油去报名会被拒绝。',
+    '约 1 分钟', [*exam_hall(), yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, boldness=25, self_control=80, skills={'wait': 9}), *own('pet'),
+                 yk('marisa', 4, 4, 'bean', label='豆形不足油', congenital='BEAN_BODY'), *own('bean')],
+    smoke=certify_smoke('BRONZE',
+                        r'\[exam\][^\n]*action=reply event=exam_intro voice=true\b',
+                        r'\[exam\][^\n]*action=reply event=exam_answer_owner voice=true\b',
+                        r'\[exam\][^\n]*action=item item=COME [^\n]*ok=true\b',
+                        r'\[exam\][^\n]*action=item item=STAY [^\n]*ok=true\b',
+                        r'[^\n]*认证[^\n]*deficient',
+                        r'\[exam\][^\n]*action=result [^\n]*grade=NONE->BRONZE emeralds_used=0\b',
+                        also=[(30, f'yukkuri scenario certify {sel("judge")} {sel("bean")}')]),
     **_CERTIFY_VIEW)
 
-add('certify_silver_pass', 'town', '银章认证：通过别章', '银章认证：通过别章',
-    '右键考官选认证。通过时看旧铜章进物品栏、考官别上银章、灵梦闪光庆祝，并在公布时支付 4 绿宝石。',
-    '接触后约 10 秒', [*exam_hall(), silver_candidate(5), *own('pet')], give=['minecraft:emerald 4'],
+add('certify_silver_pass', 'town', '银章考试：数苹果、看手势、等点心', '银章考试：数苹果、看手势、等点心',
+    '右键考官选认证。考官摆五个苹果让灵梦数；然后你用轮盘指一个地方让它过去；最后考官拿出饼干，说安静等着才给。全做到就换上银章，公布时支付 4 绿宝石。',
+    '约 1 分钟', [*exam_hall(), silver_candidate(85, 9), *own('pet')], give=['minecraft:emerald 4'],
     smoke=certify_smoke('SILVER',
-                        r'\[badge\][^\n]*issued grade=BRONZE -> SILVER\b',
+                        r'\[exam\][^\n]*action=item item=COUNT [^\n]*ok=true\b',
+                        r'\[exam\][^\n]*action=item item=POINT [^\n]*ok=true\b',
+                        r'\[exam\][^\n]*action=item item=SNACK [^\n]*ok=true\b',
                         r'\[exam\][^\n]*action=result [^\n]*grade=BRONZE->SILVER emeralds_used=4\b'
                         r'[^\n]*old_token=[0-9a-f-]{36} old_token_inventory_delta=1\b'),
     **_CERTIFY_VIEW)
 
-add('certify_silver_fail', 'town', '银章认证：性格自私被拒', '银章认证：性格自私被拒',
-    '右键考官选认证。技能都够，但灵梦自私：看考官指出性格不够善良、灵梦保留铜章，公布时支付 4 绿宝石。',
-    '接触后约 10 秒', [*exam_hall(), silver_candidate(5, friendliness=10), *own('pet')], give=['minecraft:emerald 4'],
-    smoke=certify_smoke('SILVER',
-                        r'\[exam\][^\n]*action=result [^\n]*outcome=2 grade=BRONZE->BRONZE emeralds_used=4 [^\n]*need=KINDLY\b'),
-    **_CERTIFY_VIEW)
+_HALL_VIEW = dict(env=DAY, vantage=(1, -3, 25, 12, 2), reads=_CERTIFY_VIEW['reads'])
+add('badge_counter_certify', 'town', '在会馆考铜章', '在会馆考铜章',
+    '从柜台外侧右键姐姐，选灵梦报名。她走出柜台，在讲台旁问名字和主人；你在大厅里退开几步叫它过来，再叫它待着、自己走开。',
+    '约 1 分钟', [_COUNTER_HALL, yk('reimu', -2, 1, 'pet', dy=2, label='灵梦', lead=True, attachment=75, boldness=25, self_control=80,
+                                    uuid=uid('badge_counter_certify', 'pet'), skills={'wait': 9}), *own('pet')],
+    smoke=certify_smoke('BRONZE', 'COUNTER_OK_44',
+                        r'\[exam\][^\n]*action=item item=COME [^\n]*ok=true\b', r'\[exam\][^\n]*action=item item=STAY [^\n]*ok=true\b',
+                        r'\[exam\][^\n]*action=counter_return result=arrived\b', ticks=1700, hall=True),
+    **_HALL_VIEW)
+add('badge_counter_silver', 'town', '在会馆考银章', '在会馆考银章',
+    '从柜台外侧右键姐姐，选戴铜章的灵梦报名。她在地上摆五个苹果让灵梦数，请你指一个地方让它过去，再拿出饼干让它安静等着。',
+    '约 1 分钟', [_COUNTER_HALL, silver_candidate(85, 9, x=-2, z=1, dy=2, uuid=uid('badge_counter_silver', 'pet')), *own('pet')],
+    give=['minecraft:emerald 4'],
+    smoke=certify_smoke('SILVER', 'COUNTER_OK_44',
+                        r'\[exam\][^\n]*action=item item=COUNT [^\n]*ok=true\b', r'\[exam\][^\n]*action=item item=POINT [^\n]*ok=true\b',
+                        r'\[exam\][^\n]*action=item item=SNACK [^\n]*ok=true\b', ticks=1700, hall=True),
+    **_HALL_VIEW)
 
-add('certify_platinum_talent', 'town', '钻石章：考官夸天分', '钻石章：考官夸天分',
-    '右键考官选认证。看考官查看时夸灵梦有天分，接着为它别上钻石章。田野手册的性格页可查看天分评语。',
-    '接触后约 10 秒', [*exam_hall(),
-                       yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, grade=3, intelligence=90,
-                          friendliness=90, boldness=75, attachment=85, self_control=90, cap=9,
-                          skills=dict.fromkeys(('wait', 'toilet', 'food_guard', 'manners', 'greeting'), 9)),
-                       *own('pet')], give=['minecraft:emerald 4', 'mcyukkuri:field_notebook'],
-    smoke=certify_smoke('PLATINUM',
-                        r'\[exam\][^\n]*key=exam\.mcyukkuri\.say\.talent\b',
-                        r'\[exam\][^\n]*action=result [^\n]*outcome=0 grade=GOLD->PLATINUM emeralds_used=4\b'),
+add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章考试：太笨的做不到',
+    '右键考官选认证。这只灵梦练得再久也很笨：数苹果只会说「好多」，看不懂手指，一听见「给点心」就扑上去。每项都给第二次机会，最后仍留着铜章，考官逐项说明，照收 4 绿宝石。',
+    '约 1 分半', [*exam_hall(), silver_candidate(4, 9), *own('pet')], give=['minecraft:emerald 4'],
+    smoke=certify_smoke('SILVER',
+                        r'\[exam\][^\n]*action=item item=COUNT try=2 ok=false\b',
+                        r'\[exam\][^\n]*action=item item=POINT try=2 ok=false\b',
+                        r'\[exam\][^\n]*action=result [^\n]*grade=BRONZE->BRONZE emeralds_used=4 [^\n]*count:miss,point:miss,snack:miss\b',
+                        ticks=1900, outcome=2),
     **_CERTIFY_VIEW)
 
 
@@ -1573,7 +1630,8 @@ add('exam_caught', 'town', '检查时看出有孕', '检查时看出有孕',
     '站在屏风北边右键考官，让他先走到窝边查看银章灵梦。看考官收章后再查看双亲的档案和手册。',
     '报名后约十秒', [*exam_hall(), *brood_parents('exam_caught'), box(-1, 0, 1, 1, 1, 1, 'minecraft:oak_planks')],
     late=[_PENDING_BROOD], give=['minecraft:emerald 4', 'mcyukkuri:field_notebook'], env={'time': 'dawn'}, vantage=(0, -2, 0),
-    smoke=dict(ticks=240, commands=[(45, f'yukkuri scenario certify {sel("judge")} {sel("pet")}')],
+    smoke=dict(ticks=240, commands=[(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('pet', 'father'), (20, _owner_to(0, -2)),
+                                    (45, f'yukkuri scenario certify {sel("judge")} {sel("pet")}'), (235, 'yukkuri scenario tool_operator leave')],
                expect=[r'\[badge\].*pending brood=', r'mother_grade=SILVER father_grade=BRONZE', r'\[exam\].*action=look target=GOLD',
                        *(rf'disqualified cause=exam .*parent={_uuid_text("exam_caught", role)} .*evidence=pregnancy .*observed=40'
                          for role in ('mother', 'father')), r'\[badge\].*advancement=caught_at_exam', r'\[badge\].*advancement=unauthorized_found',
@@ -3896,30 +3954,29 @@ _stay_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('stay_
 
 def _stay_check(window):
     held = {u: m for u, _, m in _rows(window, 'stay held')}
-    for pet in (_stay_fidget, _stay_steady):
-        if pet not in held or float(_field(held[pet], 'drift')) > 2.5:
-            return f'A pet told to stay keeps to its spot (drift within 2.5 blocks), got {held.get(pet)}'
-    if _field(held[_stay_fidget], 'restless') != 'true' or _field(held[_stay_fidget], 'fidgeted') != 'true':
-        return f'A pet with no self control fidgets before the stay is over, got {held[_stay_fidget]}'
+    if _stay_fidget not in held or _stay_steady not in held or float(_field(held[_stay_steady], 'drift')) > 2.5:
+        return f'The steady pet keeps to its spot (drift within 2.5 blocks), got {held}'
+    if _field(held[_stay_fidget], 'restless') != 'true':
+        return f'A pet with no self control is restless, got {held[_stay_fidget]}'
     if _field(held[_stay_steady], 'restless') != 'false' or _field(held[_stay_steady], 'fidgeted') != 'false':
         return f'A pet with full self control holds the whole stay without a fidget, got {held[_stay_steady]}'
     fidget, steady = _ended(window, 'STAY', _stay_fidget), _ended(window, 'STAY', _stay_steady)
-    if not fidget or _field(fidget[1], 'reason') != 'deadline':
-        return f'The stay of the restless pet must run out by itself, got {fidget}'
+    if not fidget or _field(fidget[1], 'reason') not in ('strayed', 'deadline'):
+        return f'The restless untaught pet leaves its spot once its owner is gone, or its stay runs out by itself, got {fidget}'
     if not steady or _field(steady[1], 'reason') != 'released':
         return f'The steady pet stays until the owner says it may move, got {steady}'
     return None
 
 
 add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原地：坐不住的先溜号',
-    '互动轮盘「指挥」里对两只宠物选「待在这儿」，你走出 30 格外：自制力满的那只一直待着，不动不看别处；一点自制力都没有的那只过一阵就东张西望，等不到你就自己结束。你回来空手对准它按右键，它就可以动了。',
+    '互动轮盘「指挥」里对两只宠物选「待在这儿」，你走出 30 格外：自制力满的那只一直待着，不动不看别处；一点自制力都没有、又没教过等待的那只多半待不住，过几秒就追着你跑或自己溜走，偶尔硬撑着东张西望。你回来空手对准它按右键，它就可以动了。',
     '约 2 分钟', [
         *_call_court,
         yk('reimu', -4, 3, 'stay_fidget', uuid=uid('pet_call_stay', 'fidget'), lead=True, self_control=0, boldness=100, attachment=40, extra=_CALM),
-        yk('reimu', 4, 3, 'stay_steady', uuid=uid('pet_call_stay', 'steady'), self_control=100, boldness=50, attachment=70, extra=_CALM),
+        yk('reimu', 4, 3, 'stay_steady', uuid=uid('pet_call_stay', 'steady'), self_control=100, skills={'wait': 9}, boldness=50, attachment=70, extra=_CALM),
         *own('stay_fidget'), *own('stay_steady')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=2560, commands=_stay_cmds, verify=_stay_check,
-               expect=[r'\[command\][^\n]*stay held', r'\[command\][^\n]*ended kind=STAY reason=deadline', r'\[command\][^\n]*ended kind=STAY reason=released',
+               expect=[r'\[command\][^\n]*stay held', r'\[command\][^\n]*ended kind=STAY reason=(?:strayed|deadline)', r'\[command\][^\n]*ended kind=STAY reason=released',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*running=cmd_stay\b'],
                forbid=[r'\[command\][^\n]*ended kind=STAY reason=(?:danger|need|unanswered|asleep|busy|lost_owner)']))
 
@@ -4427,20 +4484,20 @@ def _lifted_check(window):
             return f'{n} must beam sparkle with joy_hop unmuffled on lift, got {bad}'
     for n in ('lf_wild', 'lf_baby'):
         flew, answered = flights(n), rows(n, r'lifted beat=0 ()')
-        if not rows(n, r'line event=airborne ()'):
-            return f'{n} must shout airborne when a stranger lifts it, got {flew}'
+        if not rows(n, r'line event=lifted_sky ()'):
+            return f'{n} must shout that it flies in the sky when a stranger lifts it, got {flew}'
         if not answered or answered[0][0] - flew[0][0] < flew[0][1] - 1:
             return f'{n} must answer the stranger only after its flight {flew}, got {answered}'
     scared_flew, scared_ans = flights('lf_scared'), rows('lf_scared', r'(?:owner_hand moment=picked_up |beat=newcomer_lift_)()')
-    if not rows('lf_scared', r'line event=airborne ()'):
-        return 'lf_scared must shout airborne even after being flicked while dreading its owner'
+    if not rows('lf_scared', r'line event=lifted_sky ()'):
+        return 'lf_scared must shout that it flies in the sky even after being flicked while dreading its owner'
     if not scared_ans or scared_ans[0][0] - scared_flew[0][0] < scared_flew[0][1] - 1:
         return f'lf_scared must answer its owner only after its flight {scared_flew}, got {scared_ans}'
     twice = flights('lf_twice')
     if len(twice) != 2 or twice[0][2] != -1 or twice[1][2] < 0 or twice[1][1] >= twice[0][1]:
         return f'the pet lifted again knows the hand: two flights, the second shorter, got {twice}'
-    if len(rows('lf_twice', r'line event=airborne ()')) < 2:
-        return f'the pet lifted twice must shout airborne both times, got {rows("lf_twice", r"line event=airborne ()")}'
+    if len(rows('lf_twice', r'line event=lifted_sky ()')) < 2:
+        return f'the pet lifted twice must shout that it flies in the sky both times, got {rows("lf_twice", r"line event=lifted_sky ()")}'
     brief = flights('lf_brief')
     if len(brief) != 1:
         return f'the pet set down in mid-flight must have flown once, got {brief}'
@@ -4893,16 +4950,43 @@ add('pet_touch', 'house', '你的手碰到它：摸、擦、喂、弹', '手碰�
         forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
 
 
+# The same hand at longer work: a dirty pet wiped from place to place, a little one taken up and kneaded, a grown one lifted, and two whose table and shell the
+# hands have to go under.
+_TW_PETS = ('tw_dirty', 'tw_baby', 'tw_reimu', 'tw_table', 'tw_shell')
+_TW_BONDS = [close('tw_dirty', 40), close('tw_baby', 45), close('tw_reimu', 45), close('tw_table', 40), close('tw_shell', 40)]
+_tw_cmds, _tw_end = _touch_course(
+    40,
+    ('tw_dirty', ('owner_wet_cloth', 100), ('owner_wet_cloth', 100), ('owner_wet_cloth', 120)),
+    ('tw_baby', ('rub', 170), ('rub', 60), ('hand_stroke', 130), ('hand_end', 60)),
+    ('tw_reimu', ('lift', 90), ('hand_end', 60)),
+    ('tw_table', ('lift', 70), ('grip', 90), ('hand_end', 60)),
+    ('tw_shell', ('lift', 70), ('grip', 90), ('hand_end', 60)))
+# Each keeps its place until the owner has come to it: neighbours do not play before the hand.
+_tw_cmds = [*((25, f'yukkuri scenario hold {sel(n)} on') for n in _TW_PETS), *((t + 12, f'yukkuri scenario hold {cmd.split("owner_at ")[1].rsplit(" ", 1)[0]} off') for t, cmd in _tw_cmds if 'owner_at' in cmd), *_tw_cmds]
+
+add('hand_work', 'house', '擦身、揉捏、拿起来，手绕开桌子和螺壳', '擦身揉捏拿起来',
+    '五只亲你的自家宠物：一身泥的爱丽丝、灵梦幼油、灵梦、背着被炉的魔理沙、住螺壳的魔理沙。湿布贴着身体一处一处来回擦，泥跟着没了；'
+    '幼油太小，摸它就是拿到手心里揉一揉再放回去；拿起来的喊好像在天上飞；被炉和螺壳的从边沿下面托住，手不穿过去。',
+    '约 1 分 10 秒', [
+        *_call_court,
+        _touched('alice', -8, 'tw_dirty', 'hand_work', label='一身泥', lead=True, boldness=40, hygiene=5, nutrition=80),
+        _touched('reimu', -4, 'tw_baby', 'hand_work', label='幼油', stage='baby', attachment=88),
+        _touched('reimu', 0, 'tw_reimu', 'hand_work', label='亲你的', attachment=88),
+        _touched('marisa', 4, 'tw_table', 'hand_work', label='背被炉', form='KOTATSU_MARISA'),
+        _touched('marisa', 8, 'tw_shell', 'hand_work', label='住螺壳', form='SHELL_MARISA'),
+        set_status('tw_dirty', 'marks.dirt', 3), *(cmd for n in _TW_PETS for cmd in own(n)), *for_visitor(_TW_BONDS)], env=DAY, vantage=(0, 8),
+    give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]'],
+    smoke=dict(ticks=_tw_end + 20, commands=[
+        (1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_TW_PETS), *for_operator(20, _TW_BONDS), *_tw_cmds,
+        (_tw_end + 5, 'yukkuri scenario tool_operator leave')],
+        expect=[r'\[wash\][^\n]*stage=\w+ streak=2 ', r'line event=kneaded_glad ', r'line event=lifted_sky ', r'\[interaction\][^\n]*squeeze started; '],
+        forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
+
+
 # ====================================================================================================== pointing for pets & player arm (MD-73)
 _hp_untaught = _uuid_text('hand_point', 'untaught')
 _hp_taught = _uuid_text('hand_point', 'taught')
 _hp_baby = _uuid_text('hand_point', 'baby')
-
-
-def _look_op(pet, right, ahead):
-    """The finger goes to a place on the ground as seen by one who faces this pet: so many blocks to the right and ahead."""
-    return (f'execute at @p[name=MuseumOperator,distance=..48] facing entity {sel(pet)} feet rotated ~ 0 '
-            f'positioned ^{-right} ^-0.05 ^{ahead} run yukkuri scenario tool_operator look_pos')
 
 
 def _sweep(first, pet, *places):

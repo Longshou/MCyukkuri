@@ -201,7 +201,8 @@ final class WoundRenderer {
                 case TEAR->texture(w,s,34);
                 case SCORCH->{texture(w,s,35);if(w.severity()>=3)texture(w,s*.72f,34);}
                 // Status marks use body_marks.png: material numbers from 16 select its swatches (see art/props/body-marks).
-                case DIRT->texture(w,s,36+Math.clamp(w.severity(),1,3));
+                // The dirtier, the thicker it lies in the middle of a patch.
+                case DIRT->{for(int layer=0;layer<Math.clamp(w.severity(),1,3);layer++)texture(w,s*(1-.16f*layer),36+Math.clamp(w.severity(),1,3),.006f*layer);}
                 case SCAR->texture(w,s,36);
                 // Lasting body signs (body.BodySigns), swatches 5-14 of body_marks.png.
                 case MOLD->texture(w,s,39+Math.clamp(w.severity(),1,4));
@@ -245,14 +246,16 @@ final class WoundRenderer {
             var hit=mesh.ray(new Vector3f(anchor).fma(x,u).fma(y,v).fma(4,n),new Vector3f(n).negate(),null,List.of());
             if(hit==null||mesh.normal(hit.triangle()).dot(n)<.5)return null;var p=mesh.anchor(hit);return Math.abs(p.sub(anchor).dot(n))>1.6?null:hit;
         }
-        void texture(SkinDecal w,float scale,int material){
+        void texture(SkinDecal w,float scale,int material){texture(w,scale,material,0);}
+        /** {@code over}: how much farther off the skin than one layer of it lies. */
+        void texture(SkinDecal w,float scale,int material,float over){
             float r=2*scale;var a=new float[]{-r,-r};var b=new float[]{r,-r};var c=new float[]{r,r};var d=new float[]{-r,r};
-            mark(w,a,b,c,material,r);mark(w,a,c,d,material,r);
+            mark(w,a,b,c,material,r,over);mark(w,a,c,d,material,r,over);
         }
-        void mark(SkinDecal w,float[] a,float[] b,float[] c,int material){mark(w,a,b,c,material,0);}
-        void mark(SkinDecal w,float[] a,float[] b,float[] c,int material,float textureRadius){
+        void mark(SkinDecal w,float[] a,float[] b,float[] c,int material){mark(w,a,b,c,material,0,0);}
+        void mark(SkinDecal w,float[] a,float[] b,float[] c,int material,float textureRadius,float over){
             float lift=textureRadius>0?(material==34?.04f:.035f):material==3||material==14?.035f:material==16?.03f:material==17?.024f:material==18?.018f:material==19?.022f:material==20?.026f:offset(material);
-            projectTriangle(a,b,c,material,textureRadius,lift,marks::add);
+            projectTriangle(a,b,c,material,textureRadius,lift+over,marks::add);
         }
         private void projectTriangle(float[] a,float[] b,float[] c,int material,float textureRadius,float lift,java.util.function.Consumer<SurfaceMark> out){
             float minX=Math.min(a[0],Math.min(b[0],c[0])),minY=Math.min(a[1],Math.min(b[1],c[1])),maxX=Math.max(a[0],Math.max(b[0],c[0])),maxY=Math.max(a[1],Math.max(b[1],c[1]));
@@ -283,7 +286,7 @@ final class WoundRenderer {
         }
     }
     private static List<BodyWound> visibleMarks(YukkuriView entity){
-        var marks=entity.visibleMarks();
+        var marks=PetTouchClient.marks(entity,entity.visibleMarks());
         return entity.profile().houseBody()?without(marks,WoundKind.SCAR):marks;
     }
     /** The same list when nothing is dropped, so the common frame allocates nothing. */

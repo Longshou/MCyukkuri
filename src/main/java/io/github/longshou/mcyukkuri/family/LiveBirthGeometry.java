@@ -113,13 +113,18 @@ public final class LiveBirthGeometry {
         var shape=BodyShape.of(id);
         return original.scale((float)shape.halfWidth()/8/original.width(),(float)shape.height()/16/original.height());
     }
-    /** Her width through a nest doorway: the swollen belly is soft and presses through where the rest of her body fits. */
+    /** Her width through a nest doorway: all of the swelling presses through where the rest of her body fits. */
     public static double passWidth(YukkuriEntity entity){
-        return entity.getBbWidth()-2*reach(entity.assetId(),entity.livePregnancyProgress())*entity.growthScale()*entity.getScale();
+        float grown=entity.growthScale()*entity.getScale(),own=selectedDimensions(entity.getVariant(),entity.assetId()).width()*grown;
+        float swollen=own+2*reach(entity.assetId(),entity.livePregnancyProgress())*grown;
+        return entity.getBbWidth()-(Belly.pressed(own,swollen,Belly.OPENING_WIDTH)-own);
     }
+    /** Her box at this belly before the entity's own scale, which every caller applies. */
     public static EntityDimensions bodyDimensions(YukkuriEntity entity,float growth,float belly){
         String id=SubspeciesLife.assetId(entity.getVariant(),entity.subspeciesFlags());var size=selectedDimensions(entity.getVariant(),id);
-        return size.scale(growth*(1+2*reach(id,belly)/size.width()),growth*Belly.of(id).height(belly)/16/size.height());
+        float grown=growth*entity.getScale(),width=size.width()*grown,height=size.height()*grown;
+        return size.scale(Belly.pressed(width,width+2*reach(id,belly)*grown,Belly.OPENING_WIDTH)/(size.width()*entity.getScale()),
+                Belly.pressed(height,Belly.of(id).height(belly)/16*grown,Belly.OPENING_HEIGHT)/(size.height()*entity.getScale()));
     }
     /** How far this belly reaches past half her ordinary width at its farthest, in front (blocks, before growth). */
     private static float reach(String id,float belly){return Belly.of(id).reach(belly)/16;}
