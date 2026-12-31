@@ -89,11 +89,11 @@ class RecordedOriginalTest(unittest.TestCase):
         cls.original = hand.recorded()
 
     def test_the_original_shows_the_whole_course_of_every_body(self):
-        names = [hold['name'] for scene in ('squeeze_pain', 'squeeze_leak') for hold in self.original[scene][0].values()]
-        self.assertGreaterEqual(len(names), 5, names)
-        for scene in ('squeeze_pain', 'squeeze_leak'):
+        for scene, bodies in (('squeeze_pain', 3), ('squeeze_leak', 2)):
             for run in self.original[scene]:
-                for hold in run.values():
+                squeezed = [hold for hold in run.values() if hold['phases'][-1]['phase'] == 'down']
+                self.assertEqual(bodies, len(squeezed), scene)
+                for hold in squeezed:
                     seen = {row[2] for phase in hold['phases'] for row in phase['face']}
                     self.assertIn('mouth_full_worried', seen, f"{scene} {hold['name']}: the white face that holds the filling back")
 
