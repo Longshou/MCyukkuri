@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.motor.geom.WayOver;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.play.PlayBlock;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
@@ -615,10 +616,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 escapeCells.clear();
                 super.done();
             }
+            /** A cell of a prop the route otherwise goes round, in it or on it, that a body can still be in. */
             private boolean nonPathfindablePassable(YukkuriEntity animal, BlockPos cell) {
                 if (!animal.level().hasChunkAt(cell)) return false;
                 var state = animal.level().getBlockState(cell);
-                if (state.isPathfindable(PathComputationType.LAND) || !animal.level().getFluidState(cell).isEmpty()) return false;
+                if (state.isPathfindable(PathComputationType.LAND) && !PlayBlock.carries(animal.level(), cell)
+                        || !animal.level().getFluidState(cell).isEmpty()) return false;
                 return !state.is(net.minecraft.world.level.block.Blocks.CACTUS)
                         && !state.is(net.minecraft.world.level.block.Blocks.FIRE)
                         && !state.is(net.minecraft.world.level.block.Blocks.SOUL_FIRE)
@@ -703,6 +706,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
             private PathType pathType(int x, int y, int z) {
                 PathType type = super.getCachedPathType(x, y, z);
+                if (onFacility(x, y, z)) type = PathType.BLOCKED;
                 if (type == PathType.BLOCKED && !escapeCells.isEmpty() && escapeCells.containsKey(BlockPos.asLong(x, y, z)))
                     type = PathType.DANGER_OTHER;
                 if (type == PathType.DOOR_OPEN && GroundDoorway.at(mob, x, y, z) == null) return PathType.BLOCKED;
@@ -736,6 +740,13 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 if (pitAsDanger && !avoidedPit.isEmpty() && GroupPits.inCells(avoidedPit, cell)
                         && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
                 return type;
+            }
+            /** Any column of a node this wide resting on a facility. */
+            private boolean onFacility(int x, int y, int z) {
+                for (int dx = 0; dx < entityWidth; dx++)
+                    for (int dz = 0; dz < entityDepth; dz++)
+                        if (PlayBlock.carries(mob.level(), new BlockPos(x + dx, y, z + dz))) return true;
+                return false;
             }
             private boolean deepDrop(BlockPos cell, int maxDrop) {
                 if (!level.getBlockState(cell).getCollisionShape(level, cell).isEmpty() || !level.getFluidState(cell).isEmpty()) return false;
