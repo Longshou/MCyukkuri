@@ -194,7 +194,9 @@ class HeldHandsTest {
             try {
                 var worn = accessories(form);
                 assertFalse(worn.isEmpty(), form + " has no headwear listed");
-                for (float scale : new float[]{.28f, .45f, .7f, 1}) for (float pitch : new float[]{-20, 0, 35}) {
+                // -Dheldhands.full=true: every size and pitch; the two hardest otherwise.
+                boolean full = Boolean.getBoolean("heldhands.full");
+                for (float scale : full ? new float[]{.28f, .45f, .7f, 1} : new float[]{.28f, .45f, 1}) for (float pitch : full ? new float[]{-20, 0, 35} : new float[]{scale == 1 ? 0 : 35}) {
                     var before = new TreeMap<String, Float>();
                     var after = new TreeMap<String, Float>();
                     var holding = new Holding(new OfflineModel(RigidPartsTest.assets(), form), worn, scale, pitch);
@@ -203,17 +205,16 @@ class HeldHandsTest {
                         holding.measure(holding.plain(pressure), before);
                         holding.measure(holding.fitted(pressure), after);
                     }
-                    if (pitch == 0) for (int f = 0; f < 4 * FPS; f++) {
+                    if (pitch == 0) for (int f = 0; f < 4 * FPS; f += full ? 1 : 4) {
                         holding.pose(f / (double) FPS, motion, .8f);
                         holding.measure(holding.plain(.8f), before);
                         holding.measure(holding.fitted(.8f), after);
                     }
-                    float unit = 1;
                     String line = String.format("Held %s %.2f pitch %.0f: before %s | after %s | gap %.2f | %s", form, scale, pitch, show(before), show(after), holding.gap,
                             java.util.Arrays.toString(holding.places));
                     synchronized (bad) {
-                        System.out.println(line);
-                        if (after.values().stream().anyMatch(deep -> deep > .15f * unit)) bad.add(line);
+                        if (full) System.out.println(line);
+                        if (holding.gap > 1.2f || after.values().stream().anyMatch(deep -> deep > .12f)) bad.add(line);
                     }
                 }
             } catch (Exception error) { throw new RuntimeException(form, error); }

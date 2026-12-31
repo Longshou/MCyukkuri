@@ -112,6 +112,26 @@ public final class Marks {
         }
         return null;
     }
+    /**
+     * Where dirt sits: anywhere a scar may, and also where bare skin shows in front, under the mouth and out on the cheeks, clear of the face.
+     * {@code front}: there, so that one of every two is to be seen from before it.
+     */
+    private BodyWound dirtSite(long seed, boolean front) {
+        var mesh = mesh();
+        if (!front || mesh == null || mesh.skinCount < 3 || entity.body().faceMarks()) return site(seed);
+        float wide = 0, high = 0;
+        for (int i = 0; i < mesh.skinCount; i++) { wide = Math.max(wide, Math.abs(mesh.points[i * 3])); high = Math.max(high, mesh.points[i * 3 + 1]); }
+        var random = new Random(seed);
+        for (int attempt = 0; attempt < 400; attempt++) {
+            int triangle = random.nextInt(mesh.skinCount / 3) * 3;
+            var n = mesh.normal(triangle);
+            float x = Math.abs(mesh.points[triangle * 3]) / wide, y = mesh.points[triangle * 3 + 1] / high;
+            if (!n.isFinite() || n.z > -.25f || n.y < -.5f || !(y > .06f && y < .15f || x > .74f && y < .42f)) continue;
+            float u = random.nextFloat(), v = random.nextFloat() * (1 - u);
+            return new BodyWound(new UUID(seed, attempt), WoundKind.SCAR, triangle, u, v, 1, 1, 0, 0);
+        }
+        return site(seed);
+    }
     private boolean addScarAt(BodyWound site, int severity) {
         if (site == null || scars.size() >= MAX_SCARS) return false;
         scars.add(new BodyWound(ModRandom.identity(entity.getRandom()), WoundKind.SCAR, site.triangle(), site.u(), site.v(), Math.clamp(severity, 1, 3),
@@ -177,7 +197,7 @@ public final class Marks {
         var result = new ArrayList<BodyWound>();
         int level = dirt();
         for (int i = 0; i < Math.min(MAX_PATCHES, level * 2); i++) {
-            var spot = site(entity.getUUID().getLeastSignificantBits() * 31 + i * 7919L);
+            var spot = dirtSite(entity.getUUID().getLeastSignificantBits() * 31 + i * 7919L, i % 2 == 1);
             if (spot != null) result.add(new BodyWound(new UUID(entity.getUUID().getMostSignificantBits(), i), WoundKind.DIRT, spot.triangle(),
                     spot.u(), spot.v(), level, 1.1f + (i % 3) * .35f, 0, 0));
         }

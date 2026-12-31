@@ -386,7 +386,7 @@ final class PetTouchClient {
                 if (next.length() > .06f) next.normalize(.06f);
                 // The hand holds it by the middle: that lies under the palm.
                 touch.cloth.lay(surface, new Vector3f(touch.tip).fma(-halfZ - .5f * CLOTH, spot.out()).fma(-.07f, along), spot.out(), along, next, at.wrung());
-                if (at.wrung() > .5f && mc.level.random.nextInt(3) == 0) {
+                if (at.wrung() > .8f && ticks > 0 && mc.level.random.nextFloat() < .4f * ticks) {
                     var drop = touch.cloth.points[mc.level.random.nextInt(touch.cloth.points.length)];
                     mc.level.addParticle(ParticleTypes.FALLING_WATER, camera.x + drop.x, camera.y + drop.y, camera.z + drop.z, 0, 0, 0);
                 }

@@ -21,14 +21,14 @@ public final class WipeCourse {
     public static final float FORE = 78, REAR = 62, LOWEST = -38, HIGHEST = 48;
     /** Under a hat's brim it goes no higher. */
     private static final float BRIM = 8;
-    private static final Area CHEEK = new Area(12, -16), BROW = new Area(48, 34), BELLY = new Area(44, -34);
+    private static final Area CHEEK = new Area(12, -16), BROW = new Area(38, 34), BELLY = new Area(44, -34);
     /** Two of dirt this near each other (degrees) are one place. */
     private static final float NEAR = 26;
     /** One stroke there and back, and how far it goes to either side and up. */
     private static final float STROKE = 8, WIDE = 19, HIGH = 6;
     /** When the parts end, in ticks since the cloth is on the skin: first place, on the way, second, wringing, third, and the dabs. */
-    private static final float FIRST = 17, SLID = 21, SECOND = 33, WRUNG = 43, THIRD = 53;
-    public static final int TICKS = 62;
+    private static final float FIRST = 17, SLID = 24, SECOND = 36, WRUNG = 46, THIRD = 56;
+    public static final int TICKS = 65;
     private static final float DAB = (TICKS - THIRD) / 2;
 
     public final List<Area> areas;

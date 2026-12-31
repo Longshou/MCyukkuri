@@ -4896,9 +4896,6 @@ add('pet_touch', 'house', '你的手碰到它：摸、擦、喂、弹', '手碰�
 # The same hand at longer work: a dirty pet wiped from place to place, a little one taken up and kneaded, a grown one lifted, and two whose table and shell the
 # hands have to go under.
 _TW_PETS = ('tw_dirty', 'tw_baby', 'tw_reimu', 'tw_table', 'tw_shell')
-_TW_PENS = [*_call_court,
-            *(box(-10, 0, z, 10, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-2, 5)),
-            *(box(x, 0, -1, x, 0, 4, 'minecraft:oak_fence[north=true,south=true]') for x in (-10, -6, -2, 2, 6, 10))]
 _TW_BONDS = [close('tw_dirty', 40), close('tw_baby', 45), close('tw_reimu', 45), close('tw_table', 40), close('tw_shell', 40)]
 _tw_cmds, _tw_end = _touch_course(
     40,
@@ -4912,7 +4909,7 @@ add('hand_work', 'house', '擦身、揉捏、拿起来，手绕开桌子和螺�
     '五只亲你的自家宠物：一身泥的爱丽丝、灵梦幼油、灵梦、背着被炉的魔理沙、住螺壳的魔理沙。湿布贴着身体一处一处来回擦，泥跟着没了；'
     '幼油太小，摸它就是拿到手心里揉一揉再放回去；拿起来的喊好像在天上飞；被炉和螺壳的从边沿下面托住，手不穿过去。',
     '约 1 分 10 秒', [
-        *_TW_PENS,
+        *_call_court,
         _touched('alice', -8, 'tw_dirty', 'hand_work', label='一身泥', lead=True, boldness=40, hygiene=5, nutrition=80),
         _touched('reimu', -4, 'tw_baby', 'hand_work', label='幼油', stage='baby', attachment=88),
         _touched('reimu', 0, 'tw_reimu', 'hand_work', label='亲你的', attachment=88),

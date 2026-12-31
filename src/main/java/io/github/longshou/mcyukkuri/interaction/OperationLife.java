@@ -822,8 +822,6 @@ public final class OperationLife {
         var beat = AnswerBeat.rub(stats, new AnswerBeat.RubContext(damp.fBefore(), crouching, canMelt, beautyHat, mouthFull));
 
         if (damp.fBefore() < AnswerBeat.TRUST_WARM_LO) meltAwarded = false;
-        if (owned && beat.grantsJoy())
-            feeling.begin(EmotionCourse.Kind.JOY, RUB_JOY, player.getUUID(), entity.blockPosition());
         if (owned && beat.warmLift()) {
             warmedUntil = entity.level().getGameTime() + WARM_LIFT_TICKS;
             warmedBy = player.getUUID();
@@ -847,6 +845,9 @@ public final class OperationLife {
             if (entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, player))
                 entity.beat("pet_rub_" + beat.branch(), beat.line());
         }
+        // The answer to the hand comes first: a gladness begun before it would show itself and keep the answer back.
+        if (owned && beat.grantsJoy())
+            feeling.begin(EmotionCourse.Kind.JOY, RUB_JOY, player.getUUID(), entity.blockPosition());
         GameplayLog.event(entity, "interaction",
                 "rub beat branch={} face={} clip={} warn={} f={} factor={} dread={} att={} bold={} crouch={} can_melt={} melted={} beauty_hat={} mouth_full={} player={}",
                 beat.branch(), beat.face(), beat.clip().id(),

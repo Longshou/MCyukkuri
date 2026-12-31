@@ -34,7 +34,7 @@ public final class ClothDrape {
             if (Math.abs(a) > reach || Math.abs(b) > reach) continue;
             float h = dx * out.x + dy * out.y + dz * out.z;
             // The far side of the body, or a hat that stands up beside the hand, is not what it lies on.
-            if (h < -HANGS || h > .06f) continue;
+            if (h < -HANGS || h > .14f) continue;
             int low = cell(a - FEELS), high = cell(a + FEELS), from = cell(b - FEELS), to = cell(b + FEELS);
             for (int x = low; x <= high; x++) for (int y = from; y <= to; y++) height[y * CORNERS + x] = Math.max(height[y * CORNERS + x], h);
         }

@@ -95,20 +95,10 @@ public final class WashProgression {
         return new Beat(Stage.EASE, YukkuriAction.SWAY, "closed_smile", "", Math.max(20, YukkuriAction.SWAY.durationTicks()), false, false, flinches);
     }
 
-    /**
-     * What it shows while the cloth is on it, for as long as that is. A wipe that will leave it clean is only another wipe until it is over ({@link #decide} is
-     * for then). The first cold touch startles one that is not used to it.
-     */
-    public static Beat during(Subject s, int streak, int ticks) {
-        var beat = decide(s, streak, false);
-        return beat.stage() == Stage.FLINCH ? new Beat(beat.stage(), beat.clip(), beat.face(), "wash_cold", beat.clipTicks(), false, false, beat.flinchCap())
-                : new Beat(beat.stage(), beat.clip(), beat.face(), beat.line(), ticks, false, false, beat.flinchCap());
-    }
-
-    /** How one that flinched bears the rest of the wipe: a timid one near tears, a bold one with its mouth shut tight. */
-    public static Beat borne(Subject s, int ticks) {
-        boolean timid = s.dread() >= 0.35 || s.boldness() < 35;
-        return new Beat(Stage.FLINCH, YukkuriAction.SHY, timid ? "teary_frown" : "pursed", "", ticks, false, false, flinchWipes(s));
+    /** The face of one that has the cloth on it once the first cold touch is over: at ease, or bearing it near tears or with its mouth shut tight. */
+    public static String underCloth(Subject s, Stage stage) {
+        if (stage != Stage.FLINCH) return "closed_smile";
+        return s.dread() >= 0.35 || s.boldness() < 35 ? "teary_frown" : "pursed";
     }
 
     private static double cutoff(double lo, double hi, long seed, int salt, double shift) {

@@ -2063,9 +2063,13 @@ public final class YukkuriLife {
             };
             if (beat.stage() != WashProgression.Stage.FLINCH) entity.mind().soothe(cleanNow ? 2 : 1, "wash");
             if (cleanNow) entity.dailyLife().comfort(12);
-            var during = WashProgression.during(subject, washStreak, wipes);
-            if (entity.showReaction(during.clip(), during.face(), during.line(), during.clipTicks(), FaceRules.Tier.MEDIUM, actor))
-                entity.beat("wash_" + during.stage().id(), during.line());
+            var first = WashProgression.decide(subject, washStreak, false);
+            String bears = WashProgression.underCloth(subject, first.stage());
+            // It holds still under the cloth: only the first cold touch makes it start.
+            boolean flinches = first.stage() == WashProgression.Stage.FLINCH;
+            if (flinches ? entity.showReaction(first.clip(), first.face(), "wash_cold", first.clipTicks(), FaceRules.Tier.SHORT, actor)
+                    : entity.showReaction(bears, "", FaceRules.Tier.MEDIUM, actor))
+                entity.beat("wash_" + first.stage().id(), flinches ? "wash_cold" : "");
             // The hand is at work for a while: it bears the rest of it, or is glad once it is clean and the cloth has gone.
             if (cleanNow) washNext(wipes, () -> {
                 boolean shown = response == SocialDisposition.Response.GRATEFUL
@@ -2075,10 +2079,7 @@ public final class YukkuriLife {
                         : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
                 if (shown) entity.beat("wash_" + beat.stage().id(), response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : beat.line());
             });
-            else if (beat.stage() == WashProgression.Stage.FLINCH) washNext(during.clipTicks(), () -> {
-                var rest = WashProgression.borne(subject, wipes - during.clipTicks());
-                entity.showReaction(rest.clip(), rest.face(), rest.line(), rest.clipTicks(), FaceRules.Tier.MEDIUM, actor);
-            });
+            else if (flinches) washNext(first.clipTicks(), () -> entity.showReaction(bears, "", FaceRules.Tier.MEDIUM, actor));
             GameplayLog.event(entity, "wash",
                     "stage={} streak={} flinch_cap={} clip={} face={} accessory_sway={} big_cheer={} clean={} hygiene={} dirt={} player={}",
                     beat.stage().id(), washStreak, beat.flinchCap(), beat.clip().id(), beat.face(),
