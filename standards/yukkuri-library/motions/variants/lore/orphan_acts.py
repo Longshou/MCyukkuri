@@ -1,0 +1,142 @@
+"""An orphan and those who may take it in (user 2026-12-30): movement and face carry it, crying and words are few and far apart.
+
+As care_acts.py: every act is a handful of numbers here and becomes a lore row (height, pitch, yaw, roll, reach and sway keys, hops, faces), played by
+any body with its whole weight; hair and braid only follow. Two bodies in contact are a pair of rows on one clock; `near` is the share of the way to
+the other's skin, measured in the game on the two as they stand (pose/SkinGap). Marks in a row are the moments the game acts on.
+
+    <py> standards/yukkuri-library/motions/variants/lore/orphan_acts.py --write     # the rows into recipe.json
+    <py> standards/yukkuri-library/motions/variants/lore/orphan_acts.py --check     # recipe.json has these rows
+
+Times in seconds, heights as a share of the body, angles in degrees: a negative pitch leans toward the face, a positive yaw turns the face toward
+the body's own right (-X), a positive sway goes to its own left (+X).
+"""
+from pathlib import Path
+import argparse, json
+
+from care_acts import EASED, merge, recipe_text, row
+
+HERE = Path(__file__).resolve().parent
+FAMILY = 'orphan'
+CLIPS = {}
+USER = 'User 2026-12-30: taking in an orphan is carried by movement and face, quietly. '
+WILD = ['not_house']
+
+
+def mirrored(clip):
+    """The same act to the other side."""
+    return {k: [[t, round(-v, 4)] for t, v in clip[k]] for k in ('yaw_keys', 'roll_keys', 'sway_keys') if k in clip}
+
+
+# ---- alone --------------------------------------------------------------------------------------------------------------------------
+# Two sobs that jerk it up from inside, a third one later, a long breath out; then it rises on its toes, looks to one side and the other, and nobody is there.
+CLIPS['lone_sob'] = row('缩着小声抽泣，抬头找一圈又低下去', 9.6, [[0, 4.6, 'squeezed_frown'], [4.6, 8.2, 'holding_tears'], [8.2, 9.6, 'forlorn']],
+    dict(height_keys=[[0, .95], [.95, .93], [1.08, 1.02], [1.32, .925], [1.46, .995], [1.75, .91], [2.6, .94], [3.1, .92], [3.23, 1.01], [3.55, .905], [4.5, .94], [4.9, .92], [5.45, 1.09], [6.35, 1.06], [6.75, 1.03], [7.2, 1.1], [7.8, 1.07], [8.6, .91], [9.1, .965], [9.6, .95]],
+         pitch_keys=[[0, -8], [.95, -8], [1.08, -3], [1.32, -10], [1.46, -5], [1.75, -11], [2.6, -9], [3.1, -10], [3.23, -4], [3.55, -11], [4.9, -9], [5.45, 4], [7.8, 3], [8.6, -11], [9.6, -8]],
+         roll_keys=[[.95, 0], [1.08, 2.5], [1.32, -1], [1.46, 1.5], [1.75, 0], [3.1, 0], [3.23, -2.5], [3.55, 1], [4, 0]],
+         yaw_keys=[[4.95, 0], [5.55, 40], [6.4, 36], [7.15, -38], [7.85, -34], [8.6, 0]]),
+    loop=True, requires=WILD, markers={'sob': 1.05, 'sob_again': 3.2, 'look': 5.45, 'sink': 8.2},
+    lore=USER+'wiki/pages/take-it-easy.md: an orphan believes its family comes back. Project design: the sobs jerk it from inside, then it looks about for them.',
+    triggers=['orphan: alone, nobody near'])
+
+# Following somebody at a distance, it is looked at: it stops short, stiff, looks elsewhere as if by chance, peeps, is seen again, and turns back small.
+CLIPS['trail_stop'] = row('悄悄跟着，被看见就站住装没事，再偷看一眼', 6.2, [[0, 1.45, 'holding_tears'], [1.45, 4.35, 'shy_peek'], [4.35, EASED, 'holding_tears']],
+    dict(height_keys=[[.14, .9], [.4, 1.12], [.62, 1.07], [1.25, 1.09], [1.7, .94], [2.2, .97], [2.6, .94], [3.0, .97], [3.4, 1.03], [3.75, 1.02], [3.98, .92], [4.5, .94], [5.4, .97], [5.8, 1.02]],
+         pitch_keys=[[.14, -9], [.42, 6], [.65, 3], [1.25, 3], [1.7, -5], [3.1, -4], [3.4, 1], [3.75, 1], [4.0, -7], [4.6, -6], [5.3, 4], [5.9, 3]],
+         yaw_keys=[[1.3, 0], [1.8, 74], [3.05, 78], [3.4, 34], [3.72, 32], [3.98, 80], [4.55, 72], [5.3, 0]],
+         roll_keys=[[1.75, 0], [2.1, 4], [2.5, -4], [2.9, 3], [3.2, 0]],
+         reach_keys=[[0, 0], [.14, .09], [.4, .02], [4.5, 0], [4.62, 0], [4.85, -.09], [5.05, -.09], [5.3, -.16], [5.75, -.16]],
+         hops=[[4.55, 4.62, 4.85, 4.95, .06, .4], [5.0, 5.06, 5.28, 5.4, .06, .4]]),
+    requires=WILD, markers={'freeze': .4, 'peep': 3.4, 'back': 4.6},
+    lore=USER+'Project design: a child that wants to come along and does not dare. Played from its walk, on the spot; the last two small hops carry it back a sixth of its height.',
+    triggers=['orphan: following, looked at'])
+
+# ---- the grown one ------------------------------------------------------------------------------------------------------------------
+# Half a step to it, and stops; over to her own children; down to the food; back to it; to and fro, a small shake of the head, a long breath.
+CLIPS['torn_look'] = row('迈出半步又停下，看看自己的孩子、看看吃的，拿不定主意', 9.8, [[0, 1.8, 'curious'], [1.8, 3.55, 'search_here'], [3.55, 5.2, 'concerned'], [5.2, 8.3, 'anxious_wait'], [8.3, EASED, 'concerned']],
+    dict(height_keys=[[.35, 1.09], [.7, 1.03], [1.35, .93], [1.75, .97], [2.35, 1.06], [2.9, 1.04], [3.3, 1.06], [4.1, .92], [4.5, .945], [4.95, .92], [5.5, 1.02], [6.05, .94], [6.6, 1.06], [7.15, .93], [7.55, .98], [8.2, .98], [8.6, 1.09], [9.25, .93]],
+         pitch_keys=[[.35, 4], [.75, 0], [1.35, -8], [1.75, -5], [2.35, 2], [3.3, 2], [4.1, -11], [4.95, -10], [5.5, 0], [6.05, -8], [6.6, 6], [7.15, -8], [7.6, -4], [8.2, -4], [8.6, 5], [9.25, -7]],
+         yaw_keys=[[1.75, 0], [2.35, 64], [3.3, 60], [4.1, -46], [4.95, -42], [5.5, 0], [7.35, 0], [7.5, 11], [7.7, -11], [7.9, 9], [8.15, 0]],
+         roll_keys=[[2.3, 0], [2.8, 3], [3.3, 0], [5.6, 0], [6.05, 3], [6.6, -3], [7.15, 3], [7.5, 0]],
+         reach_keys=[[.75, 0], [1.05, .16], [1.75, .16], [2.35, .06], [5.5, .06], [6.05, .19], [6.6, -.06], [7.15, .2], [7.6, .14], [8.6, .02], [9.4, 0]],
+         hops=[[.7, .78, 1.05, 1.2, .07, .5]]),
+    requires=WILD, markers={'step': 1.05, 'children': 2.35, 'food': 4.1, 'back': 5.5, 'decide': 8.6},
+    lore=USER+'wiki/setting/mind.md: the same event parts by the numbers; one with mouths of her own to feed weighs them first. Project design: weight forward is yes, weight back is no; it ends undecided, what comes next is the answer.',
+    triggers=['orphan: seen by a grown one that has children or is short of food; children to her right'])
+CLIPS['torn_look_left'] = dict(base='torn_look', label='同上，自己的孩子在左边', faces=[[a, b, 'search_there' if f == 'search_here' else f] for a, b, f in CLIPS['torn_look']['faces']],
+                               **mirrored(CLIPS['torn_look']), lore='torn_look with the children to her left and the food to her right.', triggers=['orphan: as torn_look, children to her left'])
+
+# ---- the first nuzzle, one clock -----------------------------------------------------------------------------------------------------
+D = 12.4
+TOUCH, LEAN, LET = 5.35, 7.7, 11.3
+CLIPS['shy_lean'] = row('怯怯靠上去：挪一步停一停，碰一下缩回来，再整个贴上', D, [[0, 3.35, 'shy_peek'], [3.35, 7.45, 'holding_tears'], [7.45, 9.5, 'teary_smile'], [9.5, EASED, 'closed_smile']],
+    dict(height_keys=[[.5, .95], [.9, .97], [1.5, .94], [2.0, 1.02], [2.6, .97], [3.1, 1.05], [3.5, .9], [4.3, .95], [4.8, 1.0], [TOUCH, 1.12], [5.6, 1.1], [5.9, .9], [6.7, .96], [7.1, 1.0], [LEAN, 1.1], [8.4, 1.05], [8.9, 1.12], [9.4, 1.04], [9.9, 1.11], [10.5, 1.05], [LET, 1.05], [11.9, 1.0]],
+         pitch_keys=[[.5, -6], [1.1, -6], [2.0, 5], [2.4, 0], [3.1, 7], [3.5, -8], [4.4, -5], [4.9, 2], [TOUCH, 7], [5.6, 6], [5.9, -7], [6.8, 3], [LEAN, 6], [10.9, 4], [11.9, 0]],
+         yaw_keys=[[.3, 0], [.6, 22], [1.1, 14], [1.6, 0], [3.2, 0], [3.5, 26], [4.4, 18], [4.9, 0], [5.6, 0], [5.9, 14], [6.8, 0], [LEAN, 16], [8.4, 8], [8.9, 18], [9.4, 8], [9.9, 18], [10.5, 14], [LET, 14], [11.9, 0]],
+         roll_keys=[[7.1, 0], [LEAN, 7], [8.4, 3], [8.9, 8], [9.4, 3], [9.9, 8], [10.5, 7], [LET, 7], [11.9, 0]],
+         sway_keys=[[7.6, 0], [8.4, -.03], [8.9, .03], [9.4, -.03], [9.9, .03], [10.5, 0]],
+         hops=[[1.05, 1.15, 1.4, 1.5, .07, .5], [2.2, 2.3, 2.52, 2.62, .06, .5]]),
+    near=[[1.12, 0], [1.42, .32], [2.27, .32], [2.55, .66], [3.25, .66], [3.55, .36], [4.6, .36], [TOUCH, 1], [5.6, 1], [5.92, .6], [6.9, .6], [LEAN, 1], [LET, 1], [12.1, 0]], press=[[0, .02], [6.9, .02], [LEAN, .12]],
+    requires=WILD, tilt_max=16, tilt_why='a child looks up into the face of one more than twice its size', markers={'touch': TOUCH, 'lean': LEAN, 'let': LET},
+    lore=USER+'Project design: two small steps, courage lost, one quick touch of the brow, back to see whether that was allowed, and only then its whole weight on her cheek.', triggers=['orphan: the first nuzzle, the child'])
+CLIPS['shy_lean_met'] = row('等它靠过来：放低身子、侧过脸，贴上后轻轻回压', D, [[0, LEAN, 'quiet_content'], [LEAN, EASED, 'closed_smile']],
+    dict(height_keys=[[.6, 1.03], [1.3, .99], [2.6, 1.02], [3.6, 1.0], [4.7, .9], [TOUCH, .905], [5.6, .89], [6.4, .905], [7.2, .9], [8.1, .885], [9.0, .91], [9.9, .89], [10.8, .915], [LET, .92], [12.0, 1.02]],
+         pitch_keys=[[.6, -3], [3.6, -4], [4.7, -9], [LEAN, -9], [LET, -8], [12.0, 0]], yaw_keys=[[3.6, 0], [4.7, 20], [7.2, 20], [LEAN, 16], [8.9, 21], [9.9, 15], [10.8, 19], [LET, 18], [12.0, 0]],
+         roll_keys=[[7.3, 0], [8.1, -5], [LET, -5], [12.0, 0]]),
+    requires=WILD, markers={'offer': 4.7}, lore=USER+'The grown one under shy_lean, on the same clock: she does nothing to it, only comes down, turns her cheek and keeps still, so that the step is its own.', triggers=['orphan: the first nuzzle, the grown one'])
+
+# ---- shown to the other children, one clock ------------------------------------------------------------------------------------------
+D = 7.8
+
+
+def sniffs(start, base, deep, n=3, gap=.24):
+    """`n` quick drawings of breath from `start`: the face dips to it and off again."""
+    return dict(pitch_keys=[k for i in range(n) for k in ([start+gap*i, base], [start+gap*(i+.45), base-deep])]+[[start+gap*n, base]],
+                height_keys=[k for i in range(n) for k in ([start+gap*i, .99], [start+gap*(i+.45), .94])]+[[start+gap*n, .99]])
+
+
+CLIPS['sniff_over'] = row('围着新来的闻一圈，歪头想想', D, [[0, 5.5, 'curious'], [5.5, EASED, 'thinking']],
+    sniffs(1.1, -2, 6), sniffs(2.75, -2, 6), dict(height_keys=[[3.75, .95], [4.15, 1.17], [4.3, 1.13], [4.45, 1.17], [4.6, 1.13], [4.75, 1.16], [5.3, .95], [5.8, 1.03], [7.1, 1.02]],
+         pitch_keys=[[.5, 3], [3.8, -4], [4.15, 5], [4.75, 5], [5.3, -2], [5.8, 2], [7.2, 2]],
+         yaw_keys=[[.45, 0], [1.0, 24], [1.9, 24], [2.65, -24], [3.5, -24], [4.1, 0]], sway_keys=[[.45, 0], [1.0, .3], [1.9, .3], [2.65, -.3], [3.5, -.3], [4.1, 0]],
+         roll_keys=[[5.4, 0], [5.9, 9], [6.5, 9], [6.95, -7], [7.3, -7]],
+         hops=[[.4, .5, .85, 1.0, .06, .5], [1.98, 2.06, 2.5, 2.62, .06, .5]]),
+    near=[[.45, 0], [1.0, .62], [4.9, .62], [5.4, .1], [7.2, .1]], requires=WILD, markers={'sniff': 1.1, 'sniff_again': 2.75, 'top': 4.15, 'judge': 5.5},
+    lore=USER+'wiki/setting/ornament.md: they know each other by the ornament, so the last sniff goes up to it. Project design; what it thinks of the newcomer is the next act, not this one.', triggers=['orphan: brought home, a child of the house'])
+CLIPS['sniffed_over'] = row('被闻的那只：缩着躲来躲去，最后抬头看看', D, [[0, 5.3, 'confused_small'], [5.3, EASED, 'look_up_curious']],
+    dict(height_keys=[[.8, .93], [1.9, .92], [2.2, .97], [2.7, .92], [3.6, .92], [4.1, .885], [4.8, .885], [5.4, 1.06], [6.0, 1.03], [6.5, 1.07], [7.2, 1.02]],
+         pitch_keys=[[.8, 4], [1.9, 3], [2.75, 4], [3.6, 3], [4.1, -7], [4.8, -7], [5.4, 5], [7.2, 4]], yaw_keys=[[.6, 0], [1.1, 16], [1.95, 16], [2.75, -16], [3.6, -16], [4.1, 0]],
+         roll_keys=[[.6, 0], [1.1, -6], [1.95, -6], [2.75, 6], [3.6, 6], [4.1, 0], [5.7, 0], [6.0, 3], [6.4, -3], [6.8, 0]], sway_keys=[[.6, 0], [1.1, .07], [1.95, .07], [2.75, -.07], [3.6, -.07], [4.1, 0]]),
+    requires=WILD, lore=USER+'The newcomer under sniff_over, on the same clock: it leans from the nose on either side, ducks under it and comes up to see what they say.', triggers=['orphan: brought home, the orphan'])
+
+# ---- refused ------------------------------------------------------------------------------------------------------------------------
+# On its toes with hope; still; one hop after her, stretched out; then it comes down by steps, lower than it was.
+CLIPS['hope_falls'] = row('踮着脚盼着，跟上一小步，然后一截一截地矮下去', 9.4, [[0, 1.5, 'look_up_curious'], [1.5, 3.7, 'confused_small'], [3.7, 5.6, 'disappointed'], [5.6, EASED, 'holding_tears']],
+    dict(height_keys=[[.3, 1.1], [.55, 1.05], [.8, 1.12], [1.05, 1.06], [1.35, 1.12], [2.1, 1.09], [2.3, .95], [2.75, 1.12], [3.6, 1.1], [4.1, 1.01], [4.5, 1.015], [5.0, .925], [5.9, .94], [6.02, 1.0], [6.3, .905], [7.0, .92], [7.6, 1.03], [8.2, 1.02], [8.9, .93]],
+         pitch_keys=[[.3, 6], [1.35, 6], [2.1, 5], [2.3, -4], [2.75, 3], [3.6, 2], [4.1, -4], [4.5, -4], [5.0, -11], [5.9, -10], [6.02, -5], [6.3, -11], [7.0, -10], [7.6, 3], [8.2, 3], [8.9, -8]],
+         roll_keys=[[.15, 0], [.4, 4], [.65, -4], [.9, 4], [1.15, -3], [1.4, 0], [5.9, 0], [6.02, 2], [6.3, 0]],
+         reach_keys=[[2.3, 0], [2.62, .2], [3.6, .22], [4.1, .14], [5.0, .1], [8.9, 0]], hops=[[2.2, 2.32, 2.62, 2.75, .1, .5]]),
+    requires=WILD, markers={'after': 2.62, 'fall': 3.7, 'sob': 6.0, 'last_look': 7.6},
+    lore=USER+'wiki/pages/young.md: a young one takes a rejection harder than a grown one. Project design: the fall shows as height lost in steps, one sob, one more look up; no wailing.', triggers=['orphan: turned away'])
+
+
+def listed(text):
+    """The export family of these clips; their hair only follows the body."""
+    recipe = json.loads(text); family = dict(clips=list(CLIPS), braid_follow=True)
+    if FAMILY in recipe['export_families']: text = text.replace(f'"{FAMILY}": {json.dumps(recipe["export_families"][FAMILY])}', f'"{FAMILY}": {json.dumps(family)}')
+    else: text = text.replace('    "care-acts": {', f'    "{FAMILY}": {json.dumps(family)},\n    "care-acts": {{', 1)
+    follow = [n for n in CLIPS if n not in recipe['braid_follow']]
+    if follow: text = text.replace('\n  "braid_follow": [', '\n  "braid_follow": ['+''.join(f'\n    {json.dumps(n)},' for n in follow), 1)
+    recipe = json.loads(text)
+    assert recipe['export_families'][FAMILY] == family and set(CLIPS) <= set(recipe['braid_follow'])
+    return text
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--write', action='store_true'); parser.add_argument('--check', action='store_true')
+    args = parser.parse_args(); recipe = HERE/'recipe.json'
+    text = listed(recipe_text(json.loads(json.dumps(CLIPS))))
+    if args.write: recipe.write_text(text, encoding='utf-8', newline='\n'); print('wrote', len(CLIPS), 'clips')
+    if args.check:
+        if text != recipe.read_text(encoding='utf-8'): raise SystemExit('recipe.json differs from orphan_acts.py: run --write')
+        print('PASS', len(CLIPS), 'orphan clips')
