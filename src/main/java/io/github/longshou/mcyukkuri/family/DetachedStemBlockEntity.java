@@ -235,7 +235,7 @@ public final class DetachedStemBlockEntity extends BlockEntity {
     }
     private void sync(){
         var brood=brood();if(brood!=null){count=brood.children.size();born=types=0;progress=brood.progress();variation=brood.variation;
-            for(int i=0;i<count;i++){if(brood.children.get(i).born||brood.cancelled)born|=1<<i;types|=brood.children.get(i).variant.ordinal()<<(i*4);}}
+            for(int i=0;i<count;i++){var child=brood.children.get(i);if(child.born||brood.cancelled)born|=1<<i;types|=child.visibleType(i);}}
         if(brood!=null){
             birthScales=brood.children.stream().mapToInt(c->Math.round(GrowthSize.birth(brood.kind,c)*10000)).toArray();
             birthMorphs=brood.children.stream().mapToInt(c->c.subspeciesFlags).toArray();

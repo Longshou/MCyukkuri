@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.item.CarrierContents;
+import io.github.longshou.mcyukkuri.pose.IndividualLook;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -27,7 +28,8 @@ final class CarrierPresentation {
     /** Basket meshes are authored in 1/16-block units; the occupant mesh is drawn in blocks. */
     private static final float UNITS = 16;
 
-    private record Look(String model, int form, boolean accessory, int headwear, int hair, int medal, boolean asleep, boolean raincoat) {}
+    private record Look(String model, int form, boolean accessory, int headwear, int hair, int medal,
+                        boolean asleep, boolean raincoat, IndividualLook appearance) {}
     private record Seat(Mesh mesh, float x, float y, float z, float scale) {}
     private static final Seat[] EMPTY = new Seat[0];
 
@@ -64,10 +66,11 @@ final class CarrierPresentation {
         for (int i = 0; i < entries.size(); i++) {
             var entry = entries.getCompound(i);
             if (!entry.contains("Model")) continue; // An older stack can arrive before the ledger has upgraded it.
-            var look = new Look(entry.getString("Model"), entry.getInt("Form"), entry.getBoolean("Accessory"),
+            var model = entry.getString("Model");
+            var look = new Look(model, entry.getInt("Form"), entry.getBoolean("Accessory"),
                     entry.getInt("Headwear"), entry.getInt("HairLoss"),
                     entry.getBoolean("BadgeWorn") ? entry.getInt("Badge") : 0, entry.getBoolean("Asleep"),
-                    entry.getBoolean("Raincoat"));
+                    entry.getBoolean("Raincoat"), IndividualLook.of(model, entry.getInt("LookSeed")));
             meshes[count] = MESHES.computeIfAbsent(look, Mesh::new);
             scales[count++] = entry.getFloat("RenderScale");
         }
@@ -98,7 +101,7 @@ final class CarrierPresentation {
             // The runtime body faces -Z. The displayed item's front (including a frame's visible side) faces +Z.
             pose.mulPose(Axis.YP.rotationDegrees(180));
             YukkuriModel.get(look.model).renderBasketOccupant(look.form, look.accessory, look.headwear, look.hair,
-                    look.medal, look.asleep, look.raincoat, pose, type -> parts.computeIfAbsent(type, Batch::new));
+                    look.medal, look.asleep, look.raincoat, look.appearance, pose, type -> parts.computeIfAbsent(type, Batch::new));
             batches = parts.values().toArray(Batch[]::new);
             for (var batch : batches) {
                 batch.vertices = Arrays.copyOf(batch.vertices, batch.length);

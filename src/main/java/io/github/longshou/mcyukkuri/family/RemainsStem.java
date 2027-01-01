@@ -33,7 +33,7 @@ public record RemainsStem(UUID brood, float progress, float variation, YukkuriVa
             for (int i = 0; i < sizes.length; i++) {
                 var child = brood.children.get(i);
                 if (child.born || child.eggLost) absent |= 1 << i;
-                types |= child.variant.ordinal() << (4 * i);
+                types |= child.visibleType(i);
                 sizes[i] = Math.round(10000 * GrowthSize.physicalBirth(brood.kind, child));
             }
             out.add(new RemainsStem(brood.id, brood.progress(), brood.variation, mother.getVariant(),

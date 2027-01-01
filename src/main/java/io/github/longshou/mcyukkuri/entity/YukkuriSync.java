@@ -432,7 +432,7 @@ final class YukkuriSync {
         syncDrain();
         if(brood!=null&&!brood.cancelled&&brood.kind==FamilyData.BirthKind.STEM) {
             count=brood.children.size();born=0;progress=brood.progress();variation=brood.variation;
-            for(int i=0;i<count;i++){var child=brood.children.get(i);if(child.born)born|=1<<i;types|=child.variant.ordinal()<<(i*4);}
+            for(int i=0;i<count;i++){var child=brood.children.get(i);if(child.born)born|=1<<i;types|=child.visibleType(i);}
         }
         setChanged(BROOD_COUNT,count);setChanged(BROOD_BORN,born);setChanged(BROOD_TYPES,types);
         setChanged(BROOD_PROGRESS,progress);setChanged(BROOD_VARIATION,variation);setChanged(SPENT_STEM,owner.isAlive()&&owner.family().spentStemCount()>0);
@@ -447,7 +447,7 @@ final class YukkuriSync {
             for(int i=0;i<liveCount;i++){
                 var child=brood.children.get(i);
                 if(child.born)liveBorn|=1<<i;
-                liveTypes|=child.variant.ordinal()<<(i*4);
+                liveTypes|=child.visibleType(i);
                 if(!changed&&(sentLiveChildren.morphAt(i)!=child.subspeciesFlags||sentLiveChildren.scaleAt(i)!=sizes.get(i)/10000f))changed=true;
             }
             if(changed||sentLiveChildren.born().value()!=liveBorn||sentLiveChildren.types().value()!=liveTypes){
@@ -473,7 +473,7 @@ final class YukkuriSync {
                 for(int i=0;i<sc;i++){
                     var child=sb.children.get(i);
                     if(child.born)sborn|=1<<i;
-                    stypes|=child.variant.ordinal()<<(i*4);
+                    stypes|=child.visibleType(i);
                     sscales[i]=Math.round(GrowthSize.physicalBirth(sb.kind,child)*10000);
                 }
                 int sticks=Math.max(StemDrop.HEAVY,sb.elapsed-sb.duration);

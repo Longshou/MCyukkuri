@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.pose.HairLod;
 import io.github.longshou.mcyukkuri.pose.HairSim;
 import io.github.longshou.mcyukkuri.pose.HandTouch;
 import io.github.longshou.mcyukkuri.pose.IceShell;
+import io.github.longshou.mcyukkuri.pose.IndividualLook;
 import io.github.longshou.mcyukkuri.pose.LeashRing;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
@@ -148,6 +149,34 @@ public final class YukkuriModel {
         if(badges!=null)detachedBadges=badges;
     }
     void hatSampler(HatDamageFaces.Sampler sampler){hatDamageDraw.sampler(sampler);}
+
+    private IndividualLook appearance = IndividualLook.ORIGINAL;
+    private final Map<IndividualLook, int[]> birthTints = new java.util.EnumMap<>(IndividualLook.class);
+
+    int partTint(String part, int surface) {
+        return IndividualLook.modulate(appearance.tint(id, part), surface);
+    }
+
+    // A live birth draws the fitted triangles in a different order and can subdivide them.
+    int[] birthTints(IndividualLook look) {
+        return birthTints.computeIfAbsent(look, key -> {
+            int[] tints = new int[bindings.length/3];
+            for (var part : parts)
+                Arrays.fill(tints, part.start/3, (part.start+part.count)/3, key.tint(id, part.name));
+            return tints;
+        });
+    }
+
+    void renderFruit(IndividualLook appearance, PoseStack pose, VertexConsumer skin, int light, int overlay) {
+        var previous = this.appearance;
+        try {
+            this.appearance = appearance;
+            render("idle", 0, pose, skin, light, overlay);
+        } finally {
+            this.appearance = previous;
+        }
+    }
+
     boolean installBadgeMount(JsonObject mount){
         int first=mount.get("triangle").getAsInt();
         boolean belongs=parts.stream().anyMatch(p->p.name.equals(mount.get("part").getAsString())&&first>=p.start&&first+3<=p.start+p.count);
@@ -2150,15 +2179,15 @@ public final class YukkuriModel {
             boolean layeredAnatomy=part.anatomy.equals(reproductiveAnatomy)&&reproductiveAmount>.001f;
             boolean rearAnatomy=layeredAnatomy&&part.anatomy.equals("mamu")&&rearTransform!=null;
             if (!part.anatomy.isEmpty() && (delivery!=null || !explicitAnatomy&&!layeredAnatomy)) continue;
+            int tint = partTint(part.name, woundDisplay!=null ? woundDisplay.tint(part.name) : drainTint(part.name));
+            if (tint == IndividualLook.OMIT) continue;
             if (hatPart && hatDamageDraw.level() > 0) {
                 var source=parts.get(partIndex);
                 if(source.start==part.start&&source.count==part.count){
-                    hatDamageDraw.renderHatFaces(buffer,transform,part,hatDamageDraw.hatFaces(partIndex),light,overlay,
-                            woundDisplay==null?0xFFFFFF:woundDisplay.tint(part.name));
+                    hatDamageDraw.renderHatFaces(buffer,transform,part,hatDamageDraw.hatFaces(partIndex),light,overlay,tint);
                     continue;
                 }
             }
-            int tint=woundDisplay!=null?woundDisplay.tint(part.name):drainTint(part.name);
             var curled=tailCurl==null?null:tailCurl.part(partIndex);
             var lifted=cardNormals.get(part.name);
             // Each face slot keeps its own depth layer so overlapping ink of two slots never z-fights.
@@ -2558,6 +2587,7 @@ public final class YukkuriModel {
             MultiBufferSource buffers,WallClearance clearance,boolean adultPose,PoseBridge.Mode mode,float partial){
         try{
             activeCoat=null;
+            appearance = IndividualLook.of(id, entity.getUUID());
             wallClearance=clearance;
             drawEvidence=PoseTap.active()?new DrawEvidence(stack.last().pose()):null;
             drawingSurfaceMarks=WoundRenderer.active(entity);
@@ -2638,6 +2668,7 @@ public final class YukkuriModel {
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
         }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;leakLayer=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggling=false;stretch=null;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+                appearance=IndividualLook.ORIGINAL;
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
@@ -2652,15 +2683,15 @@ public final class YukkuriModel {
     // ==== remains ====
     /** The remains data a frame reads, derived once per synced snapshot (RemainsRenderer caches it per entity). */
     record RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
-                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk,
+                         int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk,IndividualLook appearance,
                          float keptGrip,float keptClamp,List<BodyWound> wounds){
         RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,
-                      int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk){
-            this(rotStage,packedSigns,fullness,subspeciesFlags,accessory,headwear,hairLoss,medal,wear,junk,0f,0f,List.of());
+                      int headwear,int hairLoss,int medal,int wear,JunkHeadwear junk,IndividualLook appearance){
+            this(rotStage,packedSigns,fullness,subspeciesFlags,accessory,headwear,hairLoss,medal,wear,junk,appearance,0f,0f,List.of());
         }
         boolean hasSqueezeShape(){return keptGrip>0.005f||keptClamp>0.005f||!wounds.isEmpty();}
         /** The mesh-shaping inputs alone: the same value for every corpse that bakes to the same mesh (fullness only scales the pose). */
-        RemainsInputs shape(){return new RemainsInputs(rotStage,packedSigns,1,subspeciesFlags,accessory,headwear,hairLoss,medal,wear&CareWearRenderer.RAINCOAT,junk);}
+        RemainsInputs shape(){return new RemainsInputs(rotStage,packedSigns,1,subspeciesFlags,accessory,headwear,hairLoss,medal,wear&CareWearRenderer.RAINCOAT,junk,appearance);}
     }
     private static final UUID REMAINS_SEED=new UUID(0,0);
     RemainsInputs remainsInputs(CompoundTag data){
@@ -2683,7 +2714,8 @@ public final class YukkuriModel {
         }
         return new RemainsInputs(rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
                 !data.contains("Accessory")||data.getBoolean("Accessory"),data.getInt("Headwear"),body.getInt("HairLoss"),data.getInt("Medal"),
-                0,JunkHeadwear.read(data),keptGrip,keptClamp,squeezeWounds);
+                0,JunkHeadwear.read(data),IndividualLook.of(id, data.hasUUID("Identity") ? data.getUUID("Identity") : null),
+                keptGrip,keptClamp,squeezeWounds);
     }
     void renderRemains(Object key,RemainsInputs in,RemainsAssets.Look look,PoseStack stack,VertexConsumer buffer,
                               MultiBufferSource buffers,int light,int overlay){
@@ -2701,6 +2733,7 @@ public final class YukkuriModel {
         boolean accessory=in.accessory();
         int headwear=in.headwear();hatDamageDraw.visual(headwear);
         try{
+            appearance = in.appearance();
             if(drawingWoundedBody)woundDisplay=HairWoundRenderer.prepare(key,this,id,face,wounds,packedSigns,fullness,in.hairLoss(),
                     hatProp==null&&accessory,headwear,hasRealCracks,0f);
             render("idle",0,stack,buffer,light,overlay,accessory,Behaviors.IDLE,0,in.hairLoss());
@@ -2713,7 +2746,7 @@ public final class YukkuriModel {
             if(accessory)renderReplacementHat(stack,buffers,light,overlay);
             renderJunkHat(in.junk(),stack,buffers,light,overlay);
         }finally{woundDisplay=null;drawingWoundedBody=false;drawingSurfaceMarks=false;hatScale=1;hatProp=null;hatDamageDraw.reset();setExpression("");
-            wear=0;retention=0;wearClear=false;coated=false;stretch=null;}
+            appearance=IndividualLook.ORIGINAL;wear=0;retention=0;wearClear=false;coated=false;stretch=null;}
     }
     /**
      * Bakes the two layers of a split offered body (F14/G8): (1) the full splittable body, hair, face, headwear,
@@ -2737,6 +2770,7 @@ public final class YukkuriModel {
         int headwear=in.headwear();hatDamageDraw.visual(headwear);hatDamageDraw.deferCaps();
         boolean showHat=accessory||hatDamageDraw.level()==3;
         try{
+            appearance = in.appearance();
             render("idle",0,stack,bodyBuffer,light,overlay,showHat,Behaviors.IDLE,0,in.hairLoss());
             if(drawingSurfaceMarks)WoundRenderer.render(key,id,face,wounds,signs,0,fullness,house,world,stack,bodyBuffer,bodyBuffers,light,overlay);
             if(look.overlay()!=null)renderRemainsSkin(stack,bodyBuffers.getBuffer(RenderType.entityCutoutNoCullZOffset(look.overlay())),light,overlay);
@@ -2766,11 +2800,11 @@ public final class YukkuriModel {
                 }
             }
         }finally{woundDisplay=null;drawingWoundedBody=false;drawingSurfaceMarks=false;hatScale=1;hatProp=null;hatDamageDraw.reset();setExpression("");
-            wear=0;retention=0;wearClear=false;coated=false;junkHat=false;activeCoat=null;}
+            appearance=IndividualLook.ORIGINAL;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;activeCoat=null;}
     }
     /** Sample a stopped living pose using the same body and headwear passes as the entity. */
     void renderBasketOccupant(int form, boolean accessory, int headwear, int hairLoss, int medal, boolean asleep, boolean raincoat,
-                              PoseStack stack, MultiBufferSource buffers) {
+                              IndividualLook appearance, PoseStack stack, MultiBufferSource buffers) {
         String face = asleep ? "sleep" : "neutral";
         var junk = Headwear.visualJunk(headwear);
         setCarrying(false);
@@ -2784,6 +2818,7 @@ public final class YukkuriModel {
         hatDamageDraw.deferCaps();
         boolean showHat = accessory || hatDamageDraw.level() == 3;
         try {
+            this.appearance = appearance;
             var body = buffers.getBuffer(RenderType.entityCutoutNoCull(HairWoundAssets.texture(id, face, 0)));
             render(asleep ? "sleep" : "idle", 0, stack, body, 0, 0, showHat, Behaviors.IDLE, 0, hairLoss);
             hatDamageDraw.drawCaps(buffers);
@@ -2792,6 +2827,7 @@ public final class YukkuriModel {
             renderJunkHat(junk, stack, buffers, 0, 0);
             if (raincoat && coated) RaincoatRenderer.render(takeRaincoat(), stack, buffers, 0, 0);
         } finally {
+            this.appearance = IndividualLook.ORIGINAL;
             wear = 0; retention = 0; wearClear = false; coated = false; junkHat = false; activeCoat = null;
             hatDamageDraw.reset();
             hatScale = 1;

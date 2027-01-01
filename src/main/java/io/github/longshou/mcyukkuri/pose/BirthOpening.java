@@ -26,7 +26,11 @@ public final class BirthOpening {
         }
     }
     /** An unborn child's own mesh ({@link #unborn}): eight floats a vertex, and for each of them the place it shares with others ({@code places}, three floats each). */
-    public record Unborn(float[] vertices,int[] place,float[] places){}
+    public record Unborn(float[] vertices,int[] place,float[] places,int[] sourceFirst){}
+    @FunctionalInterface
+    public interface ChildSheet {
+        void draw(int sourceFirst, Vector3f[] points, Vector3f[] light, float[] uv);
+    }
     /**
      * The child under way: its mesh and height, and its size in her model units. Where the opening just parts, also where its middle
      * and its feet are when it is born ({@code endZ}, {@code endY}) and the floor under it; where she is soft, its course.
@@ -44,6 +48,7 @@ public final class BirthOpening {
     private final BirthWay way;
     private final SkinFront front;
     private final List<Vertex[]> child=new ArrayList<>(),mark=new ArrayList<>();
+    private final int[] childSources;
     private final List<Vector3f> hole,navel;
     /** The plane a child comes through where the opening parts, along her skin from the upper edge of the opening down. */
     private float plane,middle,lean;
@@ -55,6 +60,7 @@ public final class BirthOpening {
      */
     public BirthOpening(BirthWay way,Belly body,BellySurface skin,Matrix4f pose,float belly,float contraction,float frame,SoftSkin.Press press,Child child,float shown){
         this.way=way;root=new Matrix4f(pose);rest=new Matrix4f(pose).invert();
+        childSources = child == null ? null : child.mesh.sourceFirst;
         var outlet=body.opening(belly,contraction);front=new SkinFront(body,skin,outlet.z);
         float centre=press==null?outlet.y:press.y()*body.tall();
         // What holds the opening apart: the closed line itself, and whatever of the child passes through it.
@@ -203,13 +209,6 @@ public final class BirthOpening {
     /** So far behind her skin nothing of the child shows. */
     private static final float HIDDEN=.3f;
 
-    /** The vertices (eight floats each) of these parts of a rest mesh, given as start and count pairs. */
-    public static float[] mesh(float[] rest,int[] parts){
-        int count=0;for(int i=1;i<parts.length;i+=2)count+=parts[i];
-        var out=new float[count*8];int at=0;
-        for(int i=0;i<parts.length;i+=2){System.arraycopy(rest,parts[i]*8,out,at,parts[i+1]*8);at+=parts[i+1]*8;}
-        return out;
-    }
     /** How long an edge of a child may be that is squeezed (units of its own model): what bends has to bend alike in all its layers. */
     private static final float FINE=1.73f;
     /**
@@ -217,18 +216,39 @@ public final class BirthOpening {
      * its hair, which always covers it, but not when both are pressed so small.
      */
     public static Unborn unborn(BirthWay way,float[] rest,int[] skin,int[] others,float height){
-        float[] body=mesh(rest,skin),worn=mesh(rest,others);
-        if(way.soft==null){var out=Arrays.copyOf(body,body.length+worn.length);System.arraycopy(worn,0,out,body.length,worn.length);return new Unborn(out,null,null);}
+        // Keep each piece tied to the original triangle, including when the part ranges are
+        // reordered or subdivided. A single mesh can then serve children of different coats.
+        int[] ranges=Arrays.copyOf(skin,skin.length+others.length);
+        System.arraycopy(others,0,ranges,skin.length,others.length);
+        var source=java.util.stream.IntStream.builder();
+        if(way.soft==null){
+            int count=0;
+            for(int i=1;i<ranges.length;i+=2)count+=ranges[i];
+            var out=new float[count*8];
+            for(int i=0,at=0;i<ranges.length;i+=2){
+                int first=ranges[i],size=ranges[i+1];
+                System.arraycopy(rest,first*8,out,at,size*8);
+                at+=size*8;
+                for(int j=first;j<first+size;j+=3)source.add(j);
+            }
+            return new Unborn(out,null,null,source.build().toArray());
+        }
         var all=new ArrayList<float[]>();
-        for(int i=0;i<body.length;i+=24)if((body[i+1]+body[i+9]+body[i+17])/3<.8f*height)Fine.split(Arrays.copyOfRange(body,i,i+24),FINE,all);
-        for(int i=0;i<worn.length;i+=24)Fine.split(Arrays.copyOfRange(worn,i,i+24),FINE,all);
+        for(int p=0;p<ranges.length;p+=2)for(int first=ranges[p];first<ranges[p]+ranges[p+1];first+=3){
+            int i=first*8;
+            if(p<skin.length&&(rest[i+1]+rest[i+9]+rest[i+17])/3>=.8f*height)continue;
+            int start=all.size();
+            Fine.split(Arrays.copyOfRange(rest,i,i+24),FINE,all);
+            for(int j=start;j<all.size();j++)source.add(first);
+        }
         var out=new float[all.size()*24];for(int i=0;i<all.size();i++)System.arraycopy(all.get(i),0,out,i*24,24);
+        int[] sourceFirst=source.build().toArray();
         var place=new int[out.length/8];var known=new HashMap<List<Integer>,Integer>();var places=new float[place.length*3];
         for(int i=0;i<place.length;i++){
             int next=known.size();var key=List.of(Math.round(out[i*8]*4096),Math.round(out[i*8+1]*4096),Math.round(out[i*8+2]*4096));
             place[i]=known.computeIfAbsent(key,k->next);if(place[i]==next)System.arraycopy(out,i*8,places,next*3,3);
         }
-        return new Unborn(out,place,Arrays.copyOf(places,known.size()*3));
+        return new Unborn(out,place,Arrays.copyOf(places,known.size()*3),sourceFirst);
     }
     private List<Vertex> placed(List<Vertex> polygon){
         var out=new ArrayList<Vertex>(polygon.size());for(var v:polygon)out.add(new Vertex(root.transformPosition(new Vector3f(v.point)),v.u,v.v,v.alpha,v.light));return out;
@@ -271,20 +291,24 @@ public final class BirthOpening {
     }
     /** The part of the child that is out, in its own texture; the corners, their light and their texture are read at once. */
     public void child(BellySkin.Sheet draw){
+        child((first,points,light,uv) -> draw.draw(points,light,uv));
+    }
+    public void child(ChildSheet draw){
         var points=new Vector3f[]{new Vector3f(),new Vector3f(),new Vector3f()};var light=new Vector3f();var lit=new Vector3f[]{light,light,light};var uv=new float[6];
-        for(var tri:child){
+        for(int t=0;t<child.size();t++){
+            var tri=child.get(t);
             var piece=front(List.of(tri));
             for(int i=1;i+1<piece.size();i++){
                 Vertex[] three={piece.getFirst(),piece.get(i),piece.get(i+1)};
                 for(int k=0;k<3;k++){root.transformPosition(three[k].point,points[k]);uv[k*2]=three[k].u;uv[k*2+1]=three[k].v;}
-                if(flat(points,light))draw.draw(points,lit,uv);
+                if(flat(points,light))draw.draw(childSources[t],points,lit,uv);
             }
         }
         if(moved==null)return;
         for(int i=0;i<moved.place.length;i+=3){
             int[] place=moved.place;if(behind[place[i]]>HIDDEN&&behind[place[i+1]]>HIDDEN&&behind[place[i+2]]>HIDDEN)continue;
             for(int k=0;k<3;k++){int at=place[i+k]*3;points[k].set(drawn[at],drawn[at+1],drawn[at+2]);uv[k*2]=moved.vertices[(i+k)*8+3];uv[k*2+1]=moved.vertices[(i+k)*8+4];}
-            if(flat(points,light))draw.draw(points,lit,uv);
+            if(flat(points,light))draw.draw(childSources[i/3],points,lit,uv);
         }
     }
     /** The way a triangle looks; false: it has no face. */

@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.family.FamilyGeometry;
 import io.github.longshou.mcyukkuri.family.RemainsStem;
 import io.github.longshou.mcyukkuri.family.StemDrop;
 import io.github.longshou.mcyukkuri.family.StemLine;
+import io.github.longshou.mcyukkuri.pose.IndividualLook;
 import java.util.function.IntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -104,6 +105,7 @@ final class FamilyRenderer {
     private static double[] rx=new double[32*SIDES],ry=new double[32*SIDES],rz=new double[32*SIDES];
     private static double[] nx=new double[32*SIDES],ny=new double[32*SIDES],nz=new double[32*SIDES];
     private static YukkuriVariant[] queuedChild=new YukkuriVariant[8];
+    private static IndividualLook[] queuedLook=new IndividualLook[queuedChild.length];
     private static float[] queuedScale=new float[8];
     private static double[] queuedHeadX=new double[8],queuedHeadY=new double[8],queuedHeadZ=new double[8];
     private static double[] queuedAnchorX=new double[8],queuedAnchorY=new double[8],queuedAnchorZ=new double[8];
@@ -131,6 +133,7 @@ final class FamilyRenderer {
         if(count<=queuedChild.length)return;
         int c=Math.max(count,queuedChild.length*2);
         queuedChild=new YukkuriVariant[c];queuedScale=new float[c];
+        queuedLook=new IndividualLook[c];
         queuedHeadX=new double[c];queuedHeadY=new double[c];queuedHeadZ=new double[c];
         queuedAnchorX=new double[c];queuedAnchorY=new double[c];queuedAnchorZ=new double[c];
         queuedDownX=new float[c];queuedDownY=new float[c];queuedDownZ=new float[c];
@@ -250,6 +253,7 @@ final class FamilyRenderer {
             sweepPoints(pose,stemBuffer,PEDICEL_SEGMENTS+1,PEDICEL_RADII,0,light,tones);
             if(childScale<=0)continue;
             queuedChild[fruitCount]=child;queuedScale[fruitCount]=childScale;
+            queuedLook[fruitCount]=IndividualLook.inLitter(child.assetId(),types,i);
             queuedHeadX[fruitCount]=hx;queuedHeadY[fruitCount]=hy;queuedHeadZ[fruitCount]=hz;
             queuedAnchorX[fruitCount]=anchor.x;queuedAnchorY[fruitCount]=anchor.y;queuedAnchorZ[fruitCount]=anchor.z;
             queuedDownX[fruitCount]=down.x;queuedDownY[fruitCount]=down.y;queuedDownZ[fruitCount]=down.z;
@@ -267,7 +271,7 @@ final class FamilyRenderer {
             pose.scale(childScale,childScale,childScale);
             var child=queuedChild[f];
             var skin=buffers.getBuffer(fruitMaterial(child));
-            YukkuriModel.get(child.assetId()).render("idle",0,pose,skin,light,OverlayTexture.NO_OVERLAY);
+            YukkuriModel.get(child.assetId()).renderFruit(queuedLook[f],pose,skin,light,OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
     }
@@ -315,6 +319,7 @@ final class FamilyRenderer {
             sweepPoints(pose,stemBuffer,PEDICEL_SEGMENTS+1,PEDICEL_RADII,0,light,tones);
             if(size<=0)continue;
             queuedChild[fruitCount]=child;queuedScale[fruitCount]=size;
+            queuedLook[fruitCount]=IndividualLook.inLitter(child.assetId(),stem.types(),i);
             queuedHeadX[fruitCount]=px[PEDICEL_SEGMENTS];queuedHeadY[fruitCount]=py[PEDICEL_SEGMENTS];queuedHeadZ[fruitCount]=pz[PEDICEL_SEGMENTS];
             queuedAnchorX[fruitCount]=anchor.x;queuedAnchorY[fruitCount]=anchor.y;queuedAnchorZ[fruitCount]=anchor.z;
             pose.pushPose();pose.translate(px[PEDICEL_SEGMENTS],py[PEDICEL_SEGMENTS],pz[PEDICEL_SEGMENTS]);
@@ -328,7 +333,7 @@ final class FamilyRenderer {
             pose.translate(queuedHeadX[f]-queuedAnchorX[f],queuedHeadY[f]-queuedAnchorY[f],queuedHeadZ[f]-queuedAnchorZ[f]);
             pose.scale((float)(size*unit*shrivel.x),(float)(size*unit*shrivel.y),(float)(size*unit*shrivel.z));
             var skin=buffers.getBuffer(RenderType.entityCutoutNoCull(RemainsAssets.stemFruit(child.assetId())));
-            YukkuriModel.get(child.assetId()).render("idle",0,pose,skin,light,OverlayTexture.NO_OVERLAY);
+            YukkuriModel.get(child.assetId()).renderFruit(queuedLook[f],pose,skin,light,OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
     }

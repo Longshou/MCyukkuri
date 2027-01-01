@@ -480,6 +480,7 @@ final class HairWoundRenderer {
         }
         private Triangle triangle(int first,Bary[] bary,Cut decal,float alpha){
             String part=triangleParts.get(first);int tint=tint(part);
+            if (decal == null) tint = model.partTint(part, tint);
             return new Triangle(corner(first,bary[0],decal,alpha),corner(first,bary[1],decal,alpha),corner(first,bary[2],decal,alpha),
                     tint>>16&255,tint>>8&255,tint&255,0,bodySurfacePart(part),SkinInk.Shows.ALWAYS,0);
         }

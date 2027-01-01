@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.pose.BirthWay;
+import io.github.longshou.mcyukkuri.pose.IndividualLook;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -129,6 +130,9 @@ public final class FamilyData extends SavedData {
     public static final class Child {
         public UUID id;
         public YukkuriVariant variant;
+        public int visibleType(int index) {
+            return (variant.ordinal() << (4 * index)) | IndividualLook.litterBits(index, id);
+        }
         public int subspeciesFlags;
         public float adultScale;
         public float birthScale;
