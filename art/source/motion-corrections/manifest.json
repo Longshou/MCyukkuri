@@ -30,7 +30,7 @@
   "exporter": "scripts/export_motion_corrections.py",
   "exporter_sha256": "4b6215d3ebed110fe70028d6b6d513e184844ac129599b6b2b29a7f6cd1ea528",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "9faa54e7e17f1dd3abe2d3597d23d2c1df3c885919c19661e046de3115589425",
+  "placement_fit_sha256": "f165a89b0aa4cd04422a42cc761d52db701ce84ec51475c7a2c29e8e81ac286d",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
   "runtime_sha256": "9f24c73802776e03cafc96863836cd496d4aaf6bd30c55d8fe63b806d7eecaf8",
   "models": {
