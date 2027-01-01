@@ -16,4 +16,11 @@ public final class HumanSight {
         var owner = pet.pet().presentOwner();
         return owner != null && Senses.sees(pet, owner);
     }
+
+    /** What a pet that bides its time waits for: its owner is out of its sight, or it sees its owner's back. */
+    public static boolean offGuard(YukkuriEntity pet) {
+        if (!watching(pet)) return true;
+        var owner = pet.pet().presentOwner();
+        return owner.getViewVector(1).multiply(1, 0, 1).dot(pet.position().subtract(owner.position())) < 0;
+    }
 }

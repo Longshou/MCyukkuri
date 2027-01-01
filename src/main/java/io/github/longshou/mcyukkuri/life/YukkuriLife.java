@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
+import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 
@@ -261,6 +262,8 @@ public final class YukkuriLife {
     private int permissionWait;
     private long servingWaitAt;
     private long foodRuleAfter;
+    /** It means to have what it may not as soon as its owner looks away. */
+    private boolean biding;
     private final LifeAccessory accessory;
     private int socialWait;
     private float dryness;
@@ -1994,6 +1997,8 @@ public final class YukkuriLife {
     public boolean prepareKindnessFood() { return meal.prepareKindnessFood(); }
     public static boolean kindnessFood(ItemStack food) { return LifeMeal.kindnessFood(food); }
     public boolean canOfferMeal() { return meal.canOfferMeal(); }
+    public boolean canOfferMeal(boolean handFed) { return meal.canOfferMeal(handFed); }
+    public boolean prepareKindnessFood(boolean handFed) { return meal.prepareKindnessFood(handFed); }
     public boolean passCarriedMeal(YukkuriEntity peer, boolean share) { return meal.passCarriedMeal(peer, share); }
     public boolean fedBy(UUID actor) { return meal.fedBy(actor); }
     public boolean finishCarriedMeal(UUID giver) { return meal.beginCarriedMeal(MouthOccupancy.Purpose.KINDNESS, giver, true); }
@@ -4299,7 +4304,8 @@ public final class YukkuriLife {
     // ==== food seeking ====
     private boolean maySeekFood() {
         return canEat() && !stallTheft.carrying() && !entity.forageTrip().provisioningFirst()
-                && (nutrition <= 10 || level().getGameTime() >= foodRuleAfter || !entity.pet().conscience().binds(HouseRule.NO_EATING_UNASKED));
+                && (nutrition <= 10 || level().getGameTime() >= foodRuleAfter || biding && HumanSight.offGuard(entity)
+                || !entity.pet().conscience().binds(HouseRule.NO_EATING_UNASKED));
     }
 
     /** What a mouth let go of is nobody's for a moment. A person's throw is closed only for the thrower's sake: a hungry one sets out for it
@@ -4307,7 +4313,8 @@ public final class YukkuriLife {
     private static boolean closedYet(ItemEntity item) { return item.hasPickUpDelay() && !(item.getOwner() instanceof Player); }
 
     private boolean canApproachFood(ItemEntity item) {
-        return !closedYet(item) && servingRouteAvailable(item.position())
+        // Laid out for somebody else (vanilla's reserved items): it leaves that alone.
+        return !closedYet(item) && (item.getTarget() == null || item.getTarget().equals(entity.getUUID())) && servingRouteAvailable(item.position())
                 && (entity.distanceToSqr(item) < .5 && entity.hasLineOfSight(item) || reachable(item.blockPosition(), false));
     }
 
@@ -4330,7 +4337,11 @@ public final class YukkuriLife {
     private boolean waitsForServing(Vec3 point) {
         var conscience = entity.pet().conscience();
         if (foodChoice == null) {
-            foodChoice = conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
+            boolean chance = biding && level().getGameTime() < foodRuleAfter && conscience.binds(HouseRule.NO_EATING_UNASKED) && HumanSight.offGuard(entity);
+            foodChoice = chance ? Choice.BREAK
+                    : conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
+            biding = foodChoice == Choice.WAIT;
+            if (chance) GameplayLog.event(entity, "rules", "bided its time rule=no_eating_unasked source={}", GameplayLog.at(point));
             if (foodChoice == Choice.HOLD) {
                 permissionWait = RulesMath.servingWait(queueBudget, entity.skills().grade(Ability.WAIT));
                 servingWaitAt = level().getGameTime();

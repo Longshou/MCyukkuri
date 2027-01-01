@@ -77,6 +77,8 @@ public final class Conscience {
     private boolean announced;
     /** The newest answer to a question: an older one still waiting to be shown is stale. */
     private int replySeq;
+    /** In a gold exam nothing is to be eaten unasked, whatever its owner's own rules say. Runtime only. */
+    private boolean examined;
     /** When the owner's last question or stroke that is answered by a reply came in (the answer's latency is measured from it). */
     private long askedAt;
     private Penance penance;
@@ -112,8 +114,14 @@ public final class Conscience {
     public boolean told() { return policy.told(pet.pet().owner()); }
     public boolean binds(HouseRule rule) { return binds(rule, false); }
     private boolean binds(HouseRule rule, boolean permitted) {
-        return pet.pet().isPet() && policy.binds(pet.pet().owner(), rule, permitted);
+        return pet.pet().isPet() && (policy.binds(pet.pet().owner(), rule, permitted)
+                || examined && rule == HouseRule.NO_EATING_UNASKED && !permitted);
     }
+
+    public void examined(boolean now) { examined = now; }
+
+    /** The rule it has broken since then, or null. */
+    public HouseRule brokenSince(long time) { return guilt != null && at >= time ? guilt : null; }
 
     /** Reset this pet's rules back to default without any reaction (scenario setup only). */
     public void resetRules() {

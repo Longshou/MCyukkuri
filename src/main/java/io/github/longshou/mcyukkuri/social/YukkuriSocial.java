@@ -117,6 +117,10 @@ public final class YukkuriSocial implements MotorOwner {
     private float lastFoodRequest = -1;
     private final BegLatch begs = new BegLatch();
     private boolean humanMayAsk;
+    /** The last visitor it received, when, and whether it was civil. */
+    private UUID guest;
+    private long receivedAt;
+    private boolean civil;
     private long replyUntil;
     private boolean foodDemand;
     private double humanRetreatRoll = 1.0;
@@ -169,6 +173,22 @@ public final class YukkuriSocial implements MotorOwner {
         if (!(guest instanceof LivingEntity person) || !availableForSocial() || !visitor(person) || !contactReady(person)) return false;
         stop();
         return tryHuman(person, personality().relation(person.getUUID()), false);
+    }
+    /** A person says hello to it: it comes up and answers as well as it has learnt to. False while it has something else in hand. */
+    public boolean spokenTo(LivingEntity person) {
+        if (contactWith(person)) return true;
+        if (!availableForSocial() || !visitor(person)) return false;
+        stop();
+        return tryHuman(person, personality().relation(person.getUUID()), false);
+    }
+    /** How it has received this visitor since then: true for a civil greeting, false for shying off or a rude one, null while it has done neither. */
+    public Boolean received(Entity person, long since) {
+        return person.getUUID().equals(guest) && receivedAt >= since ? civil : null;
+    }
+    private void receives(Entity person, boolean civil) {
+        guest = person.getUUID();
+        receivedAt = entity.level().getGameTime();
+        this.civil = civil;
     }
     public long greetStart() { return greetUntil - ClipMarkers.of(greetClip).length(); }
     public String greetingClip() { return greetClip; }
@@ -1318,7 +1338,10 @@ public final class YukkuriSocial implements MotorOwner {
         }
         boolean shies = elapsed == 1 && !humanMayAsk && visitor(target) && entity.skills().attempt(Ability.GREETING) != Attempt.DONE;
         if (task != Task.OWNER_RETURN && (shies || wariness > .5 && humanRetreatRoll < SocialDisposition.ramp(wariness, .62, .80))) {
-            if (visitor(target)) entity.pet().lessons().performed(Ability.GREETING, false);
+            if (visitor(target)) {
+                entity.pet().lessons().performed(Ability.GREETING, false);
+                receives(target, false);
+            }
             var person = (LivingEntity) target;
             stop();
             entity.person().sentAway(person);
@@ -1338,6 +1361,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (wariness > .50) {
             if (task == Task.OWNER_RETURN) hesitateAtOwner(wariness);
             else {
+                receives(target, false);
                 if (target instanceof LivingEntity person) entity.person().noteApproach(person, false);
                 stop();
             }
@@ -1380,6 +1404,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (wariness >= .32) Performances.play(entity, "fear.human_greeting_wary", greetFacts);
         else Performances.play(entity, "joy.human_greeting", greetFacts);
         if (visitor) entity.pet().lessons().performed(Ability.GREETING, true);
+        receives(target, !"insolent".equals(tone));
         GameplayLog.limited(entity, "social", "human_greeting", 200, "human greeting identity={} player={} line={} tone={} wariness={}", () -> new Object[]{
                     entity.status().identity().id(), target.getUUID(), line, tone, wariness});
     }
