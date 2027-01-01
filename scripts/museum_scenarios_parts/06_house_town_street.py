@@ -1736,13 +1736,13 @@ def gold_hall():
     return [box(-7, -1, -4, 7, -1, 14, 'minecraft:grass_block'),
             *(box(-7, 0, z, 7, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-4, 14)),
             *(box(x, 0, -4, x, 0, 14, 'minecraft:oak_fence[north=true,south=true]') for x in (-7, 7)), podium, f'{examiner[:-1]},UUID:{judge}}}', block(3, 0, 5, 'minecraft:chest[facing=west]'),
-            yk('marisa', -3, 5, 'hall_pet', label='考官的宠物', grade=1, friendliness=75, boldness=50, self_control=80, attachment=70, nutrition=70),
+            yk('marisa', -3, 5, 'hall_pet', uuid=uid('certify_gold', 'hall_pet'), label='考官的宠物', grade=1, friendliness=75, boldness=50, self_control=80, attachment=70, nutrition=70),
             f'data modify entity {sel("hall_pet")} {OWNED} set value {{Use:"companion",OwnerKind:"npc",Owner:{judge}}}']
 
 
 add('certify_gold_pass', 'meadow', '金章考试：让路、分点心、不偷吃、收拾东西', '金章考试：让路、分点心、不偷吃、收拾东西',
     '先在家规页勾上「给人让路」，再右键考官选认证。考官迎面走来，看灵梦让不让开、问不问好；给它一块点心，考官养的魔理沙会凑来讨；把曲奇留在地上，你走开、别看着它；最后用轮盘「指那边」先指地上的木棍、再指箱子。全做到就换上金章，公布时支付 4 绿宝石。',
-    '约 2 分钟', [*gold_hall(), gold_candidate(), *own('pet')], give=['minecraft:emerald 4'],
+    '约 2 分钟', [*gold_hall(), gold_candidate(uuid=uid('certify_gold_pass', 'pet')), *own('pet')], give=['minecraft:emerald 4'],
     smoke=gold_smoke(*_GOLD_ITEMS, r'\[exam\][^\n]*action=result [^\n]*grade=SILVER->GOLD emeralds_used=4\b'), **_CERTIFY_VIEW)
 add('certify_gold_foul', 'meadow', '金章考试：偷吃就落榜', '金章考试：偷吃就落榜',
     '右键考官选认证。这只灵梦饿着肚子又没耐心：曲奇留在地上，你一转身它常会趁机吃掉（有时忍住，可重开）。吃了考官当场判落榜，后面的不再考，银章还在，照收 4 绿宝石。',
