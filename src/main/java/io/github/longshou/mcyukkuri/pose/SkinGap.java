@@ -19,9 +19,9 @@ public final class SkinGap {
 
     /**
      * One body at rest (model units): its bare skin as the half spaces of its convex hull ({@code nx, ny, nz, distance} rows), and the
-     * points of it a face can meet ({@code x, y, z} rows: skin, hair and ornament, the outermost of each half unit).
+     * points of it a face can meet ({@code x, y, z} rows: skin, hair and ornament, the outermost of each half unit), and of these the skin alone.
      */
-    public record Body(float[] hull, float[] shell) {}
+    public record Body(float[] hull, float[] shell, float[] skin) {}
 
     private SkinGap() {}
 
@@ -46,19 +46,23 @@ public final class SkinGap {
                 far = Math.max(far, normal.dot(mesh[i * 8], mesh[i * 8 + 1], mesh[i * 8 + 2]));
             hull[row++] = normal.x; hull[row++] = normal.y; hull[row++] = normal.z; hull[row++] = far;
         }
+        return new Body(hull, outermost(mesh, met), outermost(mesh, skin));
+    }
+
+    private static float[] outermost(float[] mesh, int[] ranges) {
         float top = 0;
-        for (int range = 0; range < met.length; range += 2) for (int i = met[range]; i < met[range] + met[range + 1]; i++) top = Math.max(top, mesh[i * 8 + 1]);
+        for (int range = 0; range < ranges.length; range += 2) for (int i = ranges[range]; i < ranges[range] + ranges[range + 1]; i++) top = Math.max(top, mesh[i * 8 + 1]);
         var outer = new HashMap<Long, Vector3f>();
         var middle = new Vector3f(0, top / 2, 0);
-        for (int range = 0; range < met.length; range += 2) for (int i = met[range]; i < met[range] + met[range + 1]; i++) {
+        for (int range = 0; range < ranges.length; range += 2) for (int i = ranges[range]; i < ranges[range] + ranges[range + 1]; i++) {
             var point = point(mesh, i, new Vector3f());
             long cell = (Math.round(point.x * 2) + 512L) << 20 | (Math.round(point.y * 2) + 512L) << 10 | Math.round(point.z * 2) + 512L;
             outer.merge(cell, point, (old, at) -> at.distanceSquared(middle) > old.distanceSquared(middle) ? at : old);
         }
-        var shell = new float[outer.size() * 3];
+        var points = new float[outer.size() * 3];
         int k = 0;
-        for (var point : outer.values()) { shell[k++] = point.x; shell[k++] = point.y; shell[k++] = point.z; }
-        return new Body(hull, shell);
+        for (var point : outer.values()) { points[k++] = point.x; points[k++] = point.y; points[k++] = point.z; }
+        return points;
     }
 
     private static Vector3f point(float[] mesh, int i, Vector3f out) { return out.set(mesh[i * 8], mesh[i * 8 + 1], mesh[i * 8 + 2]); }
@@ -66,22 +70,31 @@ public final class SkinGap {
     /**
      * How far {@code self}, posed by {@code root}, has to go along {@code way} (a unit vector of its own frame) until its skin lies
      * {@code press} deep on the first point of {@code other}, posed by {@code theirs} in the same frame; negative when it is on it already.
+     * Asked from both sides: a small one in front of a broad cheek fits between the few points of it, and meets it with its own.
      */
     public static float between(Body self, Matrix4f root, Body other, Matrix4f theirs, Vector3f way, float press) {
         var back = new Matrix4f(root).invert();
         var map = back.mul(theirs, new Matrix4f());
         var step = back.transformDirection(new Vector3f(way));
-        int planes = self.hull.length / 4;
+        float best = first(self.hull, other.shell, map, step, press, Float.MAX_VALUE);
+        var in = map.invert(new Matrix4f());
+        var toward = in.transformDirection(new Vector3f(step).negate());
+        best = first(other.hull, self.skin, in, toward, press * toward.length() / step.length(), best);
+        return best == Float.MAX_VALUE ? 0 : Math.clamp(best, -BACK, FAR);
+    }
+
+    /** How far a hull goes along {@code step} until the first of {@code points}, taken into its frame by {@code map}, lies {@code press} deep in it; at most {@code best}. */
+    private static float first(float[] hull, float[] points, Matrix4f map, Vector3f step, float press, float best) {
+        int planes = hull.length / 4;
         var rate = new float[planes];
-        for (int i = 0; i < planes; i++) rate[i] = self.hull[i * 4] * step.x + self.hull[i * 4 + 1] * step.y + self.hull[i * 4 + 2] * step.z;
-        float best = Float.MAX_VALUE;
+        for (int i = 0; i < planes; i++) rate[i] = hull[i * 4] * step.x + hull[i * 4 + 1] * step.y + hull[i * 4 + 2] * step.z;
         var slack = new float[planes];
         var point = new Vector3f();
-        for (int p = 0; p < other.shell.length; p += 3) {
-            map.transformPosition(point.set(other.shell[p], other.shell[p + 1], other.shell[p + 2]));
+        for (int p = 0; p < points.length; p += 3) {
+            map.transformPosition(point.set(points[p], points[p + 1], points[p + 2]));
             float first = -Float.MAX_VALUE;
             for (int i = 0; i < planes && first < best; i++) {
-                slack[i] = self.hull[i * 4 + 3] - self.hull[i * 4] * point.x - self.hull[i * 4 + 1] * point.y - self.hull[i * 4 + 2] * point.z - press;
+                slack[i] = hull[i * 4 + 3] - hull[i * 4] * point.x - hull[i * 4 + 1] * point.y - hull[i * 4 + 2] * point.z - press;
                 if (rate[i] > 1e-6f) first = Math.max(first, -slack[i] / rate[i]);
             }
             if (first >= best) continue;
@@ -89,7 +102,7 @@ public final class SkinGap {
             for (int i = 0; i < planes && met; i++) met = rate[i] > 1e-6f || slack[i] + first * rate[i] >= 0;
             if (met) best = first;
         }
-        return best == Float.MAX_VALUE ? 0 : Math.clamp(best, -BACK, FAR);
+        return best;
     }
 
     /**
