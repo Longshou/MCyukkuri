@@ -283,11 +283,17 @@ final class KinAbsence {
         return memory != null && memory.confirmed;
     }
 
+    /** Pressing cold breaks off a kin search before stiffening so life:warmth can run. */
+    private static boolean tooColdToSearch(YukkuriEntity e) {
+        var temp = e.life().temperature();
+        return temp.cold() && (temp.exposureShare() >= 0.25 || temp.shouldHeadHomeForWarmth());
+    }
+
     /** Read-only: whether {@link #start} would take up a search now (an overdue kin is still waiting on its own entrant). */
     boolean canStart() {
         var e = body();
         if (!family.canSearchDuty() || e.life().isSleeping() || e.grieving() || e.isPassenger() || e.forageTrip().outing()
-                || !FamilyLife.ordinaryLandFree(e) || family.familyTravelling()) return false;
+                || !FamilyLife.ordinaryLandFree(e) || family.familyTravelling() || tooColdToSearch(e)) return false;
         var home = FamilyProvision.home(e);
         if (home == null || e.distanceToSqr(Vec3.atBottomCenterOf(home)) > 24 * 24) return false;
         for (var memory : kin.values())
@@ -298,7 +304,7 @@ final class KinAbsence {
     boolean start() {
         var e = body();
         if (e.life().isSleeping() || e.grieving() || e.isPassenger() || e.forageTrip().outing()
-                || !FamilyLife.ordinaryLandFree(e) || family.familyTravelling()) return false;
+                || !FamilyLife.ordinaryLandFree(e) || family.familyTravelling() || tooColdToSearch(e)) return false;
         var home = FamilyProvision.home(e);
         if (home == null || e.distanceToSqr(Vec3.atBottomCenterOf(home)) > 24 * 24) return false;
         for (var entry : kin.entrySet()) {
@@ -322,7 +328,8 @@ final class KinAbsence {
     boolean active() {
         var memory = kin.get(searching);
         return memory != null && memory.away > 0 && !memory.confirmed && memory.phase != Phase.MOVED_ON
-                && !body().grieving() && !body().life().isSleeping() && !body().isPassenger();
+                && !body().grieving() && !body().life().isSleeping() && !body().isPassenger()
+                && !tooColdToSearch(body());
     }
 
     String activity() {

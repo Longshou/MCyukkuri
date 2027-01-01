@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.PicnicFood;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -122,7 +123,12 @@ public final class Pilfer {
         }
         // With a field it will take from in view, the others are not gone round: it is that one it goes to.
         if (out.stream().anyMatch(find -> WildFood.kind(level.getBlockState(find.pos())).field())) left = null;
-        out.sort(Comparator.comparing(Scored::grass).thenComparing(Comparator.comparingDouble(Scored::worth).reversed()));
+        // When hunger is urgent, let worth() decide distance vs liking instead of marching past grass at her feet for a distant berry.
+        if (entity.life().nutrition() < HungerDrive.URGENT) {
+            out.sort(Comparator.comparingDouble(Scored::worth).reversed());
+        } else {
+            out.sort(Comparator.comparing(Scored::grass).thenComparing(Comparator.comparingDouble(Scored::worth).reversed()));
+        }
         return new Ranked(out.stream().map(Scored::pos).toList(), ask, left);
     }
 

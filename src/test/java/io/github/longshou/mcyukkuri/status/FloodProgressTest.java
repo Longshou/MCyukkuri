@@ -23,4 +23,12 @@ class FloodProgressTest {
         for (int i = 0; i < FloodProgress.STALL_LIMIT; i++) progress.step(4.5, 65.0);
         assertTrue(progress.stalled());
     }
+
+    @Test void refusedFloodHoldsAcrossShortStepsUntilMovedAwayOrExpired() {
+        assertTrue(FloodProgress.refusalHolds(true, true, 0.0, 500, 400, 16));
+        assertTrue(FloodProgress.refusalHolds(true, false, 9.0, 300, 400, 16));
+        assertFalse(FloodProgress.refusalHolds(true, false, 9.0, 500, 400, 16));
+        assertFalse(FloodProgress.refusalHolds(true, false, 16.0, 300, 400, 16));
+        assertFalse(FloodProgress.refusalHolds(false, true, 0.0, 300, 400, 16));
+    }
 }
