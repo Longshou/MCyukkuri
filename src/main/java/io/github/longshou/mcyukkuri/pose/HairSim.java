@@ -127,11 +127,17 @@ public final class HairSim {
      */
     private record Ring(int first, int second, float weight, float y, float cx, float cz, float[] angle, float[] px, float[] pz) {
         /** Distance from the centre to the polygon along the direction at this angle. */
-        float at(float a) {
-            int n = angle.length, i = n - 1;
-            for (int k = 0; k < n; k++) if (angle[k] <= a) i = k;
-            int j = (i + 1) % n;
-            float dx = (float) Math.cos(a), dz = (float) Math.sin(a), ex = px[j] - px[i], ez = pz[j] - pz[i];
+        float at(float a, float dx, float dz) {
+            int n = angle.length, lo = 0, hi = n - 1, i = n - 1;
+            if (angle[0] <= a) {
+                while (lo <= hi) {
+                    int mid = (lo + hi) >>> 1;
+                    if (angle[mid] <= a) { i = mid; lo = mid + 1; }
+                    else hi = mid - 1;
+                }
+            }
+            int j = i + 1 == n ? 0 : i + 1;
+            float ex = px[j] - px[i], ez = pz[j] - pz[i];
             float t = -(px[i] * dz - pz[i] * dx) / (ex * dz - ez * dx);
             return (px[i] + t * ex) * dx + (pz[i] + t * ez) * dz;
         }
@@ -370,8 +376,8 @@ public final class HairSim {
         float s = Math.clamp((p.y - lo.y) / (hi.y - lo.y), 0, 1);
         float cx = lo.cx + (hi.cx - lo.cx) * s, cz = lo.cz + (hi.cz - lo.cz) * s;
         float dx = p.x - cx, dz = p.z - cz;
-        float angle = (float) Math.atan2(dz, dx);
-        float body = lo.at(angle) + (hi.at(angle) - lo.at(angle)) * s;
+        float angle = (float) Math.atan2(dz, dx), cosA = (float) Math.cos(angle), sinA = (float) Math.sin(angle);
+        float body = lo.at(angle, cosA, sinA) + (hi.at(angle, cosA, sinA) - lo.at(angle, cosA, sinA)) * s;
         return (float) Math.sqrt(dx * dx + dz * dz) - body;
     }
 
@@ -605,8 +611,8 @@ public final class HairSim {
             float s = (a.y - lo.y) / (hi.y - lo.y);
             float cx = lo.cx + (hi.cx - lo.cx) * s, cz = lo.cz + (hi.cz - lo.cz) * s;
             float dx = a.x - cx, dz = a.z - cz, dist = (float) Math.sqrt(dx * dx + dz * dz);
-            float angle = (float) Math.atan2(dz, dx);
-            float need = lo.at(angle) + (hi.at(angle) - lo.at(angle)) * s + reach;
+            float angle = (float) Math.atan2(dz, dx), cosA = (float) Math.cos(angle), sinA = (float) Math.sin(angle);
+            float need = lo.at(angle, cosA, sinA) + (hi.at(angle, cosA, sinA) - lo.at(angle, cosA, sinA)) * s + reach;
             if (dist >= need || dist <= 1e-5f) return 0;
             a.x = cx + dx / dist * need; a.z = cz + dz / dist * need;
             ringWorld[r].transformPosition(a);

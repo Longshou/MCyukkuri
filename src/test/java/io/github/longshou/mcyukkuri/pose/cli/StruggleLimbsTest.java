@@ -37,12 +37,24 @@ class StruggleLimbsTest {
             SPENT = new SqueezeStruggle.Motion(.2f, false, false);
 
     private static Path assets() throws Exception { return Path.of(StruggleLimbsTest.class.getResource("/assets/mcyukkuri/yukkuri/reimu.json").toURI()).getParent().getParent(); }
-    private static List<String> forms() throws Exception {
+    private static List<String> cachedForms;
+    static List<String> forms() throws Exception {
+        if (cachedForms != null) return cachedForms;
         var out = new ArrayList<String>();
         try (var list = Files.list(assets().resolve("yukkuri"))) {
-            for (var file : list.sorted().toList()) if (JsonParser.parseString(Files.readString(file)).getAsJsonObject().has("bones")) out.add(file.getFileName().toString().replace(".json", ""));
+            for (var file : list.sorted().toList()) if (hasTopLevelKey(file, "bones")) out.add(file.getFileName().toString().replace(".json", ""));
         }
-        return out;
+        return cachedForms = List.copyOf(out);
+    }
+    static boolean hasTopLevelKey(Path file, String key) throws Exception {
+        try (var reader = new com.google.gson.stream.JsonReader(Files.newBufferedReader(file))) {
+            reader.beginObject();
+            while (reader.hasNext()) {
+                if (reader.nextName().equals(key)) return true;
+                reader.skipValue();
+            }
+        }
+        return false;
     }
 
     /** One form in the hands at one size. */
@@ -144,41 +156,53 @@ class StruggleLimbsTest {
         for (String form : List.of("marisa", "house_marisa", "marisa_bean", "reimu", "reimu_deibu", "patchouli", "chen", "chen_longtail")) {
             var model = new OfflineModel(assets(), form);
             for (float scale : new float[]{.25f, .62f, 1}) for (var motion : List.of(BOLD, TIMID, SPENT)) {
-                int count = new InHand(model, scale, .7f).limbs.joints().size(), frames = 8 * FPS;
-                for (int limb = 0; limb < count; limb++) {
-                    var hand = new InHand(model, scale, .7f);
-                    int[] chain = hand.limbs.joints().get(limb);
-                    if (hand.name(chain[0]).contains("ear")) continue;
-                    String what = form + " " + scale + " " + hand.name(chain[0]) + (motion == BOLD ? " bold" : motion == TIMID ? " timid" : " spent");
+            var hand = new InHand(model, scale, .7f);
+            var chains = hand.limbs.joints();
+            int frames = 8 * FPS;
+            int[] idx = java.util.stream.IntStream.range(0, chains.size()).filter(l -> !hand.name(chains.get(l)[0]).contains("ear")).toArray();
+            var upper = new float[idx.length][frames];
+            var end = new float[idx.length][frames];
+            var root = new float[idx.length];
+            var joint = new float[idx.length];
+            var rootLow = new float[idx.length];
+            var tipLow = new float[idx.length];
+            var tipHigh = new float[idx.length];
+            java.util.Arrays.fill(rootLow, 360);
+            java.util.Arrays.fill(tipLow, 360);
+            java.util.Arrays.fill(tipHigh, -360);
+            for (int f = 0; f < frames; f++) {
+                hand.step(f, motion);
+                for (int li = 0; li < idx.length; li++) {
+                    int[] chain = chains.get(idx[li]);
                     boolean tail = hand.name(chain[0]).startsWith("chen_tail");
                     int above = model.bones[chain[0]].parent, middle = chain[chain.length / 2], tip = chain[chain.length - 1];
-                    var upper = new float[frames];
-                    var end = new float[frames];
-                    float root = 0, joint = 0, rootLow = 360, tipLow = 360, tipHigh = -360;
-                    for (int f = 0; f < frames; f++) {
-                        hand.step(f, motion);
-                        float now = hand.turn(chain[0], above);
-                        root = Math.max(root, now);
-                        for (int k = 1; k < chain.length; k++) joint = Math.max(joint, hand.turn(chain[k], chain[k - 1]));
-                        // A strand rises and falls; a tail goes from one side to the other, its last third bending ahead of the rest that carries it.
-                        upper[f] = tail ? hand.heading(middle, above) : hand.turn(middle, above);
-                        end[f] = tail ? hand.heading(tip, chain[chain.length - 3]) : hand.turn(tip, above);
-                        if (f > FPS) { rootLow = Math.min(rootLow, now); tipLow = Math.min(tipLow, end[f]); tipHigh = Math.max(tipHigh, end[f]); }
-                    }
-                    int lead = lead(end, upper, tail);
-                    System.out.printf("Struggle %s: root %.0f to %.0f, joint %.0f, tip %.0f to %.0f, %d frames ahead%n", what, rootLow, root, joint, tipLow, tipHigh, lead);
-                    assertTrue(root <= ROOT_MAX, what + " root turns " + root);
-                    assertTrue(joint <= 57, what + " bends like a hinge: " + joint);
-                    if (motion != SPENT) assertTrue(tipHigh - tipLow > (tail || form.equals("patchouli") ? 14 : 28), what + " tip hardly moves: " + tipLow + " to " + tipHigh);
-                    assertTrue(tipHigh - tipLow > 4 * (root - rootLow), what + " is moved from the root: " + rootLow + " to " + root + ", tip " + tipLow + " to " + tipHigh);
-                    if (motion == SPENT) {   // only the twitch is left, and it stays in the tip
-                        float low = 360, high = -360;
-                        for (int f = FPS; f < frames; f++) { low = Math.min(low, upper[f]); high = Math.max(high, upper[f]); }
-                        assertTrue(tipHigh - tipLow > 4 && high - low < .5f * (tipHigh - tipLow), what + " moves more than its tip: " + (high - low) + " of " + (tipHigh - tipLow));
-                        continue;
-                    }
-                    assertTrue(lead >= (motion == BOLD ? 3 : 2) && lead <= FPS / 4, what + " the tip rises " + lead + " frames ahead of the middle");
+                    float now = hand.turn(chain[0], above);
+                    root[li] = Math.max(root[li], now);
+                    for (int k = 1; k < chain.length; k++) joint[li] = Math.max(joint[li], hand.turn(chain[k], chain[k - 1]));
+                    // A strand rises and falls; a tail goes from one side to the other, its last third bending ahead of the rest that carries it.
+                    upper[li][f] = tail ? hand.heading(middle, above) : hand.turn(middle, above);
+                    end[li][f] = tail ? hand.heading(tip, chain[chain.length - 3]) : hand.turn(tip, above);
+                    if (f > FPS) { rootLow[li] = Math.min(rootLow[li], now); tipLow[li] = Math.min(tipLow[li], end[li][f]); tipHigh[li] = Math.max(tipHigh[li], end[li][f]); }
                 }
+            }
+            for (int li = 0; li < idx.length; li++) {
+                int[] chain = chains.get(idx[li]);
+                String what = form + " " + scale + " " + hand.name(chain[0]) + (motion == BOLD ? " bold" : motion == TIMID ? " timid" : " spent");
+                boolean tail = hand.name(chain[0]).startsWith("chen_tail");
+                int lead = lead(end[li], upper[li], tail);
+                System.out.printf("Struggle %s: root %.0f to %.0f, joint %.0f, tip %.0f to %.0f, %d frames ahead%n", what, rootLow[li], root[li], joint[li], tipLow[li], tipHigh[li], lead);
+                assertTrue(root[li] <= ROOT_MAX, what + " root turns " + root[li]);
+                assertTrue(joint[li] <= 57, what + " bends like a hinge: " + joint[li]);
+                if (motion != SPENT) assertTrue(tipHigh[li] - tipLow[li] > (tail || form.equals("patchouli") ? 14 : 28), what + " tip hardly moves: " + tipLow[li] + " to " + tipHigh[li]);
+                assertTrue(tipHigh[li] - tipLow[li] > 4 * (root[li] - rootLow[li]), what + " is moved from the root: " + rootLow[li] + " to " + root[li] + ", tip " + tipLow[li] + " to " + tipHigh[li]);
+                if (motion == SPENT) {   // only the twitch is left, and it stays in the tip
+                    float low = 360, high = -360;
+                    for (int f = FPS; f < frames; f++) { low = Math.min(low, upper[li][f]); high = Math.max(high, upper[li][f]); }
+                    assertTrue(tipHigh[li] - tipLow[li] > 4 && high - low < .5f * (tipHigh[li] - tipLow[li]), what + " moves more than its tip: " + (high - low) + " of " + (tipHigh[li] - tipLow[li]));
+                    continue;
+                }
+                assertTrue(lead >= (motion == BOLD ? 3 : 2) && lead <= FPS / 4, what + " the tip rises " + lead + " frames ahead of the middle");
+            }
             }
         }
     }
@@ -380,23 +404,29 @@ class StruggleLimbsTest {
             assertTrue(arm < 2.3f, form + " " + scale + " the lower half of an organ goes " + arm + " into an arm");
         }
     }
-    private static List<double[]> surface(OfflineModel model, List<Integer> skin) {
-        var out = new ArrayList<double[]>();
-        for (int i : skin) {
-            var t = new double[9];
-            for (int c = 0; c < 3; c++) { var q = model.skin(i + c); t[c * 3] = q.x; t[c * 3 + 1] = q.y; t[c * 3 + 2] = q.z; }
-            out.add(t);
+    private static HairPenetrationGateTest.Surface surface(OfflineModel model, List<Integer> skin) {
+        var out = new HairPenetrationGateTest.Surface(skin.size());
+        for (int s = 0; s < skin.size(); s++) {
+            int i = skin.get(s);
+            var q0 = model.skin(i); var q1 = model.skin(i + 1); var q2 = model.skin(i + 2);
+            out.set(s, q0.x, q0.y, q0.z, q1.x, q1.y, q1.z, q2.x, q2.y, q2.z);
         }
+        out.finish();
         return out;
     }
-    private static float depth(OfflineModel model, int v, List<double[]> surface) {
-        var p = new Vector3f(model.skin(v));
-        return (float) HairPenetrationGateTest.depth(p.x, p.y, p.z, surface);
+    private static float depth(OfflineModel model, int v, HairPenetrationGateTest.Surface surface) {
+        var p = model.skin(v);
+        return (float) surface.depth(p.x, p.y, p.z);
     }
 
     /** The wooden table of the kotatsu, which a broken one is drawn without (YukkuriModel). */
     private static final Set<String> TABLE = Set.of("hat_taper_1", "hat_taper_2", "brim_center");
+    private static final java.util.Map<String, List<int[]>> HEADWEAR_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, HangingCloth> CLOTH_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
     private static List<int[]> drawnHeadwear(OfflineModel model, boolean wrapped) throws Exception {
+        String key = model.id + ":" + wrapped;
+        var cached = HEADWEAR_CACHE.get(key);
+        if (cached != null) return cached;
         var presentation = assets().resolve("yukkuri_presentation");
         var variant = OfflineModel.read(presentation.resolve("living.json")).getAsJsonObject("variants").getAsJsonObject(model.id);
         if (variant == null) variant = OfflineModel.read(presentation.resolve("subspecies.json")).getAsJsonObject(model.id);
@@ -410,10 +440,16 @@ class StruggleLimbsTest {
                 break;
             }
         }
+        HEADWEAR_CACHE.put(key, out);
         return out;
     }
     private static HangingCloth cloth(OfflineModel model, boolean wrapped) throws Exception {
-        return HangingCloth.of(model.vertices, drawnHeadwear(model, wrapped), wrapped, wrapped || model.rigid() == null ? null : model.rigid().fastened());
+        String key = model.id + ":" + wrapped;
+        if (CLOTH_CACHE.containsKey(key)) return CLOTH_CACHE.get(key);
+        var rigid = wrapped ? null : model.rigid();
+        var built = HangingCloth.of(model.vertices, drawnHeadwear(model, wrapped), wrapped, rigid == null ? null : rigid.fastened());
+        if (built != null) CLOTH_CACHE.put(key, built);
+        return built;
     }
 
     @Test void onlyWhatCoversAStrandIsAnOutline() throws Exception {
@@ -439,37 +475,72 @@ class StruggleLimbsTest {
      * How deep the drawn quilt and board lie inside the pieces of the braid: they are blocks, so a braid that cuts the cloth with its thickness counts as much
      * as one whose middle goes through.
      */
-    private static float cut(OfflineModel model, List<float[]> cloth, UnaryOperator<Vector3f> hang, IntFunction<Vector3f> drawn) {
-        var braid = new ArrayList<List<float[]>>();
-        for (var raw : model.data.getAsJsonArray("parts")) {
-            var p = raw.getAsJsonObject();
-            if (!p.get("name").getAsString().startsWith("braid_lock")) continue;
-            int start = p.get("start").getAsInt(), count = p.get("count").getAsInt();
+    private static float cut(OfflineModel model, float[] cloth, int[] braidRanges, UnaryOperator<Vector3f> hang, IntFunction<Vector3f> drawn) {
+        int nb = braidRanges.length / 2;
+        var blockPlanes = new float[nb][];
+        var blockBox = new float[nb * 6];
+        float bMinX = Float.MAX_VALUE, bMaxX = -Float.MAX_VALUE;
+        float bMinY = Float.MAX_VALUE, bMaxY = -Float.MAX_VALUE;
+        float bMinZ = Float.MAX_VALUE, bMaxZ = -Float.MAX_VALUE;
+        var middle = new Vector3f();
+        var e1 = new Vector3f();
+        var e2 = new Vector3f();
+        var n = new Vector3f();
+        for (int bi = 0; bi < nb; bi++) {
+            int start = braidRanges[bi * 2], count = braidRanges[bi * 2 + 1];
             var corners = new Vector3f[count];
-            var middle = new Vector3f();
-            for (int i = 0; i < count; i++) middle.add(corners[i] = drawn.apply(start + i));
+            middle.zero();
+            float loX = Float.MAX_VALUE, hiX = -Float.MAX_VALUE, loY = Float.MAX_VALUE, hiY = -Float.MAX_VALUE, loZ = Float.MAX_VALUE, hiZ = -Float.MAX_VALUE;
+            for (int i = 0; i < count; i++) {
+                var c = drawn.apply(start + i);
+                corners[i] = c;
+                middle.add(c);
+                if (c.x < loX) loX = c.x; if (c.x > hiX) hiX = c.x;
+                if (c.y < loY) loY = c.y; if (c.y > hiY) hiY = c.y;
+                if (c.z < loZ) loZ = c.z; if (c.z > hiZ) hiZ = c.z;
+            }
             middle.div(count);
-            var faces = new ArrayList<float[]>();
+            int bo = bi * 6;
+            blockBox[bo] = loX; blockBox[bo + 1] = hiX;
+            blockBox[bo + 2] = loY; blockBox[bo + 3] = hiY;
+            blockBox[bo + 4] = loZ; blockBox[bo + 5] = hiZ;
+            if (loX < bMinX) bMinX = loX; if (hiX > bMaxX) bMaxX = hiX;
+            if (loY < bMinY) bMinY = loY; if (hiY > bMaxY) bMaxY = hiY;
+            if (loZ < bMinZ) bMinZ = loZ; if (hiZ > bMaxZ) bMaxZ = hiZ;
+            var tmp = new float[(count / 3) * 4];
+            int len = 0;
             for (int f = 0; f + 2 < count; f += 3) {
-                var n = new Vector3f(corners[f + 1]).sub(corners[f]).cross(new Vector3f(corners[f + 2]).sub(corners[f]));
+                e1.set(corners[f + 1]).sub(corners[f]);
+                e2.set(corners[f + 2]).sub(corners[f]);
+                e1.cross(e2, n);
                 if (n.lengthSquared() < 1e-12f) continue;
                 n.normalize();
-                if (n.dot(new Vector3f(corners[f]).sub(middle)) < 0) n.negate();
-                faces.add(new float[]{n.x, n.y, n.z, n.dot(corners[f])});
+                if (n.dot(e1.set(corners[f]).sub(middle)) < 0) n.negate();
+                tmp[len++] = n.x; tmp[len++] = n.y; tmp[len++] = n.z; tmp[len++] = n.dot(corners[f]);
             }
-            braid.add(faces);
+            blockPlanes[bi] = len == tmp.length ? tmp : java.util.Arrays.copyOf(tmp, len);
         }
         float worst = 0;
         var point = new Vector3f();
-        for (var at : cloth) {
-            point.set(hang.apply(new Vector3f(at[0], at[1], at[2])));
-            for (var faces : braid) {
+        for (int ci = 0; ci < cloth.length; ci += 3) {
+            point.set(cloth[ci], cloth[ci + 1], cloth[ci + 2]);
+            hang.apply(point);
+            float px = point.x, py = point.y, pz = point.z;
+            if (px <= bMinX || px >= bMaxX || py <= bMinY || py >= bMaxY || pz <= bMinZ || pz >= bMaxZ) continue;
+            for (int bi = 0; bi < nb; bi++) {
+                int bo = bi * 6;
+                if (px <= blockBox[bo] || px >= blockBox[bo + 1] || py <= blockBox[bo + 2] || py >= blockBox[bo + 3] || pz <= blockBox[bo + 4] || pz >= blockBox[bo + 5]) continue;
+                float[] faces = blockPlanes[bi];
+                if (faces.length == 0) continue;
                 float deep = Float.MAX_VALUE;
-                for (var f : faces) {
-                    deep = Math.min(deep, f[3] - f[0] * point.x - f[1] * point.y - f[2] * point.z);
-                    if (deep <= worst) break;
+                for (int fi = 0; fi < faces.length; fi += 4) {
+                    float d = faces[fi + 3] - faces[fi] * px - faces[fi + 1] * py - faces[fi + 2] * pz;
+                    if (d < deep) {
+                        deep = d;
+                        if (deep <= worst) break;
+                    }
                 }
-                if (deep != Float.MAX_VALUE) worst = Math.max(worst, deep);
+                if (deep != Float.MAX_VALUE && deep > worst) worst = deep;
             }
         }
         return worst;
@@ -478,14 +549,12 @@ class StruggleLimbsTest {
      * The same as the game draws it in the hands: the braid squeezed and held outside, and the headwear unbent, moved as one piece with her head. A broken
      * table is soft quilt round her and is measured before the squeeze.
      */
-    private static float cut(InHand held, List<float[]> cloth, boolean wrapped, int bound) throws Exception {
+    private static float cut(InHand held, float[] cloth, int[] braidRanges, boolean wrapped, int bound, io.github.longshou.mcyukkuri.pose.RigidParts rigid, int table) {
         var model = held.model;
-        var rigid = wrapped ? null : model.rigid();
-        if (rigid == null) return cut(model, cloth, p -> model.world[bound].transformPosition(p), model::skin);
+        if (rigid == null) return cut(model, cloth, braidRanges, p -> model.world[bound].transformPosition(p), model::skin);
         rigid.pose((v, p) -> RigidPartsTest.carry(model, held.squeeze, held.frame, v, p), null);
-        int table = drawnHeadwear(model, false).get(0)[0];
         var from = new Vector3f();
-        return cut(model, cloth, p -> { rigid.place(table, p); return p; }, v -> {
+        return cut(model, cloth, braidRanges, p -> { rigid.place(table, p); return p; }, v -> {
             var at = model.skin(v);
             from.set(at);
             held.squeeze.warp(held.frame, at);
@@ -494,8 +563,8 @@ class StruggleLimbsTest {
         });
     }
     /** Points all over the drawn headwear at rest, three tenths of a unit apart. */
-    private static List<float[]> points(OfflineModel model, boolean wrapped) throws Exception {
-        var out = new ArrayList<float[]>();
+    private static float[] points(OfflineModel model, boolean wrapped) throws Exception {
+        var out = new ArrayList<Vector3f>();
         for (var range : drawnHeadwear(model, wrapped)) for (int first = range[0]; first < range[0] + range[1]; first += 3) {
             var c = new Vector3f[3];
             for (int k = 0; k < 3; k++) {
@@ -506,10 +575,12 @@ class StruggleLimbsTest {
             int n = Math.max(1, (int) Math.ceil(Math.max(c[0].distance(c[1]), Math.max(c[1].distance(c[2]), c[2].distance(c[0]))) / .3f));
             for (int i = 0; i <= n; i++) for (int j = 0; j <= n - i; j++) {
                 float u = i / (float) n, v = j / (float) n, w = 1 - u - v;
-                out.add(new float[]{c[0].x * w + c[1].x * u + c[2].x * v, c[0].y * w + c[1].y * u + c[2].y * v, c[0].z * w + c[1].z * u + c[2].z * v});
+                out.add(new Vector3f(c[0].x * w + c[1].x * u + c[2].x * v, c[0].y * w + c[1].y * u + c[2].y * v, c[0].z * w + c[1].z * u + c[2].z * v));
             }
         }
-        return out;
+        var flat = new float[out.size() * 3];
+        for (int i = 0; i < out.size(); i++) { var p = out.get(i); flat[i * 3] = p.x; flat[i * 3 + 1] = p.y; flat[i * 3 + 2] = p.z; }
+        return flat;
     }
 
     @Test void theBraidHangsClearOfTheKotatsu() throws Exception {
@@ -525,14 +596,21 @@ class StruggleLimbsTest {
         var model = new OfflineModel(assets(), form);
         var body = new ArrayList<Integer>();
         var mine = new ArrayList<Integer>();
+        var braidList = new ArrayList<Integer>();
         for (var raw : model.data.getAsJsonArray("parts")) {
             var p = raw.getAsJsonObject();
             String name = p.get("name").getAsString();
-            int start = p.get("start").getAsInt(), end = start + p.get("count").getAsInt();
+            int start = p.get("start").getAsInt(), count = p.get("count").getAsInt(), end = start + count;
             if (OfflineModel.group(name).equals("body")) for (int i = start; i < end; i += 3) body.add(i);
-            if (name.startsWith("braid_lock")) for (int i = start; i < end; i += 5) mine.add(i);
+            if (name.startsWith("braid_lock")) {
+                braidList.add(start); braidList.add(count);
+                for (int i = start; i < end; i += 5) mine.add(i);
+            }
         }
-        int hand = java.util.stream.IntStream.range(0, model.bones.length).filter(b -> model.bones[b].name.equals("hand_right")).findFirst().orElseThrow(), bound = model.bindings[drawnHeadwear(model, false).get(0)[0]].first();
+        int[] braidRanges = braidList.stream().mapToInt(Integer::intValue).toArray();
+        int table = drawnHeadwear(model, false).get(0)[0];
+        var rigid = wrapped ? null : model.rigid();
+        int hand = java.util.stream.IntStream.range(0, model.bones.length).filter(b -> model.bones[b].name.equals("hand_right")).findFirst().orElseThrow(), bound = model.bindings[table].first();
         var points = points(model, wrapped);
         model.sample("idle", 0);
         var still = surface(model, body);
@@ -544,7 +622,7 @@ class StruggleLimbsTest {
         float before = 0;
         for (int f = 0; f < 2 * FPS; f++) {
             blind.step(f, BOLD);
-            if (f % 4 == 0) before = Math.max(before, cut(model, points, p -> model.world[bound].transformPosition(p), model::skin));
+            if (f % 4 == 0) before = Math.max(before, cut(model, points, braidRanges, p -> model.world[bound].transformPosition(p), model::skin));
         }
         assertTrue(before > most, "the unheld braid cuts only " + before);
         for (float pressure : new float[]{.2f, .5f, .9f}) for (float scale : new float[]{.62f, 1}) for (var motion : List.of(BOLD, TIMID)) {
@@ -566,7 +644,7 @@ class StruggleLimbsTest {
                 }
                 last.set(end);
                 if (f % 3 != 0) continue;
-                cut = Math.max(cut, cut(held, points, wrapped, bound));
+                cut = Math.max(cut, cut(held, points, braidRanges, wrapped, bound, rigid, table));
                 if (f % 15 != 0) continue;
                 var surface = surface(model, body);
                 for (int i = 0; i < rest.length; i++) skin = Math.max(skin, depth(model, mine.get(i), surface) - rest[i]);

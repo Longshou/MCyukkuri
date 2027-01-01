@@ -9,9 +9,11 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -44,11 +46,117 @@ public final class PresentationModels {
         }
     }
 
+    private record Slice(long offset, long length) {}
+    private record FileIndex(long size, long mtime, Map<String, Slice> models) {}
+    private static final Map<Path, FileIndex> INDEXES = new HashMap<>();
+
     /** One model's revision from a presentation file under an extracted asset directory, or null when absent. */
     public static JsonObject revision(Path assets, String file, String model) throws IOException {
-        try (Reader reader = Files.newBufferedReader(assets.resolve("yukkuri_presentation/" + file + ".json"), StandardCharsets.UTF_8)) {
-            return readRevision(reader, file, model);
+        Path path = assets.resolve("yukkuri_presentation/" + file + ".json").toAbsolutePath().normalize();
+        FileIndex idx = index(path, file);
+        Slice slice = idx.models.get(model);
+        if (slice == null) return null;
+        byte[] bytes = new byte[(int) slice.length];
+        try (var raf = new RandomAccessFile(path.toFile(), "r")) {
+            raf.seek(slice.offset);
+            raf.readFully(bytes);
         }
+        return JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+    }
+
+    private static FileIndex index(Path path, String file) throws IOException {
+        long size = Files.size(path), mtime = Files.getLastModifiedTime(path).toMillis();
+        synchronized (INDEXES) {
+            var cached = INDEXES.get(path);
+            if (cached != null && cached.size == size && cached.mtime == mtime) return cached;
+        }
+        // Scan raw UTF-8 bytes once to record exact [offset, length] of each entry under top-level "models".
+        byte[] data = Files.readAllBytes(path);
+        var models = new HashMap<String, Slice>();
+        int format = -1;
+        int n = data.length, i = 0;
+        int depth = 0;
+        boolean inModels = false;
+        String currentKey = null;
+        long valueStart = -1;
+        while (i < n) {
+            byte b = data[i];
+            if (b == ' ' || b == '\t' || b == '\r' || b == '\n') { i++; continue; }
+            if (b == '"') {
+                int s = i + 1;
+                i = scanStringEnd(data, s);
+                if (depth == 1 && currentKey == null) {
+                    currentKey = new String(data, s, i - s, StandardCharsets.UTF_8);
+                } else if (depth == 2 && inModels && currentKey == null) {
+                    currentKey = new String(data, s, i - s, StandardCharsets.UTF_8);
+                }
+                i++;
+                continue;
+            }
+            if (b == ':') {
+                i++;
+                if (depth == 1 && "format".equals(currentKey)) {
+                    while (i < n && (data[i] == ' ' || data[i] == '\t' || data[i] == '\r' || data[i] == '\n')) i++;
+                    int numStart = i;
+                    while (i < n && (data[i] >= '0' && data[i] <= '9' || data[i] == '-')) i++;
+                    format = Integer.parseInt(new String(data, numStart, i - numStart, StandardCharsets.UTF_8));
+                    currentKey = null;
+                } else if (depth == 1 && "models".equals(currentKey)) {
+                    while (i < n && (data[i] == ' ' || data[i] == '\t' || data[i] == '\r' || data[i] == '\n')) i++;
+                    if (i < n && data[i] == '{') { inModels = true; depth = 2; i++; }
+                    currentKey = null;
+                } else if (depth == 2 && inModels && currentKey != null) {
+                    while (i < n && (data[i] == ' ' || data[i] == '\t' || data[i] == '\r' || data[i] == '\n')) i++;
+                    if (i < n && data[i] == '{') {
+                        valueStart = i;
+                        int end = skipObject(data, i);
+                        models.put(currentKey, new Slice(valueStart, end - valueStart));
+                        i = end;
+                        currentKey = null;
+                    } else {
+                        currentKey = null;
+                    }
+                }
+                continue;
+            }
+            if (b == ',') { currentKey = null; i++; continue; }
+            if (b == '{') { depth++; i++; continue; }
+            if (b == '}') {
+                if (depth == 2 && inModels) inModels = false;
+                depth--;
+                currentKey = null;
+                i++;
+                continue;
+            }
+            i++;
+        }
+        checkFormat(file, format);
+        var built = new FileIndex(size, mtime, models);
+        synchronized (INDEXES) { INDEXES.put(path, built); }
+        return built;
+    }
+
+    private static int scanStringEnd(byte[] data, int i) {
+        int n = data.length;
+        while (i < n) {
+            byte b = data[i];
+            if (b == '\\') { i += 2; continue; }
+            if (b == '"') return i;
+            i++;
+        }
+        return n;
+    }
+
+    private static int skipObject(byte[] data, int i) {
+        int n = data.length, d = 0;
+        while (i < n) {
+            byte b = data[i];
+            if (b == '"') { i = scanStringEnd(data, i + 1) + 1; continue; }
+            if (b == '{') d++;
+            else if (b == '}') { d--; if (d == 0) return i + 1; }
+            i++;
+        }
+        return n;
     }
 
     /** Streams one presentation file, handing each model's reader to {@code consumer} one model at a time. */

@@ -58,14 +58,15 @@ class CheekToCheekTest {
         return new Body(form, out.get("id").getAsString(), data, Rig.bones(data.getAsJsonArray("bones")));
     }
 
-    private static JsonObject frame(Path assets, Body own, Body other, String clip, float seconds, float offset) throws Exception {
-        return RenderPose.run(assets, JsonParser.parseString("{op:render,id:'" + own.id + "',action:" + clip + ",time:" + seconds + ",clock:" + seconds
-                + ",expression:neutral,scale:1,beside:[{id:'" + other.id + "',scale:1,yaw:0,offset:[" + offset + ",0,0]}]}").getAsJsonObject());
+    private static RenderPose.DrawnFrame frame(Path assets, Body own, Body other, String clip, float seconds, float offset) throws Exception {
+        var req = JsonParser.parseString("{op:render,id:'" + own.id + "',action:" + clip + ",time:" + seconds + ",clock:" + seconds
+                + ",expression:neutral,scale:1,vertexFormat:float32le,beside:[{id:'" + other.id + "',scale:1,yaw:0,offset:[" + offset + ",0,0]}]}").getAsJsonObject();
+        return RenderPose.drawFrame(assets, req);
     }
 
     /** How far the strand between them goes past the meeting place, and how far the hat leans. */
-    private static float[] measure(Body own, String side, JsonObject frame, float meets) {
-        float[] v = Rig.floats(frame.getAsJsonArray("vertices"));
+    private static float[] measure(Body own, String side, RenderPose.DrawnFrame frame, float meets) {
+        float[] v = frame.vertices();
         float sign = side.equals("right") ? 1 : -1, sunk = reach(v, own.on("hand_" + side), sign) - Math.max(meets, reach(v, own.on("head"), sign));
         int hat = own.bone("hat_follow");
         return new float[]{sunk, hat < 0 ? 0 : (float) Math.toDegrees(up(frame, hat).angle(up(frame, own.bone("features_squash"))))};
@@ -79,9 +80,9 @@ class CheekToCheekTest {
         return out;
     }
 
-    private static Vector3f up(JsonObject frame, int bone) {
-        var rows = frame.getAsJsonArray("world").get(bone).getAsJsonArray();
-        return new Vector3f(rows.get(1).getAsFloat(), rows.get(5).getAsFloat(), rows.get(9).getAsFloat());
+    private static Vector3f up(RenderPose.DrawnFrame frame, int bone) {
+        var m = frame.world()[bone];
+        return new Vector3f(m.m10(), m.m11(), m.m12());
     }
 
     private static Path assets() throws Exception {
@@ -100,9 +101,12 @@ class CheekToCheekTest {
         return out;
     }
 
-    private static Matrix4f world(JsonObject frame, int bone) {
-        var rows = Rig.floats(frame.getAsJsonArray("world").get(bone).getAsJsonArray());
-        return new Matrix4f(rows[0], rows[4], rows[8], 0, rows[1], rows[5], rows[9], 0, rows[2], rows[6], rows[10], 0, rows[3], rows[7], rows[11], 1);
+    private static Matrix4f world(RenderPose.DrawnFrame frame, int bone) {
+        return new Matrix4f(frame.world()[bone]);
+    }
+
+    private static void release(Path assets, Body body) {
+        try { RenderPose.run(assets, JsonParser.parseString("{op:release,id:'" + body.id + "'}").getAsJsonObject()); } catch (Exception ignored) {}
     }
 
     @Test void theStrandSwingsFromItsRoot() throws Exception {
@@ -110,6 +114,7 @@ class CheekToCheekTest {
         var faults = new ArrayList<String>();
         for (var pair : List.of(List.of("reimu", "marisa"), List.of("marisa", "patchouli"))) for (int k = 0; k < 2; k++) {
             Body own = body(assets, pair.get(k)), other = body(assets, pair.get(1 - k));
+            try {
             String side = k == 0 ? "left" : "right";
             var joints = joints(own, side);
             float off = 0, least = Float.POSITIVE_INFINITY, when = 0;
@@ -133,6 +138,7 @@ class CheekToCheekTest {
             String line = own.form + ": root off " + off + ", a link turns " + least + " of its way (at " + when + " s)";
             System.out.println("Swing " + line);
             if (off > ROOTED || least < TURNS) faults.add(line);
+            } finally { release(assets, own); release(assets, other); }
         }
         assertTrue(faults.isEmpty(), () -> "strands moved off their root or carried back hanging: " + faults);
     }
@@ -142,6 +148,7 @@ class CheekToCheekTest {
         var faults = new ArrayList<String>();
         for (var pair : List.of(List.of("reimu", "marisa"), List.of("marisa", "patchouli"), List.of("remilia", "reimu"))) {
             Body left = body(assets, pair.get(0)), right = body(assets, pair.get(1));
+            try {
             float apart = (float) SideProfile.nuzzle(new SideProfile.Body(left.form, 1, 0), new SideProfile.Body(right.form, 1, 0), 0).across();
             var worst = new float[2][2];
             for (float t = FROM; t <= TO; t += .2f) {
@@ -156,6 +163,7 @@ class CheekToCheekTest {
                 System.out.println("CheekToCheek " + line);
                 if (worst[k][0] > SUNK || worst[k][1] > LEAN) faults.add(line);
             }
+            } finally { release(assets, left); release(assets, right); }
         }
         assertTrue(faults.isEmpty(), () -> "strands in the other's cheek (model units) or hats off the head (degrees): " + faults);
     }
@@ -165,9 +173,9 @@ class CheekToCheekTest {
 
     /** The height of the blush on this side of the face as one looks at it: the left one lies on the right side of the body. */
     private static float cheek(Body own, String clip, String side, float seconds, float scale, float otherScale) throws Exception {
-        var frame = RenderPose.run(assets(), JsonParser.parseString("{op:render,id:'" + own.id + "',action:" + clip + ",time:" + seconds + ",expression:neutral,scale:" + scale
-                + ",size:" + scale / otherScale + "}").getAsJsonObject());
-        float[] v = Rig.floats(frame.getAsJsonArray("vertices"));
+        var frame = RenderPose.drawFrame(assets(), JsonParser.parseString("{op:render,id:'" + own.id + "',action:" + clip + ",time:" + seconds + ",expression:neutral,scale:" + scale
+                + ",vertexFormat:float32le,size:" + scale / otherScale + "}").getAsJsonObject());
+        float[] v = frame.vertices();
         double sum = 0;
         int n = 0;
         for (var raw : own.data.getAsJsonArray("parts")) {
@@ -182,6 +190,7 @@ class CheekToCheekTest {
         var assets = assets();
         Body big = body(assets, "reimu"), small = body(assets, "marisa");
         var faults = new ArrayList<String>();
+        try {
         for (float size : new float[]{.3f, .45f, .7f}) {
             float apart = 0, fastest = 0, last = Float.NaN;
             int n = 0;
@@ -195,6 +204,7 @@ class CheekToCheekTest {
             System.out.println("Sizes " + line);
             if (Math.abs(apart / n) > APART || fastest > HASTE) faults.add(line);
         }
+        } finally { release(assets, big); release(assets, small); }
         assertTrue(faults.isEmpty(), () -> "cheeks that do not meet, or a hasty rub: " + faults);
     }
 }

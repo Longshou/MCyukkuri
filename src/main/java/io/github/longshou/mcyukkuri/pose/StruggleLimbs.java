@@ -145,7 +145,7 @@ public final class StruggleLimbs {
         final float[] hang, length;
         /** What the cloth beside it leaves each joint: how far it may be lifted and swung back, or null with no cloth there; and the cloth read. */
         float[] most, back;
-        HangingCloth cloth;
+        HangingCloth cloth, nearCloth;
         Limb(StruggleOrgans.Kind kind, float side, int[] bones, Vector3f[] end, float thick) {
             this.kind = kind; this.side = side; this.bones = bones; this.end = end; this.thick = thick; lash = lash(kind);
             int n = bones.length;
@@ -327,7 +327,7 @@ public final class StruggleLimbs {
                     }
                     if (limb.pried != null) {
                         var swung = limb.tucked ? swung(limb) : null;
-                        limb.pry.lay(rhythm, limb.pried, world[bones[limb.bones[0]].parent], squeeze, frame, limb.near, limb.most != null, null);
+                        limb.pry.lay(rhythm, limb.pried, world[bones[limb.bones[0]].parent], squeeze, frame, near(limb), limb.most != null, null);
                         if (swung != null) {
                             for (int k = 0; k < swung.length; k++) limb.turned[k].slerp(swung[k], 1 - held.onto);
                             limb.pry.clear(limb.pried, world[bones[limb.bones[0]].parent], squeeze, frame);
@@ -473,7 +473,7 @@ public final class StruggleLimbs {
         }
         // On its way up and down it gives way to the edge of the arm little by little, never at once.
         float near = smooth((r.clock() - from) / b.pace() / .16f) * (1 - smooth(((r.clock() - to) / b.pace() - .3f) / .3f));
-        limb.pry.beat(r, limb.pried, head, squeeze, frame, limb.near, limb.most != null, own, swung, on, near);
+        limb.pry.beat(r, limb.pried, head, squeeze, frame, near(limb), limb.most != null, own, swung, on, near);
         if (near < 1) for (int k = 0; k < n; k++) limb.turned[k].slerp(swung[k], 1 - near);
     }
 
@@ -609,13 +609,9 @@ public final class StruggleLimbs {
         limb.cloth = cloth;
         limb.most = limb.back = null;
         limb.near = null;
+        limb.nearCloth = null;
         if (cloth == null || !limb.kind.strand()) return;
         var root = bones[limb.bones[0]];
-        if (limb.pry != null) {
-            float length = 0;
-            for (float piece : limb.length) length += piece;
-            limb.near = cloth.near(new Vector3f(root.x, root.y, root.z), length + 1);
-        }
         // Cloth that reaches no further than halfway down the first piece is a brim over the root, not something to hang under.
         var hem = cloth.beside(limb.side, new Vector3f(root.x, root.y, root.z), limb.end[limb.end.length - 1].z, limb.thick, (root.y + limb.end[0].y) / 2);
         if (hem == null) return;
@@ -633,6 +629,18 @@ public final class StruggleLimbs {
             y -= limb.length[k] * (float) Math.cos(angle);
             z += limb.length[k] * (float) Math.sin(Math.toRadians(limb.back[k]));
         }
+    }
+    /** The distance grid of the cloth beside a strand, built only when an arm comes near it. */
+    private HangingCloth.Near near(Limb limb) {
+        if (limb.cloth == null || limb.pry == null) return null;
+        if (limb.nearCloth != limb.cloth) {
+            float length = 0;
+            for (float piece : limb.length) length += piece;
+            var root = bones[limb.bones[0]];
+            limb.near = limb.cloth.near(new Vector3f(root.x, root.y, root.z), length + 1);
+            limb.nearCloth = limb.cloth;
+        }
+        return limb.near;
     }
     /** A stroke that would pass {@code most} slows into it from {@link #KNEE} of the way: it never stops flat against the cloth. */
     private static float give(float lift, float most) {
@@ -673,11 +681,13 @@ public final class StruggleLimbs {
             if (limb.paired) {
                 // Strong enough to be thrown over the arm, and not too frightened to.
                 var hand = limb.lash.size < 1 || held.rhythm.timid() ? null : limb.pry.hand(arms, world[bones[limb.bones[0]].parent], squeeze, frame);
-                limb.pried = hand != null && (limb.near == null || limb.pry.fits(hand, world[bones[limb.bones[0]].parent], squeeze, frame, limb.near, held.on)) ? hand : null;
+                var near = hand == null ? null : near(limb);
+                limb.pried = hand != null && (near == null || limb.pry.fits(hand, world[bones[limb.bones[0]].parent], squeeze, frame, near, held.on)) ? hand : null;
                 held.on |= limb.pried != null;
             } else {
                 var hand = limb.pry.hand(arms, world[bones[limb.bones[0]].parent], squeeze, frame);
-                boolean fits = hand != null && (limb.near == null || limb.pry.fits(hand, world[bones[limb.bones[0]].parent], squeeze, frame, limb.near, held.on));
+                var near = hand == null ? null : near(limb);
+                boolean fits = hand != null && (near == null || limb.pry.fits(hand, world[bones[limb.bones[0]].parent], squeeze, frame, near, held.on));
                 held.on = fits;
                 held.onto = hand == null || Float.isNaN(held.onto) ? fits ? 1 : 0 : held.onto + ((fits ? 1 : 0) - held.onto) * held.settled;
                 if (held.onto > .99f) held.onto = 1;

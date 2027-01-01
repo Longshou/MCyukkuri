@@ -285,27 +285,40 @@ public final class HandTouch {
     /** How far out along the spot's way the arm's end is when the first point of the surface touches the arm, and where along the arm that is (0 its end). */
     private static float[] meet(Surface drawn, Spot spot, Matrix3f turn, float halfX, float halfZ, float length) {
         var out = turn.transformTranspose(new Vector3f(spot.out));
+        float ox = out.x, oy = out.y, oz = out.z;
+        float invOx = Math.abs(ox) < 1e-5f ? 0 : 1f / ox;
+        float invOy = Math.abs(oy) < 1e-5f ? 0 : 1f / oy;
+        float invOz = Math.abs(oz) < 1e-5f ? 0 : 1f / oz;
+        float sx = spot.at.x, sy = spot.at.y, sz = spot.at.z;
         float rise = Float.NEGATIVE_INFINITY, contact = 0;
         float x0 = turn.m00, x1 = turn.m01, x2 = turn.m02, y0 = turn.m10, y1 = turn.m11, y2 = turn.m12, z0 = turn.m20, z1 = turn.m21, z2 = turn.m22;
-        for (int i = 0, k = 0; i < drawn.count; i++, k += 3) {
-            float dx = drawn.points[k] - spot.at.x, dy = drawn.points[k + 1] - spot.at.y, dz = drawn.points[k + 2] - spot.at.z;
+        float[] pts = drawn.points;
+        for (int i = 0, n = drawn.count, k = 0; i < n; i++, k += 3) {
+            float dx = pts[k] - sx, dy = pts[k + 1] - sy, dz = pts[k + 2] - sz;
             float px = dx * x0 + dy * x1 + dz * x2, py = dx * y0 + dy * y1 + dz * y2, pz = dx * z0 + dy * z1 + dz * z2;
-            // The distances out along the way at which this point is inside the arm: where the three slabs overlap.
             float from = Float.NEGATIVE_INFINITY, to = Float.POSITIVE_INFINITY;
-            for (int axis = 0; axis < 3 && from < to; axis++) {
-                float p = axis == 0 ? px : axis == 1 ? py : pz, d = axis == 0 ? out.x : axis == 1 ? out.y : out.z;
-                float low = axis == 0 ? -halfX : axis == 1 ? -length : -halfZ, high = axis == 0 ? halfX : axis == 1 ? 0 : halfZ;
-                if (Math.abs(d) < 1e-5f) {
-                    if (p <= low || p >= high) to = Float.NEGATIVE_INFINITY;
-                    continue;
-                }
-                float a = (p - high) / d, b = (p - low) / d;
-                from = Math.max(from, Math.min(a, b));
-                to = Math.min(to, Math.max(a, b));
+            if (invOx == 0) {
+                if (px <= -halfX || px >= halfX) continue;
+            } else {
+                float a = (px - halfX) * invOx, b = (px + halfX) * invOx;
+                if (a < b) { from = a; to = b; } else { from = b; to = a; }
+            }
+            if (invOy == 0) {
+                if (py <= -length || py >= 0) continue;
+            } else {
+                float a = py * invOy, b = (py + length) * invOy;
+                if (a < b) { if (a > from) from = a; if (b < to) to = b; } else { if (b > from) from = b; if (a < to) to = a; }
+                if (from >= to) continue;
+            }
+            if (invOz == 0) {
+                if (pz <= -halfZ || pz >= halfZ) continue;
+            } else {
+                float a = (pz - halfZ) * invOz, b = (pz + halfZ) * invOz;
+                if (a < b) { if (a > from) from = a; if (b < to) to = b; } else { if (b > from) from = b; if (a < to) to = a; }
             }
             if (from < to && to > rise) {
                 rise = to;
-                contact = py - to * out.y;
+                contact = py - to * oy;
             }
         }
         return rise == Float.NEGATIVE_INFINITY ? new float[]{halfZ, 0} : new float[]{rise, contact};

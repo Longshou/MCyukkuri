@@ -46,6 +46,16 @@ public final class RigidParts {
     }
 
     private static final int AZIMUTHS = 64, ELEVATIONS = 32;
+    private static final Vector3f[] DIRECTIONS = directions();
+    private static Vector3f[] directions() {
+        var out = new Vector3f[AZIMUTHS * ELEVATIONS];
+        for (int e = 0; e < ELEVATIONS; e++) for (int a = 0; a < AZIMUTHS; a++) {
+            double azimuth = ((a + .5) / AZIMUTHS - .5) * 2 * Math.PI, elevation = ((e + .5) / ELEVATIONS - .5) * Math.PI;
+            out[e * AZIMUTHS + a] = new Vector3f((float) (Math.cos(elevation) * Math.cos(azimuth)), (float) Math.sin(elevation),
+                    (float) (Math.cos(elevation) * Math.sin(azimuth)));
+        }
+        return out;
+    }
     /** Model units the soft body keeps off a hard face. */
     private static final float MARGIN = .15f;
     /** A piece that stands in this share of all directions from her middle houses her; a smaller one is only worn. */
@@ -231,21 +241,22 @@ public final class RigidParts {
     }
 
     private static float[] reach(float[] rest, List<int[]> ranges, Vector3f middle) {
-        var directions = new Vector3f[AZIMUTHS * ELEVATIONS];
-        for (int e = 0; e < ELEVATIONS; e++) for (int a = 0; a < AZIMUTHS; a++) {
-            double azimuth = ((a + .5) / AZIMUTHS - .5) * 2 * Math.PI, elevation = ((e + .5) / ELEVATIONS - .5) * Math.PI;
-            directions[e * AZIMUTHS + a] = new Vector3f((float) (Math.cos(elevation) * Math.cos(azimuth)), (float) Math.sin(elevation),
-                    (float) (Math.cos(elevation) * Math.sin(azimuth)));
-        }
+        var directions = DIRECTIONS;
         float[] reach = new float[directions.length];
         var corner = new Vector3f[]{new Vector3f(), new Vector3f(), new Vector3f()};
         var axis = new Vector3f();
+        var one = new Vector3f();
+        var two = new Vector3f();
+        var tmp = new Vector3f();
+        var p = new Vector3f();
+        var s = new Vector3f();
+        var q = new Vector3f();
         for (var range : ranges) for (int first = range[0]; first + 2 < range[0] + range[1]; first += 3) {
             axis.zero();
             for (int k = 0; k < 3; k++) {
                 int v = (first + k) * 8;
                 corner[k].set(rest[v], rest[v + 1], rest[v + 2]).sub(middle);
-                axis.add(corner[k].normalize(new Vector3f()));
+                axis.add(corner[k].normalize(tmp));
             }
             axis.normalize();
             float spread = 1;
@@ -253,12 +264,16 @@ public final class RigidParts {
             double angle = Math.acos(Math.clamp(spread, -1, 1)), elevation = Math.asin(Math.clamp(axis.y, -1, 1));
             int low = Math.max(0, (int) (((elevation - angle) / Math.PI + .5) * ELEVATIONS) - 1);
             int high = Math.min(ELEVATIONS - 1, (int) (((elevation + angle) / Math.PI + .5) * ELEVATIONS) + 1);
-            var one = corner[1].sub(corner[0], new Vector3f());
-            var two = corner[2].sub(corner[0], new Vector3f());
+            corner[1].sub(corner[0], one);
+            corner[2].sub(corner[0], two);
+            s.set(corner[0]).negate();
+            s.cross(one, q);
+            float tNum = two.dot(q);
             for (int e = low; e <= high; e++) for (int a = 0; a < AZIMUTHS; a++) {
                 int cell = e * AZIMUTHS + a;
-                if (directions[cell].dot(axis) < spread) continue;
-                float t = hit(directions[cell], corner[0], one, two);
+                var ray = directions[cell];
+                if (ray.dot(axis) < spread) continue;
+                float t = hit(ray, one, two, s, q, tNum, p);
                 if (t > 0 && (reach[cell] == 0 || t < reach[cell])) reach[cell] = t;
             }
         }
@@ -268,17 +283,15 @@ public final class RigidParts {
     }
 
     /** How far along a ray from the origin meets the triangle, or -1. */
-    private static float hit(Vector3f ray, Vector3f corner, Vector3f one, Vector3f two) {
-        var p = ray.cross(two, new Vector3f());
+    private static float hit(Vector3f ray, Vector3f one, Vector3f two, Vector3f s, Vector3f q, float tNum, Vector3f p) {
+        ray.cross(two, p);
         float det = one.dot(p);
         if (Math.abs(det) < 1e-9f) return -1;
-        var s = corner.negate(new Vector3f());
         float u = s.dot(p) / det;
         if (u < -1e-4f || u > 1.0001f) return -1;
-        var q = s.cross(one);
         float v = ray.dot(q) / det;
         if (v < -1e-4f || u + v > 1.0001f) return -1;
-        return two.dot(q) / det;
+        return tNum / det;
     }
 
     /** The rotation nearest to a linear map; none for one that flattens or mirrors. */

@@ -18,10 +18,28 @@ import org.junit.jupiter.api.Test;
 class BirthOpeningTest {
     private static final float SIZE = .185f;
 
-    private static JsonObject model(String id) throws IOException {
+    private record CachedModel(float[] vertices, int[] bodyParts, int[] seenBody, int[] seenOther, float height, float top) {}
+    private static final java.util.Map<String, CachedModel> MODELS = new java.util.HashMap<>();
+    private static final java.util.Map<String, BellySkin> SKINS = new java.util.HashMap<>();
+    private static final java.util.Map<String, BirthOpening.Unborn> UNBORN = new java.util.HashMap<>();
+
+    private static CachedModel model(String id) throws IOException {
+        var cached = MODELS.get(id);
+        if (cached != null) return cached;
+        JsonObject data;
         try (var in = BirthOpeningTest.class.getResourceAsStream("/assets/mcyukkuri/yukkuri/" + id + ".json")) {
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            data = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
+        var verts = Rig.floats(data.getAsJsonArray("vertices"));
+        Predicate<String> seen = name -> !name.startsWith("mamu") && !name.startsWith("peni") && !name.contains("puff");
+        float top = 0;
+        for (int i = 1; i < verts.length; i += 8) top = Math.max(top, verts[i]);
+        cached = new CachedModel(verts, parts(data, LeashRing::bodySurface),
+                parts(data, name -> seen.test(name) && LeashRing.bodySurface(name)),
+                parts(data, name -> seen.test(name) && !LeashRing.bodySurface(name)),
+                (float) BodyShape.of(id).height(), top);
+        MODELS.put(id, cached);
+        return cached;
     }
 
     private static int[] parts(JsonObject model, Predicate<String> chosen) {
@@ -45,20 +63,18 @@ class BirthOpeningTest {
         var root = way == BirthWay.SQUEEZED ? BirthWay.root(mother, way.clip("labor"), frame) : new Matrix4f();
         float belly = BirthClock.belly(0, 1, frame), contraction = BirthClock.contraction(frame);
         var press = course == null ? null : course.press(frame);
-        var skin = new BellySkin(Rig.floats(data.getAsJsonArray("vertices")), parts(data, LeashRing::bodySurface), shape);
+        var skin = SKINS.computeIfAbsent(mother, key -> new BellySkin(data.vertices, data.bodyParts, shape));
         var back = new Matrix4f(root).invert();
-        skin.pose(belly, (i, p) -> { var v = data.getAsJsonArray("vertices"); root.transformPosition(p.set(v.get(i * 8).getAsFloat(), v.get(i * 8 + 1).getAsFloat(), v.get(i * 8 + 2).getAsFloat())); },
+        var verts = data.vertices;
+        skin.pose(belly, (i, p) -> root.transformPosition(p.set(verts[i * 8], verts[i * 8 + 1], verts[i * 8 + 2])),
                 (p, rest, first) -> shape.swell(p, rest, root, back, belly, contraction, Belly.Layer.SKIN, null),
                 (p, rest, first) -> shape.swell(back.transformPosition(p), rest, belly, contraction, Belly.Layer.SKIN), (i, p) -> p.set(0, 0, -1));
         skin.press(press == null ? null : new SoftSkin(shape, press).on(root));
         var surface = new BellySurface().begin(root);
         skin.lie(first -> false, surface);
         var peer = model(born);
-        Predicate<String> seen = name -> !name.startsWith("mamu") && !name.startsWith("peni") && !name.contains("puff");
-        float height = (float) BodyShape.of(born).height();
-        var mesh = BirthOpening.unborn(way, Rig.floats(peer.getAsJsonArray("vertices")), parts(peer, name -> seen.test(name) && LeashRing.bodySurface(name)),
-                parts(peer, name -> seen.test(name) && !LeashRing.bodySurface(name)), height);
-        var opening = new BirthOpening(way, shape, surface, root, belly, contraction, frame, press, new BirthOpening.Child(mesh, height, SIZE, end, -12, .25f, course), 1);
+        var mesh = UNBORN.computeIfAbsent(way.id + "\0" + born, key -> BirthOpening.unborn(way, peer.vertices, peer.seenBody, peer.seenOther, peer.height));
+        var opening = new BirthOpening(way, shape, surface, root, belly, contraction, frame, press, new BirthOpening.Child(mesh, peer.height, SIZE, end, -12, .25f, course), 1);
         var out = new Seen();
         opening.child((points, light, uv) -> { for (var p : points) out.add(p); });
         return out;
@@ -67,9 +83,7 @@ class BirthOpeningTest {
     @Test void whereTheMarkPartsTheChildComesOutUnderItsEdgeAndGoesDown() throws IOException {
         for (var id : new String[]{"reimu", "remilia", "reimu_deibu"}) for (var born : new String[]{"reimu", "marisa"}) {
             var shape = Belly.of(id);
-            var mesh = Rig.floats(model(born).getAsJsonArray("vertices"));
-            float edge = shape.edge(1, 0), top = 0, feet = Float.MAX_VALUE;
-            for (int i = 1; i < mesh.length; i += 8) top = Math.max(top, mesh[i]);
+            float edge = shape.edge(1, 0), top = model(born).top, feet = Float.MAX_VALUE;
             float end = Math.max(.25f, edge - top * SIZE);
             for (int frame = 32; frame < 92; frame += 4) {
                 var seen = draw(BirthWay.PARTED, id, born, frame, null, end);

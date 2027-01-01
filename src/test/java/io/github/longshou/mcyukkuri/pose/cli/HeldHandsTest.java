@@ -37,6 +37,7 @@ class HeldHandsTest {
         final StruggleLimbs.Held held = new StruggleLimbs.Held(4);
         final SqueezeDeform.Frame frame;
         final RigidParts rigid;
+        final HangingCloth cloth;
         final List<int[]> skin = new ArrayList<>(), worn = new ArrayList<>();
         final List<String> wornNames = new ArrayList<>();
         /** Points between the corners of the worn faces (corner, corner, corner, shares), fine for the measure and coarse for the fit. */
@@ -47,6 +48,9 @@ class HeldHandsTest {
         final HandArmMath.Vec c;
         final Matrix4f toModel;
         final float pitch;
+        final float[] drawnPos;
+        final int[] drawnStamp;
+        int poseStamp;
         SqueezeDeform.State squeeze = SqueezeDeform.State.NONE;
 
         Holding(OfflineModel model, List<String> accessories, float scale, float pitch) {
@@ -75,6 +79,9 @@ class HeldHandsTest {
             limbs = new StruggleLimbs(model.id, model.bones, model.vertices, model.bindings, middle, model.restSkin());
             frame = new SqueezeDeform.Frame(Math.max(-low.x, high.x), high.y / 2);
             rigid = model.rigid();
+            cloth = HangingCloth.of(model.vertices, worn.stream().map(part -> new int[]{part[0], part[1] - part[0]}).toList(), false, null);
+            drawnPos = new float[model.bindings.length * 3];
+            drawnStamp = new int[model.bindings.length];
             w = (high.x - low.x) / 2 * k; h = (high.y - low.y) / 2 * k; d = (high.z - low.z) / 2 * k;
             var off = HandArmMath.heldBodyOffset(w, h, this.pitch, scale, false, false);
             // Into the camera's space, which looks down by the pitch.
@@ -102,26 +109,37 @@ class HeldHandsTest {
             }
             model.compose();
             if (rigid != null) rigid.pose((v, p) -> RigidPartsTest.carry(model, squeeze, frame, v, p), null);
-            drawn.clear();
+            poseStamp++;
         }
-        private final java.util.Map<Integer, Vector3f> drawn = new java.util.HashMap<>();
-        private Vector3f vertex(int v) {
-            return drawn.computeIfAbsent(v, key -> {
-                var at = new Vector3f();
-                if (rigid != null && rigid.holds(v)) { rigid.placed(v, at); return at; }
-                at = model.skin(v);
-                squeeze.warp(frame, at);
-                if (rigid != null && rigid.houses()) rigid.keep(rest(v), false, at);
-                return at;
-            });
+        private final Vector3f scratchA = new Vector3f(), scratchB = new Vector3f();
+        private void vertex(int v, Vector3f out) {
+            int o = v * 3;
+            if (drawnStamp[v] != poseStamp) {
+                if (rigid != null && rigid.holds(v)) rigid.placed(v, out);
+                else {
+                    out.set(model.skin(v));
+                    squeeze.warp(frame, out);
+                    if (rigid != null && rigid.houses()) rigid.keep(rest(v), false, out);
+                }
+                drawnPos[o] = out.x; drawnPos[o + 1] = out.y; drawnPos[o + 2] = out.z;
+                drawnStamp[v] = poseStamp;
+                return;
+            }
+            out.set(drawnPos[o], drawnPos[o + 1], drawnPos[o + 2]);
         }
-        private Vector3f point(float[] at) {
+        private Vector3f point(float[] at, Vector3f out) {
             int f = (int) at[0];
-            return new Vector3f(vertex(f)).mul(at[1]).fma(at[2], vertex(f + 1)).fma(at[3], vertex(f + 2));
+            vertex(f, out);
+            out.mul(at[1]);
+            vertex(f + 1, scratchA);
+            out.fma(at[2], scratchA);
+            vertex(f + 2, scratchB);
+            return out.fma(at[3], scratchB);
         }
         HandTouch.Surface surface(List<float[]> points) {
             var out = new float[points.size() * 3];
-            for (int i = 0; i < points.size(); i++) { var p = point(points.get(i)); out[i * 3] = p.x; out[i * 3 + 1] = p.y; out[i * 3 + 2] = p.z; }
+            var p = new Vector3f();
+            for (int i = 0; i < points.size(); i++) { point(points.get(i), p); out[i * 3] = p.x; out[i * 3 + 1] = p.y; out[i * 3 + 2] = p.z; }
             return new HandTouch.Surface(out, points.size());
         }
         /** The arms where the hold has them without looking at what is drawn. */
@@ -148,15 +166,16 @@ class HeldHandsTest {
             boolean two = HandArmMath.twoHands(HandArmMath.Mode.HOLD, scale);
             var out = new ArrayList<Box>();
             if (places == null) places = new HoldFit.Place[2];
-            var covered = limbs.covered(HangingCloth.of(model.vertices, worn.stream().map(part -> new int[]{part[0], part[1] - part[0]}).toList(), false, null));
+            var covered = limbs.covered(cloth);
             var root = covered == null ? null : new Vector3f(covered.x, covered.y, covered.z);
             for (int i = 0; i < (two ? 2 : 1); i++) {
                 float side = i == 0 ? -1 : 1;
                 // The right hand is on the side of the model's -X: she faces the holder.
                 var shoulder = toModel.transformPosition(two ? new Vector3f(-side * .48f, -.42f, -.08f) : new Vector3f(.3f, c.y() - .8f, c.z()));
                 if (places[i] == null) places[i] = two ? HoldFit.place(skin, all, body, side, shoulder, limb, root, covered == null ? 0 : covered.w) : HoldFit.Place.UNDER;
-                var arm = HoldFit.lay(all, body, places[i], HoldFit.low(pressure), side, shoulder, limb);
-                gap = Math.max(gap, HoldFit.gap(skin, all, body, places[i], HoldFit.low(pressure), side, shoulder, limb));
+                float low = HoldFit.low(pressure);
+                var arm = HoldFit.lay(all, body, places[i], low, side, shoulder, limb);
+                gap = Math.max(gap, arm.rise() - HoldFit.lay(skin, body, places[i], low, side, shoulder, limb).rise());
                 out.add(new Box(arm.tip(), arm.turn(), limb.halfX(), limb.length()));
             }
             return out;
@@ -170,8 +189,9 @@ class HeldHandsTest {
         float gap;
         /** The deepest point of every worn thing in the arms, by its name. */
         void measure(List<Box> arms, TreeMap<String, Float> worst) {
+            var p = new Vector3f();
             for (var at : fine) {
-                var p = point(at);
+                point(at, p);
                 for (var arm : arms) {
                     float deep = arm.depth(p);
                     if (deep > .02f) worst.merge(wornNames.get((int) at[4]), deep, Math::max);
@@ -180,20 +200,28 @@ class HeldHandsTest {
         }
     }
 
+    private static final java.util.Map<String, List<String>> ACCESSORIES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static com.google.gson.JsonObject livingVariants, subspeciesMap;
     static List<String> accessories(String form) throws Exception {
-        var living = OfflineModel.read(RigidPartsTest.assets().resolve("yukkuri_presentation/living.json")).getAsJsonObject("variants");
-        var row = living.getAsJsonObject(form);
-        if (row == null) row = OfflineModel.read(RigidPartsTest.assets().resolve("yukkuri_presentation/subspecies.json")).getAsJsonObject(form);
+        var cached = ACCESSORIES.get(form);
+        if (cached != null) return cached;
+        com.google.gson.JsonObject row;
+        synchronized (ACCESSORIES) {
+            if (livingVariants == null) livingVariants = OfflineModel.read(RigidPartsTest.assets().resolve("yukkuri_presentation/living.json")).getAsJsonObject("variants");
+            row = livingVariants.getAsJsonObject(form);
+            if (row == null) {
+                if (subspeciesMap == null) subspeciesMap = OfflineModel.read(RigidPartsTest.assets().resolve("yukkuri_presentation/subspecies.json"));
+                row = subspeciesMap.getAsJsonObject(form);
+            }
+        }
         var out = new ArrayList<String>();
         if (row != null) for (String key : List.of("accessory_prefixes", "accessoryPrefixes", "accessory")) if (row.has(key)) for (var each : row.getAsJsonArray(key)) out.add(each.getAsString());
+        ACCESSORIES.put(form, out);
         return out;
     }
 
     @Test void theHandsStayOutOfWhatIsWorn() throws Exception {
-        var forms = new ArrayList<String>();
-        try (var list = Files.list(RigidPartsTest.assets().resolve("yukkuri"))) {
-            for (var file : list.sorted().toList()) if (JsonParser.parseString(Files.readString(file)).getAsJsonObject().has("bones")) forms.add(file.getFileName().toString().replace(".json", ""));
-        }
+        var forms = new ArrayList<String>(StruggleLimbsTest.forms());
         var only = System.getProperty("heldhands.forms");
         if (only != null) forms.retainAll(List.of(only.split(",")));
         var motion = new SqueezeStruggle.Motion(1, false, true);

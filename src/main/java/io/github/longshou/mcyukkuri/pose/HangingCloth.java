@@ -101,17 +101,34 @@ public final class HangingCloth {
             size = (int) Math.ceil(2 * reach / CELL) + 2;
             x = root.x - reach; y = root.y - reach; z = root.z - reach;
             far = new float[size * size * size];
-            java.util.Arrays.fill(far, FAR);
-            int wide = (int) Math.ceil(FAR / CELL);
+            float farR = FAR / CELL, farSq = farR * farR, invCell = 1f / CELL;
+            var bestSq = new float[far.length];
+            java.util.Arrays.fill(bestSq, farSq);
+            int maxIdx = size - 1;
             for (int i = 0; i < points.length; i += 3) {
-                float px = (points[i] - x) / CELL, py = (points[i + 1] - y) / CELL, pz = (points[i + 2] - z) / CELL;
-                for (int a = Math.max(0, (int) px - wide); a <= Math.min(size - 1, (int) px + wide + 1); a++) for (int b = Math.max(0, (int) py - wide); b <= Math.min(size - 1, (int) py + wide + 1); b++)
-                    for (int c = Math.max(0, (int) pz - wide); c <= Math.min(size - 1, (int) pz + wide + 1); c++) {
-                        float dx = a - px, dy = b - py, dz = c - pz;
-                        int at = (a * size + b) * size + c;
-                        far[at] = Math.min(far[at], CELL * (float) Math.sqrt(dx * dx + dy * dy + dz * dz));
+                float px = (points[i] - x) * invCell, py = (points[i + 1] - y) * invCell, pz = (points[i + 2] - z) * invCell;
+                if (px + farR < 0 || px - farR > maxIdx || py + farR < 0 || py - farR > maxIdx || pz + farR < 0 || pz - farR > maxIdx) continue;
+                int a0 = Math.max(0, (int) Math.floor(px - farR)), a1 = Math.min(maxIdx, (int) Math.ceil(px + farR));
+                for (int a = a0; a <= a1; a++) {
+                    float dx = a - px, dx2 = dx * dx;
+                    if (dx2 >= farSq) continue;
+                    float radYZ = (float) Math.sqrt(farSq - dx2);
+                    int b0 = Math.max(0, (int) Math.floor(py - radYZ)), b1 = Math.min(maxIdx, (int) Math.ceil(py + radYZ));
+                    int aBase = a * size;
+                    for (int b = b0; b <= b1; b++) {
+                        float dy = b - py, dxy2 = dx2 + dy * dy;
+                        if (dxy2 >= farSq) continue;
+                        float radZ = (float) Math.sqrt(farSq - dxy2);
+                        int c0 = Math.max(0, (int) Math.floor(pz - radZ)), c1 = Math.min(maxIdx, (int) Math.ceil(pz + radZ));
+                        int base = (aBase + b) * size;
+                        for (int c = c0; c <= c1; c++) {
+                            float dz = c - pz, d2 = dxy2 + dz * dz;
+                            if (d2 < bestSq[base + c]) bestSq[base + c] = d2;
+                        }
                     }
+                }
             }
+            for (int i = 0; i < far.length; i++) far[i] = bestSq[i] >= farSq ? FAR : Math.min(FAR, CELL * (float) Math.sqrt(bestSq[i]));
         }
         /** How far {@code p} is from the cloth. */
         public float distance(Vector3f p) {

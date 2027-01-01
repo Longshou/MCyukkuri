@@ -13,6 +13,15 @@ import org.joml.Vector3f;
 
 /** Authored offline pose, using the same splice, sampling, composition, skin and approach to another body as the client. */
 final class OfflineModel implements Overlays.Contact {
+    private static final Map<String, Template> CACHE = Collections.synchronizedMap(new LinkedHashMap<>(4, .75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Template> eldest) { return size() > 4; }
+    });
+    private static final Map<String, JsonObject> VARIANTS = Collections.synchronizedMap(new HashMap<>());
+    private record Template(JsonObject data, String id, String fingerprint, Rig.Bone[] bones, float[][] defaults, float[] vertices,
+            Skin.Binding[] bindings, int[] features, boolean[] featureBones, int root, Vector3f mouth, List<Integer> floor,
+            Map<String, Clips.Clip> clips, java.util.function.ToDoubleFunction<Vector3f> restSkin,
+            String[] partNames, int[] partStarts, int[] partCounts) {}
+    private final Template template;
     final JsonObject data;
     final String id, fingerprint;
     final Rig.Bone[] bones;
@@ -26,17 +35,33 @@ final class OfflineModel implements Overlays.Contact {
     private final Matrix4f featureInverse = new Matrix4f();
     final int root;
     final Vector3f mouth, scratch = new Vector3f();
-    final List<Integer> floor = new ArrayList<>();
+    final List<Integer> floor;
 
     static JsonObject read(Path path) throws IOException {
         try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) { return JsonParser.parseReader(reader).getAsJsonObject(); }
     }
-    OfflineModel(Path assets, String id) throws IOException {
-        if (!id.matches("[a-z0-9_]+")) throw new IllegalArgumentException("invalid model id");
-        this.id = id;
+    private static JsonObject variant(Path assets, String id) throws IOException {
+        String key = assets.toAbsolutePath().normalize().toString();
+        synchronized (VARIANTS) {
+            var living = VARIANTS.get(key + "\0living");
+            if (living == null) {
+                living = read(assets.resolve("yukkuri_presentation/living.json")).getAsJsonObject("variants");
+                VARIANTS.put(key + "\0living", living);
+            }
+            var v = living.getAsJsonObject(id);
+            if (v != null) return v;
+            var sub = VARIANTS.get(key + "\0sub");
+            if (sub == null) {
+                sub = read(assets.resolve("yukkuri_presentation/subspecies.json"));
+                VARIANTS.put(key + "\0sub", sub);
+            }
+            return sub.getAsJsonObject(id);
+        }
+    }
+    private static Template load(Path assets, String id) throws IOException {
         byte[] base = Files.readAllBytes(assets.resolve("yukkuri/" + id + ".json"));
         var hash = ModelFingerprint.of(base);
-        data = JsonParser.parseString(new String(base, StandardCharsets.UTF_8)).getAsJsonObject();
+        var data = JsonParser.parseString(new String(base, StandardCharsets.UTF_8)).getAsJsonObject();
         var chain = new StringBuilder(hash.lf());
         for (String file : PresentationModels.FILES) {
             var revision = PresentationModels.revision(assets, file, id);
@@ -45,39 +70,89 @@ final class OfflineModel implements Overlays.Contact {
             if (!applied) throw new IllegalArgumentException("incompatible " + file + " for " + id);
             chain.append('\n').append(file).append('\n').append(revision);
         }
-        fingerprint = ModelFingerprint.of(chain.toString().getBytes(StandardCharsets.UTF_8)).lf();
-        bones = Rig.bones(data.getAsJsonArray("bones")); root = bone("root");
-        featureTransforms = new Matrix4f[bones.length];
-        pose = Rig.values(bones.length); defaults = Rig.values(bones.length); world = Rig.matrices(bones.length); compose = new Compose(bones);
-        vertices = Rig.floats(data.getAsJsonArray("vertices"));
-        var weights = data.getAsJsonArray("weights"); bindings = new Skin.Binding[weights.size()]; features = new int[weights.size()]; Arrays.fill(features, -1);
+        String fingerprint = ModelFingerprint.of(chain.toString().getBytes(StandardCharsets.UTF_8)).lf();
+        var bones = Rig.bones(data.getAsJsonArray("bones"));
+        int root = -1;
+        for (int i = 0; i < bones.length; i++) if (bones[i].name.equals("root")) { root = i; break; }
+        if (root < 0) throw new IllegalArgumentException("missing bone: root");
+        var featureBones = new boolean[bones.length];
+        var defaults = Rig.values(bones.length);
+        var vertices = Rig.floats(data.getAsJsonArray("vertices"));
+        var weights = data.getAsJsonArray("weights");
+        var bindings = new Skin.Binding[weights.size()];
+        var features = new int[weights.size()];
+        Arrays.fill(features, -1);
         for (int i = 0; i < bindings.length; i++) { var w = weights.get(i).getAsJsonArray(); bindings[i] = new Skin.Binding(w.get(0).getAsInt(), w.get(1).getAsInt(), w.get(2).getAsFloat()); }
-        for (var raw : data.getAsJsonArray("parts")) {
-            var p = raw.getAsJsonObject(); int start = p.get("start").getAsInt(), count = p.get("count").getAsInt();
-            if (group(p.get("name").getAsString()).equals("body")) for (int i = start; i < start + count; i++) floor.add(i);
-            if (p.has("feature_bone")) { int b = p.get("feature_bone").getAsInt(); Arrays.fill(features, start, start + count, b); featureTransforms[b] = new Matrix4f(); }
+        var floor = new ArrayList<Integer>();
+        var parts = data.getAsJsonArray("parts");
+        int n = parts.size();
+        var partNames = new String[n]; var partStarts = new int[n]; var partCounts = new int[n];
+        for (int i = 0; i < n; i++) {
+            var p = parts.get(i).getAsJsonObject();
+            String name = p.get("name").getAsString();
+            int start = p.get("start").getAsInt(), count = p.get("count").getAsInt();
+            partNames[i] = name; partStarts[i] = start; partCounts[i] = count;
+            if (group(name).equals("body")) for (int v = start; v < start + count; v++) floor.add(v);
+            if (p.has("feature_bone")) { int b = p.get("feature_bone").getAsInt(); Arrays.fill(features, start, start + count, b); featureBones[b] = true; }
         }
-        var living = read(assets.resolve("yukkuri_presentation/living.json")).getAsJsonObject("variants");
-        var variant = living.getAsJsonObject(id);
-        if (variant == null) variant = read(assets.resolve("yukkuri_presentation/subspecies.json")).getAsJsonObject(id);
-        mouth = variant == null ? null : new Vector3f(Rig.floats(variant.getAsJsonArray("mouth")));
-        Clips.read(data.getAsJsonObject("clips").getAsJsonObject("idle"), bones.length).sample(0, defaults);
+        var variant = variant(assets, id);
+        var mouth = variant == null ? null : new Vector3f(Rig.floats(variant.getAsJsonArray("mouth")));
+        var clips = Collections.synchronizedMap(new HashMap<String, Clips.Clip>());
+        var idle = Clips.read(data.getAsJsonObject("clips").getAsJsonObject("idle"), bones.length);
+        clips.put("idle", idle);
+        idle.sample(0, defaults);
+        var restSkin = HairSim.skin(vertices, bindings, partNames, partStarts, partCounts);
+        return new Template(data, id, fingerprint, bones, defaults, vertices, bindings, features, featureBones, root, mouth, List.copyOf(floor), clips, restSkin, partNames, partStarts, partCounts);
+    }
+    OfflineModel(Path assets, String id) throws IOException {
+        if (!id.matches("[a-z0-9_]+")) throw new IllegalArgumentException("invalid model id");
+        String key = assets.toAbsolutePath().normalize().toString() + "\0" + id;
+        Template t;
+        synchronized (CACHE) { t = CACHE.get(key); }
+        if (t == null) {
+            t = load(assets, id);
+            synchronized (CACHE) { CACHE.put(key, t); }
+        }
+        template = t;
+        this.id = t.id;
+        this.data = t.data;
+        this.fingerprint = t.fingerprint;
+        this.bones = t.bones;
+        this.defaults = t.defaults;
+        this.vertices = t.vertices;
+        this.bindings = t.bindings;
+        this.features = t.features;
+        this.root = t.root;
+        this.mouth = t.mouth;
+        this.floor = t.floor;
+        featureTransforms = new Matrix4f[bones.length];
+        for (int b = 0; b < bones.length; b++) if (t.featureBones[b]) featureTransforms[b] = new Matrix4f();
+        pose = Rig.values(bones.length);
+        world = Rig.matrices(bones.length);
+        compose = new Compose(bones);
     }
     private int bone(String name) { for (int i = 0; i < bones.length; i++) if (bones[i].name.equals(name)) return i; throw new IllegalArgumentException("missing bone: " + name); }
     JsonObject clip(String name) {
         var overrides = data.getAsJsonObject("behavior_clips");
         return overrides != null && overrides.has(name) ? overrides.getAsJsonObject(name) : PoseChecks.obj(data.getAsJsonObject("clips"), name);
     }
+    private Clips.Clip readClip(String name) {
+        var cached = template.clips.get(name);
+        if (cached != null) return cached;
+        var parsed = Clips.read(clip(name), bones.length);
+        template.clips.put(name, parsed);
+        return parsed;
+    }
     void sample(String name, float t) { sample(name, t, 1); }
     /** With the share of a motion of two that falls to this one ({@link SkinGap#part}). */
     void sample(String name, float t, float part) {
         for (int i = 0; i < pose.length; i++) System.arraycopy(defaults[i], 0, pose[i], 0, 9);
-        var clip = Clips.read(clip(name), bones.length);
+        var clip = readClip(name);
         SkinGap.sample(ways(clip), clip, t, part, defaults, pose); compose(); updateFeatures();
     }
     private Map<String, Clips.Clip> ways(Clips.Clip clip) {
         var ways = new HashMap<String, Clips.Clip>();
-        for (var way : new String[]{clip.pair.still(), clip.pair.lively()}) if (!way.isEmpty()) ways.put(way, Clips.read(clip(way), bones.length));
+        for (var way : new String[]{clip.pair.still(), clip.pair.lively()}) if (!way.isEmpty()) ways.put(way, readClip(way));
         return ways;
     }
     /** Another body this one does something to: its clip on the same clock, its size and where it stands (model units, degrees). */
@@ -105,17 +180,9 @@ final class OfflineModel implements Overlays.Contact {
     }
     public void compose() { compose.world(pose, world, -1, 1, null); }
     /** How far a point is off the body of this form at rest. */
-    java.util.function.ToDoubleFunction<Vector3f> restSkin() {
-        var parts = data.getAsJsonArray("parts"); int n = parts.size(); var names = new String[n]; var starts = new int[n]; var counts = new int[n];
-        for (int i = 0; i < n; i++) { var p = parts.get(i).getAsJsonObject(); names[i] = p.get("name").getAsString(); starts[i] = p.get("start").getAsInt(); counts[i] = p.get("count").getAsInt(); }
-        return HairSim.skin(vertices, bindings, names, starts, counts);
-    }
+    java.util.function.ToDoubleFunction<Vector3f> restSkin() { return template.restSkin; }
     /** The hard things this form wears or lives in, or null. */
-    RigidParts rigid() {
-        var parts = data.getAsJsonArray("parts"); int n = parts.size(); var names = new String[n]; var starts = new int[n]; var counts = new int[n];
-        for (int i = 0; i < n; i++) { var p = parts.get(i).getAsJsonObject(); names[i] = p.get("name").getAsString(); starts[i] = p.get("start").getAsInt(); counts[i] = p.get("count").getAsInt(); }
-        return RigidParts.of(id, names, starts, counts, bindings, vertices, bones);
-    }
+    RigidParts rigid() { return RigidParts.of(id, template.partNames, template.partStarts, template.partCounts, bindings, vertices, bones); }
     private void updateFeatures() { Compose.features(bones, world, featureTransforms, featureInverse); }
     Vector3f skin(int index) { var p = new Vector3f(); Skin.base(index, p, scratch, vertices, bindings, world, null, 0, null, features, featureTransforms); return p; }
     public float minimumY() { float min = Float.POSITIVE_INFINITY; for (int i : floor) min = Math.min(min, skin(i).y); return min; }

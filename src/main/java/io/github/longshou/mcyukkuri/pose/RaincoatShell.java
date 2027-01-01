@@ -266,6 +266,8 @@ public final class RaincoatShell {
     private final Snapshot own = new Snapshot();
     private float[] mesh = new float[2400 * TRIANGLE];
     private int length, cloth;
+    private float[] clothBounds;
+    private boolean clothBoundsReady;
     private float floor, minFloorY, chin;
     float hem, widest;
     float axisX, axisZ, opening, cape, openingAngle, ceiling, unit;
@@ -568,7 +570,7 @@ public final class RaincoatShell {
     }
 
     private boolean wrap(LeashRing.Skin skin, Matrix4f root, IntPredicate shown, boolean prop, Snapshot target, boolean writeTriangles) {
-        if (writeTriangles) length = 0;
+        if (writeTriangles) { length = 0; clothBoundsReady = false; }
         if (!shape(skin, root, shown, prop, target)) { swing = null; tuck = 0; return false; }
         emit(target, writeTriangles, skin, shown);
         swing = null;
@@ -1714,6 +1716,7 @@ public final class RaincoatShell {
         if (posed.y < floor + (PAD + CAPE_OUT) * unit) return Float.NaN;
         var point = new Vector3f(posed);
         bend.straighten(point);
+        if (point.y > ceiling - .3f * unit) return Float.NaN; // under the hat
         float centre = Math.min(point.y, cape + 2 * unit);
         var from = new Vector3f(axisX, centre, axisZ);
         if (point.z < opening && point.y > edge((float) Math.atan2(point.x - axisX, axisZ - point.z))) return Float.NaN;
@@ -1722,9 +1725,53 @@ public final class RaincoatShell {
         float far = ray.length(), best = Float.NaN;
         if (far < 1e-4f) return Float.NaN;
         ray.div(far);
-        for (int i = 0; i < cloth; i += TRIANGLE) {
-            if (point.y > ceiling - .3f * unit) return Float.NaN; // under the hat
-            float hit = Intersectionf.intersectRayTriangle(from.x, from.y, from.z, ray.x, ray.y, ray.z, mesh[i], mesh[i + 1], mesh[i + 2],
+        int tris = cloth / TRIANGLE;
+        if (!clothBoundsReady) {
+            if (clothBounds == null || clothBounds.length < tris * 6) clothBounds = new float[tris * 6];
+            for (int t = 0, i = 0, b = 0; t < tris; t++, i += TRIANGLE, b += 6) {
+                float x0 = mesh[i], y0 = mesh[i + 1], z0 = mesh[i + 2];
+                float x1 = mesh[i + 8], y1 = mesh[i + 9], z1 = mesh[i + 10];
+                float x2 = mesh[i + 16], y2 = mesh[i + 17], z2 = mesh[i + 18];
+                float eps = 1e-4f;
+                clothBounds[b] = Math.min(x0, Math.min(x1, x2)) - eps;
+                clothBounds[b + 1] = Math.max(x0, Math.max(x1, x2)) + eps;
+                clothBounds[b + 2] = Math.min(y0, Math.min(y1, y2)) - eps;
+                clothBounds[b + 3] = Math.max(y0, Math.max(y1, y2)) + eps;
+                clothBounds[b + 4] = Math.min(z0, Math.min(z1, z2)) - eps;
+                clothBounds[b + 5] = Math.max(z0, Math.max(z1, z2)) + eps;
+            }
+            clothBoundsReady = true;
+        }
+        float invX = Math.abs(ray.x) > 1e-8f ? 1f / ray.x : Float.POSITIVE_INFINITY;
+        float invY = Math.abs(ray.y) > 1e-8f ? 1f / ray.y : Float.POSITIVE_INFINITY;
+        float invZ = Math.abs(ray.z) > 1e-8f ? 1f / ray.z : Float.POSITIVE_INFINITY;
+        float fx = from.x, fy = from.y, fz = from.z, rx = ray.x, ry = ray.y, rz = ray.z;
+        for (int t = 0, i = 0, b = 0; t < tris; t++, i += TRIANGLE, b += 6) {
+            float minX = clothBounds[b], maxX = clothBounds[b + 1];
+            float minY = clothBounds[b + 2], maxY = clothBounds[b + 3];
+            float minZ = clothBounds[b + 4], maxZ = clothBounds[b + 5];
+            float tmin, tmax;
+            if (invX == Float.POSITIVE_INFINITY) {
+                if (fx < minX || fx > maxX) continue;
+                tmin = 0; tmax = Float.POSITIVE_INFINITY;
+            } else {
+                float tx1 = (minX - fx) * invX, tx2 = (maxX - fx) * invX;
+                tmin = Math.min(tx1, tx2); tmax = Math.max(tx1, tx2);
+            }
+            if (invY == Float.POSITIVE_INFINITY) {
+                if (fy < minY || fy > maxY) continue;
+            } else {
+                float ty1 = (minY - fy) * invY, ty2 = (maxY - fy) * invY;
+                tmin = Math.max(tmin, Math.min(ty1, ty2)); tmax = Math.min(tmax, Math.max(ty1, ty2));
+            }
+            if (invZ == Float.POSITIVE_INFINITY) {
+                if (fz < minZ || fz > maxZ) continue;
+            } else {
+                float tz1 = (minZ - fz) * invZ, tz2 = (maxZ - fz) * invZ;
+                tmin = Math.max(tmin, Math.min(tz1, tz2)); tmax = Math.min(tmax, Math.max(tz1, tz2));
+            }
+            if (tmax < tmin || tmax <= 0 || tmax <= best) continue;
+            float hit = Intersectionf.intersectRayTriangle(fx, fy, fz, rx, ry, rz, mesh[i], mesh[i + 1], mesh[i + 2],
                     mesh[i + 8], mesh[i + 9], mesh[i + 10], mesh[i + 16], mesh[i + 17], mesh[i + 18], 1e-7f);
             if (hit > 0 && !(hit <= best)) best = hit;
         }

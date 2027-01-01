@@ -109,9 +109,13 @@ final class SqueezeDeformTest {
         }
     }
 
-    private record ModelGeom(String name, SqueezeDeform.Frame frame, List<float[]> skinFront, List<float[]> hairFront) {}
+    private record FacePart(String name, List<float[]> tris) {}
+    private record ModelGeom(String name, boolean house, SqueezeDeform.Frame frame, List<float[]> skinFront, List<float[]> hairFront,
+            List<float[]> bodyAll, List<float[]> bodyFront, List<FacePart> faceParts) {}
+    private static List<ModelGeom> cachedModels;
 
     private static List<ModelGeom> loadAll24Models() throws IOException {
+        if (cachedModels != null) return cachedModels;
         Path dir = Path.of("src/main/resources/assets/mcyukkuri/yukkuri");
         if (!Files.isDirectory(dir)) {
             Path cur = Path.of("").toAbsolutePath();
@@ -130,85 +134,27 @@ final class SqueezeDeformTest {
         List<ModelGeom> models = new ArrayList<>(24);
         for (Path file : files) {
             var root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            boolean house = root.has("house") && root.get("house").getAsBoolean();
             var vertsArr = root.getAsJsonArray("vertices");
             float[] verts = new float[vertsArr.size()];
             for (int i = 0; i < verts.length; i++) verts[i] = vertsArr.get(i).getAsFloat();
             float minX = Float.POSITIVE_INFINITY, maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
             List<float[]> skinFront = new ArrayList<>();
             List<float[]> hairFront = new ArrayList<>();
-            for (var el : root.getAsJsonArray("parts")) {
-                var p = el.getAsJsonObject();
-                String name = p.get("name").getAsString();
-                if (p.has("anatomy") && !p.get("anatomy").getAsString().isEmpty()) continue;
-                int start = p.get("start").getAsInt();
-                int count = p.get("count").getAsInt();
-                boolean isBody = name.contains("body_surface");
-                boolean isHair = !isBody && !name.startsWith("face_") && !name.contains("puff")
-                        && (name.contains("hair") || name.contains("bang") || name.contains("braid")
-                        || name.contains("side_lock") || name.contains("back_lock") || name.contains("cap"));
-                if (!isBody && !isHair) continue;
-                for (int i = start; i < start + count; i += 3) {
-                    int k0 = i * 8, k1 = (i + 1) * 8, k2 = (i + 2) * 8;
-                    float[] tri = {
-                            verts[k0], verts[k0 + 1], verts[k0 + 2],
-                            verts[k1], verts[k1 + 1], verts[k1 + 2],
-                            verts[k2], verts[k2 + 1], verts[k2 + 2]
-                    };
-                    if (isBody) {
-                        for (int j = 0; j < 9; j += 3) {
-                            minX = Math.min(minX, tri[j]);
-                            maxX = Math.max(maxX, tri[j]);
-                            maxY = Math.max(maxY, tri[j + 1]);
-                        }
-                    }
-                    float nz = (tri[3] - tri[0]) * (tri[7] - tri[1]) - (tri[4] - tri[1]) * (tri[6] - tri[0]);
-                    if (nz >= 0f) continue;
-                    if (isBody) skinFront.add(tri); else hairFront.add(tri);
-                }
-            }
-            assertFalse(skinFront.isEmpty(), file.getFileName() + " must have front body_surface triangles");
-            var frame = new SqueezeDeform.Frame(Math.max(Math.abs(minX), Math.abs(maxX)), maxY * 0.5f);
-            models.add(new ModelGeom(file.getFileName().toString(), frame, skinFront, hairFront));
-        }
-        return models;
-    }
-
-    @Test void all24ModelsSubdividedSkinIsWatertightAndFaceCardsStayInFront() throws IOException {
-        assertEquals(SqueezeDeform.SUBDIV_SKIN_EDGE_FRAC, SqueezeDeform.SUBDIV_FACE_EDGE_FRAC, 1e-6f);
-        Path dir = Path.of("src/main/resources/assets/mcyukkuri/yukkuri");
-        List<Path> files;
-        try (Stream<Path> s = Files.list(dir)) {
-            files = s.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().equals("badge_mounts.json"))
-                    .sorted().toList();
-        }
-        assertEquals(24, files.size());
-        var states = List.of(
-                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, -0.3f, 0f, 0f),
-                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0.5f, 0f, 0f),
-                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.0f, 0f, 0f),
-                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0f, 0f),
-                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 0.5f, 0f, 0f),
-                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0f),
-                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.55f, 0f),
-                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.08f, 0f, 0.55f)
-        );
-        for (Path file : files) {
-            var root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-            boolean house = root.has("house") && root.get("house").getAsBoolean();
-            var vertsArr = root.getAsJsonArray("vertices");
-            float[] verts = new float[vertsArr.size()];
-            for (int i = 0; i < verts.length; i++) verts[i] = vertsArr.get(i).getAsFloat();
-            float minX = Float.POSITIVE_INFINITY, maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
             List<float[]> bodyAll = new ArrayList<>();
             List<float[]> bodyFront = new ArrayList<>();
-            record FacePart(String name, List<float[]> tris) {}
             List<FacePart> faceParts = new ArrayList<>();
             for (var el : root.getAsJsonArray("parts")) {
                 var p = el.getAsJsonObject();
                 String name = p.get("name").getAsString();
+                boolean hasAnatomy = p.has("anatomy") && !p.get("anatomy").getAsString().isEmpty();
                 int start = p.get("start").getAsInt();
                 int count = p.get("count").getAsInt();
-                if (name.contains("body_surface")) {
+                boolean isBody = name.contains("body_surface");
+                boolean isHair = !hasAnatomy && !isBody && !name.startsWith("face_") && !name.contains("puff")
+                        && (name.contains("hair") || name.contains("bang") || name.contains("braid")
+                        || name.contains("side_lock") || name.contains("back_lock") || name.contains("cap"));
+                if (isBody) {
                     for (int i = start; i < start + count; i += 3) {
                         int k0 = i * 8, k1 = (i + 1) * 8, k2 = (i + 2) * 8;
                         float[] tri = {
@@ -223,6 +169,21 @@ final class SqueezeDeformTest {
                             maxY = Math.max(maxY, tri[j + 1]);
                         }
                         if (Math.min(tri[2], Math.min(tri[5], tri[8])) < -0.5f) bodyFront.add(tri);
+                        if (!hasAnatomy) {
+                            float nz = (tri[3] - tri[0]) * (tri[7] - tri[1]) - (tri[4] - tri[1]) * (tri[6] - tri[0]);
+                            if (nz < 0f) skinFront.add(tri);
+                        }
+                    }
+                } else if (isHair) {
+                    for (int i = start; i < start + count; i += 3) {
+                        int k0 = i * 8, k1 = (i + 1) * 8, k2 = (i + 2) * 8;
+                        float[] tri = {
+                                verts[k0], verts[k0 + 1], verts[k0 + 2],
+                                verts[k1], verts[k1 + 1], verts[k1 + 2],
+                                verts[k2], verts[k2 + 1], verts[k2 + 2]
+                        };
+                        float nz = (tri[3] - tri[0]) * (tri[7] - tri[1]) - (tri[4] - tri[1]) * (tri[6] - tri[0]);
+                        if (nz < 0f) hairFront.add(tri);
                     }
                 } else if (name.startsWith("face_")) {
                     List<float[]> tris = new ArrayList<>();
@@ -238,9 +199,30 @@ final class SqueezeDeformTest {
                     if (!tris.isEmpty()) faceParts.add(new FacePart(name, tris));
                 }
             }
+            assertFalse(skinFront.isEmpty(), file.getFileName() + " must have front body_surface triangles");
             var frame = new SqueezeDeform.Frame(Math.max(Math.abs(minX), Math.abs(maxX)), maxY * 0.5f);
+            models.add(new ModelGeom(file.getFileName().toString(), house, frame, skinFront, hairFront, bodyAll, bodyFront, faceParts));
+        }
+        return cachedModels = models;
+    }
+
+    @Test void all24ModelsSubdividedSkinIsWatertightAndFaceCardsStayInFront() throws IOException {
+        assertEquals(SqueezeDeform.SUBDIV_SKIN_EDGE_FRAC, SqueezeDeform.SUBDIV_FACE_EDGE_FRAC, 1e-6f);
+        var states = List.of(
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, -0.3f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 0.5f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.0f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, -0.3f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 0.5f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.0f, 0f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.GRIP, 1.08f, 0.55f, 0f),
+                new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, 1.08f, 0f, 0.55f)
+        );
+        for (var m : loadAll24Models()) {
+            boolean house = m.house;
+            var frame = m.frame;
             float maxEdge = SqueezeDeform.skinSubdivEdge(frame);
-            var subBody = subdivide(bodyAll, maxEdge);
+            var subBody = subdivide(m.bodyAll, maxEdge);
             // Watertightness: every directed edge in the subdivided closed body mesh matches its reverse exactly.
             var edges = new java.util.HashMap<String, Integer>();
             for (var t : subBody) {
@@ -255,12 +237,12 @@ final class SqueezeDeformTest {
                 int arrow = entry.getKey().indexOf("->");
                 String rev = entry.getKey().substring(arrow + 2) + "->" + entry.getKey().substring(0, arrow);
                 assertEquals(entry.getValue(), edges.getOrDefault(rev, 0),
-                        file.getFileName() + " body mesh T-junction/gap at " + entry.getKey());
+                        m.name + " body mesh T-junction/gap at " + entry.getKey());
             }
-            var subFront = subdivide(bodyFront, maxEdge);
+            var subFront = subdivide(m.bodyFront, maxEdge);
             record SubFace(String name, List<float[]> tris) {}
-            List<SubFace> subFaces = new ArrayList<>(faceParts.size());
-            for (var fp : faceParts) subFaces.add(new SubFace(fp.name, subdivide(fp.tris, maxEdge)));
+            List<SubFace> subFaces = new ArrayList<>(m.faceParts.size());
+            for (var fp : m.faceParts) subFaces.add(new SubFace(fp.name, subdivide(fp.tris, maxEdge)));
             for (var state : states) {
                 var warpedSkin = warpTris(subFront, state, frame);
                 for (var fp : subFaces) {
@@ -289,7 +271,7 @@ final class SqueezeDeformTest {
                     }
                     float worst = worstPenetration(facePts, warpedSkin);
                     assertTrue(worst >= -1e-4f,
-                            file.getFileName() + " " + fp.name + " behind skin under " + state + " worst=" + worst);
+                            m.name + " " + fp.name + " behind skin under " + state + " worst=" + worst);
                 }
             }
         }
@@ -377,16 +359,66 @@ final class SqueezeDeformTest {
         return worst;
     }
 
+    private static final class TriGrid {
+        final List<float[]> tris;
+        final float x0, x1, y0, y1, invW, invH;
+        final float[] det;
+        final List<Integer>[] bins;
+        @SuppressWarnings("unchecked")
+        TriGrid(List<float[]> tris) {
+            this.tris = tris;
+            float bx0 = Float.POSITIVE_INFINITY, bx1 = Float.NEGATIVE_INFINITY;
+            float by0 = Float.POSITIVE_INFINITY, by1 = Float.NEGATIVE_INFINITY;
+            int n = tris.size();
+            float[] minx = new float[n], maxx = new float[n], miny = new float[n], maxy = new float[n];
+            det = new float[n];
+            for (int i = 0; i < n; i++) {
+                var t = tris.get(i);
+                minx[i] = Math.min(t[0], Math.min(t[3], t[6]));
+                maxx[i] = Math.max(t[0], Math.max(t[3], t[6]));
+                miny[i] = Math.min(t[1], Math.min(t[4], t[7]));
+                maxy[i] = Math.max(t[1], Math.max(t[4], t[7]));
+                det[i] = (t[3] - t[0]) * (t[7] - t[1]) - (t[4] - t[1]) * (t[6] - t[0]);
+                bx0 = Math.min(bx0, minx[i]); bx1 = Math.max(bx1, maxx[i]);
+                by0 = Math.min(by0, miny[i]); by1 = Math.max(by1, maxy[i]);
+            }
+            x0 = bx0; x1 = bx1; y0 = by0; y1 = by1;
+            invW = GRID / Math.max(1e-4f, (x1 - x0) + 1e-4f);
+            invH = GRID / Math.max(1e-4f, (y1 - y0) + 1e-4f);
+            bins = new List[GRID * GRID];
+            for (int i = 0; i < n; i++) {
+                if (Math.abs(det[i]) < 1e-6f) continue;
+                int ix0 = Math.clamp((int) ((minx[i] - x0) * invW), 0, GRID - 1);
+                int ix1 = Math.clamp((int) ((maxx[i] - x0) * invW), 0, GRID - 1);
+                int iy0 = Math.clamp((int) ((miny[i] - y0) * invH), 0, GRID - 1);
+                int iy1 = Math.clamp((int) ((maxy[i] - y0) * invH), 0, GRID - 1);
+                for (int ix = ix0; ix <= ix1; ix++) for (int iy = iy0; iy <= iy1; iy++) {
+                    int key = ix * GRID + iy;
+                    if (bins[key] == null) bins[key] = new ArrayList<>();
+                    bins[key].add(i);
+                }
+            }
+        }
+        List<Integer> cell(float px, float py) {
+            if (px < x0 || px > x1 || py < y0 || py > y1) return null;
+            return bins[Math.clamp((int) ((px - x0) * invW), 0, GRID - 1) * GRID + Math.clamp((int) ((py - y0) * invH), 0, GRID - 1)];
+        }
+    }
+
     private static List<float[]> restCoveredHairPoints(List<float[]> hairFront, List<float[]> skinTris) {
         List<float[]> pts = new ArrayList<>();
+        if (skinTris.isEmpty()) return pts;
+        var grid = new TriGrid(skinTris);
         // Sample hair vertices strictly in front of the FRONTMOST rest skin triangle (avoids rear skin folds occluding inside-head verts).
         for (var ht : hairFront) {
             for (int k = 0; k < 9; k += 3) {
                 float px = ht[k], py = ht[k + 1], hz = ht[k + 2];
+                var cell = grid.cell(px, py);
+                if (cell == null) continue;
                 float minGap = Float.POSITIVE_INFINITY;
-                for (var st : skinTris) {
-                    float d = (st[3] - st[0]) * (st[7] - st[1]) - (st[4] - st[1]) * (st[6] - st[0]);
-                    if (Math.abs(d) < 1e-6f) continue;
+                for (int ti : cell) {
+                    var st = skinTris.get(ti);
+                    float d = grid.det[ti];
                     float u = ((px - st[0]) * (st[7] - st[1]) - (py - st[1]) * (st[6] - st[0])) / d;
                     float v = ((st[3] - st[0]) * (py - st[1]) - (st[4] - st[1]) * (px - st[0])) / d;
                     if (u < 0f || v < 0f || u + v > 1f) continue;
@@ -468,20 +500,25 @@ final class SqueezeDeformTest {
             // Collect interior points of rest coarse skin triangles covered by hair triangles.
             record SkinPair(float[] pt, float[] hairTri) {}
             List<SkinPair> innerPairs = new ArrayList<>();
-            for (var st : m.skinFront) {
-                for (var b : innerBarys) {
-                    float w = 1f - b[0] - b[1];
-                    float px = st[0] * w + st[3] * b[0] + st[6] * b[1];
-                    float py = st[1] * w + st[4] * b[0] + st[7] * b[1];
-                    float pz = st[2] * w + st[5] * b[0] + st[8] * b[1];
-                    for (var ht : subHair) {
-                        float d = (ht[3] - ht[0]) * (ht[7] - ht[1]) - (ht[4] - ht[1]) * (ht[6] - ht[0]);
-                        if (Math.abs(d) < 1e-6f) continue;
-                        float u = ((px - ht[0]) * (ht[7] - ht[1]) - (py - ht[1]) * (ht[6] - ht[0])) / d;
-                        float v = ((ht[3] - ht[0]) * (py - ht[1]) - (ht[4] - ht[1]) * (px - ht[0])) / d;
-                        if (u < 0f || v < 0f || u + v > 1f) continue;
-                        float hz = ht[2] * (1f - u - v) + ht[5] * u + ht[8] * v;
-                        if (pz - hz > 1e-3f && pz - hz < 2.0f) innerPairs.add(new SkinPair(new float[]{px, py, pz}, ht));
+            if (!subHair.isEmpty()) {
+                var hairGrid = new TriGrid(subHair);
+                for (var st : m.skinFront) {
+                    for (var b : innerBarys) {
+                        float w = 1f - b[0] - b[1];
+                        float px = st[0] * w + st[3] * b[0] + st[6] * b[1];
+                        float py = st[1] * w + st[4] * b[0] + st[7] * b[1];
+                        float pz = st[2] * w + st[5] * b[0] + st[8] * b[1];
+                        var cell = hairGrid.cell(px, py);
+                        if (cell == null) continue;
+                        for (int hi : cell) {
+                            var ht = subHair.get(hi);
+                            float d = hairGrid.det[hi];
+                            float u = ((px - ht[0]) * (ht[7] - ht[1]) - (py - ht[1]) * (ht[6] - ht[0])) / d;
+                            float v = ((ht[3] - ht[0]) * (py - ht[1]) - (ht[4] - ht[1]) * (px - ht[0])) / d;
+                            if (u < 0f || v < 0f || u + v > 1f) continue;
+                            float hz = ht[2] * (1f - u - v) + ht[5] * u + ht[8] * v;
+                            if (pz - hz > 1e-3f && pz - hz < 2.0f) innerPairs.add(new SkinPair(new float[]{px, py, pz}, ht));
+                        }
                     }
                 }
             }

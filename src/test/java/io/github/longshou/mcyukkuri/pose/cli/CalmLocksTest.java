@@ -45,23 +45,19 @@ class CalmLocksTest {
     }
 
     /** One body of a pair in its clip, the other straight before it: the bones of the frame a film draws. */
-    private static JsonArray frame(Body own, Body other, String clip, float seconds, float scale, float otherScale, float distance) throws Exception {
+    private static Matrix4f[] frame(Body own, Body other, String clip, float seconds, float scale, float otherScale, float distance) throws Exception {
         String at = "[0,0," + distance + "]";
-        return RenderPose.run(assets, JsonParser.parseString("{op:render,id:'" + own.id + "',action:" + clip + ",time:" + seconds + ",clock:" + seconds + ",expression:neutral,scale:" + scale
-                + ",size:" + scale / otherScale + ",approach:{id:'" + other.id + "',action:" + clip + ",time:" + seconds + ",scale:" + otherScale + ",yaw:180,offset:" + at + "}}").getAsJsonObject()).getAsJsonArray("world");
-    }
-
-    private static Matrix4f world(JsonArray frame, int bone) {
-        var rows = frame.get(bone).getAsJsonArray();
-        var columns = new float[16];
-        columns[15] = 1;
-        for (int i = 0; i < rows.size(); i++) columns[i % 4 * 4 + i / 4] = rows.get(i).getAsFloat();
-        return new Matrix4f().set(columns);
+        var req = JsonParser.parseString("{op:render,id:'" + own.id + "',action:" + clip + ",time:" + seconds + ",clock:" + seconds + ",expression:neutral,scale:" + scale
+                + ",vertexFormat:float32le,size:" + scale / otherScale + ",approach:{id:'" + other.id + "',action:" + clip + ",time:" + seconds + ",scale:" + otherScale + ",yaw:180,offset:" + at + "}}").getAsJsonObject();
+        var world = RenderPose.drawFrame(assets, req).world();
+        var copy = new Matrix4f[world.length];
+        for (int i = 0; i < world.length; i++) copy[i] = new Matrix4f(world[i]);
+        return copy;
     }
 
     /** How far the lock ends go in the clip (model units, the farther one) as the head sees them, and how far the head itself goes there. */
     private static float[] paths(Body own, Body other, String clip, float duration, float scale, float otherScale, float distance) throws Exception {
-        var frames = new ArrayList<JsonArray>();
+        var frames = new ArrayList<Matrix4f[]>();
         for (int i = 0; i <= duration * FPS; i++) frames.add(frame(own, other, clip, i / (float) FPS, scale, otherScale, distance));
         float lock = 0, head = 0;
         for (String side : List.of("left", "right")) {
@@ -70,9 +66,9 @@ class CalmLocksTest {
             var ends = new ArrayList<Vector3f>();
             var skulls = new ArrayList<Vector3f>();
             for (var frame : frames) {
-                var skullAt = world(frame, skull);
+                var skullAt = new Matrix4f(frame[skull]);
                 skulls.add(skullAt.transformPosition(new Vector3f(pivot)));
-                ends.add(skullAt.invert().transformPosition(world(frame, tip).transformPosition(new Vector3f(pivot))));
+                ends.add(skullAt.invert().transformPosition(frame[tip].transformPosition(new Vector3f(pivot))));
             }
             lock = Math.max(lock, length(ends));
             head = Math.max(head, length(skulls));
@@ -86,14 +82,20 @@ class CalmLocksTest {
         return length;
     }
 
+    private static void release(Body body) {
+        try { RenderPose.run(assets, JsonParser.parseString("{op:release,id:'" + body.id + "'}").getAsJsonObject()); } catch (Exception ignored) {}
+    }
+
     @Test void theLocksOfAStillParentHangStill() throws Exception {
         // The newborn does the rubbing and she only leans to it: solved on the clip of two alike, her locks swung the whole rub on a head that did not.
         for (String model : List.of("reimu", "patchouli")) {
             var parent = body(model);
             var young = body("reimu");
-            var paths = paths(parent, young, "cheek_rub", 5.2f, 1, .15f, -8.16f);
-            System.out.printf("CalmLocks %s with a newborn: lock end %.2f, head %.2f%n", model, paths[0], paths[1]);
-            assertTrue(paths[0] < .3f * paths[1], model + ": her lock goes " + paths[0] + " while her head goes " + paths[1]);
+            try {
+                var paths = paths(parent, young, "cheek_rub", 5.2f, 1, .15f, -8.16f);
+                System.out.printf("CalmLocks %s with a newborn: lock end %.2f, head %.2f%n", model, paths[0], paths[1]);
+                assertTrue(paths[0] < .3f * paths[1], model + ": her lock goes " + paths[0] + " while her head goes " + paths[1]);
+            } finally { release(parent); release(young); }
         }
     }
 

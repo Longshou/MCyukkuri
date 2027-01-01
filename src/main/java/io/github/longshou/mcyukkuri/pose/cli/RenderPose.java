@@ -929,6 +929,17 @@ final class RenderPose implements Overlays.Contact {
         return reviewActor;
     }
 
+    /** Single-actor draw returning raw vertex floats and live world matrices without JSON vertex expansion. */
+    static DrawnFrame drawFrame(Path assets, JsonObject request) throws IOException {
+        String id = request.get("id").getAsString();
+        var model = registered(id);
+        model.besides.clear();
+        if (request.has("beside")) for (var raw : request.getAsJsonArray("beside")) model.besides.add(registered(raw.getAsJsonObject().get("id").getAsString()));
+        var drawn = model.draw(request, null);
+        return new DrawnFrame(drawn.vertices(), model.world);
+    }
+    record DrawnFrame(float[] vertices, Matrix4f[] world) {}
+
     static JsonObject run(Path assets,JsonObject request) throws IOException {
         if(request.get("op").getAsString().equals("register")){
             String id=Integer.toString(++serial);

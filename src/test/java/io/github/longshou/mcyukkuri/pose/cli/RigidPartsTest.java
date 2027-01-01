@@ -85,6 +85,7 @@ class RigidPartsTest {
             var model2 = new OfflineModel(assets(), form);
             var hand = new StruggleLimbs(form, model2.bones, model2.vertices, model2.bindings, 5, model2.restSkin());
             var held = new StruggleLimbs.Held(4);
+            var carried = model2.rigid();
             for (float strength : STRENGTHS) {
                 var squeeze = new SqueezeDeform.State(SqueezeDeform.Mode.CLAMP, strength, 0, 0);
                 for (int f = 0; f < 90; f += 9) {
@@ -92,8 +93,7 @@ class RigidPartsTest {
                     held.step(f / 30.0, new SqueezeStruggle.Motion(strength, false, true), 1, true);
                     hand.pose(model2.pose, model2.world, model2.compose, held, squeeze, frame, List.of(), null);
                     model2.compose();
-                    var carried = model2.rigid();
-                    carried.pose((v, p) -> carry(model2, squeeze, frame, v, p), null);
+                    carried.pose((v, p) -> RigidPartsTest.carry(model2, squeeze, frame, v, p), null);
                     assertUnbent(model2, carried, null, form + " struggle " + strength + " frame " + f);
                 }
             }
@@ -117,21 +117,26 @@ class RigidPartsTest {
     }
 
     /** How far beyond what houses her a body point lies, seen from her middle, when it lay inside at rest. */
-    private static float through(Vector3f middle, Vector3f point, List<Vector3f[]> walls) {
-        var ray = new Vector3f(point).sub(middle);
-        float far = ray.length(), near = Float.MAX_VALUE;
-        ray.div(far);
-        for (var wall : walls) {
-            var one = new Vector3f(wall[1]).sub(wall[0]);
-            var two = new Vector3f(wall[2]).sub(wall[0]);
-            var p = new Vector3f(ray).cross(two);
-            float det = one.dot(p);
+    private static float through(Vector3f middle, Vector3f point, float[] walls) {
+        float rx = point.x - middle.x, ry = point.y - middle.y, rz = point.z - middle.z;
+        float far = (float) Math.sqrt(rx * rx + ry * ry + rz * rz), near = Float.MAX_VALUE;
+        rx /= far; ry /= far; rz /= far;
+        float mx = middle.x, my = middle.y, mz = middle.z;
+        for (int i = 0; i < walls.length; i += 9) {
+            float ax = walls[i], ay = walls[i + 1], az = walls[i + 2];
+            float e1x = walls[i + 3] - ax, e1y = walls[i + 4] - ay, e1z = walls[i + 5] - az;
+            float e2x = walls[i + 6] - ax, e2y = walls[i + 7] - ay, e2z = walls[i + 8] - az;
+            float px = ry * e2z - rz * e2y, py = rz * e2x - rx * e2z, pz = rx * e2y - ry * e2x;
+            float det = e1x * px + e1y * py + e1z * pz;
             if (Math.abs(det) < 1e-9f) continue;
-            var s = new Vector3f(middle).sub(wall[0]);
-            float u = s.dot(p) / det;
-            var q = s.cross(one);
-            float v = ray.dot(q) / det, t = two.dot(q) / det;
-            if (u >= 0 && v >= 0 && u + v <= 1 && t > 0) near = Math.min(near, t);
+            float sx = mx - ax, sy = my - ay, sz = mz - az;
+            float u = (sx * px + sy * py + sz * pz) / det;
+            if (u < 0 || u > 1) continue;
+            float qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+            float v = (rx * qx + ry * qy + rz * qz) / det;
+            if (v < 0 || u + v > 1) continue;
+            float t = (e2x * qx + e2y * qy + e2z * qz) / det;
+            if (t > 0 && t < near) near = t;
         }
         return near == Float.MAX_VALUE ? 0 : far - near;
     }
@@ -146,22 +151,31 @@ class RigidPartsTest {
             for (int v : model.floor) { low.min(rest(model, v)); high.max(rest(model, v)); }
             var middle = low.add(high).mul(.5f);
             var inside = new ArrayList<Integer>();
-            var walls = new ArrayList<Vector3f[]>();
-            for (int v = 0; v + 2 < model.bindings.length; v += 3)
-                if (rigid.holds(v)) walls.add(new Vector3f[]{rest(model, v), rest(model, v + 1), rest(model, v + 2)});
+            int wallCount = 0;
+            for (int v = 0; v + 2 < model.bindings.length; v += 3) if (rigid.holds(v)) wallCount++;
+            var walls = new float[wallCount * 9];
+            var wallVerts = new int[wallCount];
+            for (int v = 0, w = 0; v + 2 < model.bindings.length; v += 3) if (rigid.holds(v)) {
+                wallVerts[w] = v;
+                for (int k = 0; k < 3; k++) { int o = (v + k) * 8, wo = w * 9 + k * 3; walls[wo] = model.vertices[o]; walls[wo + 1] = model.vertices[o + 1]; walls[wo + 2] = model.vertices[o + 2]; }
+                w++;
+            }
             for (int i = 0; i < model.floor.size(); i += 2) if (through(middle, rest(model, model.floor.get(i)), walls) < -.3f) inside.add(model.floor.get(i));
             assertTrue(inside.size() > 100, form + " has " + inside.size() + " points inside");
             float loose = 0;
+            var drawn = new float[wallCount * 9];
+            var tmp = new Vector3f();
             for (var done : deformations(model)) {
                 if (done.stretch != null) continue;
                 model.sample(done.clip, done.time);
                 rigid.pose((v, p) -> carry(model, done.squeeze, frame, v, p), null);
-                var drawn = new ArrayList<Vector3f[]>();
-                for (int v = 0; v + 2 < model.bindings.length; v += 3) {
-                    if (!rigid.holds(v)) continue;
-                    var wall = new Vector3f[]{new Vector3f(), new Vector3f(), new Vector3f()};
-                    for (int k = 0; k < 3; k++) rigid.placed(v + k, wall[k]);
-                    drawn.add(wall);
+                for (int w = 0; w < wallCount; w++) {
+                    int v = wallVerts[w];
+                    for (int k = 0; k < 3; k++) {
+                        rigid.placed(v + k, tmp);
+                        int wo = w * 9 + k * 3;
+                        drawn[wo] = tmp.x; drawn[wo + 1] = tmp.y; drawn[wo + 2] = tmp.z;
+                    }
                 }
                 // Her middle goes with her piece: the rest point carried by the same move.
                 int held = 0;

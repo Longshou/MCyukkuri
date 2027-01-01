@@ -81,15 +81,16 @@ class HairPenetrationGateTest {
             for (int v : lockVertices) if (model.vertices[v * 8 + 1] >= ROOT_Y) drawn.put(v, point(model, v));
             if (!Boolean.getBoolean("hairgate.authored")) hair.apply(model.world, motion, clock);
             Compose.features(model.bones, model.world, model.featureTransforms, featureInverse);
-            var surface = new ArrayList<double[]>();
-            for (int i : body) {
-                var t = new double[9];
-                for (int c = 0; c < 3; c++) { var q = model.skin(i + c); t[c * 3] = q.x; t[c * 3 + 1] = q.y; t[c * 3 + 2] = q.z; }
-                surface.add(t);
+            var surface = new Surface(body.size());
+            for (int i = 0; i < body.size(); i++) {
+                int first = body.get(i);
+                var q0 = model.skin(first); var q1 = model.skin(first + 1); var q2 = model.skin(first + 2);
+                surface.set(i, q0.x, q0.y, q0.z, q1.x, q1.y, q1.z, q2.x, q2.y, q2.z);
             }
+            surface.finish();
             for (int v : lockVertices) {
                 var p = point(model, v);
-                double depth = depth(p.x, p.y, p.z, surface);
+                double depth = surface.depth(p.x, p.y, p.z);
                 low = Math.min(low, (float) p.y);
                 if (depth > worst) { worst = (float) depth; when = clock; height = (float) p.y; }
                 if (model.vertices[v * 8 + 1] >= ROOT_Y) rootWorst = Math.max(rootWorst, (float) depth);
@@ -100,55 +101,167 @@ class HairPenetrationGateTest {
         return new Result(worst, when, height, rootWorst, rootMove, zoneMove, low);
     }
 
+    /** Closed surface triangles with a 2D projected grid along the parity ray and per-triangle AABBs for exact distance queries. */
+    static final class Surface {
+        private static final double DX = 1, DY = .371390676354, DZ = .52911382;
+        private static final int GRID = 16;
+        final int count;
+        final double[] tris, box, uMin, uMax, vMin, vMax;
+        private double sMinX, sMaxX, sMinY, sMaxY, sMinZ, sMaxZ, gU0, gV0, invU, invV;
+        private int[][] cells;
+        private int[] cellCounts;
+        private final int[] tmpCounts = new int[GRID * GRID];
+        Surface(int count) {
+            this.count = count;
+            tris = new double[count * 9];
+            box = new double[count * 6];
+            uMin = new double[count]; uMax = new double[count];
+            vMin = new double[count]; vMax = new double[count];
+        }
+        void set(int i, double x0, double y0, double z0, double x1, double y1, double z1, double x2, double y2, double z2) {
+            int t = i * 9, b = i * 6;
+            tris[t] = x0; tris[t + 1] = y0; tris[t + 2] = z0;
+            tris[t + 3] = x1; tris[t + 4] = y1; tris[t + 5] = z1;
+            tris[t + 6] = x2; tris[t + 7] = y2; tris[t + 8] = z2;
+            box[b] = Math.min(x0, Math.min(x1, x2)); box[b + 1] = Math.max(x0, Math.max(x1, x2));
+            box[b + 2] = Math.min(y0, Math.min(y1, y2)); box[b + 3] = Math.max(y0, Math.max(y1, y2));
+            box[b + 4] = Math.min(z0, Math.min(z1, z2)); box[b + 5] = Math.max(z0, Math.max(z1, z2));
+            double p0u = y0 - x0 * DY, p1u = y1 - x1 * DY, p2u = y2 - x2 * DY;
+            double p0v = z0 - x0 * DZ, p1v = z1 - x1 * DZ, p2v = z2 - x2 * DZ;
+            uMin[i] = Math.min(p0u, Math.min(p1u, p2u)); uMax[i] = Math.max(p0u, Math.max(p1u, p2u));
+            vMin[i] = Math.min(p0v, Math.min(p1v, p2v)); vMax[i] = Math.max(p0v, Math.max(p1v, p2v));
+        }
+        void finish() {
+            sMinX = sMinY = sMinZ = gU0 = gV0 = Double.POSITIVE_INFINITY;
+            sMaxX = sMaxY = sMaxZ = Double.NEGATIVE_INFINITY;
+            double gU1 = Double.NEGATIVE_INFINITY, gV1 = Double.NEGATIVE_INFINITY;
+            for (int i = 0; i < count; i++) {
+                int b = i * 6;
+                sMinX = Math.min(sMinX, box[b]); sMaxX = Math.max(sMaxX, box[b + 1]);
+                sMinY = Math.min(sMinY, box[b + 2]); sMaxY = Math.max(sMaxY, box[b + 3]);
+                sMinZ = Math.min(sMinZ, box[b + 4]); sMaxZ = Math.max(sMaxZ, box[b + 5]);
+                gU0 = Math.min(gU0, uMin[i]); gU1 = Math.max(gU1, uMax[i]);
+                gV0 = Math.min(gV0, vMin[i]); gV1 = Math.max(gV1, vMax[i]);
+            }
+            invU = GRID / Math.max(1e-6, (gU1 - gU0) + 1e-6);
+            invV = GRID / Math.max(1e-6, (gV1 - gV0) + 1e-6);
+            if (cells == null) { cells = new int[GRID * GRID][]; cellCounts = new int[GRID * GRID]; }
+            java.util.Arrays.fill(cellCounts, 0);
+            java.util.Arrays.fill(tmpCounts, 0);
+            double eps = 1e-9;
+            for (int i = 0; i < count; i++) {
+                int iu0 = Math.clamp((int) ((uMin[i] - eps - gU0) * invU), 0, GRID - 1);
+                int iu1 = Math.clamp((int) ((uMax[i] + eps - gU0) * invU), 0, GRID - 1);
+                int iv0 = Math.clamp((int) ((vMin[i] - eps - gV0) * invV), 0, GRID - 1);
+                int iv1 = Math.clamp((int) ((vMax[i] + eps - gV0) * invV), 0, GRID - 1);
+                for (int iu = iu0; iu <= iu1; iu++) for (int iv = iv0; iv <= iv1; iv++) tmpCounts[iu * GRID + iv]++;
+            }
+            for (int k = 0; k < GRID * GRID; k++) if (cells[k] == null || cells[k].length < tmpCounts[k]) cells[k] = new int[Math.max(8, tmpCounts[k])];
+            for (int i = 0; i < count; i++) {
+                int iu0 = Math.clamp((int) ((uMin[i] - eps - gU0) * invU), 0, GRID - 1);
+                int iu1 = Math.clamp((int) ((uMax[i] + eps - gU0) * invU), 0, GRID - 1);
+                int iv0 = Math.clamp((int) ((vMin[i] - eps - gV0) * invV), 0, GRID - 1);
+                int iv1 = Math.clamp((int) ((vMax[i] + eps - gV0) * invV), 0, GRID - 1);
+                for (int iu = iu0; iu <= iu1; iu++) for (int iv = iv0; iv <= iv1; iv++) {
+                    int k = iu * GRID + iv;
+                    cells[k][cellCounts[k]++] = i;
+                }
+            }
+        }
+        double depth(double px, double py, double pz) {
+            if (px <= sMinX || px >= sMaxX || py <= sMinY || py >= sMaxY || pz <= sMinZ || pz >= sMaxZ) return 0;
+            double ru = py - px * DY, rv = pz - px * DZ;
+            int iu = (int) ((ru - gU0) * invU), iv = (int) ((rv - gV0) * invV);
+            if (iu < 0 || iu >= GRID || iv < 0 || iv >= GRID) return 0;
+            int key = iu * GRID + iv, n = cellCounts[key];
+            if (n == 0) return 0;
+            int[] bucket = cells[key];
+            int crossings = 0;
+            for (int j = 0; j < n; j++) {
+                int i = bucket[j];
+                if (ru < uMin[i] - 1e-9 || ru > uMax[i] + 1e-9 || rv < vMin[i] - 1e-9 || rv > vMax[i] + 1e-9) continue;
+                int b = i * 6;
+                if (px > box[b + 1]) continue;
+                int t = i * 9;
+                double x0 = tris[t], y0 = tris[t + 1], z0 = tris[t + 2];
+                double e1x = tris[t + 3] - x0, e1y = tris[t + 4] - y0, e1z = tris[t + 5] - z0;
+                double e2x = tris[t + 6] - x0, e2y = tris[t + 7] - y0, e2z = tris[t + 8] - z0;
+                double hx = DY * e2z - DZ * e2y, hy = DZ * e2x - DX * e2z, hz = DX * e2y - DY * e2x;
+                double det = e1x * hx + e1y * hy + e1z * hz;
+                if (Math.abs(det) <= 1e-12) continue;
+                double sx = px - x0, sy = py - y0, sz = pz - z0;
+                double u = (sx * hx + sy * hy + sz * hz) / det;
+                if (u < 0 || u > 1) continue;
+                double qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+                double v = (DX * qx + DY * qy + DZ * qz) / det;
+                if (v >= 0 && u + v <= 1 && (e2x * qx + e2y * qy + e2z * qz) / det > 1e-9) crossings++;
+            }
+            if ((crossings & 1) == 0) return 0;
+            double bestSq = Double.MAX_VALUE;
+            for (int i = 0; i < count; i++) {
+                int b = i * 6;
+                double dx = px < box[b] ? box[b] - px : px > box[b + 1] ? px - box[b + 1] : 0;
+                double dy = py < box[b + 2] ? box[b + 2] - py : py > box[b + 3] ? py - box[b + 3] : 0;
+                double dz = pz < box[b + 4] ? box[b + 4] - pz : pz > box[b + 5] ? pz - box[b + 5] : 0;
+                if (dx * dx + dy * dy + dz * dz >= bestSq) continue;
+                double d2 = distanceSq(px, py, pz, tris, i * 9);
+                if (d2 < bestSq) bestSq = d2;
+            }
+            return Math.sqrt(bestSq);
+        }
+    }
+
     /** Depth of a point inside the closed surface (nearest distance to it), 0 outside; parity of a ray's crossings decides. Triangles are 9 doubles. */
     static double depth(double px, double py, double pz, List<double[]> surface) {
         double dx = 1, dy = .371390676354, dz = .52911382;
         int crossings = 0;
-        double nearest = Double.MAX_VALUE;
         for (var t : surface) {
             double e1x = t[3] - t[0], e1y = t[4] - t[1], e1z = t[5] - t[2], e2x = t[6] - t[0], e2y = t[7] - t[1], e2z = t[8] - t[2];
             double hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x;
             double det = e1x * hx + e1y * hy + e1z * hz;
+            if (Math.abs(det) <= 1e-12) continue;
             double sx = px - t[0], sy = py - t[1], sz = pz - t[2];
-            if (Math.abs(det) > 1e-12) {
-                double u = (sx * hx + sy * hy + sz * hz) / det;
-                if (u >= 0 && u <= 1) {
-                    double qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
-                    double v = (dx * qx + dy * qy + dz * qz) / det;
-                    if (v >= 0 && u + v <= 1 && (e2x * qx + e2y * qy + e2z * qz) / det > 1e-9) crossings++;
-                }
-            }
-            nearest = Math.min(nearest, distance(px, py, pz, t));
+            double u = (sx * hx + sy * hy + sz * hz) / det;
+            if (u < 0 || u > 1) continue;
+            double qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+            double v = (dx * qx + dy * qy + dz * qz) / det;
+            if (v >= 0 && u + v <= 1 && (e2x * qx + e2y * qy + e2z * qz) / det > 1e-9) crossings++;
         }
-        return crossings % 2 == 1 ? nearest : 0;
+        if ((crossings & 1) == 0) return 0;
+        double nearestSq = Double.MAX_VALUE;
+        for (var t : surface) nearestSq = Math.min(nearestSq, distanceSq(px, py, pz, t, 0));
+        return Math.sqrt(nearestSq);
     }
 
     /** Distance from a point to a triangle (closest point by regions, after Ericson). */
-    static double distance(double px, double py, double pz, double[] t) {
-        double abx = t[3] - t[0], aby = t[4] - t[1], abz = t[5] - t[2], acx = t[6] - t[0], acy = t[7] - t[1], acz = t[8] - t[2];
-        double apx = px - t[0], apy = py - t[1], apz = pz - t[2];
+    static double distance(double px, double py, double pz, double[] t) { return Math.sqrt(distanceSq(px, py, pz, t, 0)); }
+
+    private static double distanceSq(double px, double py, double pz, double[] t, int o) {
+        double ax = t[o], ay = t[o + 1], az = t[o + 2], bx = t[o + 3], by = t[o + 4], bz = t[o + 5], cx = t[o + 6], cy = t[o + 7], cz = t[o + 8];
+        double abx = bx - ax, aby = by - ay, abz = bz - az, acx = cx - ax, acy = cy - ay, acz = cz - az;
+        double apx = px - ax, apy = py - ay, apz = pz - az;
         double d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
-        if (d1 <= 0 && d2 <= 0) return Math.sqrt(apx * apx + apy * apy + apz * apz);
-        double bpx = px - t[3], bpy = py - t[4], bpz = pz - t[5];
+        if (d1 <= 0 && d2 <= 0) return apx * apx + apy * apy + apz * apz;
+        double bpx = px - bx, bpy = py - by, bpz = pz - bz;
         double d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
-        if (d3 >= 0 && d4 <= d3) return Math.sqrt(bpx * bpx + bpy * bpy + bpz * bpz);
+        if (d3 >= 0 && d4 <= d3) return bpx * bpx + bpy * bpy + bpz * bpz;
         double vc = d1 * d4 - d3 * d2;
-        if (vc <= 0 && d1 >= 0 && d3 <= 0) { double w = d1 / (d1 - d3); return norm(apx - w * abx, apy - w * aby, apz - w * abz); }
-        double cpx = px - t[6], cpy = py - t[7], cpz = pz - t[8];
+        if (vc <= 0 && d1 >= 0 && d3 <= 0) { double w = d1 / (d1 - d3); return normSq(apx - w * abx, apy - w * aby, apz - w * abz); }
+        double cpx = px - cx, cpy = py - cy, cpz = pz - cz;
         double d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
-        if (d6 >= 0 && d5 <= d6) return Math.sqrt(cpx * cpx + cpy * cpy + cpz * cpz);
+        if (d6 >= 0 && d5 <= d6) return cpx * cpx + cpy * cpy + cpz * cpz;
         double vb = d5 * d2 - d1 * d6;
-        if (vb <= 0 && d2 >= 0 && d6 <= 0) { double w = d2 / (d2 - d6); return norm(apx - w * acx, apy - w * acy, apz - w * acz); }
+        if (vb <= 0 && d2 >= 0 && d6 <= 0) { double w = d2 / (d2 - d6); return normSq(apx - w * acx, apy - w * acy, apz - w * acz); }
         double va = d3 * d6 - d5 * d4;
         if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
             double w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-            return norm(bpx - w * (t[6] - t[3]), bpy - w * (t[7] - t[4]), bpz - w * (t[8] - t[5]));
+            return normSq(bpx - w * (cx - bx), bpy - w * (cy - by), bpz - w * (cz - bz));
         }
         double denom = 1 / (va + vb + vc), v = vb * denom, w = vc * denom;
-        return norm(apx - v * abx - w * acx, apy - v * aby - w * acy, apz - v * abz - w * acz);
+        return normSq(apx - v * abx - w * acx, apy - v * aby - w * acy, apz - v * abz - w * acz);
     }
 
-    private static double norm(double x, double y, double z) { return Math.sqrt(x * x + y * y + z * z); }
+    private static double normSq(double x, double y, double z) { return x * x + y * y + z * z; }
 
     private static Vector3d point(OfflineModel model, int vertex) { return new Vector3d(model.skin(vertex)); }
 

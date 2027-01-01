@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.longshou.mcyukkuri.pose.PresentationModels;
 import io.github.longshou.mcyukkuri.pose.RaincoatShell;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.Map;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
@@ -30,22 +32,38 @@ class RaincoatFitTest {
         }
     }
 
+    private static float[] readFloats(com.google.gson.JsonElement el) {
+        if (el.isJsonPrimitive()) {
+            var bytes = java.util.Base64.getDecoder().decode(el.getAsString());
+            var fb = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+            var out = new float[fb.remaining()];
+            fb.get(out);
+            return out;
+        }
+        var raw = el.getAsJsonArray();
+        var out = new float[raw.size()];
+        for (int i = 0; i < out.length; i++) out[i] = raw.get(i).getAsFloat();
+        return out;
+    }
+
     private static JsonObject frame(String clip, float time, JsonArray headwear, boolean bare, float belly) {
         var coat = new JsonObject();
         coat.add("accessories", headwear); coat.addProperty("bare", bare); coat.addProperty("measure", true);
         var request = new JsonObject();
         request.addProperty("action", clip); request.addProperty("time", time); request.addProperty("expression", "neutral");
-        request.addProperty("scale", 1); request.add("raincoat", coat);
+        request.addProperty("scale", 1); request.addProperty("vertexFormat", "float32le"); request.add("raincoat", coat);
         if (belly > 0) { var spec = new JsonObject(); spec.addProperty("amount", belly); spec.addProperty("contraction", 0); request.add("belly", spec); }
         return request;
     }
 
-    private static void covers(String where, JsonObject drawn) {
+    private static float[] covers(String where, JsonObject drawn) {
         var fit = drawn.getAsJsonObject("raincoat_fit");
         assertNotNull(fit, where + ": no coat");
         assertTrue(fit.get("out").getAsFloat() <= 0, where + ": " + fit);
         assertTrue(fit.get("strays").getAsFloat() <= 0, where + ": a limb beside its opening " + fit);
-        for (var value : drawn.getAsJsonArray("raincoat")) assertTrue(Float.isFinite(value.getAsFloat()), where + ": broken mesh");
+        var mesh = readFloats(drawn.get("raincoat"));
+        for (float value : mesh) assertTrue(Float.isFinite(value), where + ": broken mesh");
+        return mesh;
     }
 
     private static float minY(float[] mesh) {
@@ -54,11 +72,12 @@ class RaincoatFitTest {
         return low;
     }
 
+    private static Path assets() { return Path.of("src/main/resources/assets/mcyukkuri").toAbsolutePath(); }
     private static RenderPose loadPose(String id) throws IOException {
         var request = new JsonObject();
         request.add("model", read("yukkuri/" + id + ".json"));
-        request.add("fit", read("yukkuri_presentation/placement_fit.json").getAsJsonObject("models").get(id));
-        request.add("revision", read("yukkuri_presentation/motion_corrections.json").getAsJsonObject("models").get(id));
+        request.add("fit", PresentationModels.revision(assets(), "placement_fit", id));
+        request.add("revision", PresentationModels.revision(assets(), "motion_corrections", id));
         return new RenderPose(request);
     }
 
@@ -81,10 +100,7 @@ class RaincoatFitTest {
                     way.add(0); way.add(clip.equals("hop") && time < .6f ? 3f : 0f); way.add(-travel);
                     spec.addProperty("clock", clock); spec.add("travel", way); spec.addProperty("yaw", yaw); spec.addProperty("hangs", hangs);
                     var drawn = pose.draw(request, null);
-                    covers(id + " " + clip + "@" + time, drawn.data());
-                    var raw = drawn.data().getAsJsonArray("raincoat");
-                    var mesh = new float[raw.size()];
-                    for (int i = 0; i < mesh.length; i++) mesh[i] = raw.get(i).getAsFloat();
+                    var mesh = covers(id + " " + clip + "@" + time, drawn.data());
                     assertTrue(minY(mesh) >= minY(drawn.vertices()) - .05f, id + " " + clip + "@" + time + ": coat below floor");
                 }
             }
@@ -99,17 +115,13 @@ class RaincoatFitTest {
 
     @Test
     void sidelocksHangOverTheCoatAndTheFaceStaysFree() throws IOException {
-        var request = new JsonObject();
-        request.add("model", read("yukkuri/reimu.json"));
-        request.add("fit", read("yukkuri_presentation/placement_fit.json").getAsJsonObject("models").get("reimu"));
-        request.add("revision", read("yukkuri_presentation/motion_corrections.json").getAsJsonObject("models").get("reimu"));
-        var pose = new RenderPose(request);
+        var pose = loadPose("reimu");
         var headwear = new JsonArray(); headwear.add("bow_");
         var plain = frame("idle", 0, headwear, false, 0); plain.remove("raincoat");
         var worn = pose.draw(frame("idle", 0, headwear, false, 0), null);
         assertEquals(0, worn.data().getAsJsonObject("raincoat_fit").get("sunk").getAsFloat(), 1e-4f, "no lock sinks into the cloth");
         float[] after = worn.vertices(), before = pose.draw(plain, null).vertices();
-        for (var raw : request.getAsJsonObject("model").getAsJsonArray("parts")) {
+        for (var raw : pose.data.getAsJsonArray("parts")) {
             var part = raw.getAsJsonObject(); String name = part.get("name").getAsString();
             int first = part.get("start").getAsInt() * FLOATS, end = first + part.get("count").getAsInt() * FLOATS;
             float out = 0, moved = 0;
@@ -135,9 +147,7 @@ class RaincoatFitTest {
         }
         var drawnObj = pose.draw(request, null);
         var drawn = drawnObj.data();
-        covers(clip + "@" + time, drawn);
-        var raw = drawn.getAsJsonArray("raincoat"); var out = new float[raw.size()];
-        for (int i = 0; i < out.length; i++) out[i] = raw.get(i).getAsFloat();
+        var out = covers(clip + "@" + time, drawn);
         assertTrue(minY(out) >= minY(drawnObj.vertices()) - .05f, clip + "@" + time + ": coat below floor " + minY(out) + " vs " + minY(drawnObj.vertices()));
         return out;
     }
