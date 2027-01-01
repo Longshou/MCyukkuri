@@ -48,11 +48,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The mod build only reads src/, gradle/, and scripts/package_ci_runtime.py.
+          # What the mod build, its unit tests and scripts/package_ci_runtime.py read.
           sparse-checkout: |
             src
             gradle
             scripts
+            standards/yukkuri-library/expressions
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
