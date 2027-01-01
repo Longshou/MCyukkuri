@@ -46,6 +46,9 @@ public final class Headcount {
         boolean seek, apart, dismissed;
         long leftAt, noticedAt = -1, searchedAt = -1, triedRegion = Long.MIN_VALUE;
         BlockPos toldStayAt;
+        /** Place and quantized family-load key when this child was chosen to stay ashore for a full hull (stays chosen until either changes). */
+        BlockPos fullStayAt;
+        int fullStayLoad = -1;
 
         void clear() {
             account = Account.NONE;
@@ -56,6 +59,8 @@ public final class Headcount {
             noticedAt = searchedAt = -1;
             triedRegion = Long.MIN_VALUE;
             toldStayAt = null;
+            fullStayAt = null;
+            fullStayLoad = -1;
         }
     }
 
@@ -445,6 +450,36 @@ public final class Headcount {
 
     public void tellStay(UUID id, BlockPos at) {
         if (searchingAllowed(id)) episode(id).toldStayAt = at;
+    }
+
+    /** Marks this child as chosen to stay ashore for a full hull at {@code at} under {@code loadKey}. */
+    public void holdForFull(UUID id, BlockPos at, int loadKey) {
+        if (at == null) return;
+        var e = episode(id);
+        e.fullStayAt = at.immutable();
+        e.fullStayLoad = loadKey;
+    }
+
+    /** True while this child remains the one chosen to stay ashore for a full hull at this place and load. */
+    public boolean heldForFull(UUID id, BlockPos here, int loadKey) {
+        var e = episodes.get(id);
+        return e != null && e.fullStayAt != null && e.fullStayLoad == loadKey && here.distSqr(e.fullStayAt) <= 64;
+    }
+
+    /** True when this child was left ashore here for a full hull (place unchanged, load not re-evaluated). */
+    public boolean leftHereForFull(UUID id, BlockPos here) {
+        var e = episodes.get(id);
+        return e != null && e.fullStayAt != null && here.distSqr(e.fullStayAt) <= 64;
+    }
+
+    /** Clears any full-hull stay choices whose place or load no longer matches. */
+    public void syncFullStay(BlockPos here, int loadKey) {
+        for (var e : episodes.values()) {
+            if (e.fullStayAt != null && (e.fullStayLoad != loadKey || here.distSqr(e.fullStayAt) > 64)) {
+                e.fullStayAt = null;
+                e.fullStayLoad = -1;
+            }
+        }
     }
 
     public boolean stayingHere(UUID id) {
