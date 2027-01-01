@@ -90,9 +90,9 @@ public final class WashProgression {
         if (streak <= flinches) {
             YukkuriAction clip = streak <= 1 ? YukkuriAction.STARTLE : YukkuriAction.COWER;
             String face = s.dread() >= 0.35 || s.boldness() < 35 ? "impact_teary" : "surprise";
-            return new Beat(Stage.FLINCH, clip, face, "", Math.max(16, clip.durationTicks()), false, false, flinches);
+            return new Beat(Stage.FLINCH, clip, face, "wash_cold", Math.max(16, clip.durationTicks()), false, false, flinches);
         }
-        return new Beat(Stage.EASE, YukkuriAction.SWAY, "closed_smile", "", Math.max(20, YukkuriAction.SWAY.durationTicks()), false, false, flinches);
+        return new Beat(Stage.EASE, YukkuriAction.SWAY, "closed_smile", "wash_ease", Math.max(20, YukkuriAction.SWAY.durationTicks()), false, false, flinches);
     }
 
     /** The face of one that has the cloth on it once the first cold touch is over: at ease, or bearing it near tears or with its mouth shut tight. */
