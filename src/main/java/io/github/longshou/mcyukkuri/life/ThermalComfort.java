@@ -3,6 +3,10 @@ package io.github.longshou.mcyukkuri.life;
 /** Temperature is measured in biome-temperature units. One unit of deficit gives the age's full reference rate. */
 public final class ThermalComfort {
     static final int HEAT_RADIUS = 4, HEAT_HEIGHT = 2;
+    /** Ticks a living heater must stand still before scoring equally with a standing fire or cover. */
+    static final int HEATER_STILL_TICKS = 600;
+    /** Score penalty applied to a living heater that just walked, falling linearly to 0 as it stands still. */
+    static final double MOVING_HEATER_PENALTY = 18.0;
     /** Guards biome-temperature arithmetic against IEEE-754 rounding (e.g. 0.0 - 0.8 + 1.0 = 0.19999999999999996). */
     public static final double EPS = 1e-6;
     /** Estimated walk time in snow/open terrain (ticks per block, matching logged snow trips ~31.5 t/b) and bite/eat time. */
@@ -101,13 +105,24 @@ public final class ThermalComfort {
     /** Scores warmth refuges linearly by distance so a far insulated burrow beats a nearby freezing sunbeam. */
     static double refugeScore(double dist, double hereFelt, double targetFelt, double coldLimit, double freezeLimit,
                               boolean insulated, boolean hasHeat, boolean sunBask) {
+        return refugeScore(dist, hereFelt, targetFelt, coldLimit, freezeLimit, insulated, hasHeat, sunBask, 0.0);
+    }
+
+    /** Same as {@link #refugeScore(double, double, double, double, double, boolean, boolean, boolean)} plus any moving-heater penalty. */
+    static double refugeScore(double dist, double hereFelt, double targetFelt, double coldLimit, double freezeLimit,
+                              boolean insulated, boolean hasHeat, boolean sunBask, double movingPenalty) {
         double score = Math.max(0.0, dist) * 0.35 - 12.0 * (targetFelt - hereFelt);
         if (!isCold(targetFelt, coldLimit, freezeLimit)) score -= 18.0;
         else if (!isFreezing(targetFelt, freezeLimit)) score -= 10.0;
         if (insulated) score -= 5.0;
         if (hasHeat) score -= 4.0;
         if (sunBask && isFreezing(targetFelt, freezeLimit)) score += 30.0;
-        return score;
+        return score + Math.max(0.0, movingPenalty);
+    }
+
+    /** Penalty for picking a walking living heater over a standing fire or cover, ramping from {@link #MOVING_HEATER_PENALTY} down to 0. */
+    static double movingHeaterPenalty(int stillTicks) {
+        return MOVING_HEATER_PENALTY * (1.0 - Math.clamp(stillTicks / (double) HEATER_STILL_TICKS, 0.0, 1.0));
     }
 
     /** Continuous pull of thermal refuge: low at full margin so hungry foraging finishes, rising steeply past 0.25 and holding while recovering. */
