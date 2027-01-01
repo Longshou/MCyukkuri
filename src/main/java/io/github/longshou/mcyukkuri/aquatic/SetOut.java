@@ -133,11 +133,11 @@ final class SetOut implements Intent {
     @Override public boolean valid() { return !calledOff(owner); }
 
     /** What ends a departure at its next interruptible boundary: labour due ashore, a newborn in her care or asleep on the bank, and,
-     *  once she is aboard, a child she decided to find (the bank comes first). */
+     *  once she is aboard, a child she decided to find while hunger leaves room for it (the bank comes first). */
     static boolean calledOff(YukkuriEntity owner) {
         var headcount = owner.family().headcount();
         return owner.family().shoreBirthDue() || !headcount.nursing().isEmpty() || newbornAsleepAshore(owner)
-                || owner.isPassenger() && headcount.seekingAny();
+                || owner.isPassenger() && WaterHome.searchBeforeWater(headcount.seekingAny(), owner.life().nutrition());
     }
 
     /** A newborn she would take along sleeps on the bank in her sight, and she sees no other parent of it ashore. She does not cast off
@@ -428,8 +428,7 @@ final class SetOut implements Intent {
             GameplayLog.event(owner, "aquatic", "set_out ended reason=hat_gone");
             return null;
         }
-        // One she decided to go and find comes before the water.
-        if (owner.family().headcount().seekingAny()) return null;
+        if (WaterHome.searchBeforeWater(owner.family().headcount().seekingAny(), owner.life().nutrition())) return null;
         if (hat == null) {
             if (lastBerthStand != null && owner.motor().last() instanceof io.github.longshou.mcyukkuri.motor.Outcome.Blocked blocked
                     && (blocked.reason() == Reason.NO_PATH || blocked.reason() == Reason.NO_PROGRESS)

@@ -195,6 +195,12 @@ public final class WaterHome {
         return sameHat && sameCaptain && sameIssue && elapsedSinceAsked >= 0 && elapsedSinceAsked <= WATCH_STALE_TICKS;
     }
 
+    /** A child she decided to find comes before the water, until hunger presses: looking for it is no urgent need, so on an empty
+     *  belly it would never get its turn and would only hold her from the food across the water. */
+    public static boolean searchBeforeWater(boolean seeking, float nutrition) {
+        return seeking && nutrition >= io.github.longshou.mcyukkuri.life.HungerDrive.URGENT;
+    }
+
     /** Only a starving grown jumper with no dry exit, no boat food and a visible 1-block bank may wade ashore. */
     public static boolean mayWadeLastResort(boolean adult, boolean jumper, boolean starving, boolean hasDryExit,
                                             boolean hasBoatFood, boolean seesOneBlockBank) {

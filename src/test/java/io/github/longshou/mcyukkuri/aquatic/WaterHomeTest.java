@@ -31,6 +31,12 @@ class WaterHomeTest {
         assertTrue(WaterHome.wish(100, 4000, false, 100, false) > WaterHome.wish(10, 4000, false, 100, false));
     }
 
+    @Test void aChildSheMeansToFindHoldsHerAshoreOnlyUntilHungerPresses() {
+        assertTrue(WaterHome.searchBeforeWater(true, 60));
+        assertFalse(WaterHome.searchBeforeWater(true, 0));
+        assertFalse(WaterHome.searchBeforeWater(false, 60));
+    }
+
     /** The pull of hunger as the goal reads it (drive/aquatic: hunger_from 55, hunger_slope 3). */
     private static double hunger(int nutrition) { return Math.max(0, 55 - nutrition) * 3; }
 
