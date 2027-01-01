@@ -31,7 +31,7 @@
 - 妖梦身边没有半灵（用户 12-27）。
 - 先天不足的弱油：少数灵梦、魔理沙天生毛稀、脸不全或豆形身子，吃得多、易早死、不能生（用户 12-27）。
 - DOS 还没做：标准成体的 2.5–3 倍大，极罕见，当族长，不能生。
-- 用户点名的成体造型（12-31）：[幽幽子](../../standards/yukkuri-library/drafts/yuyuko/README.md)和[八云蓝](../../standards/yukkuri-library/drafts/ran/README.md)是特殊油库里，可以自由调整基底。幽幽子的卷发要有些凌乱，发尾只轻轻外翻，三角巾立在帽檐上。蓝的符纸贴在帽冠上，避开耳朵，纸尾不能穿进帽子。[荷取](../../standards/yukkuri-library/drafts/nitori/README.md)有一排鲨鱼牙。
+- 用户点名的成体造型（12-31）：[幽幽子](../../standards/yukkuri-library/drafts/yuyuko/README.md)和[八云蓝](../../standards/yukkuri-library/drafts/ran/README.md)是特殊油库里，可以自由调整基底，用淡妆和普通种区分。幽幽子的卷发要有些凌乱，发尾只轻轻外翻，三角巾立在帽檐上。蓝的符纸贴在帽冠上，避开耳朵，纸尾不能穿进帽子。[荷取](../../standards/yukkuri-library/drafts/nitori/README.md)有一排鲨鱼牙。
 - 不做带身体的、混血和早苗型。除用户点名外，不加原版没有的新种族（用户裁定）。
 
 ## 常见写法

@@ -1,6 +1,7 @@
 """Ran adult. Nine separate brushes grow from the rump. The bonnet comes off over the ears."""
 from math import cos, sin, tau
 
+from adult_study import shade_eyes
 import kit
 from patchouli import cross, unit
 
@@ -12,6 +13,40 @@ FACES = ('neutral', 'closed_smile', 'smug', 'open_smile')
 CAP_PIVOT = [0, 10.2, .15]
 OCT = ((-.60, -1), (.60, -1), (1, -.54), (1, .54), (.6, 1), (-.6, 1), (-1, .54), (-1, -.54))
 SIDES = ((-1, 'left'), (1, 'right'))
+
+
+# Draw the warm wing separately on smiling eyes so it stays at the lash line.
+EYE_COLOURS = dict(p='ffc580', r='da5a32', l='71301f', m='b35e1d', g=FACE_INK[2])
+OPEN = (
+    '...............',
+    '...............',
+    'ppprrr.........',
+    '.rrll..........',
+    '..ll...........',
+    '...l...........',
+    '...............',
+    '...............',
+    '....mm...mm....',
+    '......mmm......',
+    '......gg.......',
+    '...............')
+CLOSED = (
+    '...............',
+    '...............',
+    '...............',
+    '...............',
+    '....pppp.......',
+    'prprrr.........',
+    '.rll...........',
+    '...l...........',
+    '...............',
+    '...............',
+    '...............',
+    '...............')
+
+
+def finish_atlas(face, image):
+    shade_eyes(image, CLOSED if face == 'closed_smile' else OPEN, EYE_COLOURS)
 
 
 def pigment(h, colour):

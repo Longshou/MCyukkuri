@@ -50,7 +50,16 @@ def atlas(face, strip, ink):
     return image
 
 
-def build(out, ident, shape):
+def shade_eyes(image, rows, colours):
+    """Mirror the lid accents only, keeping the original catchlights on the lit side."""
+    palette = {key: tuple(bytes.fromhex(rgb))+(255,) for key, rgb in colours.items()}
+    overlay = face_palette.draw_grid(rows, palette)
+    assert overlay.size == face_palette.SLOT_SIZES['face_eye_left']
+    for x, tile in zip((58, 73), face_palette.mirror_pair(overlay)):
+        image.paste(tile, (x, 0), tile)
+
+
+def build(out, ident, shape, *, style_face=True):
     def uid(key):
         return str(uuid.uuid5(uuid.NAMESPACE_URL, 'mcyukkuri/drafts/'+ident+'/'+key))
 
@@ -111,7 +120,7 @@ def build(out, ident, shape):
             nodes[b['parent']]['children'].append(nodes[b['name']])
     for face in shape.FACES:
         image = atlas(face, h.strip, shape.FACE_INK)
-        if hasattr(shape, 'finish_atlas'):
+        if style_face and hasattr(shape, 'finish_atlas'):
             shape.finish_atlas(face, image)
         image.save(out / ((ident if face == 'neutral' else face)+'.png'))
     png = out / (ident+'.png')

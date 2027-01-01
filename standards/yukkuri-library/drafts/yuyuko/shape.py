@@ -1,6 +1,8 @@
 """Two adult Yuyuko silhouettes on the seated rounded body. -Z faces the viewer."""
 import math
 
+from adult_study import shade_eyes
+import face_palette
 import curls
 import kit
 from patchouli import even_ring, outline
@@ -12,6 +14,46 @@ FACE_INK = ('8c365e', 'da6183', 'ffa4ab', 'b55275', '7e3453')
 FACES = ('neutral', 'open_drool', 'chewing_closed', 'satisfied')
 CAP_PIVOT = [0, 10.04, .28]
 LOCK_PIVOTS = {}
+
+
+# From the outer corner inward: thin plum lashes and a soft pink upper lid.
+EYE_COLOURS = dict(p='ffc5c0', r='eb8d9d', l='662c48', m='b6496b', g=FACE_INK[2])
+OPEN = (
+    '...............',
+    '...............',
+    '...ppr.........',
+    '..prl..........',
+    '.prl...........',
+    '.rll...........',
+    '...l...........',
+    '...............',
+    '....mm...mm....',
+    '......mmm......',
+    '......gg.......',
+    '...............')
+CLOSED = (
+    '...............',
+    '...............',
+    '...............',
+    '...............',
+    '.....pppp......',
+    '...prrlll......',
+    '..rrll...ll....',
+    '.lll.......l...',
+    '...............',
+    '...............',
+    '...............',
+    '...............')
+
+
+def finish_atlas(face, image):
+    shade_eyes(image, CLOSED if face == 'satisfied' else OPEN, EYE_COLOURS)
+    # Use the shared pink cheek tint without enlarging the blush footprint.
+    for x0, y0 in ((88, 11), (58, 12)):
+        for y in range(y0, y0+6):
+            for x in range(x0, x0+10):
+                if image.getpixel((x, y)) == face_palette.BLUSH_NORMAL:
+                    image.putpixel((x, y), face_palette.BLUSH_HAPPY)
 
 
 def bob_fringe(h):
