@@ -5,7 +5,7 @@
   "args": [],
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
-    "scripts/export_house_assets.py": "dbb30fdf58fbbb712006412d9d3a52cbd07687b1",
+    "scripts/export_house_assets.py": "f5ad5e2981b625d657ebc3a5cda59978a772f9db",
     "scripts/export_peripheral_assets.py": "697b4b6905a14f8ca61c7bc52f25440b08cd4e89",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
@@ -17,7 +17,7 @@
   "inputs": {
     "files": {
       "art/props/house-care/README.md": "3d39c312495a2f72f2db997a578bb95332e5fc9f",
-      "art/props/house-care/recipe.json": "0724c75b78e399605b9121d6271e777c7bda289b",
+      "art/props/house-care/recipe.json": "81ceb41e4e5773b571241fc805001015c2cba5a3",
       "art/props/runtime-peripheral/recipe.json": "cd0deb11cd00fc26d6accb5f416b6b72f3707c45"
     }
   },
@@ -30,7 +30,7 @@
   ],
   "reads": {
     "files": {
-      "art/props/house-care/recipe.json": "0724c75b78e399605b9121d6271e777c7bda289b",
+      "art/props/house-care/recipe.json": "81ceb41e4e5773b571241fc805001015c2cba5a3",
       "art/props/runtime-peripheral/recipe.json": "cd0deb11cd00fc26d6accb5f416b6b72f3707c45"
     }
   },
@@ -39,8 +39,8 @@
   "ledger": {
     "path": "art/props/house-care/provenance.json",
     "kind": "house_care",
-    "blob": "ef46bf112e56553e8b1d3b01b9b9404f8284b03a",
+    "blob": "1f97cab4fb851defce9230fe6c7225e92fa68067",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "0b1d7b23aeef2515b7fd04ec941234f3c5918d355871e7237bd75160625acaec"
+    "outputs_digest": "30c3a80f5fd1a9b5f0a5847f0f439618e425ab36b1c37c5483b247415c5f5ad2"
   }
 }

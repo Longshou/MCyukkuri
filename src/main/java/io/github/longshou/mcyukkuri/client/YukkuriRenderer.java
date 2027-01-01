@@ -494,7 +494,9 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 // The parent's real pending twig is mouth-held until the server hands that same item to the child.
                 var grip=heldIndex==1&&!behavior.equals(Behaviors.FAMILY_CHEW)&&!mash?model.gripPoint():null;
                 pose.pushPose();
+                boolean clipProp=heldIndex==0&&model.hasOwnClipItem()&&model.itemAttachmentPose()!=null;
                 if(grip!=null)pose.translate(grip.x,grip.y,grip.z);
+                else if(clipProp)pose.mulPose(model.itemAttachmentPose());
                 else if (heldIndex == 0) HeldItemPresentation.meal(pose, model, entity, action, clock);
                 else HeldItemPresentation.mouth(pose,model);
                 if(mash){

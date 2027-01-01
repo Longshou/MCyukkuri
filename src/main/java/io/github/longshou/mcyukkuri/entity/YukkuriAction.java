@@ -261,7 +261,17 @@ public enum YukkuriAction {
     SUPINE_STRUGGLE("supine_struggle"),
     SUPINE_GETUP("supine_getup"),
     HAT_STRAIGHTEN("hat_straighten"),
-    NOD("nod");
+    NOD("nod"),
+    // The farewell to a dead relative: take the body off backwards, lick the stain away, cover, smooth, mark and take leave.
+    DRAG_BACK("drag_back"),
+    WIPE_GROUND("wipe_ground"),
+    GRAVE_LAY("grave_lay"),
+    GRAVE_LAY_SMALL("grave_lay_small"),
+    GRAVE_SMOOTH("grave_smooth"),
+    GRAVE_STICK("grave_stick"),
+    GRAVE_STICK_PLANT("grave_stick_plant"),
+    GRAVE_VIGIL("grave_vigil"),
+    GRAVE_LAST_LOOK("grave_last_look");
 
     private final String id;
 

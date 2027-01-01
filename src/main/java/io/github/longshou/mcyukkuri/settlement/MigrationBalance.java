@@ -60,7 +60,10 @@ final class MigrationBalance {
             int boldness,
             int intelligence,
             int attachment,
-            double tenureDays
+            double tenureDays,
+            // Burial grief push (from burying kin here) and deadly outdoor cold hold
+            float buriedGrief,
+            boolean deadlyCold
     ) {
         static Inputs of(float emptyTrips, float hungryDays, float storeShrunk, float bareGround,
                          float coldDays, float coldTrips, float homeDanger, boolean patchouliLeader,
@@ -73,8 +76,24 @@ final class MigrationBalance {
             return new Inputs(emptyTrips, hungryDays, storeShrunk, bareGround, coldDays, coldTrips,
                     homeDanger, patchouliLeader, weightedDeaths, populationWithRecent, homelessShare, huntFails,
                     crowded, famineDays, shortDays, failDays, denLeaking, denDestroyed,
-                    storeDays, warmDen, hasNewbornOrEgg, winter, winterPasses, sickOrHurtCount, householdSize,
-                    stray, settledCooldown, knowsGoodSite, boldness, intelligence, attachment, tenureDays);
+                    storeDays, warmDen, hasNewbornOrEgg, winter, winterPasses, sickOrHurtCount, householdSize, stray,
+                    settledCooldown, knowsGoodSite, boldness, intelligence, attachment, tenureDays, 0f, false);
+        }
+
+        static Inputs of(float emptyTrips, float hungryDays, float storeShrunk, float bareGround,
+                         float coldDays, float coldTrips, float homeDanger, boolean patchouliLeader,
+                         float weightedDeaths, int populationWithRecent, float homelessShare, int huntFails,
+                         boolean crowded, int famineDays, int shortDays, int failDays,
+                         boolean denLeaking, boolean denDestroyed,
+                         float storeDays, boolean warmDen, boolean hasNewbornOrEgg, boolean winter, boolean winterPasses,
+                         int sickOrHurtCount, int householdSize, boolean stray, boolean settledCooldown,
+                         boolean knowsGoodSite, int boldness, int intelligence, int attachment, double tenureDays,
+                         float buriedGrief, boolean deadlyCold) {
+            return new Inputs(emptyTrips, hungryDays, storeShrunk, bareGround, coldDays, coldTrips,
+                    homeDanger, patchouliLeader, weightedDeaths, populationWithRecent, homelessShare, huntFails,
+                    crowded, famineDays, shortDays, failDays, denLeaking, denDestroyed,
+                    storeDays, warmDen, hasNewbornOrEgg, winter, winterPasses, sickOrHurtCount, householdSize, stray,
+                    settledCooldown, knowsGoodSite, boldness, intelligence, attachment, tenureDays, buriedGrief, deadlyCold);
         }
 
         static Inputs household(float emptyTrips, float hungryDays, float storeShrunk, float bareGround,
@@ -132,7 +151,8 @@ final class MigrationBalance {
         float attachNorm = attach / 100f;
         float sickShare = in.householdSize() <= 0 ? 0f : Math.min(1f, Math.max(0, in.sickOrHurtCount()) / (float) in.householdSize());
 
-        float deaths = Math.min(1.2f, Math.max(0f, in.weightedDeaths()) / Math.max(1.5f, 0.35f * Math.max(1, in.populationWithRecent())));
+        float deaths = Math.min(2.2f, Math.max(0f, in.weightedDeaths()) / Math.max(1.5f, 0.35f * Math.max(1, in.populationWithRecent()))
+                + Math.max(0f, in.buriedGrief()));
         float famine = (in.famineDays() >= 2 || in.famineDays() >= 1 && in.failDays() >= 2) ? 1.0f
                 : in.famineDays() == 1 ? 0.5f
                 : in.shortDays() >= 3 ? 0.3f : 0f;
@@ -179,8 +199,12 @@ final class MigrationBalance {
 
         float push = deaths + emptyTrips + foodShort + storeLoss + bareGround + cold + predators + leaking + homeless + wornOut + crowded;
         float total = Math.max(0f, push - hold);
-        boolean leave = blocked.isEmpty() && total >= threshold;
         String main = mainReason(deaths, famine, predators, homeless, wornOut, crowded, emptyTrips, hunger, storeLoss, bareGround, cold, leaking);
+        if (blocked.isEmpty() && in.buriedGrief() > 0f && "deaths".equals(main) && famine < 0.8f && predators < 0.5f) {
+            if (in.deadlyCold()) blocked = "deadly_cold";
+            else if (in.hasNewbornOrEgg()) blocked = "newborn";
+        }
+        boolean leave = blocked.isEmpty() && total >= threshold;
         return new Score(deaths, famine, predators, homeless, wornOut, crowded, emptyTrips, hunger, storeLoss, bareGround, cold, leaking,
                 hold, threshold, total, leave, blocked, recentDeaths, main,
                 in.storeDays(), in.warmDen(), in.winter(), in.winterPasses());

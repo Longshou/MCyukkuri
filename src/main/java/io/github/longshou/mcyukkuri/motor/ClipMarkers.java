@@ -42,11 +42,25 @@ public final class ClipMarkers {
 
     /** A clip the file does not author: one second and no markers, so every {@link Clip#ticks} call uses its fallback. */
     private static final Clip MISSING = new Clip(1f, false, Map.of(), Map.of(), new float[0]);
-    private record Data(Map<String, Clip> clips, Map<String, Clip> tipped) {}
+    private record Data(Map<String, Clip> clips, Map<String, Clip> tipped, Map<String, Clip> byModel) {}
     private static volatile Data data;
 
     /** The clip authored under {@code clip}, or the {@link #MISSING} default when the data has no such clip. */
     public static Clip of(String clip) { return loaded().clips().getOrDefault(clip == null ? "" : clip, MISSING); }
+
+    /** The clip authored for a specific model, falling back to the shared clip entry. */
+    public static Clip of(String model, String clip) {
+        if (model != null && clip != null) {
+            var hit = loaded().byModel().get(model + "/" + clip);
+            if (hit != null) return hit;
+        }
+        return of(clip);
+    }
+
+    /** Whether {@code model} specifically authors {@code clip} in the presentation layers. */
+    public static boolean authored(String model, String clip) {
+        return model != null && clip != null && loaded().byModel().containsKey(model + "/" + clip);
+    }
 
     /** Whether the data authors {@code clip} at all (otherwise {@link #of} answers the one-second default). */
     public static boolean authored(String clip) { return loaded().clips().containsKey(clip); }
@@ -67,11 +81,12 @@ public final class ClipMarkers {
     private static Data read() {
         var out = new HashMap<String, Clip>();
         var tipped = new HashMap<String, Clip>();
+        var byModel = new HashMap<String, Clip>();
         try {
-            readLayer("motion_corrections", out, tipped);
+            readLayer("motion_corrections", out, tipped, byModel);
             // The drawn model takes the toilet-contact clips last (YukkuriModelLoader), so they replace same-named corrections here too.
             var toilet = new HashMap<String, Clip>();
-            readLayer("toilet_contact", toilet, tipped);
+            readLayer("toilet_contact", toilet, tipped, byModel);
             out.putAll(toilet);
         } catch (RuntimeException failure) {
             MCYukkuri.LOGGER.warn("[body] clip markers unreadable, using built-in timing: {}", failure.toString());
@@ -80,11 +95,11 @@ public final class ClipMarkers {
         readSpeciesClips("reimu", "clips", out);
         readSpeciesClips("remilia", "behavior_clips", out);
         readSpeciesClips("marisa_tsumuri", "clips", out);  // shell_retract is authored only in the tsumuri model
-        return new Data(Map.copyOf(out), Map.copyOf(tipped));
+        return new Data(Map.copyOf(out), Map.copyOf(tipped), Map.copyOf(byModel));
     }
 
     /** Every model's clips of one presentation layer: the first model to author a name keeps it. */
-    private static void readLayer(String file, Map<String, Clip> out, Map<String, Clip> tipped) {
+    private static void readLayer(String file, Map<String, Clip> out, Map<String, Clip> tipped, Map<String, Clip> byModel) {
         PresentationModels.each(file, (model, reader) -> {
             reader.beginObject();
             while (reader.hasNext()) {
@@ -93,6 +108,7 @@ public final class ClipMarkers {
                 while (reader.hasNext()) {
                     String name = reader.nextName();
                     var clip = clip(reader);
+                    byModel.put(model + "/" + name, clip);
                     if (clip.tip().length > 0) tipped.put(model + "/" + name, clip);
                     out.putIfAbsent(name, clip);
                 }

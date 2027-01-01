@@ -94,6 +94,12 @@ public final class Commons {
     private static final double BAD_SITE_RADIUS = 36.0;
     public final Deque<BlockPos> goodSites = new ArrayDeque<>();
     private static final int MAX_GOOD_SITES = 4;
+    /** Sites where kin were buried before leaving; persisted so the group never returns to live there. */
+    public final Deque<BlockPos> griefSites = new ArrayDeque<>();
+    private static final int MAX_GRIEF_SITES = 8;
+    public BlockPos buriedGrave;
+    public float buriedGrief;
+    public long buriedAt;
 
     // ---- rations (relief only) ----------------------------------------------------------------------------------
     /** Day number ({@code dayTime / 24000}) of the last relief distribution, -1 before the first. */
@@ -260,10 +266,22 @@ public final class Commons {
         while (badSites.size() > MAX_BAD_SITES) badSites.removeFirst();
         goodSites.removeIf(site -> site.closerThan(immutable, 48));
     }
+    public void recordBurial(BlockPos pos, long now, float griefPush) {
+        if (pos == null) return;
+        BlockPos immutable = pos.immutable();
+        buriedGrave = immutable;
+        buriedAt = now;
+        buriedGrief = Math.max(buriedGrief, Math.clamp(griefPush, 0f, 2.2f));
+        griefSites.removeIf(existing -> existing.closerThan(immutable, 16));
+        griefSites.addLast(immutable);
+        while (griefSites.size() > MAX_GRIEF_SITES) griefSites.removeFirst();
+        goodSites.removeIf(site -> site.closerThan(immutable, 48));
+    }
     public boolean isBadSite(BlockPos pos, long now) {
         if (pos == null) return false;
         badSites.removeIf(b -> now >= b.until());
         for (var b : badSites) if (b.pos().closerThan(pos, BAD_SITE_RADIUS)) return true;
+        for (var g : griefSites) if (g.closerThan(pos, BAD_SITE_RADIUS)) return true;
         return false;
     }
     public void clearHouseholdExperience(BlockPos oldCenter) {
@@ -313,6 +331,14 @@ public final class Commons {
         if (settledAt > 0L) tag.putLong("SettledAt", settledAt);
         if (!goodSites.isEmpty()) {
             tag.putLongArray("GoodSites", goodSites.stream().mapToLong(BlockPos::asLong).toArray());
+        }
+        if (!griefSites.isEmpty()) {
+            tag.putLongArray("GriefSites", griefSites.stream().mapToLong(BlockPos::asLong).toArray());
+        }
+        if (buriedGrave != null) {
+            tag.putLong("BuriedGrave", buriedGrave.asLong());
+            tag.putFloat("BuriedGrief", buriedGrief);
+            tag.putLong("BuriedAt", buriedAt);
         }
         tag.putLong("RationDay", rationDay);
         tag.putLong("RationTime", rationTime);
@@ -384,6 +410,12 @@ public final class Commons {
         goodSites.clear();
         for (long packed : tag.getLongArray("GoodSites")) goodSites.addLast(BlockPos.of(packed));
         while (goodSites.size() > MAX_GOOD_SITES) goodSites.removeFirst();
+        griefSites.clear();
+        for (long packed : tag.getLongArray("GriefSites")) griefSites.addLast(BlockPos.of(packed));
+        while (griefSites.size() > MAX_GRIEF_SITES) griefSites.removeFirst();
+        buriedGrave = tag.contains("BuriedGrave", Tag.TAG_LONG) ? BlockPos.of(tag.getLong("BuriedGrave")) : null;
+        buriedGrief = Math.max(0f, tag.getFloat("BuriedGrief"));
+        buriedAt = Math.max(0L, tag.getLong("BuriedAt"));
         rationDay = tag.contains("RationDay", Tag.TAG_LONG) ? tag.getLong("RationDay") : -1;
         rationTime = tag.getLong("RationTime");
         rationStock = tag.getInt("RationStock"); rationGiven = tag.getInt("RationGiven"); rationWanted = tag.getInt("RationWanted");
