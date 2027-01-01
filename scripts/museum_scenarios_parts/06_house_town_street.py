@@ -5391,15 +5391,12 @@ def _sl_hold(t0, cx, role, urine, hold_ticks, soft=75):
         (t0 + 76, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos'),
         (squeeze, f'yukkuri scenario care_click {target} hand_squeeze'),
         (squeeze + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
-        *((squeeze + hold_ticks + t, view) for t, view in (
-            (200, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
-            (290, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos')) if soft > 400),
         (squeeze + hold_ticks + soft - 15, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
         (squeeze + hold_ticks + soft, f'yukkuri scenario care_click {target} hand_end'),
         (squeeze + hold_ticks + soft + 1, set_status(role, 'urine', 10)),
         *_eyes_after(role, squeeze + hold_ticks + soft + 9, 90),
-        # What came out fell close to the player's own feet: the head bows to look there.
-        (squeeze + hold_ticks + soft + 110, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
+        # What came out fell close before the player's own feet: the head bows to look there.
+        (squeeze + hold_ticks + soft + 110, 'execute at @p rotated -90 0 positioned ^-.3 ^ ^.9 run yukkuri scenario tool_operator look_pos'),
     ]
 
 
@@ -5418,11 +5415,11 @@ _sl_cmds = [
     # Filled once it is in the palm: with a full bladder on the ground it is too busy to be taken up.
     (30, set_status('sl_baby', 'urine', 95)),
     (190, set_status('sl_baby', 'urine', 10)),
-    # Bay 2: a timid young one squeezed for a while, then held softly until what ran down it has faded, with a look at the ground between.
+    # Bay 2: a timid young one squeezed for a while, then held softly until what ran down it has faded.
     *_sl_hold(200, 0, 'sl_young', 100, 80, 880),
     # Bay 3: a grown, proud one squeezed very long: it holds out for many seconds.
     *_sl_hold(1500, 12, 'sl_grown', 100, 300),
-    (2230, 'yukkuri scenario tool_operator leave'),
+    (2330, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -5475,7 +5472,7 @@ add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的�
            boldness=70, attachment=30, intelligence=60, self_control=45, friendliness=20, urine=10, energy=20, extra=_CALM),
         *own('sl_baby'), *own('sl_young'), *own('sl_grown')],
     env=DAY, vantage=(0, 3, 180, 20),
-    smoke=dict(ticks=2250, commands=_sl_cmds, verify=_squeeze_leak_check, verify_trace=True,
+    smoke=dict(ticks=2350, commands=_sl_cmds, verify=_squeeze_leak_check, verify_trace=True,
                expect=[rf'\[interaction\][^\n]*uuid={_sl_young} [^\n]*squeeze started;',
                        rf'\[leak\][^\n]*stimulus=squeeze result=flow ',
                        rf'\[interaction\][^\n]*uuid={_sl_grown} [^\n]*squeeze started;'],
