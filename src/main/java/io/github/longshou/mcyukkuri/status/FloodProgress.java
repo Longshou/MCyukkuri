@@ -36,4 +36,9 @@ final class FloodProgress {
 
     int stallTicks() { return stallTicks; }
     boolean stalled() { return stallTicks >= STALL_LIMIT; }
+
+    /** True while a refused flood front stays suppressed: on the same cell, or within {@code maxDistSq} before {@code refusedUntil}. */
+    static boolean refusalHolds(boolean sameWater, boolean sameOrigin, double distSq, long now, long refusedUntil, double maxDistSq) {
+        return sameWater && (sameOrigin || now < refusedUntil && distSq < maxDistSq);
+    }
 }

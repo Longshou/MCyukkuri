@@ -1594,24 +1594,25 @@ public final class Cannibalism extends DriveGoal {
         entity.beat("corpse_guard_end", line);
     }
     private void hunt() {
-        var fix = closeIn.watch(prey);
+        var target = prey;
+        var fix = closeIn.watch(target);
         if (entity.life().mealTicks() > 0) return;
         var chase = closeIn.tick(fix, 1.25);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) { end("hunt_unreachable"); return; }
         if (!entity.life().canAcceptBodyFood()) return;
-        float healthBefore = prey.getHealth();
-        BodyFood.Bite bite = prey.hurtBite(level().damageSources().mobAttack(entity), 2);
+        float healthBefore = target.getHealth();
+        BodyFood.Bite bite = target.hurtBite(level().damageSources().mobAttack(entity), 2);
         if (bite.isEmpty() || !entity.life().acceptBodyFood(bite)) {
             GameplayLog.limited(entity, "cannibal", "hunt.refused", 200,
                     "hunt meal refused prey={} health={} -> {} portions={} reason={}",
-                    prey.getUUID(), healthBefore, prey.getHealth(), bite.portions(), bite.isEmpty() ? "empty_bite" : "meal_rejected");
+                    target.getUUID(), healthBefore, target.getHealth(), bite.portions(), bite.isEmpty() ? "empty_bite" : "meal_rejected");
             closeIn.breathe(20); return;
         }
         bites++; closeIn.breathe(35);
         GameplayLog.event(entity, "cannibal", "hunt meal handed off prey={} health={} -> {} bite={} portions={}",
-                prey.getUUID(), healthBefore, prey.getHealth(), bites, bite.portions());
-        if (!prey.isAlive()) bites = 99;
+                target.getUUID(), healthBefore, target.getHealth(), bites, bite.portions());
+        if (!target.isAlive()) bites = 99;
     }
     @Override public void end(String reason) {
         boolean wasRunning = running;
