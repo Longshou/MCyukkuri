@@ -91,6 +91,8 @@ public final class EscapeWater implements Intent {
     private long scanned = Long.MIN_VALUE, farScanned = Long.MIN_VALUE / 2;
     private List<Vec3> farStands = List.of();
     private Edge climbing;
+    /** Bank edge currently being swum toward, avoided for a while if that swim stalls before climbing. */
+    private Edge swimmingBank;
     /** A wet beckon stroke started in this escape ended blocked (stalled, too far, exhausted): swim straight to the hat instead. */
     private boolean beckoning, beckonFailed;
     /** Hat ways, bank edges and final dry steps already tried during this escape. */
@@ -197,18 +199,13 @@ public final class EscapeWater implements Intent {
                             : i == 1 ? new Step.Do(Swim.to(() -> placed.isRemoved() ? null : ContactGeometry.nearestRim(body, placed).orElse(null), HAT_SWIM))
                             : i == 2 ? new Step.Do(Climb.onto(placed)) : null;
                 });
-        Method bankWay = new Way("bank", bank == null ? Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge") : Feasibility.pass(), AT_BANK, i -> switch (i) {
-                    case 0 -> { tried.add(bank.stand()); yield new Step.Do(Swim.to(bank::front, 0, () -> rescueApproach() != null)); }
-                    case 1 -> new Step.Do(Swim.to(bank::edge, 40, () -> rescueApproach() != null));
-                    case 2 -> new Step.Do(Climb.onto((climbing = bank).edge(), bank.land()));
-                    case 3 -> new Step.Wait(() -> body.isInWaterOrBubble() || satisfied(), 20, "water_contact");
-                    default -> null;
-                });
+        Method bankWay = new BankWay("bank", bank);
+        Method bankAlt = new BankWay("bank_alt", null);
         Method struggle = new Way("struggle", refuge ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_bank"), PRESSING,
                         i -> i > 0 && body.isInWaterOrBubble() && better(hat) ? null : press());
         return bankFirst
-                ? List.of(bankWay, ownHat, swimOwnHat, rightOwnHat, swimRightOwnHat, hatBoat, struggle)
-                : List.of(ownHat, swimOwnHat, rightOwnHat, swimRightOwnHat, hatBoat, bankWay, struggle);
+                ? List.of(bankWay, bankAlt, ownHat, swimOwnHat, rightOwnHat, swimRightOwnHat, hatBoat, struggle)
+                : List.of(ownHat, swimOwnHat, rightOwnHat, swimRightOwnHat, hatBoat, bankWay, bankAlt, struggle);
     }
 
     /** The one way onto its own hat: an optional beckon ({@code stroke} 1), the swim to the rim, righting a capsized hat and letting it
@@ -293,7 +290,73 @@ public final class EscapeWater implements Intent {
         return edge != null && !tried.contains(edge.stand());
     }
 
-    /** The edge of the last climb, avoided for a while when that climb slipped or found no room. */
+    private boolean canGripNow(Edge bank) {
+        return bank != null && Climb.onto(bank.edge(), bank.land()).check(body).ok();
+    }
+
+    /** Bank escape method: skips swimming straight to Climb when already within grip reach of the edge, and retries another edge on bank_alt. */
+    private final class BankWay implements Method {
+        private final String id;
+        private Edge active;
+        private int next;
+
+        private BankWay(String id, Edge initial) {
+            this.id = id;
+            this.active = initial;
+        }
+
+        @Override public String id() { return id; }
+        @Override public Feasibility applicable() {
+            if (next > 0) return active != null ? Feasibility.pass() : Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge");
+            Edge cand = active != null ? active : rescueApproach() != null ? null : climbableSkippingTried();
+            return cand == null ? Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge") : Feasibility.pass();
+        }
+        @Override public Set<Reason> reduces() { return AT_BANK; }
+        @Override public Step next() {
+            if (body.onGround() && !body.isPassenger() && WaterDistress.BankFooting.walkOutAllowed(body.isInWaterOrBubble(), stillWater())
+                    && body.isInWaterOrBubble()) {
+                Vec3 land = bankStep(stands());
+                if (land != null) {
+                    tried.add(land);
+                    return new Step.Do(new Walk(land));
+                }
+            }
+            if (active == null) active = rescueApproach() != null ? null : climbableSkippingTried();
+            if (active == null) return null;
+            if (body.isInWaterOrBubble() && next <= 2 && rescueApproach() != null)
+                return press(() -> rescueApproach() == null);
+            if (next <= 1 && canGripNow(active)) {
+                tried.add(active.stand());
+                next = 2;
+            }
+            Step step = switch (next) {
+                case 0 -> {
+                    tried.add(active.stand());
+                    swimmingBank = active;
+                    yield new Step.Do(Swim.to(active::front, 0, () -> rescueApproach() != null || canGripNow(active)));
+                }
+                case 1 -> {
+                    swimmingBank = active;
+                    yield new Step.Do(Swim.to(active::edge, 40, () -> rescueApproach() != null || canGripNow(active)));
+                }
+                case 2 -> {
+                    swimmingBank = null;
+                    climbing = active;
+                    yield new Step.Do(Climb.onto(active.edge(), active.land()));
+                }
+                case 3 -> new Step.Wait(() -> body.isInWaterOrBubble() || satisfied(), 20, "water_contact");
+                default -> null;
+            };
+            if (step instanceof Step.Do action && action.action() instanceof Swim && !body.isInWaterOrBubble())
+                return new Step.Do(new Await(() -> body.isInWaterOrBubble() || satisfied()
+                        || !body.isPassenger() && body.waterDistress().bankFooting() == WaterDistress.BankFooting.EDGE,
+                        20, "", "water_contact"));
+            next++;
+            return step;
+        }
+    }
+
+    /** The edge of the last climb or stalled bank swim, avoided for a while when it failed. */
     private void remember() {
         long now = body.level().getGameTime();
         avoid.values().removeIf(until -> until <= now);
@@ -305,7 +368,13 @@ public final class EscapeWater implements Intent {
                 && (last.reason() == Reason.SLIPPED || last.reason() == Reason.NO_ROOM || last.reason() == Reason.NO_SUPPORT)
                 && avoid.size() < 16)
             avoid.put(climbing.stand(), now + AVOID_TICKS);
+        if (swimmingBank != null && body.motor().current() == null && last != null
+                && (last.reason() == Reason.NO_PROGRESS || last.reason() == Reason.TOO_FAR
+                        || last.reason() == Reason.NO_CONTACT || last.reason() == Reason.NO_SUPPORT)
+                && avoid.size() < 16)
+            avoid.put(swimmingBank.stand(), now + AVOID_TICKS);
         climbing = null;
+        swimmingBank = null;
     }
 
     /** A tired or hurt swimmer (energy under a voyage's, aquatic drive {@code voyage_energy}; health at most half) cannot manage a swim
@@ -357,9 +426,17 @@ public final class EscapeWater implements Intent {
 
     /** The nearest edge the body can climb now: within its climb or strained scramble rise, landing clear, not avoided, reached through the water. */
     private Edge climbable() {
+        return climbable(false);
+    }
+
+    private Edge climbableSkippingTried() {
+        return climbable(true);
+    }
+
+    private Edge climbable(boolean skipTried) {
         var ability = BodyAbility.of(body);
         double climb = ability.climbRise();
-        Edge plain = bankEdge(climb);
+        Edge plain = bankEdge(climb, skipTried);
         if (plain != null) return plain;
         // Failing that, a higher one it can strain over (a hop and a hook of the braid, which costs energy), so a body fallen from
         // a bank does not press against the wall it cannot pull up the plain way — but only while no shallower stand it can step
@@ -367,14 +444,14 @@ public final class EscapeWater implements Intent {
         boolean plainWay = stands().stream().anyMatch(land -> !tried.contains(land)
                 && SurfaceApproach.clearLastStep(body, body.position(), land));
         double rise = AbilityMath.bankRise(ability.hopHeight(), climb, plainWay);
-        return rise > climb ? bankEdge(rise) : null;
+        return rise > climb ? bankEdge(rise, skipTried) : null;
     }
 
     /** The nearest stand within {@code rise} of the feet, its face on the water, landing clear and reached through it, in the order {@link #stands} gives. */
-    private Edge bankEdge(double rise) {
+    private Edge bankEdge(double rise, boolean skipTried) {
         for (var land : stands()) {
             var pos = pathCell(land);
-            if (land.y - body.getY() > rise || avoid.containsKey(pos)) continue;
+            if (land.y - body.getY() > rise || avoid.containsKey(pos) || skipTried && tried.contains(pos)) continue;
             Edge edge = edge(pos, land);
             if (edge != null && route(pos)) return edge;
         }

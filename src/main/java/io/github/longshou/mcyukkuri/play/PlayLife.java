@@ -645,6 +645,7 @@ public final class PlayLife {
     private List<Vec3> buildRoute(PlayBlockEntity target, List<Vec3> local) {
         var approach = PlayMotion.approachWaypoints(entity, target.getBlockPos(), target.facing(),
                 halfWidth(target.kind()), halfDepth(target.kind()), local.getFirst());
+        if (approach.isEmpty()) return List.of();
         entryAt = approach.size() - 1;
         asideAt = -1;
         var points = new ArrayList<Vec3>(approach);
@@ -671,7 +672,7 @@ public final class PlayLife {
                     for (double dz : new double[]{ASIDE_Z, 0.7}) {
                         var aside = PlayGeometry.world(target.getBlockPos(), target.facing(),
                                 s * dx, exit.y, exit.z + zDir * dz);
-                        if (clearOfOthers(aside)) {
+                        if (clearOfOthers(aside) && !PlayMotion.unsafeDropAt(entity, aside, target.getBlockPos().getY())) {
                             points.add(aside);
                             asideAt = points.size() - 1;
                             break outer;
@@ -728,6 +729,8 @@ public final class PlayLife {
                             new Vec3(0, 0, JuiceTub.layout().stoolFrontZ() / 16.0));
         };
         var points = buildRoute(target, local);
+        if (points.isEmpty()) return refuse("blocked");
+        if (hasUnsafeDrop(target, local, points, entryAt)) return refuse("unsafe_drop");
         var first = points.getFirst();
         var path = entity.getNavigation().createPath(BlockPos.containing(first), 0);
         if (path == null || !path.canReach()) return refuse("blocked");
@@ -754,6 +757,19 @@ public final class PlayLife {
         GameplayLog.event(entity, "play", "facility session started kind={} at={} energy={} boredom={}",
                 target.kind(), target.getBlockPos(), entity.life().energy(), entity.dailyLife().boredom());
         return true;
+    }
+
+    private boolean hasUnsafeDrop(PlayBlockEntity target, List<Vec3> local, List<Vec3> points, int entryIdx) {
+        if (entryIdx + 1 < points.size()) {
+            Vec3 from = points.get(entryIdx), to = points.get(entryIdx + 1);
+            if (PlayMotion.segmentHasUnsafeDrop(entity, from, to, from.y)) return true;
+        }
+        if (target.kind() == PlayBlock.Kind.TRAMPOLINE) {
+            Vec3 exit = local.getLast();
+            Vec3 farWorld = PlayGeometry.world(target.getBlockPos(), target.facing(), exit.x, exit.y, exit.z);
+            if (PlayMotion.unsafeDropAt(entity, farWorld, target.getBlockPos().getY())) return true;
+        }
+        return false;
     }
 
     private boolean tubPermitted(boolean hurt) {
