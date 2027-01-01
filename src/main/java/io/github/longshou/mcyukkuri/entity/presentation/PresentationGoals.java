@@ -114,6 +114,8 @@ public final class PresentationGoals {
     public static final Source<Goal> KEEPSAKE = state("keepsake", e -> e.keepsake().active() ? e.keepsake().activity() : null);
     public static final ComponentSource<io.github.longshou.mcyukkuri.social.FarewellLife> FAREWELL = component("farewell",
             (e, fw) -> fw.active() ? fw.activity() : null);
+    public static final ComponentSource<io.github.longshou.mcyukkuri.social.OrphanLife> ORPHAN = component("orphan",
+            (e, o) -> o.active() ? o.activity() : null);
     public static final Source<Goal> WINTERING = state("wintering", e -> e.wintering().active() ? e.wintering().activity() : null);
 
     public record Candidate(Source<?> source, int priority, int ordinal, Supplier<String> activity) {}

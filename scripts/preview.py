@@ -857,7 +857,7 @@ def scene_take(take, clips, times, args, views, stage):
         own = {name: per_model[model] for name, per_model in clips.items() if model in per_model}
         bones = {b['name']: i for i, b in enumerate(read(a['path'])['bones'])}
         played = {step[0] for step in spec['steps']}
-        played |= {own[name]['pair'].get(way) for name in played & own.keys() if 'pair' in own[name] for way in ('still', 'lively')}   # mixed in by the two sizes
+        played |= {own[name]['pair'][way] for name in played & own.keys() if 'pair' in own[name] for way in ('still', 'lively') if way in own[name]['pair']}   # mixed in by the two sizes
         a['draftClips'] = {name: dict(clip, tracks=[dict(t, bone=bones[t['bone']]) for t in clip['tracks']]) for name, clip in own.items() if name in played}
         schedule, clocks, blends, faces = [], [], [], {'neutral'}
         shipped = {name: own.get(name) or resolved_clip(ROOT, model, name) for name in played}

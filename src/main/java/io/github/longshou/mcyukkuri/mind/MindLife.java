@@ -36,6 +36,7 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.OrphanBalance;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
@@ -143,6 +144,8 @@ public final class MindLife {
     private final ForcedCall forcedCall = new ForcedCall();
     /** The comfort band last logged (`[mind] mood`), so a band change is one line. Transient. */
     private int moodBand;
+    /** Hysteresis band for resting/walking sorrow faces ({@link SorrowFace}). Transient. */
+    private SorrowFace.Band sorrowBand = SorrowFace.Band.NONE;
 
     public MindLife(YukkuriEntity entity) { this.entity = entity; leak = new ExcitedLeakState(entity); feeling = new EmotionCourse(entity); }
 
@@ -719,8 +722,23 @@ public final class MindLife {
         if ((felt == null && !feeling.fading() || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.fading())
                 && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0 && BanditLook.restCondition(entity) == null) return tearyFace();
         if (felt != null) return felt;
-        if (unease >= DISTRESS && "neutral".equals(fallback)) return tearyFace();
+        if ("neutral".equals(fallback)) {
+            if (unease >= DISTRESS) return tearyFace();
+            if (entity.life().mealTicks() == 0 && !entity.playLife().active() && !entity.social().greeting()) {
+                return sorrowRestFace(fallback);
+            }
+        }
         return fallback;
+    }
+    /** Resting/walking face graded by loss, aloneness and unease, shifted by temperament with hysteresis ({@link SorrowFace}). */
+    private String sorrowRestFace(String fallback) {
+        boolean parentlessYoung = !entity.family().adult() && entity.family().orphaned() && !hasLivingCarer();
+        sorrowBand = SorrowFace.nextBand(sorrowBand, new SorrowFace.Inputs(
+                lossLoad, aloneness(), unease, parentlessYoung, entity.life().personality().temperament()));
+        if (sorrowBand == SorrowFace.Band.NONE) return fallback;
+        if (entity.life().isSleeping()) return sorrowBand.tearful() ? StateOverrides.face("sleep.teary") : fallback;
+        if (edge()) return "glazed_teary";
+        return sorrowBand.face();
     }
     /** The tearful resting face: eyes stay closed while asleep; awake on the edge of breaking it is the glazed one. */
     private String tearyFace() { return entity.life().isSleeping() ? StateOverrides.face("sleep.teary") : edge() ? "glazed_teary" : "teary"; }
@@ -966,7 +984,8 @@ public final class MindLife {
     /** Body contact that soothes: a nuzzle, a comforting lick, a rain huddle or a keeper's rub. */
     public boolean comforted() {
         return entity.dailyLife().nuzzlePartnerId() >= 0 && entity.dailyLife().inContact() || entity.woundComfort().receiving() && entity.woundComfort().inContact()
-                || entity.status().reactions().weather().huddled() || entity.contactPose().equals("RUB");
+                || entity.status().reactions().weather().huddled() || entity.contactPose().equals("RUB")
+                || entity.component(YukkuriComponents.ORPHAN).inPairContact();
     }
 
     /** One look around: strangers pressing close, corpses (永遠不能油庫里) and waste (超級不能油庫里) nearby. */
@@ -1047,6 +1066,11 @@ public final class MindLife {
         }
         if (aloneCallClock > 0) { aloneCallClock -= SAMPLE; return; }
         if (nonYukkuri() || entity.body().dying() || entity.isPassenger() || entity.life().hasUrgentNeed() || !calm()) return;
+        // Orphans express loneliness quietly through OrphanLife's spaced lone_sob rounds instead of frequent spoken calls.
+        if (entity.family().orphaned()) {
+            aloneCallClock = OrphanBalance.SOB_PAUSE_MIN;
+            return;
+        }
         aloneCallClock = Loneliness.callInterval(temp, aloneness);
         if (!entity.family().isLost()) Headcount.cry(entity);
         boolean played;

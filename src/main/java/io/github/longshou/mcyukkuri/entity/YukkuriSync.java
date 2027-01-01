@@ -578,6 +578,10 @@ final class YukkuriSync {
             careTarget = partner == null ? -1 : partner.getId();
         }
         if (owner.woundComfort().licking()) { careTarget = owner.woundComfort().victimId(); careContact = owner.woundComfort().inContact(); }
+        if (careTarget < 0) {
+            int orphanPeer = owner.component(YukkuriComponents.ORPHAN).pairPartnerId();
+            if (orphanPeer >= 0) { careTarget = orphanPeer; careContact = true; }
+        }
         owner.getEntityData().set(CARE_PARTNER, careTarget);
         var bed = owner.occupiedBed();
         owner.getEntityData().set(OCCUPIED_BED, Optional.ofNullable(bed));

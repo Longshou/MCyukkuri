@@ -27,6 +27,15 @@ class SkinGapTest {
         assertEquals(-1, SkinGap.between(cube, new Matrix4f(), cube, new Matrix4f().translation(0, 0, -6.5f).scale(.5f), ahead, 0), 1e-3);
     }
 
+    @Test void aSmallOneMeetsABroadFaceBetweenItsCorners() {
+        var cube = cube();
+        var ahead = new Vector3f(0, 0, -1);
+        var small = new Matrix4f().translation(0, 2, 0).scale(.3f);
+        assertEquals(4.5f, SkinGap.between(cube, small, cube, new Matrix4f().translation(0, 0, -11), ahead, 0), 1e-3);
+        // Pressed in by a fifth of its own unit.
+        assertEquals(4.56f, SkinGap.between(cube, small, cube, new Matrix4f().translation(0, 0, -11), ahead, .2f), 1e-3);
+    }
+
     @Test void theSmallOneMovesAndTheBigOneKeepsStill() {
         assertEquals(1, SkinGap.part(1), 1e-6);
         float last = 0;
