@@ -14,7 +14,8 @@ final class OrphanBalanceTest {
         var kind = temp(60, 95, 65, 80, 70);
         // caring = ramp(7*58 + 3*55, 270, 730) = 0.654; willingToGive = ramp(0.654, 0.45, 0.85) = 0.511 (middle).
         var middle = temp(50, 58, 50, 55, 50);
-        var cold = temp(50, 15, 55, 20, 60);
+        // caring = ramp(7*35 + 3*20, 270, 730) = 0.076 (willingToGive=0); selfish = ramp(7*65 + 3*25, 270, 730) = 0.565 (< TOP16).
+        var cold = temp(50, 35, 55, 20, 75);
         var selfish = temp(50, 10, 60, 20, 20);
 
         assertEquals(OrphanBalance.AdultAnswer.GO_STRAIGHT,
