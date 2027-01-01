@@ -536,10 +536,10 @@ def _verify_doll_talk(window):
 
 _smoke(_doll_talk, 1200, [
     rf'\[choreo\][^\n]*uuid={_talk_reimu} [^\n]*beat=address face=closed_smile line=doll_talk where=ground dolls=3\b',
-    rf'\[choreo\][^\n]*uuid={_talk_reimu} [^\n]*beat=offer face=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
+    rf'\[choreo\][^\n]*uuid={_talk_reimu} [^\n]*beat=offer face=open_smile line=share_doll where=mouth dolls=3 hold=\d+ food=1\b',
     rf'\[choreo\][^\n]*uuid={_talk_reimu} [^\n]*beat=eat_on face=satisfied line=none where=mouth dolls=3 food=1\b',
     rf'\[choreo\][^\n]*uuid={_dull_marisa} [^\n]*beat=address face=closed_smile line=doll_talk where=ground dolls=3\b',
-    rf'\[choreo\][^\n]*uuid={_dull_marisa} [^\n]*beat=offer face=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
+    rf'\[choreo\][^\n]*uuid={_dull_marisa} [^\n]*beat=offer face=open_smile line=share_doll where=mouth dolls=3 hold=\d+ food=1\b',
     rf'\[choreo\][^\n]*uuid={_dull_marisa} [^\n]*beat=eat_on face=satisfied line=none where=mouth dolls=3 food=1\b',
 ])
 next(s for s in S if s.id == _doll_talk).smoke.update(verify=_verify_doll_talk)

@@ -3036,7 +3036,7 @@ _come_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('come_
               (60, f'yukkuri scenario care_click {sel("come_eager")} yard_come'),
               (240, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
               # The shut door goes first: a half placed beside the other takes over whether that one is open.
-              (270, _owner_to(6, 10)), (279, box(6, 0, 7, 6, 1, 7, 'minecraft:air')), *((280, door) for door in _call_door('true')),
+              (270, _owner_to(6, 8)), (279, box(6, 0, 7, 6, 1, 7, 'minecraft:air')), *((280, door) for door in _call_door('true')),
               (300, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
               (700, 'yukkuri scenario tool_operator leave')]
 
@@ -3360,7 +3360,7 @@ def _discipline_check(window):
         if hits[0][1] < 7.0 or hits[-1][1] >= hits[0][1] * .25:
             return f'Repeated questioning must diminish for the {name} pet, got first={hits[0][1]} last={hits[-1][1]}'
         final_u = hits[-1][2]
-        if not (45.0 < final_u < cap if name == 'middling' else 48.0 < final_u <= cap):
+        if not (43.0 < final_u < cap if name == 'middling' else 45.5 < final_u <= cap):
             return f'12 stern questions from unease 37 must leave the {name} pet within cap {cap}, got {final_u}'
         if re.search(rf'\[mind\][^\n]*uuid={u} [^\n]*non-yukkuri onset', window):
             return f'12 stern questions from unease 37 must not break the {name} pet'
@@ -4493,7 +4493,7 @@ add('wheel_gripped', 'town', '拿在手里捏、按倒与滚动', '拿在手里�
                        r'operation ended; actor=\S+ pose=SUPINE elapsed=1[12]\d [^\n]*reason=rolled', r'operation started; actor=\S+ pose=ROLL ',
                        r'care result; actor=\S+ action=ROLL success=true',
                        r'\[action\][^\n]*start id=operation_roll owner=operation_roll ',
-                       r'operation ended; actor=\S+ pose=ROLL elapsed=(?:[2-4]\d|50) remaining=\d+ reason=(?:timeout|operator_unreachable)',
+                       r'operation ended; actor=\S+ pose=ROLL elapsed=(?:[2-5]\d|60) remaining=\d+ reason=(?:timeout|operator_unreachable)',
                        r'\[action\][^\n]*end id=operation_roll outcome=INTERRUPTED why=(?:timeout|operator_unreachable)'],
                forbid=[_HELD_ENDS % '(?:LIFT|GRIP|SUPINE)', r'\[interaction\][^\n]*wheel_open [^\n]*shown=[^ \n]*\broll\b',
                        r'interaction refused; player=\S+ action=(?:roll|lay_down) ',

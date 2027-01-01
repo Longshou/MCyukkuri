@@ -610,7 +610,7 @@ pond('rump_dance_boat', '帽船上摇臀舞：脸埋帽里、屁股翘出帽沿'
      '摇着摇着憋不住，坐回去转身把屁股朝向水面，便便飞过帽沿落进水里。',
      '约 40 秒',
      [captain(dx=bank_dx(0), bladder=66, self_control=0, uuid=uid('rump_dance_boat', 'a'), **_BORED_DANCER),
-      _aquatic_young('rump_dance_boat', 'c1', bank_dx(1), 1, 'child', 'a'),
+      _aquatic_young('rump_dance_boat', 'c1', bank_dx(1), 1, 'child', 'a', fam=_seat_family(.25, 147000, 72000)),
       afloat_now('a', water_at(0, 3), True, sel('c1'), food=4, stick=True)],
      note='日志：[daily] seated dance begun → [aquatic] boat_dance start shows=…（跳几遍由热衷度定）→ 每 20 tick 一次憋不住的判定 → [aquatic] boat_dance loosened → '
           'boat_toilet turn → boat_toilet dropped place=cabin … land_distance=落水点/船沿 → boat_toilet stool … in_water=true → boat_dance end reason=loosened。'
@@ -655,10 +655,10 @@ pond('shore_family', '饿了带孩子划回岸边', '饿了带孩子划回岸边
      '亲油和一只子油在离岸 3 格的帽子上，水上没有吃的，岸边草地上放着一个苹果；亲油已经饿了：她划回岸边，子油从帽檐上自己跳上干地，亲油也上岸，空帽留在岸边，走去吃那个苹果',
      '约 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, nutrition=35, energy=100, hygiene=100),
-      item('minecraft:apple', 1, bank_dx(0) - 7, 0, 'food'),
+      item('minecraft:apple', 1, bank_dx(0) - 3, 0, 'food'),
       yk('marisa', bank_dx(1), 1, 'c1', aquatic=True, fam=_seat_family(), childhood=CHILDHOOD_CRAWLING_READY, yaw=-90,
          uuid=uid('shore_family', 'c1'), **pair_ready()),
-      afloat_now('a', water_at(0, 3), True, sel('c1'), stick=True)],
+      afloat_now('a', water_at(0, 3), True, sel('c1'), stick=True, facing=180)],
      note='饥饿只在岸上有她的食物时才拉她回岸（come_ashore 的 why 中 land_food=true）。日志 come_ashore → paddle → 子油 hop（dismount cause=hop_takeoff）先上干地 → 亲油 hop → [meal] swallowed item=minecraft:apple（空帽留在岸边泊着，不收：岸上做事不必收帽）。'
           '头顶座位只给赤油坐（PlacedHatEntity.places），这只子油会跳、站在帽檐上，自己跳上干地；观察子油与亲油都真实离帽，空船留在水边。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读子油', f'yukkuri status {sel("c1")} raw'), ('读帽子', f'data get entity {_HAT}')],
