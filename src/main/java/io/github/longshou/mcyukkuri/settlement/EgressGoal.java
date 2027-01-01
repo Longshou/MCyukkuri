@@ -554,7 +554,13 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         cachedDig = dig;
         persistentAim = cachedAim != null && (climbStep != null || dig != null || cachedOver != null) ? cachedAim : null;
-        BlockPos jump = findJumpDown(level, here, cachedAim, maxDrop, triedJumps);
+        BlockPos jump = null;
+        for (var aim : allAims) {
+            jump = findJumpDown(level, here, aim, maxDrop, triedJumps);
+            if (jump != null) { if (climbStep == null && dig == null && cachedOver == null) cachedAim = aim; break; }
+        }
+        if (jump == null && climbStep == null && dig == null && cachedOver == null)
+            jump = findJumpDown(level, here, null, maxDrop, triedJumps);
         cachedJump = jump;
         cachedWade = findShallowWade(level, here, cachedAim, wadeSkip());
         if (climbStep == null && dig == null && jump == null && cachedWade == null && cachedOver == null) {

@@ -103,6 +103,8 @@ public final class TemperatureLife {
     private final GoTo.Travel walk = new GoTo.Travel();
     private boolean seekingWarmth, basking, urgentWarmth, planningUrgentWarmth, wasUrgentCold, retryingRefuge, targetRequiresHeatOrNest;
     private boolean targetHuddle, hunkered;
+    /** Ticks a body waits at a warming target that still chills before looking for a genuinely warmer refuge. */
+    static final int NON_WARMING_GRACE = 60;
     private int refugeRetries;
     private static final int MAX_REFUGE_RETRIES = 3;
 
@@ -1130,8 +1132,9 @@ public final class TemperatureLife {
         if (!active()) return "inactive";
         if (!available()) return "unavailable";
         boolean huddleOrHunker = targetHuddle || hunkered;
+        boolean stillChilling = ThermalComfort.stillChilling(current.felt(), coldLimit());
         int maxRest = basking ? BASK_TICKS : targetHuddle && current.felt() > departureFelt ? 1200
-                : (seekingWarmth && !huddleOrHunker && (target.equals(homeShelterBed()) || urgentWarmth) && exposureShare() >= 0.25 ? 1200 : 200);
+                : (seekingWarmth && !huddleOrHunker && !stillChilling && (target.equals(homeShelterBed()) || urgentWarmth) && exposureShare() >= 0.25 ? 1200 : 200);
         if (restTicks >= maxRest && !shieldingChildAtFire()) return "rested";
         if (huddleOrHunker) {
             if (!tooCold(current.felt()) || exposureShare() < 0.25) return "rested";
@@ -1146,6 +1149,11 @@ public final class TemperatureLife {
         if (arrived && restTicks == 1 && seekingWarmth && targetFire == null && targetHeater == null && !basking) {
             var at = sample(target, false);
             if (at.warmth() <= 0 && !at.insulated() && !at.sun() && tooCold(at.felt())) return "unwarmed";
+        }
+        // Resting at a spot where exposure keeps rising is not warming: cut off after a short grace and look for a warmer refuge.
+        if (arrived && restTicks >= NON_WARMING_GRACE && seekingWarmth && !basking && !hunkered && !targetHuddle
+                && !shieldingChildAtFire() && stillChilling) {
+            return "not_warming";
         }
         if (taskTicks % 20 == 0) {
             if (!urgentWarmth && waterTakesPriority()) return "lost_refuge";
@@ -1174,7 +1182,7 @@ public final class TemperatureLife {
         var heater = (YukkuriEntity) level().getEntity(targetHeater);
         if (heater.distanceToSqr(entity) <= 36) heater.kotatsu().askWarmth(entity);
         var currentTarget = sample(target, false);
-        if (currentTarget.warmth() > 0 && refuge(currentTarget)) return true;
+        if (currentTarget.warmth() > 0 && !ThermalComfort.stillChilling(currentTarget.felt(), coldLimit())) return true;
         var center = heater.blockPosition();
         var sources = heatSources(center, 0, 0);
         BlockPos best = null;

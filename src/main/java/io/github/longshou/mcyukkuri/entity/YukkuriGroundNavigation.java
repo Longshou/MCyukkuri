@@ -637,8 +637,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         new WayOver.Cell(start.getX(), start.getY(), start.getZ()),
                         animal.getY(), 16, 3,
                         cell -> nonPathfindablePassable(animal, new BlockPos(cell.x(), cell.y(), cell.z())),
-                        cell -> {
-                            var floor = SurfaceApproach.floor(animal, new Vec3(cell.x() + 0.5, animal.getY(), cell.z() + 0.5));
+                        (cell, curY) -> {
+                            var floor = SurfaceApproach.floor(animal, new Vec3(cell.x() + 0.5, curY, cell.z() + 0.5));
+                            if (floor == null)
+                                floor = SurfaceApproach.floor(animal, new Vec3(cell.x() + 0.5, cell.y() + 0.5, cell.z() + 0.5));
                             return floor == null ? Double.NaN : floor.y;
                         },
                         (from, fromY, to, toY) -> {

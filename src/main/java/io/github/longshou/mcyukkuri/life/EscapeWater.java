@@ -93,6 +93,9 @@ public final class EscapeWater implements Intent {
     private Edge climbing;
     /** Bank edge currently being swum toward, avoided for a while if that swim stalls before climbing. */
     private Edge swimmingBank;
+    /** Number of failed bank swim/climb attempts in this escape; once both bank and bank_alt fail, fall through to struggle. */
+    private int bankFailures;
+    private static final int MAX_BANK_FAILURES = 2;
     /** A wet beckon stroke started in this escape ended blocked (stalled, too far, exhausted): swim straight to the hat instead. */
     private boolean beckoning, beckonFailed;
     /** Hat ways, bank edges and final dry steps already tried during this escape. */
@@ -308,6 +311,7 @@ public final class EscapeWater implements Intent {
         @Override public String id() { return id; }
         @Override public Feasibility applicable() {
             if (next > 0) return active != null ? Feasibility.pass() : Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge");
+            if (bankFailures >= MAX_BANK_FAILURES) return Feasibility.of(Reason.NO_PROGRESS, 0, "bank_stalled");
             Edge cand = active != null ? active : rescueApproach() != null ? null : climbableSkippingTried();
             return cand == null ? Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge") : Feasibility.pass();
         }
@@ -366,13 +370,17 @@ public final class EscapeWater implements Intent {
         beckoning = false;
         if (climbing != null && body.motor().current() == null && last != null
                 && (last.reason() == Reason.SLIPPED || last.reason() == Reason.NO_ROOM || last.reason() == Reason.NO_SUPPORT)
-                && avoid.size() < 16)
+                && avoid.size() < 16) {
             avoid.put(climbing.stand(), now + AVOID_TICKS);
+            bankFailures++;
+        }
         if (swimmingBank != null && body.motor().current() == null && last != null
                 && (last.reason() == Reason.NO_PROGRESS || last.reason() == Reason.TOO_FAR
                         || last.reason() == Reason.NO_CONTACT || last.reason() == Reason.NO_SUPPORT)
-                && avoid.size() < 16)
+                && avoid.size() < 16) {
             avoid.put(swimmingBank.stand(), now + AVOID_TICKS);
+            bankFailures++;
+        }
         climbing = null;
         swimmingBank = null;
     }

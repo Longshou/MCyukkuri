@@ -325,8 +325,10 @@ public final class ParentCarry {
         @Override public String ownerId() { return "family_carry"; }
         @Override public boolean active() { return lifting != null || setting || leg != null || purpose != null && carrier.family().task() == FamilyLife.Task.CARRY; }
         @Override public void finished(Action action, Outcome outcome) {
-            if (action instanceof Walk && outcome instanceof Outcome.Blocked blocked)
-                homeWalkFailed(blocked.reason(), blocked.detail(), false);
+            if (action instanceof Walk && outcome instanceof Outcome.Blocked blocked) {
+                if (refuge != null && walkHome == null) refugeWalkFailed(blocked.reason(), blocked.detail());
+                else homeWalkFailed(blocked.reason(), blocked.detail(), false);
+            }
         }
     };
     /** NEST_RIM: the nest whose rim the child lay on; its baby cushion target is synced in the hold record. */
@@ -2243,6 +2245,7 @@ public final class ParentCarry {
         if (carrier.operations().active()) return "operation";
         if (carrier.body().dying()) return "dying";
         if (carrier.life().hotFloor().active()) return "hot_floor";
+        if (carrier.life().nutrition() < HungerDrive.STARVING) return "starving";
         return null;
     }
 
@@ -2287,7 +2290,7 @@ public final class ParentCarry {
         if (home == null || overrun(all.get(0), home) || carrier.danger().homeEvacuated()) return runToRefuge();
         if (runToRainCover(home, danger())) return false;
         if (rainCover != null) { leg = Leg.SET; setLogged = false; return true; }
-        if (!atHome(home) && !standReached()) walkHome(home, 1, runPace());
+        if (giveUp == null && !atHome(home) && !standReached()) walkHome(home, 1, runPace());
         // A way that cannot be walked ends the trip here: the set-down below lowers the young at the best cover reached.
         if (giveUp == null && !atHome(home) && !standReached()) return false;
         leg = Leg.SET;
@@ -2382,7 +2385,7 @@ public final class ParentCarry {
             if (falling()) return false;
             if (!planRefuge(threat, false)) return true;
         }
-        if (!standReached()) walkRefuge();
+        if (giveUp == null && !standReached()) walkRefuge();
         if (giveUp == null && !standReached()) return false;
         if (giveUp == null && !refugeCover && threat != null && sensed(threat) != null && openLegs < MAX_OPEN_LEGS) {
             openLegs++;
@@ -2426,8 +2429,12 @@ public final class ParentCarry {
         walkTo = refuge;
         if (motor.run(owner, Walk.stand(refuge, runPace(), REFUGE_ARRIVED))) return;
         if (!(motor.refusal() instanceof Outcome.Blocked blocked)) return;
+        refugeWalkFailed(blocked.reason(), blocked.detail());
+    }
+
+    private void refugeWalkFailed(Reason reason, String detail) {
         giveUp = "refuge_unreachable";
-        GameplayLog.event(carrier, "family", "carry refuge walk blocked stand={} reason={} detail={}", GameplayLog.at(refuge), blocked.reason(), blocked.detail());
+        GameplayLog.event(carrier, "family", "carry refuge walk blocked stand={} reason={} detail={}", GameplayLog.at(refuge), reason, detail);
     }
 
     /** Whether a danger is in her own senses now: seen, heard, or only just out of sight ({@code PersonAwareness#fix} or {@code ThreatReaction#evidence}). */
@@ -2800,7 +2807,7 @@ public final class ParentCarry {
                 errandAim = null;
                 errandSeen = -1;
             }
-            giveUp = null;
+            if (leg == null) giveUp = null;
             return;
         }
         long now = carrier.level().getGameTime();

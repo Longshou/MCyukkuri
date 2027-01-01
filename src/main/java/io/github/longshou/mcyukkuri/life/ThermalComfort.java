@@ -170,10 +170,15 @@ public final class ThermalComfort {
         return !requireHeatOrNest || !seekingWarmth || warmth > 0 || insulated || sun;
     }
 
-    /** True when a lost or occupied warming target should trigger an immediate replan instead of dropping the warmth drive. */
+    /** True when felt temperature is still below the cold line, so accumulated exposure keeps rising instead of warming. */
+    static boolean stillChilling(double felt, double coldLimit) {
+        return exposureRate(felt, coldLimit, 1.0) > 0.0;
+    }
+
+    /** True when a lost, occupied, or non-warming target should trigger an immediate replan instead of dropping the warmth drive. */
     static boolean replansAfterLoss(String gate, boolean seekingWarmth, boolean comfortable,
                                     boolean urgentWarmth, boolean waterPriority) {
-        return ("lost_refuge".equals(gate) || "occupied_stand".equals(gate))
+        return ("lost_refuge".equals(gate) || "occupied_stand".equals(gate) || "not_warming".equals(gate))
                 && seekingWarmth && !comfortable && (urgentWarmth || !waterPriority);
     }
 

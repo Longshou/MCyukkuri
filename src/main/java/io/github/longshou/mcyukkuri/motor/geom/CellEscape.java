@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleBiFunction;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -25,6 +26,14 @@ public final class CellEscape {
                                                   Predicate<WayOver.Cell> nonPathfindable,
                                                   ToDoubleFunction<WayOver.Cell> floorY,
                                                   StepCheck canStep) {
+        return flood(start, startY, maxCells, maxRadius, nonPathfindable, (cell, fromY) -> floorY.applyAsDouble(cell), canStep);
+    }
+
+    /** Same as {@link #flood(WayOver.Cell, double, int, int, Predicate, ToDoubleFunction, StepCheck)}, passing the parent cell's floor Y so stepped slopes stay reachable past half a block below {@code startY}. */
+    public static Map<WayOver.Cell, Double> flood(WayOver.Cell start, double startY, int maxCells, int maxRadius,
+                                                  Predicate<WayOver.Cell> nonPathfindable,
+                                                  ToDoubleBiFunction<WayOver.Cell, Double> floorY,
+                                                  StepCheck canStep) {
         var found = new LinkedHashMap<WayOver.Cell, Double>();
         if (maxCells <= 0 || !Double.isFinite(startY)) return found;
         found.put(start, startY);
@@ -42,7 +51,7 @@ public final class CellEscape {
                             || Math.abs(next.z() - start.z()) > maxRadius
                             || Math.abs(next.y() - start.y()) > 1) continue;
                     if (!nonPathfindable.test(next)) continue;
-                    double nextY = floorY.applyAsDouble(next);
+                    double nextY = floorY.applyAsDouble(next, curY);
                     if (!Double.isFinite(nextY) || !canStep.canStep(cur, curY, next, nextY)) continue;
                     found.put(next, nextY);
                     queue.add(next);

@@ -45,4 +45,22 @@ class CellEscapeTest {
                 (from, fromY, to, toY) -> toY - fromY <= 0.6);
         assertEquals(Set.of(start), blockedWall.keySet());
     }
+
+    @Test
+    void passesParentFloorHeightSoSteppedSlopesStayReachable() {
+        var top = new Cell(0, 70, 0);
+        var mid = new Cell(0, 70, 1);
+        var low = new Cell(0, 69, 2);
+        var slope = Set.of(top, mid, low);
+        var flooded = CellEscape.flood(
+                top, 70.0, 16, 3,
+                slope::contains,
+                (cell, curY) -> {
+                    double surface = cell.equals(top) ? 70.0 : cell.equals(mid) ? 69.75 : 69.25;
+                    return Math.abs(surface - curY) <= 0.5 ? surface : Double.NaN;
+                },
+                (from, fromY, to, toY) -> fromY - toY <= 1.0 && toY - fromY <= 0.6);
+        assertEquals(slope, flooded.keySet());
+        assertEquals(69.25, flooded.get(low), 1e-9);
+    }
 }
