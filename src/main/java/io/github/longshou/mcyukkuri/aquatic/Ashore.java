@@ -1118,9 +1118,12 @@ final class Ashore implements Intent {
             owner.speakCue("hat_recovered");
         // A landing that failed at the very stand she chose is one strike against it; the same stand striking out
         // GIVE_UP_AFTER episodes running (nothing else tried between) is given up on until she tries another (PD-29).
-        if (!reclaim() && landing != null) {
+        if (!reclaim()) {
             if (AquaticLife.ashore(owner)) settled(owner);
-            else if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) strike(owner, landing.stand());
+            else if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
+                for (var stand : tried) strike(owner, stand);
+                if (landing != null) strike(owner, landing.stand());
+            }
         }
         if (!reclaim()) return;
         var hat = AquaticLife.hat(owner);

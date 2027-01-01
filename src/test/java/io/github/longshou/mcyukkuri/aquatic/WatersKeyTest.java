@@ -100,6 +100,22 @@ class WatersKeyTest {
         assertFalse(WatersKeys.comfortAllowed(false, true, true, true, true));
         assertFalse(WatersKeys.comfortAllowed(true, false, true, true, true));
         assertFalse(WatersKeys.comfortAllowed(true, true, false, true, true));
+
+        var hatA = new UUID(0, 21);
+        var hatB = new UUID(0, 22);
+        // Refused route stays cached across boat drift/bob under 1 block and local jitter, reopens on real change.
+        assertTrue(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", true, 0.5, 0.05, 0.0, 0.32, 2.0, 0.0, 0.002, 0.002, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", true, 1.0, 0.0, 0.0, 0.32, 0.0, 0.0, 0.0, 0.0, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatB, "FEED", "FEED", true, 0.0, 0.0, 0.0, 0.32, 0.0, 0.0, 0.0, 0.0, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "RUB_SIDE", true, 0.0, 0.0, 0.0, 0.32, 0.0, 0.0, 0.0, 0.0, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", false, 0.0, 0.0, 0.0, 0.32, 0.0, 0.0, 0.0, 0.0, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", true, 0.0, 0.32, 0.0, 0.32, 0.0, 0.0, 0.0, 0.0, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", true, 0.0, 0.0, 0.32, 0.32, 0.0, 0.0, 0.0, 0.0, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", true, 0.0, 0.0, 0.0, 0.32, 5.0, 0.0, 0.0, 0.0, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", true, 0.0, 0.0, 0.0, 0.32, 0.0, 5.0, 0.0, 0.0, false));
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", true, 0.0, 0.0, 0.0, 0.32, 0.0, 0.0, 0.0, 0.02, false));
+        // Found route invalidates earlier on world shift (0.25 block).
+        assertFalse(WatersKeys.meetCacheValid(hatA, hatA, "FEED", "FEED", true, 0.0625, 0.0, 0.0, 0.32, 0.0, 0.0, 0.0, 0.0, true));
     }
 
     @Test void waterPassableAllowsOpenWaterOnlyWhenEscapingNonCalmStart() {

@@ -36,7 +36,11 @@ public final class CareApproach {
         Places(Vec3 child, Vec3 parent) { this(child, parent, null); }
     }
     private record Refusal(long until, Places failedAt) {}
-    private record MeetCache(long tick, Vec3 parentPos, Vec3 childPos, float parentYaw, boolean ok) {}
+    private record OtherRider(UUID id, Vec3 local, float yaw, float width, float height) {}
+    private record MeetCache(UUID hostId, Kind kind, Vec3 hostPos, Vec3 parentLocal, Vec3 childLocal,
+                             float parentLocalYaw, float childLocalYaw,
+                             float parentWidth, float parentHeight, float childWidth, float childHeight,
+                             List<OtherRider> others, boolean ok) {}
     private static final int RETRY_MEMORY = 16;
     /** How long both wait at the meeting for the contact itself (ticks). */
     private static final long CONTACT_WAIT_TICKS = 70;
@@ -127,20 +131,63 @@ public final class CareApproach {
         boolean sameHost = owner.getVehicle() instanceof SurfaceHost && sameFloor(owner, target);
         boolean hasRoute = false;
         if (mayTry && safe && dry && sameHost && Floor.standing(owner) && Floor.standing(target)) {
-            long now = owner.level().getGameTime();
+            var host = (SurfaceHost) owner.getVehicle();
+            var hostId = host.entity().getUUID();
+            var hostPos = host.entity().position();
+            var parentLocal = host.riders().local(owner.getUUID());
+            var childLocal = host.riders().local(target.getUUID());
+            float parentLocalYaw = host.riders().yaw(owner.getUUID());
+            float childLocalYaw = host.riders().yaw(target.getUUID());
+            double tol = 0.05 / host.frame().unit();
+            double tolSqr = tol * tol;
+            var others = otherRiders(host, owner, target);
             var cached = meetCache.get(target.getUUID());
-            if (cached != null && now >= cached.tick() && now - cached.tick() < 20
-                    && cached.parentPos().distanceToSqr(owner.position()) < 0.0025
-                    && cached.childPos().distanceToSqr(target.position()) < 0.0025
-                    && Math.abs(Mth.wrapDegrees(owner.yBodyRot - cached.parentYaw())) < 5f) {
+            if (cached != null && io.github.longshou.mcyukkuri.aquatic.WatersKeys.meetCacheValid(
+                    cached.hostId(), hostId, cached.kind().name(), req.name(),
+                    sameOthers(cached.others(), others, tolSqr),
+                    cached.hostPos().distanceToSqr(hostPos),
+                    cached.parentLocal().distanceToSqr(parentLocal),
+                    cached.childLocal().distanceToSqr(childLocal), tolSqr,
+                    Mth.wrapDegrees(parentLocalYaw - cached.parentLocalYaw()),
+                    Mth.wrapDegrees(childLocalYaw - cached.childLocalYaw()),
+                    Math.max(Math.abs(owner.getBbWidth() - cached.parentWidth()), Math.abs(owner.getBbHeight() - cached.parentHeight())),
+                    Math.max(Math.abs(target.getBbWidth() - cached.childWidth()), Math.abs(target.getBbHeight() - cached.childHeight())),
+                    cached.ok())) {
                 hasRoute = cached.ok();
             } else {
-                hasRoute = !floorRoute((SurfaceHost) owner.getVehicle(), owner, target, req).isEmpty();
-                meetCache.put(target.getUUID(), new MeetCache(now, owner.position(), target.position(), owner.yBodyRot, hasRoute));
+                hasRoute = !floorRoute(host, owner, target, req).isEmpty();
+                meetCache.put(target.getUUID(), new MeetCache(hostId, req, hostPos, parentLocal, childLocal,
+                        parentLocalYaw, childLocalYaw, owner.getBbWidth(), owner.getBbHeight(),
+                        target.getBbWidth(), target.getBbHeight(), others, hasRoute));
                 if (meetCache.size() > 8) meetCache.remove(meetCache.keySet().iterator().next());
             }
         }
         return io.github.longshou.mcyukkuri.aquatic.WatersKeys.comfortAllowed(mayTry, safe, dry, sameHost, hasRoute);
+    }
+
+    private static List<OtherRider> otherRiders(SurfaceHost host, YukkuriEntity parent, YukkuriEntity receiver) {
+        var out = new ArrayList<OtherRider>();
+        for (var p : host.entity().getPassengers()) {
+            if (!(p instanceof YukkuriEntity y) || y == parent || y == receiver) continue;
+            var id = y.getUUID();
+            out.add(new OtherRider(id, host.riders().local(id), host.riders().yaw(id), y.getBbWidth(), y.getBbHeight()));
+        }
+        out.sort(Comparator.comparing(OtherRider::id));
+        return out;
+    }
+
+    private static boolean sameOthers(List<OtherRider> cached, List<OtherRider> live, double tolSqr) {
+        if (cached.size() != live.size()) return false;
+        for (int i = 0; i < cached.size(); i++) {
+            var a = cached.get(i);
+            var b = live.get(i);
+            if (!a.id().equals(b.id())
+                    || a.local().distanceToSqr(b.local()) >= tolSqr
+                    || Math.abs(Mth.wrapDegrees(a.yaw() - b.yaw())) >= 5f
+                    || Math.abs(a.width() - b.width()) >= 0.02f
+                    || Math.abs(a.height() - b.height()) >= 0.02f) return false;
+        }
+        return true;
     }
 
     private static List<Vec3> floorRoute(SurfaceHost host, YukkuriEntity parent, YukkuriEntity receiver, Kind kind) {
