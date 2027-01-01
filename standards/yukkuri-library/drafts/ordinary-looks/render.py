@@ -1,4 +1,4 @@
-"""按客户端的部件取舍与配色离线渲染普通种的同机位对照。"""
+"""离线核对橙的黑尾白尖与原贴图，三种尾形使用同一套客户端着色。"""
 import argparse
 from math import radians
 from pathlib import Path
@@ -15,31 +15,27 @@ ROOT = LIB.parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import preview
 
-OUTPUT = preview.SHARED / '.local/previews/ordinary-looks-work'
-LOOK = ROOT / 'src/main/java/io/github/longshou/mcyukkuri/pose/IndividualLook.java'
+OUTPUT = preview.SHARED / '.local/previews/chen-tails-work'
+LOOK = ROOT / 'src/main/java/io/github/longshou/mcyukkuri/pose/ChenTailTint.java'
 FORMS = {
-    # Title, framing radius, centre height, second camera azimuth.
-    'chen': ('橙种  /  黑尾白尖与帽饰', 8.85, 6.45, -44),
-    'reimu': ('灵梦  /  鬓发与蝴蝶结', 7.95, 6.8, -32),
-    'marisa': ('魔理沙  /  单辫与帽带', 11.0, 10.1, 32),
-    'alice': ('爱丽丝  /  刘海与发箍', 7.0, 5.65, -35),
-    'patchouli': ('帕秋莉  /  发带与睡帽', 9.7, 7.5, -34),
-    'myon': ('妖梦  /  短发与黑结', 7.4, 6.2, -34),
+    'chen': '橙',
+    'chen_longtail': '长尾橙',
+    'chen_roundtail': '圆尾橙',
 }
 SIZE = (480, 390)
 
 
-def swatches(model, parts, tmp):
-    result = subprocess.run(['java', '-cp', tmp, 'PreviewTint', model], check=True, text=True,
+def swatches(parts, tmp):
+    result = subprocess.run(['java', '-cp', tmp, 'PreviewTint'], check=True, text=True,
                             stdout=subprocess.PIPE, input=''.join(p['name']+'\n' for p in parts))
-    return [tuple(map(int, line.split())) for line in result.stdout.splitlines()]
+    return list(map(int, result.stdout.splitlines()))
 
 
 def views(model, mesh, tints, tmp):
     # Use preview.raster's atlas tinting. Each batch keeps the original UVs, normals and winding.
     parts, slots, palette = [], [], {}
     for part, color in zip(mesh['parts'], tints, strict=True):
-        if part.get('anatomy') or color == 0:
+        if part.get('anatomy'):
             continue
         slots.append(palette.setdefault(color, len(palette)))
         parts.append(part)
@@ -48,10 +44,9 @@ def views(model, mesh, tints, tmp):
     actor, textures = preview.actor(model, None, 'idle', [0, 0, 0])
     actor.update(prop=True, path=str(file), slots=slots)
     atlas = [(textures[0][0], tuple(c.to_bytes(3, 'big')), [0, 0], [1, 1]) for c in palette]
-    _, radius, y, turn = FORMS[model]
-    poses = [(0, 5, [0, y, 0]), (turn, 12, [0, y, 1.8 if model == 'chen' else 0])]
-    if model == 'chen':
-        poses.append((126, 29, [0, 8.4, 3.3]))
+    depth = (min(mesh['vertices'][2::8]) + max(mesh['vertices'][2::8])) / 2
+    radius = 12.5 if model == 'chen_longtail' else 9.5
+    poses = [(0, 5, [0, 6.45, 0]), (-44, 12, [0, 6.45, depth]), (126, 29, [0, 8.4, depth])]
     cameras = [dict(az=radians(az), el=radians(el), center=center, radius=radius) for az, el, center in poses]
     return [frames[0] for frames in preview.raster(ROOT, [actor], atlas, [0], tmp, SIZE, (0, 5), 'node',
                                                   dict(views=cameras))]
@@ -68,12 +63,10 @@ def sheet(model, columns):
         font = ImageFont.truetype('C:/Windows/Fonts/msyh'+('bd' if bold else '')+'.ttc', size)
         d.text((x, y), text, font=font, fill=color, anchor=anchor)
 
-    label(49, 52, FORMS[model][0], 36, ink, True)
-    label(paper.width-49, 53, '正面　·　斜前' + ('　·　斜后' if model == 'chen' else ''), 22, accent, anchor='rm')
+    label(49, 52, FORMS[model]+'　/　黑尾白尖', 36, ink, True)
+    label(paper.width-49, 53, '正面　·　斜前　·　斜后', 22, accent, anchor='rm')
     d.line((49, 92, paper.width-49, 92), fill=accent, width=2)
-    headings = ['基础款', 'A　暖色', 'B　冷色']
-    if model == 'chen':
-        headings.insert(0, '改前　棕尾')
+    headings = ['原贴图', '游戏内']
     for i, (heading, group) in enumerate(zip(headings, columns, strict=True)):
         x = 40 + i*w
         label(x+w//2, 139, heading, 28, accent if i else ink, True, 'mm')
@@ -92,14 +85,12 @@ if __name__ == '__main__':
     # The library loader also applies the live placement_fit corrections.
     entry = runpy.run_path(str(LIB/'body-standard/features/alice-hakkei/preview.py'))['entry']
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--model', nargs='+', choices=FORMS, default=['chen'])
+    parser.add_argument('--model', nargs='+', choices=FORMS, default=list(FORMS))
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir=preview.SHARED/'.local/tmp', prefix='ordinary-looks-') as folder:
         work = Path(folder)
         subprocess.run(['javac', '-proc:none', '-d', work, LOOK, HERE / 'PreviewTint.java'], check=True)
         for model in args.model:
             mesh, _ = entry(model)
-            palettes = list(zip(*swatches(model, mesh['parts'], work)))
-            if model == 'chen':
-                palettes.insert(0, [0xffffff]*len(mesh['parts']))
+            palettes = [[0xffffff]*len(mesh['parts']), swatches(mesh['parts'], work)]
             sheet(model, [views(model, mesh, colors, work) for colors in palettes])
