@@ -273,6 +273,13 @@ public final class SocialDisposition {
         return Math.clamp(awe, 0, 1);
     }
 
+    /** The same towards a person it does not know. */
+    public static double strangerAwe(YukkuriEntity entity) {
+        var relation = entity.life().personality().relation(null);
+        var answer = disposition(entity, null, relation, Disposition.Target.PERSON, false);
+        return Math.clamp(Math.max(answer.guard(), wariness(entity, relation)) - .55 * answer.insolence(), 0, 1);
+    }
+
     /** Learned avoidance grows through the existing cautious and high-fear bands. */
     public static double learnedRetreatRadius(Relation relation) {
         return relation.fearBand()==0?0:2+ramp(relation.fear(),30,60);

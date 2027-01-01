@@ -12,7 +12,7 @@ public enum ExamItem {
     /** Every exam opens with the candidate saying its name. */
     NAME(null), OWNER(BadgeGrade.BRONZE), COME(BadgeGrade.BRONZE), STAY(BadgeGrade.BRONZE),
     COUNT(BadgeGrade.SILVER), POINT(BadgeGrade.SILVER), SNACK(BadgeGrade.SILVER),
-    TABLE(BadgeGrade.GOLD), GUESTS(BadgeGrade.GOLD);
+    MANNERS(BadgeGrade.GOLD), SHARE(BadgeGrade.GOLD), KEEP(BadgeGrade.GOLD), TIDY(BadgeGrade.GOLD);
 
     public static final int APPLES = 5;
 
@@ -28,9 +28,12 @@ public enum ExamItem {
         public String key() { return name().toLowerCase(Locale.ROOT); }
     }
 
-    /** What the exam can see of a pet; {@code counts}: how far it gets when it counts the exam's apples. */
+    /**
+     * What the exam can see of a pet. {@code counts}: how far it gets when it counts the exam's apples; {@code yields}: the chance that it makes way
+     * for a person it does not know; {@code shares}: how ready it is to give of its bite, 0-100; {@code holds}: the chance that it leaves food alone.
+     */
     public record Pupil(int obedience, int selfControl, int boldness, int intelligence, double dread, double tie, double will,
-                        int waiting, int readHand, int counting, int counts, int foodGuard, int greeting) {}
+                        int waiting, int readHand, int counting, int counts, int greeting, int tidying, double yields, int shares, double holds) {}
 
     private static final ExamItem[] ALL = values();
     private final BadgeGrade grade;
@@ -53,16 +56,21 @@ public enum ExamItem {
             case COME -> 1 - CommandMath.defiance(p.obedience, p.boldness, p.dread, p.tie);
             case STAY -> 1 - CommandMath.straying(p.obedience, p.selfControl, p.waiting);
             case COUNT -> p.counts >= APPLES ? SkillMath.can(p.counting) * p.will : 0;
-            case POINT -> p.readHand == 0 ? 0 : SkillMath.can(p.readHand) * SkillMath.grasp(p.intelligence) * p.will;
-            case SNACK -> SkillMath.can(p.waiting) * SkillMath.grasp(p.intelligence) * p.will;
-            case TABLE -> p.foodGuard >= 2 ? 1 : 0;
-            case GUESTS -> p.greeting >= 2 ? 1 : 0;
+            case POINT -> p.readHand == 0 ? 0 : told(p.readHand, p);
+            case SNACK -> told(p.waiting, p);
+            case MANNERS -> p.yields * SkillMath.can(p.greeting) * p.will;
+            case SHARE -> p.shares >= 50 ? 1 : 0;
+            case KEEP -> p.holds;
+            // It reads the finger on the thing, then grasps that it goes into the box, led by the finger.
+            case TIDY -> p.readHand == 0 ? 0 : told(p.readHand, p) * told(Math.max(p.readHand, p.tidying), p);
         };
     }
 
-    /** Over the two tries an item gives. */
+    private static double told(int grade, Pupil p) { return SkillMath.can(grade) * SkillMath.grasp(p.intelligence) * p.will; }
+
+    /** Over the two tries an item gives; what is left alone is left alone at once or not at all. */
     public Readiness readiness(Pupil pupil) {
-        double miss = 1 - chance(pupil), passes = 1 - miss * miss;
+        double chance = chance(pupil), miss = 1 - chance, passes = this == KEEP ? chance : 1 - miss * miss;
         return passes >= .8 ? Readiness.READY : passes >= .3 ? Readiness.SHAKY : Readiness.NO;
     }
 

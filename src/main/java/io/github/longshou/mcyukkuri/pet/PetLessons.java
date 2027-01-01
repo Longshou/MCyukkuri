@@ -108,7 +108,7 @@ public final class PetLessons {
             default -> throw new IllegalArgumentException("Not a care routine: " + skill);
         };
     }
-    /** Shared eligibility gates for directed lessons and live gesture feedback (skips only the gesture's own watch clip). */
+    /** Shared eligibility gates for directed lessons and live gesture feedback (skips only the gesture's own watch clip and where the owner stands). */
     public String gestureRefusal(Player player) {
         boolean tooScared = animal.pet().ownedBy(player.getUUID())
                 ? io.github.longshou.mcyukkuri.social.SocialDisposition.ownerDread(animal, player.getUUID()) >= io.github.longshou.mcyukkuri.social.OwnerFear.PLEAD_DREAD
@@ -118,7 +118,7 @@ public final class PetLessons {
         if (animal.life().nutrition() < 30) return "hungry";
         if (animal.life().energy() < 25 || animal.life().isSleeping()) return "tired";
         if (animal.isPassenger() || animal.life().mealTicks() > 0) return "distracted";
-        if (!animal.pet().isPet() || !animal.pet().readyFor(player)) return "not_ready";
+        if (!animal.pet().isPet() || !animal.pet().settledFor(player)) return "not_ready";
         if (animal.pet().cooldown() > 0) return "cooldown";
         return null;
     }
@@ -127,6 +127,7 @@ public final class PetLessons {
     public String refusal(Player player, Ability skill) {
         var base = gestureRefusal(player);
         if (base != null) return base;
+        if (!animal.pet().near(player)) return "not_ready";
         if (animal.isCommandPlaying()) return "distracted";
         return preconditionOk(player, skill) ? null : "need_" + skill.key();
     }
