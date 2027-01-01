@@ -31,7 +31,6 @@ import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.play.PlayBlock;
 import io.github.longshou.mcyukkuri.pose.BirthWay;
-import io.github.longshou.mcyukkuri.pose.IndividualLook;
 import io.github.longshou.mcyukkuri.pose.Overlays;
 import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.SplitMesh;
@@ -336,8 +335,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 int headwear = entity.visibleHeadwear();
                 var shape = new YukkuriModel.RemainsInputs(0, 0, 1f, entity.subspeciesFlags(), entity.hasVisibleAccessory(),
                         Headwear.nativeVisual(headwear), entity.visibleHairLoss(), entity.visibleMedal(),
-                        entity.visibleWear() & CareWearRenderer.RAINCOAT, Headwear.visualJunk(headwear),
-                        IndividualLook.of(entity.assetId(), entity.getUUID()));
+                        entity.visibleWear() & CareWearRenderer.RAINCOAT, Headwear.visualJunk(headwear));
                 SplitHalfMesh.get(entity.assetId(), offeredLook, shape)
                         .renderHalves(splitLook, u, r, sx, sy, sz, r, sx, sy, sz, 0, pose, buffers, packedLight, overlay);
                 pose.popPose();

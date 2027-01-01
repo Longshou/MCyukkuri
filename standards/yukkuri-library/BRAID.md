@@ -7,7 +7,6 @@
 - 辫子在魔理沙自身左侧（模型 `+X`），挂在 `hand_right` 骨上；另一侧 `hand_left` 是不编织的短侧发。离线预览方位角 0 时辫子在画面左侧。
 - 骨链：`hand_right`（辫根与第一节）→ `hand_right_braid_1`～`_5`（各带一节编织段，关节在相邻两节重叠中点）→ `hand_right_tip`（散开发尾）；`_5` 同时带发结与蝴蝶结。网格部件都以 `braid_lock_` 开头，发尾是 `braid_lock_tuft*`。静止时各骨不变换。全部带辫魔理沙形态（`marisa`、`marisa_face`、`marisa_tsumuri`、`marisa_kotatsu`、`marisa_bean`、`house_marisa`）的上段辫根（`braid_lock_lobe_0`／`braid_lock_root_outer`／`braid_lock_root` 与内芯 `braid_lock_core`）统一取自 `body-standard/features/hair-contact/recipe.json` 的 `braid_plait_root.marisa`，按与下段同规格的交错体素编织瓣沿帽檐／螺壳下直接接入头侧头发；圆润体系列（`marisa`、`marisa_face`、`marisa_tsumuri`、`marisa_kotatsu`）并配与发帽齐平的 `hair_temple_left/right`（骨 `hair`、`body_follow`）填补刘海与后侧发间的露头皮空隙，且 `presentation/placement-fit/recipe.json` 仅对下段 `braid_lock_lobe_1+`／`core_1+` 做 `taper` 与 `drape`，不再把辫根剪成细楔；`marisa_bean`（`subspecies/deficient/bean_hair.py`）与 `house_marisa`（`ecology/house-yukkuri/reference_design.py`）将同一辫根配方按各自头部变换接入。
 - 接触点是发尾网格离辫根最远的顶点（游戏 `BraidPose.resolve`、制作 `braid_keys.Chain.end` 同法），不是 `hand_right_tip` 骨的枢轴；导出的 `tip` 轨道就是这一点，幼油、食物、木棍都按它画。
-- [普通种的长相差分](../../docs/features/species-and-body.md#十个种族)只给辫结、鬓发袖口和发带配色，保留辫梢的接触网格。缩短刘海和短侧发时只收掉独立的末端小块。
 - 标准体辫长约 9.7 模型单位、粗约 2.5，辫根在帽檐下。辫长从辫根到静止辫梢量（`braid_rescue.json` 的 `braid_root`／`braid_tip`），服务端按 `growthScale × scale / 16` 换算成格；各节长度固定，任何解算都不拉长辫子。唯一例外是片段显式声明的拉长（无棍划水的 `lean_stretch`、取戴帽），发梢保持原大。
 - **辫根与发根长在原处**：片段只转关节，不给 `hand_*`／`sideburn_*` 根骨写位移；宁可有一点穿模，也不让发束连根平移，那样像被斩断后挪走（用户 12-27）。摇臀（`rump_dance*`）里太阳穴的皮肤自己扭开，辫根跟着皮肤走。单元测试 `StrandRootTest` 查全部片段与形态。
 - 辫根随身体动：身体侧倾、压扁会移动辫根，`reach_lean_root` 是低位俯身时的辫根；够取判定按片段实际所处的姿态取辫根。
@@ -16,6 +15,7 @@
   - 灵梦（`reimu`、`reimu_face`、`reimu_deibu`）：`body-standard/features/hair-chains/author.py` 给每边两条链，都挂在 `hand_{side}` 下。片段、护肚、挣扎转的是 `lock_1..4`、`tip`、`tip_2`（`HANDLES`），上面不挂任何东西；头发和袖子绑在细链 `hand_{side}_strand_1..9`（`STRANDS`：头发底下 1 节、袖子 5 节、发梢 3 节）上，由 `pose/LockJoints.java` 在合成骨骼时把同一条弯曲分到细关节：每根转动骨在自己那段的中点取满转角，往下一段的中点平滑过渡，末端转角不变。造型是[照画做的](presentation/placement-fit/SIDE-LOCKS.md)红袖子加黑笔头，网格和蒙皮在 `presentation/placement-fit/styles/side_locks.py`；袖子是布，跟着各关节弯。
   - 帕秋莉（`patchouli`）：`body-standard/features/hair-chains/author.py` 导出，左右长脸颊发束各 6 骨链 `hand_{side}` → `hand_{side}_lock_1..4`（`y=7.45/5.50/3.55/1.90`）→ `hand_{side}_tip`（`y=0.80`，携带发结）→ `hand_{side}_tip_2`（`y=0.39`，携带贴地发尾簇，在 `0.25–0.55` 间过渡蒙皮）。
   - 橙与长尾橙（`chen`、`chen_longtail`）：`body-standard/features/hair-chains/author.py` 导出，左右双尾各 7 骨链 `chen_tail_{side}` → `chen_tail_{side}_seg_1..5`（相邻尾段重心连线中点）→ `chen_tail_{side}_tip`；`rare-forms/build.py:build_tail` 按根尾骨枢轴变形并同步变换 `chen_longtail` 追加子骨枢轴，`chen_roundtail` 保持单骨刚性；客户端 `CarryTailCurl.java` 按部件绑定骨求逆以兼容子骨动画。尾段按沿尾长度的位置在关节处平滑过渡（`TAIL_BLEND`），弯曲时不脱节。
+  - 橙的双尾和头发共用部分纹素，按[种族设定](../../wiki/setting/species.md)给三种尾形配色时，`ChenTailTint` 只处理每条尾巴的第 0–4 段，第 5、6 段沿用贴图上的白尖。
   - 橙的耳朵：`body-standard/features/chen-ear/author.py` 建模与绑骨。整只是一张带耳窝的壳，最下两圈跟着头发走（不受耳骨影响），往上过渡到 `chen_ear_{side}`（转轴在头里面）→ `seg_1` → `seg_2` → `tip`，外缘另有 `rim`；耳环挂在自己的骨 `chen_earring` 上，随耳朵走并按自重摆。
   - [八云蓝成体草稿](drafts/ran/README.md#九尾关节)：九尾弯向各异，关节沿各自的中心线取在截面上。先扫出整条绒尾再沿截面分组，接缝两边的同一点都由相邻两骨各带一半。金白交界的毛尖有长有短，按原截面分配权重，避免按高度切开同一圈毛。
 

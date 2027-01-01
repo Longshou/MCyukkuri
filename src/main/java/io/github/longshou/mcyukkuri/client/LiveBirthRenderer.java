@@ -15,7 +15,6 @@ import io.github.longshou.mcyukkuri.pose.BirthClock;
 import io.github.longshou.mcyukkuri.pose.BirthCourse;
 import io.github.longshou.mcyukkuri.pose.BirthOpening;
 import io.github.longshou.mcyukkuri.pose.BirthWay;
-import io.github.longshou.mcyukkuri.pose.IndividualLook;
 import io.github.longshou.mcyukkuri.pose.SoftSkin;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -83,8 +82,7 @@ final class LiveBirthRenderer {
             }else press=null;
             boolean coming=index==next&&frame>BirthClock.STRAIN;
             childId=coming?mother.liveChildAssetId(next):"";
-            childCoat = coming ? YukkuriModel.get(childId).birthTints(
-                    IndividualLook.inLitter(childId, mother.liveChildrenSync().types().value(), next)) : null;
+            childCoat = coming ? YukkuriModel.get(childId).birthTints() : null;
             // One newborn size: this body is the entity that will spawn — its own birth size times its form scale
             // (GrowthSize.physicalBirth, which is what its growth scale comes to). Her growth scale only turns that
             // size into her model units, so a small or large mother never draws the child at another size.
@@ -117,7 +115,6 @@ final class LiveBirthRenderer {
                 var last=pose.last();
                 birth.child((first,points,normals,uv)->{
                     int color = childCoat[first/3];
-                    if (color == IndividualLook.OMIT) return;
                     for(int k=0;k<4;k++){int corner=Math.min(k,2);var point=points[corner];buffer.addVertex(last.pose(),point.x/16,point.y/16,point.z/16).setColor(0xff000000 | color).setUv(uv[corner*2],uv[corner*2+1])
                             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(last,normals[corner].x,normals[corner].y,normals[corner].z);}
                 });
