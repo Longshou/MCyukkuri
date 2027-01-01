@@ -90,6 +90,24 @@ public final class WatersKeys {
         return mayTry && safe && dry && (!sameHost || hasFloorRoute);
     }
 
+    /** Pure reuse check for a cached host-local care floor route: stays valid until the host moves materially in world space
+     *  (1.0 block for a refused route, 0.25 blocks for a found one) or host-local geometry, riders, body size, or kind changes. */
+    public static boolean meetCacheValid(UUID cachedHost, UUID liveHost, String cachedKind, String liveKind,
+                                         boolean othersSame, double hostMoveSqr,
+                                         double parentLocalMoveSqr, double childLocalMoveSqr, double localMoveTolSqr,
+                                         double parentYawDeltaDeg, double childYawDeltaDeg,
+                                         double parentSizeDelta, double childSizeDelta, boolean cachedOk) {
+        if (!cachedHost.equals(liveHost) || !cachedKind.equals(liveKind) || !othersSame) return false;
+        double hostTolSqr = cachedOk ? 0.0625 : 1.0;
+        return hostMoveSqr < hostTolSqr
+                && parentLocalMoveSqr < localMoveTolSqr
+                && childLocalMoveSqr < localMoveTolSqr
+                && Math.abs(parentYawDeltaDeg) < 5.0
+                && Math.abs(childYawDeltaDeg) < 5.0
+                && parentSizeDelta < 0.02
+                && childSizeDelta < 0.02;
+    }
+
     /** Whether a route cell may be crossed: calm always, non-falling open water only while escaping non-calm water. */
     static boolean waterPassable(boolean calm, boolean openWater, boolean escaping) {
         return calm || escaping && openWater;
