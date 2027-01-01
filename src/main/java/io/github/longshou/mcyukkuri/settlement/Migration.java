@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.random.ModRandom;
+import io.github.longshou.mcyukkuri.social.FarewellBalance;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -65,7 +67,7 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
  * judgement, leaves its nest); komicolle 40720 No.11518794 (without rules they use up the stores). The causes, weights
  * and phases are project design.
  */
-final class Migration {
+public final class Migration {
     static final int SIGHT_REPEAT = 2400;
     private static final int SIGHT_RANGE = 12, OMEN_REPEAT = 12000, ATTACK_REPEAT = 200, ARRIVE_RANGE = 8; // [original] pacing
     /** The leader reviews the pressure once a minute (families review every 20 seconds); a failed site search waits two minutes. */
@@ -187,6 +189,40 @@ final class Migration {
         if (!fatal && now - group.attackedAt < ATTACK_REPEAT) return;
         group.attackedAt = now;
         SettlementData.get(level).reportThreat(group, attacker.blockPosition(), now, fatal ? 3 : 2);
+    }
+
+    /** Records a kin leaf grave burial so the shared migration weighing pushes the household to leave this place of grief. */
+    public static void recordBurial(ServerLevel level, YukkuriEntity leader, BlockPos gravePos, float bond) {
+        if (leader == null || gravePos == null || !leader.status().identity().free()) return;
+        var data = SettlementData.get(level);
+        var group = leader.settlement().group();
+        if (group == null) {
+            var center = leader.habitat().address() != null ? leader.habitat().address() : gravePos;
+            group = new SettlementData.Group(ModRandom.identity(leader.getRandom()), SettlementData.Kind.FAMILY, center, null);
+            group.commons.settledAt = level.getGameTime();
+            data.add(group);
+            leader.settlement().join(group);
+            for (var childId : FamilyData.get(level).children(leader.getUUID())) {
+                if (level.getEntity(childId) instanceof YukkuriEntity child && child.isAlive()
+                        && child.settlement().group() == null && child.childhood().shouldStayWithParents() && child.status().identity().free()) {
+                    child.settlement().join(group);
+                }
+            }
+            var partnerId = leader.family().partner();
+            if (partnerId != null && level.getEntity(partnerId) instanceof YukkuriEntity partner && partner.isAlive()
+                    && partner.settlement().group() == null && partner.status().identity().free()) {
+                partner.settlement().join(group);
+            }
+        }
+        if (group.kind == SettlementData.Kind.BANDITS) return;
+        long now = level.getGameTime();
+        float push = FarewellBalance.griefMigrationBonus(bond, leader.life().personality().attachment());
+        group.commons.recordBurial(gravePos, now, push);
+        group.commons.settledUntil = Math.min(group.commons.settledUntil, now);
+        group.migrateRetry = Math.min(group.migrateRetry, now);
+        data.setDirty();
+        GameplayLog.world(level, "settlement", "burial grief recorded group={} grave={} leader={} push={}",
+                group.id, gravePos.toShortString(), leader.getUUID(), String.format(Locale.ROOT, "%.2f", push));
     }
 
     /** Any member death (called once per death from YukkuriEntity.die): recorded with its cause; the leader reviews soon after. */
@@ -577,12 +613,13 @@ final class Migration {
         var members = Rations.members(level, group);
         int adults = 0, homeless = 0, sick = 0, food = 0;
         float mouthWeight = 0f, homeDanger = 0f;
-        boolean newbornOrEgg = false, leaking = c.leakingDays >= 0.25f, destroyed = false, hasPile = false, warmDen = false;
+        boolean newbornOrEgg = false, deadlyCold = false, leaking = c.leakingDays >= 0.25f, destroyed = false, hasPile = false, warmDen = false;
         var homes = new HashSet<BlockPos>();
         var seenPiles = new HashSet<BlockPos>();
         for (var m : members) {
             homeDanger = Math.max(homeDanger, m.danger().homeDanger());
             mouthWeight += Rations.mouth(m, group).weight();
+            if (m.life().temperature().freezing() || m.life().temperature().freezingAt(m.blockPosition())) deadlyCold = true;
             if (m.getHealth() < m.getMaxHealth() * 0.6f || m.body().condition().needsExtraRation()) sick++;
             if (m.family().stage() == FamilyLife.Stage.BABY && m.family().age() < MigrationBalance.NEWBORN_TICKS) newbornOrEgg = true;
             var brood = m.family().brood();
@@ -641,7 +678,7 @@ final class Migration {
                 c.famineDays, c.shortDays, c.failDays, leaking, destroyed,
                 storeDays, warmDen, newbornOrEgg, winter, winterPasses,
                 sick, members.size(), stray, settledCooldown, !c.goodSites.isEmpty(),
-                bold, intel, attach, tenureDays), recent);
+                bold, intel, attach, tenureDays, c.buriedGrief, deadlyCold), recent);
         return new Pressure(score.deaths(), score.famine(), score.predators(), score.homeless(),
                 score.wornOut(), score.crowded(), score.threshold(), recent, score);
     }
@@ -791,6 +828,7 @@ final class Migration {
         if (!reserveTarget(data, group, site)) return Result.NOT_FOUND;
         var c = group.commons;
         c.rememberBadSite(group.center, now, ambientAt(level, group.center));
+        if (c.buriedGrave != null) c.recordBurial(c.buriedGrave, now, c.buriedGrief);
         group.migrateTo = site; group.migrateSince = now; group.migrateMarchAt = 0;
         group.migrateVanguard = null;
         group.migrateFirstSite = site;
@@ -990,6 +1028,7 @@ final class Migration {
         group.gatherUntil = 0; group.snowing = false; group.migrateRetry = now + reviewInterval(group);
         // Settling in: the old griefs and failures belong to the old ground; a hunt may be called at once.
         c.migrateCause = "";
+        c.buriedGrave = null; c.buriedGrief = 0f; c.buriedAt = 0L;
         c.deaths.clear(); c.famineDays = c.shortDays = c.failDays = c.huntFails = 0; c.outings = c.fruitful = 0;
         c.settledUntil = now + SETTLE_TICKS; c.settledAt = now; c.pressure100 = 0; c.pressureMain = ""; c.pressureText = "";
         c.clearHouseholdExperience(oldCenter);

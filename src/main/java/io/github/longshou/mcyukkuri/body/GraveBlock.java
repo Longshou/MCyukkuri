@@ -2,7 +2,9 @@ package io.github.longshou.mcyukkuri.body;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -12,22 +14,33 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A burial mound sized to the buried body, with a small stone marker at its head end (project design). The marker faces
- * whoever buried the body ({@link #FACING}); right-clicking the grave reads the buried record like a sign. The marker is
- * part of the outline but not of the collision, like a vanilla sign.
+ * A burial mound sized to the buried body: either a shovel-dug earth mound with a small stone marker ({@code LEAF=false}),
+ * or a yukkuri-built leaf-and-grass grave in 1–4 loads with an optional stick marker ({@code LEAF=true}). Right-clicking
+ * reads the buried record like a sign. Breaking a leaf grave returns the real leaves/grass and stick without minting a body.
  */
 public final class GraveBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING=HorizontalDirectionalBlock.FACING;
-    public GraveBlock(Properties properties){super(properties);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.SOUTH));}
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(FACING);}
+    public static final BooleanProperty LEAF=BooleanProperty.create("leaf");
+    public static final IntegerProperty LOADS=IntegerProperty.create("loads",0,4);
+    public static final BooleanProperty STICK=BooleanProperty.create("stick");
+    public GraveBlock(Properties properties){
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.SOUTH).setValue(LEAF,false).setValue(LOADS,0).setValue(STICK,false));
+    }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(FACING,LEAF,LOADS,STICK);}
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new GraveBlockEntity(pos,state);}
+    /** Nobody steps or jumps on a grave: routes go round it. */
+    @Override public PathType getBlockPathType(BlockState state,BlockGetter level,BlockPos pos,Mob mob){return PathType.BLOCKED;}
 
     /** The head end of the mound, where the marker stands: away from the burier. */
     public static Direction head(BlockState state){return state.getValue(FACING).getOpposite();}
@@ -46,12 +59,27 @@ public final class GraveBlock extends Block implements EntityBlock {
         return box(cx-hx,0,cz-hz,cx+hx,height,cz+hz);
     }
     private static VoxelShape mound(BlockState state,float scale){return around(head(state),0,6.8*scale,5.032*scale,2.5*scale);}
+    private static VoxelShape leafHeap(BlockState state,float scale){
+        int loads=Math.max(1,state.getValue(LOADS));
+        double h=(3.0+1.5*loads)*scale;
+        return around(head(state),0,Math.min(8,7.5*scale),Math.min(8,6.5*scale),Math.min(16,h));
+    }
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){
-        float scale=scale(level,pos),marker=markerScale(scale);
+        float scale=scale(level,pos);
+        if(state.getValue(LEAF))return leafHeap(state,scale);
+        float marker=markerScale(scale);
         return Shapes.or(mound(state,scale),around(head(state),markerOffset(scale),marker,2*marker,6.5*marker));
     }
     @Override protected VoxelShape getCollisionShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){
-        return mound(state,scale(level,pos));
+        float scale=scale(level,pos);
+        return state.getValue(LEAF)?around(head(state),0,Math.min(7,6.5*scale),Math.min(7,5.5*scale),Math.min(6,2.5*scale)):mound(state,scale);
+    }
+    @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moved){
+        if(!state.is(next.getBlock())&&!level.isClientSide&&level instanceof ServerLevel server
+                &&level.getBlockEntity(pos) instanceof GraveBlockEntity grave){
+            grave.dropMaterials(server,pos);
+        }
+        super.onRemove(state,level,pos,next,moved);
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){
         if(!level.isClientSide&&level.getBlockEntity(pos) instanceof GraveBlockEntity grave)grave.read(player);

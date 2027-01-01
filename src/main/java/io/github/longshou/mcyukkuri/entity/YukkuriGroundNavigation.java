@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.entity;
 
+import io.github.longshou.mcyukkuri.body.GraveBlock;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
@@ -716,6 +717,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && !cell.equals(mob.blockPosition())) return PathType.BLOCKED;
                 // A berry bush neither hurts nor holds a yukkuri: it is ground to walk on, and to eat from.
                 if (type == PathType.DAMAGE_OTHER && cellState.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) type = PathType.WALKABLE;
+                // The cell over a grave is no floor either.
+                if(overGrave(x,y-1,z))return PathType.BLOCKED;
                 var feet=new Vec3(x+entityWidth*.5,y,z+entityDepth*.5);
                 if(mob instanceof YukkuriEntity actor&&NestDoorway.blocksLine(actor,feet,feet))return PathType.FENCE;
                 if(planningObstacle!=null&&mob.getDimensions(mob.getPose()).makeBoundingBox(
@@ -740,6 +743,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 if (pitAsDanger && !avoidedPit.isEmpty() && GroupPits.inCells(avoidedPit, cell)
                         && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
                 return type;
+            }
+            private boolean overGrave(int x, int y, int z) {
+                for (var cell : BlockPos.betweenClosed(x, y, z, x + entityWidth - 1, y, z + entityDepth - 1))
+                    if (mob.level().getBlockState(cell).getBlock() instanceof GraveBlock) return true;
+                return false;
             }
             /** Any column of a node this wide resting on a facility. */
             private boolean onFacility(int x, int y, int z) {
@@ -1836,6 +1844,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 && body.pet().care().commands().current() != CommandMath.Command.POINT
                 && !body.life().holdingPaperCover() && !(body.life().restingInPlainGap() && body.life().temperature().cold())
                 && !body.life().protectsStep() && !body.pairedContact() && body.woundComfort().embraceClip() == null
+                && !body.component(YukkuriComponents.FAREWELL).acting()
                 && !body.family().laboring() && !body.family().birthDuty() && !body.family().awaitingLanding()
                 && !body.childhood().needsCare()
                 && !(body.directNavigation() instanceof YukkuriGroundNavigation g && g.bedWake != null);

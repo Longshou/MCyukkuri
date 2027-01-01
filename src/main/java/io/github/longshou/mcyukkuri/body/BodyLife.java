@@ -1064,6 +1064,11 @@ public final class BodyLife {
         if (found != null) found.release(entity.getUUID());
         settled=true;settledCause=internal;entity.syncBody();
         var stored=remains.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+        if (placedBody) {
+            DeathStains.record(level, setDown && opening != null ? opening : entity.position(),
+                    entity.subspecies().assetId(), RemainsCause.of(stored), entity.getUUID(),
+                    entity.family().partner(), entity.growthScale() * entity.getScale() * entity.profile().modelScale());
+        }
         GameplayLog.event(entity,"body","death settled into remains; cause={} internal={} category={} core_hurt={} food={} stem_depletion={} sukkiri_exhaustion={}",
                 source==null?"none":source.getMsgId(),internal.isEmpty()?"none":internal,RemainsCause.of(stored),coreHurt,remainsFood(),stemDepletion,sukkiriExhaustion);
         for(var stem:stemList)GameplayLog.event(entity,"body","stem remains brood={} progress={} count={} absent={} placement={}",

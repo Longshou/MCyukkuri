@@ -537,6 +537,8 @@
     "cold_stiff_call_player": "FG-31",
     "egress_over": "FG-32",
     "pet_guard_home": "MD-76",
+    "grave_farewell": "DN-20",
+    "grave_orphan": "DN-21",
     "pet_touch": "HS-20",
     "hand_work": "HS-21",
     "rule_eat_badge": "HS-22",
