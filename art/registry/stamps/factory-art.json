@@ -10,7 +10,7 @@
     "art/structures/human-world/author_street.py": "23b863a7fb5f199b1fa412e24a11e96a0071c84d",
     "art/structures/human-world/build.py": "6a9c2db81d42217368f5300a5bb3fe7ea70b4b6a",
     "art/structures/human-world/check_structure.py": "05c17bb24d07c6f1d6a45d9e7a326755ad071b60",
-    "art/structures/human-world/palette.py": "6dfa971da4c7a4d2513e14acddfde33b28193ff4",
+    "art/structures/human-world/palette.py": "982e7f745e8308f3af12c9a4c817c8333dc923f1",
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
     "scripts/export_factory_art.py": "d008c58ce7693ba8e7825af550c809c800a94b38",
     "scripts/furniture_placement.py": "35b56786f483ed905ddf62321f87b0a9f41ea2d7",
@@ -48,9 +48,9 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "3ff0c7950c9b3170dcf13bb79bca4fd84d581579",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "7057d40204613e8c82040db65d82869fc71ea30c",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "ebc23c610cd85c8742b907d5d5ba151021c3e40f"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "ab69da487ce1430dc4569a61a0aea2753d7ffe67",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "8f75e42502fa914828f472280152ec209b359840",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "4063f4ee563ad789e84b2bf963cae89990608196"
     }
   },
   "listed": {
@@ -69,7 +69,7 @@
     "src/main/resources/assets/mcyukkuri/sounds/voice": "6a8c26d5fb4a",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native": "90233beeaf04",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native112": "6933dbded40e",
-    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "8e0ffd8c35a3",
+    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "63889f45fb5f",
     "src/main/resources/assets/mcyukkuri/textures": "29258ea406bb",
     "src/main/resources/assets/mcyukkuri/textures/block": "5066ab3e5242",
     "src/main/resources/assets/mcyukkuri/textures/effects": "b9ec6b9b1d4e",

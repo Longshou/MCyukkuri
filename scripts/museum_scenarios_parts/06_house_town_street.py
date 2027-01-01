@@ -5519,7 +5519,7 @@ _sl_grown = _uuid_text('squeeze_leak', 'grown')
 
 def _sl_hold(t0, cx, role, urine, hold_ticks, soft=75):
     """Lift in the owner's hands, a soft hold, a squeeze of ``hold_ticks``, ease, a soft hold of ``soft`` ticks again, set down to one side and a
-    look down at what lies below. The bladder is filled only as the hand takes it: left full on the ground it would simply have
+    look down at what lies below the place where it was held. The bladder is filled only as the hand takes it: left full on the ground it would simply have
     gone where it stood."""
     target = sel(role)
     squeeze = t0 + 140
@@ -5531,12 +5531,14 @@ def _sl_hold(t0, cx, role, urine, hold_ticks, soft=75):
         (t0 + 76, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos'),
         (squeeze, f'yukkuri scenario care_click {target} hand_squeeze'),
         (squeeze + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
+        (squeeze + hold_ticks, f'execute at {target} positioned over motion_blocking run summon minecraft:marker ~ ~ ~ {{Tags:["{role}_below"]}}'),
         (squeeze + hold_ticks + soft - 15, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
         (squeeze + hold_ticks + soft, f'yukkuri scenario care_click {target} hand_end'),
         (squeeze + hold_ticks + soft + 1, set_status(role, 'urine', 10)),
-        # What came out fell close before the player's own feet and is already drying: the head bows there first, then follows the body.
-        (squeeze + hold_ticks + soft + 6, 'execute at @p rotated -90 0 positioned ^-.3 ^ ^.9 run yukkuri scenario tool_operator look_pos'),
-        *_eyes_after(role, squeeze + hold_ticks + soft + 50, 90),
+        # Hands empty again: the head bows to what came out, which is already drying, then the eyes follow the body.
+        (squeeze + hold_ticks + soft + 24, f'execute at @e[type=minecraft:marker,tag={role}_below] run yukkuri scenario tool_operator look_pos'),
+        (squeeze + hold_ticks + soft + 25, f'kill @e[type=minecraft:marker,tag={role}_below]'),
+        *_eyes_after(role, squeeze + hold_ticks + soft + 70, 90),
     ]
 
 
