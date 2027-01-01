@@ -207025,7 +207025,7 @@
     "events": [
       "airborne"
     ],
-    "ticks": 49,
+    "ticks": 46,
     "sound": "voice.original.marisa.adult.sc_airborne_3"
   },
   {
@@ -211986,7 +211986,7 @@
     "events": [
       "question_scared"
     ],
-    "ticks": 49,
+    "ticks": 47,
     "sound": "voice.original.marisa.adult.sc_question_scared_1"
   },
   {
@@ -222240,7 +222240,7 @@
     "events": [
       "rule_gasp"
     ],
-    "ticks": 47,
+    "ticks": 45,
     "sound": "voice.original.reimu.adult.sc_rule_gasp_3"
   },
   {
@@ -222348,7 +222348,7 @@
     "events": [
       "den_raided_fear"
     ],
-    "ticks": 45,
+    "ticks": 53,
     "sound": "voice.original.alice.adult.sc_den_raided_fear_2"
   },
   {
@@ -222540,7 +222540,7 @@
     "events": [
       "kneaded_squeal"
     ],
-    "ticks": 49,
+    "ticks": 54,
     "sound": "voice.original.reimu.adult.sc_kneaded_squeal_1"
   },
   {

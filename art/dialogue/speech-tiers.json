@@ -222903,9 +222903,9 @@
       "events": [
         "airborne"
       ],
-      "japanese": "ゆぴっ！？ じめんが はなれて いく！",
-      "chinese": "油哔！？地面离魔理沙越来越远了！",
-      "english": "Yupi!? The ground's getting farther from Marisa!",
+      "japanese": "ゆっ！ じめんが はなれて いく！",
+      "chinese": "油！地面离魔理沙越来越远了！",
+      "english": "Yu! The ground's getting farther from Marisa!",
       "origin": "project-original",
       "basis": "q022"
     },
@@ -228266,9 +228266,9 @@
       "events": [
         "question_scared"
       ],
-      "japanese": "ゆぴっ！？ そんなに にらまないで……",
-      "chinese": "油哔！？别那样瞪着魔理沙……",
-      "english": "Yupi!? Don't glare at Marisa like that...",
+      "japanese": "ゆいっ！ そんなに にらまないで……",
+      "chinese": "油咿！别那样瞪着魔理沙……",
+      "english": "Yui! Don't glare at Marisa like that...",
       "origin": "project-original",
       "basis": "nov_ch003_L0885_1"
     },
@@ -239343,9 +239343,9 @@
       "events": [
         "rule_gasp"
       ],
-      "japanese": "と、 とって なんか…… ゆぴっ！？",
-      "chinese": "才、才没偷拿——油哔！？",
-      "english": "N-not stealing—yupi!?",
+      "japanese": "みられて ない よね…… ゆぴっ！？",
+      "chinese": "没被看见吧——油哔！？",
+      "english": "Nobody saw that, ri—yupi!?",
       "origin": "project-original",
       "basis": "P"
     },
@@ -239460,9 +239460,9 @@
       "events": [
         "den_raided_fear"
       ],
-      "japanese": "ゆぴっ！？ だれが とってる の わ！",
-      "chinese": "油哔！？谁在偷翻啊哇！",
-      "english": "Yupi!? Who's sneaking food, wa!",
+      "japanese": "ゆぴっ！？ だれが ごはんさん とってる の！",
+      "chinese": "油哔！？谁在偷翻饭先生哇！",
+      "english": "Yupi!? Who's going through Mr. Food, wa!",
       "origin": "project-original",
       "basis": "P"
     },
@@ -239668,9 +239668,9 @@
       "events": [
         "kneaded_squeal"
       ],
-      "japanese": "ゆぴっ！？ つぶれちゃう よ！",
-      "chinese": "油哔！？要扁掉啦哟！",
-      "english": "Yupi!? I'm going flat, yo!",
+      "japanese": "ゆぴっ！？ れいむ つぶれちゃう！",
+      "chinese": "油哔！？灵梦要扁掉啦！",
+      "english": "Yupi!? Reimu's going flat!",
       "origin": "project-original",
       "basis": "P"
     },
