@@ -13,6 +13,7 @@ what comes out of the body, with the tick they begin at and how long they last. 
 alone are allowed (his words of 12-31 and 01-01); any other is printed as FAULT and makes the exit code 1:
     a  a leak never changes the face        c  no angry face while a hand hurts it, the pain face around it goes on
     d  the struggle's shut mouth may open   e  after putting down it runs, trembles or cries
+It eats nothing in a hand that squeezes it (01-01, 「为什么被捏着还能进食 移除」): the original is recorded with just that taken out.
 The client alone draws the pause of the struggle (`teary_pant`, YukkuriRenderer) over the struggle's faces, so it is not in the rows.
 """
 import argparse
@@ -33,6 +34,7 @@ AFTER, DRIFT, BLINK = 100, 12, 6
 # A face is held at least this long before the next one (holds.json `min`), so what a leak's answer delays is the leak's doing too.
 FLOOR = 10
 LEAK_FACES = {'leak_startle', 'leak_flow'}
+EATING = {'eat', 'braid_eat', 'braid_eat_bin', 'boat_eat', 'meal_content'}
 STRUGGLE_OPENS = ('squeezed_frown', 'squeezed_sob')
 TRACE = '[trace] '
 EVENT = re.compile(r'\[(interaction|leak|needs|body|speech)\] \S+ #\d+ uuid=([0-9a-f-]{36}) t=(\d+) .*?pos=\S+ \S+ \S+ (.*)$')
@@ -224,6 +226,12 @@ def angered(runs):
             for phase in hold['phases'] if phase['phase'].startswith(('squeeze', 'eased')) for row in phase['face'] if angry(row[2])]
 
 
+def fed(runs):
+    """Meals in a hand that has squeezed the body: [(body, phase, clip, tick, ticks)]"""
+    return [(hold['name'], phase['phase'], row[2], row[0], row[1]) for run in runs for hold in run.values()
+            for phase in hold['phases'] if phase['phase'].startswith(('squeeze', 'eased')) for row in phase['clip'] if row[2] in EATING]
+
+
 def words(row, kind):
     if row is None:
         return ''
@@ -269,7 +277,9 @@ def report(originals, runs, out=print):
         out(f'FAULT {name} {phase}: the {kind} {what} was there for {then} ticks, now {now}')
     for name, phase, face, tick, ticks in (anger := angered(runs)):
         out(f'FAULT {name} {phase}: angry face {face} at {tick} for {ticks} ticks')
-    return faults + len(gone) + len(anger)
+    for name, phase, clip, tick, ticks in (meals := fed(runs)):
+        out(f'FAULT {name} {phase}: it eats ({clip}) at {tick} for {ticks} ticks')
+    return faults + len(gone) + len(anger) + len(meals)
 
 
 def scene_of(log):
@@ -297,6 +307,8 @@ def verify(scene, window, trace):
         return f'{name} {phase}: the {kind} {what} the original shows for {then} ticks is shown for {now} (scripts/hand_timeline.py)'
     for name, phase, face, tick, _ in angered(run):
         return f'{name} {phase}: angry face {face} in the hand that hurts it, tick {tick}'
+    for name, phase, clip, tick, _ in fed(run):
+        return f'{name} {phase}: it eats ({clip}) in the hand that squeezes it, tick {tick}'
     return None
 
 

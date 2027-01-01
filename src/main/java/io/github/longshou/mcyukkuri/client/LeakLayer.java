@@ -41,7 +41,7 @@ final class LeakLayer implements VertexConsumer {
         long over = entity.leakTraceAt();
         if (over < 0) return null;
         long now = entity.level().getGameTime();
-        int alpha = ExcitedLeak.streamOpacity(now - over);
+        int alpha = ExcitedLeak.opacity(now - over);
         if (alpha == 0) return null;
         var texture = MCYukkuri.id(FOLDER + "/" + id + (now < entity.leakFlowAt() ? "_spurt.png" : "_stream.png"));
         return DRAWN.contains(texture) ? new LeakLayer(texture, alpha) : null;

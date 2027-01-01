@@ -5377,8 +5377,8 @@ _sl_young = _uuid_text('squeeze_leak', 'young')
 _sl_grown = _uuid_text('squeeze_leak', 'grown')
 
 
-def _sl_hold(t0, cx, role, urine, hold_ticks):
-    """Lift in the owner's hands, a soft hold, a squeeze of ``hold_ticks``, ease, a soft hold again, set down to one side and a
+def _sl_hold(t0, cx, role, urine, hold_ticks, soft=75):
+    """Lift in the owner's hands, a soft hold, a squeeze of ``hold_ticks``, ease, a soft hold of ``soft`` ticks again, set down to one side and a
     look down at what lies below. The bladder is filled only as the hand takes it: left full on the ground it would simply have
     gone where it stood."""
     target = sel(role)
@@ -5391,12 +5391,15 @@ def _sl_hold(t0, cx, role, urine, hold_ticks):
         (t0 + 76, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos'),
         (squeeze, f'yukkuri scenario care_click {target} hand_squeeze'),
         (squeeze + hold_ticks, f'yukkuri scenario care_click {target} hand_ease'),
-        (squeeze + hold_ticks + 60, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
-        (squeeze + hold_ticks + 75, f'yukkuri scenario care_click {target} hand_end'),
-        (squeeze + hold_ticks + 76, set_status(role, 'urine', 10)),
-        *_eyes_after(role, squeeze + hold_ticks + 84, 90),
+        *((squeeze + hold_ticks + t, view) for t, view in (
+            (200, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
+            (290, 'execute at @p rotated ~ 0 positioned ^ ^0 ^2.0 run yukkuri scenario tool_operator look_pos')) if soft > 400),
+        (squeeze + hold_ticks + soft - 15, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
+        (squeeze + hold_ticks + soft, f'yukkuri scenario care_click {target} hand_end'),
+        (squeeze + hold_ticks + soft + 1, set_status(role, 'urine', 10)),
+        *_eyes_after(role, squeeze + hold_ticks + soft + 9, 90),
         # What came out fell close to the player's own feet: the head bows to look there.
-        (squeeze + hold_ticks + 185, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
+        (squeeze + hold_ticks + soft + 110, 'execute at @p rotated -90 0 positioned ^ ^ ^0.35 run yukkuri scenario tool_operator look_pos'),
     ]
 
 
@@ -5415,11 +5418,11 @@ _sl_cmds = [
     # Filled once it is in the palm: with a full bladder on the ground it is too busy to be taken up.
     (30, set_status('sl_baby', 'urine', 95)),
     (190, set_status('sl_baby', 'urine', 10)),
-    # Bay 2: a timid young one squeezed for a while.
-    *_sl_hold(200, 0, 'sl_young', 100, 80),
-    # Bay 3: a grown, proud one squeezed long.
-    *_sl_hold(640, 12, 'sl_grown', 100, 220),
-    (1250, 'yukkuri scenario tool_operator leave'),
+    # Bay 2: a timid young one squeezed for a while, then held softly until what ran down it has faded, with a look at the ground between.
+    *_sl_hold(200, 0, 'sl_young', 100, 80, 880),
+    # Bay 3: a grown, proud one squeezed very long: it holds out for many seconds.
+    *_sl_hold(1500, 12, 'sl_grown', 100, 300),
+    (2230, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -5435,6 +5438,8 @@ def _squeeze_leak_check(window, trace):
             return f'{who} was never squeezed'
         if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=squeeze result=(?:dry|flow) ', window):
             return f'The squeeze of {who} never asked the bladder'
+        if who == _sl_grown and re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*squeezed=(?:[1-7]?\d) [^\n]*result=flow', window):
+            return 'A grown one must hold out longer than four seconds'
         if leaks(who) not in ([], ['squeeze']):
             return f'{who} may leak once, under the squeeze only: {leaks(who)}'
         if leaks(who):
@@ -5458,8 +5463,8 @@ def _squeeze_leak_check(window, trace):
 
 
 add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的子油、要强的成体', '挤压漏尿：脸不变，皮肤上一道尿，水滩，放下之后',
-    '三间互相隔开的测试间，三只都憋得很满。第一间把赤油拿到手心里揉，不会漏；第二间双手拿起胆小的子油按住左键捏：它挤着眼哭喊，捏狠了身下淌出一道黄色的尿、脚下的地上积一滩，脸还是原来那张；放下以后才按年龄与性格哭或害臊；'
-    '第三间久捏要强的成体魔理沙：先挤着眼忍，捏久了张嘴哭喊，多半要捏得很狠很久才失守；从头到尾不冲你发火。松开左键后继续轻拿着，右键放下，它先逃开或缩成一团。',
+    '三间互相隔开的测试间，三只都憋得很满。第一间把赤油拿到手心里揉，不会漏；第二间双手拿起胆小的子油按住左键捏：它挤着眼哭喊，捏狠了身下淌出一道黄色的尿、脚下的地上积一滩，脸还是原来那张；尿在身上留约 40 秒，再一级一级淡掉；放下以后才按年龄与性格哭或害臊；'
+    '第三间久捏要强的成体魔理沙：先挤着眼忍，捏久了张嘴哭喊，要捏得很久（好几秒）才可能失守；从头到尾不冲你发火。松开左键后继续轻拿着，右键放下，它先逃开或缩成一团。',
     '约 1 分钟', [
         *_sr_bay(-12), *_sr_bay(0), *_sr_bay(12),
         yk('reimu', -12.0, 0.0, 'sl_baby', uuid=uid('squeeze_leak', 'baby'), stage='baby', label='赤油·揉一揉', lead=True, yaw=90,
@@ -5470,7 +5475,7 @@ add('squeeze_leak', 'meadow', '捏狠了会漏尿：揉着的赤油、胆小的�
            boldness=70, attachment=30, intelligence=60, self_control=45, friendliness=20, urine=10, energy=20, extra=_CALM),
         *own('sl_baby'), *own('sl_young'), *own('sl_grown')],
     env=DAY, vantage=(0, 3, 180, 20),
-    smoke=dict(ticks=1270, commands=_sl_cmds, verify=_squeeze_leak_check, verify_trace=True,
+    smoke=dict(ticks=2250, commands=_sl_cmds, verify=_squeeze_leak_check, verify_trace=True,
                expect=[rf'\[interaction\][^\n]*uuid={_sl_young} [^\n]*squeeze started;',
                        rf'\[leak\][^\n]*stimulus=squeeze result=flow ',
                        rf'\[interaction\][^\n]*uuid={_sl_grown} [^\n]*squeeze started;'],
@@ -5517,6 +5522,8 @@ def _squeeze_pain_check(window, trace):
     for who in (_sp_reimu, _sp_table, _sp_baby):
         if len(re.findall(rf'\[interaction\][^\n]*uuid={who} [^\n]*squeeze started;', window)) != 3:
             return f'{who} was not squeezed three times'
+        if not re.search(rf'\[leak\][^\n]*uuid={who} [^\n]*stimulus=squeeze result=(?:dry|flow) ', window):
+            return f'The squeeze of {who} never asked the bladder'
         released = re.search(rf'\[interaction\][^\n]*uuid={who} [^\n]*grip released [^\n]*variant=(\w+)', window)
         if not released or released.group(1) not in ('run', 'tremble', 'shaken'):
             return f'{who} must get away or crumple when it is put down'

@@ -340,6 +340,7 @@ public final class OperationLife {
         kneading=0;
         skyLeft=0;
         pose=Pose.GRIP;squeezeTicks=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;squeezed=true;
+        entity.life().chokeOnMeal();
         if(loadedOperator() instanceof LivingEntity actor)resolveGripSites(actor);
         else{gripSites=List.of();gripPending=new boolean[0];}
         entity.syncOperation(pose.name(),0);

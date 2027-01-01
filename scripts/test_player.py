@@ -345,8 +345,7 @@ console.log(JSON.stringify(previews));
             self.assertTrue(6 <= leak['beat']['flowAt'] <= 10)
             self.assertGreater(leak['beat']['puddleAt'], leak['beat']['flowAt'])
             self.assertLess(self.pose(dict(probe, selfControl=100, boldness=90, intensity=0.30, pressure=20))['chance'], leak['chance'])
-            self.assertEqual([leak['traceOpacity'][i] for i in (0, 600, 700, 800)], [255, 255, 128, 0])
-            self.assertEqual([leak['streamOpacity'][i] for i in (0, 20, 30, 40)], [255, 255, 128, 0])
+            self.assertEqual([leak['traceOpacity'][i] for i in (0, 600, 700, 800)], [255, 255, 153, 0])
             render = dict(op='render', id=actor['id'], action='idle', time=0, expression='side_teary', scale=1,
                           leakStream=True, outlet=actor['actor']['outlet'], paperCover=actor['actor']['paperAccessories'])
             frame = self.pose(render)

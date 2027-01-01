@@ -74,6 +74,12 @@ class HandTimelineTest(unittest.TestCase):
         self.assertEqual('', hand.allowed('held', 'squeezed_frown', 'reaction:', 'squeezed_sob'), 'the mouth opens in a crushing hand only')
         self.assertFalse(hand.angry('impact'), 'eyes shut by a blow are no anger')
 
+    def test_no_meal_in_a_hand_that_squeezes(self):
+        self.assertEqual([], hand.fed([self.run_]))
+        eats = copy.deepcopy(self.run_)
+        next(iter(eats.values()))['phases'][2]['clip'] = [[5, 20, 'eat', '']]
+        self.assertEqual([('reimu/adult', 'eased 1', 'eat', 5, 20)], hand.fed([eats]))
+
     def test_a_beat_that_moved_a_little_is_the_same_beat(self):
         later = copy.deepcopy(self.run_)
         rows = next(iter(later.values()))['phases'][1]['face']
@@ -101,6 +107,7 @@ class RecordedOriginalTest(unittest.TestCase):
         for scene, runs in self.original.items():
             for run in runs:
                 self.assertEqual([], hand.lost(runs, [run]), scene)
+            self.assertEqual([], hand.fed(runs), scene)
 
     def test_the_four_faces_the_last_round_took_away_are_missed(self):
         runs = self.original['squeeze_pain']

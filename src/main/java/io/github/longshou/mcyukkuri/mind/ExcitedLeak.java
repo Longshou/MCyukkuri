@@ -11,25 +11,31 @@ import java.util.SplittableRandom;
 public final class ExcitedLeak {
     public static final String PUDDLE = "excited_leak";
     public static final float STARTLED_FALL_DISTANCE = 1.5f;
-    public static final int TRACE_LIFETIME = 800, TRACE_FADE_TICKS = 200;
+    /** What has run lies on the skin and at the foot this long (ticks) and goes in {@link #FADE_STEPS} steps over the last of it. */
+    public static final int TRACE_LIFETIME = 800, TRACE_FADE_TICKS = 200, FADE_STEPS = 5;
     public static final int COOLDOWN_TICKS = 1200;
     /** Immediately after a real voluntary relief, a body cannot leak at all; ramps smoothly up to full over the next 20 s. */
     public static final int FRESH_RELIEF_TICKS = 400, RELIEF_RECOVERY_TICKS = 400;
     /** Minimum effective shock needed before the body even considers letting go. */
     public static final float MIN_SHOCK = 0.08f;
     public static final float MAX_CHANCE = 0.92f;
-    /** How long (ticks) the stream on the skin takes to run off once nothing more comes; the wet edge at the foot dries far later (TRACE_LIFETIME). */
-    public static final int RUN_OFF_TICKS = 40;
-    /** Ticks of squeezing after which the time it has lasted weighs no more. */
-    public static final int SQUEEZE_WEAR_TICKS = 160;
 
     /**
-     * What a squeeze is to the bladder: how hard the hand presses (0..1), how long it has been squeezing and how much the body
-     * fears the one squeezing (0..1). It comes as hard as it is ({@code suddenness} 1), and no hand at all is no stimulus.
+     * About how long (ticks) a body can hold its water against a hand that squeezes it: a second or two for the small, many seconds for the grown,
+     * the more the better it has itself in hand, the less the fuller it is.
      */
-    public static float squeezeIntensity(float force, int ticks, float fear) {
-        float lasted = Math.clamp(ticks / (float) SQUEEZE_WEAR_TICKS, 0f, 1f);
-        return Math.clamp(force, 0f, 1f) * Math.clamp(.35f + .5f * lasted + .25f * Math.clamp(fear, 0f, 1f), 0f, 1f);
+    public static float holdsOut(float growth, int selfControl, float urine) {
+        float age = Math.clamp(growth, 0f, 1f), control = Math.clamp(selfControl / 100f, 0f, 1f);
+        return (16f + 20f * control + (100f + 120f * control) * (float) Math.pow(age, 1.5)) * (1.3f - .4f * Math.clamp(urine / 100f, 0f, 1f));
+    }
+
+    /**
+     * What a squeeze is to the bladder: nothing until half of what the body can bear ({@link #holdsOut}) is over, then more and more, and all it can be
+     * after half as long again; sooner the more it fears the one squeezing (0..1), and the less the hand presses ({@code force} 0..1) the less.
+     */
+    public static float squeezeIntensity(float force, int ticks, float fear, float holdsOut) {
+        float worn = Math.clamp(ticks / holdsOut - .5f, 0f, 1f);
+        return Math.clamp(force, 0f, 1f) * Math.min(1f, worn * (1f + .3f * Math.clamp(fear, 0f, 1f)));
     }
 
     /**
@@ -238,13 +244,10 @@ public final class ExcitedLeak {
                 width(in.growth(), in.selfControl(), bodyWidth, amount), amount, in.joy(), false));
     }
 
+    /** Opacity of what has run, on the skin and at the foot; {@code ticksSincePuddle} is negative while it still runs. */
     public static int opacity(long ticksSincePuddle) {
-        return Math.round(255 * Math.clamp((TRACE_LIFETIME - ticksSincePuddle) / (float) TRACE_FADE_TICKS, 0f, 1f));
-    }
-
-    /** Opacity of the stream on the skin, {@code ticksSincePuddle} negative while it still runs. */
-    public static int streamOpacity(long ticksSincePuddle) {
-        return Math.round(255 * Math.clamp((RUN_OFF_TICKS - ticksSincePuddle) / (RUN_OFF_TICKS / 2f), 0f, 1f));
+        float left = Math.clamp((TRACE_LIFETIME - ticksSincePuddle) / (float) TRACE_FADE_TICKS, 0f, 1f);
+        return Math.round(255 * (float) Math.ceil(left * FADE_STEPS) / FADE_STEPS);
     }
 
     public static int soleOpacity(int traceOpacity, float puff, boolean supine) {

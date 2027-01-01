@@ -74,9 +74,6 @@ final class ReviewEffects {
         var opacity = new JsonArray();
         for (int tick = 0; tick <= ExcitedLeak.TRACE_LIFETIME; tick++) opacity.add(ExcitedLeak.opacity(tick));
         out.add("traceOpacity", opacity);
-        var stream = new JsonArray();
-        for (int tick = 0; tick <= ExcitedLeak.RUN_OFF_TICKS; tick++) stream.add(ExcitedLeak.streamOpacity(tick));
-        out.add("streamOpacity", stream);
         return out;
     }
 

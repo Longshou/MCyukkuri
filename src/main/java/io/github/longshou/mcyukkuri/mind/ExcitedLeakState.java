@@ -120,22 +120,22 @@ final class ExcitedLeakState {
         if (!entity.isAlive() || entity.level().isClientSide || beat != null && beat.cooling(now)) return;
         var life = entity.life();
         var pers = life.personality();
-        float pressure = life.urine(), intensity = ExcitedLeak.squeezeIntensity(force, ticks, fear);
+        float pressure = life.urine(), growth = entity.family().leakAgeFraction(),
+                holdsOut = ExcitedLeak.holdsOut(growth, pers.selfControl(), pressure), intensity = ExcitedLeak.squeezeIntensity(force, ticks, fear, holdsOut);
         var inputs = inputs(intensity, 1f, true, false);
         var outcome = ExcitedLeak.roll(inputs, seed(heldSince) ^ SQUEEZE_DRAW, now, entity.getBbWidth());
         var raw = outcome.beat();
         if (raw == null) {
-            if (outcome.chance() >= 0.05f)
-                GameplayLog.limited(entity, "leak", "dry_squeeze", 40,
-                        "stage={} growth={} self_control={} boldness={} fear={} force={} squeezed={} stimulus=squeeze result=dry roll={} chance={} pressure={}",
-                        entity.family().stage().name().toLowerCase(Locale.ROOT), inputs.growth(), pers.selfControl(), pers.boldness(),
-                        fear, force, ticks, outcome.roll(), outcome.chance(), pressure);
+            GameplayLog.limited(entity, "leak", "dry_squeeze", 40,
+                    "stage={} growth={} self_control={} boldness={} fear={} force={} squeezed={} holds_out={} stimulus=squeeze result=dry roll={} chance={} pressure={}",
+                    entity.family().stage().name().toLowerCase(Locale.ROOT), growth, pers.selfControl(), pers.boldness(),
+                    fear, force, ticks, Math.round(holdsOut), outcome.roll(), outcome.chance(), pressure);
             return;
         }
         begin(raw, true);
         GameplayLog.event(entity, "leak",
-                "stage={} growth={} self_control={} boldness={} fear={} force={} squeezed={} stimulus=squeeze result=flow roll={} chance={} flow_at={} puddle_at={} width={} pressure={} -> {} released={}",
-                entity.family().stage().name().toLowerCase(Locale.ROOT), inputs.growth(), pers.selfControl(), pers.boldness(), fear, force, ticks,
+                "stage={} growth={} self_control={} boldness={} fear={} force={} squeezed={} holds_out={} stimulus=squeeze result=flow roll={} chance={} flow_at={} puddle_at={} width={} pressure={} -> {} released={}",
+                entity.family().stage().name().toLowerCase(Locale.ROOT), growth, pers.selfControl(), pers.boldness(), fear, force, ticks, Math.round(holdsOut),
                 outcome.roll(), outcome.chance(), beat.flowAt(), beat.puddleAt(), beat.width(), pressure, life.urine(), beat.amount());
     }
 
