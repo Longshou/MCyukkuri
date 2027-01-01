@@ -2844,7 +2844,7 @@ public final class YukkuriLife {
             stopGoal(); return false;
         }
         if (task == Task.TEMPERATURE) {
-            if (temperature.canContinue()) return true;
+            if (temperature.canHold()) return true;
             stopGoal(); planWait = 0;
             return false;
         }
