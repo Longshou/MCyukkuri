@@ -219,6 +219,7 @@ public final class ForageGoal extends DriveGoal {
         return !ForageThreat.threatZone(entity, spot)
                 && !ForageThreat.threatZone(entity, at)
                 && !tooColdToGraze(at)
+                && !entity.status().reactions().weather().avoidsFloodWater(at)
                 && WeatherReaction.allowsStep(entity, at)
                 && TravelRange.babyDestination(entity, at)
                 && entity.family().allowsForageWalk(foot)
@@ -488,6 +489,13 @@ public final class ForageGoal extends DriveGoal {
         }
         return false;
     }
+    private boolean crossesFlood(@Nullable Path route, WeatherReaction weather) {
+        if (route == null) return false;
+        for (int i = 1; i < route.getNodeCount(); i++) {
+            if (weather.avoidsFloodWater(route.getNodePos(i))) return true;
+        }
+        return false;
+    }
     private void findFood(int reach, int nearReach) {
         var found = new ArrayList<BlockPos>();
         var centre = entity.blockPosition();
@@ -580,6 +588,8 @@ public final class ForageGoal extends DriveGoal {
             var at = diet().stand(entity, pos);
             // A crop grows on farmland, which is a sixteenth short of a full block: it is ground to stand on all the same.
             if (at == null || !level.isPositionEntityTicking(at) || !WeatherReaction.allowsStep(entity,at)
+                    || entity.status().reactions().weather().avoidsFloodWater(at)
+                    || entity.status().reactions().weather().avoidsFloodWater(pos)
                     || !entity.life().foothold(at) && !level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
             if (tooColdToGraze(at)) { skippedCold++; continue; }
@@ -601,7 +611,15 @@ public final class ForageGoal extends DriveGoal {
                 }
                 target = pos; stand = at; break;
             }
-            if (entity.life().reachable(at, false) && targetWalk.admits(entity, standVec)) { target = pos; stand = at; break; }
+            var weather = entity.status().reactions().weather();
+            boolean routeClear;
+            if (weather.hasAvoidedFloodWater()) {
+                var route = entity.life().path(at, false);
+                routeClear = route != null && !crossesFlood(route, weather);
+            } else {
+                routeClear = entity.life().reachable(at, false);
+            }
+            if (routeClear && targetWalk.admits(entity, standVec)) { target = pos; stand = at; break; }
             failed.add(pos);
             markUnreachable(pos, nowTick);
         }

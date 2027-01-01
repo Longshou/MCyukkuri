@@ -109,7 +109,8 @@ public final class WeatherReaction {
     private final FloodProgress floodProgress = new FloodProgress();
     private final java.util.Map<BlockPos, Long> floodAvoidedWater = new java.util.HashMap<>();
     private final java.util.Map<BlockPos, Long> fullCoverUntil = new java.util.HashMap<>();
-    private BlockPos floodRefusedOrigin, floodRefusedWater;
+    private BlockPos floodRefusedOrigin, floodRefusedWater, activeFloodWater;
+    private long floodRefusedUntil;
     private int floodRefusedCount;
     int ticks;
     private boolean spoke, shakeAfterWater, chilledThisSpell;
@@ -170,8 +171,10 @@ public final class WeatherReaction {
             rainStartedAt = -1;
         }
         sky = Reactions.weatherListener(y) ? Sky.atBody(y) : Sky.CLEAR;
-        if (floodRefusedOrigin != null && (!floodRefusedOrigin.equals(y.blockPosition()) || approachingWater(3) == null)) {
+        if (floodRefusedOrigin != null && (approachingWater(3) == null
+                || !floodRefusedOrigin.equals(y.blockPosition()) && (now >= floodRefusedUntil || y.blockPosition().distSqr(floodRefusedOrigin) >= 16))) {
             floodRefusedOrigin = floodRefusedWater = null;
+            floodRefusedUntil = 0;
             floodRefusedCount = 0;
         }
         floodAvoidedWater.values().removeIf(until -> now >= until);
@@ -306,7 +309,7 @@ public final class WeatherReaction {
         if (!Reactions.freeForWeather(y) || y.isPanicking()) return Stage.NONE;
         // A swimmer wading in for her own hat is going to the water on purpose.
         var floodWater = y.social().ownsBodyInWater() ? null : approachingWater(3);
-        if (floodWater != null && !(y.blockPosition().equals(floodRefusedOrigin) && floodWater.equals(floodRefusedWater)))
+        if (floodWater != null && !floodRefused(floodWater, now))
             return Stage.FLOOD;
         if (y.life().leavingFoundShelter()) return Stage.NONE;
         if (bothered()) return y.social().fetchingOwnHat()
@@ -363,8 +366,8 @@ public final class WeatherReaction {
                 y.life().wakeForDanger("weather");
                 y.life().interrupt();
                 if (stage == Stage.FLOOD) {
-                    var water = approachingWater(3);
-                    floodProgress.reset(water == null ? 0 : y.position().distanceToSqr(Vec3.atCenterOf(water)), y.getY());
+                    activeFloodWater = approachingWater(3);
+                    floodProgress.reset(activeFloodWater == null ? 0 : y.position().distanceToSqr(Vec3.atCenterOf(activeFloodWater)), y.getY());
                 }
                 if (stage != Stage.FLOOD || approachingWater(1) == null)
                     y.family().carry().startFlight(stage == Stage.FLOOD ? "rising_water" : "weather", null);
@@ -387,6 +390,9 @@ public final class WeatherReaction {
     }
     void end() {
         y.family().carry().endFlight();
+        if (stage == Stage.FLOOD && activeFloodWater != null && !Reactions.freeForWeather(y)) {
+            refuseFloodWater(activeFloodWater);
+        }
         if (stage == Stage.SHAKE && ticks < SHAKE_TICKS) shakeAfter = y.level().getGameTime() + SHAKE_TICKS; // cut off: it shakes again soon
         if (stage == Stage.HUDDLE) {
             GameplayLog.limited(y, "weather", "huddle.end", 600, "huddle ended partner={} pressed={} ticks={} unease={} cold={}", () -> new Object[]{
@@ -400,7 +406,7 @@ public final class WeatherReaction {
             blockedCoverFrom.clear();
             failedSearch.clear();
         }
-        stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchStalls = 0; searchWalk.stop(); shakeAfterWater = false;
+        stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; activeFloodWater = null; searchLeg = false; searchTarget = null; searchStalls = 0; searchWalk.stop(); shakeAfterWater = false;
         y.getNavigation().stop();
     }
 
@@ -429,6 +435,9 @@ public final class WeatherReaction {
         if (fullUntil != null && y.level().getGameTime() < fullUntil) return false;
         return !shelterAttempts.excluded(coverKey(pos), coverSignature(pos));
     }
+
+    /** True when this body recently avoided a rising/flowing water cell (read-only). */
+    public boolean hasAvoidedFloodWater() { return !floodAvoidedWater.isEmpty(); }
 
     /** True while this cell or an adjacent cell was just fled from rising flood water (read-only). */
     public boolean avoidsFloodWater(BlockPos pos) {
@@ -602,11 +611,21 @@ public final class WeatherReaction {
         }
         return best;
     }
-    private void giveUpFlood(BlockPos water, String reason) {
+    private boolean floodRefused(BlockPos water, long now) {
+        return floodRefusedOrigin != null && FloodProgress.refusalHolds(water.equals(floodRefusedWater),
+                y.blockPosition().equals(floodRefusedOrigin), y.blockPosition().distSqr(floodRefusedOrigin), now, floodRefusedUntil, 16);
+    }
+
+    private void refuseFloodWater(BlockPos water) {
         rememberFloodCell(water);
         floodRefusedOrigin = y.blockPosition();
         floodRefusedWater = water;
+        floodRefusedUntil = y.level().getGameTime() + FLOOD_AVOID_TICKS;
         floodRefusedCount++;
+    }
+
+    private void giveUpFlood(BlockPos water, String reason) {
+        refuseFloodWater(water);
         GameplayLog.limited(y, "weather", "flood.hold", 400,
                 "flood flight ended reason={} stallTicks={} at={} water={} count={}",
                 reason, floodProgress.stallTicks(), y.blockPosition().toShortString(), water.toShortString(), floodRefusedCount);
@@ -634,9 +653,11 @@ public final class WeatherReaction {
         if (stage != Stage.SEARCH) searchWalk.stop();
         switch (stage) {
             case FLOOD -> {
-                var water = approachingWater(3);
+                // Keep fleeing two blocks past the range-3 entry lip so a body never stops on the exact trigger edge.
+                var water = approachingWater(5);
                 if (water == null) {
                     floodRefusedOrigin = floodRefusedWater = null;
+                    floodRefusedUntil = 0;
                     floodRefusedCount = 0;
                     y.family().carry().reachedCover();
                     end();
