@@ -72,23 +72,39 @@ LOCK_PIVOTS = {name: path[0] for name, path in TAILS.items()}
 LOCK_PIVOTS.update({f'ear_{side}': [sign*4.3, 9.36, 0] for sign, side in SIDES})
 PARENTS = {name: 'rump' for name in TAILS}
 
+# Each joint sits on a cross-section, including the start of the cream and the narrow tip.
+PROFILE = [(0, .63), (.14, .91), (.28, 1.31), (.45, 1.81), (.56, 2.06), (.64, 2.13),
+           (.717, 2.04), (.81, 1.74), (.90, 1.05), (.96, .49), (1, .12)]
+JOINT_RINGS = (0, 1, 2, 3, 4, 6, 8)
 
-def brush(h, name, path):
+
+def along(path, t):
+    s = 1-t
+    centre = [s**3*i+3*t*s*s*j+3*t*t*s*k+t**3*l for i, j, k, l in zip(*path)]
+    tangent = unit([s*s*(j-i)+2*s*t*(k-j)+t*t*(l-k) for i, j, k, l in zip(*path)])
+    return centre, tangent
+
+
+# Append children after the ears so existing bone indices stay stable.
+CHAINS = {}
+for name, path in TAILS.items():
+    chain = [name]
+    for k, ring in enumerate(JOINT_RINGS[1:], 1):
+        child = name + ('_tip' if ring == JOINT_RINGS[-1] else f'_seg_{k}')
+        LOCK_PIVOTS[child] = along(path, PROFILE[ring][0])[0]
+        PARENTS[child] = chain[-1]
+        chain.append(child)
+    CHAINS[name] = chain
+
+
+def brush(h, name, path, bones):
     """Sweep a faceted pelt along a cubic, with a broken cream blaze around the tip."""
 
-    def along(t):
-        s = 1-t
-        centre = [s**3*i+3*t*s*s*j+3*t*t*s*k+t**3*l for i, j, k, l in zip(*path)]
-        tangent = unit([s*s*(j-i)+2*s*t*(k-j)+t*t*(l-k) for i, j, k, l in zip(*path)])
-        return centre, tangent
-
     # Transport the previous cross-section along the curve without rolling it.
-    profile = [(0, .63), (.14, .91), (.28, 1.31), (.45, 1.81), (.56, 2.06), (.64, 2.13),
-               (.717, 2.04), (.81, 1.74), (.90, 1.05), (.96, .49), (1, .12)]
     rings = []
     axis = [1, 0, 0] if name == 'tail_0' else [0, 1, 0]
-    for j, (t, r) in enumerate(profile):
-        origin, direction = along(t)
+    for j, (t, r) in enumerate(PROFILE):
+        origin, direction = along(path, t)
         other = unit(cross(direction, axis))
         axis = unit(cross(other, direction))
         ring = []
@@ -109,7 +125,22 @@ def brush(h, name, path):
         if j < 6:
             return pigment(h, gold[(1, 2, 3, 4, 4, 5)[j]+glint])
         return pigment(h, cream[(1, 2, 3, 3)[j-6]+glint])
-    h.parts[name] = h.loft(rings, fur)
+    # Loft once: adjoining meshes share one ring, with no internal caps. Give every
+    # copy of that ring the same two weights, even across the jagged colour edge.
+    faces = h.loft(rings, fur)
+    n = len(rings[0])
+    chain = CHAINS[name]
+    seams = {p: (bones[a], bones[b], .5)
+             for j, a, b in zip(JOINT_RINGS[1:], chain[:-1], chain[1:], strict=True)
+             for p in rings[j]}
+    for joint, start, end in zip(chain, JOINT_RINGS, (*JOINT_RINGS[1:], len(rings)-1), strict=True):
+        section = faces[2*n*start:2*n*end]
+        if start == 0:
+            section.extend(faces[-2*n:-n])
+        if end == len(rings)-1:
+            section.extend(faces[-n:])
+        rigid = (bones[joint], bones[joint], 0)
+        h.parts[joint] = [[(*p, *seams.get(p[:3], rigid)) for p in tri] for tri in section]
 
 
 def hair(h):
@@ -143,8 +174,9 @@ def hair(h):
             h.lock(f'hair_{side}_{i}', [(y, sign*(root+x), z+dz, w, d) for y, x, dz, w, d in rows],
                    corner=(.69, .64))
         ear(h, sign, side)
+    bones = {b['name']: i for i, b in enumerate(h.model['bones'])}
     for name, path in TAILS.items():
-        brush(h, name, path)
+        brush(h, name, path, bones)
 
 
 def ear(h, sign, side):
