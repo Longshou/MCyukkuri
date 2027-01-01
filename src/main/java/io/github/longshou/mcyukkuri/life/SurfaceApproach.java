@@ -359,6 +359,12 @@ public final class SurfaceApproach {
         var way = tips(actor);
         return way != null && way.dot(feet.subtract(actor.position())) > 0 && wetArea(actor, feet, false) <= wet;
     }
+    /** The dry top under part of the sole, no higher than {@code near}: footing a way off a ladder of short treads steps through
+     *  ({@link StandFace#stepsDown}). Null when nothing there holds the body. */
+    public static Vec3 stepDownFooting(YukkuriEntity actor, Vec3 near) {
+        var at = top(actor, near);
+        return at != null && StandFace.stepsDown(near.y, at.y, () -> supportedStep(actor, at, 0)) ? at : null;
+    }
     /** Dry stands on the actual collision tops of a block, including individual stair treads. */
     static void collectStands(YukkuriEntity actor, BlockPos block, List<Vec3> out) {
         var level = actor.level();

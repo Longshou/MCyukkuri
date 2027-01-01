@@ -641,6 +641,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                             var floor = SurfaceApproach.floor(animal, new Vec3(cell.x() + 0.5, curY, cell.z() + 0.5));
                             if (floor == null)
                                 floor = SurfaceApproach.floor(animal, new Vec3(cell.x() + 0.5, cell.y() + 0.5, cell.z() + 0.5));
+                            if (floor == null)
+                                floor = SurfaceApproach.stepDownFooting(animal, new Vec3(cell.x() + 0.5, curY, cell.z() + 0.5));
                             return floor == null ? Double.NaN : floor.y;
                         },
                         (from, fromY, to, toY) -> {
