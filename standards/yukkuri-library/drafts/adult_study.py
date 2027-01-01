@@ -102,10 +102,14 @@ def build(out, ident, shape, *, style_face=True):
         vv = standard.vertices(element, 256)
         model['parts'].append(dict(name=name, start=len(model['weights']), count=len(vv)//8, anatomy=''))
         model['vertices'].extend(round(v, 7) for v in vv)
-        joint = bones[element['bone']]
-        for y in vv[1::8]:
-            model['weights'].append([joint, joint, 0] if element['bone'] == cap_name or element['bone'] in shape.LOCK_PIVOTS
-                                    else standard.continuous_binding(y, bones))
+        # kit's weighted rows carry (bone A, bone B, blend) after XYZ and UV.
+        if len(faces[0][0]) == 8:
+            model['weights'].extend(p[5:] for tri in faces for p in tri)
+        elif element['bone'] == cap_name or element['bone'] in shape.LOCK_PIVOTS:
+            joint = bones[element['bone']]
+            model['weights'].extend([[joint, joint, 0]] * (len(vv)//8))
+        else:
+            model['weights'].extend(standard.continuous_binding(y, bones) for y in vv[1::8])
     rig.update(groups=[e['bone'] for e in elements], vertex_weights=model['weights'],
                element_vertex_counts=[p['count'] for p in model['parts']])
     nodes = {b['name']: dict(name=b['name'], uuid=uid('bone/'+b['name']), origin=b['pivot'], children=[])
