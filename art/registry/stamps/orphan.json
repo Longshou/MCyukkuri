@@ -86,7 +86,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/SideStrands.java": "a50fb2b5d53691f2f6b3382c2d66dbc229944243",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java": "6f2be3f790307e8edc107484b8615b927d23481c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SkinFront.java": "1bc5f427875a2bfe1f73df5b0af37520dee67d00",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/SkinGap.java": "d81fdf455ff27a1ae66b488ffc38d3b28dc2c532",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/SkinGap.java": "6ba0f7ad4ca5f6ff8afcfb97ab7eb233f854dd5a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SkinLight.java": "562f88d1f48d2c6347ec53bffdec1f6c3e1ed7a6",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SoftSkin.java": "9b9f2aee635657d64305b2515101341778a35d1a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Splice.java": "54c4a1032abff18b69670434a0bd8631246362a0",
@@ -136,7 +136,7 @@
       "standards/yukkuri-library/motions/variants/lore/carry_geometry.py": "264195091e2ee9f427dbd55c5905427be838a38c",
       "standards/yukkuri-library/motions/variants/lore/first_voyage_preview.py": "3be536b044358c9ee12f89b7236e80ab6dce68a9",
       "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "9a8ad650da828e7d3023cddd3a105c02ce3bb85f",
-      "standards/yukkuri-library/motions/variants/lore/orphan_acts.py": "348511345368d59a9342515b72e5e7a5536e1732",
+      "standards/yukkuri-library/motions/variants/lore/orphan_acts.py": "655fe9e8c0ccd57f6eb2fb3dc11b4c383b640c4f",
       "standards/yukkuri-library/motions/variants/lore/page.py": "e59373a8ce98d058d8de9b4efdbd63c267444ef6",
       "standards/yukkuri-library/motions/variants/lore/preview.py": "3251067758caff74b18753e24a2e7d06f9f4be0c",
       "standards/yukkuri-library/motions/variants/lore/weather_preview.py": "8833d8b60515b1c332927b783f1da5390a054a06"
@@ -278,10 +278,10 @@
     "placement-fit": "11ab067ff0dde064"
   },
   "input_slices": {
-    "lore_recipe_slice": "a3ce808f2a10eb9b599daa76ff2e4a60c293e534f27edb621d9bb400aefe665e",
+    "lore_recipe_slice": "f28a56c81a162d31ca850c407469ee1693eeabcf2895f234ec75d83ca5e72b81",
     "texture_names": "443173994e7282b0e6ab3b84c8ca285c886e470323f4d79301d688751eaf1122"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "bbd616b359dca36da8de652fb86f1322b768ef00b65d8197e96f62e341e3c4eb"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "737c747b626cb7bb091ff233e5bc25908722857c13a47234c0315a6d0ad77939"
   }
 }
