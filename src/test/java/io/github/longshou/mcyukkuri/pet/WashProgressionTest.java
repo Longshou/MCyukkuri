@@ -19,10 +19,13 @@ class WashProgressionTest {
         assertEquals(Stage.FLINCH, w1.stage());
         assertEquals(YukkuriAction.STARTLE, w1.clip());
         assertEquals("impact_teary", w1.face());
+        assertEquals("wash_cold", w1.line());
         assertEquals(Stage.FLINCH, w2.stage());
         assertEquals(YukkuriAction.COWER, w2.clip());
+        assertEquals("wash_cold", w2.line());
         assertEquals(Stage.EASE, w3.stage());
         assertEquals("closed_smile", w3.face());
+        assertEquals("wash_ease", w3.line());
         assertEquals(Stage.FRESH_CHEER, w4.stage());
         assertTrue(w4.accessorySway());
         assertEquals("washed", w4.line());

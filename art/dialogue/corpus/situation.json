@@ -1026,7 +1026,11 @@
     {"id":"wash_cold","event":"wash_cold","zh":"wash_cold","ja":"wash_cold","en":"wash_cold","basis":["P"],"status":"ready"},
     {"id":"tidy_beside","event":"tidy_beside","zh":"没弄懂，把东西放在箱子旁边","ja":"わからずに はこのよこに おく","en":"Has not quite understood and left the thing beside the box","basis":["P"],"status":"ready"},
     {"id":"tidy_done","event":"tidy_done","zh":"把东西放进箱子后得意","ja":"はこに いれて とくいになる","en":"Has put the thing into the box and is proud of it","basis":["P"],"status":"ready"},
-    {"id":"tidy_start","event":"tidy_start","zh":"看见院里掉着东西，起身去收拾","ja":"にわに おちているものを みつけて かたづけにいく","en":"Sees a thing lying in the yard and goes to tidy it up","basis":["P"],"status":"ready"}
+    {"id":"tidy_start","event":"tidy_start","zh":"看见院里掉着东西，起身去收拾","ja":"にわに おちているものを みつけて かたづけにいく","en":"Sees a thing lying in the yard and goes to tidy it up","basis":["P"],"status":"ready"},
+    {"id":"rub_peek","event":"rub_peek","zh":"缩开后手走了，怯怯抬头偷看","ja":"ひいた あとで てが はなれて おそるおそる みあげる","en":"Peeks up timidly once the hand withdraws after flinching","basis":["P"],"status":"ready"},
+    {"id":"rub_more","event":"rub_more","zh":"摸完手离开，撒娇探头讨更多","ja":"なでた てが はなれて もっと ほしがる","en":"Leans after the leaving hand asking for more strokes","basis":["P"],"status":"ready"},
+    {"id":"rub_enough","event":"rub_enough","zh":"胆大疏离的被反复摸够了撇嘴","ja":"きままな こが なでられすぎて ぷんと する","en":"A bold detached pet has been stroked enough and hmphs","basis":["P"],"status":"ready"},
+    {"id":"wash_ease","event":"wash_ease","zh":"擦身渐渐舒服下来眯眼","ja":"ふかれて きもちよく なって めを ほそめる","en":"Eases into squinting comfort as gentle wiping continues","basis":["P"],"status":"ready"}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -3767,7 +3771,19 @@
     {"id":"sc_tidy_done_3","event":"tidy_done","zh":"油库里地收拾好了！","ja":"ゆっくり かたづいたよ！","en":"Tidied up, nice and easy!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"sc_tidy_beside_1","event":"tidy_beside","zh":"放这里就行了吧？","ja":"ここで いいよね？","en":"Here is fine, right?","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"sc_tidy_beside_2","event":"tidy_beside","zh":"放到箱子先生旁边啦！","ja":"はこさんの となりに おいたよ！","en":"Put it next to Mister Box!","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"sc_tidy_beside_3","event":"tidy_beside","zh":"嗯，收拾好了！","ja":"うん、 かたづいたよ！","en":"Mm, all tidy!","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"sc_tidy_beside_3","event":"tidy_beside","zh":"嗯，收拾好了！","ja":"うん、 かたづいたよ！","en":"Mm, all tidy!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_peek_1","event":"rub_peek","zh":"……走开啦？","ja":"……いったかな？","en":"...Gone now?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_peek_2","event":"rub_peek","zh":"……不打{self}吗？","ja":"……ぶたないの？","en":"...Won't hit {self}?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_peek_timid_1","event":"rub_peek","variant":"timid","zh":"呜……还在看吗……","ja":"うぅ…… まだ みてる？","en":"Uu... still looking...?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_more_1","event":"rub_more","zh":"还要摸摸哟！","ja":"もっと なでてね！","en":"More strokes, please!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_more_2","event":"rub_more","zh":"再摸一下嘛！","ja":"もう いっかい なでて？","en":"Just once more?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_more_3","event":"rub_more","zh":"再来一点点！","ja":"もう ちょっと だけ！","en":"Just a little more!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_enough_1","event":"rub_enough","zh":"够、够了哟！","ja":"も、もう いいよ！","en":"E-enough already!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_enough_2","event":"rub_enough","zh":"哼，已经够啦！","ja":"ぷん、 もう いいってば！","en":"Hmph, that's enough!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_rub_enough_cocky_1","event":"rub_enough","variant":"cocky","zh":"别老烦{self}！","ja":"しつこい よ！","en":"Stop pestering {self}!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_wash_ease_1","event":"wash_ease","zh":"嗯……这样好舒服！","ja":"ん…… きもちいい！","en":"Mm... feels nice!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_wash_ease_2","event":"wash_ease","zh":"不那么凉啦。","ja":"もう つめたくないよ。","en":"Not so cold now.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"sc_wash_ease_3","event":"wash_ease","zh":"软软的，挺舒服呢。","ja":"ふわふわで きもちいいね。","en":"Soft and comfy.","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {
