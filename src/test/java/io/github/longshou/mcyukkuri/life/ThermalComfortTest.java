@@ -161,4 +161,16 @@ final class ThermalComfortTest {
         assertFalse(ThermalComfort.warmthAvailable(10f, true, true));
         assertTrue(ThermalComfort.warmthAvailable(10f, true, false));
     }
+
+    @Test
+    void lostOrOccupiedWarmingRefugeReplansInPlaceWhileStillCold() {
+        assertTrue(ThermalComfort.replansAfterLoss("lost_refuge", true, false, true, true));
+        assertTrue(ThermalComfort.replansAfterLoss("lost_refuge", true, false, false, false));
+        assertTrue(ThermalComfort.replansAfterLoss("occupied_stand", true, false, false, false));
+        assertFalse(ThermalComfort.replansAfterLoss("lost_refuge", true, false, false, true));
+        assertFalse(ThermalComfort.replansAfterLoss("lost_refuge", true, true, true, false));
+        assertFalse(ThermalComfort.replansAfterLoss("lost_refuge", false, false, true, false));
+        assertFalse(ThermalComfort.replansAfterLoss("rested", true, false, true, false));
+        assertFalse(ThermalComfort.replansAfterLoss("unavailable", true, false, true, false));
+    }
 }

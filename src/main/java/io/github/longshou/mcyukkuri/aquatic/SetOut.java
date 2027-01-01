@@ -412,7 +412,7 @@ final class SetOut implements Intent {
             if (stick != null && sticks.add(stick.getUUID())) return fetch(owner, stick);
         }
         // her hat knocked off or lost mid set-out: nothing left to set down, so the drive offers her own hat back
-        if (hat == null && !owner.life().custody().worn()) {
+        if (hat == null && !(HatProp.usable(owner) && owner.life().custody().worn())) {
             GameplayLog.event(owner, "aquatic", "set_out ended reason=hat_gone");
             return null;
         }
@@ -616,7 +616,7 @@ final class SetOut implements Intent {
                 if (stick != null && sticks.add(stick.getUUID())) return fetch(owner, stick);
             }
             if (hat != null) return AquaticLife.afloat(hat) ? Ferry.hopAboard(owner, hat, beckoning) : null;
-            if (!owner.life().custody().worn()) return null;
+            if (!HatProp.usable(owner) || !owner.life().custody().worn()) return null;
             // no berth here: walk to the nearest far shore that has one, as a full setting out does
             if (Waters.berth(owner) == null) {
                 heading = nextFarShore(owner, shores, heading);
