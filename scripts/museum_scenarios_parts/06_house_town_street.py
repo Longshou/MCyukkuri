@@ -1648,7 +1648,7 @@ _GOLD_ITEMS = [rf'\[exam\][^\n]*action=item item={item} [^\n]*ok=true\b' for ite
 
 
 def _gold_foul_check(log):
-    """Hungry and without patience it steals the cookie more often than not; when it does, that ends the exam there and then."""
+    """Hungry and without patience it steals the cookie about every other time; when it does, that ends the exam there and then."""
     foul = re.search(r'\[exam\][^\n]*action=foul rule=(\w+)', log)
     ended = re.search(r'\[exam\][^\n]*action=result [^\n]*rules:miss\b', log)
     if bool(foul) != bool(ended):
@@ -1672,7 +1672,7 @@ add('certify_gold_pass', 'meadow', '金章考试：让路、分点心、不偷�
     '约 2 分钟', [*gold_hall(), gold_candidate(), *own('pet')], give=['minecraft:emerald 4'],
     smoke=gold_smoke(*_GOLD_ITEMS, r'\[exam\][^\n]*action=result [^\n]*grade=SILVER->GOLD emeralds_used=4\b'), **_CERTIFY_VIEW)
 add('certify_gold_foul', 'meadow', '金章考试：偷吃就落榜', '金章考试：偷吃就落榜',
-    '右键考官选认证。这只灵梦饿着肚子又没耐心：曲奇留在地上，你一转身它多半就吃掉。考官当场判落榜，后面的不再考，银章还在，照收 4 绿宝石。',
+    '右键考官选认证。这只灵梦饿着肚子又没耐心：曲奇留在地上，你一转身它常会趁机吃掉（有时忍住，可重开）。吃了考官当场判落榜，后面的不再考，银章还在，照收 4 绿宝石。',
     '约 1 分半', [*gold_hall(), gold_candidate(self_control=0, nutrition=52, obedience=-80), *own('pet')], give=['minecraft:emerald 4'],
     smoke={**gold_smoke(outcome=2, rules=1), 'verify': _gold_foul_check}, **_CERTIFY_VIEW)
 add('badge_counter_gold', 'meadow', '在会馆考金章', '在会馆考金章',
