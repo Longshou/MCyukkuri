@@ -668,7 +668,8 @@ public final class YukkuriLife {
     private boolean strongFeeling() {
         var feeling = entity.mind().feeling();
         var kind = feeling.kind();
-        return kind != null && kind != EmotionCourse.Kind.JOY && feeling.stage() != EmotionCourse.Stage.FADING;
+        return kind != null && kind != EmotionCourse.Kind.JOY && kind != EmotionCourse.Kind.GRIEF
+                && feeling.stage() != EmotionCourse.Stage.FADING;
     }
     /** True while this body knows of a live or freshly remembered danger, a shunned person in sight, a person who harmed it still in mind, a fresh blow, or active terror. */
     public boolean knownDangerNear() {
@@ -2045,8 +2046,9 @@ public final class YukkuriLife {
     private boolean wash(UUID player, Entity actor) {
         var marks = entity.status().marks();
         int dirt = marks.dirt();
+        boolean interruptingRub = entity.operations().rubbing() && !entity.operations().cooling();
         if ((hygiene >= 99 && marks.grime() == 0) || entity.isInWaterOrBubble() || entity.isOnFire()
-                || isSleeping() || entity.isPanicking() || !entity.operations().ready() || entity.isCommandPlaying()
+                || isSleeping() || entity.isPanicking() || !interruptingRub && (!entity.operations().ready() || entity.isCommandPlaying())
                 || entity.family().birthDuty() || entity.body().dying()) return false;
         if (entity.pet().ownedBy(player)) entity.ownerAction();
         entity.operations().stopForWash();
@@ -2092,11 +2094,13 @@ public final class YukkuriLife {
             if (cleanNow) entity.dailyLife().comfort(12);
             var first = WashProgression.decide(subject, washStreak, false);
             String bears = WashProgression.underCloth(subject, first.stage());
-            // It holds still under the cloth: only the first cold touch makes it start.
+            // It holds still under the cloth: only the first cold touch makes it start; once pleasant, it eases once.
             boolean flinches = first.stage() == WashProgression.Stage.FLINCH;
-            if (flinches ? entity.showReaction(first.clip(), first.face(), "wash_cold", first.clipTicks(), FaceRules.Tier.SHORT, actor)
-                    : entity.showReaction(bears, "", FaceRules.Tier.MEDIUM, actor))
-                entity.beat("wash_" + first.stage().id(), flinches ? "wash_cold" : "");
+            boolean eases = first.stage() == WashProgression.Stage.EASE && !cleanNow && washStreak == first.flinchCap() + 1;
+            String line = flinches || eases ? first.line() : "";
+            if (flinches ? entity.showReaction(first.clip(), first.face(), line, first.clipTicks(), FaceRules.Tier.MEDIUM, actor)
+                    : entity.showReaction(bears, line, FaceRules.Tier.MEDIUM, actor))
+                entity.beat("wash_" + first.stage().id(), line);
             // The hand is at work for a while: it bears the rest of it, or is glad once it is clean and the cloth has gone.
             if (cleanNow) washNext(wipes, () -> {
                 boolean shown = response == SocialDisposition.Response.GRATEFUL
@@ -2873,7 +2877,7 @@ public final class YukkuriLife {
             stopGoal(); return false;
         }
         if (task == Task.TEMPERATURE) {
-            if (temperature.canContinue()) return true;
+            if (temperature.canHold()) return true;
             stopGoal(); planWait = 0;
             return false;
         }

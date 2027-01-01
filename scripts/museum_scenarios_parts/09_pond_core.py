@@ -485,9 +485,12 @@ def _load_warning_choice(window):
             continue
         if not any(not row[5] for row in late):
             return 'early: never read the warning load as past her limit (accept=false at real >= 0.9)'
-        if parent == 'early' and len(re.findall(r'\[action\][^\n]*uuid=' + _uuid_text('hat_load_warning', 'early2')
-                                                + r' [^\n]* refused id=hop [^\n]*detail=no_spot', window)) > 1:
-            return 'early2: hopped for a hull with no spot more than once'
+        if parent == 'early':
+            for child in ('early2', 'early3'):
+                hops = re.findall(r'\[action\][^\n]*uuid=' + _uuid_text('hat_load_warning', child)
+                                  + r' [^\n]* refused id=hop [^\n]*detail=no_spot', window)
+                if len(hops) > 1:
+                    return f'{child}: hopped for a hull with no spot more than once'
         # in time: the load warning sends her ashore and the family lands
         if heavy is None:
             return f'{parent}: neither unloaded at the load warning nor capsized'
@@ -1138,7 +1141,7 @@ pond('hat_load_warning', '载重警戒：谨慎亲油卸人，大胆亲油照划
                         r'\[hat\][^\n]* load warning ratio='],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
                         # the early family's brim young, left ashore by the load rule, may walk up once and find the hull taken
-                        r'\[action\][^\n]* uuid=(?!' + _uuid_text('hat_load_warning', 'early2') + r')\S+ [^\n]* refused id=hop [^\n]*detail=no_spot',
+                        r'\[action\][^\n]* uuid=(?!' + _uuid_text('hat_load_warning', 'early2') + '|' + _uuid_text('hat_load_warning', 'early3') + r')\S+ [^\n]* refused id=hop [^\n]*detail=no_spot',
                         r'\[needs\][^\n]* starvation damage accepted=true',
                         r'\[body\][^\n]* death settled[^\n]*cause=(?!.*(?:drown|water))'],
                 verify=lambda window: _load_warning_choice(window) or _escape_needs_place(window) or _bank_pickup_retries(window),

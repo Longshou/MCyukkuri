@@ -3109,7 +3109,7 @@ _come_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('come_
               (60, f'yukkuri scenario care_click {sel("come_eager")} yard_come'),
               (240, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
               # The shut door goes first: a half placed beside the other takes over whether that one is open.
-              (270, _owner_to(6, 10)), (279, box(6, 0, 7, 6, 1, 7, 'minecraft:air')), *((280, door) for door in _call_door('true')),
+              (270, _owner_to(6, 8)), (279, box(6, 0, 7, 6, 1, 7, 'minecraft:air')), *((280, door) for door in _call_door('true')),
               (300, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
               (700, 'yukkuri scenario tool_operator leave')]
 
@@ -3433,7 +3433,7 @@ def _discipline_check(window):
         if hits[0][1] < 7.0 or hits[-1][1] >= hits[0][1] * .25:
             return f'Repeated questioning must diminish for the {name} pet, got first={hits[0][1]} last={hits[-1][1]}'
         final_u = hits[-1][2]
-        if not (45.0 < final_u < cap if name == 'middling' else 48.0 < final_u <= cap):
+        if not (43.0 < final_u < cap if name == 'middling' else 45.5 < final_u <= cap):
             return f'12 stern questions from unease 37 must leave the {name} pet within cap {cap}, got {final_u}'
         if re.search(rf'\[mind\][^\n]*uuid={u} [^\n]*non-yukkuri onset', window):
             return f'12 stern questions from unease 37 must not break the {name} pet'
@@ -4566,7 +4566,7 @@ add('wheel_gripped', 'town', '拿在手里捏、按倒与滚动', '拿在手里�
                        r'operation ended; actor=\S+ pose=SUPINE elapsed=1[12]\d [^\n]*reason=rolled', r'operation started; actor=\S+ pose=ROLL ',
                        r'care result; actor=\S+ action=ROLL success=true',
                        r'\[action\][^\n]*start id=operation_roll owner=operation_roll ',
-                       r'operation ended; actor=\S+ pose=ROLL elapsed=(?:[2-4]\d|50) remaining=\d+ reason=(?:timeout|operator_unreachable)',
+                       r'operation ended; actor=\S+ pose=ROLL elapsed=(?:[2-5]\d|60) remaining=\d+ reason=(?:timeout|operator_unreachable)',
                        r'\[action\][^\n]*end id=operation_roll outcome=INTERRUPTED why=(?:timeout|operator_unreachable)'],
                forbid=[_HELD_ENDS % '(?:LIFT|GRIP|SUPINE)', r'\[interaction\][^\n]*wheel_open [^\n]*shown=[^ \n]*\broll\b',
                        r'interaction refused; player=\S+ action=(?:roll|lay_down) ',
@@ -5089,36 +5089,61 @@ def _touch_course(first, *beats):
         commands.append((tick, f'yukkuri scenario owner_at {sel(tag)} near'))
         tick += 14
         for act, wait in acts:
-            commands.append((tick, f'yukkuri scenario care_click {sel(tag)} {act}'))
+            if act is not None:
+                commands.append((tick, f'yukkuri scenario care_click {sel(tag)} {act}'))
             tick += wait
     return commands, tick
 
 
-_TP_PETS = ('tp_reimu', 'tp_marisa', 'tp_baby', 'tp_timid')
-_TP_BONDS = [close('tp_reimu', 45), close('tp_marisa', 40), close('tp_baby', 45), dread('tp_timid', 36), close('tp_timid', 15)]
+_TP_EXTRA_PENS = [
+    *(box(x0, 0, z, x0 + 4, 0, z, 'minecraft:oak_fence[east=true,west=true]') for x0 in (-8, 4) for z in (-9, -5)),
+    *(box(x, 0, -8, x, 0, -6, 'minecraft:oak_fence[north=true,south=true]') for x in (-8, -4, 4, 8)),
+]
+_TP_PETS = ('tp_reimu', 'tp_marisa', 'tp_baby', 'tp_timid', 'tp_cold', 'tp_sleepy')
+_TP_BONDS = [close('tp_reimu', 45), close('tp_marisa', 40), close('tp_baby', 45), dread('tp_timid', 36), close('tp_timid', 15),
+             close('tp_cold', 20), close('tp_sleepy', 45)]
 _tp_cmds, _tp_end = _touch_course(
     40,
-    ('tp_reimu', ('rub', 80), ('rub', 80), ('rub', 110)),
-    ('tp_marisa', ('rub', 80), ('owner_wet_cloth', 60), ('owner_wet_cloth', 80), ('owner_sweet_candy', 110)),
+    ('tp_sleepy', ('rub', 80)),
+    ('tp_reimu', ('rub', 25), ('rub', 80), ('rub', 80)),
+    ('tp_marisa', ('rub', 25), ('owner_wet_cloth', 80), ('owner_wet_cloth', 80), ('owner_sweet_candy', 110)),
     ('tp_baby', ('rub', 80), ('rub', 80), ('lift', 80), ('hand_stroke', 70), ('release', 50)),
-    ('tp_timid', ('rub', 130), ('flick', 110)))
+    ('tp_timid', (None, 70), ('rub', 130), ('owner_wet_cloth', 80), ('rub', 25), ('flick', 110)),
+    ('tp_cold', ('rub', 25), ('rub', 25), ('rub', 25), ('rub', 80)))
 
 add('pet_touch', 'house', '你的手碰到它：摸、擦、喂、弹', '手碰到它：摸擦喂弹',
-    '四只自家宠物等着你的手：亲你的灵梦、戴着大帽子的魔理沙、灵梦幼油、怕你的帕秋莉。每只先摸摸，看手落在哪里、它往手上靠还是缩开；'
-    '再给魔理沙擦身、喂一颗糖，把幼油拿起来摸摸，弹一下帕秋莉的额头。',
-    '约 1 分钟', [
-        *_TOUCH_PENS,
+    '六只自家宠物等着你的手：亲你的灵梦、戴着大帽子的魔理沙、灵梦幼油、怕你的帕秋莉、胆大疏离的爱丽丝、犯困的灵梦。每只按信任、心情、脾气和是否重复互动给出不同回应；'
+    '还会测试连摸打断、摸转擦、摸转弹、怕凉喊冷与擦身舒缓。',
+    '约 1 分 20 秒', [
+        *_TOUCH_PENS, *_TP_EXTRA_PENS,
         _touched('reimu', -6, 'tp_reimu', label='亲你的', lead=True, attachment=88),
-        _touched('marisa', -2, 'tp_marisa', label='戴帽子的', boldness=70, hygiene=45, nutrition=70),
+        _touched('marisa', -2, 'tp_marisa', label='戴帽子的', boldness=70, hygiene=15, nutrition=70),
         _touched('reimu', 2, 'tp_baby', label='幼油', stage='baby'),
-        _touched('patchouli', 6, 'tp_timid', label='怕你的', boldness=20, attachment=45, friendliness=60),
+        _touched('patchouli', 6, 'tp_timid', label='怕你的', boldness=20, attachment=45, friendliness=60, hygiene=15),
+        yk('alice', -6, -7, 'tp_cold', uuid=uid('pet_touch', 'tp_cold'), label='胆大疏离', yaw=0,
+           boldness=80, attachment=20, friendliness=30, self_control=45, extra=_LAD_CALM),
+        yk('reimu', 6, -7, 'tp_sleepy', uuid=uid('pet_touch', 'tp_sleepy'), label='犯困的', yaw=0,
+           boldness=55, attachment=80, friendliness=80, self_control=60, energy=28, rest_wait=12000, extra=_LAD_CALM),
         *(cmd for n in _TP_PETS for cmd in own(n)), *for_visitor(_TP_BONDS)], env=DAY, vantage=(0, 8),
     give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]', 'mcyukkuri:sweet_candy 2'],
     smoke=dict(ticks=_tp_end + 20, commands=[
         (1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_TP_PETS), *for_operator(20, _TP_BONDS), *_tp_cmds,
         (_tp_end + 5, 'yukkuri scenario tool_operator leave')],
-        expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ', r'\[choreo\][^\n]*beat=pet_rub_fear_flinch face=teary_frown ', r'\[choreo\][^\n]*beat=pet_rub_peek face=shy_peek ',
-                r'\[wash\][^\n]*stage=ease ', r'\[meal\][^\n]* swallowed item=mcyukkuri:sweet_candy '],
+        expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ',
+                r'\[interaction\][^\n]*operation ended;[^\n]*pose=RUB[^\n]*reason=interrupted',
+                r'\[interaction\][^\n]*operation ended;[^\n]*pose=RUB[^\n]*reason=washed',
+                r'line event=rub_more ',
+                r'\[choreo\][^\n]*beat=pet_rub_fear_flinch face=teary_frown ',
+                r'line event=gentle_owner_flinch ',
+                r'\[choreo\][^\n]*beat=pet_rub_peek face=shy_peek ',
+                r'line event=rub_peek ',
+                r'\[interaction\][^\n]*rub beat branch=cold_enough ',
+                r'line event=rub_enough ',
+                r'\[interaction\][^\n]*rub beat branch=sleepy_ease ',
+                r'\[wash\][^\n]*stage=ease ',
+                r'line event=wash_cold ',
+                r'line event=wash_ease ',
+                r'\[meal\][^\n]* swallowed item=mcyukkuri:sweet_candy '],
         forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
 
 

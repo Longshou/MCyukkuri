@@ -395,9 +395,8 @@ final class DenRaid implements MotorOwner {
         if (watchUntil < 0) {
             int wait = 35 + (int) Math.round(35 * traits.patient() * SocialDisposition.ramp(body.life().nutrition(), 15, HUNGRY));
             boolean shown = Performances.play(body, "anger.bandit_scout", Facts.of(body.mind().pick("bandit_scout", "steal")).band(bandRole(body)));
-            if (shown || body.tickCount % 20 == 0) GameplayLog.event(body, "settlement", "den raid scout den={} wait={} shown={}", den, wait, shown);
-            if (!shown) return true;
-            signal = body.reactionMoment();
+            GameplayLog.event(body, "settlement", "den raid scout den={} wait={} shown={}", den, wait, shown);
+            signal = shown ? body.reactionMoment() : "";
             watchUntil = now() + wait;
             rustleAt = now() + wait / 2;
             notifyGangSign("boss".equals(bandRole(body)) ? "boast" : "peep");
@@ -418,9 +417,8 @@ final class DenRaid implements MotorOwner {
             if (tooRiskySite(den)) return end("risk");
         }
         boolean shown = Performances.play(body, "anger.bandit_rally", band(body.mind().pick("bandit_scout", "mine")));
-        if (shown || body.tickCount % 20 == 0) GameplayLog.event(body, "settlement", "den raid rally den={} shown={}", den, shown);
-        if (!shown) return true;
-        signal = body.reactionMoment();
+        GameplayLog.event(body, "settlement", "den raid rally den={} shown={}", den, shown);
+        signal = shown ? body.reactionMoment() : "";
         watchUntil = 0;
         rushAt = now() + FaceRules.Tier.SHORT.lo;
         rallyUntil = now() + RALLY_HEARD;

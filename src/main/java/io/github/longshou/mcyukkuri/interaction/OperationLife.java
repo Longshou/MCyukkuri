@@ -163,6 +163,8 @@ public final class OperationLife {
     private static final int WARN_HOLDS = 6;
     /** It drew off from the hand that strokes it now, but not so far gone in fear that it dares not look once the hand has left. */
     private boolean peeksAfter;
+    /** A trusting pet leans after the hand that leaves its head or cheek and asks for more. */
+    private boolean moreAfter;
     private long warmedUntil;
     private UUID warmedBy;
     private boolean liftWarmed, meltAwarded;
@@ -390,7 +392,7 @@ public final class OperationLife {
      * Why a new care action cannot start now: "busy" while restrained, "throttle" while a short animation or the 20-tick contact
      * pause plays (the click is dropped, the pet is already answering), null when free.
      */
-    String startRefusal(){return restrained()?"busy":!ready()?"throttle":null;}
+    String startRefusal(){return restrained()?"busy":!ready()&&!(rubbing()&&cooldown==0)?"throttle":null;}
     /** Why an action allowed on a held body cannot start now: the same 20-tick contact pause as any care action, so a held pet is not stroked or flicked faster than a free one. The squeeze follows the button at once. */
     String heldRefusal(CareAction action){return cooldown==0||action==CareAction.GRIP?null:"throttle";}
     boolean toolReady(boolean insertedTool) {
@@ -630,11 +632,13 @@ public final class OperationLife {
                 var conscience=entity.pet().conscience();
                 // One that is being forgiven, or is still sore, takes the hand by how much it dreads its owner.
                 float welcome=welcome(player);
+                AnswerBeat.RubBeat beat=null;
                 if(!conscience.judged(player,Penance.Verdict.FORGIVEN,false)&&!conscience.letGo(player)){
-                    var beat=rubKindness(player,damp,carried);
+                    beat=rubKindness(player,damp,carried);
                     if(beat!=null)welcome=beat.welcome();
                 }
                 peeksAfter=!carried&&welcome<=-.5f&&welcome>-1;
+                moreAfter=!carried&&beat!=null&&beat.branch().startsWith("trust_");
                 HandHold.touch(entity,player,carried&&fitsInHand()?HandTouch.Kind.KNEAD:HandTouch.Kind.STROKE,welcome,ItemStack.EMPTY);
                 entity.pet().conscience().treatedBy(player,Penance.Verdict.FORGIVEN,false);
                 // A stroke settles a quarrel this pet started, and housemates who see the hand busy with it may be jealous.
@@ -827,7 +831,9 @@ public final class OperationLife {
         boolean crouching = player.isSecondaryUseActive();
         boolean mouthFull = WheelAnswers.mouthOccupied(entity);
         var stats = WheelAnswers.stats(entity, player);
-        var beat = AnswerBeat.rub(stats, new AnswerBeat.RubContext(damp.fBefore(), crouching, canMelt, beautyHat, mouthFull));
+        boolean longAbsence = owned && entity.pet().neglect() >= 25;
+        var beat = AnswerBeat.rub(stats, new AnswerBeat.RubContext(damp.fBefore(), crouching, canMelt, beautyHat, mouthFull,
+                entity.mind().unease(), longAbsence));
 
         if (damp.fBefore() < AnswerBeat.TRUST_WARM_LO) meltAwarded = false;
         if (owned && beat.grantsJoy())
@@ -925,6 +931,7 @@ public final class OperationLife {
         return begin(actor,next,duration,binding,null,null);
     }
     private boolean begin(LivingEntity actor,Pose next,int duration,Tool binding,BlockPos support,BodyWound wound){
+        if(rubbing()&&next!=Pose.NONE){end("interrupted");entity.cancelReaction();}
         if(!entity.isAlive()||pose!=Pose.NONE)return false;
         if((next==Pose.WRAPPED||next==Pose.HOOK)&&support==null&&table==null)return false;
         boolean rough = next == Pose.WRAPPED || next == Pose.VIBRATE || next == Pose.BOX || next == Pose.HOOK;
@@ -951,6 +958,7 @@ public final class OperationLife {
     }
     /** Stops ongoing leisure/social/navigation and holds the shared contact pause for a wet-cloth wipe without disturbing passengers. */
     public void stopForWash() {
+        if (rubbing()) { end("washed"); entity.cancelReaction(); }
         if (OperationRules.interruptsLifeOnContact(entity.life().drugSleep() > 0)) entity.life().interrupt();
         if (entity.dailyLife().active()) entity.dailyLife().stop();
         entity.social().stop();
@@ -1038,10 +1046,10 @@ public final class OperationLife {
         if(remaining!=OperationRules.UNTIL_LET_GO&&--remaining<=0){
             boolean peeks=pose==Pose.RUB&&peeksAfter;
             end("timeout");
-            if(peeks&&entity.showReaction("shy_peek","",FaceRules.Tier.MEDIUM,actor)){
+            if(peeks&&entity.showReaction("shy_peek","rub_peek",FaceRules.Tier.MEDIUM,actor)){
                 // The hand is gone: it turns to who that was and risks a look up.
                 entity.pet().conscience().attend(actor,FaceRules.Tier.SHORT.hi);
-                entity.beat("pet_rub_peek","");
+                entity.beat("pet_rub_peek","rub_peek");
             }
             return;
         }
@@ -1081,6 +1089,10 @@ public final class OperationLife {
                     &&entity.showReaction(rubFollow.clip(),rubFollow.face(),rubFollow.line(),rubFollow.clipTicks(),FaceRules.Tier.MEDIUM,actor)){
                 entity.beat("pet_rub_"+rubFollow.branch(),rubFollow.line());
                 rubFollow=null;
+            }
+            if(moreAfter&&elapsed>=HandTouch.Kind.STROKE.reach+HandTouch.Kind.STROKE.stay){
+                moreAfter=false;
+                if(entity.speakCueTo("rub_more",null,3,actor))entity.beat("pet_rub_more","rub_more");
             }
             if(elapsed==30)stroked((Player)actor);
         }
@@ -1620,7 +1632,7 @@ public final class OperationLife {
         boolean wasRolling = pose == Pose.ROLL;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
-        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;rubFollow=null;liftWarmed=false;squeezed=false;gripSites=List.of();gripPending=new boolean[0];setDown=null;
+        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;rubFollow=null;peeksAfter=false;moreAfter=false;liftWarmed=false;squeezed=false;gripSites=List.of();gripPending=new boolean[0];setDown=null;
         entity.body().setSqueezeCheekFill(0f);
         entity.body().setSqueezeStruggle(0f,0);
         entity.body().syncSqueezeMarksNow();
@@ -1843,7 +1855,7 @@ public final class OperationLife {
     }
     public void load(CompoundTag tag){
         clearTakeState();
-        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;warmedUntil=0;warmedBy=null;meltAwarded=false;cooldown=Math.clamp(tag.getInt("Cooldown"),0,200);
+        pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;peeksAfter=false;moreAfter=false;liftWarmed=false;warmedUntil=0;warmedBy=null;meltAwarded=false;cooldown=Math.clamp(tag.getInt("Cooldown"),0,200);
         inserted=tag.contains("PendingReturn")?ItemStack.parseOptional(entity.registryAccess(),tag.getCompound("PendingReturn")):ItemStack.EMPTY;
         table=tag.contains("Table")?BlockPos.of(tag.getLong("Table")):null;
         tableOperator=table==null?null:tag.getUUID("TableOperator");

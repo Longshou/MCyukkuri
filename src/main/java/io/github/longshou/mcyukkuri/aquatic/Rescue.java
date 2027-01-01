@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
@@ -79,7 +80,7 @@ final class Rescue implements Intent {
     /** Whether she has anything to reach the faller with: a hull of hers, or a bank stand it lies in reach of. Without either there is
      *  nothing to decide yet: the young may drift in to the bank, or she may get her lost hat back. */
     static boolean hasMeans(YukkuriEntity helper, YukkuriEntity faller) {
-        return AquaticLife.hat(helper) != null || helper.life().custody().worn()
+        return AquaticLife.hat(helper) != null || HatProp.usable(helper) && helper.life().custody().worn()
                 || AquaticLife.ashore(helper) && bankStand(helper, faller, false) != null;
     }
 
@@ -146,7 +147,7 @@ final class Rescue implements Intent {
                 goingIn = true;
                 return List.of(() -> new Step.Sub(Ashore.swimOut(helper)));
             }
-            return hat == null && !helper.life().custody().worn() ? null
+            return hat == null && !(HatProp.usable(helper) && helper.life().custody().worn()) ? null
                     : List.of(() -> new Step.Sub(new SetOut.Launch(helper, deadline(), false)));
         }
         // The hull would be overloaded by the faller (her own load rule, the one her choice follows): she does not lift it aboard to
