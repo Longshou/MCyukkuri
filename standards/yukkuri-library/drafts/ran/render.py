@@ -1,4 +1,5 @@
 """Offline model turnarounds. All views on a sheet share one scale."""
+import argparse
 from math import pi
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,11 +7,11 @@ from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw
 
 from author import OUT
-from adult_sheets import HAT, PAPER, ROOT, RENDER, hat_detail, text
+from adult_sheets import HAT, PAPER, ROOT, RENDER, hat_detail, sheet as comparison, text
 from adult_study import standard
 
-OUTPUT = ROOT / '.local/previews/ran-fan'
-ACCENT = '#a63e30'
+OUTPUT = ROOT / '.local/previews/ran-seals'
+ACCENT = '#4b548a'
 
 
 def sheet(filename, title, views, tmp):
@@ -42,7 +43,15 @@ def sheet(filename, title, views, tmp):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--before-rev')
+    args = parser.parse_args()
     OUTPUT.mkdir(exist_ok=True, parents=True)
+    if args.before_rev:
+        comparison(OUTPUT/'00-帽饰对照.png', '八云蓝种', 'RAN    /    帽冠与符纸',
+                   [('上一版', OUT, args.before_rev), ('新版 · 帽面短符与浅蓝穗子', OUT, None)],
+                   [('正面', 'neutral', True, 0, .035), ('斜前', 'neutral', True, .60, .18),
+                    ('正侧', 'neutral', True, pi/2, .07)], 12.90, 8.50, ACCENT)
     scratch = ROOT/'.local/tmp'
     scratch.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=scratch, prefix='ran-') as d:
@@ -55,4 +64,4 @@ if __name__ == '__main__':
             ('摘帽 · 侧面', 'neutral', False, pi/2, .14), ('得意', 'smug', True, .25, .13),
             ('闭眼笑', 'closed_smile', True, -.43, .04), ('开口笑', 'open_smile', True, 0, .13)], Path(d))
     hat_detail(OUTPUT/'03-符咒.png', OUT, '八云蓝种  /  符咒',
-               '两张符纸从耳套垂下，纸尾越过帽檐。', ACCENT)
+               '短符分贴在帽冠前方和侧后方，纸尾略微翘起。耳套尖端垂着浅蓝色穗子。', ACCENT, azimuth=.26)
