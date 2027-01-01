@@ -11,10 +11,14 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.action.HopPick;
 import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +44,12 @@ public final class KotatsuLife {
     /** Who asks for the stew or was given it, and until when she minds it. */
     private YukkuriEntity guest;
     private long guestUntil;
+    /** How long she has stayed at her current spot (ticks), and a cold companion she agreed to pause and warm. */
+    private static final int WARMTH_STAY_TICKS = 400;
+    private BlockPos stillAt;
+    private int stillTicks;
+    private UUID warmthGuest;
+    private long warmthGuestUntil;
 
     public KotatsuLife(YukkuriEntity entity) { this.entity = entity; }
 
@@ -88,6 +98,13 @@ public final class KotatsuLife {
         if (eater != null && (eater.isRemoved() || eater.life().mealTicks() == 0)) emptied();
         if (emptyUntil > 0 && entity.level().getGameTime() >= emptyUntil) emptyUntil = 0;
         if (entity.tickCount % 20 != 0) return;
+        BlockPos here = entity.blockPosition();
+        if (stillAt == null || here.distSqr(stillAt) > 1) {
+            stillAt = here.immutable();
+            stillTicks = 0;
+        } else {
+            stillTicks = Math.min(24000, stillTicks + 20);
+        }
         if (!RareForms.kotatsu(entity)) {
             spill("table_gone");
             cooked = 0;
@@ -131,6 +148,27 @@ public final class KotatsuLife {
     void letGo(YukkuriEntity asker) { if (guest == asker) guest = null; }
     public YukkuriEntity guest() {
         return guest != null && ripe && guest.isAlive() && entity.level().getGameTime() < guestUntil && entity.distanceTo(guest) < 4 ? guest : null;
+    }
+
+    /** Ticks she has stayed within one block of {@code stillAt}; a walking heater scores below a standing fire or cover. */
+    public int stillTicks() { return stillTicks; }
+
+    /** A cold companion asks her to pause and share her warmth; friendly or kin kotatsu stay a while when able. */
+    public boolean askWarmth(YukkuriEntity asker) {
+        if (asker == null || asker == entity || !asker.isAlive() || !glowing() || !entity.isAlive()
+                || entity.life().isSleeping() || entity.isPanicking() || entity.coldStiff()) return false;
+        if (!WeatherReaction.welcomesColdHuddle(entity, asker, true, asker.life().temperature().freezing())) return false;
+        warmthGuest = asker.getUUID();
+        warmthGuestUntil = entity.level().getGameTime() + WARMTH_STAY_TICKS;
+        return true;
+    }
+
+    /** The cold companion she agreed to stay still and warm, while both remain near and the heater glows. */
+    public YukkuriEntity warmthGuest() {
+        if (warmthGuest == null || !glowing() || entity.level().getGameTime() >= warmthGuestUntil
+                || !(entity.level() instanceof ServerLevel server)) return null;
+        return server.getEntity(warmthGuest) instanceof YukkuriEntity g && g.isAlive()
+                && g.distanceToSqr(entity) <= 36 && g.life().temperature().cold() ? g : null;
     }
 
     /** The stew as {@code taker}'s mouth takes it out of the pot. */

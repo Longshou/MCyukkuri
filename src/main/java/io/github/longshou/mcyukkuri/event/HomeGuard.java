@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.DangerMath;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.social.BadgePraise;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -27,7 +28,9 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,6 +52,8 @@ final class HomeGuard {
     private static final int CALL_WAIT_TICKS = 120;
     private static final int MAX_GUARD_TICKS = 600;
     private static final int ANSWER_COOLDOWN = 60;
+    private static final int SIGN_ALERT_COOLDOWN = 400;
+    private static final Map<YukkuriEntity, Long> SIGN_ALERTS = new WeakHashMap<>();
 
     private final YukkuriEntity body;
     private final BlockPos site;
@@ -81,6 +86,32 @@ final class HomeGuard {
         this.refugeTravel = refugeTravel;
     }
 
+    /** Called via shared hearing when a nearby band scouts, boasts, calls or rustles before rushing in. */
+    static void heardBanditSign(YukkuriEntity pet, YukkuriEntity source, BlockPos pos, String kind) {
+        if (pet.level().isClientSide || !pet.isAlive() || !pet.pet().isPet() || pet.pet().owner() == null
+                || pet.life().isSleeping() || pet.isPanicking() || pet.fleeing() || pet.inert()
+                || pet.status().identity().free() || source == pet || Bonds.sameGroupId(pet, source)) return;
+        long now = pet.level().getGameTime();
+        Long last = SIGN_ALERTS.get(pet);
+        if (last != null && now - last < SIGN_ALERT_COOLDOWN) return;
+        SIGN_ALERTS.put(pet, now);
+        pet.getLookControl().setLookAt(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 30, 30);
+        pet.homeTerritory().noticeStand();
+        var p = pet.life().personality();
+        boolean bold = p.boldness() >= 50 || pet.getVariant() == YukkuriVariant.MYON;
+        if (!pet.hasReaction() && pet.life().mealTicks() == 0 && !pet.operations().active()) {
+            if (bold) Performances.play(pet, "anger.territory_warn", Facts.of("puff_territory"));
+            else Performances.play(pet, "fear.territory_yield", Facts.of("territory_yield_fear"));
+        }
+        var master = pet.pet().presentOwner();
+        boolean ownerNear = master != null && master.isAlive() && Senses.perceives(master, pet, Cue.THREAT_ALARM) != null;
+        if (ownerNear && master instanceof Player player) {
+            player.displayClientMessage(Component.translatable("pet.mcyukkuri.guard.hear_bandit", pet.getDisplayName()), true);
+        }
+        GameplayLog.event(pet, "home-guard", "heard bandit sign from={} kind={} at={} ownerNear={} bold={}",
+                source.getUUID(), kind, pos.toShortString(), ownerNear, bold);
+    }
+
     /** Passive clock helper: let a pet at home learn stocked bowls she actually sees near her nest. */
     static BlockPos learnAndReadBowl(YukkuriEntity body, BlockPos homeSite) {
         if (!body.pet().isPet() || body.pet().owner() == null) return null;
@@ -104,7 +135,7 @@ final class HomeGuard {
                 || Bonds.careOrMate(body, peer) || Bonds.sameGroupId(body, peer)
                 || FamilyNest.sameNest(body, peer) || SocialDisposition.caringContact(body, peer)
                 || body.pet().housemate(peer) || body.family().courting(peer)) return false;
-        if (peer.fleeing()) return false;
+        if (peer.fleeing() || visiting(peer)) return false;
         var contact = SocialDisposition.contact(body, peer);
         if (contact.fear() < io.github.longshou.mcyukkuri.social.BondLevels.AFFECTION_FEAR_LIMIT
                 && SocialDisposition.toleratesStrangeYoung(body, peer, contact)) return false;
@@ -112,6 +143,13 @@ final class HomeGuard {
         double dBowl = bowl == null ? Double.POSITIVE_INFINITY : peer.distanceToSqr(Vec3.atCenterOf(bowl));
         boolean inside = dHome <= ROOM_GUARD_RADIUS * ROOM_GUARD_RADIUS || dBowl <= BOWL_GUARD_RADIUS * BOWL_GUARD_RADIUS;
         return inside && Senses.sees(body, peer) && body.hasLineOfSight(peer);
+    }
+
+    /** Somebody's pet by the look of it: it wears a badge, or its keeper is right there with it. */
+    private static boolean visiting(YukkuriEntity peer) {
+        if (!peer.pet().isPet()) return false;
+        var keeper = peer.pet().presentOwner();
+        return peer.pet().visibleGrade() != BadgeGrade.NONE || keeper != null && peer.pet().nearReturningOwner(keeper);
     }
 
     /** Read-only: nearest perceived intruder around the learned home or bowl, excluding an already-welcomed visitor. */

@@ -178,6 +178,11 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         if (!active) scanAt = body.level().getGameTime();
     }
 
+    /** Lets a kept pet react when it hears a band's pre-arrival sign via shared hearing. */
+    public static void heardBanditSign(YukkuriEntity pet, YukkuriEntity source, BlockPos pos, String kind) {
+        HomeGuard.heardBanditSign(pet, source, pos, kind);
+    }
+
     private boolean standsAgainst(LivingEntity visitor) {
         return body.status().reactions().threat().standsAtHomeAgainst(visitor);
     }

@@ -16,6 +16,7 @@
   - 帕秋莉（`patchouli`）：`body-standard/features/hair-chains/author.py` 导出，左右长脸颊发束各 6 骨链 `hand_{side}` → `hand_{side}_lock_1..4`（`y=7.45/5.50/3.55/1.90`）→ `hand_{side}_tip`（`y=0.80`，携带发结）→ `hand_{side}_tip_2`（`y=0.39`，携带贴地发尾簇，在 `0.25–0.55` 间过渡蒙皮）。
   - 橙与长尾橙（`chen`、`chen_longtail`）：`body-standard/features/hair-chains/author.py` 导出，左右双尾各 7 骨链 `chen_tail_{side}` → `chen_tail_{side}_seg_1..5`（相邻尾段重心连线中点）→ `chen_tail_{side}_tip`；`rare-forms/build.py:build_tail` 按根尾骨枢轴变形并同步变换 `chen_longtail` 追加子骨枢轴，`chen_roundtail` 保持单骨刚性；客户端 `CarryTailCurl.java` 按部件绑定骨求逆以兼容子骨动画。尾段按沿尾长度的位置在关节处平滑过渡（`TAIL_BLEND`），弯曲时不脱节。
   - 橙的耳朵：`body-standard/features/chen-ear/author.py` 建模与绑骨。整只是一张带耳窝的壳，最下两圈跟着头发走（不受耳骨影响），往上过渡到 `chen_ear_{side}`（转轴在头里面）→ `seg_1` → `seg_2` → `tip`，外缘另有 `rim`；耳环挂在自己的骨 `chen_earring` 上，随耳朵走并按自重摆。
+  - [八云蓝成体草稿](drafts/ran/README.md#九尾关节)：九尾弯向各异，关节沿各自的中心线取在截面上。先扫出整条绒尾再沿截面分组，接缝两边的同一点都由相邻两骨各带一半。金白交界的毛尖有长有短，按原截面分配权重，避免按高度切开同一圈毛。
 
 | 形态 | 辫子 | 能做的辫子动作 |
 | --- | --- | --- |

@@ -16,14 +16,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--before-rev')
     args = parser.parse_args()
-    current = ('A  蓬松散卷 · 立起三角巾', OUT / FORMS[0], None)
+    current = ('A  蓬松散卷 · 发尾轻垂', OUT / FORMS[0], None)
     if args.before_rev:
         rows = [('A  上一版', OUT / FORMS[0], args.before_rev), current]
     else:
         rows = [current, ('B  内收齐颊发 · 窄褶低帽', OUT / FORMS[1], None)]
     compare('01-额发与颊卷', [('正面', 'neutral', True, 0, .04), ('左前', 'neutral', True, .68, .19),
                          ('右前', 'neutral', True, -.62, .15)])
-    compare('02-立起的三角巾与后发', [('正侧', 'neutral', True, pi/2, .025),
+    compare('02-侧发与后发', [('正侧', 'neutral', True, pi/2, .025),
                               ('斜后', 'neutral', True, 2.45, .22), ('背面', 'neutral', True, pi, .11)])
     compare('03-摘帽对照', [('正面', 'neutral', False, 0, .09), ('斜前', 'neutral', False, -.72, .21),
                           ('斜后', 'neutral', False, 2.55, .48)])

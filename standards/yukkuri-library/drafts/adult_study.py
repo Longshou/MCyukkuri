@@ -50,7 +50,16 @@ def atlas(face, strip, ink):
     return image
 
 
-def build(out, ident, shape):
+def shade_eyes(image, rows, colours):
+    """Mirror the lid accents only, keeping the original catchlights on the lit side."""
+    palette = {key: tuple(bytes.fromhex(rgb))+(255,) for key, rgb in colours.items()}
+    overlay = face_palette.draw_grid(rows, palette)
+    assert overlay.size == face_palette.SLOT_SIZES['face_eye_left']
+    for x, tile in zip((58, 73), face_palette.mirror_pair(overlay)):
+        image.paste(tile, (x, 0), tile)
+
+
+def build(out, ident, shape, *, style_face=True):
     def uid(key):
         return str(uuid.uuid5(uuid.NAMESPACE_URL, 'mcyukkuri/drafts/'+ident+'/'+key))
 
@@ -93,10 +102,14 @@ def build(out, ident, shape):
         vv = standard.vertices(element, 256)
         model['parts'].append(dict(name=name, start=len(model['weights']), count=len(vv)//8, anatomy=''))
         model['vertices'].extend(round(v, 7) for v in vv)
-        joint = bones[element['bone']]
-        for y in vv[1::8]:
-            model['weights'].append([joint, joint, 0] if element['bone'] == cap_name or element['bone'] in shape.LOCK_PIVOTS
-                                    else standard.continuous_binding(y, bones))
+        # kit's weighted rows carry (bone A, bone B, blend) after XYZ and UV.
+        if len(faces[0][0]) == 8:
+            model['weights'].extend(p[5:] for tri in faces for p in tri)
+        elif element['bone'] == cap_name or element['bone'] in shape.LOCK_PIVOTS:
+            joint = bones[element['bone']]
+            model['weights'].extend([[joint, joint, 0]] * (len(vv)//8))
+        else:
+            model['weights'].extend(standard.continuous_binding(y, bones) for y in vv[1::8])
     rig.update(groups=[e['bone'] for e in elements], vertex_weights=model['weights'],
                element_vertex_counts=[p['count'] for p in model['parts']])
     nodes = {b['name']: dict(name=b['name'], uuid=uid('bone/'+b['name']), origin=b['pivot'], children=[])
@@ -111,7 +124,7 @@ def build(out, ident, shape):
             nodes[b['parent']]['children'].append(nodes[b['name']])
     for face in shape.FACES:
         image = atlas(face, h.strip, shape.FACE_INK)
-        if hasattr(shape, 'finish_atlas'):
+        if style_face and hasattr(shape, 'finish_atlas'):
             shape.finish_atlas(face, image)
         image.save(out / ((ident if face == 'neutral' else face)+'.png'))
     png = out / (ident+'.png')

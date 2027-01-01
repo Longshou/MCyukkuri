@@ -165,8 +165,21 @@ public final class PetLife {
         var personality = animal.life().personality();
         return visibleGrade() == BadgeGrade.NONE && (personality.temperament().is(Gate.SELFISH) || personality.intelligence() <= 25);
     }
-    /** A puff is a threat (PERFORMANCE_RULES M1): a pet makes it at its own owner only when very low quality or arrogant. */
-    public boolean puffsAtOwner() { return lowQuality() || animal.life().personality().temperament().is(Gate.PROTESTS_EXILE); }
+    /** A puff is a threat (PERFORMANCE_RULES M1): a pet makes it at its own owner when very low quality, arrogant, or spoiled defiant+. */
+    public boolean puffsAtOwner() {
+        return lowQuality() || animal.life().personality().temperament().is(Gate.PROTESTS_EXILE)
+                || spoilStep().atLeast(SpoilSteps.Step.DEFIANT);
+    }
+    /** Continuous spoiling severity (0..1) from existing values only; zero stored state, zero new meter. */
+    public double spoilLevel() {
+        if (!isPet()) return 0.0;
+        var p = animal.life().personality();
+        return SpoilSteps.level(p.friendliness(), p.selfControl(), obedience(), animal.life().pickiness());
+    }
+    /** Current visible spoiling step derived purely from existing values. */
+    public SpoilSteps.Step spoilStep() {
+        return isPet() ? SpoilSteps.step(spoilLevel()) : SpoilSteps.Step.NONE;
+    }
     public BadgeGrade humanRank() { return effectiveGrade() == BadgeGrade.NONE ? BadgeGrade.NONE : visibleGrade(); }
     public boolean worn() { return worn; }
     public long issuedAt() { return issuedAt; }
@@ -305,6 +318,32 @@ public final class PetLife {
     }
     public void feedback(UUID actor, Feedback feedback) {
         if (ownedBy(actor) && isPet()) learn(actor, feedback.gain, feedback.name().toLowerCase(Locale.ROOT));
+    }
+    /** Owner stood firm and did not reward a spoiled snack/food demand: nudges obedience, restraint, and pickiness back. */
+    public void demandDenied(UUID actor) {
+        if (!isPet() || actor == null || !ownedBy(actor)) return;
+        var before = spoilStep();
+        learn(actor, 1, "demand_unrewarded");
+        animal.life().personality().experienced(Trait.SELF_CONTROL, 1, "demand_unrewarded");
+        if (animal.life().pickiness() > 40) animal.life().adjustPickiness(-1);
+        var p = animal.life().personality();
+        GameplayLog.event(animal, "spoil", "demand_unrewarded before={} after={} pickiness={} obedience={} selfControl={} friendliness={}",
+                before.id(), spoilStep().id(), animal.life().pickiness(), obedience(), p.selfControl(), p.friendliness());
+    }
+    /** One calm game day with no surplus sweets gently recovers a spoiled pet through existing values only. */
+    public void recoverCalmDay(int snacksYesterday) {
+        if (!isPet() || !SpoilSteps.recoversToday(snacksYesterday, io.github.longshou.mcyukkuri.life.Sweets.DAILY_FREE)) return;
+        var before = spoilStep();
+        var p = animal.life().personality();
+        int pickBefore = animal.life().pickiness();
+        int pickAfter = SpoilSteps.pickinessAfterCalmDay(pickBefore, 40);
+        if (before == SpoilSteps.Step.NONE && pickAfter == pickBefore && obedienceShift >= 0) return;
+        if (pickAfter != pickBefore) animal.life().setPickiness(pickAfter);
+        p.experienced(Trait.SELF_CONTROL, 1, "calm_day");
+        p.experienced(Trait.FRIENDLINESS, 1, "calm_day");
+        if (obedienceShift < 0 && owner() != null) learn(owner(), 1, "calm_day");
+        GameplayLog.event(animal, "spoil", "day_recovery before={} after={} snacksYesterday={} pickiness={}->{} obedience={} friendliness={} selfControl={}",
+                before.id(), spoilStep().id(), snacksYesterday, pickBefore, animal.life().pickiness(), obedience(), p.friendliness(), p.selfControl());
     }
     public void caught(UUID owner) { learn(owner, 4, "caught"); }
     /** The owner found the breach and let it pass. */
@@ -880,8 +919,10 @@ public final class PetLife {
     public void direct(Director d) { if (director != null && director != d) director.stop(animal); director = d; }
     public Director director() { return director; }
     /** Safety gate shared by every owner-side flow. */
-    public boolean readyFor(Player p) {
-        return near(p) && owned(p) && !busy() && !animal.inert() && !animal.isPassenger() && !animal.isPanicking()
+    public boolean readyFor(Player p) { return near(p) && settledFor(p); }
+    /** {@link #readyFor}, wherever the owner stands. */
+    public boolean settledFor(Player p) {
+        return owned(p) && !busy() && !animal.inert() && !animal.isPassenger() && !animal.isPanicking()
                 && !animal.isCommandPlaying() && !animal.operations().active() && !animal.life().hasUrgentNeed()
                 && animal.life().mealTicks() == 0 && !animal.life().isSleeping() && animal.hurtTime == 0
                 && animal.life().toiletPressure() < 80 && animal.life().hygiene() >= 30;

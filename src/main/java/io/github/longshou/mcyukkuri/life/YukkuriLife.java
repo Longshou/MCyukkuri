@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
+import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 
@@ -242,6 +243,8 @@ public final class YukkuriLife {
     /** Only rejected food destinations in reach of the present approach origin. */
     private final Map<BlockPos, Vec3> refusedServings = new HashMap<>();
     private Vec3 refusedServingFrom;
+    // Refusals a body caused: each also lifts as soon as that body no longer holds the way, without the eater moving.
+    private final Map<BlockPos, BooleanSupplier> heldServings = new HashMap<>();
     /** Dry stand beside its large nest when it finds no room there tonight. */
     private Vec3 overflowSpot;
     private Vec3 walkStart;
@@ -259,6 +262,8 @@ public final class YukkuriLife {
     private int permissionWait;
     private long servingWaitAt;
     private long foodRuleAfter;
+    /** It means to have what it may not as soon as its owner looks away. */
+    private boolean biding;
     private final LifeAccessory accessory;
     private int socialWait;
     private float dryness;
@@ -1362,6 +1367,17 @@ public final class YukkuriLife {
     public UUID swallowGiver() { return meal.swallowGiver(); }
     /** Own task state for meal, expulsion and camp coordination. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
+    /** Best visible/smelled raid target score for a hungry band member weighing whether to stay before moving camp. */
+    public double perceivedRaidScore() { return denRaid.perceivedRaidScore(); }
+    DenRaid raid() { return denRaid; }
+    public BanditMath.TargetKind raidTargetKind() { return task == Task.RAID ? denRaid.targetKind() : BanditMath.TargetKind.DEN_PILE; }
+    public void interruptRaidForBreakup(String reason, BlockPos site, int avoidTicks) {
+        if (site != null) avoidField(site, avoidTicks);
+        if (task == Task.RAID) {
+            denRaid.breakupEnded(reason);
+            stopGoal();
+        }
+    }
     boolean waitingOnRaid() { return task == Task.RAID && denRaid.waiting(); }
     public String watchMoment() { return denRaid.watchMoment(); }
     public boolean grippingFood() {
@@ -1370,6 +1386,7 @@ public final class YukkuriLife {
     public boolean seesRaid(YukkuriEntity peer, BlockPos site) { return peer.life().denRaid.visibleTo(entity, site); }
     /** The den this raid has just called its band to; a hearer decides to answer through its own raid want. */
     BlockPos rallyCall() { return task == Task.RAID ? denRaid.rallyCall() : null; }
+    BanditMath.TargetKind rallyTargetKind() { return task == Task.RAID ? denRaid.targetKind() : BanditMath.TargetKind.DEN_PILE; }
     boolean drivenFromRaid(YukkuriEntity guard) { return task == Task.RAID && denRaid.drivenOff(guard); }
     /** The den's keeper out-puffed this thief: its mouthful lies where it stood and it runs from {@code guard}. */
     public void raidRepelled(UUID guard) {
@@ -1937,9 +1954,22 @@ public final class YukkuriLife {
         avoidedFields.values().removeIf(until -> until <= now);
         return !avoidedFields.isEmpty();
     }
+    public int avoidedFieldCount() {
+        scolded();
+        return avoidedFields.size();
+    }
     public void avoidField(BlockPos at) {
         // The shortest existing street scold memory allows a hungry adult to lose only ten more nutrition at the default rate.
         avoidField(at, 1200);
+    }
+    public static void memberStruck(YukkuriEntity victim, LivingEntity attacker, float loss, boolean dead) {
+        DenRaid.memberStruck(victim, attacker, loss, dead);
+    }
+    public static void memberLifted(YukkuriEntity victim, Player player) {
+        DenRaid.memberLifted(victim, player);
+    }
+    public static void heardBanditThreat(ServerLevel level, Vec3 pos, LivingEntity actor, double threatStrength, String cause) {
+        DenRaid.heardThreat(level, pos, actor, threatStrength, cause);
     }
     void avoidField(BlockPos at, int ticks) {
         avoidedFields.merge(at.immutable(), level().getGameTime() + ticks, Math::max);
@@ -1967,6 +1997,8 @@ public final class YukkuriLife {
     public boolean prepareKindnessFood() { return meal.prepareKindnessFood(); }
     public static boolean kindnessFood(ItemStack food) { return LifeMeal.kindnessFood(food); }
     public boolean canOfferMeal() { return meal.canOfferMeal(); }
+    public boolean canOfferMeal(boolean handFed) { return meal.canOfferMeal(handFed); }
+    public boolean prepareKindnessFood(boolean handFed) { return meal.prepareKindnessFood(handFed); }
     public boolean passCarriedMeal(YukkuriEntity peer, boolean share) { return meal.passCarriedMeal(peer, share); }
     public boolean fedBy(UUID actor) { return meal.fedBy(actor); }
     public boolean finishCarriedMeal(UUID giver) { return meal.beginCarriedMeal(MouthOccupancy.Purpose.KINDNESS, giver, true); }
@@ -2678,10 +2710,12 @@ public final class YukkuriLife {
         if (canCollect && food == null && !offered.isEmpty()) GameplayLog.limited(entity, "meal", "food_plan_refused", 400,
                 "loose food in reach but not planned items={} pickupDelay={} outOfBabyRange={} unreachable={} task={} nutrition={}",
                 offered.size(), delayed, outOfBabyRange, unreachable, task, nutrition);
-        var bowl = canCollect ? home.nearestBowl(reach) : null;
+        // A household's dish is no band member's own: it takes it by raid (which weighs the guard and gives its signs), or starving.
+        boolean raidsDishes = entity.habitat().roaming() && nutrition >= HungerDrive.STARVING;
+        var bowl = canCollect && !raidsDishes ? home.nearestBowl(reach) : null;
         if (ignoresScraps) food = null;
         if (food != null || bowl != null) return new MealPlan(food, bowl, null, null);
-        if (canCollect && !ignoresScraps && nutrition < HungerDrive.URGENT) {
+        if (canCollect && !raidsDishes && !ignoresScraps && nutrition < HungerDrive.URGENT) {
             BlockPos remembered = meal.recalledGoodFood(reach);
             if (remembered != null && TravelRange.babyDestination(entity, remembered) && reachable(remembered, false))
                 return new MealPlan(null, remembered, null, null);
@@ -3466,8 +3500,14 @@ public final class YukkuriLife {
     private boolean penned() { return entity.settlement().duties().pit().penned(); }
 
     boolean servingRouteAvailable(Vec3 source) {
+        var block = BlockPos.containing(source);
+        var held = heldServings.get(block);
+        if (held != null && !held.getAsBoolean()) {
+            heldServings.remove(block);
+            refusedServings.remove(block);
+        }
         if (refusedServingFrom == null || entity.distanceToSqr(refusedServingFrom) >= 4) return true;
-        var refused = refusedServings.get(BlockPos.containing(source));
+        var refused = refusedServings.get(block);
         return refused == null || refused.distanceToSqr(source) >= .16;
     }
 
@@ -3566,7 +3606,8 @@ public final class YukkuriLife {
         var peer = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(targetBlock).inflate(5),
                 o -> o != entity && o.isAlive() && Senses.sees(entity, o)).stream().findFirst().orElse(null);
         if (peer == null) return false;
-        if (!supply.guards(personality.temperament(), entity.skills().grade(Ability.FOOD_GUARD), peer.family().careParentOf(entity), need))
+        boolean spoiledBully = supply == SupplyGuard.BOWL && entity.pet().spoilStep() == io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.BULLY;
+        if (!supply.guards(personality.temperament(), entity.skills().grade(Ability.FOOD_GUARD), peer.family().careParentOf(entity), need, spoiledBully))
             return false;
         entity.getLookControl().setLookAt(peer, 30, 30);
         dishPuffing = Performances.play(entity, "anger.dish_guard", Facts.of("dish_guard_claim"));
@@ -3624,8 +3665,9 @@ public final class YukkuriLife {
             if (shop != null && shop.kind == ShopKind.ONI) continue;
             var occupant = other.life();
             var traits = occupant.personality.temperament();
+            boolean spoiledBully = supply == SupplyGuard.BOWL && other.pet().spoilStep() == io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.BULLY;
             boolean guards = supply.guards(traits, other.skills().grade(Ability.FOOD_GUARD), entity.family().careParentOf(other),
-                    supply == SupplyGuard.WATER ? occupant.dryness : occupant.nutrition);
+                    supply == SupplyGuard.WATER ? occupant.dryness : occupant.nutrition, spoiledBully);
             if (!guards && supply == SupplyGuard.BOWL) continue;
             dishWaitOn = other.getUUID();
             queueTicks = 0;
@@ -3641,7 +3683,15 @@ public final class YukkuriLife {
                     // A guard already puffing its claim beat is already warning the approacher; keep that puff intact.
                     boolean warned = occupant.guardingDish() || Performances.play(other, "anger.dish_guard", Facts.of("dish_guard_claim"));
                     // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
-                    if (warned) { occupant.dishPuffing = true; occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
+                    if (warned) {
+                        occupant.dishPuffing = true;
+                        occupant.dishWarnedAt.put(entity.getUUID(), now);
+                        answered = Provocation.puffAt(other, entity);
+                        if (spoiledBully) {
+                            io.github.longshou.mcyukkuri.social.GroupInteractionGoal.shove(entity, other, BodyAbility.shoveSpeed(other, entity) * .35);
+                            GameplayLog.event(other, "spoil", "bowl push target={} bowl={}", entity.getUUID(), targetBlock.toShortString());
+                        }
+                    }
                 }
                 if (answered.equals("flee") || answered.equals("puff_back") || answered.equals("attack")) { stopGoal(); return true; }
                 var waiting = personality.temperament();
@@ -3668,12 +3718,16 @@ public final class YukkuriLife {
             var waiting = personality.temperament();
             Performances.play(entity, "sad.dish_gave_up", Facts.of("dish_wait_giveup").band(waiting.is(Gate.WARY) ? "wary" : "plain"));
             GameplayLog.event(entity, "meal", "dish wait gave_up supply={} guard={} waited={}", targetBlock, guard.getUUID(), queueTicks);
+            var block = targetBlock.immutable();
+            var dish = Vec3.atBottomCenterOf(block);
             refuseDishRoute("dish_guarded");
+            heldServings.put(block, () -> guard.isAlive() && !guard.isRemoved() && guard.distanceToSqr(dish) <= 4);
             return true;
         }
         entity.getLookControl().setLookAt(guard, 30, 30);
+        boolean guardBully = supply == SupplyGuard.BOWL && guard.pet().spoilStep() == io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.BULLY;
         if (supply.guards(guard.life().personality.temperament(), guard.skills().grade(Ability.FOOD_GUARD), entity.family().careParentOf(guard),
-                supply == SupplyGuard.WATER ? guard.life().dryness : guard.life().nutrition) && away.lengthSqr() < 1.5 * 1.5) {
+                supply == SupplyGuard.WATER ? guard.life().dryness : guard.life().nutrition, guardBully) && away.lengthSqr() < 1.5 * 1.5) {
             var stand = SurfaceApproach.retreatFloor(entity, Vec3.atBottomCenterOf(targetBlock).add(away.normalize().scale(1.75)));
             if (stand != null && SurfaceApproach.retreatResult(entity, stand, guard, 1) != SurfaceApproach.Result.BLOCKED) return true;
         }
@@ -3774,8 +3828,13 @@ public final class YukkuriLife {
         if (refusedServingFrom == null || entity.distanceToSqr(refusedServingFrom) >= 4) {
             refusedServingFrom = entity.position();
             refusedServings.clear();
+            heldServings.clear();
         }
-        refusedServings.put(BlockPos.containing(source), source);
+        var block = BlockPos.containing(source);
+        refusedServings.put(block, source);
+        heldServings.remove(block);
+        if ("given_up".equals(reason) && stand != null && entity.getNavigation() instanceof YukkuriGroundNavigation walking)
+            heldServings.put(block, () -> walking.refuses(stand));
         boolean drink = task == Task.DRINK;
         String category = drink ? "needs" : "meal";
         int suppressed = GameplayLog.admit(entity, category, drink ? "water_route" : "food_route", 200);
@@ -4248,7 +4307,8 @@ public final class YukkuriLife {
     // ==== food seeking ====
     private boolean maySeekFood() {
         return canEat() && !stallTheft.carrying() && !entity.forageTrip().provisioningFirst()
-                && (nutrition <= 10 || level().getGameTime() >= foodRuleAfter || !entity.pet().conscience().binds(HouseRule.NO_EATING_UNASKED));
+                && (nutrition <= 10 || level().getGameTime() >= foodRuleAfter || biding && HumanSight.offGuard(entity)
+                || !entity.pet().conscience().binds(HouseRule.NO_EATING_UNASKED));
     }
 
     /** What a mouth let go of is nobody's for a moment. A person's throw is closed only for the thrower's sake: a hungry one sets out for it
@@ -4256,7 +4316,8 @@ public final class YukkuriLife {
     private static boolean closedYet(ItemEntity item) { return item.hasPickUpDelay() && !(item.getOwner() instanceof Player); }
 
     private boolean canApproachFood(ItemEntity item) {
-        return !closedYet(item) && servingRouteAvailable(item.position())
+        // Laid out for somebody else (vanilla's reserved items): it leaves that alone.
+        return !closedYet(item) && (item.getTarget() == null || item.getTarget().equals(entity.getUUID())) && servingRouteAvailable(item.position())
                 && (entity.distanceToSqr(item) < .5 && entity.hasLineOfSight(item) || reachable(item.blockPosition(), false));
     }
 
@@ -4279,7 +4340,11 @@ public final class YukkuriLife {
     private boolean waitsForServing(Vec3 point) {
         var conscience = entity.pet().conscience();
         if (foodChoice == null) {
-            foodChoice = conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
+            boolean chance = biding && level().getGameTime() < foodRuleAfter && conscience.binds(HouseRule.NO_EATING_UNASKED) && HumanSight.offGuard(entity);
+            foodChoice = chance ? Choice.BREAK
+                    : conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
+            biding = foodChoice == Choice.WAIT;
+            if (chance) GameplayLog.event(entity, "rules", "bided its time rule=no_eating_unasked source={}", GameplayLog.at(point));
             if (foodChoice == Choice.HOLD) {
                 permissionWait = RulesMath.servingWait(queueBudget, entity.skills().grade(Ability.WAIT));
                 servingWaitAt = level().getGameTime();
@@ -4959,6 +5024,7 @@ public final class YukkuriLife {
         }
         personality.load(tag.getCompound("Personality"));
         task=denRaid.load(tag) ? Task.RAID : Task.NONE;
-        targetFood=null; targetBlock=null; walkStart=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
+        targetFood=null; targetBlock=null; walkStart=null; refusedServings.clear(); heldServings.clear(); refusedServingFrom=null;
+        resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
     }
 }

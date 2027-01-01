@@ -12,4 +12,4 @@ FORMS = ('yuyuko_waves', 'yuyuko_bob')
 
 if __name__ == '__main__':
     for form in FORMS:
-        build(OUT / form, form, shape)
+        build(OUT / form, form, shape, style_face=form == 'yuyuko_waves')

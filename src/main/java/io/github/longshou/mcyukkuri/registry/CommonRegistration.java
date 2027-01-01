@@ -220,6 +220,16 @@ public final class CommonRegistration {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, net.neoforged.neoforge.event.level.PistonEvent.Pre.class, ShopProtection::piston);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, PlayerInteractEvent.RightClickBlock.class, ShopProtection::used);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerInteractEvent.RightClickBlock.class, io.github.longshou.mcyukkuri.interaction.FoodLaying::used);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerInteractEvent.RightClickBlock.class, event -> {
+            if (event.getLevel() instanceof ServerLevel server) {
+                var block = server.getBlockState(event.getPos()).getBlock();
+                if (block == net.minecraft.world.level.block.Blocks.BELL) {
+                    io.github.longshou.mcyukkuri.life.YukkuriLife.heardBanditThreat(server, net.minecraft.world.phys.Vec3.atCenterOf(event.getPos()), event.getEntity(), 0.58, "bell");
+                } else if (block == net.minecraft.world.level.block.Blocks.NOTE_BLOCK) {
+                    io.github.longshou.mcyukkuri.life.YukkuriLife.heardBanditThreat(server, net.minecraft.world.phys.Vec3.atCenterOf(event.getPos()), event.getEntity(), 0.42, "note_block");
+                }
+            }
+        });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, PlayerInteractEvent.EntityInteract.class, ShopProtection::touched);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, PlayerInteractEvent.EntityInteractSpecific.class, ShopProtection::touchedAt);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, AttackEntityEvent.class, ShopProtection::struck);

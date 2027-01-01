@@ -238,6 +238,16 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
             tx += font.width(sep);
             var obey = Component.translatable("rules.mcyukkuri.obedience." + menu.obedienceBand());
             g.drawString(font, obey, tx, ty, WheelPalette.TEXT, false);
+            tx += font.width(obey);
+            if (menu.spoilBand() > 0 && menu.spoilBand() < io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.values().length) {
+                var spoilKey = io.github.longshou.mcyukkuri.pet.SpoilSteps.statusKey(io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.values()[menu.spoilBand()]);
+                if (!spoilKey.isEmpty()) {
+                    var spoilSep = Component.literal(" · ");
+                    g.drawString(font, spoilSep, tx, ty, WheelPalette.CAPTION, false);
+                    tx += font.width(spoilSep);
+                    g.drawString(font, Component.translatable(spoilKey), tx, ty, WheelPalette.TEXT, false);
+                }
+            }
             if (menu.readonly()) {
                 var ro = Component.translatable("rules.mcyukkuri.readonly");
                 g.drawString(font, ro, MARGIN + cardW - 5 - font.width(ro), ty, WheelPalette.TEXT_GREY, false);

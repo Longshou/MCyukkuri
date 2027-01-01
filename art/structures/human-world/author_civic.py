@@ -19,7 +19,7 @@ from build import stairs, slab, furniture, light_up, flat_roof, gable_snow, grou
 from palette import PALETTES, STYLES, link, pick, leaves, mc
 from author_street import (Site, garbage, wind_gap, carton, lamp, jigsaw, street_ends, street_band, lot_ground, fence_row,
                            display_frame, produce_crate)
-from author_lots import no_carton
+from author_lots import no_carton, relative
 
 LOG = {'axis': 'y'}
 PANE = {'north': 'false', 'south': 'false', 'east': 'false', 'west': 'false', 'waterlogged': 'false'}
@@ -199,9 +199,9 @@ MEDAL = {(12, 12): 'red_concrete', (13, 12): 'white_concrete', (12, 11): 'yellow
 def badge_hall(p):
     """徽章会馆: the civic hall of the badge system on a two-step plinth in the type's pale wall, a columned portico with a pediment carrying
     a gold medal relief, and in front the exchange plaza: a paved square with a canopied bench ring around a table, a planted bed, lamps
-    and two standing bins flanking the steps. Inside: waiting benches, a notice board, a low answering podium on the public floor, a
+    and two standing bins flanking the steps. Inside: a waiting bench, a notice board, a low answering podium on the public floor, a
     reception counter with the badge handbook (no lectern), archives and a wall of displayed badges by grade behind the clerk. Vent
-    niches in the portico plinth beside the steps are the wind gaps. The clerk and the hall's caretaker live behind the counter door."""
+    niches in the portico plinth beside the steps are the wind gaps. The hall's own pet has its corner by the west windows. The clerk and the hall's caretaker live behind the counter door."""
     W, H, D = 26, 16, 32
     b = Site(f'village/{p.style}/badge_hall', [W, H, D], p)
     b.box((0, 1, 0), (W - 1, H - 1, D - 1), 'air')
@@ -293,15 +293,24 @@ def badge_hall(p):
     hedge_row(b, [(1, z) for z in range(15, 31)] + [(W - 2, z) for z in range(15, 31)])
     plants(b, [(x, z) for x in (2, 23) for z in range(16, 31, 3)], 4)
     for x, z in [(4, 18), (21, 18)]: b.block(x, 1, z, p.pot(x))
-    # ---- Inside (walk y3). Red runner from the doors to the counter, waiting benches either side, a notice board by the door.
+    # ---- Inside (walk y3). Red runner from the doors to the counter, a waiting bench on the east side, a notice board by the door.
     b.strict = True
     for x in (12, 13):
         for z in range(20, 25): b.block(x, 3, z, 'red_carpet')
-    for x0 in (5, 18): furniture(b, 'bench', 3, [(x, 22) for x in range(x0, x0 + 3)])
-    # The answering podium between the benches and the counter, facing the desk; the aisle in front is the public stand for viewers.
+    furniture(b, 'bench', 3, [(x, 22) for x in (18, 19, 20)])
+    # The answering podium between the pet corner and the counter, facing the desk; the aisle in front is the public stand for viewers.
     b.block(8, 3, 23, 'mcyukkuri:exam_podium', {'facing': 'south'})
     notice(b, 8, 4, 20, 'south'); notice(b, 17, 4, 20, 'south')
     for x, z in [(4, 20), (21, 20), (4, 24), (21, 24)]: b.block(x, 3, z, p.pot(x + z))
+    # The hall's own pet lives on the west side: nest in the corner, bowl and litter along the wall, open floor to move about on, a ball. It belongs to the
+    # clerk. By the doors stands the chest that gold candidates tidy things away into (a barrel would hire a villager).
+    b.pet_nest(5, 21, 'east'); b.bowl(8, 20, grain=4); b.block(10, 3, 20, 'mcyukkuri:yukkuri_toilet')
+    b.toy(6.5, 3, 22.5, 'yarn_ball')
+    b.block(11, 3, 20, 'chest', {'facing': 'south', 'type': 'single', 'waterlogged': 'false'}, nbt={'id': string('minecraft:chest')})
+    start = (8, 3, 22)
+    marker(b, start[0] + .5, start[1], start[2] + .5, 'mcy_yard_pet',
+           {'Owner': relative(start, (6, 3, 26)), 'Bowl': relative(start, (8, 3, 20)), 'Slot': integer(0)})
+    no_carton(b, (4, 3, 20), (21, 6, 24), start)
     # Reception counter across the hall: boards with a slab top (no lectern), the badge handbook and a bronze badge laid out on trays;
     # end walls with the staff door at the west end.
     b.box((4, 3, 25), (5, 7, 25), p.planks()); b.box((20, 3, 25), (21, 7, 25), p.planks())
@@ -319,7 +328,7 @@ def badge_hall(p):
         x0 = 13 - len(items) // 2
         for i, item in enumerate(items): wall_item(b, x0 + i, y, 29, item, 'north', .45)
     b.entity(6.5, 3, 26.5, 'mcyukkuri:caretaker_sister',
-             {'HumanJob': integer(0), 'HumanAttitude': integer(2), 'SiteRole': string('badge_counter')})
+             {'HumanJob': integer(0), 'HumanAttitude': integer(1), 'SiteRole': string('badge_counter'), 'Tags': sequence(8, ['mcy_yard_owner'])})
     resident(b, 17, 28, 'caretaker_brother', 2, ['mcy_street_local', 'mcy_street_special'], y=3)   # the hall's caretaker
     b.entity(18.5, 1, 11.5, 'minecraft:marker', {
         'Tags': sequence(8, ['mcy_badge_hall', 'mcy_badge_plaza']),
