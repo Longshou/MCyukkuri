@@ -56,8 +56,8 @@ add('grave_farewell', 'den', '亲油告别：清理或立坟迁徙', '亲油告�
            ('读子油状态', f'yukkuri status {sel("child")} raw')])
 
 _om, _oc = (uid('grave_orphan', name) for name in ('mother', 'child'))
-add('grave_orphan', 'den', '孤子油守尸：走不了只能等', '孤子油守尸：走不了只能等',
-    '只剩母子两只，母油死去。胆小的子油掩埋不了也拖不走；初次哀悼缓和后它走不远，就挨着遗体缩着不出声地守着，没有谁凭空来救，也没有凭空出现的食物。',
+add('grave_orphan', 'den', '孤子油：自驱哀伤与求生', '孤子油：自驱哀伤与求生',
+    '只剩母子两只，母油死去。子油力气与嘴都不够掩埋或拖走遗体；死去的母油只是牵引它的地方，与吃、喝、睡、躲避、找伴、闲逛按权重竞争。走不了又没被抚养时按普通饥寒规则虚弱乃至死去，不会凭空得救。',
     '约 2–5 分钟（可五倍速）', [
         yk('reimu', 0, 2, 'mother', uuid=_om, yaw=180),
         yk('reimu', -1, 4, 'child', stage='child', uuid=_oc, yaw=180, lead=True, nutrition=85, boldness=20,

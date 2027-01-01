@@ -4611,7 +4611,7 @@
           "clip": "wipe_ground",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "teary_tongue"], [2.35, "squeezed_frown"], [4.7, "teary"]]
+          "faces": [[0, "holding_tears"], [2.35, "squeezed_frown"], [4.7, "teary"]]
         }
       ]
     },
@@ -11749,8 +11749,8 @@
     "sad.pile_plead": {"name": ["悲伤：求对方留一点粮", "仰着头含泪恳求取粮者"], "family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_beg_teary_medium"}]},
     "fear.pile_whimper": {"name": ["惊吓：缩着头呜咽", "不敢上前，把脸埋低了呜咽"], "family": "fear", "cause": "theft", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_press_hide_face_afraid_medium"}]},
     "sad.pile_mourn": {"name": ["悲伤：对着少了的粮垂头", "取粮者走后回到粮堆前，含泪垂下头"], "family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_droop_teary_long"}]},
-    "sad.grave_clear": {"name": ["悲伤：清理亲油后道别", "清理完遗体与痕迹后垂头低声道别"], "family": "sad", "cause": "loss", "tag": "grief", "intensity": 2, "rows": [{"row": "sad_droop_teary_long"}]},
-    "sad.grave_bury": {"name": ["悲伤：立坟后道别", "盖叶插木棍立坟后含泪低声道别"], "family": "sad", "cause": "loss", "tag": "grief", "intensity": 2, "rows": [{"row": "sad_droop_teary_long"}]},
+    "sad.grave_clear": {"name": ["悲伤：清理亲油后道别", "清理完遗体与痕迹后垂头低声道别"], "family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_droop_teary_long"}]},
+    "sad.grave_bury": {"name": ["悲伤：立坟后道别", "盖叶插木棍立坟后含泪低声道别"], "family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_droop_teary_long"}]},
     "anger.pile_friend_took": {"name": ["生气：朋友没说一声就拿", "好朋友没打招呼就取粮，撇着嘴抱怨一句"], "family": "anger", "cause": "theft", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_hmph_medium_t40"}]},
     "fear.child_spotted": {"name": ["惊吓：望见走失的孩子", "寻子途中忽然望见孩子，一愣之后跑过去"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_surprise_short"}]},
     "joy.reunion_home": {"name": ["喜悦：贴够了一起回家", "重逢相拥之后笑着点头，招呼孩子一道回去"], "family": "joy", "cause": "reunion", "tag": "affection", "intensity": 1, "rows": [{"when": {"tone": "welcoming"}, "row": "joy_nod_closed_smile_medium"}, {"when": {"tone": "timid"}, "row": "bittersweet_nod_teary_smile_medium"}, {"when": {"tone": "careful"}, "row": "bittersweet_nod_teary_smile_medium"}, {"when": {"tone": "insolent"}, "row": "anger_idle_gruff_care_medium"}, {"row": "joy_nod_closed_smile_medium"}]},

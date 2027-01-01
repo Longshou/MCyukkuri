@@ -126,7 +126,7 @@ public final class DeathStains extends SavedData {
         Stain best = null;
         var data = get(level);
         for (var s : data.stains) {
-            if (s.deadId == null || s.wipeStage >= 3) continue;
+            if (s.deadId == null || s.deadId.equals(observer.getUUID()) || s.wipeStage >= 3) continue;
             double dSq = observer.distanceToSqr(s.position);
             if (dSq > bestSq) continue;
             if (!Bonds.corpseKin(observer, s.deadId, s.partnerId)) continue;

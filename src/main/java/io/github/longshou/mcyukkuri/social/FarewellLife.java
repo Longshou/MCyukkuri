@@ -1,8 +1,8 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.body.DeathStains;
-import io.github.longshou.mcyukkuri.body.GraveBlock;
 import io.github.longshou.mcyukkuri.body.GraveBlockEntity;
+import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -60,46 +60,40 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Self-driven farewell to a dead relative after the first grief (user 2026-12-30): either sadly clear the body and its ground
- * trace away, or cover it with real leaves or grass, stand a real stick, hold a brief vigil, look back once, and hand the household
- * to the shared migration weighing.
- *
- * <p>No fixed list of steps: what to do is read from the world (body, stain, unfinished heap, what is in the mouth), so any act can be
- * broken off by hunger, cold, danger or night and taken up again. The clock looks around and remembers what it found; reading the
- * offers changes nothing.
+ * Self-driven farewell to a dead relative after the first grief (user 2026-12-30, 2027-01-01): clearing away, burying and leaving,
+ * leaving without burying, drawing near in grief for a while, or taking up life again are all natural ends driven by the weights of
+ * the moment and physical ability. Nothing is forced and no mode holds the young: the dead body pulls by weight and competes freely
+ * with eating, drinking, sleeping, shelter, loneliness, play and wandering.
  */
 public final class FarewellLife extends DriveGoal implements MotorOwner {
     public static final String DOMAIN = "farewell";
     private static final double SCAN_RANGE = 16.0;
     private static final int SCAN_PERIOD = 20;
-    private static final double OFFER_WEIGHT = 62.0;
     private static final int MAX_REMEMBERED = 16;
+    private static final int[] LEAVE_ANGLES = {0, 45, -45, 90, -90, 135, -135, 180};
 
-    private enum Mode { NONE, CLEAR_CORPSE, CLEAR_STAIN, BURY_BUILD, BURY_VIGIL, LAST_LOOK, PASSING_PAUSE, ORPHAN_LEAVE, ORPHAN_WAIT }
+    private enum Mode { NONE, CLEAR_CORPSE, CLEAR_STAIN, BURY_BUILD, BURY_VIGIL, LAST_LOOK, DRAW_NEAR, LEAVE_PLACE }
     private enum Sub { IDLE, APPROACH, DOCK, ACT }
 
-    /** What the last look around found: the want, and whose body it is about. */
+    /** What the last look around found: the want, its chooser weight, and whose body it is about. */
     private record Found(String intent, Object target, double weight, UUID dead) {}
 
     private final YukkuriEntity body;
     private final PlantBedding plants;
-    /** The walk away from the place for a young one left with nobody. */
-    private final Departure departure;
-    /** The dead whose place she has left, and when a walk that found no way out may be tried again. */
-    private final Set<UUID> leftBehind = new LinkedHashSet<>();
-    private long leaveFailedUntil;
     private final GoTo.Travel travel = new GoTo.Travel();
     /** Dropped leaves and sticks this task found no way to. */
     private final Set<UUID> outOfReach = new HashSet<>();
+    /** The dead whose place she has left, and cooldowns for repeated failed tries or between quiet visits. */
+    private final Set<UUID> leftBehind = new LinkedHashSet<>();
+    private long leaveFailedUntil, drawAgainAt;
 
     private Found found;
     private Found held;
     private Mode mode = Mode.NONE;
     private Sub sub = Sub.IDLE;
     private String activity;
-    private int actTicks, dockTicks, scanCooldown;
-    private boolean landed, spokeLine;
-    private boolean lick1Done, lick2Done;
+    private int actTicks, dockTicks, scanCooldown, visitTicks;
+    private boolean landed, spokeLine, lick1Done, lick2Done;
     private long gatherRetryAt, dragFailedUntil;
     private double draggedFrom;
 
@@ -126,20 +120,27 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         this.body = body;
         this.plants = new PlantBedding(body);
-        this.departure = new Departure(body);
     }
 
     @Override public String ownerId() { return DOMAIN; }
     @Override public boolean active() { return mode != Mode.NONE; }
     /** Placing herself for a clip or playing it: the clip counts on her staying where she is, so she is not idle for a passer-by. */
-    public boolean acting() { return active() && (sub == Sub.DOCK || sub == Sub.ACT); }
+    public boolean acting() { return active() && (sub == Sub.DOCK || sub == Sub.ACT) && mode != Mode.DRAW_NEAR; }
     public String activity() { return active() ? activity : null; }
     @Override public Commitment commitment() { return mode == Mode.LAST_LOOK ? Commitment.SOFT : Commitment.NONE; }
 
-    /** Whether she is about this dead one's farewell, or has made up her mind to be: its smell does not drive her off (body/RemainsRot). */
+    /** Whether she is actively working on this dead one's clearing or burial (holds breath against fresh corpse smell while working). */
     public boolean tends(UUID dead) {
         if (dead == null) return false;
-        return active() ? dead.equals(targetDead) : found != null && dead.equals(found.dead());
+        return switch (mode) {
+            case CLEAR_CORPSE, CLEAR_STAIN, BURY_BUILD -> dead.equals(targetDead);
+            case NONE -> found != null && dead.equals(found.dead()) && isWorkIntent(found.intent());
+            default -> false;
+        };
+    }
+
+    private static boolean isWorkIntent(String intent) {
+        return "clear_corpse".equals(intent) || "clear_stain".equals(intent) || "bury_build".equals(intent);
     }
 
     public void clock() {
@@ -148,27 +149,18 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         found = !active() && present() ? look(level) : null;
     }
 
-    /** A young one staying by its dead: it has nowhere else to be, hungry, hurt or not. */
-    public boolean staying() { return active() ? mode == Mode.ORPHAN_WAIT : found != null && found.intent().equals("orphan_wait"); }
-
-    /** Too little to do anything about it. ({@code isBaby()} is true of every child, which can bring its leaf.) */
-    private boolean newborn() { return body.lifeStage() == FamilyLife.Stage.BABY.ordinal(); }
-
     @Override public boolean stillValid() { return active() && eligible(); }
 
     @Override
-    protected boolean eligible() { return present() && (staying() || fitToAct()); }
+    protected boolean eligible() { return present() && fitToAct(); }
 
     /** Whether her mind is her own to attend to the dead at all. */
     private boolean present() {
-        if (body.level().isClientSide || !body.isAlive() || body.inert() || body.body().dying()
-                || body.isPassenger() || body.isInWaterOrBubble() || body.isOnFire()
-                || body.life().isSleeping() || body.isPanicking() || body.profile().houseBody()
-                || body.profile().dangerToYukkuri() || body.profile().aquatic()
-                || body.pet().isPet() || body.pet().owner() != null) {
-            return false;
-        }
-        return true;
+        return !body.level().isClientSide && body.isAlive() && !body.inert() && !body.body().dying()
+                && !body.isPassenger() && !body.isInWaterOrBubble() && !body.isOnFire()
+                && !body.life().isSleeping() && !body.isPanicking() && !body.profile().houseBody()
+                && !body.profile().dangerToYukkuri() && !body.profile().aquatic()
+                && !body.pet().isPet() && body.pet().owner() == null;
     }
 
     /** Whether she is up to working or walking for it now: eating, rest, safety and daylight come first. */
@@ -177,7 +169,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         return FarewellBalance.canActNow(
                 life.nutrition(), life.energy(), body.danger().homeDanger(),
                 body.level().isNight(), life.temperature().freezing(),
-                body.body().weak(), newborn());
+                body.body().weak());
     }
 
     @Override
@@ -202,68 +194,95 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     // ==== looking around ====
 
     private Found look(ServerLevel level) {
-        var lost = alone(level) ? orphaned(level) : null;
-        if (lost != null) return lost;
         if (!fitToAct()) return null;
-        boolean adult = body.family().adult();
-        // All of the work is done with the mouth: with something else in it she sees to that first.
+        double myScale = scale();
         boolean mouthFree = body.component(YukkuriComponents.MOUTH).canHold(Purpose.GRAVE);
-        var grave = mouthFree ? nearestGrave(level, this::hasWorkAt) : null;
-        if (grave != null) return new Found("bury_build", grave.getBlockPos(), OFFER_WEIGHT, grave.identity());
+        boolean alone = hasNoLivingAdultKin(level);
 
-        if (adult && mouthFree) {
-            var corpse = level.getGameTime() >= dragFailedUntil
-                    ? findKinCorpse(level) : null;
+        // 1. Existing leaf grave of kin: continue work if able, lay one small leaf if unable to cover, or stand vigil if finished.
+        var grave = mouthFree ? nearestGrave(level, this::hasWorkAt) : null;
+        if (grave != null) {
+            double weight = FarewellBalance.workWeight(0.85);
+            return new Found("bury_build", grave.getBlockPos(), weight, grave.identity());
+        }
+
+        // 2. Unburied kin corpse: every natural end competes by the weights of the moment and physical ability.
+        var corpse = findKinCorpse(level);
+        if (corpse != null && firstGriefPassed(corpse.identity())) {
+            var decision = weighFor(level, corpse, alone);
+            boolean canDrag = mouthFree && level.getGameTime() >= dragFailedUntil
+                    && FarewellBalance.canDrag(myScale, corpseScale(corpse), body.life().energy(), healthRatio(), body.body().weak());
+            boolean canCover = mouthFree && corpse.leafCoverable()
+                    && FarewellBalance.canCover(myScale, corpseScale(corpse));
+
+            Found best = switch (decision.choice()) {
+                case BURY_AND_LEAVE -> canCover ? new Found("bury_build", corpse.getUUID(),
+                        FarewellBalance.workWeight(decision.buryScore()), corpse.identity()) : null;
+                case CLEAR -> canDrag ? new Found("clear_corpse", corpse.getUUID(),
+                        FarewellBalance.workWeight(decision.clearScore()), corpse.identity()) : null;
+                case LEAVE -> body.status().identity().free() && !leftBehind.contains(corpse.identity())
+                        && level.getGameTime() >= leaveFailedUntil
+                        ? new Found("leave_place", corpse.getUUID(),
+                                FarewellBalance.leaveWeight(decision.leaveScore()), corpse.identity()) : null;
+                case DRAW_NEAR -> level.getGameTime() >= drawAgainAt
+                        ? new Found("draw_near", corpse.getUUID(),
+                                FarewellBalance.drawNearWeight(decision.drawNearScore()), corpse.identity()) : null;
+                case NONE -> null;
+            };
+            if (best == null && decision.choice() == FarewellBalance.Choice.NONE) {
+                if (body.family().adult()) {
+                    GameplayLog.limited(body, DOMAIN, "passed_on:" + corpse.identity(), 2400,
+                            "passed on dead={} clear={} bury={} leave={} draw={}", corpse.identity(),
+                            fmt(decision.clearScore()), fmt(decision.buryScore()),
+                            fmt(decision.leaveScore()), fmt(decision.drawNearScore()));
+                }
+            }
+            if (best != null) return best;
+        }
+
+        // 3. Remaining ground stain of kin (never her own — DeathStains.findForKin excludes self).
+        if (mouthFree) {
             var stain = DeathStains.findForKin(level, body, SCAN_RANGE);
             if (stain != null && firstGriefPassed(stain.deadId) && !bodyLiesOn(level, stain)) {
-                return new Found("clear_stain", stain.id, OFFER_WEIGHT - 1.0, stain.deadId);
-            }
-            if (corpse != null && firstGriefPassed(corpse.identity())) {
-                var choice = weighFor(level, corpse).choice();
-                if (choice == FarewellBalance.Choice.BURY_AND_LEAVE) {
-                    return new Found("bury_build", corpse.getUUID(), OFFER_WEIGHT, corpse.identity());
-                }
-                if (choice == FarewellBalance.Choice.CLEAR) {
-                    return new Found("clear_corpse", corpse.getUUID(), OFFER_WEIGHT - 0.5, corpse.identity());
+                double score = stainScore(level, stain);
+                if (score >= FarewellBalance.MIN_CHOICE_SCORE) {
+                    return new Found("clear_stain", stain.id, FarewellBalance.workWeight(score), stain.deadId);
                 }
             }
         }
 
-        // A finished grave of kin noticed while passing near: once, and nobody walks back to it.
-        var passed = nearestGrave(level, g -> complete(g) && !mourned.contains(g.getBlockPos().asLong())
-                && body.distanceToSqr(Vec3.atCenterOf(g.getBlockPos())) <= 8.0 * 8.0
-                && Senses.sees(body, Vec3.atCenterOf(g.getBlockPos()),
-                        p -> p.equals(g.getBlockPos()) || p.equals(g.getBlockPos().below()), null));
-        return passed == null ? null : new Found("passing_pause", passed.getBlockPos(), 46.0, null);
+        // 4. Finished grave of kin: leave or draw near if alone, else pause once while passing near.
+        var anyGrave = nearestGrave(level, g -> true);
+        if (anyGrave != null && firstGriefPassed(anyGrave.identity()) && !leftBehind.contains(anyGrave.identity())) {
+            if (alone && body.status().identity().free()) {
+                var d = weighForGrave(level, anyGrave, true);
+                if (d.choice() == FarewellBalance.Choice.LEAVE && level.getGameTime() >= leaveFailedUntil) {
+                    return new Found("leave_place", anyGrave.getBlockPos(),
+                            FarewellBalance.leaveWeight(d.leaveScore()), anyGrave.identity());
+                }
+                if (d.drawNearScore() >= FarewellBalance.MIN_DRAW_SCORE && level.getGameTime() >= drawAgainAt) {
+                    return new Found("draw_near", anyGrave.getBlockPos(),
+                            FarewellBalance.drawNearWeight(d.drawNearScore()), anyGrave.identity());
+                }
+            }
+            if (complete(anyGrave) && !mourned.contains(anyGrave.getBlockPos().asLong())
+                    && body.distanceToSqr(Vec3.atCenterOf(anyGrave.getBlockPos())) <= 8.0 * 8.0
+                    && Senses.sees(body, Vec3.atCenterOf(anyGrave.getBlockPos()),
+                            p -> p.equals(anyGrave.getBlockPos()) || p.equals(anyGrave.getBlockPos().below()), null)) {
+                return new Found("draw_near", anyGrave.getBlockPos(), 36.0, null);
+            }
+        }
+        return null;
     }
 
-    /** A young one with nobody to look to: its parents gone as far as it knows, not taken in, and no grown relative near. */
-    private boolean alone(ServerLevel level) {
+    /** True when a young body has no living adult relative near enough to look to. */
+    private boolean hasNoLivingAdultKin(ServerLevel level) {
+        if (body.family().adult()) return false;
         var family = body.family();
-        if (family.adult() || !family.orphaned() || family.caregiverIds().length > 2) return false;
+        if (!family.orphaned() || family.caregiverIds().length > 2) return false;
         var families = FamilyData.get(level);
         return level.getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(SCAN_RANGE, 4, SCAN_RANGE),
                 y -> y != body && y.isAlive() && y.family().adult() && families.socialKin(body.getUUID(), y.getUUID())).isEmpty();
-    }
-
-    /**
-     * Left alone beside its dead it can neither bury nor drag them away: it leaves the place if it is able to, and if not
-     * it stays by them (user 2027-01-01). Nothing is given to it; only the usual taking-in by a grown one changes that.
-     */
-    private Found orphaned(ServerLevel level) {
-        var corpse = findKinCorpse(level);
-        var grave = corpse == null ? nearestGrave(level, g -> true) : null;
-        UUID dead = corpse != null ? corpse.identity() : grave != null ? grave.identity() : null;
-        if (dead == null || leftBehind.contains(dead) || !firstGriefPassed(dead)) return null;
-        Object place = corpse != null ? corpse.getUUID() : grave.getBlockPos();
-        boolean leaves = fitToAct() && level.getGameTime() >= leaveFailedUntil && canLeaveAlone();
-        return new Found(leaves ? "orphan_leave" : "orphan_wait", place, OFFER_WEIGHT, dead);
-    }
-
-    private boolean canLeaveAlone() {
-        var life = body.life();
-        return FarewellBalance.canLeaveAlone(scale(), life.nutrition(), life.energy(), life.personality().boldness(),
-                body.getHealth() / body.getMaxHealth(), body.body().weak());
     }
 
     private boolean grownAtWork(UUID dead, BlockPos at) {
@@ -271,18 +290,16 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 && y.family().adult() && y.component(YukkuriComponents.FAREWELL).tends(dead)).isEmpty();
     }
 
-    /** Whether there is something left for her to do at this heap. */
+    /** Whether there is something left for her to do at this heap (by physical ability, not age). */
     private boolean hasWorkAt(GraveBlockEntity grave) {
         if (!firstGriefPassed(grave.identity())) return false;
         long at = grave.getBlockPos().asLong();
-        boolean adult = body.family().adult();
-        // A child brings its one leaf whenever it gets there before the grown ones are through.
-        if (!adult && !complete(grave)) {
-            return !offered.contains(at) && FarewellBalance.childCanHelp(true, newborn(),
-                    grownAtWork(grave.identity(), grave.getBlockPos()), body.body().weak(), body.life().nutrition(), body.life().energy(), body.danger().homeDanger());
+        boolean able = FarewellBalance.canCover(scale(), grave.sourceScale());
+        if (!able && !complete(grave)) {
+            return !offered.contains(at) && !body.body().weak() && grownAtWork(grave.identity(), grave.getBlockPos());
         }
-        if (!grave.finished()) return true;
-        if (!complete(grave)) return adult && leads(level(), grave.identity(), grave.partner(), Vec3.atCenterOf(grave.getBlockPos()));
+        if (!grave.finished()) return able;
+        if (!complete(grave)) return able && leads(level(), grave.identity(), grave.partner(), Vec3.atCenterOf(grave.getBlockPos()));
         return worked.contains(at) && !mourned.contains(at);
     }
 
@@ -320,6 +337,16 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         return stage != EmotionCourse.Stage.ONSET && stage != EmotionCourse.Stage.PEAK;
     }
 
+    private double griefLevel(UUID dead) {
+        if (dead == null) return 0.08;
+        return switch (body.mind().feeling().griefStageFor(dead)) {
+            case ONSET, PEAK -> 1.0;
+            case EASING -> 0.65;
+            case FADING -> 0.30;
+            case NONE -> 0.08;
+        };
+    }
+
     /** The dead one still lies on the spot: it cannot be licked clean until the body is off it. */
     private boolean bodyLiesOn(ServerLevel level, DeathStains.Stain stain) {
         return !level.getEntitiesOfClass(RemainsEntity.class, new AABB(stain.position, stain.position).inflate(1.0),
@@ -342,44 +369,71 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         return corpse.data().hasUUID("Partner") ? corpse.data().getUUID("Partner") : null;
     }
 
-    private FarewellBalance.Decision weighFor(ServerLevel level, RemainsEntity corpse) {
-        float bond = Bonds.corpseCloseness(body, corpse.identity(), partnerOf(corpse));
+    private static double corpseScale(RemainsEntity corpse) {
+        if (corpse == null) return 1.0;
+        var d = corpse.data();
+        return d.contains("SourceScale") ? Math.max(0.1, d.getFloat("SourceScale")) : 1.0;
+    }
+
+    private double stainScore(ServerLevel level, DeathStains.Stain stain) {
+        float bond = Bonds.corpseCloseness(body, stain.deadId, stain.partnerId);
         var p = body.life().personality();
+        double ctrl = p.selfControl() / 100.0;
+        double home = homeQuality();
+        return 0.25 + 0.30 * ctrl + 0.25 * home + 0.15 * bond - 0.20 * body.danger().homeDanger();
+    }
+
+    private float homeQuality() {
         var shelter = body.habitat().shelter();
-        float homeQuality = 0.25f;
+        if (shelter == null || !shelter.sound() || shelter.flooded()) return 0.25f;
+        float q = 0.5f;
+        if (shelter.insulated()) q += 0.2f;
+        var pile = shelter.pile();
+        if (pile != null && pile.food() >= 4) q += 0.2f;
+        if (shelter.moisture() < 60) q += 0.1f;
+        return q;
+    }
+
+    private FarewellBalance.Decision weighFor(ServerLevel level, RemainsEntity corpse, boolean alone) {
+        boolean leaves = corpse.leafCoverable()
+                && (hasMaterialInMouth(false) || findNearbyPickup(level, false) != null || hasReachablePlant(level));
+        boolean stick = hasMaterialInMouth(true) || findNearbyPickup(level, true) != null;
+        return weighTarget(level, corpse.identity(), partnerOf(corpse), corpseScale(corpse), alone, leaves, stick);
+    }
+
+    private FarewellBalance.Decision weighForGrave(ServerLevel level, GraveBlockEntity grave, boolean alone) {
+        return weighTarget(level, grave.identity(), grave.partner(), grave.sourceScale(), alone, false, false);
+    }
+
+    private FarewellBalance.Decision weighTarget(ServerLevel level, UUID dead, UUID partner, double targetScale,
+                                                 boolean alone, boolean leaves, boolean stick) {
+        float bond = Bonds.corpseCloseness(body, dead, partner);
+        var p = body.life().personality();
         int livingChildren = 0;
         boolean hasNewborn = false;
-        if (shelter != null && shelter.sound() && !shelter.flooded()) {
-            homeQuality = 0.5f;
-            if (shelter.insulated()) homeQuality += 0.2f;
-            var pile = shelter.pile();
-            if (pile != null && pile.food() >= 4) homeQuality += 0.2f;
-            if (shelter.moisture() < 60) homeQuality += 0.1f;
-        }
         for (var childId : FamilyData.get(level).children(body.getUUID())) {
             if (level.getEntity(childId) instanceof YukkuriEntity child && child.isAlive()) {
                 livingChildren++;
                 if (child.family().stage() == FamilyLife.Stage.BABY && child.family().age() < 6000) hasNewborn = true;
             }
         }
-        boolean leaves = corpse.leafCoverable()
-                && (hasMaterialInMouth(false) || findNearbyPickup(level, false) != null || hasReachablePlant(level));
-        boolean stick = hasMaterialInMouth(true) || findNearbyPickup(level, true) != null;
-        boolean canLeave = body.status().identity().free();
         return FarewellBalance.weigh(new FarewellBalance.Inputs(
                 bond, body.life().energy(), body.life().nutrition(),
-                body.family().adult(), newborn(), body.body().weak(),
+                scale(), targetScale, healthRatio(), body.body().weak(),
                 p.selfControl(), p.attachment(), p.boldness(),
-                homeQuality, livingChildren, body.danger().homeDanger(),
+                homeQuality(), livingChildren, body.danger().homeDanger(),
+                RemainsRot.feltPressure(body, body.position()), griefLevel(dead),
+                body.mind().aloneness(), alone,
                 hasNewborn, body.life().temperature().freezing(),
-                leaves, stick, canLeave));
+                leaves, stick, body.status().identity().free()));
     }
 
-    /** One of those about this farewell leads: partner, leader, parent, then the closest and most composed. */
+    /** One of those able to work this farewell leads: partner, leader, parent, then the closest and most composed. */
     private boolean leads(ServerLevel level, UUID dead, UUID partner, Vec3 around) {
         double mine = leadScore(body, dead, partner);
         var box = new AABB(around, around).inflate(14, 4, 14);
-        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, box, y -> y != body && y.isAlive() && y.family().adult()
+        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, box, y -> y != body && y.isAlive()
+                && FarewellBalance.canCover(y.getScale() * y.growthScale(), 1.0)
                 && y.component(YukkuriComponents.FAREWELL).tends(dead))) {
             if (!FarewellBalance.leadsOver(mine, body.getUUID(), leadScore(other, dead, partner), other.getUUID())) return false;
         }
@@ -430,13 +484,27 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 }
                 mode = Mode.BURY_BUILD;
             }
-            case "passing_pause" -> {
-                if (!(want.target() instanceof BlockPos pos)) return false;
-                mode = Mode.PASSING_PAUSE;
-                targetGrave = pos;
-                remember(mourned, pos.asLong());
+            case "draw_near" -> {
+                if (want.target() instanceof UUID id && level().getEntity(id) instanceof RemainsEntity corpse) {
+                    targetCorpse = id;
+                    targetDead = corpse.identity();
+                    visitTicks = FarewellBalance.drawVisitTicks(body.life().personality().attachment(), griefLevel(targetDead));
+                } else if (want.target() instanceof BlockPos pos && level().getBlockEntity(pos) instanceof GraveBlockEntity grave) {
+                    targetGrave = pos;
+                    targetDead = null; // passing pause on a finished grave unless orphaned
+                    if (hasNoLivingAdultKin(level())) {
+                        targetDead = grave.identity();
+                        visitTicks = FarewellBalance.drawVisitTicks(body.life().personality().attachment(), griefLevel(targetDead));
+                    } else {
+                        remember(mourned, pos.asLong());
+                        visitTicks = Math.max(40, ClipMarkers.of(body.subspecies().assetId(), "grave_vigil").length() / 2);
+                    }
+                } else {
+                    return false;
+                }
+                mode = Mode.DRAW_NEAR;
             }
-            case "orphan_leave", "orphan_wait" -> {
+            case "leave_place" -> {
                 if (want.target() instanceof UUID id && level().getEntity(id) instanceof RemainsEntity corpse) {
                     targetCorpse = id;
                     targetDead = corpse.identity();
@@ -446,21 +514,20 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 } else {
                     return false;
                 }
-                mode = Mode.ORPHAN_WAIT;
-                if (want.intentId().equals("orphan_leave")) {
-                    mode = Mode.ORPHAN_LEAVE;
-                    // The home there is given up with the place.
-                    body.habitat().release();
-                    body.life().releaseHome();
-                    departure.begin(new Departure.Terms(DOMAIN, "orphan leave", sorrowSpot(), FarewellBalance.LEAVE_DISTANCE,
-                            null, targetDead, 0f, true, false, false, false, null, answer -> {}));
+                Vec3 spot = sorrowSpot();
+                leaveTo = spot == null ? null : chooseLeaveTarget(spot);
+                if (leaveTo == null) {
+                    leaveFailedUntil = level().getGameTime() + 600;
+                    return false;
                 }
+                mode = Mode.LEAVE_PLACE;
             }
             default -> { return false; }
         }
         held = new Found(want.intentId(), want.target(), want.desire(), targetDead);
         found = null;
-        GameplayLog.event(body, DOMAIN, "begin {} dead={} target={}", want.intentId(), targetDead, want.target());
+        GameplayLog.event(body, DOMAIN, "begin {} dead={} target={} w={}",
+                want.intentId(), targetDead, want.target(), fmt(want.desire()));
         return true;
     }
 
@@ -473,9 +540,8 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             case BURY_BUILD -> tickBuryBuild(level);
             case BURY_VIGIL -> tickVigil(level);
             case LAST_LOOK -> tickLastLook();
-            case PASSING_PAUSE -> tickPassingPause();
-            case ORPHAN_LEAVE -> tickLeave(level);
-            case ORPHAN_WAIT -> tickStay(level);
+            case DRAW_NEAR -> tickDrawNear(level);
+            case LEAVE_PLACE -> tickLeavePlace(level);
             case NONE -> Step.DONE;
         };
     }
@@ -511,7 +577,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                     : SurfaceApproach.beside(body, goal, distance, at -> travel.admits(body, at));
             if (stand == null) {
                 GameplayLog.limited(body, DOMAIN, "no_stand", 200, "no stand intent={} from={} goal={} distance={}", id,
-                        GameplayLog.at(body.position()), GameplayLog.at(goal), String.format(Locale.ROOT, "%.2f", distance));
+                        GameplayLog.at(body.position()), GameplayLog.at(goal), fmt(distance));
                 return Step.FAILED;
             }
             sub = Sub.APPROACH;
@@ -528,11 +594,10 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     }
 
     private void face(Vec3 at) { SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), at)); }
-
     private double scale() { return body.getScale() * body.growthScale(); }
-
-    /** One height of her own body in blocks: the measure the clips place things by. */
+    private double healthRatio() { return Math.clamp(body.getHealth() / Math.max(1f, body.getMaxHealth()), 0.0, 1.0); }
     private double height() { return FarewellBalance.BODY_HEIGHT * scale(); }
+    private static String fmt(double v) { return String.format(Locale.ROOT, "%.2f", v); }
 
     /** Where its dead one lies, as a body or under leaves. */
     private Vec3 sorrowSpot() {
@@ -543,49 +608,80 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 ? Vec3.atBottomCenterOf(targetGrave) : null;
     }
 
-    private Step tickLeave(ServerLevel level) {
-        var status = departure.tick();
-        activity = Behaviors.MOLD_LEAVE;
-        if (status == Departure.Status.RUNNING) return Step.RUNNING;
-        if (status == Departure.Status.FAILED) {
-            leaveFailedUntil = level.getGameTime() + 1200;
-            return fail("no_way_out");
+    /** Picks a dry walkable point beyond {@link FarewellBalance#LEAVE_DISTANCE} blocks away from {@code spot}. */
+    private Vec3 chooseLeaveTarget(Vec3 spot) {
+        Vec3 away = body.position().subtract(spot).multiply(1, 0, 1);
+        Vec3 dir = away.lengthSqr() > 1e-4 ? away.normalize() : Vec3.directionFromRotation(0, body.getRandom().nextFloat() * 360f);
+        int range = FarewellBalance.LEAVE_DISTANCE + 2;
+        for (int angle : LEAVE_ANGLES) {
+            Vec3 aim = spot.add(dir.yRot((float) Math.toRadians(angle)).scale(range));
+            if (!body.level().hasChunkAt(BlockPos.containing(aim))) continue;
+            Vec3 floor = SurfaceApproach.floor(body, aim);
+            if (floor == null || floor.subtract(spot).horizontalDistance() < FarewellBalance.LEAVE_DISTANCE) continue;
+            if (!SurfaceApproach.hasDryBankBuffer(body, floor, body.getMaxFallDistance())) continue;
+            if (travel.admits(body, floor)) return floor;
         }
-        remember(leftBehind, targetDead);
-        GameplayLog.event(body, DOMAIN, "orphan left dead={} at={}", targetDead, GameplayLog.at(body.position()));
-        return Step.DONE;
+        return null;
     }
 
-    /** Huddled against its dead, quiet, for as long as nothing changes. */
-    private Step tickStay(ServerLevel level) {
+    /** Walking away from the sorrow spot: interruptible at any tick by hunger, danger, rest or a stronger pull back. */
+    private Step tickLeavePlace(ServerLevel level) {
         Vec3 spot = sorrowSpot();
         if (spot == null) return Step.DONE;
-        if (body.tickCount % 40 == 0 && (!alone(level)
-                || fitToAct() && level.getGameTime() >= leaveFailedUntil && canLeaveAlone())) {
+        if (body.position().subtract(spot).horizontalDistance() >= FarewellBalance.LEAVE_DISTANCE) {
+            travel.stop();
+            remember(leftBehind, targetDead);
+            body.habitat().release();
+            body.life().releaseHome();
+            GameplayLog.event(body, DOMAIN, "left without burying dead={} at={} alone={}",
+                    targetDead, GameplayLog.at(body.position()), hasNoLivingAdultKin(level));
             return Step.DONE;
         }
-        // Cheek against the body, or against the leaves.
-        double reach = body.getBbWidth() * 0.5 + (targetCorpse != null ? level.getEntity(targetCorpse).getBbWidth() * 0.5 : 0.5);
-        if (sub == Sub.IDLE || sub == Sub.APPROACH) {
-            var step = walkBeside("farewell_stay", spot, reach + 0.05, 0.6);
-            if (step == Step.RUNNING) return step;
-            // With no way closer it stays where it is.
-            stand = step == Step.DONE ? beside(spot, reach) : body.position();
-            sub = Sub.DOCK;
-            dockTicks = 0;
+        double speed = 0.75 + 0.15 * Math.clamp((body.life().energy() - 20f) / 60f, 0f, 1f);
+        var step = walk("farewell_leave", leaveTo, speed, 1.0);
+        if (step == Step.FAILED) {
+            leaveFailedUntil = level.getGameTime() + 600;
+            return fail("no_way_out");
         }
-        if (sub == Sub.DOCK) {
-            double off = body.position().subtract(stand).horizontalDistance();
-            if (off > 0.06 && ++dockTicks < 40 && SurfaceApproach.tryStraightStep(body, stand, 0.4)) return Step.RUNNING;
+        if (step == Step.DONE && body.position().subtract(spot).horizontalDistance() < FarewellBalance.LEAVE_DISTANCE) {
+            Vec3 next = chooseLeaveTarget(spot);
+            if (next == null) {
+                leaveFailedUntil = level.getGameTime() + 600;
+                return fail("no_way_out");
+            }
+            leaveTo = next;
+        }
+        return Step.RUNNING;
+    }
+
+    /** Quiet visit beside the dead body or grave (never locked; ends naturally after a short beat so she can eat, rest or wander). */
+    private Step tickDrawNear(ServerLevel level) {
+        Vec3 spot = sorrowSpot();
+        if (spot == null) return Step.DONE;
+        boolean passingPause = targetDead == null;
+        if (sub != Sub.ACT && !passingPause) {
+            double reach = body.getBbWidth() * 0.5 + (targetCorpse != null ? level.getEntity(targetCorpse).getBbWidth() * 0.5 : 0.5) + 0.1;
+            var step = walkBeside("farewell_draw_near", spot, reach, 0.7);
+            if (step == Step.RUNNING) return step;
             SurfaceApproach.halt(body);
             sub = Sub.ACT;
-            GameplayLog.event(body, DOMAIN, "orphan stays dead={} size={} off={}", targetDead,
-                    String.format(Locale.ROOT, "%.2f", scale()),
-                    String.format(Locale.ROOT, "%.2f", body.position().subtract(spot).horizontalDistance()));
+            actTicks = 0;
+        } else if (sub != Sub.ACT) {
+            SurfaceApproach.halt(body);
+            sub = Sub.ACT;
+            actTicks = 0;
         }
         face(spot);
-        activity = Behaviors.MOURN_LISTLESS;
-        return Step.RUNNING;
+        activity = passingPause ? Behaviors.GRAVE_VIGIL : Behaviors.MOURN_LISTLESS;
+        if (++actTicks < visitTicks) return Step.RUNNING;
+        if (!passingPause) {
+            double smell = RemainsRot.feltPressure(body, body.position());
+            drawAgainAt = level.getGameTime() + FarewellBalance.drawCooldownTicks(
+                    body.life().personality().attachment(), griefLevel(targetDead), smell);
+            GameplayLog.event(body, DOMAIN, "drew near dead={} for={} dist={}",
+                    targetDead, actTicks, fmt(body.position().subtract(spot).horizontalDistance()));
+        }
+        return Step.DONE;
     }
 
     private Step tickClearCorpse(ServerLevel level) {
@@ -597,7 +693,6 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 return Step.RUNNING;
             }
             if (gone < FarewellBalance.CLEAR_DISTANCE - 0.5) {
-                // The way behind ran out with some of it covered: she takes hold again from another side.
                 if (gone - draggedFrom > 0.4) {
                     sub = Sub.IDLE;
                     return Step.RUNNING;
@@ -606,7 +701,10 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 return fail("drag_short");
             }
             remember(clearedCorpses, corpse.getUUID());
-            speakOnce("grave_clear");
+            if (!spokeLine) {
+                spokeLine = true;
+                Performances.play(body, "sad.grave_clear", Facts.of("grave_clear"));
+            }
             GameplayLog.event(body, DOMAIN, "corpse cleared dead={} at={}", targetDead, GameplayLog.at(corpse.position()));
             return Step.DONE;
         }
@@ -690,7 +788,10 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             }
             if (t >= clip.ticks("clean", 84)) {
                 DeathStains.wipe(level, stain.id, 3);
-                speakOnce("grave_clear");
+                if (!spokeLine) {
+                    spokeLine = true;
+                    Performances.play(body, "sad.grave_clear", Facts.of("grave_clear"));
+                }
             }
         }
         return t >= clip.length() ? Step.DONE : Step.RUNNING;
@@ -703,21 +804,23 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                 && r.isAlive() ? r : null;
         if (grave == null && corpse == null) return Step.DONE;
         if (grave != null) remember(worked, targetGrave.asLong());
-        boolean adult = body.family().adult();
+        double bodyScale = grave != null ? grave.sourceScale() : corpseScale(corpse);
+        boolean able = FarewellBalance.canCover(scale(), bodyScale);
         // A load on its way is seen through to the end of its throw.
         if (sub == Sub.ACT && (activity == Behaviors.GRAVE_LAY || activity == Behaviors.GRAVE_LAY_SMALL)) {
-            return lay(level, corpse, grave, adult);
+            return lay(level, corpse, grave, able);
         }
-        if (adult ? corpse != null || !grave.finished() : !offered.contains(targetGrave.asLong())) {
-            return hasMaterialInMouth(false) ? lay(level, corpse, grave, adult) : gather(level, false);
+        if (able ? corpse != null || !grave.finished() : grave != null && !offered.contains(targetGrave.asLong())) {
+            return hasMaterialInMouth(false) ? lay(level, corpse, grave, able) : gather(level, false);
         }
-        if (!adult || !leads(level, targetDead, grave.partner(), Vec3.atCenterOf(targetGrave))) return standBy();
+        if (grave == null || !able || !leads(level, targetDead, grave.partner(), Vec3.atCenterOf(targetGrave))) {
+            return grave == null ? Step.DONE : standBy();
+        }
         if (!grave.smoothed() || sub == Sub.ACT && activity == Behaviors.GRAVE_SMOOTH) return smooth(grave);
         if (sub == Sub.ACT && stickClip()) return placeStick(level, grave);
         if (grave.hasStick() || grave.noStick() || !knowsStick()) return standBy();
         if (hasMaterialInMouth(true)) return placeStick(level, grave);
         if (targetPickup == null && findNearbyPickup(level, true) == null) {
-            // No stick to be had: the grave does without.
             grave.markNoStick();
             return Step.RUNNING;
         }
@@ -737,7 +840,6 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     private Step gather(ServerLevel level, boolean stick) {
         var mouth = body.component(YukkuriComponents.MOUTH);
         if (!mouth.canHold(Purpose.GRAVE)) return fail("mouth_taken");
-        // A dropped one close by serves for leaves and sticks alike.
         if (targetPickup == null || !targetPickup.isAlive() || !matchesItem(targetPickup.getItem(), stick)) {
             targetPickup = plants.active() ? null : findNearbyPickup(level, stick);
             sub = Sub.IDLE;
@@ -783,11 +885,10 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     }
 
     /** One load: thrown up from where the clip reaches the heap's middle; it joins the heap when it lands. */
-    private Step lay(ServerLevel level, RemainsEntity corpse, GraveBlockEntity grave, boolean adult) {
+    private Step lay(ServerLevel level, RemainsEntity corpse, GraveBlockEntity grave, boolean able) {
         Vec3 goal = corpse != null ? corpse.position() : Vec3.atBottomCenterOf(targetGrave);
         if (sub != Sub.ACT) {
-            double ahead = (adult ? FarewellBalance.LAY_AHEAD : FarewellBalance.SMALL_LAY_AHEAD) * height();
-            // A little one's throw would have it standing on the grave: it stands at its side and the leaf lands on the near edge.
+            double ahead = (able ? FarewellBalance.LAY_AHEAD : FarewellBalance.SMALL_LAY_AHEAD) * height();
             if (grave != null) ahead = Math.max(ahead, 0.5 + body.getBbWidth() * 0.5 + 0.05);
             var step = walkBeside("farewell_lay", goal, ahead, 0.85);
             if (step != Step.DONE) return step;
@@ -795,19 +896,19 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             sub = Sub.ACT;
             actTicks = 0;
             landed = false;
-            activity = adult ? Behaviors.GRAVE_LAY : Behaviors.GRAVE_LAY_SMALL;
+            activity = able ? Behaviors.GRAVE_LAY : Behaviors.GRAVE_LAY_SMALL;
         }
-        var clip = ClipMarkers.of(body.subspecies().assetId(), adult ? "grave_lay" : "grave_lay_small");
+        var clip = ClipMarkers.of(body.subspecies().assetId(), able ? "grave_lay" : "grave_lay_small");
         face(goal);
         int t = ++actTicks;
-        if (t == clip.ticks("release", adult ? 17 : 20)) scatter(level, goal, 3);
-        if (!landed && t >= clip.ticks("land", adult ? 24 : 25)) {
+        if (t == clip.ticks("release", able ? 17 : 20)) scatter(level, goal, 3);
+        if (!landed && t >= clip.ticks("land", able ? 24 : 25)) {
             landed = true;
             if (hasMaterialInMouth(false)) {
                 ItemStack leaf = body.component(YukkuriComponents.MOUTH).takeOne(Purpose.GRAVE);
                 scatter(level, goal, 8);
                 boolean placed;
-                if (corpse != null) {
+                if (corpse != null && able) {
                     BlockPos at = BlockPos.containing(corpse.getX(), corpse.getY() + .05, corpse.getZ());
                     placed = corpse.coverWithLeaves(body.getName().getString(), body.getDirection(), leaf);
                     if (placed) {
@@ -815,22 +916,21 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
                         targetCorpse = null;
                         remember(worked, at.asLong());
                     }
-                } else if (adult) {
+                } else if (grave != null && able) {
                     placed = grave.addLeafLoad(leaf);
-                } else {
+                } else if (grave != null) {
                     placed = grave.addOffering(leaf);
                     if (placed) remember(offered, targetGrave.asLong());
+                } else {
+                    placed = false;
                 }
                 if (!placed) {
-                    // The heap filled meanwhile, or the ground takes none: the leaf is set down, not lost.
                     ItemContact.releaseSupported(body, leaf, 20);
                     if (corpse != null) return fail("no_cover");
                 }
             }
         }
-        if (t >= clip.length()) {
-            sub = Sub.IDLE;
-        }
+        if (t >= clip.length()) sub = Sub.IDLE;
         return Step.RUNNING;
     }
 
@@ -842,7 +942,6 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
     private Step smooth(GraveBlockEntity grave) {
         Vec3 goal = Vec3.atBottomCenterOf(targetGrave);
         if (sub != Sub.ACT) {
-            // Close enough that the cheek is on the leaves.
             double reach = grave.sourceScale() * 7.5 / 16 + body.getBbWidth() * 0.5 + 0.05;
             var step = walkBeside("farewell_smooth", goal, reach, 0.75);
             if (step != Step.DONE) return step;
@@ -896,8 +995,8 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             stickFoot = null;
             activity = tossing ? Behaviors.GRAVE_STICK : Behaviors.GRAVE_STICK_PLANT;
             GameplayLog.event(body, DOMAIN, "grave stick way={} grave={} patient={} energy={} off={}", tossing ? "toss" : "plant",
-                    targetGrave.toShortString(), String.format(Locale.ROOT, "%.2f", body.life().personality().temperament().patient()),
-                    Math.round(body.life().energy()), String.format(Locale.ROOT, "%.2f", off));
+                    targetGrave.toShortString(), fmt(body.life().personality().temperament().patient()),
+                    Math.round(body.life().energy()), fmt(off));
         }
         SurfaceApproach.face(body, standYaw);
         int t = ++actTicks;
@@ -913,9 +1012,7 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
             scatter(level, new Vec3(stickFoot.x, goal.y + .2, stickFoot.z), 6);
         }
         if (t >= free) standStick(grave);
-        if (t >= clip.length()) {
-            sub = Sub.IDLE;
-        }
+        if (t >= clip.length()) sub = Sub.IDLE;
         return Step.RUNNING;
     }
 
@@ -944,7 +1041,10 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         ItemStack stick = body.component(YukkuriComponents.MOUTH).takeOne(Purpose.GRAVE);
         if (grave.addStick(stick, stickFoot.subtract(Vec3.atBottomCenterOf(grave.getBlockPos())), stickYaw, stickLean,
                 (float) scale())) {
-            speakOnce("grave_bury");
+            if (!spokeLine) {
+                spokeLine = true;
+                Performances.play(body, "sad.grave_bury", Facts.of("grave_bury"));
+            }
         } else {
             ItemContact.releaseSupported(body, stick, 20);
         }
@@ -956,7 +1056,6 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         Vec3 goal = Vec3.atBottomCenterOf(targetGrave);
         if (sub != Sub.ACT) {
             double near = grave.sourceScale() * 7.5 / 16 + body.getBbWidth() * 0.5 + 0.5;
-            // With no way closer she stands where she is.
             var step = walkBeside("farewell_vigil", goal, near, 0.7);
             if (step == Step.RUNNING) return step;
             SurfaceApproach.halt(body);
@@ -966,10 +1065,10 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         face(goal);
         activity = Behaviors.GRAVE_VIGIL;
         if (++actTicks < ClipMarkers.of(body.subspecies().assetId(), "grave_vigil").length()) return Step.RUNNING;
-        // Waiting on an unfinished heap is not the farewell: she stands there again when it is done.
         if (!complete(grave)) return Step.DONE;
         remember(mourned, targetGrave.asLong());
-        if (!body.family().adult() || !leads(level, targetDead, grave.partner(), goal)) return Step.DONE;
+        if (!FarewellBalance.canCover(scale(), grave.sourceScale())
+                || !leads(level, targetDead, grave.partner(), goal)) return Step.DONE;
         Migration.recordBurial(level, body, targetGrave, lastBond);
         leaveTo = beside(goal, body.position().subtract(goal).horizontalDistance() + 2.5);
         mode = Mode.LAST_LOOK;
@@ -992,14 +1091,6 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         if (++actTicks < ClipMarkers.of(body.subspecies().assetId(), "grave_last_look").length()) return Step.RUNNING;
         GameplayLog.event(body, DOMAIN, "farewell finished grave={} dead={}", targetGrave.toShortString(), targetDead);
         return Step.DONE;
-    }
-
-    private Step tickPassingPause() {
-        SurfaceApproach.halt(body);
-        face(Vec3.atBottomCenterOf(targetGrave));
-        activity = Behaviors.GRAVE_VIGIL;
-        int length = ClipMarkers.of(body.subspecies().assetId(), "grave_vigil").length();
-        return ++actTicks >= Math.max(40, length / 2) ? Step.DONE : Step.RUNNING;
     }
 
     private boolean hasMaterialInMouth(boolean stick) {
@@ -1033,12 +1124,6 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         return false;
     }
 
-    private void speakOnce(String event) {
-        if (spokeLine) return;
-        spokeLine = true;
-        Performances.play(body, "sad." + event, Facts.of(event));
-    }
-
     private static <T> void remember(Set<T> set, T value) {
         set.add(value);
         if (set.size() > MAX_REMEMBERED) set.remove(set.iterator().next());
@@ -1065,13 +1150,11 @@ public final class FarewellLife extends DriveGoal implements MotorOwner {
         mode = Mode.NONE;
         held = null;
         resetSub();
-        departure.stop();
         targetDead = null;
         targetCorpse = null;
         targetGrave = null;
         targetStain = -1;
         outOfReach.clear();
-        // One act done, the next is wanted at once: without this she would stop bearing the smell until the next look around.
         if (reason.equals("done") && body.level() instanceof ServerLevel level) {
             found = present() ? look(level) : null;
             scanCooldown = SCAN_PERIOD;

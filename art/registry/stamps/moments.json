@@ -153,7 +153,7 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "9547b4908b7aaf1b9a13746643d9bad3b9e86855",
       "standards/yukkuri-library/presentation/emotions.json": "4ecd7388916d447314e1a198d636f089e24e4ac7",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
-      "standards/yukkuri-library/presentation/moments.json": "05c4d82bad93469985f815d42421d399ff6d3059",
+      "standards/yukkuri-library/presentation/moments.json": "a8b7f330637e2810d67dad28e792b7f590ad4c40",
       "standards/yukkuri-library/presentation/state_overrides.json": "3122f41f57355231ee71055d8827ec4da4770862",
       "standards/yukkuri-library/presentation/transitions.json": "48d637418e6c6becbda5aa0bc71dccd48ef2e560"
     }
@@ -161,7 +161,7 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "93280057d8ad9ab0c03bf889e456530d85d76671",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "18e63bbeda81f3c01cc7e72b03219c067c33d052",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "5f1aa8e95f27524de722a6ed8b6f7d018468c2b5",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "1752b28ffcd57b14a6e56323d4f1cbc98d6569a3"
     }
@@ -251,7 +251,7 @@
       "standards/yukkuri-library/expressions/presets/": "a5411b358c506af08a07e7884a91cf6e14ec091ed108e4adc78706ab309b729f",
       "standards/yukkuri-library/motions/": "7ff53d33a835619762c480cfab4a29156dad443b3bde5a112861d0485987d445",
       "standards/yukkuri-library/motions/variants/lore/": "00a4470bb3c8e02934b909352a62f90214a902a5bb9fe63a46edc5faad545f02",
-      "standards/yukkuri-library/presentation/": "8b0f842e250f6d57a119d42732bcc5c8bbea2b862fab22a443805ccc137d17ec"
+      "standards/yukkuri-library/presentation/": "739b20737cea4ce47b25e40d7dbe61f06456c3194074606aaec17532794c560a"
     }
   },
   "listed": {
