@@ -9,7 +9,8 @@
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/item-icons/draw.py": "20d4ed788987bc38382dc6a9a27e04200278a0a3",
+    "standards/yukkuri-library/drafts/item-icons/compass.py": "4e136740223e20c309e5540d7a33a2eebdc488c7",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "e38275ba232f9937659e58c47d530ca2259afe3b",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484",
     "standards/yukkuri-library/drafts/playgrounds/build.py": "a784ac77fcdd92c46641bc13d415e42a0a2df16d",
     "standards/yukkuri-library/drafts/playgrounds/slide.py": "01c36104d11ced66fd48443ecbdf0b3e7f930acc",
@@ -19,50 +20,13 @@
     "standards/yukkuri-library/drafts/playgrounds/tunnel.py": "0fdf54cec0b929bbfce2babc046fa8dd5e2657f3"
   },
   "inputs": {
-    "files": {
-      "art/props/item-icons/README.md": "fbaf405a6660b00f89f19b187d8ec2eb594a4a39",
-      "art/props/item-icons/cardboard_shelter.png": "d0d1ae778a452b2c7e068277bbb451b51c4eb344",
-      "art/props/item-icons/ceramic_tunnel.png": "fd007c38e8faab70bbca64ed1125c00a8bd09d30",
-      "art/props/item-icons/companion_cord.png": "a2714d14bf1f6115cc6c6403dae59d9416d7494f",
-      "art/props/item-icons/food_bowl.png": "13eeac38994a1074a7fec7e1372c134d45d09aa7",
-      "art/props/item-icons/forage_pile.png": "9c8281babbfad77bdeb36ef6f73c7a0f34692322",
-      "art/props/item-icons/glass_marble.png": "524d15230e75534c03a1535fac5a7e15c980a039",
-      "art/props/item-icons/household_guard.png": "2685bb443d13d0bff3cc52734ae10ef11ff04f92",
-      "art/props/item-icons/large_wild_nest.png": "662024fb85ebab4c991e7f898ba55a5c434f5493",
-      "art/props/item-icons/large_yukkuri_nest.png": "a4a938005644c79a4f20954b686bfad7a77c7ab2",
-      "art/props/item-icons/marisa_doll.png": "671606b2e7c3562a0862f7651351d46d4eacc396",
-      "art/props/item-icons/mold_remover.png": "b0e3a26f9f6f0b53cff07b5afc789560c57387ca",
-      "art/props/item-icons/predator_nest.png": "7d58bb360453c6f67f7d0e223411ad7783519a3b",
-      "art/props/item-icons/provenance.json": "923621327568cf931cdecc25aa358c3747a198e0",
-      "art/props/item-icons/reimu_doll.png": "7cf505c29b696f2ced77b3454f8e6704ef0b49fe",
-      "art/props/item-icons/reproductive_filling.png": "d76430dfc69a9ac7ce239f4baf005d6b937e9938",
-      "art/props/item-icons/sitataran.png": "aaafb661e343ac0ff70b4c93bf8450d7c9b22ed6",
-      "art/props/item-icons/sleep_spray.png": "bca612ddca628cde358acfabf60b8bb074ef5ea2",
-      "art/props/item-icons/spicy_grain.png": "abab2711b929a01b7864b2c01c05db0a0d04d690",
-      "art/props/item-icons/stimulant.png": "8d6e3d3ccace1d69a0ce4fbc2a9440420c8da381",
-      "art/props/item-icons/straw_nest.png": "50fcc79101436665ea59e07e8e6c3cd52b7f2f62",
-      "art/props/item-icons/velvet_nest.png": "c97fb4346b2164a500708cc3145a573c304ad353",
-      "art/props/item-icons/wash_cloth.png": "b8433ddf34d04fc6ae48ae576b2496cbf02182b0",
-      "art/props/item-icons/waterer.png": "b7a5b0610970aed43827430d8708ac80f4cf9076",
-      "art/props/item-icons/wheat_flour.png": "a649d27ad2604331e9f9978ae413916d542200c3",
-      "art/props/item-icons/yarn_ball.png": "6dffd9ff4ec9e659eff003329819ef054f74deea",
-      "art/props/item-icons/yogurt_drink.png": "34002bf24c59745d6dc532e3c0fb5f8daf177b5d",
-      "art/props/item-icons/yukkuri_carrier.png": "97c1c0a9e1705279830e5bf0d515d58ade912eb8",
-      "art/props/item-icons/yukkuri_carrier_fine.png": "7c105ffd8f313119dec98da4bec8bcf1e3994947",
-      "art/props/item-icons/yukkuri_carrier_large.png": "a790d31ff9bdbeda5f4206c642e20622f40c3238",
-      "art/props/item-icons/yukkuri_nest.png": "496a440c4a35cbe453cc8797c5289df0094849c7",
-      "art/props/item-icons/yukkuri_pool.png": "e0ae05fd45fa4f8948f562b893bc8c8ba72dc516",
-      "art/props/item-icons/yukkuri_slide.png": "59256fc840cbc6f799d065405a1c923aafa63874",
-      "art/props/item-icons/yukkuri_stem.png": "5918c249b614939d16d01c5dd3e6249510bae760",
-      "art/props/item-icons/yukkuri_toilet.png": "d7dbba8c9e3fb47a1852ad05af4acee46e55bfae",
-      "art/props/item-icons/yukkuri_trampoline.png": "41e838b5f4a7e481d6ce838b6155043736324be6",
-      "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
-      "standards/yukkuri-library/drafts/block-props/devices.py": "ac7cb7cdf0403fb227ca21308bb3e6ff82abd65e",
-      "standards/yukkuri-library/drafts/block-props/forage.py": "78dc0a494beacf03545b156504952050093f1f5f",
-      "standards/yukkuri-library/drafts/block-props/preview.py": "f91f907e53c8437710a01b5b0f7c121ba7861f7d",
-      "standards/yukkuri-library/drafts/item-icons/preview.py": "659f9d6d3ad1decd78b30f973fd39f1e817dff1b",
-      "standards/yukkuri-library/drafts/playgrounds/README.md": "5d8438ed44a31d304e5dcaf721ea6d2c9fcaa01b",
-      "standards/yukkuri-library/drafts/playgrounds/preview.py": "782ec7ed45e9ee2d68907db4f9066088848780d4"
+    "buckets": {
+      "art/props/": "3ce4a5e72a68ded7adab96d5e541e6ddb201033acfbc0d1c92b3651a44215788",
+      "art/props/item-icons/": "a4937d3138cf3e0cddbb4ba81bbe1f8ca5b84a0f5bca913fb574411f64ac93ad",
+      "art/props/item-icons/compass/": "d42b4c72c5fad641f5a80c1899fffd9bd014099dadaf1932bb4074088984789a",
+      "standards/yukkuri-library/drafts/block-props/": "7e9165f47e1b38d33cd507a000b1a1ce51ab68b8a9d82df68a54c34cdc2f758e",
+      "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf",
+      "standards/yukkuri-library/drafts/playgrounds/": "25ccded9f43d9c7f2462a8d15cc2ae533886431a8d242d643706409e76cc7724"
     }
   },
   "outputs": {
@@ -74,19 +38,19 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "39f5909da87b1e7ecc78d68b4de8e826dd51fd9f",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "ee4d64c915d3b46bd419f8935a39a3359eebef5b"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "3ff0c7950c9b3170dcf13bb79bca4fd84d581579",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "ebc23c610cd85c8742b907d5d5ba151021c3e40f"
     }
   },
   "listed": {},
   "producers": {
-    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "316d9d1747415031"
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "0e80a1179cc0c538"
   },
   "ledger": {
     "path": "art/props/playgrounds/manifest.json",
     "kind": "manifest_files",
-    "blob": "e74db38f9cb2813924dda96841f6699b0299e480",
-    "inputs_digest": "a53c76b79c6e809b0db54ee33ac3eedbe23fc9a1fa1f737a4c90aa2d8cffc5c1",
+    "blob": "e08f63df60bed2bdb964115dfa0ff1cb4c7e1d37",
+    "inputs_digest": "5ac835773bf8eb5b445eb1e80f38f6a2ed3379196cf6a6f37a1628f08be515ce",
     "outputs_digest": "0d408d2641375f0a74ce634c3110b227158d3fd5c3de452c60c61cd12f78550c"
   }
 }

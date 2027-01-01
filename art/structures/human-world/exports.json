@@ -41,7 +41,7 @@
     "art/structures/human-world/town_pools.py": "19e12ed71466e891104136ec36ccbc76d571634a080d972408312f2b1fd7a83b",
     "scripts/export_human_world.py": "e9d1d3d73e055b29ea4bf6639b759abd71fc309d89872433b930234c50973a8e",
     "scripts/furniture_placement.py": "0ca17c81387efd9a1bb85a0f0a9d7168a8ecf089114abb340e727c6a75419272",
-    "src/main/java/io/github/longshou/mcyukkuri/client/HumanRenderer.java": "653b8f01944f1e9171e7ef2dec396792e121d0c93f749d44897585a2f2143ce8",
+    "src/main/java/io/github/longshou/mcyukkuri/client/HumanRenderer.java": "8dfa7c0c55087258464b33b3c80aeaffb232d3b51178cc91ade8954c4e493548",
     "src/main/java/io/github/longshou/mcyukkuri/client/ProduceCrateRenderer.java": "21664e0374420af00c4979642323eab1ee5df831f4ee870e28c568b8d6ec0bdd",
     "src/main/java/io/github/longshou/mcyukkuri/human/ExamPodiumBlock.java": "d9951d62b789c643579137667650f96ce2e653a1b8dcd341b599ef94d1278179",
     "src/main/java/io/github/longshou/mcyukkuri/human/HumanBuildingStructure.java": "6894c028fc064b0ab1f8e826711940fd470603b393f2ae6f0ba76f036465bc46",
