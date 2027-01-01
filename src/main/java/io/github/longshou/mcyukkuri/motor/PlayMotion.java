@@ -63,10 +63,43 @@ public final class PlayMotion {
         }
         Vec3 standoff = PlayGeometry.world(root, facing, outerLocal.x, outerLocal.y, outerLocal.z);
         if (!addIfClear(body, out, standoff) && out.isEmpty()) {
-            // Scenery occupies the standoff and no detour was left: the body's own clear ground ends the approach.
-            out.add(body.position());
+            // Only fall back to standing ground when already beside the mouth with no steep drop across the gap.
+            if (body.position().distanceToSqr(entryWorld) <= (STANDOFF + 1.0) * (STANDOFF + 1.0)
+                    && !segmentHasUnsafeDrop(body, body.position(), entryWorld, body.getY())) {
+                out.add(body.position());
+            }
         }
         return out;
+    }
+
+    /** True when the ground beneath {@code pos} falls deeper than this body's safe drop below {@code referenceY}. */
+    public static boolean unsafeDropAt(YukkuriEntity body, Vec3 pos, double referenceY) {
+        var level = body.level();
+        int maxDrop = Math.max(1, (int) Math.ceil(BodyAbility.of(body).safeDrop(body.family().adult())));
+        int startY = (int) Math.floor(referenceY) - 1;
+        int x = Mth.floor(pos.x), z = Mth.floor(pos.z);
+        var cell = new BlockPos.MutableBlockPos();
+        for (int dy = 0; dy <= maxDrop; dy++) {
+            cell.set(x, startY - dy, z);
+            if (!level.hasChunkAt(cell)) return true;
+            if (!level.getFluidState(cell).isEmpty() || PlayBlock.facility(level, cell) != null
+                    || PlayBlock.facility(level, cell.above()) != null) return false;
+            var state = level.getBlockState(cell);
+            if (state.is(Blocks.DIRT_PATH) || state.isFaceSturdy(level, cell, Direction.UP)
+                    || !state.getCollisionShape(level, cell).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    /** True when any sampled point between {@code from} and {@code to} drops deeper than this body's safe drop below {@code referenceY}. */
+    public static boolean segmentHasUnsafeDrop(YukkuriEntity body, Vec3 from, Vec3 to, double referenceY) {
+        double dist = from.subtract(to).horizontalDistance();
+        int steps = Math.max(2, (int) Math.ceil(dist * 2.0));
+        for (int i = 1; i <= steps; i++) {
+            Vec3 sample = from.lerp(to, (double) i / steps);
+            if (unsafeDropAt(body, sample, referenceY)) return true;
+        }
+        return false;
     }
 
     /** Only the world makes a waypoint unusable; a body standing there is walked up to, which contact and yielding settle. */
@@ -128,6 +161,13 @@ public final class PlayMotion {
         Vec3 step = delta.scale(speed / dist);
         body.motor().propulsion(step.x, 0, step.z, Math.min(pace, Gait.HUMAN_WALK));
         boolean down = target.y <= body.getY() - STEP_DOWN;
+        if (body.onGround() && !down) {
+            Vec3 ahead = step.scale(Math.max(1.0, (body.getBbWidth() * 0.5 + 0.15) / Math.max(1e-4, step.horizontalDistance())));
+            if (unsafeDropAt(body, body.position().add(ahead.x, 0, ahead.z), body.getY())) {
+                Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), "play_brink");
+                return true;
+            }
+        }
         boolean rim = down && !SurfaceApproach.stands(body, body.position().add(step.x, 0, step.z));
         if (body.onGround() && body.horizontalCollision && (blockedByGeometry(body, step) || rim && !blockedByBody(body, step))
                 && !BodyAbility.cannotSpring(body)) {
