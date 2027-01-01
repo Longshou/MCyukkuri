@@ -106,13 +106,13 @@ _life('thunder_captain', dict(
     ],
 ))
 
-# Replace DENSE-only [status] behavior.expression -> leak_flow with [choreo] face=leak_flow.
+# A leak has no face of its own; what it makes of it afterwards is the reaction.
 _life('excited_leak', dict(
     scope='episode', window=6000,
     steps=[
         r'\[leak\][^\n]* stage=(?:baby|juvenile|adult) [^\n]*stimulus=drop result=(?:flow|dry)\b',
         r'\[needs\][^\n]* puddle placed\b',
-        r'\[choreo\][^\n]* face=leak_flow\b',
+        r'\[leak\][^\n]*self_reaction style=',
     ],
 ))
 

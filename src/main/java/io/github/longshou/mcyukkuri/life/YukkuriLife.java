@@ -2006,6 +2006,9 @@ public final class YukkuriLife {
     public boolean snatchedBy(YukkuriEntity thief){ return meal.snatchedBy(thief); }
     private void tryShare(){ meal.tryShare(); }
     public void releaseMouthForDeath() { meal.releaseForInterrupt(); }
+    /** The hand closes on a body that is chewing: what it has in its mouth falls out. */
+    public void chokeOnMeal() { if (meal.mealTicks() > 0 && meal.releaseForInterrupt()) meal.clearInterrupted(); }
+
     public void interrupt() {
         accountEnvironmentalWake();
         stopFatigueRest();
@@ -3133,7 +3136,7 @@ public final class YukkuriLife {
         else if (toiletTicks > 0) { beat = toiletAccident ? "accident" : "strain"; line = ""; }
         else { shownUrge = ""; urgeLine = ""; return; }
         long traceAt = entity.leakTraceAt();
-        boolean skin = traceAt >= 0 && ExcitedLeak.opacity(shown, true, entity.level().getGameTime() - traceAt) > 0;
+        boolean skin = traceAt >= 0 && ExcitedLeak.opacity(entity.level().getGameTime() - traceAt) > 0;
         String key = beat + "/" + shown + "/" + urgeStage + "/" + line + "/" + skin;
         if (key.equals(shownUrge)) return;
         shownUrge = key;

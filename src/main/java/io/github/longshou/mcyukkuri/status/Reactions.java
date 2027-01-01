@@ -101,7 +101,7 @@ public final class Reactions {
                 && !entity.body().dying() && !entity.body().condition().needsPainExpression()
                 && !entity.life().protectsStep() && !entity.life().isSleeping() && !entity.life().temperature().active()
                 && !entity.family().active() && !entity.childhood().active() && !entity.agitation().active()
-                && entity.mind().leakFace().isEmpty()
+                && !entity.mind().leaking()
                 && (entity.getBehaviorId().equals(Behaviors.IDLE)
                 || entity.getBehaviorId().equals(Behaviors.SEEK_WATER) || entity.getBehaviorId().equals(Behaviors.SEEK_FOOD));
     }

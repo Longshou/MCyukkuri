@@ -89,9 +89,13 @@ public final class BodyEffectsRenderer {
     private static final class PuddleMirror {
         Vec3 position, shownAt;
         float size, shown, yaw, lifeLeft, drainRate;
-        PuddleMirror(Vec3 position, float size, float yaw, float lifeLeft, float drainRate) {
-            this.position = shownAt = position; this.size = shown = size; this.yaw = yaw; this.lifeLeft = lifeLeft; this.drainRate = drainRate;
+        long told;
+        PuddleMirror(Vec3 position, float size) { shownAt = position; shown = size; }
+        void tell(Vec3 position, PuddlePayload payload, long now) {
+            this.position = position; size = payload.size(); yaw = payload.yaw(); lifeLeft = payload.lifeLeft(); drainRate = payload.drainRate(); told = now;
         }
+        /** Dries by the world's time, like every other trace: a frozen or lagging world does not dry it faster. */
+        float left(long now) { return lifeLeft - (now - told) * drainRate; }
     }
 
     private static final class DeathStainMirror {
@@ -155,17 +159,8 @@ public final class BodyEffectsRenderer {
             PUDDLES.remove(payload.id());
             return;
         }
-        var existing = PUDDLES.get(payload.id());
         var pos = new Vec3(payload.x(), payload.y(), payload.z());
-        if (existing != null) {
-            existing.position = pos;
-            existing.size = payload.size();
-            existing.yaw = payload.yaw();
-            existing.lifeLeft = payload.lifeLeft();
-            existing.drainRate = payload.drainRate();
-        } else {
-            PUDDLES.put(payload.id(), new PuddleMirror(pos, payload.size(), payload.yaw(), payload.lifeLeft(), payload.drainRate()));
-        }
+        PUDDLES.computeIfAbsent(payload.id(), id -> new PuddleMirror(pos, payload.size())).tell(pos, payload, mc.level.getGameTime());
     }
 
     /** Server-driven persistent death stain mirror update (adds, shrinks on wipe, or removes at clean). */
@@ -262,7 +257,7 @@ public final class BodyEffectsRenderer {
             puddle.shown += (puddle.size - puddle.shown) * .12f;
             puddle.shownAt = puddle.shownAt.lerp(puddle.position, .12);
         }
-        PUDDLES.values().removeIf(p -> (p.lifeLeft -= p.drainRate) <= 0f);
+        PUDDLES.values().removeIf(p -> p.left(now) <= 0f);
         for (Iterator<DissolvePuff> it = DISSOLVES.iterator(); it.hasNext();) {
             var burst = it.next();
             if (++burst.age % DISSOLVE_STEP == 0) {
@@ -403,8 +398,9 @@ public final class BodyEffectsRenderer {
      */
     private static void renderGround(ClientLevel level, PoseStack pose, Vec3 camera, MultiBufferSource.BufferSource buffers) {
         int rank = 0;
+        long now = level.getGameTime();
         for (var p : PUDDLES.values())
-            lay(URINE, p.shownAt, rank++, BodyEffectLook.halfX(p.shown), BodyEffectLook.halfZ(p.shown), p.yaw, UrinePuddleMath.alpha(p.lifeLeft), 0, level, pose, camera, buffers);
+            lay(URINE, p.shownAt, rank++, BodyEffectLook.halfX(p.shown), BodyEffectLook.halfZ(p.shown), p.yaw, UrinePuddleMath.alpha(p.left(now)), 0, level, pose, camera, buffers);
         for (var s : DEATH_STAINS.values()) {
             float frac = FarewellBalance.stainFraction(s.wipeStage);
             if (frac <= 0f) continue;
@@ -412,7 +408,6 @@ public final class BodyEffectsRenderer {
             float half = s.radius * frac;
             lay(RenderType.entityCutoutNoCull(picture), s.position, rank++, half, half, 0f, 255, 0, level, pose, camera, buffers);
         }
-        long now = level.getGameTime();
         for (var trace : TRACES) {
             long age = now - trace.born;
             boolean filling = trace.kind == Kind.FILLING;

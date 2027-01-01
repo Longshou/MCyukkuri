@@ -27,8 +27,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -98,8 +96,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -169,8 +165,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -224,8 +218,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -271,8 +263,6 @@
         "afraid",
         "biting",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -331,8 +321,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -375,8 +363,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -422,8 +408,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -487,8 +471,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -533,8 +515,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -585,8 +565,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -636,8 +614,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -686,8 +662,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -759,8 +733,6 @@
         "afraid",
         "alice_agitated",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob",
         "state_recover"
@@ -820,8 +792,6 @@
         "afraid",
         "alice_agitated",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob",
         "state_recover"
@@ -876,8 +846,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -944,8 +912,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -1009,8 +975,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -1056,8 +1020,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -1106,8 +1068,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -1154,8 +1114,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "sad",
         "squeezed_sob"
       ],
@@ -1202,8 +1160,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -1269,8 +1225,6 @@
       "legacy_faces": [
         "afraid",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",
@@ -1315,8 +1269,6 @@
         "afraid",
         "biting",
         "afraid_b",
-        "leak_flow",
-        "leak_startle",
         "remains_burned",
         "remains_crushed",
         "remains_dissolving",

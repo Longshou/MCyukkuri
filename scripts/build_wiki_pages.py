@@ -928,7 +928,7 @@ def category_preview_thumbs(cid, data, to_out):
                     if len(thumbs) >= 4:
                         break
         if len(thumbs) < 4:
-            for fid in ('open_smile', 'leak_startle', 'sparkle', 'teary'):
+            for fid in ('open_smile', 'surprise', 'sparkle', 'teary'):
                 f = data['facesById'].get(fid)
                 if f and f['thumb']:
                     push(f['thumb'])

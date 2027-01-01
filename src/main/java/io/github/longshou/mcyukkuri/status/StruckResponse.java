@@ -403,6 +403,11 @@ final class StruckResponse implements MotorOwner {
     }
 
     /** Every end of a stance goes through here; a lead away says how it ended (the one line the scene and the log read). */
+    void outOfHand(LivingEntity holder) {
+        clear("out_of_hand");
+        if (body.mind().feeling().ragesAt(holder.getUUID())) frightened(holder);
+    }
+
     void clear(String reason) {
         if (stance == StruckStance.LEAD_AWAY)
             GameplayLog.event(body, "threat", "lead away ended reason={} fromDen={} elapsed={}", reason,

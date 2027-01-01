@@ -534,6 +534,7 @@ public final class YukkuriModel {
     String geometryExpression(String expression) { return expressionPatches.containsKey(expression) ? expression : patchSources.getOrDefault(expression, expression); }
     /** Vertices any expression patch can move; the wound renderer reuses everything else across expressions. */
     private boolean[] woundExpressionVertices=new boolean[0];
+    private LeakLayer leakLayer;
     /** The patch list setExpression would apply: equal keys mean identical vertex data. */
     Object woundExpressionKey(String name){
         if(!expressionPatches.containsKey(name))name=geometryExpression(name);
@@ -2138,6 +2139,7 @@ public final class YukkuriModel {
             boolean isAcc=accessoryPart(part);
             int bound = observe == null ? -1 : boundGroup(part, isAcc);
             buffer=evidenceBuffer(part.name,bodyBuffer);
+            if(leakLayer!=null&&part.name.equals(LeakLayer.CARD))buffer=leakLayer.over(buffer);
             if(drawingWoundedBody&&WoundSurface.get(id).replaced.contains(part.name))continue;
             if(hairHidden(part,hairLoss))continue;
             if (hatAway && isAcc && !(kotatsuWrap && !TABLE.contains(part.name))) continue;
@@ -2446,7 +2448,6 @@ public final class YukkuriModel {
             return;
         }
         struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), arms, hangingCloth(accessory));
-        StruggleDrops.fling(entity, held.flung());
         squeezeState = squeezeState.wrung(held.wring());
         squeezeCheekFill = Math.max(squeezeCheekFill, held.cheeks());
         // Held quietly, strands no hand lies in go on swinging by their own weight.
@@ -2561,6 +2562,7 @@ public final class YukkuriModel {
             drawEvidence=PoseTap.active()?new DrawEvidence(stack.last().pose()):null;
             drawingSurfaceMarks=WoundRenderer.active(entity);
             int leakOpacity=WoundRenderer.leakOpacity(entity);
+            leakLayer=LeakLayer.of(entity,id);
             boolean floorBurn=(entity.visibleSigns()&BodySigns.FOOT_BURNED)!=0;
             var injuries=entity.visibleWounds();
             var marks=entity.visibleMarks();
@@ -2624,8 +2626,7 @@ public final class YukkuriModel {
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
                 woundDisplay.render(world,pregnancyBelly,stain,entity.mouthSmearGoes(),mouthPool,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
 
-            if(leakOpacity>0&&!ExcitedLeak.FLOW_FACE.equals(expression))
-                renderLeakStream(stack,buffers,light,overlay,leakOpacity);
+            if(leakLayer!=null)leakLayer.draw(buffers);
             hatDamageDraw.drawCaps(evidenceBuffers("hat",buffers));
             boolean showHat=accessory||pieces||hatMotion.equals("HAT_REMOVE");
             if(showHat)renderReplacementHat(stack,buffers,light,overlay);
@@ -2636,7 +2637,7 @@ public final class YukkuriModel {
             if ((wear & CareWearRenderer.RAINCOAT) == 0) { raincoatFits.remove(entity); activeCoat = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggling=false;stretch=null;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;junkHat=false;woundDisplay=null;leakLayer=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;struggling=false;stretch=null;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
@@ -2648,40 +2649,6 @@ public final class YukkuriModel {
         bellySkin().paint(this::patched,(points,normals,uv)->bellyTriangle(points,normals,uv,null,-1,stack,buffer,light,overlay,shown<<24|0xFFFFFF,true));
     }
 
-    /** Keep only leak A's mouth-effect card after the expression returns to ordinary life. */
-    private void renderLeakStream(PoseStack stack, MultiBufferSource buffers, int light, int overlay, int alpha) {
-        for(int index=0;index<parts.size();index++){
-            Part part=parts.get(index);
-            if(!part.name.equals("face_effect_mouth"))continue;
-            if(puffAmount>0)part=puffAttachments.getOrDefault(index,part);
-            var texture=HairWoundAssets.texture(id,ExcitedLeak.FLOW_FACE,0);
-            var out=buffers.getBuffer(RenderType.entityTranslucent(texture));
-            for(int first=part.start;first<part.start+part.count;first+=3){
-                if(vertices[first*8+7]>=-.15f)continue;
-                boolean projected=pregnancyBelly>.001f;
-                for(int corner=0;corner<3;corner++){
-                    int vertex=first+corner;
-                    skin(vertex,triangle[corner]);
-                    triangleUv[corner*2]=vertices[vertex*8+3];
-                    triangleUv[corner*2+1]=vertices[vertex*8+4];
-                }
-                if(projected){
-                    float opacity=alpha/255f;
-                    woundPatch(part.name,triangle,null,triangleUv,stack,out,light,overlay,255,255,255,opacity,opacity,opacity);
-                    continue;
-                }
-                normal.set(triangle[1]).sub(triangle[0]).cross(edge.set(triangle[2]).sub(triangle[0]));
-                if(normal.lengthSquared()<1e-16f)continue;
-                normal.normalize();
-                var card=cardNormals.get(part.name);
-                var lift=card==null?normal:card;
-                for(var point:triangle)point.fma((card==null?Skin.faceLayerLift(part.name):Skin.faceCardLift(part.name))+ExcitedLeak.STREAM_LIFT,lift);
-                WoundRenderer.emit(stack,out,light,overlay,triangle[0],triangle[1],triangle[2],
-                        triangleUv[0],triangleUv[1],triangleUv[2],triangleUv[3],triangleUv[4],triangleUv[5],lift,lift,lift,alpha,edge);
-            }
-            return;
-        }
-    }
     // ==== remains ====
     /** The remains data a frame reads, derived once per synced snapshot (RemainsRenderer caches it per entity). */
     record RemainsInputs(int rotStage,int packedSigns,float fullness,int subspeciesFlags,boolean accessory,

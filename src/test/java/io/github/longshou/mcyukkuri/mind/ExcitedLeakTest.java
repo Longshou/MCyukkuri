@@ -49,54 +49,62 @@ class ExcitedLeakTest {
     /** The chance a squeeze has reached: the body's age and temper, its bladder, and how hard, long and frightening the hand. */
     private static float squeeze(float growth, int selfControl, int boldness, float urine, float force, int ticks, float fear) {
         return ExcitedLeak.chance(new ExcitedLeak.Inputs(urine, Long.MAX_VALUE, growth,
-                ExcitedLeak.squeezeIntensity(force, ticks, fear), 1f, selfControl, boldness, 90f, false, false, true, false));
+                ExcitedLeak.squeezeIntensity(force, ticks, fear, ExcitedLeak.holdsOut(growth, selfControl, urine)), 1f, selfControl, boldness, 90f, false, false, true, false));
+    }
+
+    /** When (ticks) a body under a full squeeze first may give way, and when the squeeze has worn it out. */
+    private static int first(float growth, int selfControl, float urine) {
+        for (int t = 1; ; t++) if (squeeze(growth, selfControl, 50, urine, 1f, t, 0f) > 0) return t;
     }
 
     @Test void squeezingIsLikelierHarderLongerMoreFrightenedAndFuller() {
-        float base = squeeze(.4f, 50, 50, 60f, .6f, 40, .2f);
-        assertTrue(squeeze(.4f, 50, 50, 60f, 1f, 40, .2f) > base);
-        assertTrue(squeeze(.4f, 50, 50, 60f, .6f, 160, .2f) > base);
-        assertTrue(squeeze(.4f, 50, 50, 60f, .6f, 40, .9f) > base);
-        assertTrue(squeeze(.4f, 50, 50, 90f, .6f, 40, .2f) > base);
+        float base = squeeze(.4f, 50, 50, 60f, .6f, 70, .2f);
+        assertTrue(base > 0);
+        assertTrue(squeeze(.4f, 50, 50, 60f, 1f, 70, .2f) > base);
+        assertTrue(squeeze(.4f, 50, 50, 60f, .6f, 90, .2f) > base);
+        assertTrue(squeeze(.4f, 50, 50, 60f, .6f, 70, .9f) > base);
+        assertTrue(squeeze(.4f, 50, 50, 90f, .6f, 70, .2f) > base);
         assertEquals(0f, squeeze(.4f, 50, 50, 60f, 0f, 160, 1f), "no pressure, no leak");
         assertEquals(0f, squeeze(0f, 0, 0, 0f, 1f, 160, 1f), "an empty bladder never leaks");
-        assertEquals(squeeze(.4f, 50, 50, 60f, 1f, ExcitedLeak.SQUEEZE_WEAR_TICKS, .2f),
-                squeeze(.4f, 50, 50, 60f, 1f, ExcitedLeak.SQUEEZE_WEAR_TICKS * 3, .2f), "time stops weighing once worn");
+        int worn = Math.round(1.5f * ExcitedLeak.holdsOut(.4f, 50, 60f)) + 1;
+        assertEquals(squeeze(.4f, 50, 50, 60f, 1f, worn, .2f), squeeze(.4f, 50, 50, 60f, 1f, worn * 3, .2f), "time stops weighing once worn");
     }
 
-    @Test void theSmallGiveWayFirstAndTheGrownMostlyWhenItIsReallyHard() {
-        float baby = squeeze(0f, 50, 50, 80f, 1f, 8, 0f);
-        float young = squeeze(.4f, 50, 50, 80f, 1f, 8, 0f);
-        float grown = squeeze(1f, 50, 50, 80f, 1f, 8, 0f);
-        assertTrue(baby > young && young > grown);
-        assertTrue(baby > .5f, "baby=" + baby);
-        assertTrue(grown < .15f, "a grown one rarely at a squeeze just begun: " + grown);
-        assertTrue(squeeze(1f, 30, 30, 90f, 1f, 160, .6f) > .5f, "a timid grown one under a long hard squeeze");
+    @Test void theSmallGiveWaySoonAndTheGrownHoldOutManySeconds() {
+        for (float urine : new float[]{60, 80, 100}) for (int control : new int[]{10, 50, 90}) {
+            int baby = first(0f, control, urine), young = first(.43f, control, urine), grown = first(1f, control, urine);
+            assertTrue(baby < young && young < grown, baby + " " + young + " " + grown);
+            assertTrue(baby <= 30, "a baby cannot hold it: " + baby);
+            assertTrue(grown >= 2 * young && grown >= 60, "a grown one holds out clearly longer: " + grown + " against " + young);
+        }
+        assertEquals(0f, squeeze(1f, 50, 50, 100f, 1f, 80, 0f), "four seconds are nothing to a grown one");
+        assertTrue(squeeze(.43f, 5, 10, 100f, 1f, 40, 0f) > .5f, "two seconds are much for a timid young one");
+        assertTrue(squeeze(1f, 30, 30, 90f, 1f, 240, .6f) > .5f, "a timid grown one under a long hard squeeze");
     }
 
-    @Test void strongSelfControlHoldsOutAndHoldsLonger() {
+    @Test void strongSelfControlHoldsOut() {
+        assertTrue(first(1f, 90, 90f) > first(1f, 10, 90f) + 40);
         float weak = squeeze(1f, 10, 50, 90f, 1f, 160, .3f), strong = squeeze(1f, 100, 50, 90f, 1f, 160, .3f);
         assertTrue(weak > 2 * strong, "weak=" + weak + " strong=" + strong);
-        assertTrue(ExcitedLeak.holdInTicks(90) > ExcitedLeak.holdInTicks(20));
-        assertEquals("endure", ExcitedLeak.holdInFace(90));
-        assertEquals("pressed_teary", ExcitedLeak.holdInFace(20));
     }
 
-    @Test void restoredBeatAndTraceFadeAndAfterFace() {
-        var beat = new ExcitedLeak.Beat(10, 18, 58, 138, .5f, 20, false, false, "ashamed");
-        assertEquals("leak_startle", beat.face(10));
-        assertEquals("leak_flow", beat.face(18));
-        assertEquals("ashamed", beat.face(58));
-        assertEquals("", beat.face(138));
+    @Test void aLeakHasNoFaceOfItsOwnAndIsGoneAfterwards() {
+        var beat = new ExcitedLeak.Beat(10, 18, 58, 138, .5f, 20, false, false);
+        for (long now = 0; now < 200; now++) assertEquals("", beat.tauntFace(now), "it happens to the body, whatever it feels");
+        assertTrue(beat.occupies(137));
+        assertFalse(beat.occupies(138));
         assertTrue(beat.cooling(1209));
         assertFalse(beat.cooling(1210));
-        var taunt = new ExcitedLeak.Beat(10, 10, 10, 60, .4f, 15, false, true, "smug");
-        assertEquals("smug", taunt.face(10));
-        assertEquals("smug", taunt.face(59));
-        assertEquals("", taunt.face(60));
+        var taunt = new ExcitedLeak.Beat(10, 10, 10, 60, .4f, 15, false, true);
+        assertEquals("smug", taunt.tauntFace(10));
+        assertEquals("smug", taunt.tauntFace(59));
+        assertEquals("", taunt.tauntFace(60));
         assertEquals(255, ExcitedLeak.opacity(600));
-        assertEquals(128, ExcitedLeak.opacity(700));
+        assertEquals(255, ExcitedLeak.opacity(-60), "while it runs");
+        assertEquals(153, ExcitedLeak.opacity(700));
+        assertEquals(51, ExcitedLeak.opacity(799), "the last faint step");
         assertEquals(0, ExcitedLeak.opacity(800));
+        assertEquals(ExcitedLeak.FADE_STEPS, java.util.stream.LongStream.range(600, 800).mapToInt(ExcitedLeak::opacity).distinct().count(), "it goes in steps");
     }
 
     @Test void selfAndBystanderReactionsAndTauntPee() {

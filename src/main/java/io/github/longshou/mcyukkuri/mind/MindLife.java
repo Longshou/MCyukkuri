@@ -641,11 +641,8 @@ public final class MindLife {
         startle(SPIKE);
     }
 
-    /** A squeezing hand's question to the bladder ({@link ExcitedLeakState#squeezed}); true when it starts to give way now. */
-    public boolean senseSqueeze(float force, int ticks, float fear, long heldSince, UUID by) {
-        return leak.squeezed(force, ticks, fear, heldSince, by);
-    }
-    public boolean givingWay() { return leak.givingWay(entity.level().getGameTime()); }
+    /** A squeezing hand's question to the bladder ({@link ExcitedLeakState#squeezed}). */
+    public void senseSqueeze(float force, int ticks, float fear, long heldSince) { leak.squeezed(force, ticks, fear, heldSince); }
 
     public boolean leakCooling() { return leak.cooling(entity.level().getGameTime()); }
 
@@ -663,7 +660,10 @@ public final class MindLife {
         if (!entity.level().isClientSide) leak.wetWrap(amount, entity.level().getGameTime());
     }
 
-    public String leakFace() { return leak.face(entity.level().getGameTime()); }
+    /** Whether it is leaking or still taking in that it did. */
+    public boolean leaking() { return leak.occupies(entity.level().getGameTime()); }
+    /** The face of a leak made on purpose; "" for one that happens to the body, which never has a face. */
+    public String tauntLeakFace() { return leak.tauntFace(entity.level().getGameTime()); }
 
     /**
      * Called by LifeMeal at the step a meal is swallowed. {@code petSweet}: Sweets.eaten already eased a pet. {@code glad}: the swallow

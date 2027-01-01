@@ -318,8 +318,9 @@ final class LifeMeal {
         return true;
     }
 
+    /** In a hand that squeezes it, or has and still holds it, nothing goes into its mouth but what the hand presses up. */
     private boolean mouthForMeal() {
-        return !occupancy().kitInMouth() && !o.entity().family().carry().mouthBusy();
+        return !o.entity().operations().squeezedInHand() && !occupancy().kitInMouth() && !o.entity().family().carry().mouthBusy();
     }
 
     /** The root of every "may it take food" question (eating alone, being fed, a parent's care food): a body frozen stiff takes none. */
@@ -1233,7 +1234,7 @@ final class LifeMeal {
         }
         return !hasMouthFood() || occupancy().releaseMeal(mouth -> {
             ItemEntity dropped = ItemContact.releaseSupported(o.entity(), mouth, 60);
-            if (dropped == null && o.entity().isInWaterOrBubble())
+            if (dropped == null && (o.entity().isInWaterOrBubble() || o.entity().operations().squeezedInHand()))
                 dropped = ItemContact.release(o.entity(), mouth, 60);
             if (dropped == null) {
                 refusedSpitAt = MouthPlacement.position(o.entity());

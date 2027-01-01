@@ -340,6 +340,7 @@ public final class OperationLife {
         kneading=0;
         skyLeft=0;
         pose=Pose.GRIP;squeezeTicks=0;tearStrain=0f;vomitBuildup=0f;gushFaceTicks=0;squeezed=true;
+        entity.life().chokeOnMeal();
         if(loadedOperator() instanceof LivingEntity actor)resolveGripSites(actor);
         else{gripSites=List.of();gripPending=new boolean[0];}
         entity.syncOperation(pose.name(),0);
@@ -1123,9 +1124,11 @@ public final class OperationLife {
             // In the hand its face is to the one who holds it, wherever that one turns.
             Motor.face(entity,actor.getYRot()+180);
             if(pose==Pose.NONE)return;
-            // Snatched up it startles; a soft hold does not: taken into the palm to be kneaded, or lifted by an owner it takes the hand of gladly.
-            if(elapsed==1&&pose==Pose.LIFT&&kneading==0&&!(entity.pet().ownedBy(actor.getUUID())&&welcome(actor)>0))
-                entity.mind().senseStimulus(0.72f, 0.90f, false, "sudden_lift", "handling", 120L);
+            if(elapsed==1&&pose==Pose.LIFT){
+                // A soft hold asks nothing of the bladder: taken into the palm to be kneaded, or lifted by an owner it takes the hand of gladly.
+                if(kneading>0||entity.pet().ownedBy(actor.getUUID())&&welcome(actor)>0)entity.mind().startle();
+                else entity.mind().senseStimulus(0.72f, 0.90f, false, "sudden_lift", "handling", 120L);
+            }
             if(kneading>0&&pose==Pose.LIFT){
                 tickKnead((Player)actor);
                 if(setDown!=null)return;
@@ -1154,18 +1157,16 @@ public final class OperationLife {
                 float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                 float energyRatio = entity.life().energy() / 100f;
                 float pain = Math.clamp((1f - healthRatio) + (pose == Pose.GRIP ? SqueezeMarks.pressForce(squeezeTicks) * 0.55f : 0f), 0f, 1f);
-                // Giving way under the hand it stops fighting it: all it has is going into holding on, and then it cannot.
-                var sm = entity.mind().givingWay() ? SqueezeStruggle.Motion.NONE : SqueezeStruggle.compute(new SqueezeStruggle.Inputs(
+                var sm = SqueezeStruggle.compute(new SqueezeStruggle.Inputs(
                         true, pose == Pose.GRIP, entity.isAlive(), entity.body().dying(),
                         entity.life().isSleeping(), entity.coldStiff(),
                         fear, pain, p.boldness(), p.selfControl(), healthRatio, energyRatio));
                 entity.body().setSqueezeStruggle(sm.intensity(), SqueezeStruggle.styleFlags(sm));
                 if (pose == Pose.GRIP && entity.isAlive() && !entity.body().dying()) {
                     boolean glazing = SqueezeMarks.isSqueezeGlazing(healthRatio, entity.body().wounds());
-                    // The hand's grimaces stand back while the bladder has the face: holding it in, the flow and what it makes of it.
-                    if (squeezeTicks % 16 == 0 && entity.mind().leakFace().isEmpty()) {
+                    if (squeezeTicks % 16 == 0) {
                         if (glazing) entity.showReaction("glazed_teary", "", FaceRules.Tier.SHORT, actor);
-                        else if (sm.active()) entity.showReaction(sm.gritTeeth() ? "squeezed_frown" : "squeezed_sob", "", FaceRules.Tier.SHORT, actor);
+                        else if (sm.active()) entity.showReaction(HeldPain.struggling(sm.gritTeeth(), p.selfControl(), squeezeTicks), "", FaceRules.Tier.SHORT, actor);
                     }
                     if (squeezeTicks >= 12 && squeezeTicks % 48 == 0 && !entity.hasDelayedLine()
                             && entity.level().getGameTime() >= entity.nextSpeech(0)) {
@@ -1179,9 +1180,8 @@ public final class OperationLife {
             if (pose == Pose.GRIP) {
                 squeezeTicks++;
                 float force = SqueezeMarks.pressForce(squeezeTicks);
-                if (force >= 1f && squeezeTicks % 4 == 0 && entity.isAlive() && !entity.body().dying()
-                        && entity.mind().senseSqueeze(force, squeezeTicks, fearOf(actor), entity.level().getGameTime() - elapsed, operator))
-                    entity.body().setSqueezeStruggle(0f, 0);
+                if (force >= 1f && squeezeTicks % 4 == 0 && entity.isAlive() && !entity.body().dying())
+                    entity.mind().senseSqueeze(force, squeezeTicks, fearOf(actor), entity.level().getGameTime() - elapsed);
                 if (gripSites.isEmpty()) resolveGripSites(actor);
                 if (gripSites.isEmpty()) {
                     if (squeezeTicks % 40 == 0) strike(actor, 1, WoundShape.BLUNT);
@@ -1248,8 +1248,8 @@ public final class OperationLife {
                         if (gushFaceTicks > 0) gushFaceTicks--;
                         float healthRatio = entity.getMaxHealth() <= 0f ? 0f : entity.getHealth() / entity.getMaxHealth();
                         float vomitTrait = io.github.longshou.mcyukkuri.entity.SpeciesTraits.of(entity.getVariant()).vomit();
-                        // Nothing gathers behind a mouth that is still emptying, nor in a body clenched to hold its water.
-                        if (gushFaceTicks == 0 && !entity.mind().givingWay()) vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
+                        // Nothing gathers behind a mouth that is still emptying.
+                        if (gushFaceTicks == 0) vomitBuildup += SqueezeMarks.vomitBuildupPerTick(force, healthRatio, vomitTrait, softness);
                         float cheekFill = gushFaceTicks > 0 ? 0f : SqueezeMarks.cheekFillFor(vomitBuildup);
                         entity.body().setSqueezeCheekFill(cheekFill);
                         if (vomitBuildup >= 1f) {
@@ -1667,6 +1667,7 @@ public final class OperationLife {
             KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
         }
         if (wasGrip && holder instanceof LivingEntity hand) {
+            entity.status().reactions().threat().outOfCrushingHand(hand);
             if (hand instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()
                     && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire()) {
                 var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.GRIP_RELEASE,
@@ -1674,11 +1675,15 @@ public final class OperationLife {
                 playOwnerHand(entity, beat, owner);
                 entity.pet().recordGripRelease(beat.clipTicks());
                 if (beat.boltAway()) entity.pet().stepAwayFrom(hand, 4.5, 1.15, 70);
-            } else if (!entity.family().adult()) {
-                // Non-owned young sobs as it drops from the hand (the cry its parent hears, Cue.RELEASED_CRY).
-                entity.speak("kin_released_sob");
-            } else {
-                playNonOwnerPutDown(hand, reason);
+            } else if (entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire()) {
+                var beat = OwnerHandReaction.gripReleased(ownerHandSubject(entity, hand.getUUID(), false));
+                entity.showReaction(beat.clip(), beat.face(), "", beat.clipTicks(), FaceRules.Tier.MEDIUM, hand);
+                // A young one sobs as it drops from the hand (the cry its parent hears, Cue.RELEASED_CRY).
+                if (entity.family().adult()) entity.speakCue(beat.event(), beat.variant());
+                else entity.speak("kin_released_sob");
+                GameplayLog.event(entity, "interaction", "grip released holder={} variant={} face={} clip={} bolt={}",
+                        hand.getUUID(), beat.variant(), beat.face(), beat.clip().id(), beat.boltAway());
+                if (beat.boltAway()) entity.pet().stepAwayFrom(hand, 4.5, 1.15, 70);
             }
             KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
         }

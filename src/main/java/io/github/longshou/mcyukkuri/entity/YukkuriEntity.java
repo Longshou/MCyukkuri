@@ -613,7 +613,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public long getExpressionStartTick() { return sync().getExpressionStartTick(); }
     public String getExpressionId() { return sync().getExpressionId(); }
     @Override public long leakTraceAt() { return sync().leakTraceAt(); }
-    public void syncLeakTrace(long at) { sync().leakTrace(at); }
+    @Override public long leakFlowAt() { return sync().leakFlowAt(); }
+    public void syncLeakTrace(long flowAt, long at) { sync().leakTrace(flowAt, at); }
     @Override public String identityTranslationKey() { return componentData(StatusLife.IDENTITY); }
     @Override public String outlookId() { return componentData(StatusLife.OUTLOOK); }
     @Override public CompoundTag moodReadout() { return componentData(StatusLife.MOOD); }

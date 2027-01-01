@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.pose;
 
-import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import java.util.function.Supplier;
 
 /** Size and timing of the overhead symbol shared by the game and the preview. */
@@ -8,8 +7,7 @@ public final class EmoteCue {
     public static final int SWEAT_TICKS = 16;
     public record Step(float seconds, String symbol) {}
 
-    public static String select(String expression, boolean sweat, float elapsed, float duration, Supplier<Step> frame) {
-        if (ExcitedLeak.STARTLE_FACE.equals(expression)) return "exclaim";
+    public static String select(boolean sweat, float elapsed, float duration, Supplier<Step> frame) {
         if (sweat) return "sweat";
         if (elapsed >= duration) return "";
         var step = frame.get();

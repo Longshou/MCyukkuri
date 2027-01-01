@@ -48,7 +48,7 @@
 ## 3. 反应节拍与关系/称呼
 
 - **`AnswerBeat.rub` 分支（E01）**：`cold_enough, cold_polite, fear_crouch_peek, fear_extreme_ease, fear_extreme_stiff, fear_flinch, fear_warm, mild_gentle, mild_warm, trust_nuzzle, trust_warm`
-- **`OwnerHandReaction` 时刻与变体**：`PICKED_UP→owner_picked_up`, `PUT_DOWN→owner_put_down`, `GRIP_RELEASE→owner_grip_release`, `ABANDONED→owner_abandoned`；变体：`beg, chase, confused, hostile, melt, more, plain, polite, relieved, run, shaken, shy, stiff, tremble`
+- **`OwnerHandReaction` 时刻与变体**：`PICKED_UP→owner_picked_up`, `PUT_DOWN→owner_put_down`, `GRIP_RELEASE→owner_grip_release`, `ABANDONED→owner_abandoned`；变体：`beg, chase, confused, hostile, melt, more, plain, polite, relieved, run, shaken, shy, stiff, tremble`（`GRIP_RELEASE` 只有 `run`、`shaken`、`tremble`）
 - **`SpeechAddress`**：关系 `OWNER_FOND, OWNER_WARY, OWNER_HOSTILE, FRIEND, STRANGER, HOSTILE`；主人固定称呼 `OWNER(默认饲主), MASTER(owner_master), BROTHER(owner_bro), SISTER(owner_sis)`
 
 ### `GreetingReflex`（打招呼必回礼，13 状态）

@@ -188,7 +188,7 @@ public final class UrinePuddles {
     }
 
     public static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || !level.tickRateManager().runsNormally()) return;
         long now = level.getGameTime();
         if (now % STEP_PERIOD != 0) return;
         var list = LEVELS.get(level);

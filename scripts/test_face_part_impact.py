@@ -50,7 +50,7 @@ class UsageMapTests(unittest.TestCase):
         self.assertEqual(face['counts']['clips'], 22)
         self.assertEqual(face['counts']['states'], 5)
         self.assertGreaterEqual(face['counts']['java_sites'], 41)
-        self.assertEqual([tuple(x) for x in face['derived_dependents']], [('afraid', 'eye'), ('leak_startle', 'brow')])
+        self.assertEqual([tuple(x) for x in face['derived_dependents']], [('afraid', 'eye')])
         mouth = face['parts']['mouth']
         self.assertEqual(self.usage['parts'][mouth]['derived_faces'], [])
 
@@ -58,7 +58,7 @@ class UsageMapTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIn('BLAST RADIUS [HIGH]: 1 face | 33 rows | 61 entries | 22 clips | 5 states', out)
         self.assertIn('WARNING: HIGH BLAST RADIUS', out)
-        self.assertIn('derived dependents  afraid:eye, leak_startle:brow', out)
+        self.assertIn('derived dependents  afraid:eye', out)
         self.assertIn(f'  mouth: {mouth}', out)
 
     def test_endure_lists_its_activity_ladder_and_entries(self):
@@ -101,7 +101,6 @@ class PreviewTests(unittest.TestCase):
         fields = [pair.split('|') for pair in pairs]
         self.assertEqual(fields[0][2], 'surprise')
         self.assertIn('afraid', [f[2] for f in fields])
-        self.assertIn('leak_startle', [f[2] for f in fields])
         for label, clip, before, after in fields:
             self.assertEqual(clip, 'idle')
             self.assertEqual(before, after)

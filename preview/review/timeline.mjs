@@ -36,7 +36,7 @@ export function leakSteps(steps, leak, end = leak.beat.endAt) {
     const {flowAt, puddleAt, endAt} = leak.beat;
     const starts = [0, flowAt, puddleAt, endAt];
     const staged = steps.map((step, i) => ({
-        ...step, duration: (starts[i + 1] - starts[i]) / 20, faces: [[0, leak.faces[i]]]
+        ...step, duration: (starts[i + 1] - starts[i]) / 20
     }));
     if (end > endAt) staged.push({clip: 'idle', tempo: 1, faces: [], duration: (end - endAt) / 20});
     return staged;

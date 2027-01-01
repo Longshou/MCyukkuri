@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.action.HopPick;
 import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -125,7 +126,7 @@ public final class KotatsuLife {
         float burn = KotatsuRules.burn(output);
         if (burn > 0) entity.life().burnNutrition(burn);
         if (ripe) {
-            if (KotatsuRules.eatsOwn(entity.life().nutrition(), temper.patient()) && !entity.life().isSleeping()
+            if (!frightened() && KotatsuRules.eatsOwn(entity.life().nutrition(), temper.patient()) && !entity.life().isSleeping()
                     && entity.life().canEat() && entity.life().beginMeal(stew(KotatsuRules.Way.EATEN), null, false)) pot(entity).take();
         } else if (!entity.coldStiff() && KotatsuRules.cooks(cooked > 0, entity.life().nutrition(), temper.selfish())) {
             entity.life().burnNutrition(KotatsuRules.STEW_COST / KotatsuRules.GROW_SECONDS);
@@ -182,6 +183,11 @@ public final class KotatsuLife {
             }
             @Override public Vec3 at() { return potAt(); }
         };
+    }
+    /** While the fright of something lasts, as of a hand that hurt her, she has no thought for her pot. */
+    private boolean frightened() {
+        var feeling = entity.mind().feeling();
+        return feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
     }
     private void emptied() {
         eater = null;

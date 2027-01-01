@@ -116,6 +116,7 @@ public interface YukkuriView {
     String getExpressionId();
     long getExpressionStartTick();
     long leakTraceAt();
+    long leakFlowAt();
     String identityTranslationKey();
     String outlookId();
     CompoundTag moodReadout();

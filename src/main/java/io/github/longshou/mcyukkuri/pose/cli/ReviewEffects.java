@@ -69,9 +69,6 @@ final class ReviewEffects {
         var beat = result.beat();
         if (beat == null) return out;
         out.add("beat", new Gson().toJsonTree(beat));
-        var faces = new JsonArray();
-        for (long tick : new long[]{beat.start(), beat.flowAt(), beat.puddleAt()}) faces.add(beat.face(tick));
-        out.add("faces", faces);
         out.addProperty("puddleReach", ExcitedLeak.puddleReach(beat.width()));
         out.addProperty("sweatUntil", beat.puddleAt() + EmoteCue.SWEAT_TICKS);
         var opacity = new JsonArray();

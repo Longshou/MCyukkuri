@@ -268,11 +268,12 @@ def build_entries(catalog, items):
 
     for ident, (source, captions) in MOMENTS.items():
         row = authored[source] if source else dict(loop=False, steps=[
-            dict(clip=clip, tempo=1, intensity=1, faces=[])
-            for clip in ('startle', 'brace', 'idle')])
+            dict(clip=clip, tempo=1, intensity=1, faces=[[0, face]])
+            for clip, face in (('startle', 'surprise'), ('brace', 'teary'), ('idle', 'side_teary'))])
         steps = [dict(step, caption=caption) for step, caption in zip(row['steps'], captions, strict=True)]
-        leak_faces = ('leak_startle', 'leak_flow', 'side_teary') if not source else ()
-        variants = compatible_models(models, faces, steps, leak_faces)
+        variants = compatible_models(models, faces, steps)
+        if not source:  # a form whose leak starts below its mouth card has no layer to show
+            variants = [model for model in variants if (ASSETS/f'textures/props/leak/{model}_stream.png').is_file()]
         assert variants, ident
         entry = dict(id=ident, category='performances', tag='look-only', title=title('showcase', ident),
                      variants=variants, steps=steps, loop=row['loop'], moment=source,

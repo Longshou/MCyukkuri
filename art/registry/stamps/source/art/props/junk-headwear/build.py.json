@@ -29,16 +29,16 @@
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "placement-fit": "11ab067ff0dde064",
+    "placement-fit": "a3c30be6e0cc2354",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "794045e65c7ee003",
+    "rare-forms": "c459bb8878db2287",
     "subspecies": "a7b87bd84e03ce7b"
   },
   "ledger": {
     "path": "art/props/junk-headwear/provenance.json",
     "kind": "provenance",
-    "blob": "24027e3b341e0509e911f61b515f51c1a182f33b",
-    "inputs_digest": "a8615447a00e3ad5aba841c12b52f8403fba273f8fc274ef93720df589196b9f",
+    "blob": "74f219791898ddcd457d613385a96c74d39ea1fa",
+    "inputs_digest": "f5058334f771ff8a5f6ab5e1061e11c027a9fa34d32565f498a6a2a40c44e05e",
     "outputs_digest": "8415800869850c61ec0e3b0ceb5f4c77b55eee5e5dcc79d018f07b14bf82543c"
   }
 }

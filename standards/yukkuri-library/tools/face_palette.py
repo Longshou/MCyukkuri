@@ -116,7 +116,7 @@ TEAR_GLINT = SCLERA                  # #fff8e9
 TEAR_PALETTE = (TEAR_OUTLINE, TEAR_FILL, TEAR_GLINT)
 TIRED_LINE = EYE_LIGHT                # #c49e7a — the line under the eyes of a mother after a birth
 
-# Sugar-water leak stream (derived leak_startle / leak_flow)
+# Sugar-water leak stream (the layers leak_spurt / leak_stream)
 LEAK_CORE = (248, 236, 160, 255)     # #f8eca0
 LEAK_EDGE = (158, 124, 58, 255)      # #9e7c3a
 LEAK_SHINE = (255, 255, 244, 255)    # #fffff4

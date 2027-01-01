@@ -119,6 +119,11 @@ public final class ThreatReaction {
     /** A struck flight on a lead that pulled the runner up short: the stance is judged again with no way out (see StruckResponse). */
     public boolean heldBack() { return response.heldBack(); }
     public boolean fightingBack() { return response.fighting(); }
+    /** Out of the hand that crushed it: how it bore the bruises there is over, and what defied {@code holder} is only fright now (OwnerHandReaction). */
+    public void outOfCrushingHand(LivingEntity holder) {
+        response.outOfHand(holder);
+        y.setPanicTicks(0);
+    }
     public UUID fightingOpponent() { return response.fightingOpponent(); }
     public boolean seesThreat() { return perceived() != null; }
     public YukkuriAction stanceAction() { return response.action(); }

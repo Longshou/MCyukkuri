@@ -393,8 +393,6 @@ def build(player_entries=None):
         partner = e.get('partner') or {}
         clip_set = {s['clip'] for s in steps} | {s['clip'] for s in partner.get('steps', [])} | ({partner['clip']} if partner.get('clip') else set())
         face_set = {f for s in steps for _, f in s['faces']} | {f for s in partner.get('steps', []) for _, f in s.get('faces', [])}
-        if e.get('leak'):
-            face_set |= {'leak_startle', 'leak_flow', 'side_teary'}
         showcases[sid] = dict(name=name_of('showcase', sid), desc=desc_of('showcase', sid), row=e.get('moment'), steps=steps,
                               clips=sorted(clip_set), faces=sorted(face_set), loop=bool(e.get('loop')),
                               seconds=round(sum(s['seconds'] for s in steps), 3),

@@ -473,7 +473,7 @@ public final class Encounter {
         var feeling = body.mind().feeling();
         return !body.isPanicking() && !body.fleeing() && !body.isOnFire()
                 && body.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
-                && !body.mind().nonYukkuri() && body.mind().leakFace().isEmpty()
+                && !body.mind().nonYukkuri() && !body.mind().leaking()
                 && !body.body().dying() && !body.body().weak() && body.aftermathDrain() == 0 && !body.malnourished()
                 && body.life().weakness() < YukkuriLife.WEAKNESS_WARNING
                 && !body.body().condition().needsPainExpression()
