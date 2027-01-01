@@ -71,7 +71,7 @@ TOUCH, LEAN, LET = 5.35, 7.7, 11.3
 CLIPS['shy_lean'] = row('怯怯靠上去：挪一步停一停，缩回来，碰一下，再整个贴上', D, [[0, 3.35, 'shy_peek'], [3.35, 7.45, 'holding_tears'], [7.45, 9.5, 'teary_smile'], [9.5, EASED, 'closed_smile']],
     dict(height_keys=[[.5, .95], [.9, .97], [1.5, .94], [2.0, 1.03], [2.6, .97], [3.1, 1.07], [3.5, .9], [4.3, .95], [4.8, 1.0], [TOUCH, 1.13], [5.6, 1.1], [5.9, .9], [6.7, .96], [7.1, 1.0], [LEAN, 1.1], [8.4, 1.03], [8.9, 1.13], [9.4, 1.03], [9.9, 1.12], [10.5, 1.05], [LET, 1.05], [11.9, 1.0]],
          pitch_keys=[[.5, -7], [1.1, -6], [2.0, 5], [2.4, 0], [3.1, 8], [3.5, -9], [4.4, -5], [4.9, 2], [TOUCH, 7], [5.6, 6], [5.9, -8], [6.8, 4], [LEAN, 6], [10.9, 4], [11.9, 0]],
-         yaw_keys=[[.3, 0], [.6, -26], [1.1, -14], [1.6, 0], [3.2, 0], [3.5, -34], [4.4, -26], [4.9, -6], [5.6, -6], [5.9, -20], [6.8, 0], [LEAN, -24], [8.4, -14], [8.9, -28], [9.4, -14], [9.9, -28], [10.5, -24], [LET, -24], [11.9, 0]],
+         yaw_keys=[[.3, 0], [.6, -26], [1.1, -14], [1.6, 0], [3.2, 0], [3.5, -34], [4.4, -26], [4.9, -6], [5.6, -6], [5.9, -20], [6.8, -8], [LEAN, -46], [8.4, -36], [8.9, -50], [9.4, -36], [9.9, -50], [10.5, -45], [LET, -45], [11.9, 0]],
          roll_keys=[[7.1, 0], [LEAN, -7], [8.4, -3], [8.9, -8], [9.4, -3], [9.9, -8], [10.5, -7], [LET, -7], [11.9, 0]],
          reach_keys=[[3.3, 0], [3.52, -.2], [4.6, -.2], [5.2, 0], [5.6, 0], [5.92, -.1], [6.9, -.1], [7.6, 0]],
          hops=[[1.05, 1.15, 1.4, 1.5, .09, .5], [2.2, 2.3, 2.52, 2.62, .09, .5], [3.28, 3.34, 3.52, 3.62, .05, .4], [5.64, 5.7, 5.9, 6.0, .06, .4]]),
@@ -81,7 +81,7 @@ CLIPS['shy_lean'] = row('怯怯靠上去：挪一步停一停，缩回来，碰�
     lore=USER+'Project design: two small steps, courage lost, one quick touch of the brow, back to see whether that was allowed, and only then its whole weight on her cheek. The body itself moves only between step and stepped and between step_again and stepped_again, by `travel` (its own heights) each time.', triggers=['orphan: the first nuzzle, the child'])
 CLIPS['shy_lean_met'] = row('等它靠过来：放低身子、侧过脸，贴上后轻轻回压', D, [[0, LEAN, 'quiet_content'], [LEAN, EASED, 'closed_smile']],
     dict(height_keys=[[.6, 1.03], [1.3, .99], [2.6, 1.02], [3.6, 1.0], [4.7, .9], [TOUCH, .905], [5.6, .89], [6.4, .905], [7.2, .9], [8.1, .885], [9.0, .91], [9.9, .89], [10.8, .915], [LET, .92], [12.0, 1.02]],
-         pitch_keys=[[.6, -3], [3.6, -4], [4.7, -9], [LEAN, -9], [LET, -8], [12.0, 0]], yaw_keys=[[3.6, 0], [4.7, 20], [7.2, 20], [LEAN, 16], [8.9, 21], [9.9, 15], [10.8, 19], [LET, 18], [12.0, 0]],
+         pitch_keys=[[.6, -3], [3.6, -4], [4.7, -9], [LEAN, -9], [LET, -8], [12.0, 0]], yaw_keys=[[3.6, 0], [4.7, 24], [7.2, 24], [LEAN, 22], [8.9, 28], [9.9, 21], [10.8, 26], [LET, 24], [12.0, 0]],
          roll_keys=[[7.3, 0], [8.1, -5], [LET, -5], [12.0, 0]]),
     requires=WILD, markers={'offer': 4.7}, lore=USER+'The grown one under shy_lean, on the same clock: she does nothing to it, only comes down, turns her cheek and keeps still, so that the step is its own.', triggers=['orphan: the first nuzzle, the grown one'])
 
