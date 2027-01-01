@@ -12,18 +12,23 @@ final class OrphanBalanceTest {
 
     @Test void adultAnswersByNeedsAndCharacter() {
         var kind = temp(60, 95, 65, 80, 70);
-        // caring = ramp(7*58 + 3*55, 270, 730) = 0.654; willingToGive = ramp(0.654, 0.45, 0.85) = 0.511 (middle).
-        var middle = temp(50, 58, 50, 55, 50);
-        // caring = ramp(7*35 + 3*20, 270, 730) = 0.076 (willingToGive=0); selfish = ramp(7*65 + 3*25, 270, 730) = 0.565 (< TOP16).
+        // caring = ramp(7*65 + 3*60, 270, 730) = 0.793 -> willingToGive = 0.859; ownNeed(nut=42,3,25,false) = 0.771 (|diff|=0.088).
+        var torn = temp(55, 65, 55, 60, 60);
+        // caring = 0.076 (willingToGive=0), selfish = 0.565 (< TOP8) -> ordinary IGNORE (walks past without looking).
         var cold = temp(50, 35, 55, 20, 75);
+        // mild refusal: caring = ramp(364+150, 270, 730) = 0.530 -> willingToGive = 0.201 in [0.20, 0.25), bold >= 55.
+        var brisk = temp(50, 52, 65, 50, 55);
         var selfish = temp(50, 10, 60, 20, 20);
 
         assertEquals(OrphanBalance.AdultAnswer.GO_STRAIGHT,
                 OrphanBalance.weighAdult(new OrphanBalance.AdultInputs(kind, 85, 0, 10, false, false, true, true)));
-        assertEquals(OrphanBalance.AdultAnswer.WEIGH,
-                OrphanBalance.weighAdult(new OrphanBalance.AdultInputs(middle, 60, 2, 15, false, false, true, true)));
-        assertEquals(OrphanBalance.AdultAnswer.REFUSE_MILD,
+        var tornIn = new OrphanBalance.AdultInputs(torn, 42, 3, 25, false, false, false, true);
+        assertTrue(OrphanBalance.ownNeedScore(tornIn) >= 0.50);
+        assertEquals(OrphanBalance.AdultAnswer.WEIGH, OrphanBalance.weighAdult(tornIn));
+        assertEquals(OrphanBalance.AdultAnswer.IGNORE,
                 OrphanBalance.weighAdult(new OrphanBalance.AdultInputs(cold, 80, 0, 10, false, false, true, true)));
+        assertEquals(OrphanBalance.AdultAnswer.REFUSE_MILD,
+                OrphanBalance.weighAdult(new OrphanBalance.AdultInputs(brisk, 80, 0, 10, false, false, true, true)));
         assertEquals(OrphanBalance.AdultAnswer.REFUSE_HARD,
                 OrphanBalance.weighAdult(new OrphanBalance.AdultInputs(selfish, 80, 0, 10, false, false, true, true)));
         // Predator kind never puffs (E10): hard edge becomes mild refusal.
@@ -34,13 +39,15 @@ final class OrphanBalanceTest {
                 OrphanBalance.weighAdult(new OrphanBalance.AdultInputs(kind, 32, 2, 10, false, false, false, true)));
     }
 
-    @Test void weighAfterLookResolvesDecisively() {
+    @Test void weighAfterLookIsNeverAPreludeToRefusal() {
         var kind = temp(60, 92, 60, 80, 70);
-        var cold = temp(50, 20, 40, 25, 45);
+        var strained = temp(55, 78, 55, 75, 55);
         assertEquals(OrphanBalance.AdultAnswer.GO_STRAIGHT,
                 OrphanBalance.weighAfterLook(new OrphanBalance.AdultInputs(kind, 80, 1, 10, false, false, true, true), 0.1));
-        var coldRes = OrphanBalance.weighAfterLook(new OrphanBalance.AdultInputs(cold, 35, 2, 60, false, false, false, true), 0.9);
-        assertNotEquals(OrphanBalance.AdultAnswer.WEIGH, coldRes);
+        var strainedRes = OrphanBalance.weighAfterLook(new OrphanBalance.AdultInputs(strained, 35, 3, 75, false, false, false, true), 0.0);
+        assertNotEquals(OrphanBalance.AdultAnswer.WEIGH, strainedRes);
+        assertNotEquals(OrphanBalance.AdultAnswer.REFUSE_MILD, strainedRes);
+        assertNotEquals(OrphanBalance.AdultAnswer.REFUSE_HARD, strainedRes);
     }
 
     @Test void childrenOnLeftMatchesYawFrame() {

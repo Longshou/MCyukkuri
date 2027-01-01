@@ -53,7 +53,7 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
 
     private enum Mode {
         NONE, LONE_SOB, TRAIL_STOP, WEIGH, REFUSE_MILD, REFUSE_HARD, HOPE_FALLS,
-        TROT_AWAY, NUZZLE, SNIFF, SIBLING_HOP, SIBLING_HIDE, SIBLING_PUSH
+        TROT_AWAY, NUZZLE, SNIFF, SIBLING_GREET, ORPHAN_ANSWER_GREET, SIBLING_HIDE, SIBLING_PUSH
     }
 
     private final YukkuriEntity body;
@@ -191,6 +191,28 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
         pendingMode = Mode.WEIGH;
         pendingPeer = orphan.getUUID();
         body.drive().urgent();
+    }
+
+    /** Ordinary passing-by outcome: adult neither turns nor hesitates; a seeing orphan notices and is disappointed. */
+    public void ignoreOrphan(YukkuriEntity orphan) {
+        GameplayLog.event(body, DOMAIN, "ignored orphan={}", orphan.getUUID());
+        if (orphan.isAlive() && Senses.sees(orphan, body)) {
+            orphan.component(YukkuriComponents.ORPHAN).sawIgnored(body);
+        }
+    }
+
+    /** Called when an orphan notices an adult passing by without turning to look at it. */
+    public void sawIgnored(YukkuriEntity adult) {
+        if (!(body.level() instanceof ServerLevel level)) return;
+        long now = level.getGameTime();
+        int cooldown = OrphanBalance.disappointmentTicks(body.life().personality().temperament());
+        refusedUntil.put(adult.getUUID(), now + cooldown);
+        GameplayLog.event(body, DOMAIN, "ignored_seen by={} cooldown={}", adult.getUUID(), cooldown);
+        if (!active()) {
+            pendingMode = Mode.HOPE_FALLS;
+            pendingPeer = adult.getUUID();
+            body.drive().urgent();
+        }
     }
 
     /** Queue mild ({@code sulk}) or hard ({@code puff}, never predator) refusal and let a seeing orphan react. */
@@ -333,7 +355,7 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
             case WEIGH, REFUSE_MILD, REFUSE_HARD -> Math.min(OrphanBalance.MAX_ADULT_OFFER_WEIGHT, 46.0 + 10.0 * temp.willingToGive());
             case NUZZLE -> 50.0;
             case SNIFF -> 44.0;
-            case SIBLING_HOP, SIBLING_HIDE, SIBLING_PUSH -> 42.0;
+            case SIBLING_GREET, ORPHAN_ANSWER_GREET, SIBLING_HIDE, SIBLING_PUSH -> 42.0;
             case NONE -> 0.0;
         };
     }
@@ -400,7 +422,34 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
                     return abortBegin();
                 }
             }
-            case SIBLING_HOP -> startSolo("joy_hop", null, now);
+            case SIBLING_GREET -> {
+                if (!(target != null && level.getEntity(target) instanceof YukkuriEntity orphan) || !orphan.isAlive()) {
+                    return abortBegin();
+                }
+                // Classic yukkuri greeting (ゆっくりしていってね), quiet: one greeting, not a chorus.
+                body.social().startGreeting(orphan, "welcome");
+                if (!orphan.component(YukkuriComponents.ORPHAN).active()
+                        && orphan.life().personality().temperament().caring() >= Temperament.LOW35) {
+                    var o = orphan.component(YukkuriComponents.ORPHAN);
+                    o.pendingMode = Mode.ORPHAN_ANSWER_GREET;
+                    o.pendingPeer = body.getUUID();
+                    orphan.drive().urgent();
+                }
+                clipId = "greet";
+                clipStart = now;
+                clipLength = Math.max(20, ClipMarkers.of(body.subspecies().assetId(), "greet").ceilTicks());
+                SurfaceApproach.halt(body);
+            }
+            case ORPHAN_ANSWER_GREET -> {
+                if (!(target != null && level.getEntity(target) instanceof YukkuriEntity greeter) || !greeter.isAlive()) {
+                    return abortBegin();
+                }
+                body.social().answerGreeting(greeter, "greet", "welcome");
+                clipId = "greet";
+                clipStart = now;
+                clipLength = Math.max(20, ClipMarkers.of(body.subspecies().assetId(), "greet").ceilTicks());
+                SurfaceApproach.halt(body);
+            }
             case SIBLING_HIDE -> {
                 startSolo("waddle", "confused_small", now);
                 if (target != null && level.getEntity(target) instanceof YukkuriEntity parent) {
@@ -507,7 +556,7 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
             case TROT_AWAY, SIBLING_HIDE -> tickMoveAway();
             case NUZZLE -> tickNuzzle(level, now);
             case SNIFF -> tickSniff(level, now);
-            case SIBLING_HOP, SIBLING_PUSH -> tickSimpleClip();
+            case SIBLING_GREET, ORPHAN_ANSWER_GREET, SIBLING_PUSH -> tickSimpleClip();
             case NONE -> Step.DONE;
         };
     }
@@ -568,7 +617,7 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
                     body.drive().urgent();
                 } else {
                     weighTargetId = null;
-                    refuseOrphan(orphan, after == OrphanBalance.AdultAnswer.REFUSE_HARD);
+                    ignoreOrphan(orphan);
                 }
             }
             return Step.DONE;
@@ -653,7 +702,7 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
             var reply = OrphanBalance.weighSibling(body.life().personality().temperament(), body.life().nutrition());
             GameplayLog.event(body, DOMAIN, "sibling reply={} orphan={}", reply, orphan.getUUID());
             switch (reply) {
-                case ACCEPT -> { pendingMode = Mode.SIBLING_HOP; pendingPeer = orphan.getUUID(); }
+                case ACCEPT -> { pendingMode = Mode.SIBLING_GREET; pendingPeer = orphan.getUUID(); }
                 case HIDE -> {
                     UUID parent = body.family().mother() != null ? body.family().mother() : body.family().father();
                     if (parent != null) { pendingMode = Mode.SIBLING_HIDE; pendingPeer = parent; }

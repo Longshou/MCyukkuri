@@ -10,7 +10,7 @@ import java.util.UUID;
  * eating, drinking, sleep, fleeing, play and roaming. Zero Minecraft imports so every rule is unit-tested directly.
  */
 public final class OrphanBalance {
-    public enum AdultAnswer { GO_STRAIGHT, WEIGH, REFUSE_MILD, REFUSE_HARD }
+    public enum AdultAnswer { GO_STRAIGHT, WEIGH, IGNORE, REFUSE_MILD, REFUSE_HARD }
     public enum SiblingReply { ACCEPT, HIDE, PUSH, WATCH }
 
     /** Inputs a grown one weighs when it sees or hears an orphan. */
@@ -49,40 +49,51 @@ public final class OrphanBalance {
     private OrphanBalance() {}
 
     /**
-     * How a grown one answers noticing an orphan.
-     * Predators never puff (E10: hard refusal drops to mild refusal for predators).
+     * How strongly the grown one's own needs (hunger, own children, mood, short food) pull against taking on another mouth.
      */
-    public static AdultAnswer weighAdult(AdultInputs in) {
-        if (!in.seesOrHears() || in.weak()) return AdultAnswer.REFUSE_MILD;
-        var t = in.temperament();
-        double give = t.willingToGive();
-        boolean hardEdge = t.selfish() >= Temperament.TOP16
-                || (in.livingChildren() > 0 && in.nutrition() < HARD_REFUSE_NUTRITION)
-                || in.unease() >= HARD_REFUSE_UNEASE;
-        if (hardEdge) return in.predator() ? AdultAnswer.REFUSE_MILD : AdultAnswer.REFUSE_HARD;
-        if (give < 0.25) return AdultAnswer.REFUSE_MILD;
-        boolean tornContext = in.livingChildren() > 0 || in.nutrition() < 65f || !in.foodNear();
-        if (give < 0.72 && tornContext) return AdultAnswer.WEIGH;
-        return AdultAnswer.GO_STRAIGHT;
+    public static double ownNeedScore(AdultInputs in) {
+        double hungry = clamp01((65.0 - in.nutrition()) / 40.0);
+        double kids = Math.min(3, Math.max(0, in.livingChildren())) / 3.0;
+        double mood = clamp01(in.unease() / 100.0);
+        double shortFood = in.foodNear() ? 0.0 : 0.15;
+        return clamp01(0.45 * hungry + 0.30 * kids + 0.25 * mood + shortFood);
     }
 
     /**
-     * Final answer once {@code torn_look} finishes: resolves decisively from kindness, hunger, children, food and mood
-     * so the adult never loops undecided.
+     * How a grown one answers noticing an orphan (user 01-01): most who do not want it simply pass by ({@link AdultAnswer#IGNORE});
+     * a plain refusal is one short turn away; {@link AdultAnswer#WEIGH} ({@code torn_look}) is ONLY for one who is truly torn
+     * (kindness and own need both high and close together), and never serves as a prelude to a refusal.
+     * Predators never puff (E10).
+     */
+    public static AdultAnswer weighAdult(AdultInputs in) {
+        if (!in.seesOrHears() || in.weak()) return AdultAnswer.IGNORE;
+        var t = in.temperament();
+        double give = t.willingToGive();
+        double need = ownNeedScore(in);
+        boolean hardEdge = t.selfish() >= Temperament.TOP8
+                || (in.livingChildren() > 0 && in.nutrition() < HARD_REFUSE_NUTRITION)
+                || in.unease() >= HARD_REFUSE_UNEASE;
+        if (hardEdge) return in.predator() ? AdultAnswer.REFUSE_MILD : AdultAnswer.REFUSE_HARD;
+        if (give >= 0.65 && need >= 0.50 && Math.abs(give - need) <= 0.20) return AdultAnswer.WEIGH;
+        if (give >= 0.50 && need < 0.65) return AdultAnswer.GO_STRAIGHT;
+        if (give >= 0.25 && need < 0.45) return AdultAnswer.GO_STRAIGHT;
+        if (give < 0.20) return AdultAnswer.IGNORE;
+        if (give < 0.35 && in.temperament().boldness() >= 55) return AdultAnswer.REFUSE_MILD;
+        return AdultAnswer.IGNORE;
+    }
+
+    /**
+     * Final answer once {@code torn_look} finishes: never a prelude to a refusal — resolves to {@link AdultAnswer#GO_STRAIGHT}
+     * unless real urgent need pushed the adult to pass by ({@link AdultAnswer#IGNORE}).
      */
     public static AdultAnswer weighAfterLook(AdultInputs in, double roll) {
-        var t = in.temperament();
-        double score = 0.55 * t.willingToGive()
-                + 0.22 * clamp01((in.nutrition() - 25.0) / 60.0)
-                + (in.foodNear() ? 0.14 : -0.10)
-                - 0.14 * Math.min(3, Math.max(0, in.livingChildren()))
-                - 0.20 * clamp01(in.unease() / 100.0)
-                + 0.18 * (Math.clamp(roll, 0.0, 1.0) - 0.5);
-        if (score >= 0.42) return AdultAnswer.GO_STRAIGHT;
-        if (!in.predator() && (t.selfish() >= Temperament.TOP35 || (in.livingChildren() > 0 && in.nutrition() < HARD_REFUSE_NUTRITION))) {
-            return AdultAnswer.REFUSE_HARD;
+        double give = in.temperament().willingToGive();
+        double need = ownNeedScore(in);
+        if (in.weak() || in.nutrition() < HARD_REFUSE_NUTRITION || in.unease() >= HARD_REFUSE_UNEASE) {
+            return AdultAnswer.IGNORE;
         }
-        return AdultAnswer.REFUSE_MILD;
+        return give + 0.12 * (Math.clamp(roll, 0.0, 1.0) - 0.5) >= need - 0.18
+                ? AdultAnswer.GO_STRAIGHT : AdultAnswer.IGNORE;
     }
 
     /** Whether a grown one's living children lie to her left (so {@code torn_look_left} matches where they stand). */

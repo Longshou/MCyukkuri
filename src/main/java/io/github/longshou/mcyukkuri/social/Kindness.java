@@ -222,6 +222,12 @@ public final class Kindness {
                         GameplayLog.event(giver, "kindness", "response=WEIGH act={} peer={}", request, target.getUUID());
                         return false;
                     }
+                    case IGNORE -> {
+                        cooldown = GIVER_REST;
+                        giver.component(YukkuriComponents.ORPHAN).ignoreOrphan(target);
+                        GameplayLog.event(giver, "kindness", "response=IGNORE act={} peer={}", request, target.getUUID());
+                        return false;
+                    }
                     case REFUSE_MILD, REFUSE_HARD -> {
                         cooldown = GIVER_REST;
                         giver.component(YukkuriComponents.ORPHAN).refuseOrphan(target, answer == OrphanBalance.AdultAnswer.REFUSE_HARD);

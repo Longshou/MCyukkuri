@@ -720,8 +720,17 @@ public final class MindLife {
         if ((felt == null && !feeling.fading() || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.fading())
                 && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0 && BanditLook.restCondition(entity) == null) return tearyFace();
         if (felt != null) return felt;
-        if (unease >= DISTRESS && "neutral".equals(fallback)) return tearyFace();
+        if ("neutral".equals(fallback)) {
+            if (unease >= DISTRESS) return tearyFace();
+            if (lossLoad > 0f || lonely || aloneness() > 0f) return sorrowRestFace();
+        }
         return fallback;
+    }
+    /** Resting/walking face for any grieving or lonely body so it never snaps back to neutral between clips. */
+    private String sorrowRestFace() {
+        if (entity.life().isSleeping()) return StateOverrides.face("sleep.teary");
+        if (edge()) return "glazed_teary";
+        return aloneness() >= .4f || unease >= UNEASY || lossLoad >= 25f ? "teary" : "holding_tears";
     }
     /** The tearful resting face: eyes stay closed while asleep; awake on the edge of breaking it is the glazed one. */
     private String tearyFace() { return entity.life().isSleeping() ? StateOverrides.face("sleep.teary") : edge() ? "glazed_teary" : "teary"; }
