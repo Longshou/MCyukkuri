@@ -98,6 +98,14 @@ class FlightCourseTest {
         assertEquals(Double.NEGATIVE_INFINITY, FlightCourse.landingAfter(0, 64, 0, 1, 0, adult, (x,z) -> 60.99));
     }
 
+    @Test void aBodyPerchedPastAnEdgeMayStepWhileItsSoleStaysButNotStepOff() {
+        // A column four blocks high ending at x=0; the body's middle hangs .39 past it, its .8 wide sole still on by .01.
+        DoubleBinaryOperator floor = (x, z) -> x < 0 ? 68 : 64;
+        assertFalse(FlightCourse.leadsOff(.39, 68, 0, .33, 0, 3, floor, () -> true), "the way back");
+        assertTrue(FlightCourse.leadsOff(.39, 68, 0, .45, 0, 3, floor, () -> false), "past the last of the sole");
+        assertTrue(FlightCourse.leadsOff(-.2, 68, 0, .1, 0, 3, floor, () -> true), "a body on its middle never walks out over the drop");
+    }
+
     @Test void aSafeFarBankDoesNotHideAHoleOrFluidInTheMiddle() {
         for (double bottom : new double[]{-60, Double.NEGATIVE_INFINITY}) {
             assertEquals(Double.NEGATIVE_INFINITY, FlightCourse.landingAfter(0, 64, 0, 3, 0, 3,

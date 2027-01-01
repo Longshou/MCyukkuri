@@ -194,4 +194,10 @@ class AbilityMathTest {
         assertEquals(.80, v.hopHeight(), EPS);
         assertEquals(1.00, v.hopReach(), EPS);
     }
+    @Test void aSmallYoungWalksDownTheStepItWalkedUp() {
+        double tiny = AbilityMath.safeDrop(.31, .25, .23, false);
+        assertTrue(tiny < AbilityMath.BLOCK_STEP);
+        assertEquals(AbilityMath.BLOCK_STEP, AbilityMath.walkDrop(tiny), 1e-9);
+        assertEquals(2.9, AbilityMath.walkDrop(2.9), 1e-9);
+    }
 }

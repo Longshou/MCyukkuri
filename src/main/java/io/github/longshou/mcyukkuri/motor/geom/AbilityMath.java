@@ -142,6 +142,13 @@ public final class AbilityMath {
         return new Charge(CHARGE_LOW * hopHeight * might, CHARGE_HIGH * hopHeight * might, CHARGE_REACH * hopReach * might);
     }
 
+    /** The full block every body here walks up on its own. */
+    public static final double BLOCK_STEP = 1.0;
+
+    /** The drop a walking route may hold: the body's safe drop, never under the block it steps up. Coming down one does no
+     *  harm, and a small young refused it stayed up on the first step it had climbed. */
+    public static double walkDrop(double safeDrop) { return Math.max(BLOCK_STEP, safeDrop); }
+
     /** Safe vertical ledge drop (blocks) this body can survive without fall damage: scales with size and hop/climb agility, reduced for young, capped at vanilla's 3-block fall line. */
     public static double safeDrop(double size, double hopHeight, double climbRise, boolean adult) {
         double base = 1.9 * Math.max(0.0, size) + 0.75 * Math.max(0.0, hopHeight) + 0.75 * Math.max(0.0, climbRise);

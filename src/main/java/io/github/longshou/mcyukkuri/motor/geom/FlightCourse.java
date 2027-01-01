@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.motor.geom;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleBinaryOperator;
 
 /** Escape geometry, independent of the world and navigation lookup. */
@@ -97,6 +98,16 @@ public final class FlightCourse {
     /** A touching neighbour may remain in the destination box only while the centres separate. */
     public static boolean clearsNeighbour(boolean overlapsNow, double awayX, double awayZ, double dx, double dz) {
         return overlapsNow && 2 * (awayX * dx + awayZ * dz) + dx * dx + dz * dz > 0;
+    }
+
+    /**
+     * Whether a step leads over an edge the body does not take. A body whose middle already hangs past one, held up by part of its
+     * sole, has that drop under every step it could try, the way back included: it is held to its sole instead.
+     */
+    public static boolean leadsOff(double x, double y, double z, double endX, double endZ, double safeDrop,
+                                   DoubleBinaryOperator dryFloor, BooleanSupplier soleStays) {
+        if (Double.isFinite(landingAfter(x, y, z, endX, endZ, safeDrop, dryFloor))) return false;
+        return Double.isFinite(landingAfter(x, y, z, x, z, safeDrop, dryFloor)) || !soleStays.getAsBoolean();
     }
 
     /** Follow the supporting surface across the segment. A missing or wet landing has height -infinity. */

@@ -178,8 +178,8 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
     /** The highest bank or ledge it can strain over by a hop and a hook of the braid (see {@link AbilityMath#scrambleRise}). */
     public double scrambleRise() { return AbilityMath.scrambleRise(hopHeight, climbRise); }
 
-    /** Safe vertical ledge drop (blocks) for this body (see {@link AbilityMath#safeDrop}); less for young. */
-    public double safeDrop(boolean adult) { return AbilityMath.safeDrop(scale, hopHeight, climbRise, adult); }
+    /** Safe vertical ledge drop (blocks) for this body (see {@link AbilityMath#safeDrop}); less for young, never under one step. */
+    public double safeDrop(boolean adult) { return AbilityMath.walkDrop(AbilityMath.safeDrop(scale, hopHeight, climbRise, adult)); }
 
     public double runningReach(double groundSpeed, double rise) {
         return ArcSolver.runningReach(hopHeight, hopReach, groundSpeed, rise, hopSpeed);

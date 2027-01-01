@@ -26,6 +26,7 @@ import io.github.longshou.mcyukkuri.motor.surface.CollisionBoxes;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.function.DoubleBinaryOperator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -222,16 +223,26 @@ public final class SurfaceApproach {
 
     /** Survey each leg from the previous real sole height, even when the path finder rounds a node to a whole block. */
     private static double retreatLanding(YukkuriEntity actor, Vec3 from, Vec3 to, double drop) {
+        return FlightCourse.landingAfter(from.x, from.y, from.z, to.x, to.z, drop, dryFloors(actor, from, to, drop));
+    }
+
+    private static DoubleBinaryOperator dryFloors(YukkuriEntity actor, Vec3 from, Vec3 to, double drop) {
         double top = Math.max(from.y, to.y);
-        return FlightCourse.landingAfter(from.x, from.y, from.z, to.x, to.z, drop,
-                (x, z) -> dryLanding(actor, x, z, top, from.y - drop));
+        return (x, z) -> dryLanding(actor, x, z, top, from.y - drop);
     }
 
     public static boolean canSteerOver(YukkuriEntity actor, Vec3 to) {
         var from = actor.position();
         double drop = safeDrop(actor);
         double landing = retreatLanding(actor, from, to, drop);
-        return from.y + actor.fallDistance - landing <= drop;
+        return from.y + actor.fallDistance - landing <= drop
+                || !Double.isFinite(landing) && actor.onGround() && !leadsOff(actor, from, to, drop);
+    }
+
+    /** {@link FlightCourse#leadsOff} for this body: on its perch a step keeps the sole on something and puts no more of it over water. */
+    private static boolean leadsOff(YukkuriEntity actor, Vec3 from, Vec3 to, double drop) {
+        return FlightCourse.leadsOff(from.x, from.y, from.z, to.x, to.z, drop, dryFloors(actor, from, to, drop),
+                () -> supportedStep(actor, to, wetArea(actor, from, false), true, true));
     }
 
     public static boolean safeRetreatStep(YukkuriEntity actor, Vec3 from, Vec3 to) {
@@ -245,7 +256,7 @@ public final class SurfaceApproach {
     public static boolean stopsAtEdge(YukkuriEntity actor, Vec3 from, Vec3 to) {
         if (actor.profile().aquatic() || actor.profile().amphibious()) return false;
         double drop = Math.max(safeDrop(actor), actor.getMaxFallDistance());
-        if (Double.isFinite(retreatLanding(actor, from, to, drop))) return false;
+        if (!leadsOff(actor, from, to, drop)) return false;
         // A hull lies on the water: stepping down onto it is boarding, not falling in.
         if (!actor.level().getEntitiesOfClass(PlacedHatEntity.class, actor.getBoundingBox().move(to.subtract(from)).inflate(.5, drop, .5))
                 .isEmpty()) return false;
