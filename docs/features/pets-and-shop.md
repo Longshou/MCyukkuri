@@ -23,7 +23,7 @@
   - **挑食娇惯**（`picky`）：在既有 `Taste` 上提高挑剔偏移，开始拒吃原本接受的普通粮。
   - **顶嘴嚣张**（`defiant`）：对饲主鼓脸噗咕（`puffsAtOwner`），并在有人看着时偶尔自吹炫耀。
   - **霸道宠坏**（`bully`）：占食盆时会鼓脸并轻轻推开靠近的同伴（复用 `GroupInteractionGoal.shove`）。
-- **挽回途径**（仍只推回同一组既有数值）：一致家规与管教（`PetLife.disciplined`）、不奖励吵闹（拒绝或忽视多余零食／饱食索要触发 `demandDenied`：服从 +1、自制 +1、舌肥 −1）、夸奖克制习惯（`PetCare.praise` 额外加自制 +1 与降舌肥），以及连续不喂超量甜食的平静日子（跨日触发 `recoverCalmDay`：舌肥回落、友善自制与负服从逐步复原）。场景 `spoil_recovery`（MD-79）。
+- **挽回途径**（仍只推回同一组既有数值）：一致家规与管教（`PetLife.disciplined`）、不奖励吵闹（拒绝或忽视多余零食／饱食索要触发 `demandDenied`：服从 +1、自制 +1、舌肥 −1）、夸奖克制习惯（`PetCare.praise` 额外加自制 +1 与降舌肥），以及连续不喂超量甜食的平静日子（跨日触发 `recoverCalmDay`：舌肥回落、友善自制与负服从逐步复原）。场景 `spoil_recovery`（MD-82）。档位变化记入日志（`[spoil] step from=… to=…`）。
 
 #### 设定家规
 

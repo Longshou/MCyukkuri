@@ -971,7 +971,7 @@ add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马
     smoke=dict(ticks=800, verify_trace=True, verify=_melon_beats,
                expect=[r'pickup item=minecraft:melon_slice count=1 '], forbid=_CARRY_FORBID))
 
-# ---------------------------------------------------------------------------------------------------- gang raids on player yard/field/bowl (MD-77, MD-78)
+# ---------------------------------------------------------------------------------------------------- gang raids on player yard/field/bowl (MD-80, MD-81)
 _GY = {name: uid('gang_yard_raid', name) for name in ('pet', 'boss', 'mate', 'fed')}
 _GY_TXT = {name: _uuid_text('gang_yard_raid', name) for name in _GY}
 

@@ -1518,33 +1518,59 @@ add('pet_guard_home', 'meadow', '在家护窝与护食：三性格面对闯入�
                        r'\[home-guard\][^\n]* weigh [^\n]*choice=(?:CALL_MASTER|HIDE)\b',
                        r'\[home-guard\][^\n]* weigh [^\n]*choice=JOIN_MEAL\b']))
 
-# ---------------------------------------------------------------------------------------------------- spoiled pet escalation & recovery (MD-79)
+# ---------------------------------------------------------------------------------------------------- spoiled pet escalation & recovery (MD-82)
 _SP = {name: uid('spoil_recovery', name) for name in ('pet', 'peer')}
 
 
 def _spoil_verify(window):
-    for line in re.findall(r'(?m)^.*\[(?:spoil|meal|request|upbringing)\][^\n]*(?:day_recovery|brag|bowl push|food_complain|demand_unrewarded|restraint_praise|declined)[^\n]*$', window):
+    for line in re.findall(r'(?m)^.*\[(?:spoil|meal|request|upbringing)\][^\n]*(?:step from=|day_recovery|brag|bowl push|food_complain|demand_unrewarded|restraint_praise|declined)[^\n]*$', window):
         print(f'spoil {line.split("]: ", 1)[-1].strip()[:220]}')
     return None
 
 
+def _spoil_owner():
+    """A real owner's hand: sweets on the first day, then firmness, praise and the ordinary bowl."""
+    pet = sel('sp_pet')
+    near = f'execute at {pet} run tp @p[name=MuseumOperator,distance=..32] ~ ~ ~1.5'
+    hand = 'yukkuri scenario tool_operator '
+    out = []
+    # A right click puts one carrot in (a sneaking hand would skip the dish), so a helping is a dozen clicks.
+    for t in range(100, 72000, 6000):
+        out += [(t, 'tp @p[name=MuseumOperator,distance=..32] ~0.5 ~ ~3.5'), (t + 1, hand + 'clear_hand'),
+                (t + 2, hand + 'give "minecraft:carrot" 12'),
+                *((t + 3 + n, 'yukkuri scenario shop_block_click ~0 ~ ~1') for n in range(12)),
+                (t + 16, hand + 'clear_hand'), (t + 17, hand + 'give "minecraft:water_bucket"'),
+                (t + 18, 'yukkuri scenario shop_block_click ~2 ~ ~3'), (t + 19, hand + 'clear_hand')]
+    # Day one: a sweet whenever the hand is free of the bowl.
+    for t in range(600, 13000, 800):
+        out += [(t, near), (t + 1, hand + 'give "mcyukkuri:sweet_candy"'), (t + 2, f'{hand}use_on {pet}'),
+                (t + 3, hand + 'clear_hand')]
+    # After that no sweets: a shouted demand is turned down, and held-back waiting is praised within its short window.
+    # An owner looks up now and then, not on every tick: a shout lasts long enough to be turned down late.
+    for t in range(13640, 72000, 190):
+        out += [(t, near), (t + 2, f'{hand}action praise {pet}')]
+    for t in range(13700, 72000, 760):
+        out += [(t, near), (t + 1, f'{hand}action decline_event {pet}')]
+    return out
+
+
 add('spoil_recovery', 'meadow', '宠坏分步显现，经管教与数日恢复', '宠坏的宠物怎么一步步变坏又怎么挽回？',
-    '一只原本被宠坏的宠物（挑食、低服从、低友善低自制）站在围栏封闭的食盆旁：会顶嘴、炫耀、拒吃普通粮并推开靠近的同伴；随后数日主人定时添普通胡萝卜、不再给多余甜食、不纵容讨食并在管教窗口夸奖克制，宠物逐渐恢复。',
+    '一只有点任性的宠物在围栏院子里和同伴过日子：第一天主人有求必应地喂糖，它一步步变坏（挑食、顶嘴、炫耀、推开同伴）；此后主人照常往食盆和水盆里添东西，不再给糖，不理会吵闹的讨要，在它忍住时夸奖，几天后逐步恢复。',
     '自动推进数日观察状态变化。', [
         *_hg_cell(0),
         block(1, 0, -1, 'mcyukkuri:yukkuri_nest[facing=west]'),
-        'item replace block ~0 ~ ~1 container.0 with minecraft:carrot 32',
+        'item replace block ~0 ~ ~1 container.0 with minecraft:carrot 8',
         *(box(x, 0, -4, x, 0, 5, 'minecraft:oak_fence') for x in (-4, 4)),
         box(-4, 0, -4, 4, 0, -4, 'minecraft:oak_fence'),
         box(-4, 0, 5, 4, 0, 5, 'minecraft:oak_fence'),
         block(2, 0, 3, 'mcyukkuri:waterer{Water:8}'),
         block(-2, 0, 3, 'mcyukkuri:yukkuri_toilet'),
         yk('reimu', 0, 2, 'sp_pet', uuid=_SP['pet'], label='被宠坏的宠物', grade=1,
-           boldness=68, friendliness=18, self_control=20, attachment=55, nutrition=75, energy=95,
-           picky=82, extra='YukkuriPet:{Obedience:-30}'),
+           boldness=68, friendliness=55, self_control=52, attachment=55, nutrition=60, energy=95,
+           picky=48),
         *own('sp_pet'),
         yk('marisa', -1.8, 3.0, 'sp_peer', uuid=_SP['peer'], label='同屋同伴', grade=1,
-           boldness=45, friendliness=70, self_control=60, attachment=55, nutrition=35, energy=95),
+           boldness=45, friendliness=70, self_control=60, attachment=55, nutrition=55, energy=95),
         *own('sp_peer'),
     ], at_spawn=[home('sp_pet', -1, -1), home('sp_peer', 1, -1)],
     env=DAY, vantage=(0, 10),
@@ -1554,21 +1580,15 @@ add('spoil_recovery', 'meadow', '宠坏分步显现，经管教与数日恢复',
                    (1, 'yukkuri scenario tool_operator enter'),
                    (2, f'data modify entity {sel("sp_pet")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
                    (2, f'data modify entity {sel("sp_peer")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
-                   (3, 'tp @p[name=MuseumOperator,distance=..32] ~0.5 ~ ~4.5'),
-                   (12000, 'item replace block ~0 ~ ~1 container.0 with minecraft:carrot 32'),
-                   (12000, 'data merge block ~2 ~ ~3 {Water:8}'),
-                   (24000, 'item replace block ~0 ~ ~1 container.0 with minecraft:carrot 32'),
-                   (24000, 'data merge block ~2 ~ ~3 {Water:8}'),
-                   (36000, 'item replace block ~0 ~ ~1 container.0 with minecraft:carrot 32'),
-                   (36000, 'data merge block ~2 ~ ~3 {Water:8}'),
-                   (48000, 'item replace block ~0 ~ ~1 container.0 with minecraft:carrot 32'),
-                   (48000, 'data merge block ~2 ~ ~3 {Water:8}'),
-                   (60000, 'item replace block ~0 ~ ~1 container.0 with minecraft:carrot 32'),
-                   (60000, 'data merge block ~2 ~ ~3 {Water:8}'),
+                   *_spoil_owner(),
                    (72000, 'yukkuri scenario tool_operator leave'),
                ],
-               expect=[r'\[spoil\][^\n]* day_recovery before=bully\b',
-                       r'\[spoil\][^\n]* brag step=(?:defiant|bully)\b'],
+               expect=[r'\[spoil\][^\n]* step from=\w+ to=picky\b',
+                       r'\[spoil\][^\n]* step from=picky to=(?:defiant|bully)\b',
+                       r'\[spoil\][^\n]* step from=(?:defiant|bully) to=(?:picky|defiant)\b',
+                       r'\[spoil\][^\n]* demand_unrewarded\b',
+                       r'restraint_praise',
+                       r'\[spoil\][^\n]* day_recovery\b'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 

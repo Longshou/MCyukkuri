@@ -733,8 +733,12 @@ public final class SurfaceApproach {
             goal=NestDoorway.stand(actor,bed,goal);
         }
         if(goal!=null&&obstacle==null&&FamilyNest.stepsIn(actor,goal)!=null)return actor.position().distanceTo(goal);
-        var route=goal==null?null:plan(actor,goal,obstacle,true);
-        return route==null||retreat&&!safeRetreatPath(actor,route.path(),goal)?Double.POSITIVE_INFINITY:route.length();
+        // A body in a bed walks out by its opening first (as the approach does), so its route is measured from the doorway.
+        var leaving=goal==null?null:NestDoorway.leaving(actor);
+        Vec3 door=leaving==null||leaving==bed?null:NestDoorway.stand(actor,leaving,goal);
+        var route=goal==null?null:plan(actor,goal,obstacle,true,door);
+        return route==null||retreat&&!safeRetreatPath(actor,route.path(),goal)?Double.POSITIVE_INFINITY
+                :route.length()+(door==null?0:actor.position().distanceTo(door));
     }
 
     /** Where the latest request for {@code destination} is walked to (moved clear of a hat's brim), or null without a recent one. */

@@ -381,6 +381,8 @@ final class DenRaid implements MotorOwner {
         var traits = body.life().personality().temperament();
         double edge = 6 + 6 * traits.timid();
         if (watchUntil < 0 && body.distanceToSqr(aim) > edge * edge) {
+            // A dish or a crop fills its own cell: the walk towards it ends on a stand beside it.
+            if (shelter == null && (aim = SurfaceApproach.lookStand(body, aim)) == null) return end("blocked");
             if (SurfaceApproach.walkResult(body, aim, null, 1) == SurfaceApproach.Result.BLOCKED) return end("blocked");
             return true;
         }

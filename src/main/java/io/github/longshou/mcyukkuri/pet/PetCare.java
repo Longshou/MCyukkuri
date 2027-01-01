@@ -375,6 +375,18 @@ public final class PetCare {
     }
     private ServerLevel level() { return (ServerLevel) animal.level(); }
 
+    /** The step last written to the log (not saved: only a change within this session is a transition). */
+    private SpoilSteps.Step loggedStep;
+
+    private void logSpoilStep() {
+        var step = animal.pet().spoilStep();
+        if (loggedStep != null && step != loggedStep)
+            GameplayLog.event(animal, "spoil", "step from={} to={} pickiness={} obedience={} selfControl={} friendliness={}",
+                    loggedStep.id(), step.id(), animal.life().pickiness(), animal.pet().obedience(),
+                    animal.life().personality().selfControl(), animal.life().personality().friendliness());
+        loggedStep = step;
+    }
+
     // After the pet uses its bowl or toilet, its owner has a short window to praise it.
     public boolean habitWindow() { return habitLeft > 0; }
     public void habit() {
@@ -605,6 +617,7 @@ public final class PetCare {
             if (!animal.isAlive() || --habitLeft <= 0) closeHabit();
             else if (habitAsks && habitLeft % 10 == 0 && askWord(animal.pet().owner())) habitAsks = false;
         }
+        if (animal.tickCount % 20 == 0 && animal.pet().isPet()) logSpoilStep();
         if (animal.tickCount % 600 == 123 && animal.pet().isPet() && animal.pet().calm()
                 && !animal.life().isSleeping() && !animal.hasReaction()
                 && animal.pet().spoilStep().atLeast(SpoilSteps.Step.DEFIANT)) {
