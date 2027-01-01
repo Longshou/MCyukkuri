@@ -536,9 +536,17 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 if (candidate != null) { dig = candidate; cachedAim = aim; break; }
             }
         }
-        cachedOver = climbStep == null && cachedAim != null ? findOver(cachedAim) : null;
-        if (climbStep == null && dig == null && cachedOver == null && cachedAim != null) {
-            climbStep = findBetterBankStand(level, here, cachedAim, triedDigs, canDig, span);
+        if (climbStep == null) {
+            for (var aim : allAims) {
+                var over = findOver(aim);
+                if (over != null) { cachedOver = over; cachedAim = aim; break; }
+            }
+        }
+        if (climbStep == null && dig == null && cachedOver == null) {
+            for (var aim : allAims) {
+                var better = findBetterBankStand(level, here, aim, triedDigs, canDig, span);
+                if (better != null) { climbStep = better; cachedAim = aim; break; }
+            }
         }
         if (climbStep != null) {
             cachedExit = climbStep;
@@ -549,7 +557,13 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         BlockPos jump = findJumpDown(level, here, cachedAim, maxDrop, triedJumps);
         cachedJump = jump;
         cachedWade = findShallowWade(level, here, cachedAim, wadeSkip());
-        if (climbStep == null && dig == null && jump == null && cachedWade == null && cachedOver == null) probeRound++;
+        if (climbStep == null && dig == null && jump == null && cachedWade == null && cachedOver == null) {
+            probeRound++;
+            GameplayLog.limited(entity, "egress", "no_means", 400,
+                    "no egress means here aims={} blocked={} deep={} energy={} canDig={} triedDigs={} triedOver={} fruitlessDigs={}",
+                    allAims.size(), blockedAims.size(), deepBlocked.size(), Math.round(entity.life().energy()),
+                    canDig, triedDigs.size(), triedOver.size(), fruitlessDigs);
+        }
         if (persistentAim == null && cachedAim != null && (cachedJump != null || cachedWade != null)) {
             persistentAim = cachedAim;
         }

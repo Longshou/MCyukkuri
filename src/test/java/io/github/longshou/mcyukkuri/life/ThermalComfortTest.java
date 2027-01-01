@@ -173,4 +173,20 @@ final class ThermalComfortTest {
         assertFalse(ThermalComfort.replansAfterLoss("rested", true, false, true, false));
         assertFalse(ThermalComfort.replansAfterLoss("unavailable", true, false, true, false));
     }
+
+    @Test
+    void walkingLivingHeaterScoresBelowStandingFireOrCoverUntilStill() {
+        double walking = ThermalComfort.refugeScore(2, -0.8, 0.8, 0.2, 0.0, false, true, false,
+                ThermalComfort.movingHeaterPenalty(0));
+        double halfStill = ThermalComfort.refugeScore(2, -0.8, 0.8, 0.2, 0.0, false, true, false,
+                ThermalComfort.movingHeaterPenalty(ThermalComfort.HEATER_STILL_TICKS / 2));
+        double still = ThermalComfort.refugeScore(2, -0.8, 0.8, 0.2, 0.0, false, true, false,
+                ThermalComfort.movingHeaterPenalty(ThermalComfort.HEATER_STILL_TICKS));
+        double standingFire = ThermalComfort.refugeScore(2, -0.8, 0.8, 0.2, 0.0, false, true, false);
+        double cover = ThermalComfort.refugeScore(2, -0.8, 0.2, 0.2, 0.0, true, false, false);
+        assertTrue(walking > cover);
+        assertTrue(walking > standingFire);
+        assertTrue(halfStill < walking && halfStill > still);
+        assertEquals(standingFire, still, 1e-9);
+    }
 }

@@ -332,6 +332,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             if (strandedIssue != WaterHome.CaptainIssue.NONE) AquaticLife.callForHelp(body);
         }
         boolean adult = body.family().adult();
+        if (adult) {
+            var currentHat = AquaticLife.hat(body);
+            if (currentHat != null) body.family().headcount().syncFullStay(body.blockPosition(), SetOut.fullLoadKey(body, currentHat));
+        }
         boolean owner = adult ? HatProp.usable(body) && !body.life().custody().lost()
                 : body.childhood().canSail() && AquaticLife.selfReliant(body);
         var splashing = adult ? AquaticLife.splashing(body) : List.<YukkuriEntity>of();
@@ -1915,7 +1919,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (rest != null)
             out.add(Desire.of(DOMAIN, "take_seat", num("take_seat_want", 70), rest::world, rest::why, () -> rest));
         voyage(out, parent, hat);
-        if (boardingHat == hat) out.add(Desire.of(DOMAIN, "board_parent", num("follow", 65), world, parentWorldReader, why, () -> Follow.board(body, hat)));
+        if (boardingHat == hat && !parent.family().headcount().heldForFull(body.getUUID(), parent.blockPosition(), SetOut.fullLoadKey(parent, hat)))
+            out.add(Desire.of(DOMAIN, "board_parent", num("follow", 65), world, parentWorldReader, why, () -> Follow.board(body, hat)));
         // A young standing on the hull leaves it by itself; one her braid carries on her head goes with her and is set down there.
         // A hull with no dry stand in this young's hop reach has no way off for it, so nothing is offered: the young waits where it
         // stands (the hop's own search reports why) instead of failing the same jump over and over. The riders leave one after the other:
