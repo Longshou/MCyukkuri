@@ -370,6 +370,15 @@ public final class LonelinessSeekGoal extends DriveGoal {
             if (memoryOnly) recordFailure(currentKey(), stand, 0.0);
             return Step.DONE;
         }
+        if (sees && target instanceof YukkuriEntity adult && adult.family().adult() && owner.family().orphaned()
+                && Senses.sees(adult, owner)) {
+            Vec3 toChild = owner.position().subtract(adult.position()).multiply(1, 0, 1);
+            Vec3 adultFwd = Vec3.directionFromRotation(0, adult.yBodyRot).multiply(1, 0, 1);
+            if (toChild.lengthSqr() > 1e-4 && adultFwd.lengthSqr() > 1e-4
+                    && adultFwd.normalize().dot(toChild.normalize()) > 0.7) {
+                owner.component(YukkuriComponents.ORPHAN).onFollowedLookedAt(adult);
+            }
+        }
         double lookY = sees && target != null ? aim.y + target.getBbHeight() * .5 : aim.y + .3;
         owner.getLookControl().setLookAt(aim.x, lookY, aim.z, 25, 25);
         Entity avoid = sees && !isWaterborne(target) ? target : null;

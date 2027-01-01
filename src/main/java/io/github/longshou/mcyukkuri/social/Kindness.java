@@ -207,8 +207,32 @@ public final class Kindness {
         };
     }
 
+    /** Clear the offer cooldown once a {@code torn_look} weighing finishes in favor of helping. */
+    void allowAfterWeigh() { cooldown = 0; }
+
     private boolean offerTo(YukkuriEntity target, Act request) {
-        if (giver.getRandom().nextDouble() >= giver.life().personality().temperament().willingToGive()) {
+        if (target.family().orphaned() && (request == Act.ADOPT || request == Act.BITE || request == Act.COMPANY)) {
+            if (target.component(YukkuriComponents.ORPHAN).refusedBy(giver)) return false;
+            if (!giver.component(YukkuriComponents.ORPHAN).consumeWeighDecision(target.getUUID())) {
+                var answer = OrphanLife.weighAdult(giver, target);
+                switch (answer) {
+                    case WEIGH -> {
+                        cooldown = GIVER_REST / 4;
+                        giver.component(YukkuriComponents.ORPHAN).requestWeigh(target);
+                        GameplayLog.event(giver, "kindness", "response=WEIGH act={} peer={}", request, target.getUUID());
+                        return false;
+                    }
+                    case REFUSE_MILD, REFUSE_HARD -> {
+                        cooldown = GIVER_REST;
+                        giver.component(YukkuriComponents.ORPHAN).refuseOrphan(target, answer == OrphanBalance.AdultAnswer.REFUSE_HARD);
+                        GameplayLog.event(giver, "kindness", "response=REFUSE_{} act={} peer={}",
+                                answer == OrphanBalance.AdultAnswer.REFUSE_HARD ? "HARD" : "MILD", request, target.getUUID());
+                        return false;
+                    }
+                    case GO_STRAIGHT -> {}
+                }
+            }
+        } else if (giver.getRandom().nextDouble() >= giver.life().personality().temperament().willingToGive()) {
             cooldown = GIVER_REST;
             GameplayLog.event(giver, "kindness", "response=IGNORE act={} peer={}", request, target.getUUID());
             return false;
@@ -286,13 +310,14 @@ public final class Kindness {
         if (active()) return valid() ? List.of(offer(committedAct != null ? committedAct : act, act, guest)) : List.of();
         if (!available(giver, false)) return List.of();
         var options = new ArrayList<Desire>();
-        boolean helping = cooldown == 0 && giver.life().mealTicks() == 0 && ready()
-                && giver.life().personality().temperament().willingToGive() > 0;
+        boolean helping = cooldown == 0 && giver.life().mealTicks() == 0 && ready();
         for (var target : level().getEntitiesOfClass(YukkuriEntity.class, giver.getBoundingBox().inflate(8), p -> p != giver)) {
             if (invitedBy(target) && Senses.sees(giver, target) && accepts(target, of(target).act))
                 options.add(offer(Act.RECEIVE, target));
             // Chewing is visible. Wait for the bite to finish before asking the child about adoption.
             if (!helping || !peer(target) || target.life().mealTicks() > 0) continue;
+            if (!target.family().orphaned() && giver.life().personality().temperament().willingToGive() <= 0) continue;
+            if (target.family().orphaned() && target.component(YukkuriComponents.ORPHAN).refusedBy(giver)) continue;
             if (helpedByOther(target)) continue;
             if (giver.family().canAdopt(target) && (!hungry(target) || source(target) == null)) options.add(offer(Act.ADOPT, target));
             if (hungry(target) && giver.component(YukkuriComponents.MOUTH).freeForExternalWork() && source(target) != null)
@@ -334,7 +359,7 @@ public final class Kindness {
         running = true;
         ticks = 0;
         giver.getLookControl().setLookAt(guest, 30, 30);
-        if (act == Act.BITE || act == Act.ADOPT) Performances.play(giver, "joy.helped_glad", Facts.of(""));
+        if (act == Act.BITE) Performances.play(giver, "joy.helped_glad", Facts.of(""));
         GameplayLog.event(giver, "kindness", "offer act={} peer={}", act, guest.getUUID());
         return true;
     }
@@ -482,7 +507,10 @@ public final class Kindness {
             }
             case ADOPT -> {
                 giver.social().noteContact(guest);
-                if (giver.family().adopt(guest)) giver.social().startGreeting(guest, "foster");
+                if (giver.family().adopt(guest)) {
+                    giver.social().startGreeting(guest, "foster");
+                    guest.component(YukkuriComponents.ORPHAN).noteAdopted(giver);
+                }
                 finished = true;
             }
         }
@@ -601,6 +629,7 @@ public final class Kindness {
             receiver.mealDonor = giver.getUUID();
             receiver.mealSwallowed = false;
             if (giver.family().canAdopt(guest)) giver.social().noteContact(guest);
+            if (guest.family().orphaned()) guest.component(YukkuriComponents.ORPHAN).noteKindness(giver);
             GameplayLog.event(giver, "kindness", "bite handed peer={} clip={}", guest.getUUID(), giver.getAnimationId());
             if (shelterVisit()) {
                 act = Act.COMPANY;

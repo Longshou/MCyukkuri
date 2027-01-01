@@ -551,6 +551,13 @@ public final class PresentationArbiter {
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
             return clipFace(clip, start);
+        var orphan = e.component(YukkuriComponents.ORPHAN);
+        if (orphan.activePose()) {
+            String forced = orphan.faceOverride();
+            if (forced != null) return from("clip", clip, forced);
+            String drawn = ExpressionClips.sample(e.assetId(), clip, Math.max(0, e.level().getGameTime() - start) / 20f, "");
+            if (!drawn.isEmpty()) return from("clip", clip, drawn);
+        }
         if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return from("activity",e.getBehaviorId(),e.getExpressionId());
         // F14 self-offering GIVE / dedicate(): stat-chosen moment row is the single face authority, exempt from FaceRules and overriding poison/hurt/dying.
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
@@ -1169,6 +1176,7 @@ public final class PresentationArbiter {
         }
         // Two in a care act play its two clips on the one clock of their contact, whatever holds them there (the ground, a hull).
         var act = state.requestedAction() == null ? e.careApproach().shown() : null;
+        if (act == null && state.requestedAction() == null) act = e.component(YukkuriComponents.ORPHAN).shown();
         if (act != null) {
             state.animationId(act.clip());
             state.animationStart(act.since());

@@ -36,6 +36,7 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.OrphanBalance;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
@@ -966,7 +967,8 @@ public final class MindLife {
     /** Body contact that soothes: a nuzzle, a comforting lick, a rain huddle or a keeper's rub. */
     public boolean comforted() {
         return entity.dailyLife().nuzzlePartnerId() >= 0 && entity.dailyLife().inContact() || entity.woundComfort().receiving() && entity.woundComfort().inContact()
-                || entity.status().reactions().weather().huddled() || entity.contactPose().equals("RUB");
+                || entity.status().reactions().weather().huddled() || entity.contactPose().equals("RUB")
+                || entity.component(YukkuriComponents.ORPHAN).inPairContact();
     }
 
     /** One look around: strangers pressing close, corpses (永遠不能油庫里) and waste (超級不能油庫里) nearby. */
@@ -1047,6 +1049,11 @@ public final class MindLife {
         }
         if (aloneCallClock > 0) { aloneCallClock -= SAMPLE; return; }
         if (nonYukkuri() || entity.body().dying() || entity.isPassenger() || entity.life().hasUrgentNeed() || !calm()) return;
+        // Orphans express loneliness quietly through OrphanLife's spaced lone_sob rounds instead of frequent spoken calls.
+        if (entity.family().orphaned()) {
+            aloneCallClock = OrphanBalance.SOB_PAUSE_MIN;
+            return;
+        }
         aloneCallClock = Loneliness.callInterval(temp, aloneness);
         if (!entity.family().isLost()) Headcount.cry(entity);
         boolean played;
