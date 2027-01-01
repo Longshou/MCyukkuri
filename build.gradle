@@ -70,6 +70,8 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
     maxHeapSize = '2g'
+    // One JVM needed 20 to 30 minutes; the test classes share no files.
+    maxParallelForks = Math.min(3, Runtime.runtime.availableProcessors())
     testLogging {
         events 'failed'
         exceptionFormat = 'full'
