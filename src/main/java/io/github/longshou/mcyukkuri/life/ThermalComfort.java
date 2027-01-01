@@ -155,6 +155,13 @@ public final class ThermalComfort {
         return !requireHeatOrNest || !seekingWarmth || warmth > 0 || insulated || sun;
     }
 
+    /** True when a lost or occupied warming target should trigger an immediate replan instead of dropping the warmth drive. */
+    static boolean replansAfterLoss(String gate, boolean seekingWarmth, boolean comfortable,
+                                    boolean urgentWarmth, boolean waterPriority) {
+        return ("lost_refuge".equals(gate) || "occupied_stand".equals(gate))
+                && seekingWarmth && !comfortable && (urgentWarmth || !waterPriority);
+    }
+
     static double radiantWarmth(double strength, double distanceSquared, int height, int verticalReach) {
         if (distanceSquared > HEAT_RADIUS * HEAT_RADIUS || Math.abs(height) > verticalReach) return 0;
         return strength * (1 - Math.sqrt(distanceSquared) / 6);

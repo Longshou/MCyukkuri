@@ -231,8 +231,7 @@ final class DenRaid implements MotorOwner {
             int wait = 35 + (int) Math.round(35 * traits.patient() * SocialDisposition.ramp(body.life().nutrition(), 15, HUNGRY));
             boolean shown = Performances.play(body, "anger.bandit_scout", Facts.of(body.mind().pick("bandit_scout", "steal")).band(bandRole(body)));
             GameplayLog.event(body, "settlement", "den raid scout den={} wait={} shown={}", den, wait, shown);
-            if (!shown) return false;
-            signal = body.reactionMoment();
+            signal = shown ? body.reactionMoment() : "";
             watchUntil = now() + wait;
         }
         if (now() < watchUntil) return true;
@@ -241,8 +240,7 @@ final class DenRaid implements MotorOwner {
         if (visiblyEmpty(shelter)) return end("den_empty");
         boolean shown = Performances.play(body, "anger.bandit_rally", band(body.mind().pick("bandit_scout", "mine")));
         GameplayLog.event(body, "settlement", "den raid rally den={} shown={}", den, shown);
-        if (!shown) return false;
-        signal = body.reactionMoment();
+        signal = shown ? body.reactionMoment() : "";
         watchUntil = 0;
         // Give the signal its short hold before walking takes over the clip.
         rushAt = now() + FaceRules.Tier.SHORT.lo;

@@ -343,7 +343,7 @@ public final class NativeDialogue {
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
                  "play_too_big_bold", "play_too_big_vain", "play_too_big_timid", "play_too_big_parent" -> 2;
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "kneaded_glad", "kneaded_squeal", "wash_cold", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory", "accessory_reassembled", "accessory_returned_player",
+            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "kneaded_glad", "kneaded_squeal", "rub_enough", "wash_cold", "wash_ease", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory", "accessory_reassembled", "accessory_returned_player",
                     "treated", "treated_owner", "treated_wound", "treated_scar", "treated_mold", "newborn", "hatched", "awake", "awake_morning", "lesson_learned",
                     "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
                     "first_sail_hello", "owner_reunion", "succession_hello", "settlement_hello",
@@ -373,7 +373,8 @@ public final class NativeDialogue {
             case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
             // Peer-wake call/shout breaks in on and replaces any running blocked-lane complaint (rank 2); a peer startled awake cries out at once.
             case "wake_call", "wake_shout", "wake_startle_peer", "wake_startle_alarm", "wake_startle_approach",
-                 "wake_dazed", "wake_dazed_alarm", "wake_dazed_hit", "wake_dazed_touch", "stuck_help", "owner_grip_release", "owner_abandoned" -> 3;
+                 "wake_dazed", "wake_dazed_alarm", "wake_dazed_hit", "wake_dazed_touch", "stuck_help", "owner_grip_release", "owner_abandoned",
+                 "rub_peek", "rub_more" -> 3;
             // The wail of a blow on a cowed pet, and the betrayal a tick after the hand that comforted it struck, replace the struck cry and the
             // discipline beat of the same blow (said at rank 3).
             case "flick_cry_out", "betrayed" -> 4;

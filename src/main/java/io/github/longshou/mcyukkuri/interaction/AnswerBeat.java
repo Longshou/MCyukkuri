@@ -27,8 +27,13 @@ public record AnswerBeat(String face, String variant, String event, String inter
         }
     }
 
-    /** Context of a rub ({@code CareAction.RUB}, E01): {@code "warm"} bucket fatigue before this rub, crouch approach, melt eligibility, worn beauty hat, and occupied mouth. */
-    public record RubContext(float fBefore, boolean crouching, boolean canMelt, boolean beautyHat, boolean mouthFull) {}
+    /** Context of a rub ({@code CareAction.RUB}, E01): {@code "warm"} bucket fatigue before this rub, crouch approach, melt eligibility, worn beauty hat, occupied mouth, mood unease (0-100), and long-absence reunion flag. */
+    public record RubContext(float fBefore, boolean crouching, boolean canMelt, boolean beautyHat, boolean mouthFull,
+                             float unease, boolean longAbsence) {
+        public RubContext(float fBefore, boolean crouching, boolean canMelt, boolean beautyHat, boolean mouthFull) {
+            this(fBefore, crouching, canMelt, beautyHat, mouthFull, 0f, false);
+        }
+    }
 
     /**
      * Chosen reaction of a stroke (E01): an optional short pre-warning beat (flinch, frown or light shy nuzzle) followed
@@ -52,6 +57,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
                 case "trust_nuzzle" -> .75f;
                 case "mild_warm" -> .6f;
                 case "mild_gentle" -> .4f;
+                case "sleepy_ease" -> .45f;
                 case "fear_warm" -> .2f;
                 case "cold_polite" -> .1f;
                 case "fear_extreme_ease" -> -.3f;
@@ -242,9 +248,12 @@ public record AnswerBeat(String face, String variant, String event, String inter
      * per-individual shifted ranges. Uses only existing catalogued line events and bounded clips.
      */
     public static RubBeat rub(Stats s, RubContext c) {
-        double dreadCut = shiftedCut(DREAD_LO, DREAD_HI, s.seed(), DOMAIN_RUB_DREAD, dreadAux(s.boldness(), s.selfControl()));
+        double stress = Math.clamp((c.unease() - 35.0) / 40.0, 0.0, 1.0);
+        double dreadCut = shiftedCut(DREAD_LO, DREAD_HI, s.seed(), DOMAIN_RUB_DREAD,
+                dreadAux(s.boldness(), s.selfControl()) - 0.35 * stress);
         if (s.dread() >= dreadCut) {
-            double extremeCut = shiftedCut(EXTREME_DREAD_LO, EXTREME_DREAD_HI, s.seed(), DOMAIN_RUB_EXTREME_DREAD, dreadAux(s.boldness(), s.selfControl()));
+            double extremeCut = shiftedCut(EXTREME_DREAD_LO, EXTREME_DREAD_HI, s.seed(), DOMAIN_RUB_EXTREME_DREAD,
+                    dreadAux(s.boldness(), s.selfControl()) - 0.35 * stress);
             double fearWarmCut = shiftedCut(FEAR_WARM_LO, FEAR_WARM_HI, s.seed(), DOMAIN_RUB_FEAR_WARM, fearWarmAux(s.dread(), s.boldness()));
             if (s.dread() >= extremeCut) {
                 if (c.fBefore() >= fearWarmCut) {
@@ -263,18 +272,39 @@ public record AnswerBeat(String face, String variant, String event, String inter
                         YukkuriAction.SHY, "shy_peek", 30, "soothe_teary_smile", false, false, false);
             }
             return new RubBeat("fear_flinch", YukkuriAction.STARTLE, "surprise", 10,
-                    YukkuriAction.SHY, "teary_frown", 30, "", false, false, false);
+                    YukkuriAction.SHY, "teary_frown", 30, "gentle_owner_flinch", false, false, false);
         }
 
         double trustAttCut = shiftedCut(TRUST_ATT_LO, TRUST_ATT_HI, s.seed(), DOMAIN_RUB_TRUST_ATT, attAux(s.friendliness()));
-        double trustWarmCut = shiftedCut(TRUST_WARM_LO, TRUST_WARM_HI, s.seed(), DOMAIN_RUB_TRUST_WARM, warmAux(s.friendliness(), s.attachment()));
+        double trustWarmCut = shiftedCut(TRUST_WARM_LO, TRUST_WARM_HI, s.seed(), DOMAIN_RUB_TRUST_WARM,
+                warmAux(s.friendliness(), s.attachment()) + 0.35 * stress - (c.longAbsence() ? 0.55 : 0.0));
+        double coldAttCut = shiftedCut(COLD_ATT_LO, COLD_ATT_HI, s.seed(), DOMAIN_RUB_COLD_ATT, attAux(s.friendliness()));
+        double coldBoldCut = shiftedCut(COLD_BOLD_LO, COLD_BOLD_HI, s.seed(), DOMAIN_RUB_COLD_BOLD,
+                boldAux(s.selfControl()));
+        if (s.attachment() < coldAttCut && s.boldness() >= coldBoldCut) {
+            double enoughCut = shiftedCut(COLD_ENOUGH_LO, COLD_ENOUGH_HI, s.seed(), DOMAIN_RUB_COLD_ENOUGH,
+                    enoughAux(s.selfControl(), s.boldness()) + (s.obedience() - 50) / 100.0 - 0.35 * stress);
+            if (c.fBefore() >= enoughCut) {
+                return new RubBeat("cold_enough", YukkuriAction.SHY, "pursed", 16,
+                        YukkuriAction.SHY, "hmph", 36, "rub_enough", false, false, false);
+            }
+        }
+
+        if (s.drowsy()) {
+            boolean warm = s.attachment() >= trustAttCut && (c.fBefore() >= trustWarmCut || c.longAbsence());
+            return new RubBeat("sleepy_ease", null, "", 0,
+                    YukkuriAction.SWAY, warm ? "closed_smile" : "sleepy", 36,
+                    warm ? "nuzzle_done" : "gentle", warm, false, false);
+        }
+
         if (s.attachment() >= trustAttCut) {
-            double trustMeltCut = shiftedCut(TRUST_MELT_LO, TRUST_MELT_HI, s.seed(), DOMAIN_RUB_TRUST_MELT, warmAux(s.friendliness(), s.attachment()));
+            double trustMeltCut = shiftedCut(TRUST_MELT_LO, TRUST_MELT_HI, s.seed(), DOMAIN_RUB_TRUST_MELT,
+                    warmAux(s.friendliness(), s.attachment()) + 0.35 * stress);
             if (c.fBefore() >= trustMeltCut && c.canMelt()) {
                 return new RubBeat(c.beautyHat() ? "trust_melt_hat" : "trust_melt", null, "", 0,
                         YukkuriAction.SUNBATHE, c.beautyHat() ? "smug" : "satisfied", 70, "gentle", true, true, true);
             }
-            if (c.fBefore() >= trustWarmCut) {
+            if (c.fBefore() >= trustWarmCut || c.longAbsence()) {
                 return new RubBeat("trust_warm", YukkuriAction.SHY, "closed_smile", 16,
                         YukkuriAction.MEAL_CONTENT, closedIfMouthFull("flushed_smile", c.mouthFull()), 60, "nuzzle_done", true, false, true);
             }
@@ -282,14 +312,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
                     YukkuriAction.NUZZLE, closedIfMouthFull("flushed_smile", c.mouthFull()), 40, "gentle", false, false, true);
         }
 
-        double coldAttCut = shiftedCut(COLD_ATT_LO, COLD_ATT_HI, s.seed(), DOMAIN_RUB_COLD_ATT, attAux(s.friendliness()));
-        double coldBoldCut = shiftedCut(COLD_BOLD_LO, COLD_BOLD_HI, s.seed(), DOMAIN_RUB_COLD_BOLD, boldAux(s.selfControl()));
         if (s.attachment() < coldAttCut && s.boldness() >= coldBoldCut) {
-            double enoughCut = shiftedCut(COLD_ENOUGH_LO, COLD_ENOUGH_HI, s.seed(), DOMAIN_RUB_COLD_ENOUGH, enoughAux(s.selfControl(), s.boldness()));
-            if (c.fBefore() >= enoughCut) {
-                return new RubBeat("cold_enough", YukkuriAction.SHY, "pursed", 16,
-                        YukkuriAction.SHY, "hmph", 36, "", false, false, false);
-            }
             return new RubBeat("cold_polite", null, "", 0,
                     YukkuriAction.BOW, "closed_smile", 28, "caregiver", false, false, true);
         }
