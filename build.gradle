@@ -69,9 +69,11 @@ dependencies {
 }
 tasks.named('test') {
     useJUnitPlatform()
-    maxHeapSize = '2g'
-    // One JVM needed 20 to 30 minutes; the test classes share no files.
-    maxParallelForks = Math.min(3, Runtime.runtime.availableProcessors())
+    // As much as scripts/javac_check.sh gives them; with 2g the model tests ran out of memory and the worker hung without a word.
+    maxHeapSize = '3g'
+    jvmArgs '-XX:+ExitOnOutOfMemoryError'
+    // The test classes share no files; the build server has 16 GB.
+    maxParallelForks = Math.min(2, Runtime.runtime.availableProcessors())
     testLogging {
         events 'failed'
         exceptionFormat = 'full'
