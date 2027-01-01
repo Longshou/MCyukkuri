@@ -5394,9 +5394,9 @@ def _sl_hold(t0, cx, role, urine, hold_ticks, soft=75):
         (squeeze + hold_ticks + soft - 15, f'execute positioned ~{cx + .3} ~0 ~1.8 run yukkuri scenario tool_operator look_pos'),
         (squeeze + hold_ticks + soft, f'yukkuri scenario care_click {target} hand_end'),
         (squeeze + hold_ticks + soft + 1, set_status(role, 'urine', 10)),
-        *_eyes_after(role, squeeze + hold_ticks + soft + 9, 90),
-        # What came out fell close before the player's own feet: the head bows to look there.
-        (squeeze + hold_ticks + soft + 110, 'execute at @p rotated -90 0 positioned ^-.3 ^ ^.9 run yukkuri scenario tool_operator look_pos'),
+        # What came out fell close before the player's own feet and is already drying: the head bows there first, then follows the body.
+        (squeeze + hold_ticks + soft + 6, 'execute at @p rotated -90 0 positioned ^-.3 ^ ^.9 run yukkuri scenario tool_operator look_pos'),
+        *_eyes_after(role, squeeze + hold_ticks + soft + 50, 90),
     ]
 
 
@@ -5416,7 +5416,7 @@ _sl_cmds = [
     (30, set_status('sl_baby', 'urine', 95)),
     (190, set_status('sl_baby', 'urine', 10)),
     # Bay 2: a timid young one squeezed for a while, then held softly until what ran down it has faded.
-    *_sl_hold(200, 0, 'sl_young', 100, 80, 880),
+    *_sl_hold(200, 0, 'sl_young', 100, 80, 770),
     # Bay 3: a grown, proud one squeezed very long: it holds out for many seconds.
     *_sl_hold(1500, 12, 'sl_grown', 100, 300),
     (2330, 'yukkuri scenario tool_operator leave'),
