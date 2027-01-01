@@ -536,10 +536,10 @@ def _verify_doll_talk(window):
 
 _smoke(_doll_talk, 1200, [
     rf'\[choreo\][^\n]*uuid={_talk_reimu} [^\n]*beat=address face=closed_smile line=doll_talk where=ground dolls=3\b',
-    rf'\[choreo\][^\n]*uuid={_talk_reimu} [^\n]*beat=offer face=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
+    rf'\[choreo\][^\n]*uuid={_talk_reimu} [^\n]*beat=offer face=open_smile line=share_doll where=mouth dolls=3 hold=\d+ food=1\b',
     rf'\[choreo\][^\n]*uuid={_talk_reimu} [^\n]*beat=eat_on face=satisfied line=none where=mouth dolls=3 food=1\b',
     rf'\[choreo\][^\n]*uuid={_dull_marisa} [^\n]*beat=address face=closed_smile line=doll_talk where=ground dolls=3\b',
-    rf'\[choreo\][^\n]*uuid={_dull_marisa} [^\n]*beat=offer face=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
+    rf'\[choreo\][^\n]*uuid={_dull_marisa} [^\n]*beat=offer face=open_smile line=share_doll where=mouth dolls=3 hold=\d+ food=1\b',
     rf'\[choreo\][^\n]*uuid={_dull_marisa} [^\n]*beat=eat_on face=satisfied line=none where=mouth dolls=3 food=1\b',
 ])
 next(s for s in S if s.id == _doll_talk).smoke.update(verify=_verify_doll_talk)
@@ -1183,6 +1183,59 @@ _smoke('den_family', 10200, [r'\[habitat\] reimu [^\n]* home chosen', r'\[habita
                             # The spoken line itself: a vow that waited for its turn is logged as not said yet when it is asked for.
                             rf'\[speech\][^\n]*uuid={_uuid_text("den_family", "child")} [^\n]* line event=(?:vow_to_father|vow_blame_parent) '],
        readout=[f'yukkuri status {sel("mother")} raw'])
+
+_smoke('grave_farewell', 8400, [
+    r'\[body\][^\n]* death settled into remains',
+    r'\[remains\][^\n]* stain recorded '],
+       readout=[f'yukkuri status {sel("mother")} raw'])
+
+
+def _grave_farewell_verify(log):
+    mother = _uuid_text('grave_farewell', 'mother')
+    father = _uuid_text('grave_farewell', 'father')
+    ends = []
+    if re.search(rf'\[farewell\][^\n]*uuid={mother} [^\n]* farewell finished grave=', log):
+        ends.append('buried_and_left')
+    if re.search(rf'\[farewell\][^\n]*uuid={mother} [^\n]* corpse cleared dead={father}', log):
+        ends.append('cleared')
+    if re.search(rf'\[farewell\][^\n]*uuid={mother} [^\n]* left without burying dead={father}', log):
+        ends.append('left_without_burying')
+    if re.search(rf'\[farewell\][^\n]*uuid={mother} [^\n]* drew near dead={father}', log):
+        ends.append('stayed_in_grief')
+    if re.search(rf'\[farewell\][^\n]*uuid={mother} [^\n]* passed on dead={father}', log):
+        ends.append('took_up_life')
+    mother_drives = set(re.findall(rf'uuid={mother} [^\n]* drive ended key=([^\s]+)', log))
+    if not ends and len(mother_drives) >= 2:
+        ends.append('took_up_life(' + ','.join(sorted(mother_drives)[:4]) + ')')
+    if not ends:
+        return f'grave_farewell: mother had no natural end recorded (drives={sorted(mother_drives)})'
+    if len(mother_drives) == 0 and not re.search(rf'\[farewell\][^\n]*uuid={mother} [^\n]* (?:begin|farewell finished|corpse cleared|left without burying|drew near)', log):
+        return 'grave_farewell: mother appears frozen with no drive or farewell activity'
+    print(f'[grave_farewell] outcome={",".join(ends)} drives={len(mother_drives)}')
+    return None
+
+
+next(s for s in S if s.id == 'grave_farewell').smoke['verify'] = _grave_farewell_verify
+
+
+_smoke('grave_orphan', 8400, [
+    r'\[body\][^\n]* death settled into remains'],
+       forbid=[
+           rf'\[farewell\][^\n]*uuid={_uuid_text("grave_orphan", "child")} [^\n]* (?:farewell finished grave=|corpse cleared dead=|begin clear_corpse\b)',
+           r'\[remains\][^\n]* leaf grave load '],
+       readout=[f'yukkuri status {sel("child")} raw'])
+
+
+def _grave_orphan_verify(log):
+    child = _uuid_text('grave_orphan', 'child')
+    keys = set(re.findall(rf'uuid={child} [^\n]* drive ended key=([^\s]+)', log))
+    if len(keys) < 2:
+        return f'grave_orphan: child followed too few distinct wants (keys={sorted(keys)})'
+    print(f'[grave_orphan] wants={sorted(keys)}')
+    return None
+
+
+next(s for s in S if s.id == 'grave_orphan').smoke['verify'] = _grave_orphan_verify
 
 
 def _den_family_verify(log):

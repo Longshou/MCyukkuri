@@ -230,13 +230,24 @@ final class SetOut implements Intent {
         if (headcount.stayingHere(y.getUUID()) || stayForFerry(y, headcount)) return "ferry_stay";
         // one she heard announce that it paddles out beside her needs no place on her hull
         if (convoys(y, hat)) return null;
-        // one her own load rule would not put aboard (with what she brings herself) stays with the family ashore
+        // one her own load rule would not put aboard (with what she brings herself) stays with the family ashore,
+        // and stays chosen until the load or the place changes so two children are not swapped in turn
+        if (headcount.heldForFull(y.getUUID(), owner.blockPosition(), fullLoadKey(owner, hat))) return "hull_full";
         if (headcount.perceivesNow(y) && AquaticLife.afloat(hat) && !AquaticLife.aboard(y, hat) && hat.loadRefusal(owner, y) != null) return "hull_full";
         if (headcount.perceivesNow(y) && hat != null && hat.settled(owner) && !AquaticLife.aboard(y, hat) && hat.restSpot(y) == null) return "no_room";
         // one she left on purpose is not gathered again
         var account = headcount.account(y.getUUID());
         return account == Headcount.Account.HOME ? "at_home"
                 : account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL ? "left" : null;
+    }
+
+    /** Quantized key of the hull size and the young currently with this parent: stays constant across re-placing the same hat until load or place changes. */
+    static int fullLoadKey(YukkuriEntity owner, PlacedHatEntity hat) {
+        if (hat == null) return -1;
+        double sum = 0;
+        var withHer = owner.family().headcount().withHer();
+        for (var c : withHer) sum += c.growthScale() * c.getScale();
+        return java.util.Objects.hash(Math.round(hat.hullScale() * 10.0), withHer.size(), Math.round(sum * 5.0));
     }
 
     /** She stands on safe dry ground in fair weather while a child she left meaning to return for is away across the water, and her
@@ -398,6 +409,7 @@ final class SetOut implements Intent {
             if (why == null) why = "did_not_board";
             if ("convoy".equals(why)) continue;
             headcount.leave(y.getUUID(), why, returns(why));
+            if ("hull_full".equals(why)) headcount.holdForFull(y.getUUID(), owner.blockPosition(), fullLoadKey(owner, hat));
             newly.put(y.getUUID(), why);
         }
         if (stayed.isEmpty()) return;
@@ -412,7 +424,7 @@ final class SetOut implements Intent {
             if (stick != null && sticks.add(stick.getUUID())) return fetch(owner, stick);
         }
         // her hat knocked off or lost mid set-out: nothing left to set down, so the drive offers her own hat back
-        if (hat == null && !owner.life().custody().worn()) {
+        if (hat == null && !(HatProp.usable(owner) && owner.life().custody().worn())) {
             GameplayLog.event(owner, "aquatic", "set_out ended reason=hat_gone");
             return null;
         }
@@ -616,7 +628,7 @@ final class SetOut implements Intent {
                 if (stick != null && sticks.add(stick.getUUID())) return fetch(owner, stick);
             }
             if (hat != null) return AquaticLife.afloat(hat) ? Ferry.hopAboard(owner, hat, beckoning) : null;
-            if (!owner.life().custody().worn()) return null;
+            if (!HatProp.usable(owner) || !owner.life().custody().worn()) return null;
             // no berth here: walk to the nearest far shore that has one, as a full setting out does
             if (Waters.berth(owner) == null) {
                 heading = nextFarShore(owner, shores, heading);

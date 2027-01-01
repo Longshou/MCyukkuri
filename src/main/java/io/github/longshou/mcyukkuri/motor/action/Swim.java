@@ -95,6 +95,10 @@ public final class Swim implements Action {
                 : new Running(body.position().distanceTo(at), TravelMode.PASS);
         Vec3 to = at.subtract(body.position()).multiply(1, 0, 1);
         double distance = to.length();
+        if (!grip && distance <= 1E-4) {
+            Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), "swim");
+            return new Running(0, TravelMode.PASS, true);
+        }
         if (maxTicks > 0 && ++ticks > maxTicks)
             return grip ? Outcome.of(Reason.TOO_FAR, distance, "swum=" + maxTicks) : new Outcome.Done("pressed ticks=" + maxTicks);
         boolean weak = body.waterDistress().phase() == WaterDistress.Phase.EXHAUSTED;
@@ -115,8 +119,8 @@ public final class Swim implements Action {
         return new Running(distance, TravelMode.PASS);
     }
 
-    /** Pressing on has no progress watchdog: its own ticks end it. */
-    @Override public int progressWindow() { return grip ? Action.super.progressWindow() : Integer.MAX_VALUE; }
+    /** Both aimed swims and bank presses abort promptly when stalled so the caller can try another edge before drowning. */
+    @Override public int progressWindow() { return Action.super.progressWindow(); }
 
     @Override public String startDetail() {
         return String.format(Locale.ROOT, "to=%s swim=%.3f turn=%.1f grip=%b max=%d", GameplayLog.at(target.get()), speed, turnRate, grip, maxTicks);

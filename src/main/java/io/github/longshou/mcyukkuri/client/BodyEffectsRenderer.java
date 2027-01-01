@@ -10,7 +10,9 @@ import io.github.longshou.mcyukkuri.life.UrinePuddleMath;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.network.BodyEffectPayload;
+import io.github.longshou.mcyukkuri.network.DeathStainPayload;
 import io.github.longshou.mcyukkuri.network.PuddlePayload;
+import io.github.longshou.mcyukkuri.social.FarewellBalance;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook.Kind;
 import io.github.longshou.mcyukkuri.pose.Gush;
@@ -48,6 +50,8 @@ public final class BodyEffectsRenderer {
     private static final ArrayDeque<Trace> TRACES = new ArrayDeque<>();
     /** Visual mirror of ground urine puddles owned by the server ({@code life/UrinePuddles}). */
     private static final Map<Integer, PuddleMirror> PUDDLES = new LinkedHashMap<>();
+    /** Visual mirror of persistent ground death stains owned by the server ({@code body/DeathStains}). */
+    private static final Map<Integer, DeathStainMirror> DEATH_STAINS = new LinkedHashMap<>();
     private static final ArrayDeque<DissolvePuff> DISSOLVES = new ArrayDeque<>();
     private static final RenderType URINE = RenderType.entityTranslucent(MCYukkuri.id(Kind.PUDDLE.texture));
     private static ClientLevel clientLevel;
@@ -87,6 +91,16 @@ public final class BodyEffectsRenderer {
         float size, shown, yaw, lifeLeft, drainRate;
         PuddleMirror(Vec3 position, float size, float yaw, float lifeLeft, float drainRate) {
             this.position = shownAt = position; this.size = shown = size; this.yaw = yaw; this.lifeLeft = lifeLeft; this.drainRate = drainRate;
+        }
+    }
+
+    private static final class DeathStainMirror {
+        final Vec3 position;
+        final String model, category;
+        final float radius;
+        int wipeStage;
+        DeathStainMirror(Vec3 position, String model, String category, float radius, int wipeStage) {
+            this.position = position; this.model = model; this.category = category; this.radius = radius; this.wipeStage = wipeStage;
         }
     }
 
@@ -151,6 +165,25 @@ public final class BodyEffectsRenderer {
             existing.drainRate = payload.drainRate();
         } else {
             PUDDLES.put(payload.id(), new PuddleMirror(pos, payload.size(), payload.yaw(), payload.lifeLeft(), payload.drainRate()));
+        }
+    }
+
+    /** Server-driven persistent death stain mirror update (adds, shrinks on wipe, or removes at clean). */
+    public static void acceptDeathStain(DeathStainPayload payload) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        resetFor(mc.level);
+        if (payload.remove() || payload.wipeStage() >= 3) {
+            DEATH_STAINS.remove(payload.id());
+            return;
+        }
+        var existing = DEATH_STAINS.get(payload.id());
+        if (existing != null) {
+            existing.wipeStage = payload.wipeStage();
+        } else {
+            DEATH_STAINS.put(payload.id(), new DeathStainMirror(
+                    new Vec3(payload.x(), payload.y(), payload.z()),
+                    payload.model(), payload.category(), payload.radius(), payload.wipeStage()));
         }
     }
 
@@ -347,7 +380,7 @@ public final class BodyEffectsRenderer {
     public static void renderStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         var mc = Minecraft.getInstance();
-        if (mc.level == null || TRACES.isEmpty() && PUDDLES.isEmpty() && FRAGMENTS.isEmpty() && FillingLumps.isEmpty()) return;
+        if (mc.level == null || TRACES.isEmpty() && PUDDLES.isEmpty() && DEATH_STAINS.isEmpty() && FRAGMENTS.isEmpty() && FillingLumps.isEmpty()) return;
         PoseStack pose = event.getPoseStack();
         Vec3 camera = event.getCamera().getPosition();
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -372,6 +405,13 @@ public final class BodyEffectsRenderer {
         int rank = 0;
         for (var p : PUDDLES.values())
             lay(URINE, p.shownAt, rank++, BodyEffectLook.halfX(p.shown), BodyEffectLook.halfZ(p.shown), p.yaw, UrinePuddleMath.alpha(p.lifeLeft), 0, level, pose, camera, buffers);
+        for (var s : DEATH_STAINS.values()) {
+            float frac = FarewellBalance.stainFraction(s.wipeStage);
+            if (frac <= 0f) continue;
+            var picture = HairWoundAssets.filling(s.model, BodyEffectLook.splat(s.radius * 2f, false));
+            float half = s.radius * frac;
+            lay(RenderType.entityCutoutNoCull(picture), s.position, rank++, half, half, 0f, 255, 0, level, pose, camera, buffers);
+        }
         long now = level.getGameTime();
         for (var trace : TRACES) {
             long age = now - trace.born;
@@ -404,6 +444,6 @@ public final class BodyEffectsRenderer {
 
     public static void unload(LevelEvent.Unload event) { if (event.getLevel() == clientLevel) clear(); }
     private static void resetFor(ClientLevel level) { if (clientLevel != level) { clear(); clientLevel = level; } }
-    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); PUDDLES.clear(); DISSOLVES.clear(); FillingLumps.clear(); HandStains.clear(); clientLevel = null; }
+    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); PUDDLES.clear(); DEATH_STAINS.clear(); DISSOLVES.clear(); FillingLumps.clear(); HandStains.clear(); clientLevel = null; }
     private BodyEffectsRenderer() {}
 }

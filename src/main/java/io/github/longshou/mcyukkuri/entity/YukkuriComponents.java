@@ -38,6 +38,7 @@ import io.github.longshou.mcyukkuri.social.TreasureLife;
 import io.github.longshou.mcyukkuri.explore.ExpeditionDrive;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.social.Cannibalism;
+import io.github.longshou.mcyukkuri.social.FarewellLife;
 import io.github.longshou.mcyukkuri.social.GriefLife;
 import io.github.longshou.mcyukkuri.social.SelfOffering;
 import io.github.longshou.mcyukkuri.play.PlayLife;
@@ -104,6 +105,7 @@ public final class YukkuriComponents {
     public static final ComponentKey<Headwear> HEADWEAR = new ComponentKey<>("headwear", Headwear.class);
     public static final ComponentKey<Cannibalism> CANNIBALISM = new ComponentKey<>("cannibalism", Cannibalism.class);
     public static final ComponentKey<GriefLife> GRIEF = new ComponentKey<>("grief", GriefLife.class);
+    public static final ComponentKey<FarewellLife> FAREWELL = new ComponentKey<>("farewell", FarewellLife.class);
     public static final ComponentKey<SelfOffering> OFFERING = new ComponentKey<>("offering", SelfOffering.class);
     public static final ComponentKey<PlayLife> PLAY_LIFE = new ComponentKey<>("playLife", PlayLife.class);
     public static final ComponentKey<DailyLife> DAILY_LIFE = new ComponentKey<>("dailyLife", DailyLife.class);
@@ -272,6 +274,16 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 20, (c, ctx) -> c.stop()).build(),
         ComponentSpec.ready(GRIEF, YukkuriEntity::grief)
                 .tick(180, GriefLife::clock).build(),
+        ComponentSpec.ready(FAREWELL, FarewellLife::new)
+                .tick(181, FarewellLife::clock)
+                .save(102, (c, tag) -> tag.put("YukkuriFarewell", c.save()))
+                .load(92, (c, ctx) -> c.load(ctx.root().getCompound("YukkuriFarewell")))
+                .goal(YukkuriGoals.VOLUNTARY_PRIORITY, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (fw, entity) -> fw, PresentationGoals.FAREWELL)
+                .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 58, (c, ctx) -> c.interrupt("fright"))
+                .interrupt(Interrupt.HURT, InterruptPhase.AFTER_STATUS_HURT, 44, (c, ctx) -> c.interrupt("hurt"))
+                .interrupt(Interrupt.COMMAND, InterruptPhase.MAIN, 68, (c, ctx) -> c.interrupt("command"))
+                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_CLEANUP, 44, (c, ctx) -> c.interrupt("death"))
+                .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 44, (c, ctx) -> c.interrupt("removed")).build(),
         ComponentSpec.ready(OFFERING, YukkuriEntity::offering)
                 .tick(190, SelfOffering::clock)
                 .save(100, (c, tag) -> tag.put("YukkuriOffering", c.save()))

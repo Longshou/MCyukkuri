@@ -19,13 +19,17 @@ public final class HangingCloth {
 
     private final float[] points;
 
-    private HangingCloth(float[] points) { this.points = points; }
+    /** Where what is hard of it is fastened to her, or null: it moves with that as a whole ({@link RigidParts}). */
+    private final Vector3f fastened;
+
+    private HangingCloth(float[] points, Vector3f fastened) { this.points = points; this.fastened = fastened; }
 
     /**
-     * The cloth as drawn: the triangles of {@code ranges} (first vertex and count, one pair per part) of eight-float vertices, wrapped round her or not.
+     * The cloth as drawn: the triangles of {@code ranges} (first vertex and count, one pair per part) of eight-float vertices, wrapped round her or not;
+     * {@code fastened} is where a hard one sits on her ({@link RigidParts#fastened}), null for a soft one.
      * Null when nothing is drawn.
      */
-    public static HangingCloth of(float[] vertices, List<int[]> ranges, boolean wrapped) {
+    public static HangingCloth of(float[] vertices, List<int[]> ranges, boolean wrapped, Vector3f fastened) {
         var out = new ArrayList<Vector3f>();
         var corner = new Vector3f[]{new Vector3f(), new Vector3f(), new Vector3f()};
         for (var range : ranges) for (int first = range[0]; first + 2 < range[0] + range[1]; first += 3) {
@@ -44,7 +48,7 @@ public final class HangingCloth {
         if (out.isEmpty()) return null;
         var points = new float[out.size() * 3];
         for (int i = 0; i < out.size(); i++) { var p = out.get(i); points[i * 3] = p.x; points[i * 3 + 1] = p.y; points[i * 3 + 2] = p.z; }
-        return new HangingCloth(points);
+        return new HangingCloth(points, fastened);
     }
 
     /**
@@ -79,6 +83,46 @@ public final class HangingCloth {
     /** Whether a point of the cloth hangs outward of the strand's root, below it and at the strand's depth. */
     private boolean beside(int i, float side, float root, float top, float z, float half) {
         return side * points[i] > root && points[i + 1] < top && Math.abs(points[i + 2] - z) <= half;
+    }
+
+    /** How near the cloth is to every place within {@code reach} of {@code root}, read once: strands are laid off it many times a frame. */
+    public Near near(Vector3f root, float reach) { return new Near(points, fastened, root, reach); }
+
+    /** Distances to the cloth on a grid round the root of a strand, up to {@link #FAR}. */
+    public static final class Near {
+        private static final float CELL = .4f, FAR = 2.6f;
+        private final float x, y, z;
+        private final int size;
+        private final float[] far;
+        /** Where it is fastened if it is hard, and so keeps its shape while she is squeezed inside it, or null. */
+        final Vector3f fastened;
+        private Near(float[] points, Vector3f fastened, Vector3f root, float reach) {
+            this.fastened = fastened;
+            size = (int) Math.ceil(2 * reach / CELL) + 2;
+            x = root.x - reach; y = root.y - reach; z = root.z - reach;
+            far = new float[size * size * size];
+            java.util.Arrays.fill(far, FAR);
+            int wide = (int) Math.ceil(FAR / CELL);
+            for (int i = 0; i < points.length; i += 3) {
+                float px = (points[i] - x) / CELL, py = (points[i + 1] - y) / CELL, pz = (points[i + 2] - z) / CELL;
+                for (int a = Math.max(0, (int) px - wide); a <= Math.min(size - 1, (int) px + wide + 1); a++) for (int b = Math.max(0, (int) py - wide); b <= Math.min(size - 1, (int) py + wide + 1); b++)
+                    for (int c = Math.max(0, (int) pz - wide); c <= Math.min(size - 1, (int) pz + wide + 1); c++) {
+                        float dx = a - px, dy = b - py, dz = c - pz;
+                        int at = (a * size + b) * size + c;
+                        far[at] = Math.min(far[at], CELL * (float) Math.sqrt(dx * dx + dy * dy + dz * dz));
+                    }
+            }
+        }
+        /** How far {@code p} is from the cloth. */
+        public float distance(Vector3f p) {
+            float px = (p.x - x) / CELL, py = (p.y - y) / CELL, pz = (p.z - z) / CELL;
+            int a = (int) Math.floor(px), b = (int) Math.floor(py), c = (int) Math.floor(pz);
+            if (a < 0 || b < 0 || c < 0 || a > size - 2 || b > size - 2 || c > size - 2) return FAR;
+            float u = px - a, v = py - b, w = pz - c, sum = 0;
+            for (int i = 0; i < 8; i++) sum += ((i & 1) == 0 ? 1 - u : u) * ((i & 2) == 0 ? 1 - v : v) * ((i & 4) == 0 ? 1 - w : w)
+                    * far[((a + (i & 1)) * size + b + (i >> 1 & 1)) * size + c + (i >> 2)];
+            return sum;
+        }
     }
 
     /**

@@ -72,12 +72,24 @@ public final class PlayBlock extends Block implements EntityBlock {
             state.getValue(FACING),state.getValue(PART));}
     @Override protected VoxelShape getOcclusionShape(BlockState state,BlockGetter level,BlockPos pos){return Shapes.empty();}
     /**
-     * Tunnel shell and trampoline rim/bed are driven by the session route, not the navigator: ordinary walkers plan around them, only
-     * their empty entry and exit cells stay open so a session can still path to its first waypoint.
+     * A facility is driven by the session route, not the navigator: ordinary walkers plan around it, over it included ({@link #carries}),
+     * and only its empty entry and exit cells stay open so a session can still path to its first waypoint.
      */
     @Override protected boolean isPathfindable(BlockState state,PathComputationType type){
         if(type!=PathComputationType.LAND)return false;
         return PlayGeometry.shape(kind,state.getValue(FACING),state.getValue(PART)).isEmpty();}
+
+    /** A rim or step this low is crossed both ways: nobody is stranded on it, and it is the way out of the basin it rings. */
+    private static final double LIP=.5;
+
+    /** Whether {@code feet} is open room up on a facility: nobody plans a way up there, and a body that is up there steps off. */
+    public static boolean carries(BlockGetter level,BlockPos feet){
+        var below=feet.below();
+        var state=level.getBlockState(below);
+        if(!(state.getBlock() instanceof PlayBlock)||!level.getBlockState(feet).getCollisionShape(level,feet).isEmpty())return false;
+        var shape=state.getCollisionShape(level,below);
+        return !shape.isEmpty()&&below.getY()-root(below,state).getY()+shape.max(Direction.Axis.Y)>LIP;
+    }
 
     public static boolean onTrampolineBed(Entity entity) {
         var pos = entity.getOnPos();

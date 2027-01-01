@@ -56,6 +56,7 @@ public final class PetCare {
     private final PetRequests requests;
     private final PetWalk walk;
     private final PetCommands commands;
+    private final Tidying tidying;
     private UUID wearOwner;
     private int swaddleClock;
     private long swaddleOnAt = Long.MIN_VALUE / 2, swaddlePeerAt = Long.MIN_VALUE / 2;
@@ -78,7 +79,7 @@ public final class PetCare {
     /** Transient last observed newcomer settling stage (read-only cache for stage-change logging; never an input). */
     private NewcomerSettling.Stage lastNewcomerStage;
 
-    public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); commands = new PetCommands(animal); }
+    public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); commands = new PetCommands(animal); tidying = new Tidying(animal); }
     public PetRequests requests() { return requests; }
     /** A wheel click is answered now; true when it repeats the click before it close behind (the answer then escalates, the stats never do). */
     public boolean clickContinues(long now, CareAction action) {
@@ -89,6 +90,8 @@ public final class PetCare {
     }
     /** The owner's voice command this pet is under (come, follow, stay, nest), if any. */
     public PetCommands commands() { return commands; }
+    /** Carrying what lies about to a box for the owner. */
+    public Tidying tidying() { return tidying; }
     public PetWalk walk() { return walk; }
 
     // worn gear: the swaddle (a warming cloth for any age) and the raincoat (grown only, rain protection)
@@ -295,6 +298,7 @@ public final class PetCare {
     /** Death: worn cloth or raincoat stays behind where the pet fell. */
     public void died() {
         if (animal.level().isClientSide) return;
+        tidying.abort("died");
         if (animal.isLeashed()) animal.dropLeash(true, true);
         if (swaddle) { animal.spawnAtLocation(swaddleStyle.stack()); GameplayLog.event(animal, "interaction", "swaddle off reason=death dropped=1 style={}", swaddleStyle.id); }
         if (raincoat) { animal.spawnAtLocation(new ItemStack(ModItems.RAINCOAT.get())); GameplayLog.event(animal, "interaction", "raincoat off reason=death dropped=1"); }
@@ -363,11 +367,25 @@ public final class PetCare {
         int now = today();
         if (day == now) return false;
         boolean first = day == Integer.MIN_VALUE;
+        int yesterdaySnacks = snacks;
         day = now; snacks = 0; habits = 0;
         requests.newDay(!first); walk.newDay();
+        if (!first && animal.pet().isPet()) animal.pet().recoverCalmDay(yesterdaySnacks);
         return !first;
     }
     private ServerLevel level() { return (ServerLevel) animal.level(); }
+
+    /** The step last written to the log (not saved: only a change within this session is a transition). */
+    private SpoilSteps.Step loggedStep;
+
+    private void logSpoilStep() {
+        var step = animal.pet().spoilStep();
+        if (loggedStep != null && step != loggedStep)
+            GameplayLog.event(animal, "spoil", "step from={} to={} pickiness={} obedience={} selfControl={} friendliness={}",
+                    loggedStep.id(), step.id(), animal.life().pickiness(), animal.pet().obedience(),
+                    animal.life().personality().selfControl(), animal.life().personality().friendliness());
+        loggedStep = step;
+    }
 
     // After the pet uses its bowl or toilet, its owner has a short window to praise it.
     public boolean habitWindow() { return habitLeft > 0; }
@@ -487,6 +505,11 @@ public final class PetCare {
         boolean teachPraise = Boolean.TRUE.equals(guardPraiseWorthy);
         animal.life().personality().experienced(Trait.ATTACHMENT, 1, teachPraise ? "guard_praise" : "habit_praise");
         if (teachPraise) animal.pet().feedback(player.getUUID(), Feedback.PRAISE);
+        else if (animal.pet().spoilStep() != SpoilSteps.Step.NONE) {
+            animal.life().personality().experienced(Trait.SELF_CONTROL, 1, "restraint_praise");
+            if (animal.life().pickiness() > 40) animal.life().adjustPickiness(-1);
+            animal.pet().feedback(player.getUUID(), Feedback.PRAISE);
+        }
         if (sleeping) animal.mind().felt(EmotionEvent.PRAISED, null);
         else {
             animal.playAction("joy_jump");
@@ -588,17 +611,32 @@ public final class PetCare {
     public void tick() {
         if (animal.level().isClientSide) return;
         rollDay();
-        requests.tick(); walk.tick(); tickWear(); commands.tick();
+        requests.tick(); walk.tick(); tickWear(); commands.tick(); tidying.tick();
         animal.outing().releaseVacatedNest();
         if (habitLeft > 0) {
             if (!animal.isAlive() || --habitLeft <= 0) closeHabit();
             else if (habitAsks && habitLeft % 10 == 0 && askWord(animal.pet().owner())) habitAsks = false;
+        }
+        if (animal.tickCount % 20 == 0 && animal.pet().isPet()) logSpoilStep();
+        if (animal.tickCount % 600 == 123 && animal.pet().isPet() && animal.pet().calm()
+                && !animal.life().isSleeping() && !animal.hasReaction()
+                && animal.pet().spoilStep().atLeast(SpoilSteps.Step.DEFIANT)) {
+            var owner = animal.pet().presentOwner();
+            boolean audience = owner != null && Senses.sees(animal, owner)
+                    || !animal.level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(6),
+                    p -> p != animal && p.isAlive() && Senses.sees(animal, p)).isEmpty();
+            if (audience) {
+                boolean shown = Performances.play(animal, "anger.food_proud", Facts.of("food_proud"));
+                GameplayLog.event(animal, "spoil", "brag step={} shown={} pickiness={} obedience={}",
+                        animal.pet().spoilStep().id(), shown, animal.life().pickiness(), animal.pet().obedience());
+            }
         }
     }
 
     public CompoundTag save() {
         var tag = new CompoundTag();
         animal.outing().save(tag);
+        tag.put("TidyBoxes", tidying.save());
         tag.putDouble("FreeWalkCarry", walk.freeCarry());
         tag.putInt("Day", day); tag.putInt("Snacks", snacks); tag.putInt("Habits", habits);
         tag.putBoolean("Swaddle", swaddle); tag.putBoolean("Raincoat", raincoat); tag.putString("SwaddleStyle", swaddleStyle.id); tag.put("Requests", requests.save());
@@ -607,6 +645,7 @@ public final class PetCare {
     }
     public void load(CompoundTag tag) {
         animal.outing().load(tag);
+        tidying.load(tag.getList("TidyBoxes", 10));
         day = tag.contains("Day") ? tag.getInt("Day") : Integer.MIN_VALUE;
         snacks = Math.clamp(tag.getInt("Snacks"), 0, 99); habits = Math.clamp(tag.getInt("Habits"), 0, 99);
         closeHabit();

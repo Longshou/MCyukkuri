@@ -28,7 +28,7 @@ public final class CareMenu extends AbstractContainerMenu {
     public static final int RULE_SYNC_BUTTON = RULE_BUTTON + HouseRule.values().length;
     /** Giving the pet up: in the window of its papers, away from everything done to it by a flick of the wheel. */
     public static final int ABANDON_BUTTON = RULE_SYNC_BUTTON + 1;
-    private final SimpleContainerData household = new SimpleContainerData(3);
+    private final SimpleContainerData household = new SimpleContainerData(4);
 
     public CareMenu(int id,Inventory inventory,int entityId,boolean cutter,boolean shop,boolean readonly,CareLineage lineage){
         this(id,inventory,entityId,cutter,shop,readonly,lineage,SterilizationSite.Site.NONE);
@@ -55,6 +55,7 @@ public final class CareMenu extends AbstractContainerMenu {
     public int rulesMask() { return household.get(0); }
     public boolean told() { return household.get(1) != 0; }
     public int obedienceBand() { return household.get(2); }
+    public int spoilBand() { return household.get(3); }
     public long actions(){
         // Vanilla menu data slots carry signed shorts.
         return (available.get(0)&0xffffL)|(available.get(1)&0xffffL)<<16|(available.get(2)&0xffffL)<<32|(available.get(3)&0xffffL)<<48;
@@ -80,7 +81,11 @@ public final class CareMenu extends AbstractContainerMenu {
             household.set(1, conscience.told() ? 1 : 0);
             int obedience = target.pet().obedience();
             household.set(2, obedience <= 35 ? 1 : obedience >= 65 ? 3 : 2);
-        } else household.set(2, 0);
+            household.set(3, target.pet().spoilStep().ordinal());
+        } else {
+            household.set(2, 0);
+            household.set(3, 0);
+        }
     }
     @Override public void broadcastChanges(){
         updateActions();

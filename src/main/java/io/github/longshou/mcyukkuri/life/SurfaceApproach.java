@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.body.GraveBlock;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
@@ -599,8 +600,11 @@ public final class SurfaceApproach {
         boolean hullClear = hullLoaded && level.noCollision(actor, hull.deflate(.005));
         double wet = fluidInHull && level.hasChunkAt(BlockPos.containing(start)) ? wetArea(actor, start, false) : 0.0;
         double previous=start.y;
+        // Never a short step over a grave (one already on it may step off).
+        boolean offGrave = !onGrave(level, start);
         for (int i=0; i<=samples; i++) {
             var sample=start.lerp(destination,(double)i/samples);
+            if(offGrave&&onGrave(level,sample))return false;
             if(supportedStep(actor,sample,wet,fluidInHull,hullClear)){previous=sample.y;continue;}
             // Partly over an edge (a nest rim or step it is stepping down from): the top under part of the sole is enough
             // for this sample; requiring all four feet here stranded wide bodies on a rim above the floor they walk to.
@@ -615,6 +619,10 @@ public final class SurfaceApproach {
     /** A wall the body only touches is not under its sole. */
     private static final double SOLE_TOUCH = 1.0E-6;
     /** A step may begin with the body partly over the edge it just climbed onto. */
+    private static boolean onGrave(LevelReader level, Vec3 feet) {
+        var cell = BlockPos.containing(feet);
+        return level.getBlockState(cell).getBlock() instanceof GraveBlock || level.getBlockState(cell.below()).getBlock() instanceof GraveBlock;
+    }
     private static boolean supportedStep(YukkuriEntity actor, Vec3 feet, double wet) {
         return supportedStep(actor, feet, wet, true, false);
     }
@@ -733,8 +741,12 @@ public final class SurfaceApproach {
             goal=NestDoorway.stand(actor,bed,goal);
         }
         if(goal!=null&&obstacle==null&&FamilyNest.stepsIn(actor,goal)!=null)return actor.position().distanceTo(goal);
-        var route=goal==null?null:plan(actor,goal,obstacle,true);
-        return route==null||retreat&&!safeRetreatPath(actor,route.path(),goal)?Double.POSITIVE_INFINITY:route.length();
+        // A body in a bed walks out by its opening first (as the approach does), so its route is measured from the doorway.
+        var leaving=goal==null?null:NestDoorway.leaving(actor);
+        Vec3 door=leaving==null||leaving==bed?null:NestDoorway.stand(actor,leaving,goal);
+        var route=goal==null?null:plan(actor,goal,obstacle,true,door);
+        return route==null||retreat&&!safeRetreatPath(actor,route.path(),goal)?Double.POSITIVE_INFINITY
+                :route.length()+(door==null?0:actor.position().distanceTo(door));
     }
 
     /** Where the latest request for {@code destination} is walked to (moved clear of a hat's brim), or null without a recent one. */

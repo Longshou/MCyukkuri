@@ -957,8 +957,11 @@ public final class YukkuriModel {
         skin(tip, point);
         return point.div(16);
     }
-    /** The current grip at the posed braid tuft, in blocks; absent while she holds nothing. */
+    /** The current grip at the posed braid tuft (or clip's own {@code props.item} frame), in blocks. */
     public Matrix4f itemAttachmentPose() { return itemAttachment; }
+    /** True when the currently selected clip authors its own {@code props.item} track (e.g. {@code grave_stick}). */
+    public boolean hasOwnClipItem() { return ownClipItem; }
+    private boolean ownClipItem;
     private void captureMouthAttachment() {
         Vector3f point=new Vector3f();
         int mouthBone=rootBone();boolean found=false;
@@ -1735,16 +1738,17 @@ public final class YukkuriModel {
         if(braidPose.active())braidPose.pose();
         if(pregnancyBelly>.001f)rideBraid(braidUse.contains(selected));
         itemAttachment=null;
-        if(attachItem){
-            // A clip with its own grip keys poses the item itself; otherwise the hold's own grip on the tuft carries it, wherever the
-            // braid is (the hold overlay above, a working clip's braid, a beat's reach). While a braid-using clip hands its braid
-            // over (hold>0) its keyed item comes from the hold's grip the same share.
-            boolean own=clipProps.containsKey(selected);String from=own?selected:heldClip();
+        var selectedProps=clipProps.get(selected);
+        ownClipItem=selectedProps!=null&&selectedProps.containsKey("item");
+        if(attachItem||ownClipItem){
+            // A clip with its own grip keys poses the item itself (opened for every body, braided or not, e.g. grave_stick);
+            // otherwise the hold's own grip on the tuft carries it, wherever the braid is.
+            boolean own=ownClipItem;String from=own?selected:heldClip();
             var props=clipProps.get(from);var prop=props==null?null:props.get("item");
             if(prop!=null){
                 var heldProps=own&&hold>0?clipProps.get(heldClip()):null;var grip=heldProps==null?null:heldProps.get("item");
                 itemAttachment=Overlays.item(bones,world,prop,grip,clips.get(from).time(own?adultTime:0),hold);
-                if(pregnancyBelly>.001f)itemAttachment.translateLocal(braidPose.tipLift().div(16));
+                if(!own&&pregnancyBelly>.001f)itemAttachment.translateLocal(braidPose.tipLift().div(16));
             }
         }
         Compose.features(bones,world,featureTransforms,featureParentInverse);
@@ -1937,7 +1941,7 @@ public final class YukkuriModel {
             count++;
         }
         HeldHands.meet(entity, new HandTouch.Surface(holdBuffer, skin < 0 ? count : skin), new HandTouch.Surface(holdBuffer, count), touchFrame(view),
-                new Matrix4f(view).scale(1/16f), partial);
+                new Matrix4f(view).scale(1/16f), struggleLimbs().covered(hangingCloth(accessory)), partial);
     }
     private final Vector3f measured = new Vector3f();
 
@@ -2415,11 +2419,15 @@ public final class YukkuriModel {
     }
 
     private StruggleLimbs struggleLimbs() {
-        if (struggleLimbs == null) struggleLimbs = new StruggleLimbs(id, bones, restVertices, bindings, bodyCenterY() * 16f);
+        if (struggleLimbs == null) {
+            int n = parts.size(); var names = new String[n]; var starts = new int[n]; var counts = new int[n];
+            for (int i = 0; i < n; i++) { names[i] = parts.get(i).name; starts[i] = parts.get(i).start; counts[i] = parts.get(i).count; }
+            struggleLimbs = new StruggleLimbs(id, bones, restVertices, bindings, bodyCenterY() * 16f, HairSim.skin(restVertices, bindings, names, starts, counts));
+        }
         return struggleLimbs;
     }
 
-    /** The struggle of a held body over its pose, on its own clock; dead or spent in the hand it hangs limp. */
+    /** How a held body's strands give way to the hands, and its struggle over its pose, on its own clock; dead or spent in the hand it hangs limp. */
     private void applyStruggleLayer(YukkuriView entity, PoseStack stack, float partial, boolean accessory) {
         if (squeezeCollapsed) {
             struggleLimbs().limp(pose);
@@ -2428,19 +2436,21 @@ public final class YukkuriModel {
         if (entity.isDeadOrDying()) return;
         var wanted = SqueezeStruggle.fromSync(entity.squeezeStruggle(), entity.squeezeStruggleFlags());
         var held = struggles.get(entity);
+        var arms = HeldHands.arms(entity);
         if (held == null) {
-            if (!wanted.active()) return;
+            if (!wanted.active() && arms.isEmpty()) return;
             struggles.put(entity, held = new StruggleLimbs.Held(entity.getId()));
         }
-        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted, entity.growthScale() * entity.getScale())) {
+        if (!held.step((entity.level().getGameTime() + (double) partial) / 20.0, wanted, entity.growthScale() * entity.getScale(), !arms.isEmpty())) {
             struggles.remove(entity);
             return;
         }
-        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), HeldHands.arms(entity), hangingCloth(accessory));
+        struggleLimbs().pose(pose, world, composer, held, squeezeState, squeezeFrame(), arms, hangingCloth(accessory));
         StruggleDrops.fling(entity, held.flung());
         squeezeState = squeezeState.wrung(held.wring());
         squeezeCheekFill = Math.max(squeezeCheekFill, held.cheeks());
-        struggling = true;
+        // Held quietly, strands no hand lies in go on swinging by their own weight.
+        struggling = held.rhythm().strength() > 0 || held.givesWay();
     }
 
     /** Whether this body has given up struggling for now and hangs panting in the hand. */
@@ -2458,7 +2468,7 @@ public final class YukkuriModel {
             var ranges = new ArrayList<int[]>();
             for (var part : parts) if (part.anatomy.isEmpty() && accessoryPart(part) && !(away && TABLE.contains(part.name)))
                 ranges.add(new int[]{part.start, part.count});
-            cloths[state] = HangingCloth.of(restVertices, ranges, away);
+            cloths[state] = HangingCloth.of(restVertices, ranges, away, away || rigidParts() == null ? null : rigid.fastened());
         }
         return cloths[state];
     }

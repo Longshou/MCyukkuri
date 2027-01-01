@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.entity;
 
+import io.github.longshou.mcyukkuri.body.GraveBlock;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
@@ -16,6 +17,7 @@ import io.github.longshou.mcyukkuri.motor.geom.WayOver;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.play.PlayBlock;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
@@ -615,10 +617,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 escapeCells.clear();
                 super.done();
             }
+            /** A cell of a prop the route otherwise goes round, in it or on it, that a body can still be in. */
             private boolean nonPathfindablePassable(YukkuriEntity animal, BlockPos cell) {
                 if (!animal.level().hasChunkAt(cell)) return false;
                 var state = animal.level().getBlockState(cell);
-                if (state.isPathfindable(PathComputationType.LAND) || !animal.level().getFluidState(cell).isEmpty()) return false;
+                if (state.isPathfindable(PathComputationType.LAND) && !PlayBlock.carries(animal.level(), cell)
+                        || !animal.level().getFluidState(cell).isEmpty()) return false;
                 return !state.is(net.minecraft.world.level.block.Blocks.CACTUS)
                         && !state.is(net.minecraft.world.level.block.Blocks.FIRE)
                         && !state.is(net.minecraft.world.level.block.Blocks.SOUL_FIRE)
@@ -703,6 +707,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
             private PathType pathType(int x, int y, int z) {
                 PathType type = super.getCachedPathType(x, y, z);
+                if (onFacility(x, y, z)) type = PathType.BLOCKED;
                 if (type == PathType.BLOCKED && !escapeCells.isEmpty() && escapeCells.containsKey(BlockPos.asLong(x, y, z)))
                     type = PathType.DANGER_OTHER;
                 if (type == PathType.DOOR_OPEN && GroundDoorway.at(mob, x, y, z) == null) return PathType.BLOCKED;
@@ -712,6 +717,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && !cell.equals(mob.blockPosition())) return PathType.BLOCKED;
                 // A berry bush neither hurts nor holds a yukkuri: it is ground to walk on, and to eat from.
                 if (type == PathType.DAMAGE_OTHER && cellState.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) type = PathType.WALKABLE;
+                // The cell over a grave is no floor either.
+                if(overGrave(x,y-1,z))return PathType.BLOCKED;
                 var feet=new Vec3(x+entityWidth*.5,y,z+entityDepth*.5);
                 if(mob instanceof YukkuriEntity actor&&NestDoorway.blocksLine(actor,feet,feet))return PathType.FENCE;
                 if(planningObstacle!=null&&mob.getDimensions(mob.getPose()).makeBoundingBox(
@@ -736,6 +743,18 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 if (pitAsDanger && !avoidedPit.isEmpty() && GroupPits.inCells(avoidedPit, cell)
                         && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
                 return type;
+            }
+            private boolean overGrave(int x, int y, int z) {
+                for (var cell : BlockPos.betweenClosed(x, y, z, x + entityWidth - 1, y, z + entityDepth - 1))
+                    if (mob.level().getBlockState(cell).getBlock() instanceof GraveBlock) return true;
+                return false;
+            }
+            /** Any column of a node this wide resting on a facility. */
+            private boolean onFacility(int x, int y, int z) {
+                for (int dx = 0; dx < entityWidth; dx++)
+                    for (int dz = 0; dz < entityDepth; dz++)
+                        if (PlayBlock.carries(mob.level(), new BlockPos(x + dx, y, z + dz))) return true;
+                return false;
             }
             private boolean deepDrop(BlockPos cell, int maxDrop) {
                 if (!level.getBlockState(cell).getCollisionShape(level, cell).isEmpty() || !level.getFluidState(cell).isEmpty()) return false;
@@ -1768,6 +1787,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
     private Yield passage;
 
+    /** What it did when a person came walking at it: it stepped aside, or kept its place. */
+    private record Encountered(UUID person, long at, boolean stepped) {}
+    private Encountered encountered;
+
+    /** Whether this body has stepped aside for that person since then; null when it was not in the way. */
+    public static Boolean madeWay(YukkuriEntity body, Entity person, long since) {
+        return body.directNavigation() instanceof YukkuriGroundNavigation nav && nav.encountered != null && nav.encountered.at >= since
+                && nav.encountered.person.equals(person.getUUID()) ? nav.encountered.stepped : null;
+    }
+
     /** Whether this body is stepping aside for {@code walker} now, as it was asked. */
     boolean makingRoomFor(YukkuriEntity walker) { return passage != null && !passage.done && passage.walker.equals(walker.getUUID()); }
     /** Whether this body has stepped aside for {@code walker}, which has not gone on yet. */
@@ -1815,6 +1844,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 && body.pet().care().commands().current() != CommandMath.Command.POINT
                 && !body.life().holdingPaperCover() && !(body.life().restingInPlainGap() && body.life().temperature().cold())
                 && !body.life().protectsStep() && !body.pairedContact() && body.woundComfort().embraceClip() == null
+                && !body.component(YukkuriComponents.FAREWELL).acting()
                 && !body.family().laboring() && !body.family().birthDuty() && !body.family().awaitingLanding()
                 && !body.childhood().needsCare()
                 && !(body.directNavigation() instanceof YukkuriGroundNavigation g && g.bedWake != null);
@@ -1929,6 +1959,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         int limit = (int)Math.ceil(notice + turn + 2 * length / pace) + 20;
         nav.passage = new Yield(walker.getUUID(), start, legs, blocker.level().getGameTime(), notice, limit, person, nestExit, deference, heading);
         if (legs.isEmpty()) return false;
+        if (person) nav.encountered = new Encountered(walker.getUUID(), blocker.level().getGameTime(), true);
         // Its place is no wall in the walker's plans any more.
         if (walker instanceof YukkuriEntity y && y.directNavigation() instanceof YukkuriGroundNavigation own) own.blockers.remove((long) blocker.getId());
         return true;
@@ -1979,6 +2010,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private static void refuse(YukkuriGroundNavigation nav, YukkuriEntity body, Entity walker, double deference,
                                String cause, RulesMath.Choice choice) {
         nav.passage = new Yield(walker.getUUID(), body.position(), List.of(), body.level().getGameTime(), 0, 0, true, false, deference, Vec3.ZERO);
+        nav.encountered = new Encountered(walker.getUUID(), body.level().getGameTime(), false);
         if ("awe".equals(cause) && SocialDisposition.disposition(body, walker).insolence() >= .38) {
             String tone = SocialDisposition.tone(body, walker);
             Performances.play(body, "anger.territory_warn", Facts.of("person_insolent_stand").to(walker)

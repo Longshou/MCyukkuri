@@ -34,6 +34,8 @@ import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.network.ReadoutNetworking;
 import io.github.longshou.mcyukkuri.life.UrinePuddles;
 import io.github.longshou.mcyukkuri.network.BodyEffectNetworking;
+import io.github.longshou.mcyukkuri.body.DeathStains;
+import io.github.longshou.mcyukkuri.network.DeathStainPayload;
 import io.github.longshou.mcyukkuri.network.PuddlePayload;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.interaction.WheelService;
@@ -129,6 +131,7 @@ public final class CommonRegistration {
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, ReadoutNetworking::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, BodyEffectNetworking::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, PuddlePayload::register);
+        modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, DeathStainPayload::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, ShopRowPayload::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, ShopInfoPayload::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, MuseumMenuPayload::register);
@@ -197,6 +200,8 @@ public final class CommonRegistration {
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.tick.LevelTickEvent.Post.class, UrinePuddles::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.level.ChunkWatchEvent.Sent.class, UrinePuddles::onChunkSent);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.level.ChunkWatchEvent.UnWatch.class, UrinePuddles::onChunkUnwatch);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.level.ChunkWatchEvent.Sent.class, DeathStains::onChunkSent);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.level.ChunkWatchEvent.UnWatch.class, DeathStains::onChunkUnwatch);
 
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityMountEvent.class, Motor::mounting);
 
@@ -220,6 +225,16 @@ public final class CommonRegistration {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, net.neoforged.neoforge.event.level.PistonEvent.Pre.class, ShopProtection::piston);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, PlayerInteractEvent.RightClickBlock.class, ShopProtection::used);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerInteractEvent.RightClickBlock.class, io.github.longshou.mcyukkuri.interaction.FoodLaying::used);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerInteractEvent.RightClickBlock.class, event -> {
+            if (event.getLevel() instanceof ServerLevel server) {
+                var block = server.getBlockState(event.getPos()).getBlock();
+                if (block == net.minecraft.world.level.block.Blocks.BELL) {
+                    io.github.longshou.mcyukkuri.life.YukkuriLife.heardBanditThreat(server, net.minecraft.world.phys.Vec3.atCenterOf(event.getPos()), event.getEntity(), 0.58, "bell");
+                } else if (block == net.minecraft.world.level.block.Blocks.NOTE_BLOCK) {
+                    io.github.longshou.mcyukkuri.life.YukkuriLife.heardBanditThreat(server, net.minecraft.world.phys.Vec3.atCenterOf(event.getPos()), event.getEntity(), 0.42, "note_block");
+                }
+            }
+        });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, PlayerInteractEvent.EntityInteract.class, ShopProtection::touched);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, PlayerInteractEvent.EntityInteractSpecific.class, ShopProtection::touchedAt);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, AttackEntityEvent.class, ShopProtection::struck);

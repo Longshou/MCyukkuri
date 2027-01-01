@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Method;
@@ -128,7 +129,7 @@ final class Follow implements Intent {
             }
             if (AquaticLife.ashore(helper) && new Grab(passenger).grip(helper).possible())
                 return List.of(() -> new Step.Do(helper.family().carry().pickup(passenger, null)));
-            return AquaticLife.ashore(helper) && (own != null || helper.life().custody().worn())
+            return AquaticLife.ashore(helper) && (own != null || HatProp.usable(helper) && helper.life().custody().worn())
                     ? List.of(() -> new Step.Sub(new SetOut.Launch(helper, deadline(), false))) : null;
         }
     }

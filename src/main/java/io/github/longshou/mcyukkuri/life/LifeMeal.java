@@ -109,6 +109,7 @@ final class LifeMeal {
     private boolean ranOffWithMouthful;
     private int dollOfferTicks;
     private PlacedDollEntity dollOfferTarget;
+    private boolean dollOfferDone;
     /** Nutrition above which it wants no more food: the bite that takes it past this leaves it full. */
     static final float FULL = 75;
     /** This meal left it full and it lets itself melt in contentment after the swallow (meal_content); transient, like the clock below. */
@@ -225,7 +226,10 @@ final class LifeMeal {
     /** A 嗯嗯奴隶 has the lowest palate of any identity (taste 0): it refuses nothing it can eat and grass is no bitterness to it. */
     private int tasteFor(UUID giver) {
         if (o.entity().settlement().duties().pit().eatsWaste()) return 0;
-        return Taste.effective(o.pickiness(), SocialDisposition.selfEsteem(o.entity()), o.personality().trust(giver));
+        var pet = o.entity().pet();
+        int spoilShift = pet.isPet() ? io.github.longshou.mcyukkuri.pet.SpoilSteps.tasteShift(
+                o.personality().friendliness(), o.personality().selfControl(), pet.obedience(), o.pickiness()) : 0;
+        return Taste.effective(Math.min(100, o.pickiness() + spoilShift), SocialDisposition.selfEsteem(o.entity()), o.personality().trust(giver));
     }
 
     private Verdict verdict(ItemStack food, UUID giver) {
@@ -331,8 +335,10 @@ final class LifeMeal {
 
     boolean canEat() { return canEatSolid() && cargoAllowsMeal(); }
 
-    boolean canTakeAnySweet() {
-        return o.nutrition() <= Sweets.FULL && mouthForMeal() && cargoAllowsMeal()
+    boolean canTakeAnySweet() { return roomForSweet() && cargoAllowsMeal(); }
+
+    private boolean roomForSweet() {
+        return o.nutrition() <= Sweets.FULL && mouthForMeal()
                 && !hasMouthFood() && mealTicks == 0 && !o.entity().coldStiff() && !o.entity().mind().nonYukkuri() && !o.entity().family().awaitingLanding() && !o.entity().isPanicking()
                 && !o.entity().isCommandPlaying() && o.entity().isAlive() && o.entity().family().canEatIndependently() && o.entity().childhood().canEatSolid();
     }
@@ -488,16 +494,21 @@ final class LifeMeal {
                 giver.getUUID(), true);
     }
 
-    boolean prepareKindnessFood() {
-        if (!canOfferMeal() || !occupancy().prepareKindnessFood()) return false;
+    boolean prepareKindnessFood() { return prepareKindnessFood(false); }
+
+    /** {@code handFed}: also a bite a person has just put in its mouth, which it otherwise keeps to itself. */
+    boolean prepareKindnessFood(boolean handFed) {
+        if (!canOfferMeal(handFed) || !occupancy().prepareKindnessFood()) return false;
         clearTransfer();
         o.finishConsumption();
         return true;
     }
 
-    boolean canOfferMeal() {
+    boolean canOfferMeal() { return canOfferMeal(false); }
+
+    boolean canOfferMeal(boolean handFed) {
         var item = mouth();
-        return o.raidDen() == null && tuftMeal == null && mealVerdict != Verdict.REFUSE && !sharedMeal && !preparedMeal && !bowlMeal && feeder == null
+        return o.raidDen() == null && tuftMeal == null && mealVerdict != Verdict.REFUSE && !sharedMeal && !preparedMeal && !bowlMeal && (handFed || feeder == null)
                 && mealTicks > 0 && mealTicks < TAKE_TICKS && kindnessFood(item);
     }
 
@@ -542,7 +553,7 @@ final class LifeMeal {
 
     boolean beginCarriedMeal(Purpose source, UUID giver, boolean shared) {
         var stack = occupancy().stack(source);
-        if (tuftMeal != null || !canEatSolid() || stack.isEmpty() || !acceptsFood(stack) || refuseAtReach(stack, giver) || !occupancy().chewCarried(source)) return false;
+        if (tuftMeal != null || !canEatSolid() && !(Sweets.is(stack) && roomForSweet()) || stack.isEmpty() || !acceptsFood(stack) || refuseAtReach(stack, giver) || !occupancy().chewCarried(source)) return false;
         startItemMeal(stack, giver, shared, verdict(stack, giver));
         return true;
     }
@@ -552,15 +563,16 @@ final class LifeMeal {
         UUID giver = share ? o.entity().getUUID() : null;
         var receiver = peer.component(YukkuriComponents.MOUTH);
         Predicate<ItemStack> accept = portion -> {
-            if (!peer.life().canEat() || !receiver.freeForExternalWork() || !peer.life().seeksFood(portion, giver)) return false;
+            if (!peer.life().canEat() && !peer.life().canTakeSweet(portion) || !receiver.freeForExternalWork() || !peer.life().seeksFood(portion, giver)) return false;
             receiver.set(Purpose.KINDNESS, portion);
             return true;
         };
-        boolean passed = share && food.is(Items.APPLE)
-                ? occupancy().splitKindnessFood(PicnicFood.split(food), accept)
+        boolean halved = share && (food.is(Items.APPLE) || Sweets.is(food));
+        boolean passed = halved
+                ? occupancy().splitKindnessFood(food.is(Items.APPLE) ? PicnicFood.split(food) : food.copyWithCount(1), accept)
                 : occupancy().offerKindnessFood(accept);
         if (passed && share) {
-            if (food.is(Items.APPLE))
+            if (halved)
                 GameplayLog.event(o.entity(), "meal", "serving split input={} input_count=1 output={} output_count=2 recipient={}",
                         food.getItem(), food.getItem(), peer.getUUID());
             o.personality().experienced(Trait.FRIENDLINESS, 1, "shared_food");
@@ -710,6 +722,7 @@ final class LifeMeal {
         cropWarning = null;
         dollOfferTicks = 0;
         dollOfferTarget = null;
+        dollOfferDone = false;
         swallowGiver = null; swallowSpicy = false; swallowSkipHop = false;
         feeder = null; mealTicks = 0; chewExtra = 0; mealVerdict = Verdict.PLAIN; refusedSpitAt = null; sharedMeal = false; shareTried = false; preparedMeal = false; gloating = false;
     }
@@ -726,7 +739,8 @@ final class LifeMeal {
     private void tryOfferToDoll() {
         var donor = o.entity();
         if (donor.family().adult() || mouth().isEmpty() || Consumables.oral(mouth())) return;
-        if (!donor.keepsake().mealOfferEligible() || !Keepsakes.attachedOrTimid(donor)) return;
+        if (dollOfferDone || !donor.keepsake().mealOfferEligible() || !Keepsakes.attachedOrTimid(donor)) return;
+        if (!donor.faceReady("open_smile")) return;
         if (Keepsakes.hasAwakePeerNear(o.level(), donor, 6.0)) return;
         PlacedDollEntity doll = Keepsakes.nearestVisibleDoll(o.level(), donor, 3.0, true);
         if (doll == null) return;
@@ -737,19 +751,18 @@ final class LifeMeal {
         int hold = Math.max(10, Math.round(full * (0.45f + 0.55f * (o.personality().selfControl() / 100f))));
         dollOfferTicks = hold;
         dollOfferTarget = doll;
+        dollOfferDone = true;
         Performances.play(donor, "joy.offer_bite", Facts.of("share_doll"));
         donor.keepsake().beat("offer", "share_doll", "mouth", "hold=" + hold + " food=" + mouth().getCount());
     }
 
-    void tryShare() { tryShare(true); }
-    void tryShare(boolean allowNonKinOffer) {
+    void tryShare() { tryShare(true, true); }
+    void tryShare(boolean allowKindness, boolean allowDoll) {
         var donor = o.entity();
         var peer = nearbyHungryKin();
         if (peer == null) {
-            if (allowNonKinOffer) {
-                if (canOfferMeal()) donor.kindness().offerMeal();
-                if (!donor.kindness().active()) tryOfferToDoll();
-            }
+            if (allowKindness && canOfferMeal()) donor.kindness().offerMeal();
+            if (allowDoll && !donor.kindness().active()) tryOfferToDoll();
             return;
         }
         if (mouth().isEmpty()) return;
@@ -820,8 +833,10 @@ final class LifeMeal {
             mealTicks++;
             if (mealTicks % MEAL_SIGHT_INTERVAL == 0 && canOfferMeal()
                     && (o.entity().kindness().offerMealToWaiter(() -> nearbyHungryKin() == null) || BadgeSocial.mealSeen(o.entity()))) return true;
-            if (mealVerdict != Verdict.REFUSE && mealTicks >= 6 && mealTicks < TAKE_TICKS && !sharedMeal && !shareTried && o.nutrition() >= 35)
-                tryShare(mealTicks == 6);
+            if (mealVerdict != Verdict.REFUSE && mealTicks >= 6 && !sharedMeal && !shareTried && o.nutrition() >= 35) {
+                if (mealTicks < TAKE_TICKS) tryShare(mealTicks == 6, !dollOfferDone);
+                else if (!dollOfferDone && mealTicks < swallowAt - 4) tryOfferToDoll();
+            }
             if (mealTicks == swallowAt && !mouthBodyFood().isEmpty()) {
                 swallowBodyFood();
             } else if (mealTicks == swallowAt && !mouth.isEmpty()) {

@@ -441,6 +441,13 @@ public final class ScenarioCommands {
                                     ScenarioSetup.relate(first, second, IntegerArgumentType.getInteger(c, "delta"));
                                     return 1;
                                 })))))
+                .then(Commands.literal("tidy_box").then(Commands.argument("target", EntityArgument.entity())
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+                            var pet = yukkuri(c, "target");
+                            if (pet == null) return 0;
+                            pet.pet().care().tidying().shown(BlockPosArgument.getLoadedBlockPos(c, "pos"));
+                            return 1;
+                        }))))
                 .then(Commands.literal("sumo").then(Commands.argument("first", EntityArgument.entity())
                         .then(Commands.argument("second", EntityArgument.entity()).executes(c -> {
                             var first = yukkuri(c, "first"); var second = yukkuri(c, "second");

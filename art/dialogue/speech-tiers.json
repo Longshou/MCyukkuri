@@ -238958,6 +238958,149 @@
       "english": "Uu, Flan is like flying in the sky!",
       "origin": "project-original",
       "basis": "nov_ch234_L0315_1"
+    },
+    {
+      "id": "reimu.adult.sc_tidy_start_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "tidy_start"
+      ],
+      "japanese": "れいむが かたづけるよ！",
+      "chinese": "灵梦来收拾哟！",
+      "english": "Reimu will tidy it up!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_tidy_start_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "tidy_start"
+      ],
+      "japanese": "まりさに まかせるのぜ！",
+      "chinese": "交给魔理沙贼！",
+      "english": "Leave it to Marisa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_tidy_start_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "tidy_start"
+      ],
+      "japanese": "ちらかってるのは とかいはじゃないわ。",
+      "chinese": "乱糟糟的，不都会派哇。",
+      "english": "Such a mess isn't city-style.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_tidy_done_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "tidy_done"
+      ],
+      "japanese": "いれたよ、 れいむを ほめてね！",
+      "chinese": "放进去了，夸夸灵梦！",
+      "english": "It's in! Praise Reimu!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_tidy_done_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "tidy_done"
+      ],
+      "japanese": "これくらい らくしょうなのぜ！",
+      "chinese": "这点活儿，轻松贼！",
+      "english": "That was easy!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_tidy_done_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "tidy_done"
+      ],
+      "japanese": "これで とかいはだわ。",
+      "chinese": "这样才叫都会派哇。",
+      "english": "Now that is city-style.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "patchouli.adult.sc_tidy_done_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "tidy_done"
+      ],
+      "japanese": "むきゅ、 あるべき ところに もどしたわ。",
+      "chinese": "姆啾，该在哪就在哪。",
+      "english": "Mukyu, back where it belongs.",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "chen.adult.sc_tidy_done_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "tidy_done"
+      ],
+      "japanese": "わかるよー、 このなかだねー！",
+      "chinese": "懂了喵，放这里面！",
+      "english": "I get it, it goes in here!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "flandre.adult.sc_tidy_done_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "tidy_done"
+      ],
+      "japanese": "うー！ ぽいって いれたよ！",
+      "chinese": "呜——丢进去，好玩哦！",
+      "english": "Uuu! Plop, in it went!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_tidy_beside_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "tidy_beside"
+      ],
+      "japanese": "これで きれいに なったね！",
+      "chinese": "这样就干净了呢！",
+      "english": "Now it's nice and clean!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_tidy_beside_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "tidy_beside"
+      ],
+      "japanese": "ここで いいのぜ！",
+      "chinese": "放这儿就成贼！",
+      "english": "Here will do!",
+      "origin": "project-original",
+      "basis": "P"
     }
   ]
 }

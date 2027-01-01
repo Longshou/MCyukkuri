@@ -343,7 +343,7 @@ public final class NativeDialogue {
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
                  "play_too_big_bold", "play_too_big_vain", "play_too_big_timid", "play_too_big_parent" -> 2;
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "kneaded_glad", "kneaded_squeal", "wash_cold", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory", "accessory_reassembled", "accessory_returned_player",
+            case "shaken_after", "taunt_flinch_cry", "shaken_check", "gentle", "kneaded_glad", "kneaded_squeal", "rub_enough", "wash_cold", "wash_ease", "nuzzle", "nuzzle_comfort_child", "fed", "predator_meal_tasty", "returned_accessory", "accessory_reassembled", "accessory_returned_player",
                     "treated", "treated_owner", "treated_wound", "treated_scar", "treated_mold", "newborn", "hatched", "awake", "awake_morning", "lesson_learned",
                     "child_worry_parent", "child_flee_diverted", "rule_witnessed", "den_call_answer", "leader_gone_sad", "migrate_news",
                     "first_sail_hello", "owner_reunion", "succession_hello", "settlement_hello",
@@ -373,7 +373,8 @@ public final class NativeDialogue {
             case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
             // Peer-wake call/shout breaks in on and replaces any running blocked-lane complaint (rank 2); a peer startled awake cries out at once.
             case "wake_call", "wake_shout", "wake_startle_peer", "wake_startle_alarm", "wake_startle_approach",
-                 "wake_dazed", "wake_dazed_alarm", "wake_dazed_hit", "wake_dazed_touch", "stuck_help", "owner_grip_release", "owner_abandoned" -> 3;
+                 "wake_dazed", "wake_dazed_alarm", "wake_dazed_hit", "wake_dazed_touch", "stuck_help", "owner_grip_release", "owner_abandoned",
+                 "rub_peek", "rub_more" -> 3;
             // The wail of a blow on a cowed pet, and the betrayal a tick after the hand that comforted it struck, replace the struck cry and the
             // discipline beat of the same blow (said at rank 3).
             case "flick_cry_out", "betrayed" -> 4;
@@ -419,7 +420,7 @@ public final class NativeDialogue {
                  "partner_blame",
                  // The owner's voice commands: each answers the call just given.
                  "cmd_come", "cmd_come_eager", "cmd_come_afraid", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",
-                 "cmd_point_defy", "cmd_point_puzzled", "cmd_point_go", "cmd_point_arrived",
+                 "cmd_point_defy", "cmd_point_puzzled", "cmd_point_go", "cmd_point_arrived", "tidy_start", "tidy_done", "tidy_beside",
                  // Its answer to a wheel click, the waking scold and each rung a kindness lifts it up after discipline.
                  "pet_praised", "invite_refuse", "wake_startle", "wake_grumpy", "owner_picked_up", "owner_put_down",
                  // Peer wake answers (take turns after the waker's call/shout) and the failed-wake murmur.
@@ -500,7 +501,7 @@ public final class NativeDialogue {
                  "kin_lift_peer_calm", "kin_lift_peer_tense", "wash_refused_guarded",
                  "eat_corpse", "corpse_guard_flee", "mold_cured_return", "mold_return_plea",
                  "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack",
-                 "migrate_look_back", "migrate_set_out", "migrate_arrive", "shard_gathered", "accessory_mended",
+                 "migrate_look_back", "migrate_set_out", "migrate_arrive", "grave_clear", "grave_bury", "shard_gathered", "accessory_mended",
                  "hatless_scorn", "hatless_jeer", "hatless_shoo", "hatless_whisper", "hatless_answer", "hatless_monster",
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).

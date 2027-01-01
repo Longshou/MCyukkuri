@@ -152,7 +152,16 @@
     ["birth_slip", "滑出来弹回圆形"],
     ["call_child", "呼唤走散的孩子"],
     ["hat_cradle", "幼油在帽托中休息"],
-    ["mouth_release", "灵梦张嘴放出幼油"]
+    ["mouth_release", "灵梦张嘴放出幼油"],
+    ["drag_back", "倒着拖走亲油遗体"],
+    ["wipe_ground", "舔净地上的痕迹"],
+    ["grave_lay", "叼叶盖住遗体"],
+    ["grave_lay_small", "幼油叼叶盖遗体"],
+    ["grave_smooth", "把叶堆拢平"],
+    ["grave_stick", "把木棍抛上叶坟"],
+    ["grave_stick_plant", "把木棍压进土里立坟"],
+    ["grave_vigil", "在叶坟前守着"],
+    ["grave_last_look", "最后回头看一眼"]
    ]
   },
   {

@@ -242,8 +242,57 @@ class AnswerBeatTest {
         assertEquals("pursed", b4.warnFace());
         assertEquals(YukkuriAction.SHY, b4.clip());
         assertEquals("hmph", b4.face());
+        assertEquals("rub_enough", b4.line());
         assertFalse(b4.grantsJoy());
         assertFalse(b4.melted());
+    }
+
+    @Test void rubAnswersRespondToSleepinessMoodObedienceAndLongAbsence() {
+        var trusting = stats(0, 60, 50, 50, 75, 70, 7L);
+        var drowsy = new AnswerBeat.Stats(0, 60, 50, 50, 75, 70, 7L, true, false);
+        var sleepy = AnswerBeat.rub(drowsy, new AnswerBeat.RubContext(0f, false, true, false, false));
+        assertEquals("sleepy_ease", sleepy.branch());
+        assertEquals("sleepy", sleepy.face());
+        assertEquals(YukkuriAction.SWAY, sleepy.clip());
+        assertTrue(sleepy.welcome() > 0);
+        assertFalse(sleepy.melted());
+
+        // A sleepy trusting pet warmed by repeat strokes still smiles gently with eyes shut.
+        var sleepyWarm = AnswerBeat.rub(drowsy, new AnswerBeat.RubContext(0.30f, false, true, false, false));
+        assertEquals("sleepy_ease", sleepyWarm.branch());
+        assertEquals("closed_smile", sleepyWarm.face());
+        assertTrue(sleepyWarm.warmLift());
+
+        // After a long absence, a trusting pet leans straight into the warm stroke instead of the plain first nuzzle.
+        var reunion = AnswerBeat.rub(trusting, new AnswerBeat.RubContext(0f, false, true, false, false, 0f, true));
+        assertEquals("trust_warm", reunion.branch());
+        assertTrue(reunion.warmLift());
+
+        // High unease monotonically shifts the borderline dread cutoff downward so stressed pets tip wary sooner.
+        boolean sawTip = false;
+        for (long seed = 0; seed < 40; seed++) {
+            var borderline = stats(0.13, 50, 50, 50, 75, 60, seed);
+            var calm = AnswerBeat.rub(borderline, new AnswerBeat.RubContext(0f, false, true, false, false, 0f, false));
+            var stressed = AnswerBeat.rub(borderline, new AnswerBeat.RubContext(0f, false, true, false, false, 90f, false));
+            assertFalse(calm.welcome() < 0 && stressed.welcome() > 0, "stress must never make a wary pet trusting");
+            if (calm.welcome() > 0 && stressed.welcome() < 0) sawTip = true;
+        }
+        assertTrue(sawTip, "stress should tip at least one borderline-dread individual wary");
+
+        // Higher obedience keeps a detached bold pet polite longer under repeated stroking; stress tips it sooner.
+        boolean sawPoliteVsEnough = false;
+        for (long seed = 0; seed < 40; seed++) {
+            var obedientDetached = stats(0, 95, 50, 75, 20, 30, seed);
+            var defiantDetached = stats(0, 5, 50, 75, 20, 30, seed);
+            var polite = AnswerBeat.rub(obedientDetached, new AnswerBeat.RubContext(0.33f, false, true, false, false, 0f, false)).branch();
+            var stressed = AnswerBeat.rub(defiantDetached, new AnswerBeat.RubContext(0.33f, false, true, false, false, 80f, false)).branch();
+            assertFalse("cold_enough".equals(polite) && "cold_polite".equals(stressed), "obedience/calmness must not trigger cold_enough sooner");
+            if ("cold_polite".equals(polite) && "cold_enough".equals(stressed)) sawPoliteVsEnough = true;
+        }
+        assertTrue(sawPoliteVsEnough, "obedient calm detached pet must stay polite longer than defiant stressed one");
+        // Even a sleepy detached bold pet pushed past its patience still hmphs.
+        var sleepyDetached = new AnswerBeat.Stats(0, 20, 50, 80, 20, 30, 11L, true, false);
+        assertEquals("cold_enough", AnswerBeat.rub(sleepyDetached, new AnswerBeat.RubContext(0.45f, false, true, false, false)).branch());
     }
 
     @Test void fearfulAndExtremeFearPetFlinchesRelaxesSlowlyAndNeverMelts() {
@@ -254,6 +303,7 @@ class AnswerBeatTest {
         assertEquals(YukkuriAction.STARTLE, bStand.warnClip());
         assertEquals("surprise", bStand.warnFace());
         assertEquals("teary_frown", bStand.face());
+        assertEquals("gentle_owner_flinch", bStand.line());
 
         var bCrouch = AnswerBeat.rub(fearful, new AnswerBeat.RubContext(0f, true, true, false, false));
         assertEquals("fear_crouch_peek", bCrouch.branch());
@@ -292,7 +342,8 @@ class AnswerBeatTest {
                 stats(0, 50, 50, 80, 20, 20, 2L),
                 stats(0, 50, 50, 30, 30, 50, 3L),
                 stats(.25, 50, 50, 40, 60, 50, 4L),
-                stats(.75, 50, 50, 20, 60, 50, 5L));
+                stats(.75, 50, 50, 20, 60, 50, 5L),
+                new AnswerBeat.Stats(0, 50, 50, 50, 80, 80, 6L, true, false));
         float[] fatigues = {0f, 0.25f, 0.50f};
         for (var s : subjects) {
             for (float f : fatigues) {

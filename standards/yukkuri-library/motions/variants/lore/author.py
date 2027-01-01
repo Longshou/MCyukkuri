@@ -3294,8 +3294,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
         elif 'appendage_keys' in c or 'hair_chain_keys' in c:
             appendage_gate(model, name, samples, tracks, c, height, TOOLS['palette'])
         if 'stick' in c:
-            c = STICK['placed'](TOOLS, model, tracks, c, height)
-            fields['props'] = STICK['stand_stick'](TOOLS, model, samples, tracks, c)
+            c, fields['props'] = STICK['stick_props'](TOOLS, model, samples, tracks, c, height)
         if pair_fields(c): fields['pair'] = pair_fields(c)
         out[name] = {'duration': d, 'loop': c['loop'], 'tracks': tracks,
                      'expression_spans': faces(cfg, c, ident), 'expression_yield': cfg['expression_yield'], **fields}

@@ -162,7 +162,7 @@
     "subspecies": "a7b87bd84e03ce7b"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "edf775d89bdf07e3e8b56a9b555f49dbaad47025fcfb5031659a1b205153d8bb",
-    "src/main/resources/assets/mcyukkuri/lang/en_us.json": "e1606389944868b884d587b73a8db4a2547c16fa138ad2c029f4bf29c241155e"
+    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "39ab1bd8a4248e816e15d38787157e0bc04da09c007a1a46c277ba2264a2f5b5",
+    "src/main/resources/assets/mcyukkuri/lang/en_us.json": "d588fd222a7779c126e8b68e162302f2d06d0015a107cefe3810489883cacc90"
   }
 }

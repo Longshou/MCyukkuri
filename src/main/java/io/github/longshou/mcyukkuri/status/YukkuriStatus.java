@@ -181,6 +181,10 @@ public final class YukkuriStatus {
         var mind = y.mind();
         if (mind.nonYukkuri()) text.append(" 非油症");
         else if (mind.unease() >= MindLife.DISTRESS) text.append(" 苦闷");
+        var spoil = y.pet().spoilStep();
+        if (spoil != io.github.longshou.mcyukkuri.pet.SpoilSteps.Step.NONE) {
+            text.append(' ').append(Component.translatable(io.github.longshou.mcyukkuri.pet.SpoilSteps.statusKey(spoil)).getString());
+        }
         text.append(" [").append(Component.translatable(identity(y).translationKey()).getString()).append(']');
         String reaction = y.status().reactions().describe();
         if (!reaction.equals("none")) text.append(' ').append(reaction);

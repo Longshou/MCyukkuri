@@ -1036,7 +1036,7 @@ public final class HumanNpc extends PathfinderMob {
             return;
         }
         if (job() == Job.FACTORY) return;
-        if (streetResident() && !getNavigation().isDone())
+        if ((streetResident() || job() == Job.EXAMINER) && !getNavigation().isDone())
             YukkuriGroundNavigation.noticePassage(this, before);
         if (tickCount == 1) returnUnusedDose();
         // The summon/structure loader applies its world position after reading NBT.
@@ -1058,6 +1058,9 @@ public final class HumanNpc extends PathfinderMob {
         restrictTo(home(), 18);
         if (level().getGameTime() >= nextRestock) {
             trades = 0; nextRestock = level().getGameTime() + HumanStreet.DAY;
+            if (badgeCounter() && yardBowl != null && animals(Custody.Role.COMPANION).isEmpty() && level() instanceof ServerLevel server)
+                for (var side : Direction.Plane.HORIZONTAL)
+                    if (TownMarkers.hallPet(server, this, Vec3.atBottomCenterOf(yardBowl.relative(side))) != null) break;
             restockCareFood();
         }
         if (walk().walking()) walk().tick();
@@ -1085,6 +1088,7 @@ public final class HumanNpc extends PathfinderMob {
         if (guest == null) return;
         nextBadgeGreeting = tickCount + 1200;
         getLookControl().setLookAt(guest);
+        guest.social().spokenTo(this);
         Staging.card(server, position().add(0, getBbHeight() + .45, 0),
                 Component.translatable("human.mcyukkuri.greet_badge", guest.getDisplayName()), 60, 1.0f);
     }
@@ -1183,7 +1187,8 @@ public final class HumanNpc extends PathfinderMob {
     boolean mayTend(YukkuriEntity y) {
         if (!siteRole.isEmpty() && !badgeCounter()) return true;
         if (y.getLeashHolder() == this) return false; // the pet on the lead is walked, not fussed over
-        return (Custody.view(y).owner() == null) || HumanCommerce.ownedBy(y, getUUID());
+        // The hall's clerk looks after the hall's pet and leaves the strays outside to others.
+        return !badgeCounter() && (Custody.view(y).owner() == null) || HumanCommerce.ownedBy(y, getUUID());
     }
     /** Contact is checked at execution, not only when the goal selects an animal. */
     public boolean attend(YukkuriEntity y) {

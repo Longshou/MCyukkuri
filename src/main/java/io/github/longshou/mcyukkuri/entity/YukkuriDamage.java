@@ -163,6 +163,8 @@ final class YukkuriDamage {
             // After KinWitness.struck runs inside threat().struck so a kin responder is skipped here.
             if(notify&&owner.isAlive()&&kind!=BodyHit.Kind.BOUT&&source.getEntity() instanceof YukkuriEntity attacker)
                 GroupInteractionGoal.witnessedAttack(owner,attacker,result.loss());
+            if(notify&&result.loss()>0&&source.getEntity() instanceof LivingEntity attackerLiving)
+                YukkuriLife.memberStruck(owner,attackerLiving,result.loss(),!owner.isAlive());
             // After the stance exists: the claim follows the reaction chosen for this blow.
             if(notify&&owner.isAlive()&&source.getEntity() instanceof Player attackerPlayer)HomeClaim.attacked(owner,attackerPlayer);
             return result;

@@ -161,4 +161,32 @@ final class ThermalComfortTest {
         assertFalse(ThermalComfort.warmthAvailable(10f, true, true));
         assertTrue(ThermalComfort.warmthAvailable(10f, true, false));
     }
+
+    @Test
+    void lostOrOccupiedWarmingRefugeReplansInPlaceWhileStillCold() {
+        assertTrue(ThermalComfort.replansAfterLoss("lost_refuge", true, false, true, true));
+        assertTrue(ThermalComfort.replansAfterLoss("lost_refuge", true, false, false, false));
+        assertTrue(ThermalComfort.replansAfterLoss("occupied_stand", true, false, false, false));
+        assertFalse(ThermalComfort.replansAfterLoss("lost_refuge", true, false, false, true));
+        assertFalse(ThermalComfort.replansAfterLoss("lost_refuge", true, true, true, false));
+        assertFalse(ThermalComfort.replansAfterLoss("lost_refuge", false, false, true, false));
+        assertFalse(ThermalComfort.replansAfterLoss("rested", true, false, true, false));
+        assertFalse(ThermalComfort.replansAfterLoss("unavailable", true, false, true, false));
+    }
+
+    @Test
+    void walkingLivingHeaterScoresBelowStandingFireOrCoverUntilStill() {
+        double walking = ThermalComfort.refugeScore(2, -0.8, 0.8, 0.2, 0.0, false, true, false,
+                ThermalComfort.movingHeaterPenalty(0));
+        double halfStill = ThermalComfort.refugeScore(2, -0.8, 0.8, 0.2, 0.0, false, true, false,
+                ThermalComfort.movingHeaterPenalty(ThermalComfort.HEATER_STILL_TICKS / 2));
+        double still = ThermalComfort.refugeScore(2, -0.8, 0.8, 0.2, 0.0, false, true, false,
+                ThermalComfort.movingHeaterPenalty(ThermalComfort.HEATER_STILL_TICKS));
+        double standingFire = ThermalComfort.refugeScore(2, -0.8, 0.8, 0.2, 0.0, false, true, false);
+        double cover = ThermalComfort.refugeScore(2, -0.8, 0.2, 0.2, 0.0, true, false, false);
+        assertTrue(walking > cover);
+        assertTrue(walking > standingFire);
+        assertTrue(halfStill < walking && halfStill > still);
+        assertEquals(standingFire, still, 1e-9);
+    }
 }
