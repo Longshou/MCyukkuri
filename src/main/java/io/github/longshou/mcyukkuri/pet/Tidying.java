@@ -99,6 +99,7 @@ public final class Tidying implements MotorOwner {
     private Step lastStep;
     private BlockPos box, lid, putIn;
     private Vec3 stand;
+    private final List<Vec3> blockedStands = new ArrayList<>();
     private PlaceMouthItem placing;
     private int mouthful;
     private long begun, driven, eatAt, nextLook, putAt;
@@ -212,6 +213,7 @@ public final class Tidying implements MotorOwner {
     void bring(BlockPos to, boolean right) {
         box = to.immutable();
         stand = null;
+        blockedStands.clear();
         beside = !right;
         if (phase == Phase.HOLD) phase = Phase.TO_BOX;
     }
@@ -301,6 +303,7 @@ public final class Tidying implements MotorOwner {
         if (!pet.skills().knows(Ability.TIDYING)) return false;
         box = choose();
         stand = null;
+        blockedStands.clear();
         if (box != null) phase = Phase.TO_BOX;
         return box != null;
     }
@@ -329,8 +332,7 @@ public final class Tidying implements MotorOwner {
     private Step toBox() {
         if (!carrying()) return fail("mouth_lost");
         if (stand == null) {
-            var at = Vec3.atBottomCenterOf(box);
-            stand = SurfaceApproach.beside(pet, at, .5 + pet.getBbWidth() / 2 + .06, feet -> Math.abs(feet.y - at.y) <= 1);
+            stand = standAt(box);
             if (stand == null) return fail("no_way_to_box");
         }
         pet.getLookControl().setLookAt(box.getX() + .5, box.getY() + .6, box.getZ() + .5, 30, 30);
@@ -338,7 +340,12 @@ public final class Tidying implements MotorOwner {
         // Up against the box is near enough: the body turns to it as it puts the thing in.
         var way = boxWalk.tick("tidy_box", pet, to, 1, () -> pet.onGround() && pet.position().distanceTo(to) <= AT_BOX);
         if (way == IntentRunner.Result.RUNNING) return Step.GOING;
-        if (way != IntentRunner.Result.DONE) return fail("no_way_to_box");
+        if (way != IntentRunner.Result.DONE) {
+            // What stands next to the box was in the way of that side: another one, while there is any.
+            blockedStands.add(stand);
+            stand = null;
+            return Step.GOING;
+        }
         if (!isBox(pet.level(), box)) {
             forget(box, "gone");
             return fail("box_gone");
@@ -357,6 +364,19 @@ public final class Tidying implements MotorOwner {
         if (!beside) lid(box, true);
         phase = Phase.PLACING;
         return Step.GOING;
+    }
+
+    /** Square before one of the box's sides, else at a corner, but not where it has just failed to get to. */
+    private Vec3 standAt(BlockPos box) {
+        var at = Vec3.atBottomCenterOf(box);
+        double off = .5 + pet.getBbWidth() / 2 + .06;
+        for (double slant : new double[]{.2, off}) {
+            var side = SurfaceApproach.beside(pet, at, off, feet -> Math.abs(feet.y - at.y) <= 1
+                    && Math.min(Math.abs(feet.x - at.x), Math.abs(feet.z - at.z)) <= slant
+                    && blockedStands.stream().noneMatch(blocked -> blocked.distanceTo(feet) < .3));
+            if (side != null) return side;
+        }
+        return null;
     }
 
     private Step placing() {
@@ -399,6 +419,7 @@ public final class Tidying implements MotorOwner {
         target = null;
         box = null;
         stand = null;
+        blockedStands.clear();
         placing = null;
         if (!ordered) rest();
         return how;

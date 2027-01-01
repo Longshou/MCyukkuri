@@ -67,7 +67,7 @@ public final class BegBite {
     }
 
     static String check(ServerLevel level, YukkuriEntity stray, YukkuriEntity pet) {
-        String unable = unable(stray, pet);
+        String unable = unable(stray, pet, false);
         if (unable != null) return unable;
         if (stray.social().remembersQuarrelWith(pet)) return "recent_quarrel";
         var seen = stray.pet().badgeLedger().get(pet.getUUID(), level.getGameTime());
@@ -75,9 +75,9 @@ public final class BegBite {
     }
 
     /** Why {@code stray} cannot ask for the bite {@code pet} has now, apart from what the two have had together; null when it can. */
-    static String unable(YukkuriEntity stray, YukkuriEntity pet) {
+    static String unable(YukkuriEntity stray, YukkuriEntity pet, boolean handFed) {
         if (!ready(stray) || !ready(pet)) return "begging_unavailable";
-        if (!pet.family().canEatIndependently() || !pet.life().canOfferMeal()) return "no_shareable_serving";
+        if (!pet.family().canEatIndependently() || !pet.life().canOfferMeal(handFed)) return "no_shareable_serving";
         return unwilling(stray, pet.life().mouth());
     }
 

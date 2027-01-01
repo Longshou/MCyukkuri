@@ -5,7 +5,7 @@
   "args": [],
   "code": {
     "art/props/badges/author_badges.py": "2e374f12a5906b4843822754e6742aee483b8735",
-    "art/structures/human-world/author_civic.py": "7b34f3fbb59008c4ab5c4cfcaca6f19dd62075d5",
+    "art/structures/human-world/author_civic.py": "75dab774b7276d50bc1fd486a02c2b8343455684",
     "art/structures/human-world/author_exam_props.py": "10252d801f941b7dc344e9e015042624b28668b7",
     "art/structures/human-world/author_factory.py": "5d8260e415fba032745edfdbae9af9a323e5d166",
     "art/structures/human-world/author_furniture.py": "9725bae1446f4fd74874e876af1f75ec6b10ac48",
@@ -14,7 +14,7 @@
     "art/structures/human-world/author_street.py": "23b863a7fb5f199b1fa412e24a11e96a0071c84d",
     "art/structures/human-world/build.py": "6a9c2db81d42217368f5300a5bb3fe7ea70b4b6a",
     "art/structures/human-world/check_structure.py": "05c17bb24d07c6f1d6a45d9e7a326755ad071b60",
-    "art/structures/human-world/check_town.py": "b0ee33f1dec3ce7c23505d6113bc81cd93c64fe4",
+    "art/structures/human-world/check_town.py": "7d50bc3e5968823410f33afaf6164c580cb009db",
     "art/structures/human-world/palette.py": "982e7f745e8308f3af12c9a4c817c8333dc923f1",
     "art/structures/human-world/town_pools.py": "2a951bebb24ea3b39433891d088a0b86f156ba4a",
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
@@ -30,7 +30,7 @@
   },
   "inputs": {
     "files": {
-      "art/structures/human-world/README.md": "09c4bcc47a35ee0d3e1570f086cf1e0422f793ec",
+      "art/structures/human-world/README.md": "d2ad637f4ac95373c363f882757d6a1b72c7d8b4",
       "art/structures/human-world/preview_civic.py": "f57fe9eee135c0c4c3ecee113086264287c3ccba",
       "art/structures/human-world/preview_factory.py": "e1916e8c1eece886c73bdd6c1230ba5408296c79",
       "art/structures/human-world/preview_furniture.py": "13ed290b8e4ec6bf6228b2694721574f0fb004cc",
@@ -154,8 +154,8 @@
   "ledger": {
     "path": "art/structures/human-world/exports.json",
     "kind": "human_world",
-    "blob": "9c5249888507dfb87060bf903e2253c7143de50a",
-    "inputs_digest": "49901fa324e3d5b97319bd0fa9c7245e89fe7135c1b2f567ea52a5371a9beb96",
-    "outputs_digest": "66d631a90583f27f3b4a922ea76999146563b5e0ee817849e337934d82762c46"
+    "blob": "71bded9e820f41d9763c80870e3b2c0e3d1b9e4e",
+    "inputs_digest": "2593b5437af0218db5251acc930828c939465f823ceaed31baf3f8f95ffc7229",
+    "outputs_digest": "b3d0c8a61ae6b39c621fd5babd7a55bd3e42bcabcf982e749634542df8777c88"
   }
 }

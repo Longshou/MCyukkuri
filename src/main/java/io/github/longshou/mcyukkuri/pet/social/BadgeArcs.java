@@ -131,10 +131,10 @@ public final class BadgeArcs {
     /** A person has just handed {@code pet} a bite before the other's eyes: it asks for some now, whatever the two have had together of late. Null when it cannot. */
     public static Scene askNow(ServerLevel level, YukkuriEntity beggar, YukkuriEntity pet) {
         String reason = apart(level, Arc.BEG_BITE, beggar, pet);
-        if (reason == null) reason = BegBite.unable(beggar, pet);
+        if (reason == null) reason = BegBite.unable(beggar, pet, true);
         var begging = reason == null ? BegBite.plan(beggar, pet) : null;
         var scene = begging == null ? null : WildEventData.get(level).startForMember(Kind.BADGE_ARC, Arc.BEG_BITE.id,
-                GlobalPos.of(level.dimension(), beggar.blockPosition()), List.of(beggar.getUUID(), pet.getUUID()), null, pet.life()::prepareKindnessFood);
+                GlobalPos.of(level.dimension(), beggar.blockPosition()), List.of(beggar.getUUID(), pet.getUUID()), null, () -> pet.life().prepareKindnessFood(true));
         if (scene == null) {
             GameplayLog.event(beggar, "badge", "begging refused subject={} reason={}", pet.getUUID(), reason == null ? "no_social_stand" : reason);
             return null;

@@ -880,8 +880,10 @@ public final class PetLife {
     public void direct(Director d) { if (director != null && director != d) director.stop(animal); director = d; }
     public Director director() { return director; }
     /** Safety gate shared by every owner-side flow. */
-    public boolean readyFor(Player p) {
-        return near(p) && owned(p) && !busy() && !animal.inert() && !animal.isPassenger() && !animal.isPanicking()
+    public boolean readyFor(Player p) { return near(p) && settledFor(p); }
+    /** {@link #readyFor}, wherever the owner stands. */
+    public boolean settledFor(Player p) {
+        return owned(p) && !busy() && !animal.inert() && !animal.isPassenger() && !animal.isPanicking()
                 && !animal.isCommandPlaying() && !animal.operations().active() && !animal.life().hasUrgentNeed()
                 && animal.life().mealTicks() == 0 && !animal.life().isSleeping() && animal.hurtTime == 0
                 && animal.life().toiletPressure() < 80 && animal.life().hygiene() >= 30;

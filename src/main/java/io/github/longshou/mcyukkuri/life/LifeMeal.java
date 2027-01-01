@@ -490,16 +490,21 @@ final class LifeMeal {
                 giver.getUUID(), true);
     }
 
-    boolean prepareKindnessFood() {
-        if (!canOfferMeal() || !occupancy().prepareKindnessFood()) return false;
+    boolean prepareKindnessFood() { return prepareKindnessFood(false); }
+
+    /** {@code handFed}: also a bite a person has just put in its mouth, which it otherwise keeps to itself. */
+    boolean prepareKindnessFood(boolean handFed) {
+        if (!canOfferMeal(handFed) || !occupancy().prepareKindnessFood()) return false;
         clearTransfer();
         o.finishConsumption();
         return true;
     }
 
-    boolean canOfferMeal() {
+    boolean canOfferMeal() { return canOfferMeal(false); }
+
+    boolean canOfferMeal(boolean handFed) {
         var item = mouth();
-        return o.raidDen() == null && tuftMeal == null && mealVerdict != Verdict.REFUSE && !sharedMeal && !preparedMeal && !bowlMeal && feeder == null
+        return o.raidDen() == null && tuftMeal == null && mealVerdict != Verdict.REFUSE && !sharedMeal && !preparedMeal && !bowlMeal && (handFed || feeder == null)
                 && mealTicks > 0 && mealTicks < TAKE_TICKS && kindnessFood(item);
     }
 

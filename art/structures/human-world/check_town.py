@@ -434,7 +434,7 @@ def badge_hall_checks(piece):
     customer, staff_door, inspector, candidate = (6, 3, 23), (5, 3, 25), (6, 3, 24), (8, 3, 24)
     reachable = walk(piece, post, doors='wood')
     without_door = walk(piece, post, doors=False)
-    if not {start, (8, 3, 21), (11, 3, 21)}.issubset(reachable):
+    if not {start, (8, 3, 21), (10, 3, 21), (11, 3, 21)}.issubset(reachable):
         return ['the hall pet corner and the chest must open onto the public floor']
     if (not piece.state(staff_door)[0].endswith('_door') or piece.state(staff_door)[1].get('open') != 'false'
             or not {inspector, customer, view, staff_door}.issubset(reachable) or inspector in without_door):

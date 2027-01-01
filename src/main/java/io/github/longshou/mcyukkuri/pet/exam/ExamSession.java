@@ -491,6 +491,7 @@ public final class ExamSession {
     }
 
     private void askAgain() {
+        walkTo = null;
         takeHold();
         phaseTicks = -BREATH;
     }
@@ -537,7 +538,7 @@ public final class ExamSession {
                 if (examinerAt(walkTo)) {
                     letGo();
                     visitAt = level.getGameTime();
-                    walkTo = from;
+                    walkTo = Vec3.atBottomCenterOf(candidate.blockPosition());
                     visit = Visit.COME_UP;
                     step = 0;
                 } else if (step >= APPROACH_TICKS) interrupt("site");
@@ -554,8 +555,12 @@ public final class ExamSession {
             case HELLO -> {
                 var civil = candidate.social().received(examiner, visitAt);
                 if (civil != null) outcome(civil && !Boolean.FALSE.equals(YukkuriGroundNavigation.madeWay(candidate, examiner, visitAt)), SHOWN);
-                else if (step >= HELLO_TICKS) outcome(false, 1);
-                else if (step >= 20 && step % 10 == 0) candidate.social().spokenTo(examiner);
+                else if (step >= HELLO_TICKS) {
+                    // It had something else in hand all the while: that is no answer.
+                    if (candidate.life().hasUrgentNeed()) interrupt("duty");
+                    else if (itemTicks >= COMPANY_TICKS) interrupt("site");
+                    else askAgain();
+                } else if (step >= 20 && step % 10 == 0) candidate.social().spokenTo(examiner);
             }
         }
     }
@@ -666,7 +671,7 @@ public final class ExamSession {
         var spot = Arrays.stream(TURNS).mapToObj(turn -> candidate.position().add(towardsExaminer(turn).scale(off)).add(0, .1, 0))
                 .filter(at -> clearFloor(at, .2, .25)).findFirst().orElse(candidate.position().add(0, .1, 0));
         laid = new ItemEntity(level, spot.x, spot.y, spot.z, what, 0, 0, 0);
-        laid.setTarget(candidate.getUUID()); // no player's hands
+        laid.setTarget(candidate.getUUID()); // nobody else's
         level.addFreshEntity(laid);
         hold(ItemStack.EMPTY);
         examiner.swing(InteractionHand.MAIN_HAND);
@@ -724,7 +729,8 @@ public final class ExamSession {
         examiner.getLookControl().setLookAt(look.x, examiner.getEyeY(), look.z, 30, 30);
         if (examinerAt(walkTo)) {
             if (leaves) examiner.getNavigation().stop();
-        } else if (examiner.getNavigation().isDone() && examiner.tickCount % 5 == 0) examiner.getNavigation().moveTo(walkTo.x, walkTo.y, walkTo.z, .8);
+        } else if (examiner.getNavigation().isDone() && examiner.tickCount % 5 == 0)
+            examiner.getNavigation().moveTo(examiner.getNavigation().createPath(BlockPos.containing(walkTo), 0), .8);
     }
 
     private static Component ruleName(HouseRule rule) { return Component.translatable("rules.mcyukkuri." + rule.key()); }

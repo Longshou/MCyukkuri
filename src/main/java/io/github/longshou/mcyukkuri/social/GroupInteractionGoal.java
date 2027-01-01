@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Stagger;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
+import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 
@@ -148,7 +149,7 @@ public final class GroupInteractionGoal {
                 && !e.agitation().active();
     }
     private static boolean available(YukkuriEntity e) {
-        return free(e) && e.body().condition().readyForGroupPlay()
+        return free(e) && !ExamSession.running(e) && e.body().condition().readyForGroupPlay()
                 && Participation.hasReserve(Participation.snapshot(e), e.groupInteraction().active());
     }
     /** A contest starts and runs with any needs, tired included (a sleepy or hungry body is who contests a bed), but not in fire or water. */

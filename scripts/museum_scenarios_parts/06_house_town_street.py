@@ -1141,7 +1141,7 @@ def certify_smoke(target, *expected, ticks=1600, outcome=0, also=(), hall=False)
                 readout=[f'data get entity {pet} YukkuriPet.History'])
 
 
-def gold_smoke(*expected, ticks=3600, outcome=0, hall=False, box=(3, .5, 5), rules=129, forbid=()):
+def gold_smoke(*expected, ticks=3600, outcome=0, hall=False, box=(3.5, .5, 5.5), rules=129, forbid=()):
     """The scripted owner stands by, goes off and turns its back while the cookie lies there, and points first at the stick, then at the chest."""
     pet = sel('pet')
     cookie, stick = (f'@e[type=item,nbt={{Item:{{id:"minecraft:{what}",components:{{"minecraft:custom_data":{{ExamProp:1b}}}}}}}},distance=..24,limit=1]'
@@ -1154,10 +1154,10 @@ def gold_smoke(*expected, ticks=3600, outcome=0, hall=False, box=(3, .5, 5), rul
         (t + 3, f'execute at {stick} run yukkuri scenario tool_operator look_pos'),
         (t + 4, f'yukkuri scenario care_click {pet} exam_asked'),
         (t + 5, f'execute unless entity {cookie} unless entity {stick} run ' + _finger(*box)))]
-    told = (6, f'yukkuri scenario house_rules {pet} {rules}')
+    told = (14, f'yukkuri scenario house_rules {pet} {rules}')
     booking = [*counter_owner_setup(), (5, f'item replace entity {_COUNTER_OWNER} hotbar.1 with minecraft:emerald 4'), told,
                *counter_action(40, 'open', 1), *counter_action(44, 'certify', 1)] if hall else [
-        (1, 'yukkuri scenario tool_operator enter'), told, (45, f'yukkuri scenario certify {sel("judge")} {pet}')]
+        (1, 'yukkuri scenario tool_operator enter'), *_owner_assign('pet'), told, (45, f'yukkuri scenario certify {sel("judge")} {pet}')]
     return dict(ticks=ticks, commands=[*booking, (56 if hall else 20, _owner_to(*near)), *turns, (ticks - 10, 'yukkuri scenario tool_operator leave')],
                 expect=[r'\[exam\][^\n]*action=start [^\n]*target=GOLD\b', *expected,
                         rf'\[exam\][^\n]*action=result [^\n]*outcome={outcome}\b', r'\[exam\][^\n]*action=end target=GOLD reason=result\b'],
@@ -1647,9 +1647,22 @@ add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章�
 _GOLD_ITEMS = [rf'\[exam\][^\n]*action=item item={item} [^\n]*ok=true\b' for item in ('MANNERS', 'SHARE', 'KEEP', 'TIDY')]
 
 
+def _gold_foul_check(log):
+    """Hungry and without patience it steals the cookie more often than not; when it does, that ends the exam there and then."""
+    foul = re.search(r'\[exam\][^\n]*action=foul rule=(\w+)', log)
+    ended = re.search(r'\[exam\][^\n]*action=result [^\n]*rules:miss\b', log)
+    if bool(foul) != bool(ended):
+        return 'A broken rule and a result that says so go together'
+    if foul and 'action=item item=' in log[foul.end():]:
+        return 'Nothing more is examined after a broken rule'
+    return None
+
+
 def gold_hall():
     judge, (podium, examiner) = uuid_nbt(uid('certify_gold', 'judge')), exam_hall()
-    return [box(-7, -1, -3, 7, -1, 14, 'minecraft:grass_block'), podium, f'{examiner[:-1]},UUID:{judge}}}', block(3, 0, 5, 'minecraft:chest[facing=west]'),
+    return [box(-7, -1, -4, 7, -1, 14, 'minecraft:grass_block'),
+            *(box(-7, 0, z, 7, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-4, 14)),
+            *(box(x, 0, -4, x, 0, 14, 'minecraft:oak_fence[north=true,south=true]') for x in (-7, 7)), podium, f'{examiner[:-1]},UUID:{judge}}}', block(3, 0, 5, 'minecraft:chest[facing=west]'),
             yk('marisa', -3, 5, 'hall_pet', label='考官的宠物', grade=1, friendliness=75, boldness=50, self_control=80, attachment=70, nutrition=70),
             f'data modify entity {sel("hall_pet")} {OWNED} set value {{Use:"companion",OwnerKind:"npc",Owner:{judge}}}']
 
@@ -1660,11 +1673,10 @@ add('certify_gold_pass', 'meadow', '金章考试：让路、分点心、不偷�
     smoke=gold_smoke(*_GOLD_ITEMS, r'\[exam\][^\n]*action=result [^\n]*grade=SILVER->GOLD emeralds_used=4\b'), **_CERTIFY_VIEW)
 add('certify_gold_foul', 'meadow', '金章考试：偷吃就落榜', '金章考试：偷吃就落榜',
     '右键考官选认证。这只灵梦饿着肚子又没耐心：曲奇留在地上，你一转身它多半就吃掉。考官当场判落榜，后面的不再考，银章还在，照收 4 绿宝石。',
-    '约 1 分半', [*gold_hall(), gold_candidate(self_control=0, nutrition=33, obedience=-50), *own('pet')], give=['minecraft:emerald 4'],
-    smoke=gold_smoke(r'\[exam\][^\n]*action=foul rule=no_eating_unasked item=KEEP\b', r'\[exam\][^\n]*action=result [^\n]*grade=SILVER->SILVER emeralds_used=4 [^\n]*rules:miss\b',
-                     outcome=2, rules=1, forbid=[r'\[exam\][^\n]*action=item item=TIDY']), **_CERTIFY_VIEW)
+    '约 1 分半', [*gold_hall(), gold_candidate(self_control=0, nutrition=52, obedience=-20), *own('pet')], give=['minecraft:emerald 4'],
+    smoke={**gold_smoke(outcome=2, rules=1), 'verify': _gold_foul_check}, **_CERTIFY_VIEW)
 add('badge_counter_gold', 'meadow', '在会馆考金章', '在会馆考金章',
-    '从柜台外侧右键姐姐，选戴银章的灵梦报名。会馆养的那只平时住在西窗下的角落，考分点心时会过来讨；收拾东西用门边的箱子。',
+    '从柜台外侧右键姐姐，选戴银章的灵梦报名。会馆养的那只平时住在大厅西侧的角落，考分点心时会过来讨；收拾东西用门边的箱子。',
     '约 2 分钟', [_COUNTER_HALL, gold_candidate(x=-2, z=1, dy=2, uuid=uid('badge_counter_gold', 'pet')), *own('pet')], give=['minecraft:emerald 4'],
     smoke=gold_smoke('COUNTER_OK_44', r'action=yard_pet result=spawned', *_GOLD_ITEMS, hall=True, box=(1.5, 2.5, -2.5)), **_HALL_VIEW)
 

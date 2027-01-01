@@ -1966,6 +1966,8 @@ public final class YukkuriLife {
     public boolean prepareKindnessFood() { return meal.prepareKindnessFood(); }
     public static boolean kindnessFood(ItemStack food) { return LifeMeal.kindnessFood(food); }
     public boolean canOfferMeal() { return meal.canOfferMeal(); }
+    public boolean canOfferMeal(boolean handFed) { return meal.canOfferMeal(handFed); }
+    public boolean prepareKindnessFood(boolean handFed) { return meal.prepareKindnessFood(handFed); }
     public boolean passCarriedMeal(YukkuriEntity peer, boolean share) { return meal.passCarriedMeal(peer, share); }
     public boolean fedBy(UUID actor) { return meal.fedBy(actor); }
     public boolean finishCarriedMeal(UUID giver) { return meal.beginCarriedMeal(MouthOccupancy.Purpose.KINDNESS, giver, true); }
@@ -4249,7 +4251,8 @@ public final class YukkuriLife {
     private static boolean closedYet(ItemEntity item) { return item.hasPickUpDelay() && !(item.getOwner() instanceof Player); }
 
     private boolean canApproachFood(ItemEntity item) {
-        return !closedYet(item) && servingRouteAvailable(item.position())
+        // Laid out for somebody else (vanilla's reserved items): it leaves that alone.
+        return !closedYet(item) && (item.getTarget() == null || item.getTarget().equals(entity.getUUID())) && servingRouteAvailable(item.position())
                 && (entity.distanceToSqr(item) < .5 && entity.hasLineOfSight(item) || reachable(item.blockPosition(), false));
     }
 
