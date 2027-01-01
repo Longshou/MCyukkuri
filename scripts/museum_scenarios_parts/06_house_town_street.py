@@ -5525,6 +5525,8 @@ def _sl_hold(t0, cx, role, urine, hold_ticks, soft=75):
     squeeze = t0 + 140
     return [
         (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
+        # It has been strolling about its bay until now: back within the hand's reach.
+        (t0 + 1, f'execute positioned ~{cx} ~ ~0 run tp {target} ~ ~ ~'),
         (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
         (t0 + 20, f'yukkuri scenario care_click {target} lift'),
         (t0 + 20, set_status(role, 'urine', urine)),
