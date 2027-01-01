@@ -216,8 +216,7 @@ public final class BirthOpening {
      * its hair, which always covers it, but not when both are pressed so small.
      */
     public static Unborn unborn(BirthWay way,float[] rest,int[] skin,int[] others,float height){
-        // Keep each piece tied to the original triangle, including when the part ranges are
-        // reordered or subdivided. A single mesh can then serve children of different coats.
+        // Keep each piece tied to its original triangle for part shading after subdivision.
         int[] ranges=Arrays.copyOf(skin,skin.length+others.length);
         System.arraycopy(others,0,ranges,skin.length,others.length);
         var source=java.util.stream.IntStream.builder();

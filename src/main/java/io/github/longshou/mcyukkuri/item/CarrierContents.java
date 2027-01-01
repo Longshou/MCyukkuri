@@ -150,8 +150,6 @@ public final class CarrierContents {
         var headwear = snapshot.getCompound("YukkuriHeadwear");
         var junk = JunkHeadwear.read(life.getCompound("HatCustody"));
         entry.putString("Model", SubspeciesLife.assetId(variant, flags));
-        // The custody token changes on each trip. Keep the same display seed as the living body.
-        if (snapshot.hasUUID("UUID")) entry.putInt("LookSeed", snapshot.getUUID("UUID").hashCode());
         entry.putInt("Form", flags);
         entry.putFloat("RenderScale", growth * (deibu ? 1.5f : 1f) * attributeScale(snapshot));
         entry.putInt("HairLoss", snapshot.getCompound("YukkuriBody").getInt("HairLoss"));
