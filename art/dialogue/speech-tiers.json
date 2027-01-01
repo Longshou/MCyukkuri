@@ -19811,9 +19811,9 @@
       "events": [
         "thunder"
       ],
-      "japanese": "れいむは かみなり へいき…… ゆぃっ！！",
-      "chinese": "灵梦才不怕雷……油咿！！",
-      "english": "Reimu's not scared of thunder—yui!",
+      "japanese": "れいむは かみなり へいき…… ゆぴっ！？",
+      "chinese": "灵梦才不怕雷……油哔！？",
+      "english": "Reimu's not scared of thunder—yupi!?",
       "origin": "project-original",
       "basis": "nov_ch043_L0355_1",
       "variant": "proud"
@@ -28988,9 +28988,9 @@
       "events": [
         "wake_startle_peer"
       ],
-      "japanese": "ゆわっ！ なに の おと？！",
-      "chinese": "油哇！什么声音？！",
-      "english": "Yuwa! What sound?!",
+      "japanese": "ゆぴっ！？ な、 なに の おと……？",
+      "chinese": "油哔！？什、什么声音……？",
+      "english": "Yupi!? Wh-what was that sound...?",
       "origin": "project-original",
       "basis": "nov_ch022_L0129_1"
     },
@@ -29056,9 +29056,9 @@
       "events": [
         "wake_startle_peer"
       ],
-      "japanese": "ゆいぃ！ ど、 どこ から！",
-      "chinese": "油咿！哪、哪儿来的动静！",
-      "english": "Yuii! Wh-where was that!",
+      "japanese": "ゆぴっ！？ ど、 どこ から！",
+      "chinese": "油哔！？哪、哪儿来的动静！",
+      "english": "Yupi!? Wh-where was that!",
       "origin": "project-original",
       "basis": "eh03_p008_b01",
       "variant": "timid"
@@ -30450,9 +30450,9 @@
       "events": [
         "family_alarm_call"
       ],
-      "japanese": "ゆいー！ はやく はやく、 いっしょに にげて！",
-      "chinese": "油咿！快点快点，跟我跑！",
-      "english": "Yuii! Hurry, run with me!",
+      "japanese": "ゆぴっ！？ はやく はやく、 いっしょに にげて！",
+      "chinese": "油哔！？快点快点，跟我跑！",
+      "english": "Yupi!? Hurry, run with me!",
       "origin": "project-original",
       "basis": "eh03_p008_b07",
       "variant": "timid"
@@ -30546,9 +30546,9 @@
       "events": [
         "family_alarm_call"
       ],
-      "japanese": "ゆぃーっ！ にげろ！ つかまれ！",
-      "chinese": "油咿——快逃！抓紧啦！",
-      "english": "Yuii! Run! Hold tight!",
+      "japanese": "ゆぴぃぃぃ！ にげろ！ つかまれ！",
+      "chinese": "油哔噫噫！快逃！抓紧啦！",
+      "english": "Yupiii! Run! Hold tight!",
       "origin": "project-original",
       "basis": "eh07_p004_b08",
       "variant": "timid"
@@ -30781,9 +30781,9 @@
       "events": [
         "family_alarm_answer"
       ],
-      "japanese": "ゆいー！ だっこ！",
-      "chinese": "油咿——！快抱灵缪！",
-      "english": "Yuii! Carry Reimyu!",
+      "japanese": "ゆぴぃぃぃ！ だっこ！",
+      "chinese": "油哔噫噫！快抱灵缪！",
+      "english": "Yupiii! Carry Reimyu!",
       "origin": "project-original",
       "basis": "eh24_p005_b02",
       "variant": "timid"
@@ -31191,9 +31191,9 @@
       "events": [
         "family_alarm_flee"
       ],
-      "japanese": "ゆぃーっ！ ちかい のぜ！",
-      "chinese": "油咿——太近啦诺贼！",
-      "english": "Yuii! Too close, noze!",
+      "japanese": "ゆぴぃぃぃ！ ちかい のぜ！",
+      "chinese": "油哔噫噫！太近啦诺贼！",
+      "english": "Yupiii! Too close, noze!",
       "origin": "project-original",
       "basis": "eh03_p008_b07",
       "variant": "timid"
@@ -52234,9 +52234,9 @@
       "events": [
         "newborn_hurt_fear"
       ],
-      "japanese": "ゆぃっ！ いたかったね…… すりすり してあげる！",
-      "chinese": "油咿！摔疼了吧……快让灵梦蹭蹭！",
-      "english": "Yui! That hurt, huh... let Reimu nuzzle you!",
+      "japanese": "ゆぴっ！？ いたかったね…… すりすり してあげる！",
+      "chinese": "油哔！？摔疼了吧……快让灵梦蹭蹭！",
+      "english": "Yupi!? That hurt, huh... let Reimu nuzzle you!",
       "origin": "project-original",
       "basis": "eh09_p002_b01",
       "variant": "warm"
@@ -52316,9 +52316,9 @@
       "events": [
         "newborn_hurt_fear"
       ],
-      "japanese": "ゆぃ！ ごめんな…… うけとめられなかった……",
-      "chinese": "油咿！对不起……没接住你……",
-      "english": "Yui! Sorry... I didn't catch you...",
+      "japanese": "ゆぴっ！？ ごめんな…… うけとめられなかった……",
+      "chinese": "油哔！？对不起……没接住你……",
+      "english": "Yupi!? Sorry... I didn't catch you...",
       "origin": "project-original",
       "basis": "eh05_p008_b04",
       "variant": "timid"
@@ -54124,9 +54124,9 @@
       "events": [
         "wounded"
       ],
-      "japanese": "ゆぃぃ！ いちぃ！",
-      "chinese": "油咿咿！痛痛！",
-      "english": "Yuiii! Ouchie!",
+      "japanese": "ゆぴぃぃぃ！ いちぃ！",
+      "chinese": "油哔噫噫！痛痛！",
+      "english": "Yupiii! Ouchie!",
       "origin": "project-original",
       "basis": "eh05_p008_b01"
     },
@@ -66613,9 +66613,9 @@
       "events": [
         "person_tool_in_hand"
       ],
-      "japanese": "ゆいっ！ それ、 こわいよ……",
-      "chinese": "油噫！那个亮闪闪的好可怕……",
-      "english": "Yui! That shiny thing is scary...",
+      "japanese": "ゆぴっ！？ それ、 こわいよ……",
+      "chinese": "油哔！？那个亮闪闪的好可怕……",
+      "english": "Yupi!? That shiny thing is scary...",
       "origin": "project-original",
       "basis": "nov_ch031_L0713_1",
       "variant": "timid"
@@ -67314,9 +67314,9 @@
       "events": [
         "person_came_running"
       ],
-      "japanese": "ゆいっ！ 走って こないで！",
-      "chinese": "油噫！别冲过来！",
-      "english": "Yui! Don't rush at me!",
+      "japanese": "ゆぴっ！？ はしって こないで！",
+      "chinese": "油哔！？别冲过来！",
+      "english": "Yupi!? Don't rush over!",
       "origin": "project-original",
       "basis": "eh07_p004_b08"
     },
@@ -67460,9 +67460,9 @@
       "events": [
         "person_slip_cry"
       ],
-      "japanese": "ゆいっ！ にげるのじぇ！",
-      "chinese": "油咿！快溜诺贼！",
-      "english": "Yui! Bail out, noje!",
+      "japanese": "ゆぴっ！？ にげるのじぇ！",
+      "chinese": "油哔！？快溜诺贼！",
+      "english": "Yupi!? Bail out, noje!",
       "origin": "project-original",
       "basis": "eh07_p004_b08"
     },
@@ -68436,9 +68436,9 @@
       "events": [
         "learned_cue_fear"
       ],
-      "japanese": "ゆいっ！ また きたよ！",
-      "chinese": "油噫！又是那个，好可怕！",
-      "english": "Yui! That scary one's back!",
+      "japanese": "ゆぴっ！？ また あれだ、 こわいよ！",
+      "chinese": "油哔！？又是那个，好可怕！",
+      "english": "Yupi!? That thing again, so scary!",
       "origin": "project-original",
       "basis": "eh03_p008_b05"
     },
@@ -83885,9 +83885,9 @@
       "events": [
         "lead_struggle"
       ],
-      "japanese": "ゆぃーっ！ まりさを はなせ！",
-      "chinese": "油咿——放开魔理沙！",
-      "english": "Yuii—! Let Marisa go!",
+      "japanese": "ゆぴぃぃぃ！ まりさを はなせ！",
+      "chinese": "油哔噫噫！放开魔理沙！",
+      "english": "Yupiii! Let Marisa go!",
       "origin": "project-original",
       "basis": "eh17_p002_b11",
       "variant": "timid"
@@ -89655,9 +89655,9 @@
       "events": [
         "lie_broken"
       ],
-      "japanese": "ゆいっ。 こうさん だぜ。",
-      "chinese": "油咿！魔理沙投降贼！",
-      "english": "Yuii! Marisa surrenders, ze!",
+      "japanese": "ゆぴっ！？ こうさん だぜ！",
+      "chinese": "油哔！？魔理沙投降贼！",
+      "english": "Yupi!? Marisa surrenders, ze!",
       "origin": "project-original",
       "basis": "eh22_p002_b03"
     },
@@ -101260,9 +101260,9 @@
       "events": [
         "doll_snatch_flee"
       ],
-      "japanese": "ゆぎっ！ こわい！",
-      "chinese": "油咿！好口怕！",
-      "english": "Yui! Scary!",
+      "japanese": "ゆぴっ！？ こわい！",
+      "chinese": "油哔！？好口怕！",
+      "english": "Yupi!? Scary!",
       "origin": "project-original",
       "basis": "nov_ch138_L0119_1"
     },
@@ -105416,9 +105416,9 @@
       "events": [
         "rule_bystander_fear"
       ],
-      "japanese": "ゆぃ！まりさじゃ ないぜ！",
-      "chinese": "油咿！不关魔理沙的事贼！",
-      "english": "Yui! Nothing to do with Marisa, ze!",
+      "japanese": "ゆぴっ！？ まりさじゃ ないぜ！",
+      "chinese": "油哔！？不关魔理沙的事贼！",
+      "english": "Yupi!? Nothing to do with Marisa, ze!",
       "origin": "project-original",
       "basis": "eh25_p003_b01"
     },
@@ -108260,9 +108260,9 @@
       "events": [
         "rule_gasp"
       ],
-      "japanese": "ゆいっ！ まりちゃ びっくり じぇ！",
-      "chinese": "油咿！麻里恰吓一跳杰！",
-      "english": "Yui! Maricha jumped!",
+      "japanese": "ゆぴっ！？ まりちゃ びっくり じぇ！",
+      "chinese": "油哔！？麻里恰吓一跳杰！",
+      "english": "Yupi!? Maricha jumped, je!",
       "origin": "project-original",
       "basis": "eh36_p005_b06"
     },
@@ -118339,9 +118339,9 @@
       "events": [
         "sumo_lose"
       ],
-      "japanese": "ゆぴっ！ おもった より おもい……",
-      "chinese": "油咿！怎么比想象中沉……",
-      "english": "Yupi! Heavier than you look...",
+      "japanese": "ゆぴっ！？ おもった より おもい……",
+      "chinese": "油哔！？怎么比想象中沉……",
+      "english": "Yupi!? Heavier than you look...",
       "origin": "project-original",
       "basis": "nov_ch025_L1093_1",
       "variant": "timid"
@@ -121885,9 +121885,9 @@
       "events": [
         "person_insolent_struck"
       ],
-      "japanese": "ゆぎぃ！ いたい、 れいむが わるかった！",
-      "chinese": "油咿！好痛，是灵梦错了！",
-      "english": "Yugi! Ouch, Reimu was wrong!",
+      "japanese": "ゆぴぃぃぃ！ いたい、 れいむが わるかった！",
+      "chinese": "油哔噫噫！好痛，是灵梦错了！",
+      "english": "Yupiii! Ouch, Reimu was wrong!",
       "origin": "project-original",
       "basis": "eh06_p004_b01"
     },
@@ -121966,9 +121966,9 @@
       "events": [
         "person_insolent_struck"
       ],
-      "japanese": "ゆぎぃ！ こうさん なのじぇ！",
-      "chinese": "油咿！投降了诺贼！",
-      "english": "Yugi! I surrender!",
+      "japanese": "ゆぴっ！？ こうさん なのじぇ！",
+      "chinese": "油哔！？投降了诺贼！",
+      "english": "Yupi!? I surrender, noje!",
       "origin": "project-original",
       "basis": "eh01_p003_b12"
     },
@@ -122020,9 +122020,9 @@
       "events": [
         "person_insolent_struck"
       ],
-      "japanese": "ゆぎぃ！ いたい！",
-      "chinese": "油咿咿！好痛！",
-      "english": "Yugiii! Ouch!",
+      "japanese": "ゆぴぃぃぃ！ いたい！",
+      "chinese": "油哔噫噫！好痛！",
+      "english": "Yupiii! Ouch!",
       "origin": "project-original",
       "basis": "eh36_p005_b06"
     },
@@ -122047,9 +122047,9 @@
       "events": [
         "person_insolent_struck"
       ],
-      "japanese": "ゆぎぃ！ ありす あやまる、 ぶたないで！",
-      "chinese": "油咿！爱丽丝道歉，别打了！",
-      "english": "Yugi! Alice says sorry, stop!",
+      "japanese": "ゆぴぃぃぃ！ ありす あやまる、 ぶたないで！",
+      "chinese": "油哔噫噫！爱丽丝道歉，别打了！",
+      "english": "Yupiii! Alice says sorry, stop!",
       "origin": "project-original",
       "basis": "eh07_p005_b14"
     },
@@ -130587,9 +130587,9 @@
       "events": [
         "rapem_alarm"
       ],
-      "japanese": "ゆいぃ！ にげるのぜ！",
-      "chinese": "油咿！快溜诺贼！",
-      "english": "Yuii! Scram noze!",
+      "japanese": "ゆぴっ！？ にげるのぜ！",
+      "chinese": "油哔！？快溜诺贼！",
+      "english": "Yupi!? Scram, noze!",
       "origin": "project-original",
       "basis": "eh22_p002_b07"
     },
@@ -135508,9 +135508,9 @@
       "events": [
         "den_raided_fear"
       ],
-      "japanese": "ゆぎぃ！ ごはんさん とられる！",
-      "chinese": "油咿！饭先生在响！",
-      "english": "Yugii! Food pile's moving!",
+      "japanese": "ゆぴっ！？ ごはんさん とられる！",
+      "chinese": "油哔！？饭先森被偷惹！",
+      "english": "Yupi!? Mr. Food is being taken!",
       "origin": "project-original",
       "basis": "eh09_p004_b07"
     },
@@ -135760,9 +135760,9 @@
       "events": [
         "burrow_collapse"
       ],
-      "japanese": "ゆぎぃ！ つちが おちてくる！",
-      "chinese": "油咿！土掉下来了！",
-      "english": "Yugii! Dirt's falling!",
+      "japanese": "ゆぴっ！？ つちが おちてくる！",
+      "chinese": "油哔！？土掉下来了！",
+      "english": "Yupi!? Dirt's falling!",
       "origin": "project-original",
       "basis": "eh20_p005_b05"
     },
@@ -135812,9 +135812,9 @@
       "events": [
         "burrow_collapse"
       ],
-      "japanese": "ゆぎぃ！ つぶれる！",
-      "chinese": "油咿！要压扁了！",
-      "english": "Yugii! Getting squished!",
+      "japanese": "ゆぴぃぃぃ！ つぶれる！",
+      "chinese": "油哔噫噫！要压扁了！",
+      "english": "Yupiii! Getting squished!",
       "origin": "project-original",
       "basis": "eh24_p006_b03"
     },
@@ -139715,9 +139715,9 @@
       "events": [
         "hatless_monster"
       ],
-      "japanese": "ゆいぃ！！ ほんものの かいぶつ のぜ！ にげろ！",
-      "chinese": "油咿！！真怪物诺贼！快闪！",
-      "english": "Yuii!! A real monster, noze! Scatter!",
+      "japanese": "ゆぴぃぃぃ！ ほんものの かいぶつ のぜ！ にげろ！",
+      "chinese": "油哔噫噫！真怪物诺贼！快闪！",
+      "english": "Yupiii! A real monster, noze! Scatter!",
       "origin": "project-original",
       "basis": "hk_reimu_baby_L6141"
     },
@@ -158493,9 +158493,9 @@
       "events": [
         "corpse_guard_flee"
       ],
-      "japanese": "ゆひっ！ こわい よぉ、 にげる よ！",
-      "chinese": "油咿！好可怕，快跑哟！",
-      "english": "Yuhi! Scary, running away!",
+      "japanese": "ゆぴっ！？ こわい よぉ、 にげる よ！",
+      "chinese": "油哔！？好可怕，快跑哟！",
+      "english": "Yupi!? Scary, running away!",
       "origin": "project-original",
       "basis": "nov_ch003_L1893_1"
     },
@@ -159021,8 +159021,8 @@
       "events": [
         "afraid"
       ],
-      "japanese": "ゆピィィィィ！こわいんぢゃよぉぉぉ！！",
-      "chinese": "油噼噫噫噫噫！搞口怕哟！！",
+      "japanese": "ゆぴぃぃぃぃ！こわいんぢゃよぉぉぉ！！",
+      "chinese": "油哔噫噫噫噫！搞口怕哟！！",
       "english": "Yupiiii! Sho scawy yo!!",
       "origin": "project-original",
       "basis": "P"
@@ -159034,8 +159034,8 @@
       "events": [
         "afraid"
       ],
-      "japanese": "ゆピィィィィ！こわいんだじぇぇぇぇ！！",
-      "chinese": "油噼噫噫噫噫！搞口怕杰！！",
+      "japanese": "ゆぴぃぃぃぃ！こわいんだじぇぇぇぇ！！",
+      "chinese": "油哔噫噫噫噫！搞口怕杰！！",
       "english": "Yupiiii! Sho scawy ze!!",
       "origin": "project-original",
       "basis": "P"
@@ -159047,8 +159047,8 @@
       "events": [
         "afraid"
       ],
-      "japanese": "ゆピィィィィ！こわいんだよぉぉぉぉ！！",
-      "chinese": "油噼噫噫噫噫！好可怕哟！！",
+      "japanese": "ゆぴぃぃぃぃ！こわいんだよぉぉぉぉ！！",
+      "chinese": "油哔噫噫噫噫！好可怕哟！！",
       "english": "Yupiiii! So scary yo!!",
       "origin": "project-original",
       "basis": "P"
@@ -159060,8 +159060,8 @@
       "events": [
         "afraid"
       ],
-      "japanese": "ゆピィィィィ！こわいんだぜぇぇぇぇ！！",
-      "chinese": "油噼噫噫噫噫！好可怕贼！！",
+      "japanese": "ゆぴぃぃぃぃ！こわいんだぜぇぇぇぇ！！",
+      "chinese": "油哔噫噫噫噫！好可怕贼！！",
       "english": "Yupiiii! So scary ze!!",
       "origin": "project-original",
       "basis": "P"
@@ -159073,8 +159073,8 @@
       "events": [
         "afraid"
       ],
-      "japanese": "ゆピィィィィ！こわいわぁぁぁぁ！！",
-      "chinese": "油噼噫噫噫噫！好可怕哇啊啊啊啊！！",
+      "japanese": "ゆぴぃぃぃぃ！こわいわぁぁぁぁ！！",
+      "chinese": "油哔噫噫噫噫！好可怕哇啊啊啊啊！！",
       "english": "Yupiiii! So scary waaa!!",
       "origin": "project-original",
       "basis": "P"
@@ -160107,9 +160107,9 @@
       "events": [
         "afraid_threat"
       ],
-      "japanese": "ゆピィ！ わるい の おわないで よ！",
-      "chinese": "油咿！坏东西别追灵梦哟！",
-      "english": "Yupii! Bad thing stop chasing yo!",
+      "japanese": "ゆぴぃぃぃ！ わるい の おわないで よ！",
+      "chinese": "油哔噫噫！坏东西别追灵梦哟！",
+      "english": "Yupiii! Bad thing stop chasing yo!",
       "origin": "project-original",
       "basis": "nov_ch003_L1335_1"
     },
@@ -171695,8 +171695,8 @@
       "events": [
         "hurt_flee"
       ],
-      "japanese": "ゆピィィィィ！ こわいんぢゃ よぉぉぉ！！",
-      "chinese": "油噼噫噫噫噫！搞口怕哟！！",
+      "japanese": "ゆぴぃぃぃぃ！ こわいんぢゃ よぉぉぉ！！",
+      "chinese": "油哔噫噫噫噫！搞口怕哟！！",
       "english": "Yupiiii! Scary yo!!",
       "origin": "project-original",
       "basis": "P"
@@ -171708,8 +171708,8 @@
       "events": [
         "hurt_flee"
       ],
-      "japanese": "ゆピィィィィ！ こわいんだ じぇぇぇぇ！！",
-      "chinese": "油噼噫噫噫噫！搞口怕杰！！",
+      "japanese": "ゆぴぃぃぃぃ！ こわいんだ じぇぇぇぇ！！",
+      "chinese": "油哔噫噫噫噫！搞口怕杰！！",
       "english": "Yupiiii! Scary ze!!",
       "origin": "project-original",
       "basis": "P"
@@ -171721,8 +171721,8 @@
       "events": [
         "hurt_flee"
       ],
-      "japanese": "ゆピィィィィ！ こわいんだ よぉぉぉぉ！！",
-      "chinese": "油噼噫噫噫噫！好可怕哟！！",
+      "japanese": "ゆぴぃぃぃぃ！ こわいんだ よぉぉぉぉ！！",
+      "chinese": "油哔噫噫噫噫！好可怕哟！！",
       "english": "Yupiiii! So scary yo!!",
       "origin": "project-original",
       "basis": "P"
@@ -171734,8 +171734,8 @@
       "events": [
         "hurt_flee"
       ],
-      "japanese": "ゆピィィィィ！ こわいんだ ぜぇぇぇぇ！！",
-      "chinese": "油噼噫噫噫噫！好可怕贼！！",
+      "japanese": "ゆぴぃぃぃぃ！ こわいんだ ぜぇぇぇぇ！！",
+      "chinese": "油哔噫噫噫噫！好可怕贼！！",
       "english": "Yupiiii! So scary ze!!",
       "origin": "project-original",
       "basis": "P"
@@ -171747,8 +171747,8 @@
       "events": [
         "hurt_flee"
       ],
-      "japanese": "ゆピィィィィ！ こわい わぁぁぁぁ！！",
-      "chinese": "油噼噫噫噫噫！好可怕哇啊啊啊啊！！",
+      "japanese": "ゆぴぃぃぃぃ！ こわい わぁぁぁぁ！！",
+      "chinese": "油哔噫噫噫噫！好可怕哇啊啊啊啊！！",
       "english": "Yupiiii! So scary waaaa!!",
       "origin": "project-original",
       "basis": "P"
@@ -174145,9 +174145,9 @@
       "events": [
         "witnessed_attack"
       ],
-      "japanese": "ゆい！ けんか じぇ！",
-      "chinese": "油咿！打起来惹杰！",
-      "english": "Yui! A fight ze!",
+      "japanese": "ゆぴっ！？ けんか じぇ！",
+      "chinese": "油哔！？打起来惹杰！",
+      "english": "Yupi!? A fight, je!",
       "origin": "project-original",
       "basis": "P"
     },
@@ -185791,9 +185791,9 @@
       "events": [
         "person_struck_peer"
       ],
-      "japanese": "ゆぎぃ れいみゅ かくれる",
-      "chinese": "油噫！灵缪快躲起来！",
-      "english": "Yugii! Reimyu's gonna hide!",
+      "japanese": "ゆぴっ！？ れいみゅ かくれる！",
+      "chinese": "油哔！？灵缪快躲起来！",
+      "english": "Yupi!? Reimyu's hiding!",
       "origin": "project-original",
       "basis": "P"
     },
@@ -190939,9 +190939,9 @@
       "events": [
         "wake_dazed_alarm"
       ],
-      "japanese": "ゆい！まりちゃ びっくりした……",
-      "chinese": "油咦！吓到麻里恰惹……",
-      "english": "Yui! You scared Maricha...",
+      "japanese": "ゆぴっ！？ まりちゃ びっくりした……",
+      "chinese": "油哔！？吓到麻里恰惹……",
+      "english": "Yupi!? Scared Maricha...",
       "origin": "project-original",
       "basis": "nov_ch025_L1061_1"
     },
@@ -209586,9 +209586,9 @@
       "events": [
         "gentle_owner_flinch"
       ],
-      "japanese": "ゆいっ！ ゆ、 ゆるしてのぜ……",
-      "chinese": "油咿！饶、饶了魔理沙贼……",
-      "english": "Yui! Sp-spare Marisa...",
+      "japanese": "ゆぴっ！？ ゆ、 ゆるしてのぜ……",
+      "chinese": "油哔！？饶、饶了魔理沙贼……",
+      "english": "Yupi!? Sp-spare Marisa, ze...",
       "origin": "project-original",
       "basis": "P"
     },
@@ -220401,9 +220401,9 @@
       "events": [
         "flick_cry_out"
       ],
-      "japanese": "ゆいっ！ いたい、 もう はじかないで！",
-      "chinese": "油咿！痛痛的，别再弹了！",
-      "english": "Yui! That hurts, stop flicking!",
+      "japanese": "ゆぴぃぃぃ！ いたい、 もう はじかないで！",
+      "chinese": "油哔噫噫！好痛，别再弹了！",
+      "english": "Yupiii! That hurts, stop flicking!",
       "origin": "project-original",
       "basis": "q004"
     },
@@ -222903,9 +222903,9 @@
       "events": [
         "airborne"
       ],
-      "japanese": "ゆいっ！ じめんが はなれて いく！",
-      "chinese": "油咿！地面离魔理沙越来越远了！",
-      "english": "Yui! The ground's getting farther from Marisa!",
+      "japanese": "ゆぴっ！？ じめんが はなれて いく！",
+      "chinese": "油哔！？地面离魔理沙越来越远了！",
+      "english": "Yupi!? The ground's getting farther from Marisa!",
       "origin": "project-original",
       "basis": "q022"
     },
@@ -224559,9 +224559,9 @@
       "events": [
         "arm_grabbed"
       ],
-      "japanese": "ゆいっ！ てつの おばけ つめたい！",
-      "chinese": "油咿！大铁块好冰好可怕！",
-      "english": "Yui! The big iron thing is cold and scary!",
+      "japanese": "ゆぴっ！？ てつの おばけ つめたい こわい！",
+      "chinese": "油哔！？大铁块好冰好可怕！",
+      "english": "Yupi!? The big iron thing is cold and scary!",
       "origin": "project-original",
       "basis": "q004"
     },
@@ -226144,9 +226144,9 @@
       "events": [
         "lead_alarm"
       ],
-      "japanese": "ゆいっ！ とばされるよ！",
-      "chinese": "油咿！要被拖飞了！",
-      "english": "Yui! Gonna get dragged off my feet!",
+      "japanese": "ゆぴっ！？ とばされるよ！",
+      "chinese": "油哔！？要被拖飞了！",
+      "english": "Yupi!? Gonna get dragged off my feet!",
       "origin": "project-original",
       "basis": "nov_ch003_L0189_1"
     },
@@ -228266,9 +228266,9 @@
       "events": [
         "question_scared"
       ],
-      "japanese": "ゆいっ！ そんなに にらまないで……",
-      "chinese": "油咿！别那样瞪着魔理沙……",
-      "english": "Yui! Don't glare at Marisa like that...",
+      "japanese": "ゆぴっ！？ そんなに にらまないで……",
+      "chinese": "油哔！？别那样瞪着魔理沙……",
+      "english": "Yupi!? Don't glare at Marisa like that...",
       "origin": "project-original",
       "basis": "nov_ch003_L0885_1"
     },
@@ -230842,9 +230842,9 @@
       "events": [
         "rule_gasp"
       ],
-      "japanese": "ゆいっ！ いつ きたんだ！",
-      "chinese": "油咿！你什么时候过来的！",
-      "english": "Yui! When did you get here!",
+      "japanese": "ゆぴっ！？ い、 いつ きた のぜ！",
+      "chinese": "油哔！？什、什么时候来的贼！",
+      "english": "Yupi!? Wh-when did you get here, ze!",
       "origin": "project-original",
       "basis": "nov_ch003_L0187_1"
     },
@@ -234417,9 +234417,9 @@
       "events": [
         "rule_bystander_fear"
       ],
-      "japanese": "ゆぃ！ こないで じぇ！",
-      "chinese": "油咿！别过来杰！",
-      "english": "Yui! Don't come over, je!",
+      "japanese": "ゆぴっ！？ こないで じぇ！",
+      "chinese": "油哔！？别过来杰！",
+      "english": "Yupi!? Don't come over, je!",
       "origin": "project-original",
       "basis": "P"
     },
@@ -239099,6 +239099,682 @@
       "japanese": "ここで いいのぜ！",
       "chinese": "放这儿就成贼！",
       "english": "Here will do!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.baby.sc_house_startled_2",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "house_startled"
+      ],
+      "japanese": "ゆぴっ！？ ……やねしゃん おこった の？",
+      "chinese": "油哔！？……屋顶先森森气惹？",
+      "english": "Yupi!? ...Is Mr. Roof mad?",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_house_startled_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "house_startled"
+      ],
+      "japanese": "ゆぴっ！？ おりぼん まがった よ！",
+      "chinese": "油哔！？吓得蝴蝶结都歪了哟！",
+      "english": "Yupi!? Scared my ribbon crooked, yo!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_house_startled_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "house_startled"
+      ],
+      "japanese": "ゆぴっ！？ だれが まりさの おうち ゆらす のぜ！",
+      "chinese": "油哔！？谁在摇魔理沙的家贼！",
+      "english": "Yupi!? Who's shaking Marisa's house, ze!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_house_startled_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "house_startled"
+      ],
+      "japanese": "ゆぴっ！？ しつれいな おと だわ！",
+      "chinese": "油哔！？这动静真没教养哇！",
+      "english": "Yupi!? What a rude noise, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.juvenile.sc_house_startled_2",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "house_startled"
+      ],
+      "japanese": "ゆぴっ！？ ゆれて くらくら わ！",
+      "chinese": "油哔！？震得头晕哇！",
+      "english": "Yupi!? Shook me dizzy, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_wake_startle_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "wake_startle"
+      ],
+      "japanese": "ゆぴっ！？ ねて なんか ない よ！",
+      "chinese": "油哔！？灵梦没在打瞌睡哟！",
+      "english": "Yupi!? Reimu wasn't sleeping, yo!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_wake_startle_2",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "wake_startle"
+      ],
+      "japanese": "ゆぴっ！？ れいみゅ おきてる にぇ！",
+      "chinese": "油哔！？灵缪醒着捏！",
+      "english": "Yupi!? Reimyu's awake, nye!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_wake_startle_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "wake_startle"
+      ],
+      "japanese": "ゆぴっ！？ ぼ、 ぼうしさん ある ぜ！",
+      "chinese": "油哔！？帽、帽子先森还在贼！",
+      "english": "Yupi!? M-my hat's still there, ze!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_wake_startle_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "wake_startle"
+      ],
+      "japanese": "ゆぴっ！？ さ、 さぼって ない わ！",
+      "chinese": "油哔！？才、才不是偷睡哇！",
+      "english": "Yupi!? I-I wasn't slacking off, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_wake_startle_peer_3",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "wake_startle_peer"
+      ],
+      "japanese": "ゆぴっ！？ きゅうに さけばないで わ！",
+      "chinese": "油哔！？突然大叫好吓人哇！",
+      "english": "Yupi!? Don't shout so suddenly, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_watch_startle_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "watch_startle"
+      ],
+      "japanese": "ゆぴっ！？ あっちに わるいの いる よ！",
+      "chinese": "油哔！？那边有坏东西哟！",
+      "english": "Yupi!? Something bad is over there, yo!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_watch_startle_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "watch_startle"
+      ],
+      "japanese": "ゆぴっ！？ なにか ちかづいて くる のぜ！",
+      "chinese": "油哔！？有东西靠近诺贼！",
+      "english": "Yupi!? Something's coming closer, noze!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.baby.sc_watch_startle_2",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "watch_startle"
+      ],
+      "japanese": "ゆぴっ！？ まりちゃ みちゃった じぇ！",
+      "chinese": "油哔！？麻里恰看到惹杰！",
+      "english": "Yupi!? Maricha saw it, je!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_watch_startle_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "watch_startle"
+      ],
+      "japanese": "ゆぴっ！？ あっちに かげ が ある わ！",
+      "chinese": "油哔！？那边怎么有影子哇！",
+      "english": "Yupi!? There's a shadow over there, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_thunder_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "thunder"
+      ],
+      "japanese": "こんな かみなり くらい…… ゆぴっ！？",
+      "chinese": "这点雷算什么——油哔！？",
+      "english": "A little thunder like this—yupi!?",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_thunder_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "thunder"
+      ],
+      "japanese": "ゆぴっ！？ らんぼう すぎる わ！",
+      "chinese": "油哔！？太、太粗鲁了哇！",
+      "english": "Yupi!? Way too rude, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.baby.sc_thunder_3",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "thunder"
+      ],
+      "japanese": "ゆぴっ！？ おそらしゃん くしゃみ した？",
+      "chinese": "油哔！？天先森打喷嚏惹？",
+      "english": "Yupi!? Did Mr. Sky sneeze?",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_thunder_3",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "thunder"
+      ],
+      "japanese": "ゆぴっ！？ おぼうししゃん つかまれ じぇ！",
+      "chinese": "油哔！？帽子先森抓紧杰！",
+      "english": "Yupi!? Hold tight, Mr. Hat, je!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_rule_gasp_3",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "rule_gasp"
+      ],
+      "japanese": "と、 とって なんか…… ゆぴっ！？",
+      "chinese": "才、才没偷拿——油哔！？",
+      "english": "N-not stealing—yupi!?",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_rule_gasp_3",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "rule_gasp"
+      ],
+      "japanese": "ゆぴっ！？ きゅうに こえ かけないで わ！",
+      "chinese": "油哔！？别、别突然出声哇！",
+      "english": "Yupi!? D-don't speak up so suddenly, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_person_slip_cry_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "japanese": "ゆぴっ！？",
+      "chinese": "油哔！？",
+      "english": "Yupi!?",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_person_slip_cry_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "japanese": "ゆぴっ！？",
+      "chinese": "油哔！？",
+      "english": "Yupi!?",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_boat_rock_startle_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "boat_rock_startle"
+      ],
+      "japanese": "きょうの ふねは ゆっくり…… ゆぴっ！？",
+      "chinese": "今天坐船真能油库里——油哔！？",
+      "english": "Such a relaxing ride to—yupi!?",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_boat_rock_startle_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "boat_rock_startle"
+      ],
+      "japanese": "ゆぴっ！？ ぼうしぶね ひっくりかえる ぜ！",
+      "chinese": "油哔！？帽子船要翻了贼！",
+      "english": "Yupi!? The hat-boat's gonna tip, ze!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.young.sc_boat_rock_startle_2",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "boat_rock_startle"
+      ],
+      "japanese": "ゆぴっ！？ ゆれて みっともない わ！",
+      "chinese": "油哔！？晃得不体面哇！",
+      "english": "Yupi!? Wobbling is so ungraceful, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_burrow_collapse_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "burrow_collapse"
+      ],
+      "japanese": "ゆぴぃぃぃ！ うえが おちてきた わ！",
+      "chinese": "油哔噫噫！顶上塌下来了哇！",
+      "english": "Yupiii! The roof fell in, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_den_raided_fear_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "den_raided_fear"
+      ],
+      "japanese": "ゆぴっ！？ だれが ごはんさん さわってる ぜ！",
+      "chinese": "油哔！？是谁在翻饭先生贼！",
+      "english": "Yupi!? Who's messing with Mr. Food, ze!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_den_raided_fear_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "den_raided_fear"
+      ],
+      "japanese": "ゆぴっ！？ だれが とってる の わ！",
+      "chinese": "油哔！？谁在偷翻啊哇！",
+      "english": "Yupi!? Who's sneaking food, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_hatless_monster_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "hatless_monster"
+      ],
+      "japanese": "ゆぴぃぃぃ！ つるつるの かいぶつ よ！",
+      "chinese": "油哔噫噫！光秃秃的怪物哟！",
+      "english": "Yupiii! A bare monster, yo!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_hatless_monster_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "hatless_monster"
+      ],
+      "japanese": "ゆぴぃぃぃ！ こわい かいぶつ わ！",
+      "chinese": "油哔噫噫！好可怕的怪物哇！",
+      "english": "Yupiii! A scary monster, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_pile_thief_seen_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "pile_thief_seen"
+      ],
+      "japanese": "ゆぴっ！？ そ、 それ れいむの ごはん よ！",
+      "chinese": "油哔！？那、那是灵梦的饭哟！",
+      "english": "Yupi!? Th-that's Reimu's food, yo!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_pile_thief_seen_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "pile_thief_seen"
+      ],
+      "japanese": "ゆぴっ！？ まて、 ごはんさん とるな ぜ！",
+      "chinese": "油哔！？站住，别拿饭先生贼！",
+      "english": "Yupi!? Stop, don't take Mr. Food, ze!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_pile_thief_seen_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "pile_thief_seen"
+      ],
+      "japanese": "ゆぴっ！？ ごはんさん とらないで わ！",
+      "chinese": "油哔！？不准偷拿饭先生哇！",
+      "english": "Yupi!? Don't steal Mr. Food, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_afraid_5",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "afraid"
+      ],
+      "japanese": "ゆぴぃぃぃ！ こないで にぇ！",
+      "chinese": "油哔噫噫！别过来捏！",
+      "english": "Yupiii! Stay back, nye!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_afraid_4",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "afraid"
+      ],
+      "japanese": "ゆぴぃぃぃ！ こわい じぇ！",
+      "chinese": "油哔噫噫！好可怕杰！",
+      "english": "Yupiii! So scary, je!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.baby.sc_afraid_4",
+      "species": "alice",
+      "age": "baby",
+      "events": [
+        "afraid"
+      ],
+      "japanese": "ゆぴぃぃぃ！ こわい わ！",
+      "chinese": "油哔噫噫！好可怕哇！",
+      "english": "Yupiii! So scary, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.juvenile.sc_afraid_4",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "afraid"
+      ],
+      "japanese": "ゆぴぃぃぃ！ あっち いって わ！",
+      "chinese": "油哔噫噫！走开哇！",
+      "english": "Yupiii! Go away, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_hurt_3",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "hurt"
+      ],
+      "japanese": "ゆぴぃぃぃ！ いたい よ！",
+      "chinese": "油哔噫噫！好痛哟！",
+      "english": "Yupiii! That hurts, yo!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.baby.sc_hurt_3",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "hurt"
+      ],
+      "japanese": "ゆぴぃぃぃ！ いちゃい よ！",
+      "chinese": "油哔噫噫！痛痛哟！",
+      "english": "Yupiii! Ouchie, yo!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_hurt_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "hurt"
+      ],
+      "japanese": "ゆぴぃぃぃ！ いたい ぜ！",
+      "chinese": "油哔噫噫！好痛贼！",
+      "english": "Yupiii! That hurts, ze!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.baby.sc_hurt_3",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "hurt"
+      ],
+      "japanese": "ゆぴぃぃぃ！ いちゃい じぇ！",
+      "chinese": "油哔噫噫！痛痛杰！",
+      "english": "Yupiii! Ouchie, je!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_hurt_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "hurt"
+      ],
+      "japanese": "ゆぴぃぃぃ！ いたい わ！",
+      "chinese": "油哔噫噫！好痛哇！",
+      "english": "Yupiii! That hurts, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.baby.sc_hurt_3",
+      "species": "alice",
+      "age": "baby",
+      "events": [
+        "hurt"
+      ],
+      "japanese": "ゆぴぃぃぃ！ いちゃい わ！",
+      "chinese": "油哔噫噫！痛痛哇！",
+      "english": "Yupiii! Ouchie, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.adult.sc_kneaded_squeal_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ つぶれちゃう よ！",
+      "chinese": "油哔！？要扁掉啦哟！",
+      "english": "Yupi!? I'm going flat, yo!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.baby.sc_kneaded_squeal_1",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ つぶれちゃう！",
+      "chinese": "油哔！？要扁掉惹！",
+      "english": "Yupi!? Going flat!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "reimu.juvenile.sc_kneaded_squeal_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ つぶさないで にぇ！",
+      "chinese": "油哔！？别捏扁灵缪捏！",
+      "english": "Yupi!? Don't squish Reimyu flat, nye!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.adult.sc_kneaded_squeal_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ つぶれちゃう ぜ！",
+      "chinese": "油哔！？要扁掉啦贼！",
+      "english": "Yupi!? I'm going flat, ze!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.baby.sc_kneaded_squeal_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ つぶれちゃう じぇ！",
+      "chinese": "油哔！？麻里恰要扁惹！",
+      "english": "Yupi!? Maricha's going flat, je!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "marisa.juvenile.sc_kneaded_squeal_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ ぼうしまで つぶれちゃう じぇ！",
+      "chinese": "油哔！？帽子都要扁惹杰！",
+      "english": "Yupi!? Even my hat's going flat, je!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.adult.sc_kneaded_squeal_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ つぶれちゃう わ！",
+      "chinese": "油哔！？要扁掉了哇！",
+      "english": "Yupi!? I'm going flat, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.baby.sc_kneaded_squeal_1",
+      "species": "alice",
+      "age": "baby",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ つぶれちゃう わ！",
+      "chinese": "油哔！？扁掉惹哇！",
+      "english": "Yupi!? Going flat, wa!",
+      "origin": "project-original",
+      "basis": "P"
+    },
+    {
+      "id": "alice.juvenile.sc_kneaded_squeal_1",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "kneaded_squeal"
+      ],
+      "japanese": "ゆぴっ！？ ありす つぶさないで わ！",
+      "chinese": "油哔！？别捏扁爱丽丝哇！",
+      "english": "Yupi!? Don't squish Alice flat, wa!",
       "origin": "project-original",
       "basis": "P"
     }

@@ -3761,7 +3761,7 @@
     {"id":"sc_kneaded_glad_1","event":"kneaded_glad","zh":"嘻嘻，好痒好痒！","ja":"えへへ、 くすぐったい！","en":"Hehe, it tickles!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
     {"id":"sc_kneaded_glad_2","event":"kneaded_glad","zh":"揉揉好舒服！","ja":"もみもみ きもちいい！","en":"Kneading feels nice!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
     {"id":"sc_kneaded_glad_3","event":"kneaded_glad","zh":"软乎乎的，再来再来！","ja":"むにむに、 もっかい もっかい！","en":"Squishy! Again, again!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
-    {"id":"sc_kneaded_squeal_1","event":"kneaded_squeal","zh":"油噗！要扁掉啦！","ja":"ゆぴっ！ つぶれちゃう！","en":"Yupi! I will go flat!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
+    {"id":"sc_kneaded_squeal_1","event":"kneaded_squeal","zh":"油哇！要扁掉啦！","ja":"ゆわっ！ つぶれちゃう！","en":"Yuwa! I'll go flat!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
     {"id":"sc_kneaded_squeal_2","event":"kneaded_squeal","zh":"不要捏来捏去！","ja":"むにむに しないで！","en":"No squishing!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
     {"id":"sc_kneaded_squeal_3","event":"kneaded_squeal","zh":"住手哟！放开哟！","ja":"やめてね！ はなしてね！","en":"Stop it! Let go!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
     {"id":"sc_wash_cold_1","event":"wash_cold","zh":"凉冰冰！","ja":"つめたい！","en":"So cold!","basis":["eh02_p004_b03"],"status":"ready","shared_runtime":true},
