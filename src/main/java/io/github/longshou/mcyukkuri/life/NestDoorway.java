@@ -248,9 +248,8 @@ public final class NestDoorway {
         boolean startsInside = box.contains(from);
         // A body pushed onto the rim may take an outward step from the overlap.
         if (startsInside) {
-            double x = from.x-c.x, z = from.z-c.z;
-            boolean outward = Math.abs(x)>=Math.abs(z) ? (to.x-from.x)*x>0 : (to.z-from.z)*z>0;
-            if (outward && !inside(actor, bed, from)) return false;
+            if (NestApproach.outwardFromRim(from.x-c.x, from.z-c.z, to.x-from.x, to.z-from.z, SurfaceApproach.ARRIVAL)
+                    && !inside(actor, bed, from)) return false;
         }
         return startsInside || box.contains(to) || box.clip(from, to).isPresent();
     }

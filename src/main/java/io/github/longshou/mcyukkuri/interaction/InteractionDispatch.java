@@ -417,7 +417,7 @@ public final class InteractionDispatch {
                     :target.isPanicking()?PANIC:OCCUPIED;
             case ADOPT -> !target.status().identity().free()?"identity":!WildEvents.canAdoptHere(target,player)?"adopt":null;
             case ABANDON -> WildEvents.canAbandon(target,player)?null:"busy";
-            case DECLINE_EVENT -> target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target,player) ? null : "request";
+            case DECLINE_EVENT -> target.pet().care().requests().canDeclineDemand(player) || target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target,player) ? null : "request";
             case SING, EXERCISE -> target.dailyLife().canInvite(player,action==CareAction.SING?DailyLife.Kind.SING:DailyLife.Kind.EXERCISE)?null:"leisure";
             case REMOVE_BADGE -> target.pet().busy() ? OCCUPIED
                     : target.pet().visibleGrade() == BadgeGrade.NONE ? "badge"

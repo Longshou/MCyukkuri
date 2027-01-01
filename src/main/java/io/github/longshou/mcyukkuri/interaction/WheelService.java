@@ -111,7 +111,7 @@ public final class WheelService {
             case "allow_eat" -> own && target.life().waitingForServing();
             case "ask_good", "question" -> own;
             case "adopt" -> target.status().identity().free();
-            case "decline_event" -> target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target, player);
+            case "decline_event" -> target.pet().care().requests().canDeclineDemand(player) || target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target, player);
             case "release" -> target.operations().canRelease();
             default -> true;
         };

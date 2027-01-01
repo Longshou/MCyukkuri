@@ -89,7 +89,11 @@ public final class WildEventData extends SavedData {
     }
     /** Player-initiated scene (e.g. abandoning multiple pets in one yard): only requires the member itself to be free. */
     public Scene startForMember(Kind kind, String card, GlobalPos origin, List<UUID> members, UUID player) {
-        if (members.isEmpty() || !membersFree(members)) return null;
+        return startForMember(kind, card, origin, members, player, () -> true);
+    }
+    /** {@code prepare} as in {@link #start}. */
+    public Scene startForMember(Kind kind, String card, GlobalPos origin, List<UUID> members, UUID player, BooleanSupplier prepare) {
+        if (members.isEmpty() || !membersFree(members) || !prepare.getAsBoolean()) return null;
         var level = server.getLevel(origin.dimension());
         Scene scene = new Scene(ModRandom.identity(ModRandom.world(level)), kind, card, origin, members);
         scene.player = player;

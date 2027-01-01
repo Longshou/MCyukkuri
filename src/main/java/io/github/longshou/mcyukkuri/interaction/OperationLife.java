@@ -551,11 +551,12 @@ public final class OperationLife {
                 }
                 var talked = entity.social().talk(player,false);
                 statApplied = talked == YukkuriSocial.Talked.APPLIED;
+                io.github.longshou.mcyukkuri.life.YukkuriLife.heardBanditThreat((ServerLevel) entity.level(), player.position(), player, 0.48, "scold");
                 yield talked.answered();
             }
             case ADOPT -> WildEvents.adopt(entity,player);
             case ABANDON -> WildEvents.abandon(entity,player);
-            case DECLINE_EVENT -> entity.social().dismissFoodRequest(player) || WildEvents.decline(entity,player);
+            case DECLINE_EVENT -> entity.pet().care().requests().declineDemand(player) || entity.social().dismissFoodRequest(player) || WildEvents.decline(entity,player);
             case SING -> entity.dailyLife().invite(player,DailyLife.Kind.SING);
             case EXERCISE -> entity.dailyLife().invite(player,DailyLife.Kind.EXERCISE);
             case PRAISE -> {
@@ -589,6 +590,7 @@ public final class OperationLife {
                 // An own pet slighted by its owner: a beat of its aftermath (after the startle above it shrinks or braces).
                 io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, player.getUUID(), io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD);
                 entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SLIGHT, EmotionCourse.Discipline.SLIGHT.power);
+                io.github.longshou.mcyukkuri.life.YukkuriLife.heardBanditThreat((ServerLevel) entity.level(), player.position(), player, 0.44, "scold");
                 yield true;
             }
             case LIFT -> {
@@ -598,6 +600,7 @@ public final class OperationLife {
                         && player.getUUID().equals(warmedBy)
                         && entity.level().getGameTime() <= warmedUntil;
                 HomeClaim.displaced(entity,player);
+                io.github.longshou.mcyukkuri.life.YukkuriLife.memberLifted(entity, player);
                 if(aware)fly(player);
                 else takenUp(player);
                 yield true;

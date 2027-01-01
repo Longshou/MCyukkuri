@@ -30,6 +30,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -93,8 +94,12 @@ public final class Tidying implements MotorOwner {
     private Phase phase;
     private boolean ordered, beside, greedy;
     private ItemEntity target;
+    /** The thing the last errand was about, and how that went. */
+    private UUID lastThing;
+    private Step lastStep;
     private BlockPos box, lid, putIn;
     private Vec3 stand;
+    private final List<Vec3> blockedStands = new ArrayList<>();
     private PlaceMouthItem placing;
     private int mouthful;
     private long begun, driven, eatAt, nextLook, putAt;
@@ -116,7 +121,9 @@ public final class Tidying implements MotorOwner {
     /** An errand its owner's finger gave it, not yet over. */
     boolean ordered() { return phase != null && ordered; }
     /** It has the thing in its mouth and does not know yet where it goes. */
-    boolean holding() { return phase == Phase.HOLD; }
+    public boolean holding() { return phase == Phase.HOLD; }
+    /** What has come of this thing on its last errand; null when that was about something else. */
+    public Step outcome(UUID thing) { return thing.equals(lastThing) ? lastStep : null; }
     boolean carrying() { return !carried().isEmpty(); }
     /** It is already on its way to this very thing. */
     boolean fetching(ItemEntity thing) { return phase == Phase.TO_ITEM && target == thing; }
@@ -124,7 +131,7 @@ public final class Tidying implements MotorOwner {
     // ==== what can be tidied, and where ====
 
     /** A chest or barrel whose lid opens. */
-    static boolean isBox(Level level, BlockPos pos) {
+    public static boolean isBox(Level level, BlockPos pos) {
         var entity = level.getBlockEntity(pos);
         return entity instanceof BarrelBlockEntity || entity instanceof ChestBlockEntity && !ChestBlock.isChestBlockedAt(level, pos);
     }
@@ -172,6 +179,8 @@ public final class Tidying implements MotorOwner {
 
     private void start(ItemEntity thing, boolean byOrder) {
         target = thing;
+        lastThing = thing.getUUID();
+        lastStep = Step.GOING;
         ordered = byOrder;
         beside = greedy = false;
         box = null;
@@ -204,6 +213,7 @@ public final class Tidying implements MotorOwner {
     void bring(BlockPos to, boolean right) {
         box = to.immutable();
         stand = null;
+        blockedStands.clear();
         beside = !right;
         if (phase == Phase.HOLD) phase = Phase.TO_BOX;
     }
@@ -293,6 +303,7 @@ public final class Tidying implements MotorOwner {
         if (!pet.skills().knows(Ability.TIDYING)) return false;
         box = choose();
         stand = null;
+        blockedStands.clear();
         if (box != null) phase = Phase.TO_BOX;
         return box != null;
     }
@@ -321,8 +332,7 @@ public final class Tidying implements MotorOwner {
     private Step toBox() {
         if (!carrying()) return fail("mouth_lost");
         if (stand == null) {
-            var at = Vec3.atBottomCenterOf(box);
-            stand = SurfaceApproach.beside(pet, at, .5 + pet.getBbWidth() / 2 + .06, feet -> Math.abs(feet.y - at.y) <= 1);
+            stand = standAt(box);
             if (stand == null) return fail("no_way_to_box");
         }
         pet.getLookControl().setLookAt(box.getX() + .5, box.getY() + .6, box.getZ() + .5, 30, 30);
@@ -330,7 +340,12 @@ public final class Tidying implements MotorOwner {
         // Up against the box is near enough: the body turns to it as it puts the thing in.
         var way = boxWalk.tick("tidy_box", pet, to, 1, () -> pet.onGround() && pet.position().distanceTo(to) <= AT_BOX);
         if (way == IntentRunner.Result.RUNNING) return Step.GOING;
-        if (way != IntentRunner.Result.DONE) return fail("no_way_to_box");
+        if (way != IntentRunner.Result.DONE) {
+            // What stands next to the box was in the way of that side: another one, while there is any.
+            blockedStands.add(stand);
+            stand = null;
+            return Step.GOING;
+        }
         if (!isBox(pet.level(), box)) {
             forget(box, "gone");
             return fail("box_gone");
@@ -349,6 +364,19 @@ public final class Tidying implements MotorOwner {
         if (!beside) lid(box, true);
         phase = Phase.PLACING;
         return Step.GOING;
+    }
+
+    /** Square before one of the box's sides, else at a corner, but not where it has just failed to get to. */
+    private Vec3 standAt(BlockPos box) {
+        var at = Vec3.atBottomCenterOf(box);
+        double off = .5 + pet.getBbWidth() / 2 + .06;
+        for (double slant : new double[]{.2, off}) {
+            var side = SurfaceApproach.beside(pet, at, off, feet -> Math.abs(feet.y - at.y) <= 1
+                    && Math.min(Math.abs(feet.x - at.x), Math.abs(feet.z - at.z)) <= slant
+                    && blockedStands.stream().noneMatch(blocked -> blocked.distanceTo(feet) < .3));
+            if (side != null) return side;
+        }
+        return null;
     }
 
     private Step placing() {
@@ -382,6 +410,7 @@ public final class Tidying implements MotorOwner {
 
     private Step over(Step how) {
         phase = null;
+        lastStep = how;
         if (pet.motor().owner() == this) pet.motor().cancel(this, "tidy_over");
         if (lid != null) lid(lid, false);
         itemWalk.stop();
@@ -390,6 +419,7 @@ public final class Tidying implements MotorOwner {
         target = null;
         box = null;
         stand = null;
+        blockedStands.clear();
         placing = null;
         if (!ordered) rest();
         return how;

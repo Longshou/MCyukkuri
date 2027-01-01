@@ -3089,6 +3089,8 @@ public final class FamilyLife {
     }
     private boolean waitsFor(YukkuriEntity child) {
         return child != null && child.isAlive() && child.level() == entity.level() && !child.family().adult()
+                && !headcount().stayingHere(child.getUUID())
+                && !headcount().leftHereForFull(child.getUUID(), entity.blockPosition())
                 && child.childhood().shouldStayWithParents() && Bonds.parentOf(entity, child) && entity.life().canRecognize(child)
                 && entity.distanceToSqr(child) <= WAIT_REACH * WAIT_REACH && entity.hasLineOfSight(child);
     }

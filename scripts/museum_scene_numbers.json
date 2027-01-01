@@ -544,6 +544,12 @@
     "rule_eat_badge": "HS-22",
     "squeeze_leak": "MD-77",
     "pet_tidy_teach": "MD-78",
-    "pet_tidy_yard": "MD-79"
+    "pet_tidy_yard": "MD-79",
+    "certify_gold_pass": "MD-80",
+    "certify_gold_foul": "MD-81",
+    "badge_counter_gold": "MD-82",
+    "gang_yard_raid": "MD-83",
+    "gang_answers": "MD-84",
+    "spoil_recovery": "MD-85"
   }
 }

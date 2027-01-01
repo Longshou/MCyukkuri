@@ -677,7 +677,7 @@ public final class TemperatureLife {
     }
 
     /** Block heat, and the internal heat of the kotatsu Marisas nearby. */
-    private record HeatBody(UUID id, ThermalSourceCache.Source source) {}
+    private record HeatBody(UUID id, ThermalSourceCache.Source source, int stillTicks) {}
     private record HeatSources(List<ThermalSourceCache.Source> blocks, List<HeatBody> bodies) {}
     /** Public for observation and remote world fixtures; it never generates or loads a chunk. */
     public Conditions sample(BlockPos pos) { return sample(pos, false); }
@@ -771,7 +771,7 @@ public final class TemperatureLife {
         for (var kotatsu : level().getEntitiesOfClass(YukkuriEntity.class, new AABB(center).inflate(radius),
                 other -> other != entity && other.kotatsu().glowing()))
             bodies.add(new HeatBody(kotatsu.getUUID(), new ThermalSourceCache.Source(kotatsu.blockPosition(),
-                    KotatsuRules.radiated(kotatsu.kotatsu().output()), false, ThermalComfort.HEAT_RADIUS)));
+                    KotatsuRules.radiated(kotatsu.kotatsu().output()), false, ThermalComfort.HEAT_RADIUS), kotatsu.kotatsu().stillTicks()));
         return new HeatSources(ThermalSourceCache.sources(level(), center, radius, height), bodies);
     }
     /** Warmth reaching this place from one group of heat sources; a wall blocks it like any other heat. */
@@ -880,16 +880,17 @@ public final class TemperatureLife {
             if (!ThermalComfort.refugeAllowed(requireHeatOrNest, seekingWarmth, at.warmth(), at.insulated(), at.sun())) continue;
             if (seekingWarmth && !shieldBaby && at.sun() && !at.insulated() && at.warmth() <= 0
                     && !ThermalComfort.sunBaskAllowed(urgent, at.felt(), freezeLimit())) continue;
+            var heater = heaterAt(pos, sources, at);
             double distance = pos.distSqr(center);
             double score = seekingWarmth
                     ? ThermalComfort.refugeScore(Math.sqrt(distance), departureFelt, at.felt(), coldLimit(), freezeLimit(),
-                            at.insulated(), at.warmth() > 0, at.sun())
+                            at.insulated(), at.warmth() > 0, at.sun(),
+                            heater == null ? 0.0 : ThermalComfort.movingHeaterPenalty(heater.stillTicks()))
                     : distance;
             // A warm place a sleeper already lies on is taken (a nest with room for more is not): walking at it only ends on top of him.
             if (seekingWarmth && at.warmth() > 0 && FamilyNest.bedOccupancy(entity, pos) == null
                     && !warmStandFree(bodyAt(Vec3.atBottomCenterOf(pos)))) continue;
             if (seekingWarmth && at.fire() != null) score += fireRingScore(pos, at.fire(), baby, parent);
-            var heater = heaterAt(pos, sources, at);
             candidates.add(new Refuge(pos.immutable(), score, at, shieldBaby, false,
                     heater == null ? null : heater.id(), heater == null ? null : heater.source().pos().immutable()));
         }
@@ -906,9 +907,10 @@ public final class TemperatureLife {
             var homeSources = heatSources(homePos, 0, 0);
             var at = sample(homePos, homeSources, false);
             if (refuge(at) && ThermalComfort.refugeAllowed(requireHeatOrNest, true, at.warmth(), at.insulated(), false)) {
-                double score = ThermalComfort.refugeScore(Math.sqrt(homePos.distSqr(center)), departureFelt, at.felt(),
-                        coldLimit(), freezeLimit(), at.insulated(), at.warmth() > 0, false);
                 var heater = heaterAt(homePos, homeSources, at);
+                double score = ThermalComfort.refugeScore(Math.sqrt(homePos.distSqr(center)), departureFelt, at.felt(),
+                        coldLimit(), freezeLimit(), at.insulated(), at.warmth() > 0, false,
+                        heater == null ? 0.0 : ThermalComfort.movingHeaterPenalty(heater.stillTicks()));
                 candidates.add(new Refuge(homePos, score, at, false, false,
                         heater == null ? null : heater.id(), heater == null ? null : heater.source().pos().immutable()));
             }
@@ -954,6 +956,12 @@ public final class TemperatureLife {
             heaterOrigin = targetHeater == null ? null : candidate.heaterPos();
             heaterFollows = 0;
             noRefugeAt = null;
+            if (targetHeater != null && level().getEntity(targetHeater) instanceof YukkuriEntity h && h.distanceToSqr(entity) <= 36) {
+                boolean stayed = h.kotatsu().askWarmth(entity);
+                GameplayLog.limited(entity, "temperature", "refuge.ask_heater", 200,
+                        "asked kotatsu heater={} to wait stayed={} felt={} stillTicks={}",
+                        targetHeater, stayed, departureFelt, h.kotatsu().stillTicks());
+            }
             if (targetHuddle) GameplayLog.limited(entity, "temperature", "refuge.huddle", 600,
                     "huddling beside companion stand={} felt={} coldExposure={}", target, here.felt(), coldExposure());
             else GameplayLog.limited(entity, "temperature", "refuge.start", 1200,
@@ -1164,6 +1172,7 @@ public final class TemperatureLife {
             return false;
         }
         var heater = (YukkuriEntity) level().getEntity(targetHeater);
+        if (heater.distanceToSqr(entity) <= 36) heater.kotatsu().askWarmth(entity);
         var currentTarget = sample(target, false);
         if (currentTarget.warmth() > 0 && refuge(currentTarget)) return true;
         var center = heater.blockPosition();

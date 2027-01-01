@@ -63,4 +63,14 @@ public final class NestApproach {
         double lipEnd = Math.min(Math.max(outer, reach) + halfWidth, outer + halfWidth + .05 - arrival);
         return Math.abs(lateral) + passFoot <= opening + arrival && depth > 0 && depth < lipEnd;
     }
+
+    /**
+     * Whether a step from the overlap of a square exclusion (offsets from its centre) leads out of it: an axis on
+     * which the body is farthest out grows. At a corner both axes are farthest; feet may stand {@code slack} off on each of them, so a route
+     * measured from the cell centre and a step measured from the feet beside it agree.
+     */
+    public static boolean outwardFromRim(double x, double z, double stepX, double stepZ, double slack) {
+        return Math.abs(x) >= Math.abs(z) - 2 * slack && stepX * x > 0
+                || Math.abs(z) >= Math.abs(x) - 2 * slack && stepZ * z > 0;
+    }
 }

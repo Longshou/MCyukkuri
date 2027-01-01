@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.event.WildEventData;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -146,7 +147,7 @@ public final class BadgeSocial {
         var viewer = level.getNearestPlayer(subject, AUDIENCE_RADIUS);
         for (var o : level.getEntitiesOfClass(YukkuriEntity.class, subject.getBoundingBox().inflate(SCAN_RADIUS, 3, SCAN_RADIUS), peer -> peer != subject && peer.isAlive()
                 && !peer.isRemoved() && !peer.isPassenger() && peer.profile().petable() && !peer.profile().dangerToYukkuri() && !peer.life().isSleeping()
-                && BadgeArcPolicy.beggingHunger(peer.life().nutrition()))) {
+                && BadgeArcPolicy.begs(peer.life().nutrition(), Sweets.is(subject.life().mouth())))) {
             if (!Senses.sees(o, subject) || BadgeArcs.check(level, Arc.BEG_BITE, o, subject, viewer, null) != null) continue;
             sighted(level, o, subject, viewer, List.of(subject), now, false, true);
             if (subject.life().mealTicks() == 0) return true; // the admitted pair now owns the carried serving
@@ -187,7 +188,7 @@ public final class BadgeSocial {
                     choice.silent() ? "silent" : choice.arc().id);
         }
         else {
-            double chance = BadgeArcPolicy.begBiteChance(observer, subject, relation);
+            double chance = BadgeArcPolicy.begBiteChance(observer, subject, relation, Sweets.is(s.life().mouth()));
             if (chance == 0) return false;
             double roll = o.getRandom().nextDouble();
             GameplayLog.limited(o, "badge", "bite." + s.getUUID(), 100,

@@ -388,8 +388,9 @@ def badge_hall_checks(piece):
     post, podium, view = (6, 3, 26), (8, 3, 23), (10, 3, 22)
     if (tuple(clerk['blockPos']) != post or tuple(clerk['pos']) != add(post, (.5, 0, .5))
             or clerk['nbt']['id'] != 'mcyukkuri:caretaker_sister'
-            or clerk['nbt']['HumanJob'] != 0 or clerk['nbt']['HumanAttitude'] != 2):
-        return ['counter post must have a neutral resident sister']
+            or clerk['nbt']['HumanJob'] != 0 or clerk['nbt']['HumanAttitude'] != 1
+            or 'mcy_yard_owner' not in clerk['nbt'].get('Tags', [])):
+        return ['counter post must have a caring resident sister who owns the hall pet']
     if (marker['nbt']['id'] != 'minecraft:marker' or tuple(marker['blockPos']) != (18, 1, 11)
             or tuple(marker['pos']) != (18.5, 1, 11.5)
             or marker['nbt']['Rotation'][0] != 180):
@@ -400,6 +401,14 @@ def badge_hall_checks(piece):
             return [f'badge hall marker {key} must resolve to {at}']
     if piece.state(podium)[:2] != ('mcyukkuri:exam_podium', {'facing': 'south'}):
         return ['badge hall podium missing or facing away from the counter']
+    starts = [row for row in piece.entities if 'mcy_yard_pet' in row['nbt'].get('Tags', [])]
+    if len(starts) != 1:
+        return ['badge hall needs exactly one start for its own pet']
+    start = tuple(starts[0]['blockPos'])
+    offsets = starts[0]['nbt']['data']
+    if (add(start, offsets['Owner']) != post or piece.state(add(start, offsets['Bowl']))[0] != 'mcyukkuri:food_bowl'
+            or not any(piece.state((x, 3, z))[0] == 'minecraft:chest' for x in range(4, 22) for z in range(20, 25))):
+        return ['the hall pet needs its owner and bowl, and the public floor a chest']
     if not sturdy(piece.state(add(post, (0, 0, -1)))):
         return ['counter desk is missing from the public side of the post']
 
@@ -425,6 +434,8 @@ def badge_hall_checks(piece):
     customer, staff_door, inspector, candidate = (6, 3, 23), (5, 3, 25), (6, 3, 24), (8, 3, 24)
     reachable = walk(piece, post, doors='wood')
     without_door = walk(piece, post, doors=False)
+    if not {start, (8, 3, 21), (10, 3, 21), (11, 3, 21)}.issubset(reachable):
+        return ['the hall pet corner and the chest must open onto the public floor']
     if (not piece.state(staff_door)[0].endswith('_door') or piece.state(staff_door)[1].get('open') != 'false'
             or not {inspector, customer, view, staff_door}.issubset(reachable) or inspector in without_door):
         return ['clerk needs a supported walking route through the closed wooden staff door']

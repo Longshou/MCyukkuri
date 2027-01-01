@@ -1787,6 +1787,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
     private Yield passage;
 
+    /** What it did when a person came walking at it: it stepped aside, or kept its place. */
+    private record Encountered(UUID person, long at, boolean stepped) {}
+    private Encountered encountered;
+
+    /** Whether this body has stepped aside for that person since then; null when it was not in the way. */
+    public static Boolean madeWay(YukkuriEntity body, Entity person, long since) {
+        return body.directNavigation() instanceof YukkuriGroundNavigation nav && nav.encountered != null && nav.encountered.at >= since
+                && nav.encountered.person.equals(person.getUUID()) ? nav.encountered.stepped : null;
+    }
+
     /** Whether this body is stepping aside for {@code walker} now, as it was asked. */
     boolean makingRoomFor(YukkuriEntity walker) { return passage != null && !passage.done && passage.walker.equals(walker.getUUID()); }
     /** Whether this body has stepped aside for {@code walker}, which has not gone on yet. */
@@ -1949,6 +1959,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         int limit = (int)Math.ceil(notice + turn + 2 * length / pace) + 20;
         nav.passage = new Yield(walker.getUUID(), start, legs, blocker.level().getGameTime(), notice, limit, person, nestExit, deference, heading);
         if (legs.isEmpty()) return false;
+        if (person) nav.encountered = new Encountered(walker.getUUID(), blocker.level().getGameTime(), true);
         // Its place is no wall in the walker's plans any more.
         if (walker instanceof YukkuriEntity y && y.directNavigation() instanceof YukkuriGroundNavigation own) own.blockers.remove((long) blocker.getId());
         return true;
@@ -1999,6 +2010,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private static void refuse(YukkuriGroundNavigation nav, YukkuriEntity body, Entity walker, double deference,
                                String cause, RulesMath.Choice choice) {
         nav.passage = new Yield(walker.getUUID(), body.position(), List.of(), body.level().getGameTime(), 0, 0, true, false, deference, Vec3.ZERO);
+        nav.encountered = new Encountered(walker.getUUID(), body.level().getGameTime(), false);
         if ("awe".equals(cause) && SocialDisposition.disposition(body, walker).insolence() >= .38) {
             String tone = SocialDisposition.tone(body, walker);
             Performances.play(body, "anger.territory_warn", Facts.of("person_insolent_stand").to(walker)

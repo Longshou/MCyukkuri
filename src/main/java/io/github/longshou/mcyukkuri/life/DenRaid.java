@@ -8,7 +8,9 @@ import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.event.HomeTerritoryGoal;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -20,34 +22,44 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.settlement.EmptyNestBalance;
 import io.github.longshou.mcyukkuri.settlement.ForagePileBlockEntity;
+import io.github.longshou.mcyukkuri.settlement.LoadedGroupMembers;
 import io.github.longshou.mcyukkuri.settlement.PileContact;
 import io.github.longshou.mcyukkuri.settlement.PileTheft;
+import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.SettlementTicker;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
+import io.github.longshou.mcyukkuri.settlement.WildFood;
+import io.github.longshou.mcyukkuri.shop.ShopProtection;
 import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.social.ContestOdds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
-/** The scout watches a visible den. Companions answer the call by their own hunger and sight.
- * A desperate thief bites at the pile. One that can wait escapes with a single real mouthful. */
+/** The scout watches a visible or smelled target (den pile, player food bowl, or owned field). Companions answer the call
+ *  by their own hunger and sight. A desperate thief bites at the target. One that can wait escapes with a single real mouthful. */
 final class DenRaid implements MotorOwner {
-    private static final float HUNGRY = 45, GANG_HUNGRY = 55, FULL = 65;
-    private static final int SIGHT = 16, GANG = 8, SCAN_EVERY = 100, ROUTE_TICKS = 600, BITE_GAP = 60, MAX_BITES = 3, RALLY_HEARD = 60;
+    private static final float HUNGRY = BanditMath.SCOUT_HUNGRY, GANG_HUNGRY = BanditMath.GANG_HUNGRY, FULL = 65;
+    private static final int SIGHT = 16, SMELL = 10, GANG = 8, SCAN_EVERY = 100, ROUTE_TICKS = 600, BITE_GAP = 60, MAX_BITES = 3, RALLY_HEARD = 60;
     // The existing snatch lunge reaches the heap at impact.
     private static final int SNATCH_TICKS = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id()).ticks("impact");
     private static final Purpose LOOT = Purpose.STALL_FOOD;
@@ -55,13 +67,19 @@ final class DenRaid implements MotorOwner {
      *  after a reload the drop becomes ordinary ground food once this runs out. */
     private static final int PROTECTED_DELAY = 600;
 
+    private record Target(BanditMath.TargetKind kind, BlockPos pos, double score) {}
+    private record Rally(BanditMath.TargetKind kind, BlockPos pos) {}
+
     private final YukkuriEntity body;
     private final PileContact contact;
     private BlockPos den, camp, lastFailure, rally;
+    private BanditMath.TargetKind targetKind = BanditMath.TargetKind.DEN_PILE;
     private Vec3 lastStand;
-    private final Sighting<ShelterBlockEntity> seen = new Sighting<>();
-    private long rallyUntil, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
-    private int bites;
+    private Target seenTarget;
+    private long seenAt = Long.MIN_VALUE / 2;
+    private long rallyUntil, routeUntil, watchUntil, rushAt, lastBite, carryUntil, rustleAt;
+    private int bites, lossesSeen;
+    private boolean leaderShock;
     private Action snatch;
     private boolean snatchDone, lootEaten, failed, crew, waiting;
     /** The real drop of the stolen mouthful put down for a puff stand-off: still this thief's claim until the verdict. */
@@ -73,11 +91,21 @@ final class DenRaid implements MotorOwner {
     DenRaid(YukkuriEntity body) { this.body = body; contact = new PileContact(body); }
 
     BlockPos den() { return den; }
+    BanditMath.TargetKind targetKind() { return targetKind; }
     boolean waiting() { return waiting; }
-    /** True while this raid actually sees a stocked den pile it means to raid (目击原则: a raid on an empty or unseen pile perceives no food). */
+    /** True while this raid actually perceives a stocked target it means to raid (目击原则). */
     boolean perceivesFood() {
-        if (den == null || !level().hasChunkAt(den) || !(level().getBlockEntity(den) instanceof ShelterBlockEntity shelter)) return false;
-        return seesPile(shelter.pile()) && shelter.pile().food() > 0;
+        if (den == null || !level().hasChunkAt(den)) return false;
+        return switch (targetKind) {
+            case DEN_PILE -> level().getBlockEntity(den) instanceof ShelterBlockEntity shelter
+                    && seesPile(shelter.pile()) && shelter.pile().food() > 0;
+            case BOWL -> level().getBlockEntity(den) instanceof CareBlockEntity care
+                    && care.kind() == CareBlock.Kind.BOWL && care.hasFood() && perceivesSite(den);
+            case FIELD -> {
+                var kind = WildFood.kind(level().getBlockState(den));
+                yield kind != null && kind.field() && perceivesSite(den);
+            }
+        };
     }
     String watchMoment() { return watchUntil > 0 ? signal : ""; }
     @Override public boolean active() { return den != null; }
@@ -97,30 +125,63 @@ final class DenRaid implements MotorOwner {
     }
 
     private boolean droppedFood() {
-        double reach = body.life().foodNoticeRange();
-        return EventHooks.canEntityGrief(level(), body) && !level().getEntitiesOfClass(ItemEntity.class,
-                body.getBoundingBox().inflate(reach), item -> item.isAlive() && !item.hasPickUpDelay() && body.distanceToSqr(item) <= reach * reach
-                        && body.life().seeksFood(item.getItem()) && !body.life().foodRejected(item)
-                        && Senses.sees(body, item, Cue.Need.FOOD)).isEmpty();
+        ItemEntity food = nearestLooseFood();
+        if (food == null) return false;
+        if (den == null) return true;
+        double foodDist = body.distanceTo(food);
+        double targetDist = Math.sqrt(body.blockPosition().distSqr(den));
+        boolean distracted = BanditMath.distractedByFood(body.life().personality().boldness(), body.life().nutrition(), foodDist, targetDist);
+        if (distracted) {
+            GameplayLog.event(body, "settlement", "den raid distract item={} count={} dist={} targetDist={} nutrition={} boldness={}",
+                    food.getItem().getItem(), food.getItem().getCount(), Math.round(foodDist * 10) / 10.0,
+                    Math.round(targetDist * 10) / 10.0, Math.round(body.life().nutrition()), body.life().personality().boldness());
+        }
+        return distracted;
     }
 
-    /** A hungry, bold enough member of a band that could scout a den, or that hears a scout's rally. Reads only. */
+    @Nullable private ItemEntity nearestLooseFood() {
+        double reach = body.life().foodNoticeRange();
+        if (!EventHooks.canEntityGrief(level(), body)) return null;
+        ItemEntity best = null;
+        for (var item : level().getEntitiesOfClass(ItemEntity.class,
+                body.getBoundingBox().inflate(reach), item -> item.isAlive() && !item.hasPickUpDelay() && body.distanceToSqr(item) <= reach * reach
+                        && body.life().seeksFood(item.getItem()) && !body.life().foodRejected(item)
+                        && Senses.sees(body, item, Cue.Need.FOOD))) {
+            if (best == null || body.distanceToSqr(item) < body.distanceToSqr(best)) best = item;
+        }
+        return best;
+    }
+
+    /** A hungry, bold enough member of a band that could scout a target, or that hears a scout's rally. Reads only. */
     boolean wants() { return wantedSite() != null; }
     BlockPos wantedSite() {
         var call = heardRally();
-        if (call != null) return call;
-        var found = scoutWants() ? seen.get(now()) : null;
-        return found != null && !found.isRemoved() ? found.getBlockPos() : null;
+        if (call != null) return call.pos();
+        if (!scoutWants() || seenTarget == null || now() - seenAt > SCAN_EVERY * 2L) return null;
+        return seenTarget.pos();
     }
 
     private boolean scoutWants() {
-        // A band's exceptional timid follower stays behind: it neither scouts nor rushes a den.
+        // A band's exceptional timid follower stays behind: it neither scouts nor rushes a target.
         return !body.life().personality().temperament().is(Gate.TIMID) && hungry(HUNGRY);
     }
 
-    /** The passive clock's look (YukkuriLife.tick): remember a den it sees and no companion is already watching, so the scout is only offered once one is known. */
+    /** Read-only best raid score this hungry scout currently sees or smells, or negative when none. */
+    double perceivedRaidScore() {
+        if (den != null) return 1.0;
+        if (!scoutWants()) return -1.0;
+        if (seenTarget != null && now() - seenAt <= SCAN_EVERY * 2L) return seenTarget.score();
+        var target = scoutTarget();
+        return target == null ? -1.0 : target.score();
+    }
+
+    /** The passive clock's look (YukkuriLife.tick): remember a target it sees or smells and no companion is already watching. */
     void look() {
-        if (den == null && scoutWants()) seen.look(now(), SCAN_EVERY, SCAN_EVERY, this::scoutDen);
+        if (den != null || !scoutWants()) return;
+        long now = now();
+        if (now - seenAt < SCAN_EVERY) return;
+        seenAt = now;
+        seenTarget = scoutTarget();
     }
 
     private boolean sameGroup(YukkuriEntity other) {
@@ -128,23 +189,24 @@ final class DenRaid implements MotorOwner {
         return group != null && group.equals(other.settlement().groupId());
     }
 
-    private ShelterBlockEntity scoutDen() {
-        var shelter = visibleDen();
-        if (shelter == null) return null;
-        // A visible companion already watching this door gets to give the signal.
+    private Target scoutTarget() {
+        var candidate = visibleTarget();
+        if (candidate == null) return null;
+        // A visible companion already watching this site gets to give the signal.
         for (var peer : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
                 y -> y != body && y.isAlive() && sameGroup(y)))
-            if (body.life().seesRaid(peer, shelter.getBlockPos())) return null;
-        return shelter;
+            if (body.life().seesRaid(peer, candidate.pos())) return null;
+        return candidate;
     }
 
-    /** The den of a band mate's rally this body hears now and is hungry enough to answer: its own decision from what it heard. Reads only. */
-    private BlockPos heardRally() {
+    /** The target of a band mate's rally this body hears now and is hungry enough to answer: its own decision from what it heard. Reads only. */
+    @Nullable private Rally heardRally() {
         if (body.life().personality().temperament().is(Gate.TIMID) || !hungry(GANG_HUNGRY)) return null;
         for (var peer : Senses.withinReach(level(), body.getEyePosition(), Cue.COMPANION_CALL, body)) {
             if (!peer.isAlive() || !sameGroup(peer)) continue;
             var site = peer.life().rallyCall();
-            if (site != null && !body.life().avoidsField(site) && Senses.hears(body, peer.getEyePosition(), null, Cue.COMPANION_CALL)) return site;
+            if (site != null && !body.life().avoidsField(site) && Senses.hears(body, peer.getEyePosition(), null, Cue.COMPANION_CALL))
+                return new Rally(peer.life().rallyTargetKind(), site);
         }
         return null;
     }
@@ -155,26 +217,32 @@ final class DenRaid implements MotorOwner {
     boolean plan() {
         var call = heardRally();
         if (call != null) { join(call); return true; }
-        if (!wants()) return false;
-        begin(seen.take(now()).getBlockPos());
+        if (!wants() || seenTarget == null) return false;
+        var picked = seenTarget;
+        seenTarget = null;
+        begin(picked.pos(), picked.kind());
         watchUntil = -1;
         return true;
     }
 
-    private void join(BlockPos site) {
-        // Hearing the scout gives a direction to look, not knowledge of the den's occupants or stock.
-        begin(site);
+    private void join(Rally call) {
+        // Hearing the scout gives a direction to look, not knowledge of the target's occupants or stock.
+        begin(call.pos(), call.kind());
         crew = true;
         rushAt = now() + FaceRules.Tier.SHORT.lo + Performances.notice(body);
     }
 
-    private void begin(BlockPos site) {
+    private void begin(BlockPos site, BanditMath.TargetKind kind) {
         den = site;
+        targetKind = kind;
         camp = body.settlement().group().center;
         routeUntil = now() + ROUTE_TICKS;
         bites = 0;
+        lossesSeen = 0;
+        leaderShock = false;
         failed = false;
         crew = waiting = false;
+        rustleAt = 0;
         crewSeen.clear();
     }
 
@@ -186,14 +254,97 @@ final class DenRaid implements MotorOwner {
             crewSeen.add(mate.getUUID());
     }
 
-    private ShelterBlockEntity visibleDen() {
-        ShelterBlockEntity best = null;
+    private int visibleAllies(BlockPos site) {
+        int allies = 1;
+        for (var mate : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
+                y -> y != body && y.isAlive() && y.family().adult() && sameGroup(y)
+                        && (crewSeen.contains(y.getUUID()) || site.equals(y.life().raidDen()) || Senses.sees(body, y)))) allies++;
+        return allies;
+    }
+
+    private record GuardRead(int defenders, boolean humanNear, double humanWariness) {}
+
+    private GuardRead readGuards(BlockPos site, @Nullable ShelterBlockEntity shelter) {
+        int guards = 0;
+        boolean humanNear = false;
+        double maxWariness = 0.0;
+        for (var other : level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(SIGHT),
+                e -> e != body && e.isAlive() && !e.isSpectator() && Senses.sees(body, e))) {
+            if (other instanceof YukkuriEntity peer) {
+                if (peer.profile().dangerToYukkuri()) return new GuardRead(Integer.MAX_VALUE / 4, true, 1.0);
+                if (!peer.family().adult() || sameGroup(peer)) continue;
+                boolean defends = shelter != null
+                        ? shelter.interior().inflate(2).contains(peer.position())
+                        : peer.blockPosition().distSqr(site) <= 36;
+                if (defends) guards++;
+            } else if (other instanceof HumanNpc || other instanceof Player) {
+                humanNear = true;
+                maxWariness = Math.max(maxWariness, SocialDisposition.contact(body, other).wariness());
+            }
+        }
+        return new GuardRead(guards, humanNear, maxWariness);
+    }
+
+    private boolean perceivesSite(BlockPos pos) {
+        return Senses.sees(body, pos, Cue.Need.FOOD) || body.blockPosition().distSqr(pos) <= SMELL * SMELL;
+    }
+
+    private boolean blockedByFence(BlockPos pos) {
+        if (body.blockPosition().distSqr(pos) <= 4) return false;
+        var path = body.getNavigation().createPath(pos, 1);
+        return path == null || !path.canReach();
+    }
+
+    private Target visibleTarget() {
+        Target best = null;
         var origin = body.blockPosition();
+        var seenFields = new HashMap<BlockPos, Boolean>();
+        int allies = visibleAllies(origin);
+        int cap = body.skills().cap();
+        int bold = body.life().personality().boldness();
+        float nutrition = body.life().nutrition();
+        int bowlChecks = 0, fieldChecks = 0;
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SIGHT, -3, -SIGHT), origin.offset(SIGHT, 3, SIGHT))) {
-            if (pos.distSqr(origin) > SIGHT * SIGHT || !level().hasChunkAt(pos)) continue;
-            if (level().getBlockEntity(pos) instanceof ShelterBlockEntity shelter && shelter != body.habitat().shelter()
-                    && !body.life().avoidsField(pos) && sees(shelter) && !visiblyEmpty(shelter)
-                    && (best == null || pos.distSqr(origin) < best.getBlockPos().distSqr(origin))) best = shelter;
+            double distSq = pos.distSqr(origin);
+            if (distSq > SIGHT * SIGHT || !level().hasChunkAt(pos)) continue;
+            var be = level().getBlockEntity(pos);
+            if (be instanceof ShelterBlockEntity shelter && shelter != body.habitat().shelter()
+                    && !body.life().avoidsField(pos) && sees(shelter) && !visiblyEmpty(shelter)) {
+                var guards = readGuards(pos, shelter);
+                int stock = seesPile(shelter.pile()) ? shelter.pile().food() : 2;
+                double score = BanditMath.raidScore(new BanditMath.TargetInputs(
+                        BanditMath.TargetKind.DEN_PILE, true, false,
+                        Senses.sees(body, shelter.entrance(), null) && DenBarrier.sealed(shelter),
+                        stock > 0, stock, Math.sqrt(distSq), nutrition, bold, allies, guards.defenders(), cap,
+                        guards.humanNear(), guards.humanWariness()));
+                if (score > 0 && (best == null || score > best.score())) best = new Target(BanditMath.TargetKind.DEN_PILE, pos.immutable(), score);
+            } else if (be instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.BOWL && care.hasFood()
+                    && !body.life().avoidsField(pos) && !ShopProtection.guarded(level(), pos) && bowlChecks < 4) {
+                boolean seen = Senses.sees(body, pos, Cue.Need.FOOD);
+                boolean smelled = !seen && distSq <= SMELL * SMELL;
+                if (!seen && !smelled) continue;
+                bowlChecks++;
+                var guards = readGuards(pos, null);
+                double score = BanditMath.raidScore(new BanditMath.TargetInputs(
+                        BanditMath.TargetKind.BOWL, seen, smelled, blockedByFence(pos),
+                        true, care.foodCount(), Math.sqrt(distSq), nutrition, bold, allies, guards.defenders(), cap,
+                        guards.humanNear(), guards.humanWariness()));
+                if (score > 0 && (best == null || score > best.score())) best = new Target(BanditMath.TargetKind.BOWL, pos.immutable(), score);
+            } else if (fieldChecks < 4) {
+                var state = level().getBlockState(pos);
+                var kind = WildFood.kind(state);
+                if (kind == null || !kind.field() || body.life().avoidsField(pos) || !WildFood.owned(level(), pos, kind, seenFields)) continue;
+                boolean seen = Senses.sees(body, pos, Cue.Need.FOOD);
+                boolean smelled = !seen && distSq <= SMELL * SMELL;
+                if (!seen && !smelled) continue;
+                fieldChecks++;
+                var guards = readGuards(pos, null);
+                double score = BanditMath.raidScore(new BanditMath.TargetInputs(
+                        BanditMath.TargetKind.FIELD, seen, smelled, blockedByFence(pos),
+                        true, 1, Math.sqrt(distSq), nutrition, bold, allies, guards.defenders(), cap,
+                        guards.humanNear(), guards.humanWariness()));
+                if (score > 0 && (best == null || score > best.score())) best = new Target(BanditMath.TargetKind.FIELD, pos.immutable(), score);
+            }
         }
         return best;
     }
@@ -212,13 +363,27 @@ final class DenRaid implements MotorOwner {
                 || seesPile(shelter.pile());
     }
 
-    private boolean scout(ShelterBlockEntity shelter) {
-        var door = Vec3.atBottomCenterOf(shelter.entrance());
-        // A wary scout stops farther out. A door discovered close up is watched from the spot.
+    private void notifyGangSign(String kind) {
+        if (den == null) return;
+        if ("rustle".equals(kind)) {
+            level().playSound(null, body.blockPosition(), SoundEvents.GRASS_BREAK, SoundSource.NEUTRAL, 0.35f, 0.85f);
+        }
+        var witnesses = Senses.witnesses(level(), body.getEyePosition(), den, Cue.BANDIT_SIGN, body);
+        for (var w : witnesses) {
+            if (!sameGroup(w.body())) HomeTerritoryGoal.heardBanditSign(w.body(), body, body.blockPosition(), kind);
+        }
+        GameplayLog.event(body, "settlement", "bandit sign kind={} target={} targetKind={} listeners={}",
+                kind, den.toShortString(), targetKind, witnesses.size());
+    }
+
+    private boolean scoutTarget(@Nullable ShelterBlockEntity shelter) {
+        var aim = shelter != null ? Vec3.atBottomCenterOf(shelter.entrance()) : Vec3.atBottomCenterOf(den);
         var traits = body.life().personality().temperament();
         double edge = 6 + 6 * traits.timid();
-        if (watchUntil < 0 && body.distanceToSqr(door) > edge * edge) {
-            if (SurfaceApproach.walkResult(body, door, null, 1) == SurfaceApproach.Result.BLOCKED) return end("blocked");
+        if (watchUntil < 0 && body.distanceToSqr(aim) > edge * edge) {
+            // A dish or a crop fills its own cell: the walk towards it ends on a stand beside it.
+            if (shelter == null && (aim = SurfaceApproach.lookStand(body, aim)) == null) return end("blocked");
+            if (SurfaceApproach.walkResult(body, aim, null, 1) == SurfaceApproach.Result.BLOCKED) return end("blocked");
             return true;
         }
         if (body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.yielding()) {
@@ -226,48 +391,67 @@ final class DenRaid implements MotorOwner {
             return true;
         }
         SurfaceApproach.halt(body);
-        face(Vec3.atCenterOf(shelter.entrance()));
+        face(shelter != null ? Vec3.atCenterOf(shelter.entrance()) : Vec3.atCenterOf(den));
         if (watchUntil < 0) {
             int wait = 35 + (int) Math.round(35 * traits.patient() * SocialDisposition.ramp(body.life().nutrition(), 15, HUNGRY));
             boolean shown = Performances.play(body, "anger.bandit_scout", Facts.of(body.mind().pick("bandit_scout", "steal")).band(bandRole(body)));
             GameplayLog.event(body, "settlement", "den raid scout den={} wait={} shown={}", den, wait, shown);
             signal = shown ? body.reactionMoment() : "";
             watchUntil = now() + wait;
+            rustleAt = now() + wait / 2;
+            notifyGangSign("boss".equals(bandRole(body)) ? "boast" : "peep");
+        }
+        if (rustleAt > 0 && now() >= rustleAt) {
+            rustleAt = 0;
+            notifyGangSign("rustle");
         }
         if (now() < watchUntil) return true;
-        if (!sees(shelter)) return end("out_of_sight");
-        if (tooRisky(shelter)) return end("risk");
-        if (visiblyEmpty(shelter)) return end("den_empty");
+        if (shelter != null) {
+            if (!sees(shelter)) return end("out_of_sight");
+            if (tooRisky(shelter)) return end("risk");
+            if (visiblyEmpty(shelter)) return end("den_empty");
+        } else {
+            if (!perceivesSite(den)) return end("out_of_sight");
+            if (blockedByFence(den)) return end("sealed");
+            if (!targetHasFood()) return end("den_empty");
+            if (tooRiskySite(den)) return end("risk");
+        }
         boolean shown = Performances.play(body, "anger.bandit_rally", band(body.mind().pick("bandit_scout", "mine")));
         GameplayLog.event(body, "settlement", "den raid rally den={} shown={}", den, shown);
         signal = shown ? body.reactionMoment() : "";
         watchUntil = 0;
-        // Give the signal its short hold before walking takes over the clip.
         rushAt = now() + FaceRules.Tier.SHORT.lo;
         rallyUntil = now() + RALLY_HEARD;
+        notifyGangSign("call");
         return true;
+    }
+
+    private boolean targetHasFood() {
+        return switch (targetKind) {
+            case DEN_PILE -> level().getBlockEntity(den) instanceof ShelterBlockEntity s && s.pile().food() > 0;
+            case BOWL -> level().getBlockEntity(den) instanceof CareBlockEntity c && c.kind() == CareBlock.Kind.BOWL && c.hasFood();
+            case FIELD -> {
+                var kind = WildFood.kind(level().getBlockState(den));
+                yield kind != null && kind.field();
+            }
+        };
+    }
+
+    private boolean tooRiskySite(BlockPos site) {
+        var guards = readGuards(site, null);
+        int allies = visibleAllies(site);
+        double nerve = EmptyNestBalance.raidNerve(body.life().personality().temperament().timid(), body.life().nutrition(), HUNGRY);
+        if (guards.humanNear() && guards.humanWariness() > nerve) return true;
+        return EmptyNestBalance.raidTooRisky(allies, guards.defenders(), body.skills().cap(), nerve);
     }
 
     private boolean tooRisky(ShelterBlockEntity shelter) {
         if (Senses.sees(body, shelter.entrance(), null) && DenBarrier.sealed(shelter)) return true;
-        int allies = 1, guards = 0, cap = body.skills().cap();
+        int allies = visibleAllies(den), cap = body.skills().cap();
+        var guards = readGuards(den, shelter);
         double nerve = EmptyNestBalance.raidNerve(body.life().personality().temperament().timid(), body.life().nutrition(), HUNGRY);
-        // Only what the scout really knows of its crew counts: the mates it has seen on this raid, the ones that answered this
-        // raid and came with it, and the one in sight now. A hidden group adult that never travelled with it is not in the
-        // count (目击原则).
-        for (var mate : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
-                y -> y != body && y.isAlive() && y.family().adult() && sameGroup(y)
-                        && (crewSeen.contains(y.getUUID()) || den.equals(y.life().raidDen()) || Senses.sees(body, y)))) allies++;
-        for (var other : level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(SIGHT),
-                e -> e != body && e.isAlive() && !e.isSpectator() && Senses.sees(body, e))) {
-            if (other instanceof YukkuriEntity peer) {
-                if (peer.profile().dangerToYukkuri()) return true;
-                if (!peer.family().adult() || sameGroup(peer)) continue;
-                if (shelter.interior().inflate(2).contains(peer.position())) guards++;
-            } else if ((other instanceof HumanNpc || other instanceof Player)
-                    && SocialDisposition.contact(body, other).wariness() > nerve) return true;
-        }
-        return EmptyNestBalance.raidTooRisky(allies, guards, cap, nerve);
+        if (guards.humanNear() && guards.humanWariness() > nerve) return true;
+        return EmptyNestBalance.raidTooRisky(allies, guards.defenders(), cap, nerve);
     }
 
     boolean tick() {
@@ -276,7 +460,9 @@ final class DenRaid implements MotorOwner {
         if (!body.habitat().roaming() || body.life().nutrition() >= FULL) return end("full");
         long now = now();
         if (body.life().avoidsField(den)) return end("driven_off");
-        if (!(level().hasChunkAt(den) && level().getBlockEntity(den) instanceof ShelterBlockEntity shelter))
+        if (!level().hasChunkAt(den)) return end("den_gone");
+        if (targetKind != BanditMath.TargetKind.DEN_PILE) return tickOutdoor();
+        if (!(level().getBlockEntity(den) instanceof ShelterBlockEntity shelter))
             return end("den_gone");
         if (waiting) {
             if (RaidCrew.watchOver(otherRaidLive(), now, routeUntil)) return end("crew_done");
@@ -288,7 +474,7 @@ final class DenRaid implements MotorOwner {
             rememberCrew();
             if (droppedFood()) return end("loose_food");
         }
-        if (watchUntil != 0) return scout(shelter);
+        if (watchUntil != 0) return scoutTarget(shelter);
         if (rushAt != 0) {
             if (body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.yielding()) {
                 rushAt = Math.max(rushAt, now() + 10);
@@ -366,6 +552,218 @@ final class DenRaid implements MotorOwner {
         if (pile.food() == 0) failure("den_empty");
         PileTheft.report(level(), pile, body, before);
         return true;
+    }
+
+    private boolean tickOutdoor() {
+        long now = now();
+        if (now >= routeUntil) return end("route_timeout");
+        if (body.tickCount % 10 == 0) {
+            rememberCrew();
+            if (droppedFood()) return end("loose_food");
+        }
+        if (watchUntil != 0) return scoutTarget(null);
+        if (rushAt != 0) {
+            if (body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.yielding()) {
+                rushAt = Math.max(rushAt, now() + 10);
+                return true;
+            }
+            SurfaceApproach.halt(body);
+            face(Vec3.atCenterOf(den));
+            if (now < rushAt) return true;
+            if (!perceivesSite(den)) return end("out_of_sight");
+            if (blockedByFence(den)) return end("sealed");
+            rushAt = 0;
+            GameplayLog.event(body, "settlement", "den raid approach den={} kind={} nutrition={}",
+                    den.toShortString(), targetKind, body.life().nutrition());
+        }
+        if (bites >= MAX_BITES) return end("raided");
+        if (!targetHasFood()) return end("den_empty");
+        var stand = targetKind == BanditMath.TargetKind.BOWL ? ItemContact.bowlStand(body, den) : null;
+        Vec3 approachAt = stand != null ? stand.feet() : Vec3.atBottomCenterOf(den);
+        var route = SurfaceApproach.walkResult(body, approachAt, null, 1.2);
+        if (route == SurfaceApproach.Result.BLOCKED) return end("sealed");
+        if (snatch != null) {
+            if (body.motor().current() == snatch) return true;
+            snatch = null;
+            if (!snatchDone) return end("interrupted");
+            if (route != SurfaceApproach.Result.ARRIVED) return end("blocked");
+            snatchDone = false;
+        } else {
+            if (bites > 0 && now - lastBite < BITE_GAP) return true;
+            if (route != SurfaceApproach.Result.ARRIVED) return true;
+            long until = now + SNATCH_TICKS;
+            var lunge = new Await(() -> {
+                if (now() >= until) { snatchDone = true; return true; }
+                return false;
+            }, SNATCH_TICKS + 2, YukkuriAction.LUNGE_RAM.id());
+            if (!body.motor().run(this, lunge)) return end("interrupted");
+            snatch = lunge;
+            return true;
+        }
+        if (!mouth().freeForExternalWork() || !body.life().canEat()) return end("serving_refused");
+        ItemStack loot = takeOutdoorLoot();
+        if (loot.isEmpty()) return end("den_empty");
+        if (body.life().nutrition() < HungerDrive.URGENT) {
+            if (!body.life().beginMeal(loot, null, false)) {
+                returnOutdoorLoot(loot);
+                return end("serving_refused");
+            }
+            bites++;
+            lastBite = now;
+            GameplayLog.event(body, "settlement", "den raid bite den={} kind={} item={} count={} bites={}",
+                    den.toShortString(), targetKind, loot.getItem(), loot.getCount(), bites);
+        } else {
+            mouth().set(LOOT, loot);
+            rally = rallySpotAway(den);
+            carryUntil = now + 300;
+            GameplayLog.event(body, "settlement", "den raid grab den={} kind={} item={} count={} holder={} rally={}",
+                    den.toShortString(), targetKind, loot.getItem(), loot.getCount(), LOOT, rally);
+        }
+        notifyOutdoorTheft();
+        return true;
+    }
+
+    private ItemStack takeOutdoorLoot() {
+        if (targetKind == BanditMath.TargetKind.BOWL) {
+            if (level().getBlockEntity(den) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.BOWL) {
+                var taken = care.takeFood(body.life()::seeksFood);
+                return taken.isEmpty() ? care.takeFood() : taken;
+            }
+            return ItemStack.EMPTY;
+        }
+        var kind = WildFood.kind(level().getBlockState(den));
+        if (kind == null || !kind.field()) return ItemStack.EMPTY;
+        return WildFood.take(level(), den, 1, body);
+    }
+
+    private void returnOutdoorLoot(ItemStack loot) {
+        if (loot.isEmpty()) return;
+        if (targetKind == BanditMath.TargetKind.BOWL && level().getBlockEntity(den) instanceof CareBlockEntity care) {
+            for (int i = 0; i < care.getContainerSize(); i++) {
+                if (care.getItem(i).isEmpty()) { care.setItem(i, loot); return; }
+            }
+        }
+        body.spawnAtLocation(loot);
+    }
+
+    private void notifyOutdoorTheft() {
+        var cue = targetKind == BanditMath.TargetKind.BOWL ? Cue.DEN_RAID : Cue.CROP_BITE;
+        for (var w : Senses.witnesses(level(), Vec3.atCenterOf(den), den, cue, body)) {
+            if (targetKind == BanditMath.TargetKind.BOWL) w.body().homeTerritory().noticeStand();
+        }
+        if (targetKind == BanditMath.TargetKind.FIELD) {
+            HumanNpc.witnessedCropTheft(body, den);
+        }
+        body.species().narrateTheft(SpeciesLife.witnessedTheft(body, den));
+    }
+
+    private BlockPos rallySpotAway(BlockPos from) {
+        int distance = 10 + (int) Math.round(6 * body.life().personality().temperament().timid());
+        var away = body.position().subtract(Vec3.atCenterOf(from)).multiply(1, 0, 1);
+        var dir = away.lengthSqr() > 0.01 ? away.normalize() : new Vec3(0, 0, 1);
+        var out = BlockPos.containing(Vec3.atBottomCenterOf(from).add(dir.scale(distance)));
+        for (int dy = 2; dy >= -2; dy--) {
+            var spot = out.above(dy);
+            if (body.life().dryStand(spot)) return spot;
+        }
+        return null;
+    }
+
+    /** Called by YukkuriDamage when any band member is struck or killed by an outsider. */
+    static void memberStruck(YukkuriEntity victim, @Nullable LivingEntity attacker, float loss, boolean dead) {
+        if (victim.level().isClientSide || loss <= 0f) return;
+        var group = victim.settlement().group();
+        if (group == null || group.kind != SettlementData.Kind.BANDITS) return;
+        // Friendly scuffles/tussles inside the same band are not outside attacks.
+        if (attacker instanceof YukkuriEntity peer && group.id.equals(peer.settlement().groupId())) return;
+        if (!dead && loss < 0.5f) return;
+        boolean isLeader = victim.getUUID().equals(group.leader);
+        double threat = Math.clamp(0.32 + loss * 0.08 + (dead ? 0.35 : 0.0), 0.25, 1.0);
+        if (victim.level() instanceof ServerLevel level) {
+            SettlementData.get(level).reportThreat(group, victim.blockPosition(), level.getGameTime(), dead ? 4 : 2);
+            if (!dead && victim.isAlive()) {
+                victim.life().raid().applyBreakup(attacker, victim.blockPosition(), threat, false, true, "self_hit");
+            }
+            breakupBand(level, group, victim, attacker, victim.blockPosition(), threat, isLeader, true, dead ? "leader_or_member_killed" : "member_hit");
+        }
+    }
+
+    /** Called by OperationLife when a player picks up / carries off a band member (especially the leader). */
+    static void memberLifted(YukkuriEntity victim, Player player) {
+        if (victim.level().isClientSide) return;
+        var group = victim.settlement().group();
+        if (group == null || group.kind != SettlementData.Kind.BANDITS) return;
+        boolean isLeader = victim.getUUID().equals(group.leader);
+        if (victim.level() instanceof ServerLevel level) {
+            SettlementData.get(level).reportThreat(group, victim.blockPosition(), level.getGameTime(), isLeader ? 4 : 2);
+            breakupBand(level, group, victim, player, victim.blockPosition(), isLeader ? 0.50 : 0.28, isLeader, true, isLeader ? "leader_lifted" : "member_lifted");
+        }
+    }
+
+    /** Called when a player rings a bell, plays a note block, or scolds/shouts near a band. */
+    static void heardThreat(ServerLevel level, Vec3 pos, @Nullable LivingEntity actor, double threatStrength, String cause) {
+        var box = new AABB(pos, pos).inflate(22);
+        var heard = level.getEntitiesOfClass(YukkuriEntity.class, box, y -> {
+            if (!y.isAlive() || y.inert() || y.life().isSleeping()) return false;
+            var group = y.settlement().group();
+            return group != null && group.kind == SettlementData.Kind.BANDITS
+                    && (Senses.hears(y, pos, null, Cue.THREAT_ALARM) || y.position().distanceToSqr(pos) <= 22 * 22);
+        });
+        for (var member : heard) {
+            member.life().raid().applyBreakup(actor, BlockPos.containing(pos), threatStrength, false, false, cause);
+        }
+    }
+
+    private static void breakupBand(ServerLevel level, SettlementData.Group group, YukkuriEntity subject,
+                                    @Nullable LivingEntity actor, BlockPos site, double threatStrength,
+                                    boolean isLeader, boolean countLoss, String cause) {
+        var box = new AABB(site).inflate(24);
+        for (var member : LoadedGroupMembers.query(level, group.id, box, y -> y.isAlive() && !y.inert())) {
+            if (member == subject) continue;
+            boolean perceives = Senses.sees(member, subject)
+                    || Senses.hears(member, subject.getEyePosition(), null, Cue.THREAT_ALARM)
+                    || Senses.hears(member, subject.getEyePosition(), null, Cue.BLOW);
+            if (!perceives) continue;
+            member.life().raid().applyBreakup(actor, site, threatStrength, isLeader, countLoss, cause);
+        }
+    }
+
+    private void applyBreakup(@Nullable LivingEntity actor, BlockPos threatSite, double threatStrength,
+                              boolean shockLeader, boolean countLoss, String cause) {
+        if (countLoss) lossesSeen++;
+        if (shockLeader) leaderShock = true;
+        int allies = Math.max(0, visibleAllies(den != null ? den : body.blockPosition()) - 1);
+        var choice = BanditMath.breakupDecision(new BanditMath.BreakupInputs(
+                body.life().personality().boldness(),
+                body.life().nutrition(),
+                body.body().healthRatio(),
+                allies,
+                lossesSeen,
+                leaderShock,
+                threatStrength));
+        var avoidPos = den != null ? den : threatSite;
+        GameplayLog.event(body, "settlement",
+                "bandit breakup cause={} choice={} leaderShock={} losses={} threat={} bold={} nutrition={} health={} site={}",
+                cause, choice, leaderShock, lossesSeen, Math.round(threatStrength * 100) / 100.0,
+                body.life().personality().boldness(), Math.round(body.life().nutrition()),
+                Math.round(body.body().healthRatio() * 100) / 100.0, avoidPos.toShortString());
+        if (choice == BanditMath.MemberChoice.HOLD) return;
+        int avoidTicks = choice == BanditMath.MemberChoice.FLEE ? 1800 : 1200;
+        body.life().interruptRaidForBreakup(cause, avoidPos, avoidTicks);
+        var group = body.settlement().group();
+        if (group != null && choice == BanditMath.MemberChoice.RETREAT) {
+            SettlementTicker.moveCamp(body, group, avoidPos);
+        }
+        if (choice == BanditMath.MemberChoice.FLEE) {
+            Performances.play(body, "fear.territory_yield", Facts.of("territory_yield_fear"));
+            if (actor != null && actor.isAlive()) body.fleeFrom(actor);
+        }
+    }
+
+    void breakupEnded(String reason) {
+        if (den == null) return;
+        GameplayLog.event(body, "settlement", "den raid ended den={} reason={} bites={} nutrition={}",
+                den.toShortString(), reason, bites, body.life().nutrition());
     }
 
     private void face(Vec3 look) {
@@ -597,7 +995,7 @@ final class DenRaid implements MotorOwner {
         GameplayLog.event(body, "settlement", "den raid ended den={} reason={} bites={} nutrition={}",
                 den.toShortString(), reason, bites, body.life().nutrition());
         if (!body.life().avoidsField(den)) {
-            if (reason.equals("blocked") || reason.equals("den_empty") || reason.equals("route_timeout") || reason.equals("risk"))
+            if (reason.equals("blocked") || reason.equals("sealed") || reason.equals("den_empty") || reason.equals("route_timeout") || reason.equals("risk"))
                 failure(reason);
             else {
                 if (bites > 0) lastFailure = null;
@@ -617,10 +1015,13 @@ final class DenRaid implements MotorOwner {
         lootEaten = false;
         lastStand = null;
         rally = null;
+        targetKind = BanditMath.TargetKind.DEN_PILE;
         crew = waiting = false;
         crewSeen.clear();
         signal = victory = null;
-        watchUntil = rushAt = carryUntil = rallyUntil = 0;
+        watchUntil = rushAt = carryUntil = rallyUntil = rustleAt = 0;
+        lossesSeen = 0;
+        leaderShock = false;
         SurfaceApproach.stopWalking(body);
         den = null;
     }
@@ -631,6 +1032,7 @@ final class DenRaid implements MotorOwner {
         var escape = new CompoundTag();
         escape.putLong("Den", den.asLong());
         escape.putLong("Camp", camp.asLong());
+        if (targetKind != BanditMath.TargetKind.DEN_PILE) escape.putString("TargetKind", targetKind.name());
         if (rally != null) escape.putLong("Rally", rally.asLong());
         escape.putLong("Remaining", carryUntil - now());
         tag.put("RaidEscape", escape);
@@ -642,6 +1044,7 @@ final class DenRaid implements MotorOwner {
         var escape = tag.getCompound("RaidEscape");
         den = BlockPos.of(escape.getLong("Den"));
         camp = BlockPos.of(escape.getLong("Camp"));
+        targetKind = escape.contains("TargetKind") ? BanditMath.TargetKind.valueOf(escape.getString("TargetKind")) : BanditMath.TargetKind.DEN_PILE;
         rally = escape.contains("Rally") ? BlockPos.of(escape.getLong("Rally")) : null;
         carryUntil = now() + escape.getLong("Remaining");
         return true;

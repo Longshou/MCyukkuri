@@ -366,6 +366,11 @@ def _look_op(pet, right, ahead):
             f'positioned ^{-right} ^-0.05 ^{ahead} run yukkuri scenario tool_operator look_pos')
 
 
+def _finger(x, y, z):
+    """The owner's finger goes to exactly this point."""
+    return f'execute positioned ~{x} ~{y} ~{z} run yukkuri scenario tool_operator look_pos'
+
+
 def _owner_to(dx, dz, dy=0):
     """The owner (the scenario's observer) stands exactly here, whatever the pets' headings are (owner_at searches round the pet)."""
     return f'execute positioned ~{dx} ~{dy or ""} ~{dz} run yukkuri scenario tool_operator move'
@@ -1136,6 +1141,36 @@ def certify_smoke(target, *expected, ticks=1600, outcome=0, also=(), hall=False)
                 readout=[f'data get entity {pet} YukkuriPet.History'])
 
 
+def gold_smoke(*expected, ticks=3600, outcome=0, hall=False, box=(3.5, .5, 5.5), rules=129, forbid=()):
+    """The scripted owner stands by, goes off and turns its back while the cookie lies there, and points first at the stick, then at the chest."""
+    pet = sel('pet')
+    cookie, stick = (f'@e[type=item,nbt={{Item:{{id:"minecraft:{what}",components:{{"minecraft:custom_data":{{ExamProp:1b}}}}}}}},distance=..24,limit=1]'
+                     for what in ('cookie', 'stick'))
+    near, away, beyond = ((-2, -2.4, 2), (6, 1, 2), (12, 2, 1)) if hall else ((0, 6), (0, 11), (0, 0, 22))
+    turns = [line for t in range(120, ticks - 60, 40) for line in (
+        (t, f'execute if entity {cookie} run ' + _owner_to(*away)),
+        (t + 1, f'execute if entity {cookie} run ' + _finger(*beyond)),
+        (t + 2, f'execute if entity {stick} at {pet} unless entity @p[name=MuseumOperator,distance=..4] run yukkuri scenario owner_at {pet} watch'),
+        (t + 3, f'execute at {stick} run yukkuri scenario tool_operator look_pos'),
+        (t + 4, f'yukkuri scenario care_click {pet} exam_asked'),
+        (t + 5, f'execute unless entity {cookie} unless entity {stick} run ' + _finger(*box)))]
+    told = (14, f'yukkuri scenario house_rules {pet} {rules}')
+    booking = [*counter_owner_setup(), (5, f'item replace entity {_COUNTER_OWNER} hotbar.1 with minecraft:emerald 4'), told,
+               *counter_action(40, 'open', 1), *counter_action(44, 'certify', 1)] if hall else [
+        (1, 'yukkuri scenario tool_operator enter'), *_owner_assign('pet'), told, (45, f'yukkuri scenario certify {sel("judge")} {pet}')]
+    return dict(ticks=ticks, commands=[*booking, (56 if hall else 20, _owner_to(*near)), *turns, (ticks - 10, 'yukkuri scenario tool_operator leave')],
+                expect=[r'\[exam\][^\n]*action=start [^\n]*target=GOLD\b', *expected,
+                        rf'\[exam\][^\n]*action=result [^\n]*outcome={outcome}\b', r'\[exam\][^\n]*action=end target=GOLD reason=result\b'],
+                forbid=[r'\[exam\][^\n]*action=interrupt', *forbid], readout=[f'data get entity {pet} YukkuriPet.History'])
+
+
+def gold_candidate(x=0, z=3, obedience=50, **place):
+    """Brought up well: patient, obedient, kind, and taught to greet, to eat politely, to read the finger and to tidy."""
+    traits = dict(attachment=80, intelligence=80, self_control=95, friendliness=80, boldness=45, nutrition=80, grade=2,
+                  skills=dict.fromkeys(('wait', 'read_hand', 'greeting', 'food_guard', 'tidying'), 9))
+    return yk('reimu', x, z, 'pet', label='灵梦', lead=True, **{**traits, **place}).replace(',Worn:1b,', f',Obedience:{obedience},Worn:1b,', 1)
+
+
 def silver_candidate(intelligence, practised, x=0, z=3, **place):
     return yk('reimu', x, z, 'pet', **place, label='灵梦', lead=True, attachment=75, intelligence=intelligence, self_control=95, nutrition=70,
               grade=1, skills={'wait': practised, 'read_hand': practised, 'counting': 9}, cap=4 if intelligence > 30 else 3)
@@ -1518,6 +1553,79 @@ add('pet_guard_home', 'meadow', '在家护窝与护食：三性格面对闯入�
                        r'\[home-guard\][^\n]* weigh [^\n]*choice=(?:CALL_MASTER|HIDE)\b',
                        r'\[home-guard\][^\n]* weigh [^\n]*choice=JOIN_MEAL\b']))
 
+# ---------------------------------------------------------------------------------------------------- spoiled pet escalation & recovery (MD-82)
+_SP = {name: uid('spoil_recovery', name) for name in ('pet', 'peer')}
+
+
+def _spoil_verify(window):
+    for line in re.findall(r'(?m)^.*\[(?:spoil|meal|request|upbringing)\][^\n]*(?:step from=|day_recovery|brag|bowl push|food_complain|demand_unrewarded|restraint_praise|declined)[^\n]*$', window):
+        print(f'spoil {line.split("]: ", 1)[-1].strip()[:220]}')
+    return None
+
+
+def _spoil_owner():
+    """A real owner's hand: sweets on the first day, then firmness, praise and the ordinary bowl."""
+    pet = sel('sp_pet')
+    near = f'execute at {pet} run tp @p[name=MuseumOperator,distance=..32] ~ ~ ~1.5'
+    hand = 'yukkuri scenario tool_operator '
+    out = []
+    # A right click puts one carrot in (a sneaking hand would skip the dish), so a helping is a dozen clicks.
+    for t in range(100, 72000, 6000):
+        out += [(t, 'tp @p[name=MuseumOperator,distance=..32] ~0.5 ~ ~3.5'), (t + 1, hand + 'clear_hand'),
+                (t + 2, hand + 'give "minecraft:carrot" 12'),
+                *((t + 3 + n, 'yukkuri scenario shop_block_click ~0 ~ ~1') for n in range(12)),
+                (t + 16, hand + 'clear_hand'), (t + 17, hand + 'give "minecraft:water_bucket"'),
+                (t + 18, 'yukkuri scenario shop_block_click ~2 ~ ~3'), (t + 19, hand + 'clear_hand')]
+    # Day one: a sweet whenever the hand is free of the bowl.
+    for t in range(600, 13000, 800):
+        out += [(t, near), (t + 1, hand + 'give "mcyukkuri:sweet_candy"'), (t + 2, f'{hand}use_on {pet}'),
+                (t + 3, hand + 'clear_hand')]
+    # After that no sweets: a shouted demand is turned down, and held-back waiting is praised within its short window.
+    # An owner looks up now and then, not on every tick: a shout lasts long enough to be turned down late.
+    for t in range(13640, 72000, 190):
+        out += [(t, near), (t + 2, f'{hand}action praise {pet}')]
+    for t in range(13700, 72000, 760):
+        out += [(t, near), (t + 1, f'{hand}action decline_event {pet}')]
+    return out
+
+
+add('spoil_recovery', 'meadow', '宠坏分步显现，经管教与数日恢复', '宠坏的宠物怎么一步步变坏又怎么挽回？',
+    '一只有点任性的宠物在围栏院子里和同伴过日子：第一天主人有求必应地喂糖，它一步步变坏（挑食、顶嘴、炫耀、推开同伴）；此后主人照常往食盆和水盆里添东西，不再给糖，不理会吵闹的讨要，在它忍住时夸奖，几天后逐步恢复。',
+    '自动推进数日观察状态变化。', [
+        *_hg_cell(0),
+        block(1, 0, -1, 'mcyukkuri:yukkuri_nest[facing=west]'),
+        'item replace block ~0 ~ ~1 container.0 with minecraft:carrot 8',
+        *(box(x, 0, -4, x, 0, 5, 'minecraft:oak_fence') for x in (-4, 4)),
+        box(-4, 0, -4, 4, 0, -4, 'minecraft:oak_fence'),
+        box(-4, 0, 5, 4, 0, 5, 'minecraft:oak_fence'),
+        block(2, 0, 3, 'mcyukkuri:waterer{Water:8}'),
+        block(-2, 0, 3, 'mcyukkuri:yukkuri_toilet'),
+        yk('reimu', 0, 2, 'sp_pet', uuid=_SP['pet'], label='被宠坏的宠物', grade=1,
+           boldness=68, friendliness=55, self_control=52, attachment=55, nutrition=60, energy=95,
+           picky=48),
+        *own('sp_pet'),
+        yk('marisa', -1.8, 3.0, 'sp_peer', uuid=_SP['peer'], label='同屋同伴', grade=1,
+           boldness=45, friendliness=70, self_control=60, attachment=55, nutrition=55, energy=95),
+        *own('sp_peer'),
+    ], at_spawn=[home('sp_pet', -1, -1), home('sp_peer', 1, -1)],
+    env=DAY, vantage=(0, 10),
+    reads=[('读宠坏宠物', f'yukkuri status {sel("sp_pet")} raw')],
+    smoke=dict(ticks=74000, verify=_spoil_verify,
+               commands=[
+                   (1, 'yukkuri scenario tool_operator enter'),
+                   (2, f'data modify entity {sel("sp_pet")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
+                   (2, f'data modify entity {sel("sp_peer")} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..32] UUID'),
+                   *_spoil_owner(),
+                   (72000, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[spoil\][^\n]* step from=\w+ to=picky\b',
+                       r'\[spoil\][^\n]* step from=picky to=(?:defiant|bully)\b',
+                       r'\[spoil\][^\n]* step from=(?:defiant|bully) to=(?:picky|defiant)\b',
+                       r'\[spoil\][^\n]* demand_unrewarded\b',
+                       r'restraint_praise',
+                       r'\[spoil\][^\n]* day_recovery\b'],
+               forbid=[r'\[body\][^\n]* invariant\b']))
+
 
 _CONF = 'badge_confiscate'
 _CONF_ACTORS = [
@@ -1607,6 +1715,43 @@ add('certify_silver_fail', 'town', '银章考试：太笨的做不到', '银章�
                         r'\[exam\][^\n]*action=result [^\n]*grade=BRONZE->BRONZE emeralds_used=4 [^\n]*count:miss,point:miss,snack:miss\b',
                         ticks=1900, outcome=2),
     **_CERTIFY_VIEW)
+
+
+_GOLD_ITEMS = [rf'\[exam\][^\n]*action=item item={item} [^\n]*ok=true\b' for item in ('MANNERS', 'SHARE', 'KEEP', 'TIDY')]
+
+
+def _gold_foul_check(log):
+    """Hungry and without patience it steals the cookie about every other time; when it does, that ends the exam there and then."""
+    foul = re.search(r'\[exam\][^\n]*action=foul rule=(\w+)', log)
+    ended = re.search(r'\[exam\][^\n]*action=result [^\n]*rules:miss\b', log)
+    if bool(foul) != bool(ended):
+        return 'A broken rule and a result that says so go together'
+    if foul and 'action=item item=' in log[foul.end():]:
+        return 'Nothing more is examined after a broken rule'
+    return None
+
+
+def gold_hall():
+    judge, (podium, examiner) = uuid_nbt(uid('certify_gold', 'judge')), exam_hall()
+    return [box(-7, -1, -4, 7, -1, 14, 'minecraft:grass_block'),
+            *(box(-7, 0, z, 7, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-4, 14)),
+            *(box(x, 0, -4, x, 0, 14, 'minecraft:oak_fence[north=true,south=true]') for x in (-7, 7)), podium, f'{examiner[:-1]},UUID:{judge}}}', block(3, 0, 5, 'minecraft:chest[facing=west]'),
+            yk('marisa', -3, 5, 'hall_pet', label='考官的宠物', grade=1, friendliness=75, boldness=50, self_control=80, attachment=70, nutrition=70),
+            f'data modify entity {sel("hall_pet")} {OWNED} set value {{Use:"companion",OwnerKind:"npc",Owner:{judge}}}']
+
+
+add('certify_gold_pass', 'meadow', '金章考试：让路、分点心、不偷吃、收拾东西', '金章考试：让路、分点心、不偷吃、收拾东西',
+    '先在家规页勾上「给人让路」，再右键考官选认证。考官迎面走来，看灵梦让不让开、问不问好；给它一块点心，考官养的魔理沙会凑来讨；把曲奇留在地上，你走开、别看着它；最后用轮盘「指那边」先指地上的木棍、再指箱子。全做到就换上金章，公布时支付 4 绿宝石。',
+    '约 2 分钟', [*gold_hall(), gold_candidate(), *own('pet')], give=['minecraft:emerald 4'],
+    smoke=gold_smoke(*_GOLD_ITEMS, r'\[exam\][^\n]*action=result [^\n]*grade=SILVER->GOLD emeralds_used=4\b'), **_CERTIFY_VIEW)
+add('certify_gold_foul', 'meadow', '金章考试：偷吃就落榜', '金章考试：偷吃就落榜',
+    '右键考官选认证。这只灵梦饿着肚子又没耐心：曲奇留在地上，你一转身它常会趁机吃掉（有时忍住，可重开）。吃了考官当场判落榜，后面的不再考，银章还在，照收 4 绿宝石。',
+    '约 1 分半', [*gold_hall(), gold_candidate(self_control=0, nutrition=52, obedience=-80), *own('pet')], give=['minecraft:emerald 4'],
+    smoke={**gold_smoke(outcome=2, rules=1), 'verify': _gold_foul_check}, **_CERTIFY_VIEW)
+add('badge_counter_gold', 'meadow', '在会馆考金章', '在会馆考金章',
+    '从柜台外侧右键姐姐，选戴银章的灵梦报名。会馆养的那只平时住在大厅西侧的角落，考分点心时会过来讨；收拾东西用门边的箱子。',
+    '约 2 分钟', [_COUNTER_HALL, gold_candidate(x=-2, z=1, dy=2, uuid=uid('badge_counter_gold', 'pet')), *own('pet')], give=['minecraft:emerald 4'],
+    smoke=gold_smoke('COUNTER_OK_44', r'action=yard_pet result=spawned', *_GOLD_ITEMS, hall=True, box=(1.5, 2.5, -2.5)), **_HALL_VIEW)
 
 
 def brood_parents(scene):
@@ -3981,11 +4126,6 @@ add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原�
                forbid=[r'\[command\][^\n]*ended kind=STAY reason=(?:danger|need|unanswered|asleep|busy|lost_owner)']))
 
 # ====================================================================================================== tidying up for the owner (badge three)
-def _finger(x, y, z):
-    """The owner's finger goes to exactly this point."""
-    return f'execute positioned ~{x} ~{y} ~{z} run yukkuri scenario tool_operator look_pos'
-
-
 def _lying(item_id, count, x, z, name):
     """A thing that has lain here long enough to be forgotten."""
     return item(item_id, count, x, z, name).replace('PickupDelay:0s,', 'PickupDelay:0s,Age:400s,')

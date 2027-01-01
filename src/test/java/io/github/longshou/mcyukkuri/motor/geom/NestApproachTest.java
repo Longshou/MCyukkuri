@@ -148,4 +148,16 @@ class NestApproachTest {
             assertFalse(sleeperTurn.shut(), "woken sleeper must have an open exit to doorway x=" + sleeperDoor);
         }
     }
+
+    @Test
+    void aBodyOnTheRimCornerStepsOutAlongEitherSide() {
+        // The cell centre the route starts from and the feet a hair beside it may both take the same step out.
+        assertTrue(NestApproach.outwardFromRim(-1.5, -1.5, -1, 0, .02));
+        assertTrue(NestApproach.outwardFromRim(-1.487, -1.508, -1.013, .008, .02));
+        assertTrue(NestApproach.outwardFromRim(-1.508, -1.487, .008, -1.013, .02));
+        // Never inward, and on a side only the side's own axis leads out.
+        assertFalse(NestApproach.outwardFromRim(-1.5, -1.5, 1, 1, .02));
+        assertFalse(NestApproach.outwardFromRim(-1.45, .2, 0, 1, .02));
+        assertTrue(NestApproach.outwardFromRim(-1.45, .2, -1, 0, .02));
+    }
 }

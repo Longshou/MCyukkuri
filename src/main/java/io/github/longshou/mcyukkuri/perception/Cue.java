@@ -82,7 +82,9 @@ public enum Cue {
     WAKE_SHOUT(12, null, true),
     THUNDER(96, null, true),
     /** Talk of mould that concerns the whole home: the sick one's cry or plea, a resident's answer to it. */
-    MOLD_CRY(10, null, false);
+    MOLD_CRY(10, null, false),
+    /** A raiding band's calls, boasting, peeping or rustling before it rushes a home, bowl or field; pets hear it coming. */
+    BANDIT_SIGN(18, null, false);
 
     public enum Need { WATER, FOOD, PLAY }
 

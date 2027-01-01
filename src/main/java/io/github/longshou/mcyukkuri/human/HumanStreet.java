@@ -1025,7 +1025,8 @@ final class HumanStreet {
 
         List<YukkuriEntity> readyPets() {
             var yard = npc.yardBowl();
-            if (yard == null || npc.attitude() != HumanNpc.Attitude.CARING || npc.level().getGameTime() < nextOuting
+            // The hall's pet stays in the hall: the clerk is on duty there.
+            if (yard == null || npc.badgeCounter() || npc.attitude() != HumanNpc.Attitude.CARING || npc.level().getGameTime() < nextOuting
                     || npc.level().isRaining() || npc.blockPosition().distSqr(npc.home()) > 100) return List.of();
             return npc.animals(Custody.Role.COMPANION).stream()
                     .filter(pet -> pet.blockPosition().distSqr(yard) <= 100 && pet.outing().wants(npc))

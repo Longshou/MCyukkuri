@@ -1,6 +1,7 @@
 """Ran adult. Nine separate brushes grow from the rump. The bonnet comes off over the ears."""
 from math import cos, sin, tau
 
+from adult_study import shade_eyes
 import kit
 from patchouli import cross, unit
 
@@ -12,6 +13,40 @@ FACES = ('neutral', 'closed_smile', 'smug', 'open_smile')
 CAP_PIVOT = [0, 10.2, .15]
 OCT = ((-.60, -1), (.60, -1), (1, -.54), (1, .54), (.6, 1), (-.6, 1), (-1, .54), (-1, -.54))
 SIDES = ((-1, 'left'), (1, 'right'))
+
+
+# Draw the warm wing separately on smiling eyes so it stays at the lash line.
+EYE_COLOURS = dict(p='ffc580', r='da5a32', l='71301f', m='b35e1d', g=FACE_INK[2])
+OPEN = (
+    '...............',
+    '...............',
+    'ppprrr.........',
+    '.rrll..........',
+    '..ll...........',
+    '...l...........',
+    '...............',
+    '...............',
+    '....mm...mm....',
+    '......mmm......',
+    '......gg.......',
+    '...............')
+CLOSED = (
+    '...............',
+    '...............',
+    '...............',
+    '...............',
+    '....pppp.......',
+    'prprrr.........',
+    '.rll...........',
+    '...l...........',
+    '...............',
+    '...............',
+    '...............',
+    '...............')
+
+
+def finish_atlas(face, image):
+    shade_eyes(image, CLOSED if face == 'closed_smile' else OPEN, EYE_COLOURS)
 
 
 def pigment(h, colour):
@@ -37,23 +72,39 @@ LOCK_PIVOTS = {name: path[0] for name, path in TAILS.items()}
 LOCK_PIVOTS.update({f'ear_{side}': [sign*4.3, 9.36, 0] for sign, side in SIDES})
 PARENTS = {name: 'rump' for name in TAILS}
 
+# Each joint sits on a cross-section, including the start of the cream and the narrow tip.
+PROFILE = [(0, .63), (.14, .91), (.28, 1.31), (.45, 1.81), (.56, 2.06), (.64, 2.13),
+           (.717, 2.04), (.81, 1.74), (.90, 1.05), (.96, .49), (1, .12)]
+JOINT_RINGS = (0, 1, 2, 3, 4, 6, 8)
 
-def brush(h, name, path):
+
+def along(path, t):
+    s = 1-t
+    centre = [s**3*i+3*t*s*s*j+3*t*t*s*k+t**3*l for i, j, k, l in zip(*path)]
+    tangent = unit([s*s*(j-i)+2*s*t*(k-j)+t*t*(l-k) for i, j, k, l in zip(*path)])
+    return centre, tangent
+
+
+# Append children after the ears so existing bone indices stay stable.
+CHAINS = {}
+for name, path in TAILS.items():
+    chain = [name]
+    for k, ring in enumerate(JOINT_RINGS[1:], 1):
+        child = name + ('_tip' if ring == JOINT_RINGS[-1] else f'_seg_{k}')
+        LOCK_PIVOTS[child] = along(path, PROFILE[ring][0])[0]
+        PARENTS[child] = chain[-1]
+        chain.append(child)
+    CHAINS[name] = chain
+
+
+def brush(h, name, path, bones):
     """Sweep a faceted pelt along a cubic, with a broken cream blaze around the tip."""
 
-    def along(t):
-        s = 1-t
-        centre = [s**3*i+3*t*s*s*j+3*t*t*s*k+t**3*l for i, j, k, l in zip(*path)]
-        tangent = unit([s*s*(j-i)+2*s*t*(k-j)+t*t*(l-k) for i, j, k, l in zip(*path)])
-        return centre, tangent
-
     # Transport the previous cross-section along the curve without rolling it.
-    profile = [(0, .63), (.14, .91), (.28, 1.31), (.45, 1.81), (.56, 2.06), (.64, 2.13),
-               (.717, 2.04), (.81, 1.74), (.90, 1.05), (.96, .49), (1, .12)]
     rings = []
     axis = [1, 0, 0] if name == 'tail_0' else [0, 1, 0]
-    for j, (t, r) in enumerate(profile):
-        origin, direction = along(t)
+    for j, (t, r) in enumerate(PROFILE):
+        origin, direction = along(path, t)
         other = unit(cross(direction, axis))
         axis = unit(cross(other, direction))
         ring = []
@@ -74,7 +125,22 @@ def brush(h, name, path):
         if j < 6:
             return pigment(h, gold[(1, 2, 3, 4, 4, 5)[j]+glint])
         return pigment(h, cream[(1, 2, 3, 3)[j-6]+glint])
-    h.parts[name] = h.loft(rings, fur)
+    # Loft once: adjoining meshes share one ring, with no internal caps. Give every
+    # copy of that ring the same two weights, even across the jagged colour edge.
+    faces = h.loft(rings, fur)
+    n = len(rings[0])
+    chain = CHAINS[name]
+    seams = {p: (bones[a], bones[b], .5)
+             for j, a, b in zip(JOINT_RINGS[1:], chain[:-1], chain[1:], strict=True)
+             for p in rings[j]}
+    for joint, start, end in zip(chain, JOINT_RINGS, (*JOINT_RINGS[1:], len(rings)-1), strict=True):
+        section = faces[2*n*start:2*n*end]
+        if start == 0:
+            section.extend(faces[-2*n:-n])
+        if end == len(rings)-1:
+            section.extend(faces[-n:])
+        rigid = (bones[joint], bones[joint], 0)
+        h.parts[joint] = [[(*p, *seams.get(p[:3], rigid)) for p in tri] for tri in section]
 
 
 def hair(h):
@@ -108,8 +174,9 @@ def hair(h):
             h.lock(f'hair_{side}_{i}', [(y, sign*(root+x), z+dz, w, d) for y, x, dz, w, d in rows],
                    corner=(.69, .64))
         ear(h, sign, side)
+    bones = {b['name']: i for i, b in enumerate(h.model['bones'])}
     for name, path in TAILS.items():
-        brush(h, name, path)
+        brush(h, name, path, bones)
 
 
 def ear(h, sign, side):
@@ -133,19 +200,19 @@ def ear(h, sign, side):
 
 
 def cap(h):
-    # One open bonnet. The crimson border follows the scallops of the fabric.
+    # One open bonnet. The cool white border follows the scallops of the fabric.
     # y, radius X/Z, pleat depth, vertical relief, light and shadow.
     profile = [
         (11.66, 3.61, 3.02, .00, .00, '998eaa', 'a095ae'),
         (10.61, 6.47, 5.48, .00, .00, 'cac3d7', 'aba2bd'),
         (9.48, 7.81, 6.34, .20, .19, 'eee0e0', 'c5b5cd'),
-        (9.13, 8.32, 6.74, .29, .30, '922139', '771633'),
-        (9.37, 8.39, 6.85, .32, .30, 'ea3443', 'b41c38'),
+        (9.13, 8.32, 6.74, .29, .30, 'bbb5d0', '948dab'),
+        (9.37, 8.39, 6.85, .32, .30, 'f7f6ff', 'd0c9e6'),
         (9.49, 8.29, 6.77, .29, .28, 'fff6e9', 'e3dce4'),
         (10.13, 7.83, 6.28, .17, .13, 'fffcf4', 'e1dcec'),
-        (10.45, 7.23, 5.79, .05, .02, '9b1934', '871d37'),
-        (10.60, 7.29, 5.85, .03, .01, 'ea2d3c', 'cf2339'),
-        (11.08, 7.19, 5.80, .03, .01, 'bc223b', '9c213f'),
+        (10.45, 7.23, 5.79, .05, .02, 'c7bfdc', 'b8afcf'),
+        (10.60, 7.29, 5.85, .03, .01, 'edeafa', 'dfd9ef'),
+        (11.08, 7.19, 5.80, .03, .01, 'c5bbdb', 'b6aaca'),
         (11.19, 7.46, 5.99, .06, .01, 'ede6ee', 'd2cde0'),
         (11.72, 7.82, 6.29, .15, .08, 'fffaf5', 'ede9f5'),
         (12.57, 7.60, 6.02, .15, .07, 'fffcf5', 'eeeafa'),
@@ -169,50 +236,87 @@ def cap(h):
         shadow = i%4 in (1, 2) if j <= 7 else cos(tau*(i+.5)/9) < -.52
         return pigment(h, profile[j][-1 if shadow else -2])
     h.parts['hat_bonnet'] = h.loft(rings, paint)
+    stamp = seal_pattern(h)
     for sign, side in SIDES:
         hood(h, sign, side)
-        seal(h, sign, side)
+        tassel(h, sign, side)
+        # Small lateral slips on the back half of the crown, clear of the ear pockets.
+        seal(h, stamp, 'side_'+side, [(sign*x, y, z, sign*2.57) for x, y, z in (
+            (5.78, 9.53, 6.23), (5.59, 10.40, 5.98), (5.40, 11.46, 5.88),
+            (5.24, 11.83, 5.77), (5.17, 12.02, 5.49))], .79)
+    # Two differing angles keep the front tags distinct from the symmetrical tips.
+    seal(h, stamp, 'left', [(-3.97, 9.64, -6.77, -.33), (-3.62, 10.63, -6.35, -.30),
+                     (-3.29, 11.79, -6.06, -.26), (-3.07, 12.31, -5.83, -.24),
+                     (-2.92, 12.71, -5.34, -.23)], .86)
+    seal(h, stamp, 'right', [(2.82, 9.93, -6.50, .24), (2.72, 10.75, -6.22, .21),
+                      (2.60, 11.85, -6.13, .18), (2.46, 12.47, -5.98, .19),
+                      (2.36, 12.89, -5.22, .16)], .85)
 
 
 def hood(h, sign, side):
-    # Flared cloth pockets above the crown envelope the ears completely.
-    profile = ((10.78, 4.76, 2.50, 2.02), (12.18, 5.32, 2.60, 2.12),
-               (13.14, 5.82, 2.19, 1.87), (14.56, 6.59, 1.51, 1.41),
-               (16.35, 7.50, .50, .60), (16.72, 7.61, .18, .35))
-    rings = [[(sign*(x+u*w), y, v*d) for u, v in OCT] for y, x, w, d in profile]
+    # Broad cloth pockets rise over the ear tips, then fall slightly outwards.
+    profile = ((10.78, 4.76, 2.50, 2.02, 0), (12.18, 5.32, 2.60, 2.12, 0),
+               (13.14, 5.64, 2.56, 2.14, .18), (14.56, 6.42, 2.02, 1.71, .63),
+               (15.80, 7.36, 1.31, 1.13, .74), (16.02, 8.27, .67, .63, .41),
+               (15.78, 8.94, .28, .31, .32))
+    rings = [[(sign*(x+u*w), y-u*fall, v*d) for u, v in OCT] for y, x, w, d, fall in profile]
     shades = ('fffcf3', 'f0edf5', 'e5deec', 'ece8f3', 'faf7ff', 'e6e2f3', 'd9d4e9', 'f3eff7')
     h.parts['hat_hood_'+side] = h.loft(rings, lambda j, i: pigment(h, shades[i]))
 
 
-def seal(h, sign, side):
-    # One bent paper tag on the face of each ear pocket, with a cinnabar mark.
-    # Anchor the top fold on the ear pocket. Below it the paper bridges
-    # the crown in one arc and hangs clear of both the red band and the pleats.
-    rows = [(8.12, 5.23, -6.95, .39), (9.33, 5.35, -6.44, .40), (10.72, 5.60, -5.97, .42),
-            (11.85, 5.83, -5.57, .42), (12.42, 6.00, -5.18, .43), (12.84, 6.14, -4.67, .38),
-            (13.27, 6.29, -3.82, .25), (14.29, 6.62, -1.62, .04), (14.91, 6.76, -1.25, .01)]
-    rings = []
-    for y, x, z, slope in rows:
-        # On the sloping shoulder give the reverse face vertical thickness too.
-        fold = .16 if 12.4 < y < 14.4 else .04
-        rings.append([(sign*(x+u*.89), y-(fold if v > 0 else 0), z+u*slope+v*.10)
-                      for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    colours = ('fff29a', 'ca6628', 'ffd767', 'eda833')
-    faces = h.loft(rings, lambda j, i: pigment(h, colours[i]))
-    mark = ('#########', '#.......#', '#...#...#', '#..#.#..#', '#...#...#', '#.......#',
-            '#..###..#', '#...#...#', '#.#####.#', '#.......#', '#..#.#..#', '#.#####.#',
-            '#...#...#', '#..###..#', '#...#...#', '#..#.#..#', '#.#...#.#', '#.......#',
-            '#.#####.#', '#.#...#.#', '#..###..#', '#...#...#', '#.#####.#', '#...#...#',
-            '#..#.#..#', '#.#...#.#', '#...#...#', '#..###..#', '#..#.#..#', '#..###..#',
-            '#.......#', '#########')
+def tassel(h, sign, side):
+    # The ends of the cap turn out above the temples. A ball and two folds
+    # of a pale tassel hang free of the ear pocket.
+    def make(name, profile, shades):
+        rings = [[(sign*(x+u*w), y, z+v*d) for u, v in OCT] for y, x, z, w, d in profile]
+        h.parts['hat_'+name+'_'+side] = h.loft(rings, lambda j, i: pigment(h, shades[i]))
+
+    make('pompom', [(15.15, 8.94, -.14, .28, .29), (15.37, 8.95, -.14, .56, .55),
+                    (15.67, 8.94, -.15, .65, .62), (16.02, 8.93, -.15, .55, .54),
+                    (16.23, 8.92, -.15, .26, .27)],
+         ('f7f6ff', 'ecefff', 'ced8fa', 'c3cdf2', 'dce5fe', 'ccd3f3', 'b2bddf', 'd2d9f8'))
+    for i, (offset, drop) in enumerate(((-.22, .30), (.20, -.23))):
+        rows = [(12.49+drop, 9.78+offset*1.8, -.11, .12, .12),
+                (12.90+drop, 9.59+offset*1.7, -.22, .26, .22),
+                (13.39+drop, 9.23+offset*1.6, -.24+offset*.56, .28, .24),
+                (13.91, 9.10+offset*1.32, -.16+offset*.42, .23, .21),
+                (14.73, 9.06+offset*.47, -.11, .16, .16),
+                (15.41, 8.99+offset*.33, -.14, .15, .15)]
+        make('tassel_'+str(i), rows, ('d6e2ff', 'bfcdf5', 'aabcea', 'bdccf3',
+                                      'd1dcfa', 'becbf0', '97abde', 'b5c4f2'))
+
+
+def seal_pattern(h):
+    # A lozenge, a ring and the forked stroke below, shared by all four slips.
+    mark = ('.........', '....#....', '...#.#...', '..#...#..', '...#.#...', '....#....',
+            '.........', '...###...', '..#...#..', '.#..#..#.', '.#.#.#.#.', '.#..#..#.',
+            '..#...#..', '...###...', '....#....', '...###...', '..#.#.#..', '....#....',
+            '...#.#...', '..#...#..', '..#.#.#..', '...###...', '.........', '.........')
 
     def stamp(x, y):
-        ink = mark[y][round(x*8/15)] == '#'
-        return bytes.fromhex('cc2934' if ink else 'fff396')
-    u, v = h.area(1, 2, stamp)
+        if x in (0, 15) or y in (0, 23):
+            return bytes.fromhex('d87b24')
+        ink = y < 24 and mark[y][round(x*8/15)] == '#'
+        return bytes.fromhex('c93528' if ink else 'ffed87')
+
+    return h.area(1, 2, stamp)
+
+
+def seal(h, stamp, name, rows, width):
+    """Short papers bent over the crown. Only the top fold enters the white cloth.
+    Rows run from free end to anchor, with the horizontal tangent of the paper.
+    """
+    rings = []
+    for x, y, z, angle in rows:
+        c, s = cos(angle), sin(angle)
+        rings.append([(x+u*width*c-v*.075*s, y, z+u*width*s+v*.075*c)
+                      for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    colours = ('fff29a', 'c67627', 'ffda68', 'ee9c32')
+    faces = h.loft(rings, lambda j, i: pigment(h, colours[i]))
+    u, v = stamp
     for j in range(len(rows)-1):
         for k in (j*8, j*8+1):
             faces[k] = [(x, y, z, (u+(.5 if (x, y, z) in (rings[j][0], rings[j+1][0]) else 15.5))/256,
-                         (192+v+.5+31*(rows[-1][0]-y)/(rows[-1][0]-rows[0][0]))/256)
+                         (192+v+.5+23*(rows[-1][1]-y)/(rows[-1][1]-rows[0][1]))/256)
                         for x, y, z, *_ in faces[k]]
-    h.parts['hat_seal_'+side] = faces
+    h.parts['hat_seal_'+name] = faces

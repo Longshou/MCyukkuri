@@ -11,14 +11,28 @@ import org.junit.jupiter.api.Test;
 
 class ExamItemTest {
     private static Pupil pupil(int obedience, int selfControl, int intelligence, int practised, int counts) {
-        return new Pupil(obedience, selfControl, 50, intelligence, 0, .5, .85, practised, practised, practised, counts, practised, practised);
+        return new Pupil(obedience, selfControl, 50, intelligence, 0, .5, .85, practised, practised, practised, counts, practised, practised, .95, 60, .95);
+    }
+
+    private static Pupil goldPupil(double yields, int shares, double holds) {
+        return new Pupil(80, 80, 50, 60, 0, .5, .9, 3, 3, 3, 5, 3, 3, yields, shares, holds);
     }
 
     @Test
     void everyExamOpensWithTheNameAndDiamondIsClosed() {
         assertEquals(List.of(NAME, OWNER, COME, STAY), of(BadgeGrade.BRONZE));
         assertEquals(List.of(NAME, COUNT, POINT, SNACK), of(BadgeGrade.SILVER));
+        assertEquals(List.of(NAME, MANNERS, SHARE, KEEP, TIDY), of(BadgeGrade.GOLD));
         assertTrue(of(BadgeGrade.PLATINUM).isEmpty());
+    }
+
+    @Test
+    void goldGoesByConductAndLeavesNoSecondTryAtTheCookie() {
+        for (var item : of(BadgeGrade.GOLD)) assertEquals(Readiness.READY, item.readiness(goldPupil(.95, 60, .95)), item::name);
+        assertEquals(Readiness.NO, MANNERS.readiness(goldPupil(0, 60, .95)));
+        assertEquals(Readiness.NO, SHARE.readiness(goldPupil(.95, 49, .95)));
+        assertEquals(Readiness.SHAKY, KEEP.readiness(goldPupil(.95, 60, .7)));
+        assertEquals(Readiness.READY, MANNERS.readiness(goldPupil(.7, 60, .95)));
     }
 
     @Test

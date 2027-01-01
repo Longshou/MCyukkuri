@@ -46,13 +46,17 @@ public final class BadgeArcPolicy {
 
     private static double clamp01(double v) { return Math.max(0, Math.min(1, v)); }
 
-    public static double begBiteChance(Observer o, Subject s, Relation r) {
-        if (r.cooling() || !s.eating() || !beggingHunger(o.nutrition())) return 0;
+    public static double begBiteChance(Observer o, Subject s, Relation r, boolean sweet) {
+        if (r.cooling() || !s.eating() || !begs(o.nutrition(), sweet)) return 0;
         return clamp01(.75 + (50 - o.nutrition()) / 35.0
                 + r.affinity() / 100.0 - .6 * r.wariness() - .15 * r.confidence());
     }
 
-    public static boolean beggingHunger(float nutrition) { return nutrition >= 12 && nutrition < 50; }
+    /** Plain food is asked for in hunger, a sweet by anybody with room for one. */
+    public static boolean begs(float nutrition, boolean sweet) { return nutrition >= 12 && nutrition < (sweet ? 95 : 50); }
+
+    /** What good table manners add to a pet's readiness to share its bite, by its grade in them. */
+    public static final int SHARE_PER_GRADE = 10;
 
     enum BegAnswer { SHARE, REFUSE, HELP }
     enum BegRefusal { LEAVE, PESTER, SNATCH }
