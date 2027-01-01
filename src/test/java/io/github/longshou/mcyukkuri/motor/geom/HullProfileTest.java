@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.motor.geom;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.headwear.HullProfile;
 import java.util.ArrayList;
 import java.util.List;
@@ -117,6 +118,21 @@ class HullProfileTest {
                 assertEquals(Math.hypot(x,z)+form.reach(originalAngle)-HullProfile.of(HullProfile.CURRENT).reach(originalAngle),length,1e-6);
             }
         }
+    }
+    @Test void everyHatFormResolvesAndNonMarisaFormsAreNotListed() {
+        var forms=GeometryJson.read("yukkuri_presentation/hat_vessel.json").data().getAsJsonObject("forms");
+        for(var entry:forms.entrySet())assertTrue(HullProfile.known(entry.getValue().getAsString()),entry.getKey());
+        for(var variant:YukkuriVariant.values()){
+            if(variant.accessory()==YukkuriVariant.Accessory.HAT){
+                assertTrue(forms.has(variant.assetId()),"missing hat vessel form for "+variant.assetId());
+            } else {
+                assertFalse(forms.has(variant.assetId()),"non-hat variant must not have hat vessel form: "+variant.assetId());
+            }
+        }
+        for(var form:List.of("marisa","marisa_sparse","marisa_face","marisa_bean","marisa_tsumuri","marisa_kotatsu","house_marisa"))
+            assertTrue(forms.has(form),"missing marisa form "+form);
+        for(var form:List.of("reimu_wasa","reimu_deibu","reimu_wasa_deibu","reimu_sparse","reimu_face","reimu_bean","chen_longtail","chen_roundtail","myon_redeye"))
+            assertFalse(forms.has(form),"non-hat form must not have hat vessel form: "+form);
     }
     @Test void shapeCacheQuantizesYawAndUsesEachSpeciesBody() {
         var a=BodyFootprint.of("marisa",.8,.6,.001);
