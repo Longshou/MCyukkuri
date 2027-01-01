@@ -144,6 +144,8 @@ public final class MindLife {
     private final ForcedCall forcedCall = new ForcedCall();
     /** The comfort band last logged (`[mind] mood`), so a band change is one line. Transient. */
     private int moodBand;
+    /** Hysteresis band for resting/walking sorrow faces ({@link SorrowFace}). Transient. */
+    private SorrowFace.Band sorrowBand = SorrowFace.Band.NONE;
 
     public MindLife(YukkuriEntity entity) { this.entity = entity; leak = new ExcitedLeakState(entity); feeling = new EmotionCourse(entity); }
 
@@ -722,15 +724,21 @@ public final class MindLife {
         if (felt != null) return felt;
         if ("neutral".equals(fallback)) {
             if (unease >= DISTRESS) return tearyFace();
-            if (lossLoad > 0f || lonely || aloneness() > 0f) return sorrowRestFace();
+            if (entity.life().mealTicks() == 0 && !entity.playLife().active() && !entity.social().greeting()) {
+                return sorrowRestFace(fallback);
+            }
         }
         return fallback;
     }
-    /** Resting/walking face for any grieving or lonely body so it never snaps back to neutral between clips. */
-    private String sorrowRestFace() {
-        if (entity.life().isSleeping()) return StateOverrides.face("sleep.teary");
+    /** Resting/walking face graded by loss, aloneness and unease, shifted by temperament with hysteresis ({@link SorrowFace}). */
+    private String sorrowRestFace(String fallback) {
+        boolean parentlessYoung = !entity.family().adult() && entity.family().orphaned() && !hasLivingCarer();
+        sorrowBand = SorrowFace.nextBand(sorrowBand, new SorrowFace.Inputs(
+                lossLoad, aloneness(), unease, parentlessYoung, entity.life().personality().temperament()));
+        if (sorrowBand == SorrowFace.Band.NONE) return fallback;
+        if (entity.life().isSleeping()) return sorrowBand.tearful() ? StateOverrides.face("sleep.teary") : fallback;
         if (edge()) return "glazed_teary";
-        return aloneness() >= .4f || unease >= UNEASY || lossLoad >= 25f ? "teary" : "holding_tears";
+        return sorrowBand.face();
     }
     /** The tearful resting face: eyes stay closed while asleep; awake on the edge of breaking it is the glazed one. */
     private String tearyFace() { return entity.life().isSleeping() ? StateOverrides.face("sleep.teary") : edge() ? "glazed_teary" : "teary"; }
