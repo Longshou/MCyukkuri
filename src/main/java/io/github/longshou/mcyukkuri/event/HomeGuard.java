@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.DangerMath;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.social.BadgePraise;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -104,7 +105,7 @@ final class HomeGuard {
                 || Bonds.careOrMate(body, peer) || Bonds.sameGroupId(body, peer)
                 || FamilyNest.sameNest(body, peer) || SocialDisposition.caringContact(body, peer)
                 || body.pet().housemate(peer) || body.family().courting(peer)) return false;
-        if (peer.fleeing()) return false;
+        if (peer.fleeing() || visiting(peer)) return false;
         var contact = SocialDisposition.contact(body, peer);
         if (contact.fear() < io.github.longshou.mcyukkuri.social.BondLevels.AFFECTION_FEAR_LIMIT
                 && SocialDisposition.toleratesStrangeYoung(body, peer, contact)) return false;
@@ -112,6 +113,13 @@ final class HomeGuard {
         double dBowl = bowl == null ? Double.POSITIVE_INFINITY : peer.distanceToSqr(Vec3.atCenterOf(bowl));
         boolean inside = dHome <= ROOM_GUARD_RADIUS * ROOM_GUARD_RADIUS || dBowl <= BOWL_GUARD_RADIUS * BOWL_GUARD_RADIUS;
         return inside && Senses.sees(body, peer) && body.hasLineOfSight(peer);
+    }
+
+    /** Somebody's pet by the look of it: it wears a badge, or its keeper is right there with it. */
+    private static boolean visiting(YukkuriEntity peer) {
+        if (!peer.pet().isPet()) return false;
+        var keeper = peer.pet().presentOwner();
+        return peer.pet().visibleGrade() != BadgeGrade.NONE || keeper != null && peer.pet().nearReturningOwner(keeper);
     }
 
     /** Read-only: nearest perceived intruder around the learned home or bowl, excluding an already-welcomed visitor. */

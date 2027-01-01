@@ -48,6 +48,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -64,8 +65,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -668,8 +671,8 @@ public final class ExamSession {
     private void lay(ItemStack what, double gap) {
         CustomData.update(DataComponents.CUSTOM_DATA, what, tag -> tag.putBoolean(PROP, true));
         double off = candidate.getBbWidth() / 2 + gap;
-        var spot = Arrays.stream(TURNS).mapToObj(turn -> candidate.position().add(towardsExaminer(turn).scale(off)).add(0, .1, 0))
-                .filter(at -> clearFloor(at, .2, .25)).findFirst().orElse(candidate.position().add(0, .1, 0));
+        var spot = Arrays.stream(TURNS).mapToObj(turn -> floorAt(candidate.position().add(towardsExaminer(turn).scale(off)).add(0, .1, 0)))
+                .filter(Objects::nonNull).findFirst().orElse(candidate.position().add(0, .1, 0));
         laid = new ItemEntity(level, spot.x, spot.y, spot.z, what, 0, 0, 0);
         laid.setTarget(candidate.getUUID()); // nobody else's
         level.addFreshEntity(laid);
@@ -690,6 +693,17 @@ public final class ExamSession {
     }
 
     private static boolean prop(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(PROP); }
+
+    /** Where a small thing let go of here comes to lie, off the podium too, if there is room for it and the candidate sees it there; else null. */
+    private Vec3 floorAt(Vec3 at) {
+        var size = new AABB(at, at).inflate(.13, 0, .13).expandTowards(0, .25, 0);
+        if (!level.noCollision(size)) return null;
+        double fall = Entity.collideBoundingBox(null, new Vec3(0, -FALL, 0), size, level, List.of()).y;
+        var lies = at.add(0, fall, 0);
+        return fall > -FALL && level.clip(new ClipContext(candidate.getEyePosition(), lies.add(0, .2, 0), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, candidate)).getType() == HitResult.Type.MISS ? lies : null;
+    }
+    private static final double FALL = .7;
 
     private static final int[] TURNS = {0, 45, -45, 90, -90, 135, -135, 180};
 
@@ -740,7 +754,7 @@ public final class ExamSession {
             face(examiner);
             if (apples.isEmpty()) hold(new ItemStack(Items.APPLE, ExamItem.APPLES));
         } else if (phaseTicks == 20) {
-            if (PetStudy.visibleFood(candidate) < ExamItem.APPLES) layApples();
+            if (PetStudy.visibleFood(candidate) < ExamItem.APPLES && !layApples()) { interrupt("site"); return; }
             say(owner, "exam.mcyukkuri.question.count");
         } else if (phaseTicks == 60) {
             // Somebody may have rolled over them: then they are laid out anew.
@@ -757,27 +771,32 @@ public final class ExamSession {
     /** Where the five apples lie before the candidate, across and ahead: three and two, narrow enough for the room beside a podium. */
     private static final double[][] APPLE_SPOTS = {{-.3, 0}, {0, 0}, {.3, 0}, {-.15, .3}, {.15, .3}};
 
-    /** The apples go on whichever side of the candidate has room, nearest the examiner first, and it turns to them. */
-    private void layApples() {
+    /** The apples go on whichever side of the candidate has room, nearest the examiner first, a little farther off where a podium's edge hides them, and it turns to them. */
+    private boolean layApples() {
         clearApples();
-        for (int turn : TURNS) {
-            var ahead = towardsExaminer(turn);
-            var across = new Vec3(-ahead.z, 0, ahead.x);
-            var near = candidate.position().add(ahead.scale(candidate.getBbWidth() / 2 + .45)).add(0, .1, 0);
-            var spots = new ArrayList<Vec3>();
-            for (var spot : APPLE_SPOTS) spots.add(near.add(across.scale(spot[0])).add(ahead.scale(spot[1])));
-            if (turn != 180 && !spots.stream().allMatch(spot -> clearFloor(spot, .26, .25))) continue;
-            for (var spot : spots) {
-                var apple = new ItemEntity(level, spot.x, spot.y, spot.z, new ItemStack(Items.APPLE), 0, 0, 0);
-                apple.setNeverPickUp();
-                level.addFreshEntity(apple);
-                apples.add(apple);
-            }
-            break;
+        var spots = appleSpots();
+        if (spots == null) return false;
+        for (var spot : spots) {
+            var apple = new ItemEntity(level, spot.x, spot.y, spot.z, new ItemStack(Items.APPLE), 0, 0, 0);
+            apple.setNeverPickUp();
+            level.addFreshEntity(apple);
+            apples.add(apple);
         }
         face(apples.get(1));
         hold(ItemStack.EMPTY);
         examiner.swing(InteractionHand.MAIN_HAND);
+        return true;
+    }
+
+    private List<Vec3> appleSpots() {
+        for (double gap : new double[]{.45, .8, 1.15}) for (int turn : TURNS) {
+            var ahead = towardsExaminer(turn);
+            var across = new Vec3(-ahead.z, 0, ahead.x);
+            var near = candidate.position().add(ahead.scale(candidate.getBbWidth() / 2 + gap)).add(0, .1, 0);
+            var spots = Arrays.stream(APPLE_SPOTS).map(spot -> floorAt(near.add(across.scale(spot[0])).add(ahead.scale(spot[1])))).toList();
+            if (!spots.contains(null)) return spots;
+        }
+        return null;
     }
 
     private void clearApples() {

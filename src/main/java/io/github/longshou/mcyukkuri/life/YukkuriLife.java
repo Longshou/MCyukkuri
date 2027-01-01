@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
+import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 
@@ -259,6 +260,8 @@ public final class YukkuriLife {
     private int permissionWait;
     private long servingWaitAt;
     private long foodRuleAfter;
+    /** It means to have what it may not as soon as its owner looks away. */
+    private boolean biding;
     private final LifeAccessory accessory;
     private int socialWait;
     private float dryness;
@@ -4247,7 +4250,8 @@ public final class YukkuriLife {
     // ==== food seeking ====
     private boolean maySeekFood() {
         return canEat() && !stallTheft.carrying() && !entity.forageTrip().provisioningFirst()
-                && (nutrition <= 10 || level().getGameTime() >= foodRuleAfter || !entity.pet().conscience().binds(HouseRule.NO_EATING_UNASKED));
+                && (nutrition <= 10 || level().getGameTime() >= foodRuleAfter || biding && HumanSight.offGuard(entity)
+                || !entity.pet().conscience().binds(HouseRule.NO_EATING_UNASKED));
     }
 
     /** What a mouth let go of is nobody's for a moment. A person's throw is closed only for the thrower's sake: a hungry one sets out for it
@@ -4279,7 +4283,11 @@ public final class YukkuriLife {
     private boolean waitsForServing(Vec3 point) {
         var conscience = entity.pet().conscience();
         if (foodChoice == null) {
-            foodChoice = conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
+            boolean chance = biding && level().getGameTime() < foodRuleAfter && conscience.binds(HouseRule.NO_EATING_UNASKED) && HumanSight.offGuard(entity);
+            foodChoice = chance ? Choice.BREAK
+                    : conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
+            biding = foodChoice == Choice.WAIT;
+            if (chance) GameplayLog.event(entity, "rules", "bided its time rule=no_eating_unasked source={}", GameplayLog.at(point));
             if (foodChoice == Choice.HOLD) {
                 permissionWait = RulesMath.servingWait(queueBudget, entity.skills().grade(Ability.WAIT));
                 servingWaitAt = level().getGameTime();

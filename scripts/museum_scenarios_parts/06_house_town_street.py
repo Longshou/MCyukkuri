@@ -1150,7 +1150,7 @@ def gold_smoke(*expected, ticks=3600, outcome=0, hall=False, box=(3.5, .5, 5.5),
     turns = [line for t in range(120, ticks - 60, 40) for line in (
         (t, f'execute if entity {cookie} run ' + _owner_to(*away)),
         (t + 1, f'execute if entity {cookie} run ' + _finger(*beyond)),
-        (t + 2, f'execute if entity {stick} run ' + _owner_to(*near)),
+        (t + 2, f'execute if entity {stick} at {pet} unless entity @p[name=MuseumOperator,distance=..4] run yukkuri scenario owner_at {pet} watch'),
         (t + 3, f'execute at {stick} run yukkuri scenario tool_operator look_pos'),
         (t + 4, f'yukkuri scenario care_click {pet} exam_asked'),
         (t + 5, f'execute unless entity {cookie} unless entity {stick} run ' + _finger(*box)))]
@@ -1673,7 +1673,7 @@ add('certify_gold_pass', 'meadow', '金章考试：让路、分点心、不偷�
     smoke=gold_smoke(*_GOLD_ITEMS, r'\[exam\][^\n]*action=result [^\n]*grade=SILVER->GOLD emeralds_used=4\b'), **_CERTIFY_VIEW)
 add('certify_gold_foul', 'meadow', '金章考试：偷吃就落榜', '金章考试：偷吃就落榜',
     '右键考官选认证。这只灵梦饿着肚子又没耐心：曲奇留在地上，你一转身它多半就吃掉。考官当场判落榜，后面的不再考，银章还在，照收 4 绿宝石。',
-    '约 1 分半', [*gold_hall(), gold_candidate(self_control=0, nutrition=52, obedience=-20), *own('pet')], give=['minecraft:emerald 4'],
+    '约 1 分半', [*gold_hall(), gold_candidate(self_control=0, nutrition=52, obedience=-80), *own('pet')], give=['minecraft:emerald 4'],
     smoke={**gold_smoke(outcome=2, rules=1), 'verify': _gold_foul_check}, **_CERTIFY_VIEW)
 add('badge_counter_gold', 'meadow', '在会馆考金章', '在会馆考金章',
     '从柜台外侧右键姐姐，选戴银章的灵梦报名。会馆养的那只平时住在大厅西侧的角落，考分点心时会过来讨；收拾东西用门边的箱子。',
