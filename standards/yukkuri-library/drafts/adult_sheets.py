@@ -68,13 +68,13 @@ def sheet(path, title, subtitle, rows, columns, span, cy, accent):
     print(path)
 
 
-def hat_detail(path, out, title, caption, accent):
+def hat_detail(path, out, title, caption, accent, azimuth=.55):
     """Isolate the removable group at high magnification, including its real attachment."""
     model = json.loads((out/'runtime.model.json').read_bytes())
     model['parts'] = [p for p in model['parts'] if p['name'].startswith(HAT)]
     texture = Image.open(out/(model['id']+'.png')).convert('RGBA')
     jobs = [dict(key='cap', az=az, el=el, span=7.2, cy=12.4, file=str(i))
-            for i, (az, el) in enumerate(((.55, .18), (1.570796, .015)))]
+            for i, (az, el) in enumerate(((azimuth, .18), (1.570796, .015)))]
     with tempfile.TemporaryDirectory(dir=ROOT/'.local/tmp', prefix='hat-') as tmp:
         tiles = RENDER({'cap': (model, texture)}, jobs, (960, 640), Path(tmp))
     canvas = Image.new('RGB', (1800, 785), '#e2e8ee')
