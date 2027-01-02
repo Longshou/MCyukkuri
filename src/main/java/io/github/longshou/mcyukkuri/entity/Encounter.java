@@ -240,27 +240,55 @@ public final class Encounter {
         return search(body, away, other, at, half, REACH);
     }
 
+    /** A level place when there is one, else one a step down or up: a ledge or a trench has no level way out, and the body walks the step. */
     private static Found search(YukkuriEntity body, Vec3 away, Entity other, Vec3 otherAt, double otherHalf, double reach) {
+        var level = search(body, away, other, otherAt, otherHalf, reach, false);
+        if (level.place() != null) return level;
+        var stepped = search(body, away, other, otherAt, otherHalf, reach, true);
+        return stepped.place() != null ? stepped : level;
+    }
+
+    private static Found search(YukkuriEntity body, Vec3 away, Entity other, Vec3 otherAt, double otherHalf, double reach, boolean steps) {
         Vec3 side = new Vec3(-away.z, 0, away.x);
         if (body.position().subtract(otherAt).multiply(1, 0, 1).dot(side) < 0) side = side.reverse();
         double width = Passage.halfWidth(body, side) + otherHalf, margin = margin(body);
         Vec3 previous = body.position(), farthest = previous;
         double reached = 0;
         for (double s = 0; s <= reach; s += STATION) {
-            Vec3 at = body.position().add(away.scale(s)), station = at;
+            Vec3 at = body.position().add(away.scale(s));
             if (s > 0) {
-                if (!free(body, previous, at, other)) break;
-                previous = at; farthest = at; reached = s;
+                var next = footing(body, previous, at, other, steps);
+                if (next == null) {
+                    // Astride a step's edge no stand holds the whole body: the next stand may lie a body's width on.
+                    if (steps && s * s <= previous.subtract(body.position()).horizontalDistanceSqr() + Mth.square(body.getBbWidth() + STATION)) continue;
+                    break;
+                }
+                at = next; previous = at; farthest = at; reached = s;
             }
-            Vec3 stand = Passage.aside(at, at.subtract(otherAt).multiply(1, 0, 1), side, width, margin, to -> free(body, station, to, other));
-            if (stand != null) {
+            Vec3 station = at;
+            Vec3 aside = Passage.aside(station, station.subtract(otherAt).multiply(1, 0, 1), side, width, margin,
+                    to -> footing(body, station, to, other, steps) != null);
+            if (aside != null) {
+                Vec3 stand = footing(body, station, aside, other, steps);
                 var legs = new ArrayList<Vec3>();
-                if (s > 0) legs.add(at);
+                if (s > 0) legs.add(station);
                 legs.add(stand);
-                return new Found(new Place(List.copyOf(legs), s + at.distanceTo(stand)), farthest, reached);
+                return new Found(new Place(List.copyOf(legs), s + station.distanceTo(stand)), farthest, reached);
             }
         }
         return new Found(null, farthest, reached);
+    }
+
+    /** The stand at {@code at} reached from {@code from}: level, else with {@code steps} the floor a step below or above; null when none is free. */
+    private static Vec3 footing(YukkuriEntity body, Vec3 from, Vec3 at, Entity other, boolean steps) {
+        Vec3 level = new Vec3(at.x, from.y, at.z);
+        if (free(body, from, level, other)) return level;
+        if (!steps) return null;
+        for (int step : new int[]{-1, 1}) {
+            var top = SurfaceApproach.top(body.level(), body, body.getBbWidth(), level.add(0, step, 0));
+            if (top != null && free(body, from, top, other)) return top;
+        }
+        return null;
     }
 
     /**
