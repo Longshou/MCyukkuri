@@ -148,10 +148,10 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "fd0af0ead12a2889a020a8a3b583cb5948968c21",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "68bb0d3458f73f111eab2c04fda124f0c71cc31c",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "7d90d8d14bba155f8012cf102deb677f45ddd0d8",
       "standards/yukkuri-library/expressions/registry.json": "338d1daa80b4a2ddd412ad01c7a023121830d455",
-      "standards/yukkuri-library/motions/tiers.json": "de4a9e88ffce87c2b2fdbbee339c986895a925f7",
-      "standards/yukkuri-library/motions/variants/lore/recipe.json": "1bbfbbc9b9879b7a953751bec81b84acdeb2c6bf",
+      "standards/yukkuri-library/motions/tiers.json": "5f52ba6c12540598c5e4e9e24b89c1b9b7b952b8",
+      "standards/yukkuri-library/motions/variants/lore/recipe.json": "b9409c889d8fe1c91938d84b85e62642ba368379",
       "standards/yukkuri-library/presentation/emotions.json": "4ecd7388916d447314e1a198d636f089e24e4ac7",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
       "standards/yukkuri-library/presentation/moments.json": "a8b7f330637e2810d67dad28e792b7f590ad4c40",
@@ -162,8 +162,8 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "ab4836c0a750c408f444abb204cf0635eedc277c",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "80c90711027328539fe4c1a136a2ac5f69150a5e",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "51b938b77ef966dcaefaba4b3178effa6fce5420",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "d6588045932743d203b3a88d11eb2a527a428d99",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "1752b28ffcd57b14a6e56323d4f1cbc98d6569a3"
     }
   },
@@ -244,14 +244,14 @@
     "buckets": {
       "src/main/resources/assets/mcyukkuri/textures/": "2cdde20b7d19bcda0c0d063c865514a07cfc3db6b02996e5d01cb328eeddae69",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "81f692e393f39452c10b15321026b0afbf3eaab4966c369cbe5ce88d9a0680ae",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "298a90c7a0a7f6fd2146b63a98944b751069a67dd94578cf7f30d55829448053",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "05086456014c2b853105aebd1bc287b19f227a34d8cae97f95f36c744badd496",
       "standards/yukkuri-library/body-standard/": "cee9a37a6df6fc0be4e4344535782b58649622c834ae1c0dfb4b43f613553793",
       "standards/yukkuri-library/components/common/": "0b4ecf24aaf677ba8db5583650f477e1ed7e8773b182b7a5c6029f462dc47f3f",
       "standards/yukkuri-library/expressions/": "50a037c8695e4fea1e5541598918fc1c0db89f65673e3dc28f9e63e75729e8c0",
       "standards/yukkuri-library/expressions/parts/": "f465002693036ebb4108eb38247ce19bbee1ba419095ef5f771d4ebe6f3293ba",
       "standards/yukkuri-library/expressions/presets/": "a5411b358c506af08a07e7884a91cf6e14ec091ed108e4adc78706ab309b729f",
-      "standards/yukkuri-library/motions/": "5e722ae4dd8cd064f29500ba3a8ffabf6bff142a1edca36ce00dac7cc1997b93",
-      "standards/yukkuri-library/motions/variants/lore/": "c918fb6b025b27b17ea9f73b6c9826810b0d5964302eddd89ac0cc8281d9088a",
+      "standards/yukkuri-library/motions/": "d71ff67758cc1f41fc60c59384934acbd45cbc1eefdcd7f61a63f3b342e54a94",
+      "standards/yukkuri-library/motions/variants/lore/": "7ca4665f98b32a7c702f0f3b2637a3c8a38c7c567e78296b7b5d6ed8d58d7a7b",
       "standards/yukkuri-library/presentation/": "739b20737cea4ce47b25e40d7dbe61f06456c3194074606aaec17532794c560a"
     }
   },

@@ -170,9 +170,9 @@
       "standards/yukkuri-library/motions/procedural/index.json": "be2788b10529f4fb049e5fe4a5b9782ccedbfe71",
       "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
       "standards/yukkuri-library/motions/procedural/packages/7a393afd9041c10d410f.zip": "76b698efff263e09ee0b85d12a1a3200ac9d94ac",
-      "standards/yukkuri-library/motions/tiers.json": "de4a9e88ffce87c2b2fdbbee339c986895a925f7",
+      "standards/yukkuri-library/motions/tiers.json": "5f52ba6c12540598c5e4e9e24b89c1b9b7b952b8",
       "standards/yukkuri-library/motions/variants/contact-safe/README.md": "5b62b64c4dfd5dbd76a47440bd4bad9ec07239a4",
-      "standards/yukkuri-library/motions/variants/lore/README.md": "c3d03f96de26218e4fe990b99c5648285d19c25f",
+      "standards/yukkuri-library/motions/variants/lore/README.md": "51c59278bfbeb5369c78b4e09116afdea1f4b570",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "47c34b823ebc77ce0190adf782e9cb2bd8ba5a16",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
@@ -182,7 +182,7 @@
       "standards/yukkuri-library/motions/variants/lore/carry_geometry.py": "264195091e2ee9f427dbd55c5905427be838a38c",
       "standards/yukkuri-library/motions/variants/lore/first_voyage_preview.py": "3be536b044358c9ee12f89b7236e80ab6dce68a9",
       "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "9a8ad650da828e7d3023cddd3a105c02ce3bb85f",
-      "standards/yukkuri-library/motions/variants/lore/orphan_acts.py": "f7ae876aa36f2815cab9b8dc6b5adf06ff260696",
+      "standards/yukkuri-library/motions/variants/lore/orphan_acts.py": "385649938bc4abbb9523a8aa37615bd5c0700481",
       "standards/yukkuri-library/motions/variants/lore/page.py": "e59373a8ce98d058d8de9b4efdbd63c267444ef6",
       "standards/yukkuri-library/motions/variants/lore/preview.py": "3251067758caff74b18753e24a2e7d06f9f4be0c",
       "standards/yukkuri-library/motions/variants/lore/weather_preview.py": "8833d8b60515b1c332927b783f1da5390a054a06",
@@ -233,9 +233,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "82f437aeb2378a092015f29caf9cdae04f5b1b05",
-    "inputs_digest": "428dcef871988940de42a7a4aa2e9c00ed923b58a3311ac45dbf448c3b199f7b",
-    "outputs_digest": "b4fa4e86464209a02362923ec9648ed37cc7fd1b34681f16f4b53d31e0b76ffa"
+    "blob": "46ebe4f4515eab0d954f7aa8172b449ff8aa8edb",
+    "inputs_digest": "693adb4c2b1dbca775a877a11d29ac8a09db174b59927f2624864a4f00fa9f94",
+    "outputs_digest": "5ba6fd56fcb13c6e8c3cffbf1380326258a091176090e9020af8c68bc2c172b7"
   },
   "input_slices": {
     "texture_names": "dd60d8e94af2dd3249e49e16f08183a3367916ce4467a8a56c60318b5a17625c"

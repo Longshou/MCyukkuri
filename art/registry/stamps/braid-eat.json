@@ -127,7 +127,7 @@
   },
   "inputs": {
     "files": {
-      "standards/yukkuri-library/motions/variants/lore/README.md": "c3d03f96de26218e4fe990b99c5648285d19c25f",
+      "standards/yukkuri-library/motions/variants/lore/README.md": "51c59278bfbeb5369c78b4e09116afdea1f4b570",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "47c34b823ebc77ce0190adf782e9cb2bd8ba5a16",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
@@ -137,7 +137,7 @@
       "standards/yukkuri-library/motions/variants/lore/carry_geometry.py": "264195091e2ee9f427dbd55c5905427be838a38c",
       "standards/yukkuri-library/motions/variants/lore/first_voyage_preview.py": "3be536b044358c9ee12f89b7236e80ab6dce68a9",
       "standards/yukkuri-library/motions/variants/lore/grave_acts.py": "9a8ad650da828e7d3023cddd3a105c02ce3bb85f",
-      "standards/yukkuri-library/motions/variants/lore/orphan_acts.py": "f7ae876aa36f2815cab9b8dc6b5adf06ff260696",
+      "standards/yukkuri-library/motions/variants/lore/orphan_acts.py": "385649938bc4abbb9523a8aa37615bd5c0700481",
       "standards/yukkuri-library/motions/variants/lore/page.py": "e59373a8ce98d058d8de9b4efdbd63c267444ef6",
       "standards/yukkuri-library/motions/variants/lore/preview.py": "3251067758caff74b18753e24a2e7d06f9f4be0c",
       "standards/yukkuri-library/motions/variants/lore/weather_preview.py": "8833d8b60515b1c332927b783f1da5390a054a06"
@@ -285,7 +285,7 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "414b97090eb2d4507860a6ef3b0552575c8e9eb129557d409f34489e309d0d1f",
+    "lore_recipe_slice": "133fe1d48ac84bc06c821d2d73eb071e9f942b5b1b9fc4e2ee4e61d8f4310946",
     "texture_names": "dd60d8e94af2dd3249e49e16f08183a3367916ce4467a8a56c60318b5a17625c"
   },
   "output_slices": {
