@@ -2,6 +2,9 @@ package io.github.longshou.mcyukkuri.status;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import org.junit.jupiter.api.Test;
 
 class RainShelterTest {
@@ -94,5 +97,19 @@ class RainShelterTest {
         assertTrue(Double.isFinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 80, false, 8.0, 3f)), "bold risks the same wet walk");
         assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 16f, 1.0f, 90, false, 2.0, 3f)), "already soaked refuses");
         assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 0f, 0.4f, 90, true, 2.0, 3f)), "hurt in storm stays inside");
+    }
+
+    @Test void shakeAfterWaterIsWantedMoreTheWetterAndFussierTheBodyIs() {
+        float timid = RainShelter.tolerance(20, 80), bold = RainShelter.tolerance(80, 20);
+        double least = RainShelter.shakeDesire(WeatherReaction.SHAKE_WETNESS, bold);
+        assertTrue(RainShelter.shakeDesire(30f, bold) > least, "a wetter body wants it more");
+        assertTrue(RainShelter.shakeDesire(WeatherReaction.SHAKE_WETNESS, timid) > least, "a fussy body wants it more");
+        assertTrue(RainShelter.shakeDesire(100f, timid) <= 95.0, "never above a flight from rising water");
+        // It takes the body from a gentle errand held at once (an at-hand want), such as a nuzzle weighed at 0.95 of 62.
+        assertEquals(DriveMath.Verdict.SWITCH,
+                DriveMath.verdict(Tier.ORDINARY, least, 0, Tier.ORDINARY, 62 * .95, Commitment.SOFT));
+        // An urgent response (a danger, a rescue) still goes first, however wet the body is.
+        assertEquals(DriveMath.Verdict.HOLD,
+                DriveMath.verdict(Tier.ORDINARY, 95, 0, Tier.URGENT, 20, Commitment.NONE));
     }
 }
