@@ -179,6 +179,15 @@ class SeparationStepTest {
         assertTrue(width + .02 + in.x() >= width);
     }
 
+    @Test void aStrideOutOfAPressIsTheWalkersOwnAndAStrideIntoItOrAPushIsNot() {
+        // Walker minus the body it presses, as two stood corner to corner on a one-block ledge (village t=45000).
+        double x = -.5, z = .51;
+        assertTrue(SeparationStep.leaves(x, z, -.027, 0), "west, away from the young one");
+        assertTrue(SeparationStep.leaves(x, z, -.02, .02));
+        assertFalse(SeparationStep.leaves(x, z, .03, -.03), "into it");
+        assertFalse(SeparationStep.leaves(x, z, 0, 0), "a body that is not walking is the crowd's to move");
+    }
+
     @Test void netEscapeCancelsBalancedSandwichAndEscapesTowardOpenSide() {
         var balanced = SeparationStep.netEscape(new double[]{0.3, -0.3}, new double[]{0, 0}, new double[]{0.1, 0.1}, 2, SeparationStep.SHOVE);
         assertEquals(0, balanced.hlen(), 1e-12);
