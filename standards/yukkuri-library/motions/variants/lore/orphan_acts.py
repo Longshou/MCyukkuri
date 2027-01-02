@@ -77,9 +77,18 @@ STRANDS = {
     'feel': dict(NESTLE['touch'], front=[70, 72, 74, 76, 78, 80, 80]), 'slack': NESTLE['loose'], 'rest_on': NESTLE['snug'],
     'stretch': dict(curl=[2, 6, 14, 28, 46, 62, 72], front=[70, 72, 74, 76, 78, 80, 80]), 'drawn_in': HUG['sink'],
     'behind': SNUGGLE['back'], 'aside': SNUGGLE['out'],
-    'open': dict(curl=[6, 20, 42, 66, 84, 92, 94], front=[52, 54, 56, 58, 60, 62, 64]),
-    'round': dict(curl=[8, 22, 45, 66, 80, 82, 76], front=[72, 74, 76, 80, 90, 108, 124]),
-    'stroke': dict(curl=[8, 22, 45, 66, 76, 68, 54], front=[72, 74, 76, 80, 92, 114, 134]),
+}
+# The limb she lays round it, for a partner of her own size (wide of it) and for a tiny one (its tip right behind it): the game mixes the two by the
+# sizes of the two as they stand (pose/SkinGap.part: half and half for a child two thirds of her, three quarters for one of .45), so it lies along every child.
+WIDE = {
+    'open': dict(curl=[6, 20, 42, 66, 84, 92, 94], front=[42, 42, 42, 43, 44, 46, 48]),
+    'round': dict(curl=[9, 24, 47, 68, 80, 80, 74], front=[42, 37, 36, 36, 38, 46, 60]),
+    'stroke': dict(curl=[9, 24, 47, 68, 78, 72, 62], front=[42, 36, 34, 34, 35, 40, 50]),
+}
+TIGHT = {
+    'open': dict(curl=[6, 20, 42, 66, 84, 92, 94], front=[56, 58, 60, 62, 65, 67, 69]),
+    'round': dict(curl=[8, 21, 44, 65, 80, 83, 77], front=[81, 86, 88, 94, 106, 127, 142]),
+    'stroke': dict(curl=[8, 21, 44, 65, 75, 67, 53], front=[81, 86, 88, 94, 108, 133, 152]),
 }
 UNDER_CLOTH = dict(curl=[2, 8, 22, 42, 60, 70, 72], front=[72, 73, 74, 75, 76, 78, 80])
 limb = lambda *names, **own: dict(poses={**{n: STRANDS[n] for n in names}, **own})
@@ -112,13 +121,17 @@ CLIPS['shy_lean_met'] = row('等它靠过来：放低身子、侧过脸，贴上
          roll_keys=[[7.3, 0], [8.1, -5], [LET, -5], [12.0, 0]]),
     # Her limb stays down until the child has come all the way by itself; then it opens, goes round it from the tip, strokes twice with its rubs and lets go first.
     # The kotatsu's cloth hangs beside her braid, so that one goes round closer and lower; the bean's short braid does not reach and only follows.
-    side=1, curl_limb=limb('feel', 'slack', 'open', 'round', 'stroke'),
-    variants={'kotatsu': dict(match=['marisa_kotatsu'], curl_limb=limb('feel', 'slack', open=UNDER_CLOTH, round=dict(UNDER_CLOTH, front=STRANDS['round']['front']), stroke=dict(UNDER_CLOTH, front=STRANDS['stroke']['front']))),
+    side=1, curl_limb=limb('feel', 'slack', **WIDE),
+    variants={'kotatsu': dict(match=['marisa_kotatsu'], curl_limb=limb('feel', 'slack', open=UNDER_CLOTH, round=dict(UNDER_CLOTH, front=WIDE['round']['front']), stroke=dict(UNDER_CLOTH, front=WIDE['stroke']['front']))),
               'bean': dict(match=['marisa_bean'], curl_keys=[], curl_keys_far=[])},
     curl_keys=[[0, 'rest'], [4.3, 'rest'], [4.95, 'slack', .2], [7.3, 'slack'], [7.85, 'feel', .2], [8.3, 'open', .2], [8.8, 'round', .1], [9.25, 'stroke', .1], [9.7, 'round', .1], [10.15, 'stroke', .1], [10.65, 'round', .1],
                [11.1, 'open', .15], [11.65, 'feel', -.1], [12.3, 'rest', -.2]],
     curl_keys_far=[[0, 'rest'], [4.4, 'rest'], [5.1, 'slack', .2], [11.2, 'slack'], [12.0, 'rest', -.2]],
-    requires=WILD, markers={'offer': 4.7}, lore=USER+'The grown one under shy_lean, on the same clock: she does nothing to it, only comes down, turns her cheek and keeps still, so that the step is its own.', triggers=['orphan: the first nuzzle, the grown one'])
+    still='shy_lean_met_still', requires=WILD, markers={'offer': 4.7}, lore=USER+'The grown one under shy_lean, on the same clock: she does nothing to it, only comes down, turns her cheek and keeps still, so that the step is its own.', triggers=['orphan: the first nuzzle, the grown one'])
+
+CLIPS['shy_lean_met_still'] = dict(base='shy_lean_met', label='等它靠过来（对方小得多）', still=None, curl_limb=limb('feel', 'slack', **TIGHT),
+    variants={**CLIPS['shy_lean_met']['variants'], 'kotatsu': dict(match=['marisa_kotatsu'], curl_limb=limb('feel', 'slack', open=dict(UNDER_CLOTH, front=TIGHT['open']['front']), round=dict(UNDER_CLOTH, front=TIGHT['round']['front']), stroke=dict(UNDER_CLOTH, front=TIGHT['stroke']['front'])))},
+    lore='shy_lean_met for a child much smaller than her: only her limb goes closer round it.', triggers=['orphan: as shy_lean_met, mixed in by the sizes'])
 
 # ---- shown to the other children, one clock ------------------------------------------------------------------------------------------
 D = 7.8
