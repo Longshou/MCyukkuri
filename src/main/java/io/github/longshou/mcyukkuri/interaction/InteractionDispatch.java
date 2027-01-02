@@ -231,7 +231,8 @@ public final class InteractionDispatch {
         if (!requireReach(player, target, 5)) return;
         boolean shop = ShopTrade.shopOfStock(target) != null;
         if (!shop && target.pet().isPet()) target.pet().conscience().tell(player);
-        if (open(player, target, false, shop, false) && shop)
+        if (!shop) PetMenu.open(player, target, PetMenu.Page.STATUS, false);
+        else if (openCareMenu(player, target, false, true, SterilizationSite.Site.NONE))
             GameplayLog.event(target, "shop", "action=card result=opened player={}", player.getUUID());
     }
     public static boolean openCutter(ServerPlayer player,YukkuriEntity target){
@@ -242,25 +243,19 @@ public final class InteractionDispatch {
             refuse(player,target,"cutter",reason);
             return false;
         }
-        open(player,target,true,false,false,SterilizationTarget.pick(player,target));
+        openCareMenu(player,target,true,false,SterilizationTarget.pick(player,target));
         return true;
     }
-    /** The profile window of an own pet seen from beyond arm's reach: observe, lineage and the house rules to read, nothing to change. */
+    /** The window of an own pet seen from beyond arm's reach: everything to read, nothing to change. */
     public static void openProfileFromAfar(ServerPlayer player,YukkuriEntity target){
-        open(player, target, false, false, true);
+        PetMenu.open(player, target, PetMenu.Page.STATUS, true);
     }
-    private static boolean open(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop,boolean readonly){
-        return open(player,target,cutter,shop,readonly,SterilizationSite.Site.NONE);
-    }
-    private static boolean open(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop,boolean readonly,SterilizationSite.Site site){
-        var lineage=cutter||shop?null:CareLineage.of(player.serverLevel(),target);
-        return player.openMenu(new SimpleMenuProvider((id,inventory,owner)->new CareMenu(id,inventory,target.getId(),cutter,shop,readonly,lineage,site),
+    private static boolean openCareMenu(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop,SterilizationSite.Site site){
+        return player.openMenu(new SimpleMenuProvider((id,inventory,owner)->new CareMenu(id,inventory,target.getId(),cutter,shop,site),
                 cutter?Component.translatable("item.minecraft.shears"):target.getDisplayName()),buffer->{
             buffer.writeVarInt(target.getId());
             buffer.writeBoolean(cutter);
             buffer.writeBoolean(shop);
-            buffer.writeBoolean(readonly);
-            if(lineage!=null)lineage.write(buffer);
         }).isPresent();
     }
 

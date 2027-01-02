@@ -242,7 +242,7 @@ def _verify_sweet_sleep_readout(readout):
 
 
 add('sweet_sleep', 'body', '甜度：睡着时说话没反应，挨打才有', '甜度：睡着时说话没反应，挨打才有',
-    '你家一只很累、睡着的子油，不安 50。先对它「冷落它」：睡着没听到，不会有冲击（日志里没有 shock ch=HUMILIATION）；再打它一下：疼是会传到睡着的身上的（shock ch=PAIN），并把它打醒。',
+    '你家一只很累、睡着的子油，不安 50。先对它「冷落」：睡着没听到，不会有冲击（日志里没有 shock ch=HUMILIATION）；再打它一下：疼是会传到睡着的身上的（shock ch=PAIN），并把它打醒。',
     '约 40 秒', [
         yk('reimu', 0, 0, 'sleeper', stage='child', label='睡着的', uuid=_SS, energy=0, rest_wait=0, lead=True), *own('sleeper'),
         set_status('sleeper', 'mood.unease', 50)],

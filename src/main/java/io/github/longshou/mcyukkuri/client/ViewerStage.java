@@ -120,7 +120,7 @@ final class ViewerStage {
         float partial = ticks - Mth.floor(ticks);
         String shown = face != null ? face : ExpressionClips.authored(form, clip, seconds);
         entity.preview(entry.flags(), clip, entity.level().getGameTime() - Mth.floor(ticks), shown);
-        CareInspection.drawModel(graphics, entity, x, y, w, h, yaw, pitch, zoom, partial);
+        ModelPreview.drawModel(graphics, entity, x, y, w, h, yaw, pitch, zoom, partial);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
     }
 

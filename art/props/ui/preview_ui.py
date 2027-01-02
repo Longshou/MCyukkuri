@@ -220,30 +220,6 @@ def keeper(s):
     fit(c, 14, 130, tr('shop.mcyukkuri.keeper.state.0', 6), INK, 270, 'state')
     button(c, 8, 144, 30, 20, '<'); button(c, 42, 144, 30, 20, '>'); button(c, 78, 144, 214, 20, tr('shop.mcyukkuri.keeper.book', 6)); button(c, 230, 192, 60, 20, tr('gui.done')); return c
 
-def badge(s):
-    c = new_canvas(360, 250, s); c.card(6, 6, 348, 116); c.icon(334, 8, 5)
-    head = tr('badge.mcyukkuri.subject', 'Reimu', 2, 1); c.text(14, 10, head)
-    title = tr('badge.mcyukkuri.profile.title', tr('title.mcyukkuri.pet.1')); c.text(max(14 + c.width(head) + 8, 328 - c.width(title)), 10, title)
-    c.chip(14, 21, 4)
-    fit(c, 25, 21, tr('badge.mcyukkuri.profile.grade', tr('badge.mcyukkuri.profile.grade.4'), tr('badge.mcyukkuri.profile.validity.days', 10), tr('badge.mcyukkuri.wear.1')), INK, 300, 'grade')
-    fit(c, 14, 31, tr('badge.mcyukkuri.profile.source_no', tr('badge.mcyukkuri.profile.source.4'), 'No.3FA2'), INK, 320, 'source')
-    fit(c, 14, 41, tr('badge.mcyukkuri.profile.abilities', 88, 72, 65, 90), INK, 320, 'abilities')
-    fit(c, 14, 51, tr('badge.mcyukkuri.profile.routines', 5, 4, 6), INK, 320, 'routines')
-    ped = tr('badge.mcyukkuri.profile.pedigree'); c.text(14, 61, ped); px = 14 + c.width(ped) + 4; c.stars(px, 60, 86)
-    fit(c, px + 57, 61, tr('badge.mcyukkuri.profile.growth', level(12), level(45)), INK, 340 - px - 57, 'growth')
-    fit(c, 14, 71, tr('badge.mcyukkuri.profile.exam', tr('badge.mcyukkuri.profile.type.3'), tr('badge.mcyukkuri.profile.outcome.0'), tr('badge.mcyukkuri.profile.grade.2')), INK, 320, 'exam')
-    fit(c, 14, 81, tr('badge.mcyukkuri.profile.scores', 80, 70, '-', '-'), INK, 320, 'scores')
-    fit(c, 14, 91, tr('badge.mcyukkuri.profile.status', tr('pet.mcyukkuri.ui.state.running', tr('pet.mcyukkuri.ui.lesson.0'))) + ' · ' + tr('pet.mcyukkuri.ui.rest', 8) + ' · ' + tr('pet.mcyukkuri.ui.today', 3), INK, 320, 'status')
-    fit(c, 14, 101, tr('badge.mcyukkuri.profile.hint'), INK, 320, 'hint')
-    fit(c, 14, 111, tr('badge.mcyukkuri.profile.owner_line', level(35), tr('badge.mcyukkuri.profile.owner_state.0')), INK, 320, 'owner_line')
-    for n in range(6): button(c, 10 + n % 3 * 115, 126 + n // 3 * 22, 110, 20, tr(f'badge.mcyukkuri.action.{[5, 10, 8, 11, 12, 13][n]}'))
-    for k in range(4): button(c, 10 + k * 58, 172, 55, 20, tr(f'pet.mcyukkuri.ui.lesson.{k}'))
-    button(c, 240, 172, 110, 20, tr('gui.done')); c.card(6, 196, 348, 26)
-    fit(c, 14, 200, tr('badge.mcyukkuri.profile.breed_partner', 'Marisa', 1, 2), INK, 330, 'partner')
-    fit(c, 14, 211, tr('badge.mcyukkuri.profile.permit', 'Marisa', tr('badge.mcyukkuri.profile.permit_left.hours', 18)), INK, 330, 'permit')
-    for k in range(3): button(c, 10 + k * 115, 224, 110, 20, tr(f'badge.mcyukkuri.action.{30 + k}'))
-    return c
-
 def viewport(c, w, h, s):
     """Centre the screen in a 480x270 GUI-px viewport (1080p, GUI scale 4) and flag overflow."""
     vp = Image.new('RGBA', (480 * s, 270 * s), (70, 100, 70, 255)); x, y = (480 - w) // 2, (270 - h) // 2
@@ -260,7 +236,7 @@ if __name__ == '__main__':
     for lang in langs:
         L.clear(); L.update(json.loads((HERE.parents[2] / f'src/main/resources/assets/mcyukkuri/lang/{lang}.json').read_text(encoding='utf-8'))); L.setdefault('gui.done', {'zh_cn': '完成', 'ja_jp': '完了'}.get(lang, 'Done'))
         print('==', lang)
-        for name, make, w, h in [('shop_live', shop_live, 340, 240), ('shop_goods', shop_goods, 340, 250), ('shop_buyback', shop_buyback, 340, 250), ('shop_consult', shop_consult, 340, 250), ('exam', exam, 340, 250), ('keeper', keeper, 300, 220), ('badge', badge, 360, 250)]:
+        for name, make, w, h in [('shop_live', shop_live, 340, 240), ('shop_goods', shop_goods, 340, 250), ('shop_buyback', shop_buyback, 340, 250), ('shop_consult', shop_consult, 340, 250), ('exam', exam, 340, 250), ('keeper', keeper, 300, 220)]:
             print('-', name)
             c = make(2); c.im.convert('RGB').save(out / f'{name}_{lang}_x2.png')
             viewport(make(2), w, h, 2).convert('RGB').save(out / f'{name}_{lang}_1080p-auto.png')

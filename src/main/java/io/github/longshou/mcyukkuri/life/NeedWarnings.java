@@ -2,8 +2,11 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.social.Temperament;
 
-/** One warning-band width is one unit of severity. Declaration order breaks physical ties. */
-public record NeedWarnings(int mask, Need leading) {
+/**
+ * One warning-band width is one unit of severity. Declaration order breaks physical ties. {@code leading} is the need the body has still to
+ * tell of; {@code strongest} is the most pressing one of all, relieving included, with its {@code severity}, for its owner's readouts.
+ */
+public record NeedWarnings(int mask, Need leading, Need strongest, double severity) {
     public enum Need {
         URINE, STOOL, THIRST, SLEEP, HUNGER, COLD, OVERHEATING, BREEDING;
 
@@ -17,8 +20,8 @@ public record NeedWarnings(int mask, Need leading) {
         // Start warning in the last tenth of the configured comfort span on either side.
         double margin = (hot - cold) * .1;
         int mask = 0;
-        Need leading = null;
-        double strongest = -1;
+        Need leading = null, strongest = null;
+        double told = -1, pressing = -1;
         for (var need : ORDER) {
             double severity = switch (need) {
                 case URINE -> (urine - 30) / 10.0;
@@ -32,12 +35,17 @@ public record NeedWarnings(int mask, Need leading) {
             };
             if (severity < 0) continue;
             mask |= need.bit();
-            if (need != Need.BREEDING && need != Need.URINE && need != Need.STOOL && (alreadyTold & need.bit()) == 0 && severity > strongest) {
+            if (need == Need.BREEDING) continue;
+            if (severity > pressing) {
+                strongest = need;
+                pressing = severity;
+            }
+            if (need != Need.URINE && need != Need.STOOL && (alreadyTold & need.bit()) == 0 && severity > told) {
                 leading = need;
-                strongest = severity;
+                told = severity;
             }
         }
-        return new NeedWarnings(mask, leading);
+        return new NeedWarnings(mask, leading, strongest, Math.max(0, pressing));
     }
 
     public static double insistence(Temperament traits) {

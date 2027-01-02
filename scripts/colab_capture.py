@@ -45,8 +45,8 @@ DEFAULT_DEMO_MACHINE = 'auto'
 MACHINE_CHOICES = ('auto', *sorted(pool.MACHINES))
 DEFAULT_DEMO_WORKERS = 4
 CAPTURE_SCREENS = (
-    'care', 'care_busy', 'care_inspect', 'care_observe', 'care_lineage', 'cutter',
-    'human', 'shop', 'exam', 'badge', 'keeper', 'magnifier',
+    'care', 'care_busy', 'window_status', 'window_inspect', 'window_skills', 'window_rules', 'window_family', 'cutter',
+    'human', 'shop', 'exam', 'keeper', 'magnifier',
 )
 
 

@@ -16,7 +16,6 @@ import net.neoforged.neoforge.event.entity.*;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.*;
 import io.github.longshou.mcyukkuri.badge.BadgeItem;
-import io.github.longshou.mcyukkuri.badge.BadgeMenu;
 import io.github.longshou.mcyukkuri.pet.exam.ExamMenu;
 import io.github.longshou.mcyukkuri.shop.KeeperMenu;
 import io.github.longshou.mcyukkuri.shop.ShopMenu;
@@ -57,8 +56,6 @@ public final class HumanWorld {
     public static final DeferredItem<DeferredSpawnEggItem> ONIISAN_EGG = egg("oniisan", ONIISAN, 0x333b48, 0xa24e42);
     public static final DeferredItem<DeferredSpawnEggItem> BROTHER_EGG = egg("caretaker_brother", BROTHER, 0x486f66, 0xebd6ad);
     public static final DeferredItem<DeferredSpawnEggItem> SISTER_EGG = egg("caretaker_sister", SISTER, 0xad596b, 0xf0d4aa);
-    public static final DeferredHolder<MenuType<?>, MenuType<BadgeMenu>> BADGE_MENU = MENUS.register("badge_assessment",
-            () -> IMenuTypeExtension.create((id, inv, buf) -> new BadgeMenu(id, inv, buf.readVarInt())));
     public static final DeferredHolder<MenuType<?>, MenuType<KeeperMenu>> KEEPER_MENU = MENUS.register("shop_keeper",
             () -> IMenuTypeExtension.create((id, inv, buf) -> new KeeperMenu(id, inv, buf.readVarInt())));
     public static final DeferredHolder<MenuType<?>, MenuType<ShopMenu>> SHOP_MENU = MENUS.register("pet_shop",

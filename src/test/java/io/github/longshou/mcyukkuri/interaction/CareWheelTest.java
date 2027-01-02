@@ -153,10 +153,11 @@ final class CareWheelTest {
             for (String key : List.of("ask_good", "question")) assertFalse(CareWheel.offers(other, key), other + " must not be questioned from the wheel");
     }
 
-    @Test void aCategoryWithNothingLeftIsDropped() {
+    @Test void aCategoryWithNothingLeftKeepsItsPlaceAndASingleRingDropsIt() {
         var snapshot = WheelSnapshot.build(CareWheel.Mode.PET, key -> !CareWheel.groups(CareWheel.Mode.PET).get(3).actions().contains(key), key -> null);
         var groups = snapshot.views().stream().map(WheelSnapshot.View::key).toList();
-        assertEquals(List.of("warm", "talk", "command", "discipline", "play"), groups);
+        assertEquals(List.of("warm", "talk", "command", "wear", "discipline", "play"), groups);
+        assertTrue(snapshot.views().get(3).entries().isEmpty());
         var none = WheelSnapshot.build(CareWheel.Mode.FREE, key -> false, key -> null);
         assertTrue(none.views().isEmpty());
     }

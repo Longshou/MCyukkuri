@@ -131,7 +131,7 @@ public final class GuiKit {
         for (int i = 0; i < items.size(); i++) {
             if (i > 0) text.append(" · ");
             text.append(Component.translatable("exam.mcyukkuri.item." + items.get(i).key())).append(" ")
-                    .append(Component.translatable("exam.mcyukkuri.ready." + ExamItem.unpack(packed, i).key()));
+                    .append(Component.translatable("window.mcyukkuri.ready." + ExamItem.unpack(packed, i).key()));
         }
         return text;
     }

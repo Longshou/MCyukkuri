@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.registry;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.interaction.CareLineage;
+import io.github.longshou.mcyukkuri.interaction.PetMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -16,8 +17,10 @@ public final class ModMenus {
                 int target=buffer.readVarInt();
                 boolean cutter=buffer.readBoolean();
                 boolean shop=buffer.readBoolean();
-                boolean readonly=buffer.readBoolean();
-                return new CareMenu(id,inventory,target,cutter,shop,readonly,cutter||shop?null:CareLineage.read(buffer));
+                return new CareMenu(id,inventory,target,cutter,shop);
             }));
+    public static final DeferredHolder<MenuType<?>,MenuType<PetMenu>> PET=MENUS.register("pet",
+            ()->IMenuTypeExtension.create((id,inventory,buffer)->new PetMenu(id,inventory,buffer.readVarInt(),
+                    buffer.readEnum(PetMenu.Page.class),buffer.readBoolean(),CareLineage.read(buffer))));
     private ModMenus(){}
 }

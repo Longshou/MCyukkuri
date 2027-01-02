@@ -83,6 +83,8 @@ public final class StatusLife {
             mood.putFloat("unease", entity.mind().unease());
             mood.putFloat("sweetness", entity.mind().sweetness());
             mood.put("skills", entity.skills().readout());
+            var keeper = entity.pet().owner();
+            if (keeper != null) mood.putUUID("keeper", keeper);
             if (identity != Identity.STOCK) {
                 mood.putInt("needs", entity.life().needWarnings(0).mask());
                 var words = CharacterWords.select(entity.life().personality().temperament());

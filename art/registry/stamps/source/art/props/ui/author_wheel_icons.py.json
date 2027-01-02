@@ -1,0 +1,69 @@
+{
+  "format": 2,
+  "id": "source:art/props/ui/author_wheel_icons.py",
+  "path": "art/props/ui/author_wheel_icons.py",
+  "args": [],
+  "code": {
+    "art/props/ui/author_wheel_icons.py": "8b2a890df627d2a0b31b9866704678ef522cd801"
+  },
+  "inputs": {
+    "files": {
+      "art/props/ui/wheel/adopt.png": "386b68399c0ed9e55d29bc807e5d3b89e3ebf471",
+      "art/props/ui/wheel/allow_eat.png": "fb2dda2a1ae57ab05a4e2ce8d5bf6e47f1b9e71f",
+      "art/props/ui/wheel/ask.png": "68f693415562d0ebe7e6b2e852b70e94b145e079",
+      "art/props/ui/wheel/ask_good.png": "ecd02e30ab0263d2729098fe996f4b056ab0d117",
+      "art/props/ui/wheel/cmd_come.png": "e9bfea6713bbb711655d3052f0b11674e2439182",
+      "art/props/ui/wheel/cmd_follow.png": "60ad29a1a0c94e4fbc9e9371163f4f28e5573a4c",
+      "art/props/ui/wheel/cmd_nest.png": "e41ae6aafb9b013ef6198804d350ce312f357cdb",
+      "art/props/ui/wheel/cmd_point.png": "148594e9befb2a650666d5a11b84f10cd33728ff",
+      "art/props/ui/wheel/cmd_stay.png": "4a20bb05abc85ade159ca8e83f9002a67c8566d4",
+      "art/props/ui/wheel/cold.png": "fb6a05bf2f2ead8b625d7f9353f79bc98a55755e",
+      "art/props/ui/wheel/command.png": "a17050c139d81ff1a2f0fafa0d1cfc8c629afc7d",
+      "art/props/ui/wheel/decline_event.png": "dc45ef7d78760824b4431184eb39287575094eea",
+      "art/props/ui/wheel/discipline.png": "a7c9b85d7b2281046a70a6595928df9fc9e2cd4e",
+      "art/props/ui/wheel/dislike.png": "95aff41ec0d267920f1cf3f9395b8f91ecb153d7",
+      "art/props/ui/wheel/exercise.png": "da225e59b874e3ff20ecc7eadf247e714071d238",
+      "art/props/ui/wheel/flick.png": "72b691aebabf5fd284e9887c8e3a78de6eca2dfa",
+      "art/props/ui/wheel/full_wheel.png": "9e84e82e8a84de0262519bca7f1aa70b2f842e9d",
+      "art/props/ui/wheel/hail.png": "2fb99eb0f816c8de55cfce18ab02d0354f42bab4",
+      "art/props/ui/wheel/lay_down.png": "6761cd4725645c441608be15e5427d5c76f3ad70",
+      "art/props/ui/wheel/lie_command.png": "2d48ccb6fb616a560a0044b77e0c11a3acf677e5",
+      "art/props/ui/wheel/lift.png": "b10d4ac8a073f1773e1c561f7f0262b1cd6088d7",
+      "art/props/ui/wheel/pet.png": "bec765761a8a40db34c2c16c12e62988597602cc",
+      "art/props/ui/wheel/play.png": "1514f14e997ed310470eca88295b294e7ca0d09f",
+      "art/props/ui/wheel/praise.png": "73900f82b291abcc867c5dcfc867f5adb39c2af2",
+      "art/props/ui/wheel/profile.png": "e5c33330f51644f7645e0b13c39e2e068aca1779",
+      "art/props/ui/wheel/question.png": "fe9716971151ea5bc88f011e02d9fc34fe0f07f1",
+      "art/props/ui/wheel/release.png": "fad2759f48f249d4bfb7d29f583c7957bef5f6d8",
+      "art/props/ui/wheel/remove_badge.png": "4afcceecd04867ffb4b31f97aade75cb209623d1",
+      "art/props/ui/wheel/remove_raincoat.png": "88db846320f6c096a9fbd91c250bfe440d030cd0",
+      "art/props/ui/wheel/roll.png": "6761cd4725645c441608be15e5427d5c76f3ad70",
+      "art/props/ui/wheel/rollcall.png": "fd501272a069a41bd9e4a1b48591c3e39719e5ad",
+      "art/props/ui/wheel/rub.png": "566557f9d01ae32052956dc369ee62a94c3c393e",
+      "art/props/ui/wheel/show_rump.png": "d6262a346fc2c7aa1532a90273ab1a362fdb78d8",
+      "art/props/ui/wheel/sing.png": "a1ce1f3050de1d31a72d1bfc6d2f2217075bd3d1",
+      "art/props/ui/wheel/take_accessory.png": "3839295ed900f37f0ee8379a1d602eb8144ac98d",
+      "art/props/ui/wheel/talk.png": "2dfb8f36dee407637b2472c5a2f383dbbe8fdbd7",
+      "art/props/ui/wheel/unwrap.png": "dbf94981f10ff98c6512bb0aa320cf861e35718e",
+      "art/props/ui/wheel/warm.png": "422c645cc1df4787e22ce7e45247e5b72201fe5a",
+      "art/props/ui/wheel/wear.png": "9332ff804ff179e04a90c0b613f35b70d9ba3877",
+      "art/props/ui/wheel/yard.png": "29328ca9a66deb259682c414f5ce9825d9de1a1e"
+    }
+  },
+  "outputs": {
+    "files": {}
+  },
+  "read_patterns": [
+    "art/props/ui/",
+    "src/main/resources/assets/mcyukkuri/textures/gui/"
+  ],
+  "reads": {
+    "buckets": {
+      "art/props/ui/": "986db1f7dff09a21d3a14440aa4d2a37e5a78f223f69e4422bf76a72aab72023",
+      "art/props/ui/wheel/": "17f70ad86f071eda7b07e746c3f852c9c5e483498b750d295f0f16ef4c9b871d",
+      "src/main/resources/assets/mcyukkuri/textures/": "b5e0fa8932aee699aa6ba2a5641edf3fb92fc6576cce7672733c80466d1ee972"
+    }
+  },
+  "listed": {},
+  "producers": {}
+}

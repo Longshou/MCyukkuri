@@ -3,13 +3,12 @@ package io.github.longshou.mcyukkuri.client.capture;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import io.github.longshou.mcyukkuri.badge.BadgeMenu;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
-import io.github.longshou.mcyukkuri.interaction.CareLineage;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
+import io.github.longshou.mcyukkuri.interaction.PetMenu;
 import io.github.longshou.mcyukkuri.pet.exam.ExamMenu;
 import io.github.longshou.mcyukkuri.shop.KeeperMenu;
 import io.github.longshou.mcyukkuri.shop.ShopMenu;
@@ -19,7 +18,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -63,7 +61,7 @@ final class CaptureScreen {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             switch (kind) {
-                case "care", "care_inspect", "care_observe", "care_lineage" -> {
+                case "care" -> {
                     var yukkuri = (YukkuriEntity) actor;
                     InteractionDispatch.openCare(player, yukkuri);
                     LogUtils.getLogger().info(
@@ -82,7 +80,10 @@ final class CaptureScreen {
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
                     InteractionDispatch.openCutter(player, (YukkuriEntity) actor);
                 }
-                case "badge" -> BadgeMenu.open(player, (YukkuriEntity) actor);
+                case "window_status", "window_inspect" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.STATUS, false);
+                case "window_skills" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.SKILLS, false);
+                case "window_rules" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.RULES, false);
+                case "window_family" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.FAMILY, false);
                 case "shop" -> ShopMenu.open(player, (HumanNpc) actor);
                 case "exam" -> ExamMenu.open(player, (HumanNpc) actor);
                 case "keeper" -> KeeperMenu.open(player, (HumanNpc) actor);
@@ -120,12 +121,7 @@ final class CaptureScreen {
         } else if (mc.screen instanceof AbstractContainerScreen<?> screen && matches(screen)) {
             mc.getToasts().clear();
             int before = inspectionStep;
-            if (kind.equals("care_inspect")) exerciseInspection(screen, tick);
-            if (inspectionStep == 0 && kind.equals("care_observe")) inspectionStep++; // the profile window opens on the observe page
-            if (inspectionStep == 0 && kind.equals("care_lineage")) {
-                click(screen, "lineage");
-                inspectionStep++;
-            }
+            if (kind.equals("window_inspect")) exerciseInspection(screen, tick);
             hover = kind.equals("care") && tick >= HOVER_TICK;
             // Input is dispatched after the frame rendered. The next frame shows its result.
             return inspectionStep == before;
@@ -134,45 +130,32 @@ final class CaptureScreen {
         return false;
     }
 
+    /** The pet window's model: turned and drawn closer, then put back by a double click. */
     private void exerciseInspection(AbstractContainerScreen<?> screen, long tick) {
-        if (inspectionStep == 0) {
-            // the profile window opens on the observe page: nothing to click
-        } else if (inspectionStep == 1 && tick >= 88) {
-            var tab = widget(screen, "observe");
-            double x = tab.getX() + 25, y = tab.getY() + tab.getHeight() + 24;
+        double x = screen.getGuiLeft() + 40, y = screen.getGuiTop() + 70;
+        if (inspectionStep == 0 && tick >= 88) {
             if (!screen.mouseClicked(x, y, 0) || !screen.mouseDragged(x + 48, y + 8, 0, 48, 8)
                     || !screen.mouseReleased(x + 48, y + 8, 0) || !screen.mouseScrolled(x, y, 0, 2)) {
-                throw new IllegalStateException("Care inspection did not handle orbit and zoom input");
+                throw new IllegalStateException("The pet window did not handle orbit and zoom input");
             }
-        } else if (inspectionStep == 2 && tick >= 114) {
-            click(screen, "reset");
+        } else if (inspectionStep == 1 && tick >= 114) {
+            for (int press = 0; press < 2; press++) {
+                screen.mouseClicked(x, y, 0);
+                screen.mouseReleased(x, y, 0);
+            }
         } else {
             return;
         }
         inspectionStep++;
     }
 
-    private static AbstractWidget widget(AbstractContainerScreen<?> screen, String key) {
-        Component label = Component.translatable(CareLineage.KEY + key);
-        for (var child : screen.children()) {
-            if (child instanceof AbstractWidget widget && widget.getMessage().equals(label)) return widget;
-        }
-        throw new IllegalStateException("Missing care widget " + label);
-    }
-
-    private static void click(AbstractContainerScreen<?> screen, String key) {
-        var widget = widget(screen, key);
-        double x = widget.getX() + widget.getWidth() / 2.0, y = widget.getY() + widget.getHeight() / 2.0;
-        if (!screen.mouseClicked(x, y, 0)) throw new IllegalStateException("Care widget did not handle click: " + widget.getMessage());
-        screen.mouseReleased(x, y, 0);
-    }
-
     private boolean matches(AbstractContainerScreen<?> screen) {
         var menu = screen.getMenu();
         return switch (kind) {
-            case "care", "care_busy", "care_inspect", "care_observe", "care_lineage", "cutter" ->
-                    menu instanceof CareMenu care && care.cutter() == kind.equals("cutter");
-            case "badge" -> menu instanceof BadgeMenu;
+            // The care opener gives a pet its window and a shop's stock its card.
+            case "care", "care_busy" -> menu instanceof PetMenu || menu instanceof CareMenu care && !care.cutter();
+            case "cutter" -> menu instanceof CareMenu care && care.cutter();
+            case "window_status", "window_inspect", "window_skills", "window_rules", "window_family" -> menu instanceof PetMenu;
             case "shop" -> menu instanceof ShopMenu;
             case "exam" -> menu instanceof ExamMenu;
             case "keeper" -> menu instanceof KeeperMenu;

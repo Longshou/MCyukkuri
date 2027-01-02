@@ -12,7 +12,8 @@ Windows locally (Linux runs via `scripts/colab_capture.py`). Reuses the installe
 Java only) in main `.local/captures/<run>/`, holding `.local/captures/capture.lock` and one machine-wide smoke slot.
 Writes per-view PNGs, tick-labelled contact sheets, `frames.json` (`gameTime`, `poseFrame`; read in recorded order
 since client clocks can step back), `pose.jsonl` + `.json.gz` mesh evidence, and `capture_readout` summaries.
-Screen kinds include `care`, `care_observe`, `care_lineage`, `care_inspect`, `magnifier` (run `--help` for full list).
+Screen kinds include `care`, `window_status`, `window_skills`, `window_inspect`, `magnifier` (run `--help` for full list);
+the pet window kinds (`window_*`) are captured as the scene's scripted owner.
 Scene `vantage=(dx,dz,yaw[,pitch])` or 5-tuple `(dx,dz,dy,yaw,pitch)` (default pitch 20°); `capture.views` supports
 `follow`, `offset`, `look_at`, `position` and `criteria`. In-client `/museumcapture shot|sequence` works when enabled.
 """
@@ -41,8 +42,8 @@ from capture_readout import postprocess, select_frames, geometry_report
 from PIL import Image, ImageDraw
 
 server = smoke.server
-SCREENS = ('care', 'care_busy', 'care_inspect', 'care_observe', 'care_lineage', 'cutter',
-           'human', 'shop', 'exam', 'badge', 'keeper', 'magnifier')
+SCREENS = ('care', 'care_busy', 'window_status', 'window_inspect', 'window_skills', 'window_rules', 'window_family', 'cutter',
+           'human', 'shop', 'exam', 'keeper', 'magnifier')
 # A lockstep capture is as slow as its scene is busy, so wall time alone never fails it: it fails when no file under the
 # capture output has changed for STALL_S (a hung client), or, as a safety net only, past a generous cap of CAP_TICK_S per tick.
 STALL_S = 600.0
@@ -134,7 +135,7 @@ def capture_ticks(capture):
 OPERATOR = ('MuseumOperator', '2d4c71922a6d4da49f94c82721b9de87')
 
 
-def client_command(runtime, java, instance, mod, output, size, first_person=False):
+def client_command(runtime, java, instance, mod, output, size, first_person=False, as_owner=False):
     width, height = size
     vm = [arg for arg in server.read_args_file(runtime / 'clientRunVmArgs.txt')
           if not arg.startswith('-Dneoforge.enableGameTest')]
@@ -146,7 +147,7 @@ def client_command(runtime, java, instance, mod, output, size, first_person=Fals
             '-Dmcyukkuri.capture=true', f'-Dmcyukkuri.capture.output={output}',
             *(['-Dmcyukkuri.capture.first=true'] if first_person else []),
             'net.neoforged.devlaunch.Main'] + prog + ['--mixin', 'mcyukkuri.capture.mixins.json',
-            *(['--username', OPERATOR[0], '--uuid', OPERATOR[1]] if first_person else ['--username', 'CapturePlayer']), '--width', str(width), '--height', str(height),
+            *(['--username', OPERATOR[0], '--uuid', OPERATOR[1]] if first_person or as_owner else ['--username', 'CapturePlayer']), '--width', str(width), '--height', str(height),
             '--quickPlaySingleplayer', 'MCyukkuri-Museum'])
 
 
@@ -400,7 +401,7 @@ def capture(parser, args):
             args.sample_window[0], args.sample_window[1] + 1, args.sample_window[2]))
         if args.screen:
             ticks = [64, 86] if settings['screen'] == 'care' else [76]
-            if settings['screen'] == 'care_inspect':
+            if settings['screen'] == 'window_inspect':
                 ticks = [76, 102, 128]
             if 'magnifier_distance' in settings:
                 # Press at tick 70, release at 92. Sample both ends of the zoom transition.
@@ -417,7 +418,8 @@ def capture(parser, args):
         dirty=bool(subprocess.check_output(['git', '-C', str(source), 'status', '--porcelain'])),
         scenes=scene_ids, screens=args.screen, gui_scale=args.gui_scale, lang=args.lang, size=args.size, smoke_commands=args.smoke_commands,
         magnifier_distances=args.magnifier_distances, vantage=args.vantage, self_check=True), indent=2), encoding='utf-8')
-    command = client_command(runtime, java, instance, mod, output, args.size)
+    command = client_command(runtime, java, instance, mod, output, args.size,
+                             as_owner=any(kind.startswith('window_') for _, kind, _ in args.screen or ()))
     if os.name != 'nt' and os.environ.get('MCY_CLIENT_WRAPPER'):
         command = shlex.split(os.environ['MCY_CLIENT_WRAPPER']) + command
     server.wait_closed(not args.no_wait)

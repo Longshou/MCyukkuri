@@ -12,7 +12,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.badge.BadgeItem;
-import io.github.longshou.mcyukkuri.badge.BadgeMenu;
 import io.github.longshou.mcyukkuri.body.BodyPart;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -31,6 +30,7 @@ import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
+import io.github.longshou.mcyukkuri.interaction.PetMenu;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
 import io.github.longshou.mcyukkuri.play.RollingToyEntity;
@@ -362,7 +362,7 @@ public final class ScenarioCommands {
                         .then(Commands.argument("staff", EntityArgument.entity()).executes(ScenarioCommands::shopRentalClick)))
                 .then(Commands.literal("badge_lesson_click").requires(source -> source.hasPermission(2))
                         .then(Commands.argument("target", EntityArgument.entity())
-                                .executes(c -> badgeButtonClick(c, BadgeMenu.ButtonId.LESSON_START))
+                                .executes(c -> badgeButtonClick(c, PetMenu.LESSON_BUTTON))
                                 .then(Commands.argument("button", IntegerArgumentType.integer(0))
                                         .executes(c -> badgeButtonClick(c, IntegerArgumentType.getInteger(c, "button"))))))
                 .then(Commands.literal("exam_counter").requires(source -> source.hasPermission(2))
@@ -1059,7 +1059,7 @@ public final class ScenarioCommands {
         if (c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer player)
                 || !(EntityArgument.getEntity(c, "target") instanceof YukkuriEntity pet)) return 0;
         // FakePlayer cannot open a network menu: a button of the handbook's server container.
-        var menu = new BadgeMenu(0, player.getInventory(), pet.getId());
+        var menu = new PetMenu(0, player.getInventory(), pet.getId(), PetMenu.Page.SKILLS, false);
         return menu.clickMenuButton(player, button) ? 1 : 0;
     }
 
@@ -1133,7 +1133,7 @@ public final class ScenarioCommands {
             }
             if (action.shears()) {
                 var site = action.sterilizes() ? SterilizationTarget.pick(player, target) : SterilizationSite.Site.NONE;
-                var menu = new CareMenu(0, player.getInventory(), target.getId(), true, false, false, null, site);
+                var menu = new CareMenu(0, player.getInventory(), target.getId(), true, false, site);
                 if (OperatorHands.firstPerson() && action.sterilizes() && present instanceof ServerPlayer
                         && (menu.actions() & (1L << action.id())) != 0) {
                     OperatorHands.cut(target, action == CareAction.STERILIZE_STALK ? "stalk" : "belly");

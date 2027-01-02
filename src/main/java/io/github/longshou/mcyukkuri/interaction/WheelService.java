@@ -1,9 +1,11 @@
 package io.github.longshou.mcyukkuri.interaction;
 
+import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.network.WheelPayload;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.PetWords;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
 import io.github.longshou.mcyukkuri.social.GreetingReflex;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -210,7 +212,30 @@ public final class WheelService {
                 key -> {
                     String now = actsAs(player, target, key);
                     return now.equals(key) ? "" : now;
-                }, command::equals);
+                }, command::equals, key -> unlearned(player, target, key), about(player, target, command));
+    }
+
+    /** An own pet's action that asks for a skill it has not learned: still offered where it is, and marked. */
+    private static boolean unlearned(Player player, YukkuriEntity target, String key) {
+        if (role(player, target) != CareWheel.Mode.PET) return false;
+        return switch (key) {
+            case "cmd_point" -> target.skills().grade(Ability.READ_HAND) == 0;
+            case "lie_command", "show_rump" -> !target.life().personality().knowsWait();
+            default -> false;
+        };
+    }
+
+    /** Whose it is and how it is: closeness, the most pressing need and the command under way; the first and last are the owner's alone. */
+    private static WheelSnapshot.About about(Player player, YukkuriEntity target, String command) {
+        var role = role(player, target);
+        String whose = role == CareWheel.Mode.PET ? "wheel.mcyukkuri.whose.own" : role == CareWheel.Mode.OTHER ? "wheel.mcyukkuri.whose.other"
+                : target.status().identity().translationKey();
+        var state = new ArrayList<String>();
+        if (role == CareWheel.Mode.PET) state.add(PetWords.closeness(target.life().personality().trust(player.getUUID())));
+        var needs = target.life().needWarnings(0);
+        if (needs.strongest() != null) state.add(PetWords.need(needs.strongest(), needs.severity()));
+        if (!command.isEmpty()) state.add("wheel.mcyukkuri.doing." + command);
+        return new WheelSnapshot.About(whose, List.copyOf(state));
     }
 
     private static String refusal(Player player, YukkuriEntity target, String key) {

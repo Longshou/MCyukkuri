@@ -192,6 +192,8 @@ TABLE += [exporter('source:'+p, p, [Path(p).parent.as_posix()+'/']) for p in [
 SHOP_UI = 'art/props/ui/author_shop_ui.py'
 TABLE.append(exporter('source:'+SHOP_UI, SHOP_UI, ['art/props/ui/', 'art/props/badges/author_badges.py', 'art/props/badges/badge_handbook.png'],
              note='Writes the shop/menu GUI atlas and its runtime copy.'))
+WHEEL_ICONS = 'art/props/ui/author_wheel_icons.py'
+TABLE.append(exporter('source:'+WHEEL_ICONS, WHEEL_ICONS, ['art/props/ui/wheel/'], note='Care wheel icons and their runtime copies.'))
 # Junk headwear: three props seated on every runtime form with its accessory hidden, plus the item icon.
 JUNK_HEADWEAR = 'art/props/junk-headwear/build.py'
 TABLE.append(exporter('source:'+JUNK_HEADWEAR, JUNK_HEADWEAR, [

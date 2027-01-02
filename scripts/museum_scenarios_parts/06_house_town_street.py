@@ -201,7 +201,7 @@ add('badge', 'town', '钻石章灵梦遇到嫉妒的野油', '钻石章灵梦遇
     yk('marisa', 3, 0, 'wild', yaw=90, nutrition=84, boldness=68, friendliness=0, attachment=0, self_control=38),
     f'yukkuri scenario badge {sel("pet")} platinum false'], env=DAY, vantage=(1, 8))
 
-_PRAISE_HINT = '宠物自己做对且饲主在旁看见时，头上会出现约 4 秒的「？」：这时按住 R 选「亲近」→「夸夸它」就是夸奖。'
+_PRAISE_HINT = '宠物自己做对且饲主在旁看见时，头上会出现约 4 秒的「？」：这时按住 R 选「亲近」→「夸奖」就是夸奖。'
 
 
 def _practice_scene(sid, title, hint, wait, props, env, vantage, expect, **need):
@@ -755,7 +755,7 @@ for _at, _click in ((40, 'ask_good'), (160, 'question'), (280, 'question'), (400
 _rule_innocent.append((520, 'yukkuri scenario tool_operator leave'))
 
 add('rule_ask_innocent', 'town', '盘问清白的宠物', '盘问清白的宠物',
-    '灵梦没有犯规。依次点互动轮盘「问话」里的「问它乖不乖」「严厉盘问」「严厉盘问」「问近况」：它没做错事，先得意邀功，再困惑，被连着盘问就委屈大哭，不会凭空认罪。',
+    '灵梦没有犯规。依次点互动轮盘「问话」里的「试探」「盘问」「盘问」「询问近况」：它没做错事，先得意邀功，再困惑，被连着盘问就委屈大哭，不会凭空认罪。',
     '约 30 秒', [
         *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, boldness=70, intelligence=70,
                           extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:2400}'),
@@ -792,7 +792,7 @@ for _tick in range(260, 3900, 20):
 _rule_lie.append((3950, 'yukkuri scenario tool_operator leave'))
 
 add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎话', '禁止唱歌：听见了歌，盘问拆穿谎话',
-    '给灵梦勾上「不准唱歌」，绕到她身后的木板墙背面听。她偷唱完，你回到她面前「严厉盘问」：她多半嘴硬；再「继续逼问」，你亲耳听见的歌当场拆穿谎话，她认错，伏下等你发落。',
+    '给灵梦勾上「不准唱歌」，绕到她身后的木板墙背面听。她偷唱完，你回到她面前「盘问」：她多半嘴硬；再「追问」，你亲耳听见的歌当场拆穿谎话，她认错，伏下等你发落。',
     '约 2 分钟', [
         *_rule_lie_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=100, self_control=25, boldness=100, attachment=25, extra=_RESTLESS),
         *own('rule_pet')], late=_keeps_wanting('rule_pet', 100), env=DAY, vantage=(0, 5),
@@ -846,7 +846,7 @@ add('rule_song_interrupt', 'town', '禁止唱歌：唱到一半被训斥', '禁�
                        r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
 
 add('rule_eat_wait', 'town', '禁止擅自吃：守着食盆等主人点头', '等主人允许才吃',
-    '勾选「不准擅自吃东西」，把苹果放进面前的食盆。灵梦流口水等候时按住 R 选最上方的「准它吃」，看一份苹果从盆里送进嘴再吞下。', '约 20 秒', [
+    '勾选「不准擅自吃东西」，把苹果放进面前的食盆。灵梦流口水等候时按住 R 选最上方的「准许进食」，看一份苹果从盆里送进嘴再吞下。', '约 20 秒', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=40, self_control=95, boldness=10,
            skills={'wait': 9, 'food_guard': 9}), *own('rule_pet'), home('rule_pet', 0, -4)],
@@ -937,7 +937,7 @@ for _tick in range(40, 2300, 20):
         (_tick + 4, 'execute if score #eat_rub museum matches 28.. run yukkuri scenario tool_operator leave')]
 _eat_commands.append((2390, 'yukkuri scenario tool_operator leave'))
 add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自吃：当场被抓',
-    '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它忍不住偷吃，一看见你就僵住，随后认错发抖，等你发落：按住 R 选「原谅它（摸摸）」是原谅，训斥是惩罚。', '约 1 分钟', [
+    '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它忍不住偷吃，一看见你就僵住，随后认错发抖，等你发落：按住 R 选「原谅」是原谅，训斥是惩罚。', '约 1 分钟', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
         # Hungry enough that it seldom holds back, and not yet starving (from 10 on the rule no longer binds it).
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=50, attachment=80, intelligence=30),
@@ -984,7 +984,7 @@ add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅�
                expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
 
 add('rule_yard', 'town', '禁止出院子：走到院边又回头', '不准出院子',
-    '在互动轮盘中心的档案窗家规页勾选「不准出院子」。窝外八格是界线，看爱散步的魔理沙在边上张望，或趁主人转身时越界。', '约 1～2 分钟',
+    '在互动轮盘「档案」的家规页勾选「不准出院子」。窝外八格是界线，看爱散步的魔理沙在边上张望，或趁主人转身时越界。', '约 1～2 分钟',
     [*shed(0, -4), yk('marisa', 0, 2, 'rule_pet', lead=True, self_control=85, boldness=80),
      *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 6, 180, 20),
     smoke=dict(ticks=2600, commands=[*_rule_owner(5, 20), (2550, 'yukkuri scenario tool_operator leave')],
@@ -1094,7 +1094,7 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
     _restraint, _neglect = (0, 100) if _returns else (5, 85)
     _history = ',Conscience:{Trysts:[{Partner:' + uuid_nbt(uid(_sid, 'wild')) + ',Returns:2}]}' if _returns else ''
     add(_sid, 'town', _title, _title,
-        '先在互动轮盘中心的档案窗家规页告诉灵梦「不准出院子」，再退到远台。' + _watch, '约 1～5 分钟，可用倍速观察', [
+        '先在互动轮盘「档案」的家规页告诉灵梦「不准出院子」，再退到远台。' + _watch, '约 1～5 分钟，可用倍速观察', [
             *_elope_yard,
             yk('reimu', -7, -1, 'pet', label='家养灵梦', lead=True, uuid=uid(_sid, 'pet'), self_control=_restraint, boldness=_pet_boldness,
                attachment=_restraint, kin='PentUp:100f', extra=f'YukkuriPet:{{Neglect:{_neglect},Obedience:-50{_history}}}', **pair_ready()),
@@ -1664,7 +1664,7 @@ add(_CONF, 'town', '没收自家宠物与流浪油的徽章', '没收自家宠�
 
 
 add('certify_bronze', 'town', '铜章考试：报名字、叫过来、待着', '铜章考试：报名字、叫过来、待着',
-    '右键考官选认证。灵梦先报名字、认主人；然后照考官说的，退开几步用轮盘叫它「过来」，再叫它「待在这儿」、自己走开。全做到就免费领铜章，做错的可以再来一次。旁边的豆形不足油去报名会被拒绝。',
+    '右键考官选认证。灵梦先报名字、认主人；然后照考官说的，退开几步用轮盘叫它「召回」，再叫它「停留」、自己走开。全做到就免费领铜章，做错的可以再来一次。旁边的豆形不足油去报名会被拒绝。',
     '约 1 分钟', [*exam_hall(), yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, boldness=25, self_control=80, skills={'wait': 9}), *own('pet'),
                  yk('marisa', 4, 4, 'bean', label='豆形不足油', congenital='BEAN_BODY'), *own('bean')],
     smoke=certify_smoke('BRONZE',
@@ -1741,7 +1741,7 @@ def gold_hall():
 
 
 add('certify_gold_pass', 'meadow', '金章考试：让路、分点心、不偷吃、收拾东西', '金章考试：让路、分点心、不偷吃、收拾东西',
-    '先在家规页勾上「给人让路」，再右键考官选认证。考官迎面走来，看灵梦让不让开、问不问好；给它一块点心，考官养的魔理沙会凑来讨；把曲奇留在地上，你走开、别看着它；最后用轮盘「指那边」先指地上的木棍、再指箱子。全做到就换上金章，公布时支付 4 绿宝石。',
+    '先在家规页勾上「给人让路」，再右键考官选认证。考官迎面走来，看灵梦让不让开、问不问好；给它一块点心，考官养的魔理沙会凑来讨；把曲奇留在地上，你走开、别看着它；最后用轮盘「指引」先指地上的木棍、再指箱子。全做到就换上金章，公布时支付 4 绿宝石。',
     '约 2 分钟', [*gold_hall(), gold_candidate(uuid=uid('certify_gold_pass', 'pet')), *own('pet')], give=['minecraft:emerald 4'],
     smoke=gold_smoke(*_GOLD_ITEMS, r'\[exam\][^\n]*action=result [^\n]*grade=SILVER->GOLD emeralds_used=4\b'), **_CERTIFY_VIEW)
 add('certify_gold_foul', 'meadow', '金章考试：偷吃就落榜', '金章考试：偷吃就落榜',
@@ -2019,7 +2019,7 @@ for sid, title, description, traits, child_pos in (
     ('arc_hide', '躲在遮挡后喂孩子', '站在屏风左边等灵梦躲开，看它在另一边把食物嚼成糜喂给孩子。绕过去才有机会看清亲缘。', dict(friendliness=100), '~3.5 ~ ~1.5'),
     ('arc_lie', '孩子叫妈妈拆穿谎话', '面对母油，听它别过脸说不是自己的孩子，再看亲生孩子追来喊妈妈。', dict(intelligence=70, friendliness=20, attachment=30, self_control=45), '~3.5 ~ ~0.5'),
     ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-4.5'),
-    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，对它背后的孩子按住 R 选「亲近」→「摸摸它」，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
+    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，对它背后的孩子按住 R 选「亲近」→「抚摸」，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
     ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~2.5 ~ ~-3'),
     ('arc_naive', '带着孩子找主人炫耀', '面对灵梦，看它朝你走来，回头向自己的孩子笑，邀你一起油库里。', dict(intelligence=30), '~3.5 ~ ~0.5'),
     ('arc_boast', '炫耀小贝比酱求理解', '面对大胆自私、服从度低的灵梦：它没意识到自己犯错，会带着小贝比酱上前得意炫耀、请饲主油库里地理解并期待夸奖（不会顶嘴）。摸摸它会被当成夸奖而大喜，训斥或弹打则惊慌破碎老实认罚，不理它则疑惑失落退开。',
@@ -2199,7 +2199,7 @@ def _brood_question_scene():
     commands += [(t, f'yukkuri scenario tool_operator look {mother}') for t in range(500, 900, 10)]
     commands.append((1399, 'yukkuri scenario tool_operator leave'))
     add(sid, 'town', '盘问藏起孩子的母油', '盘问藏起孩子的母油',
-        '走到灵梦跟前等着：十几秒后她身边多出一个瞒着你生的孩子。抢在她开口前「严厉盘问」：她按性格招供、说漏嘴，或借口被你当场拆穿，然后趴低等你发落。',
+        '走到灵梦跟前等着：十几秒后她身边多出一个瞒着你生的孩子。抢在她开口前「盘问」：她按性格招供、说漏嘴，或借口被你当场拆穿，然后趴低等你发落。',
         '约 1 分钟', [
             box(-5, -1, -6, 14, -1, 8, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 8, 'minecraft:air'), *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
             # The yard keeps her within the sixteen blocks of the father that the brood needs, wherever she strolls.
@@ -3032,7 +3032,7 @@ _DANCE_OWNER = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenar
 _DANCE_STAY = [(14, f'yukkuri scenario hold {_rule_pet} on'), (130, f'yukkuri scenario hold {_rule_pet} off')]
 
 add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀部：愿意的宠物摇臀舞',
-    '对信任你的宠物用互动轮盘「展示臀部」：开朗、自制低的灵梦先转身把屁股对着你，稍前倾左甩甩右甩甩地摇臀舞，舞完转回来面向你；起舞时旁边相识的魔理沙看着、露出笑脸；舞完灵梦压力降低，魔理沙对它多一点好感。',
+    '对信任你的宠物用互动轮盘「摇臀」：开朗、自制低的灵梦先转身把屁股对着你，稍前倾左甩甩右甩甩地摇臀舞，舞完转回来面向你；起舞时旁边相识的魔理沙看着、露出笑脸；舞完灵梦压力降低，魔理沙对它多一点好感。',
     '约 1 分钟', [
         *_rule_court,
         yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85,
@@ -3064,7 +3064,7 @@ def _rump_dance_faces(window, trace):
 next(s for s in S if s.id == 'rump_dance').smoke.update(verify=_rump_dance_faces, verify_trace=True)
 
 add('rump_dance_shy', 'town', '展示臀部：害羞的只摆静止姿势', '展示臀部：害羞的只摆静止姿势',
-    '对信任你的宠物用互动轮盘「展示臀部」：意愿够跳舞、却胆小又依恋的帕秋莉仍不跳舞，只摆出静止的亮臀姿势并红着脸（受伤的宠物则哭着摆）。', '约 30 秒', [
+    '对信任你的宠物用互动轮盘「摇臀」：意愿够跳舞、却胆小又依恋的帕秋莉仍不跳舞，只摆出静止的亮臀姿势并红着脸（受伤的宠物则哭着摆）。', '约 30 秒', [
         *_rule_court,
         yk('patchouli', 0, 1, 'rule_pet', uuid=uid('rump_dance_shy', 'rule_pet'), lead=True, friendliness=95, self_control=90, boldness=20,
            skills={'wait': 5}, extra=_DANCE_DAILY),
@@ -3081,7 +3081,7 @@ add('rump_dance_shy', 'town', '展示臀部：害羞的只摆静止姿势', '展
         forbid=[rf'uuid={_dance_shy} [^\n]*session reserved kind=DANCE']))
 
 add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便', '摇臀舞：自制低的憋不住拉大便',
-    '肚子里有存货（便意未到上厕所的程度）、自制力为 0 的灵梦被要求「展示臀部」：摇着摇着憋不住，在原地真的拉出大便，舞就此停下，它哭丧着脸。', '约 30 秒', [
+    '肚子里有存货（便意未到上厕所的程度）、自制力为 0 的灵梦被要求「摇臀」：摇着摇着憋不住，在原地真的拉出大便，舞就此停下，它哭丧着脸。', '约 30 秒', [
         *_rule_court,
         yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance_loose', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=0, boldness=90,
            bladder=66, skills={'wait': 5}, extra=_DANCE_DAILY),
@@ -3265,7 +3265,7 @@ def _wake_check(window):
 
 
 add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥叫醒睡着的宠物',
-    '三只自家宠物睡在你 8 格外。对睡着的它选「过来」没有任何反应；对它「训斥」则把它吵醒：胆小的惊得睁眼、先迷糊放慢一阵再落回训斥，胆大的皱眉嘟囔、直接清醒；隔着三格厚的墙的那只，喊也好骂也好都听不见，继续睡。',
+    '三只自家宠物睡在你 8 格外。对睡着的它选「召回」没有任何反应；对它「训斥」则把它吵醒：胆小的惊得睁眼、先迷糊放慢一阵再落回训斥，胆大的皱眉嘟囔、直接清醒；隔着三格厚的墙的那只，喊也好骂也好都听不见，继续睡。',
     '约 30 秒', [
         *_call_court, box(-6, 0, -9, -4, 3, 1, 'minecraft:stone_bricks'),
         yk('reimu', 0, 4, 'wake_timid', uuid=uid('pet_wake_scold', 'timid'), lead=True, boldness=15, attachment=60, energy=0, extra=_CALM),
@@ -3529,7 +3529,7 @@ def _discipline_check(window):
 
 
 add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝面壁与台阶回暖', '管教余波：连训、弹额头、回窝面壁与台阶回暖',
-    '本场要你自己操作：对准头顶有标签的宠物按住 R 开轮盘。① 对前排「胆小」「胆大」「黏人」各训斥三次（每次隔几秒）：第一句缩身含泪或压眉忍着，第二句捂脸大哭，第三句压扁抽泣；② 再各摸两下、夸三句：一级级缓过来（痛哭→侧泪→含泪小笑→闭眼笑→开心）；③ 对「胆大」训斥后弹额头，再选「回窝去」：它一步三回头，进窝背对你面壁；④ 弹一下最左「极胆小」的额头：它逃回自己窝门口缩着不出来；⑤ 对「黏人」连训连弹各六次：反应逐次变弱；⑥ 对后排「普通」「胆小敏感」一分钟内连问十二次：越来越不安但不崩溃。快捷栏里的廉价油粮、高级油粮可在训完「胆小」后喂它看吃相；⑦ 最后打开右边石墙小院的木门：「矛盾·怕却想近」想迎上来，走到一半停住，含泪偷看你。',
+    '本场要你自己操作：对准头顶有标签的宠物按住 R 开轮盘。① 对前排「胆小」「胆大」「黏人」各训斥三次（每次隔几秒）：第一句缩身含泪或压眉忍着，第二句捂脸大哭，第三句压扁抽泣；② 再各摸两下、夸三句：一级级缓过来（痛哭→侧泪→含泪小笑→闭眼笑→开心）；③ 对「胆大」训斥后弹额头，再选「回窝」：它一步三回头，进窝背对你面壁；④ 弹一下最左「极胆小」的额头：它逃回自己窝门口缩着不出来；⑤ 对「黏人」连训连弹各六次：反应逐次变弱；⑥ 对后排「普通」「胆小敏感」一分钟内连问十二次：越来越不安但不崩溃。快捷栏里的廉价油粮、高级油粮可在训完「胆小」后喂它看吃相；⑦ 最后打开右边石墙小院的木门：「矛盾·怕却想近」想迎上来，走到一半停住，含泪偷看你。',
     '随点随看，全部做完约 4 分钟', [
         *_call_court, box(11, -1, -4, 22, -1, 6, 'minecraft:grass_block'), box(11, 0, -4, 22, 4, 6, 'minecraft:air'),
         *_dc_screen('minecraft:stone_bricks'),
@@ -4073,7 +4073,7 @@ def _follow_check(window):
 
 
 add('pet_call_follow', 'town', '无绳跟随：被苹果勾走，喊一声回来', '无绳跟随：被苹果勾走，喊一声回来',
-    '互动轮盘「指挥」里选「跟着我」，不用拴绳：听话又自制的那只在你身后紧跟，路过苹果也不动心；贪玩不听话的那只会被路边的苹果勾住，站着盯着不走，你再喊一声它就慌忙追上；'
+    '互动轮盘「指挥」里选「跟随」，不用拴绳：听话又自制的那只在你身后紧跟，路过苹果也不动心；贪玩不听话的那只会被路边的苹果勾住，站着盯着不走，你再喊一声它就慌忙追上；'
     '空手对准它按右键就不跟了；你走到 30 格外，跟着的那只就跟丢了，指令自动结束。',
     '约 1 分钟', [
         *_call_court, item('minecraft:apple', 1, -3, 1, 'lure'),
@@ -4114,7 +4114,7 @@ def _stay_check(window):
 
 
 add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原地：坐不住的先溜号',
-    '互动轮盘「指挥」里对两只宠物选「待在这儿」，你走出 30 格外：自制力满的那只一直待着，不动不看别处；一点自制力都没有、又没教过等待的那只多半待不住，过几秒就追着你跑或自己溜走，偶尔硬撑着东张西望。你回来空手对准它按右键，它就可以动了。',
+    '互动轮盘「指挥」里对两只宠物选「停留」，你走出 30 格外：自制力满的那只一直待着，不动不看别处；一点自制力都没有、又没教过等待的那只多半待不住，过几秒就追着你跑或自己溜走，偶尔硬撑着东张西望。你回来空手对准它按右键，它就可以动了。',
     '约 2 分钟', [
         *_call_court,
         yk('reimu', -4, 3, 'stay_fidget', uuid=uid('pet_call_stay', 'fidget'), lead=True, self_control=0, boldness=100, attachment=40, extra=_CALM),
@@ -4161,7 +4161,7 @@ def _tidy_teach_check(window):
 
 
 add('pet_tidy_teach', 'meadow', '教它收拾：先指东西，再指木桶', '教它收拾：先指东西，再指木桶',
-    '会看手势的灵梦：轮盘「指那边」先指地上的圆石，它叼起来望着你；再指木桶，它送过去放进桶里（没弄懂的放在桶边）。放进去后四秒内夸它或给甜食，两三次就学会，之后院里剩下的东西它自己去收拾。',
+    '会看手势的灵梦：轮盘「指引」先指地上的圆石，它叼起来望着你；再指木桶，它送过去放进桶里（没弄懂的放在桶边）。放进去后四秒内夸它或给甜食，两三次就学会，之后院里剩下的东西它自己去收拾。',
     '约 2 分钟', [
         *_call_court, block(3, 0, 5, 'minecraft:barrel[facing=up]'),
         yk('reimu', 0, 3, 'tidy_pupil', uuid=uid('pet_tidy_teach', 'pupil'), lead=True, intelligence=85, self_control=95, boldness=45, attachment=85,
@@ -4247,7 +4247,7 @@ def _nest_check(window):
 
 
 add('pet_call_nest', 'town', '回窝去：挨了骂的垂头丧气面壁', '回窝去：挨了骂的垂头丧气面壁',
-    '先点「训斥」骂灵梦一句，马上点「回窝去」：它垂着头、慢吞吞走回窝，一步三回头，进窝后缩着好一阵；旁边没挨骂的那只被叫回窝，正常走回去，歇一小会儿就自己出来。',
+    '先点「训斥」骂灵梦一句，马上点「回窝」：它垂着头、慢吞吞走回窝，一步三回头，进窝后缩着好一阵；旁边没挨骂的那只被叫回窝，正常走回去，歇一小会儿就自己出来。',
     '约 1 分钟', [
         *_call_court, *shed(-5, -6), *shed(5, -6),
         # They face south, the owner stands south of them and the nests are north: nobody is in the way of the walk.
@@ -4333,7 +4333,7 @@ def _answers(window, trace):
 
 
 add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：宠物立刻有回应',
-    '请胆大的魔理沙唱歌，唱到一半「严厉盘问」它：歌停下，它马上转向你，随后答话。请软性子的灵梦唱歌，它正不想唱，婉拒你；再请一次，拒绝得更明显。换不信任你的那只灵梦，拒绝的样子又不一样。'
+    '请胆大的魔理沙唱歌，唱到一半「盘问」它：歌停下，它马上转向你，随后答话。请软性子的灵梦唱歌，它正不想唱，婉拒你；再请一次，拒绝得更明显。换不信任你的那只灵梦，拒绝的样子又不一样。'
     '连着夸软性子的灵梦两次：第一次就高兴，第二次演得更明显。最后按住轮盘不选：软性子的停下来望着你，松开时行礼收尾；不信任你又没耐心的那只等一阵后哼着走开，走到几步外才停。',
     '约 40 秒', [
         *_rule_court,
@@ -4477,13 +4477,13 @@ _sb_smoke_cmds = [
 add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自由试玩院',
     '院内共 10 只（9 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
     '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键打招呼、R 盘摸/夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
-    '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声、字幕与墙边极淡音符先别露面（不透漏名字与原歌），过几秒绕墙角撞见即停歌惊住并恢复正常表现；若等唱完再上前，点「问乖不乖」「严厉盘问」→「继续逼问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
+    '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声、字幕与墙边极淡音符先别露面（不透漏名字与原歌），过几秒绕墙角撞见即停歌惊住并恢复正常表现；若等唱完再上前，点「问乖不乖」「盘问」→「追问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
     '③屋里帕秋莉（胆小怕主·开场即矛盾依恋）潜行轻摸、拿起来捏一下再放下、连训中取饰物看顺延升级、训后喂廉价粮看垂眼含泪慢嚼与优质粮回升、再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
-    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时按住 R 选「准它吃」准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
+    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时按住 R 选「准许进食」准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额」「罚回窝」；'
     '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，先大声训斥叫醒看醒后迷糊放慢，醒后可试：把小妖梦拿起来看母亲微笑、当面捏它并取下发带看抬离不消失与放下后舔舐回窝紧贴、训斥母亲看小妖梦贴过来相依安慰、R 盘脱下襁褓布）；'
     '⑧中庭西南自由成油灵梦（非自家宠物）按住 R 也可看她等待并保持距离；'
-    '⑨东侧新领养灵梦（亲密 0）：依次轻抚、湿布擦洗、喂优质粮看强笑→探看→含泪笑→安心；按南栏「切到傍晚」按钮再对困倦宠物喊「回窝去」试打哈欠安睡；'
+    '⑨东侧新领养灵梦（亲密 0）：依次轻抚、湿布擦洗、喂优质粮看强笑→探看→含泪笑→安心；按南栏「切到傍晚」按钮再对困倦宠物喊「回窝」试打哈欠安睡；'
     '⑩中庭南侧闹事油·低素质（自家灵梦）：勾家规后严厉盘问看鼓脸噗咕；对比②魔理沙/①灵梦绝不噗咕，只会嘴硬歪头或天真自辩；'
     '⑪走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接、争宠和解与心虚嘀咕。',
     '自由试玩，时长随意', [
@@ -4507,7 +4507,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         block(3, 0, 3, 'mcyukkuri:food_bowl'),
         block(4, 0, 3, 'mcyukkuri:waterer'),
         block(2, 0, 3, 'minecraft:oak_sign[rotation=0]{front_text:{messages:['
-              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时按住R"}\',\'{"text":"选「准它吃」"}\']}}'),
+              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时按住R"}\',\'{"text":"选「准许进食」"}\']}}'),
         block(-5, 0, 5, 'minecraft:oak_wall_sign[facing=east]{front_text:{messages:['
               '\'{"text":"偷唱小角"}\',\'{"text":"关好不准唱歌"}\',\'{"text":"绕东边听闷唱"}\',\'{"text":"再转角抓现行"}\']}}'),
         block(5, 0, -8, 'minecraft:oak_wall_sign[facing=south]{front_text:{messages:['
@@ -4608,8 +4608,8 @@ _gripped_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scena
                  (332, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
                  (404, 'yukkuri scenario tool_operator leave')]
 add('wheel_gripped', 'town', '拿在手里捏、按倒与滚动', '拿在手里捏、按倒与滚动',
-    '互动轮盘选「拿起来」，灵梦就一直在你手里：按住左键捏它，松开就不捏；捏着时弹额头、训斥、取下饰物，它都不会掉下来。'
-    '点「取下饰物」后她先看见手伸来、按性格缩身或挣扎，再被摘下并在手里露出失饰反应（饰物始终只在一处），取走后「取下饰物」就不再出现；按右键才放它回地面。随后在「管教」里选「放倒」把它仰面按住，你不松手它就不起来；这时再开轮盘，同一项变成「滚动」，点它就把仰躺的它沿地面滚出去。',
+    '互动轮盘选「抱起」，灵梦就一直在你手里：按住左键捏它，松开就不捏；捏着时弹额头、训斥、取下饰物，它都不会掉下来。'
+    '点「取下饰物」后她先看见手伸来、按性格缩身或挣扎，再被摘下并在手里露出失饰反应（饰物始终只在一处），取走后「取下饰物」就不再出现；按右键才放它回地面。随后在「管教」里选「按倒」把它仰面按住，你不松手它就不起来；这时再开轮盘，同一项变成「翻滚」，点它就把仰躺的它沿地面滚出去。',
     '约 15 秒', [
         *_call_court,
         yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=60, extra=_CALM),
@@ -4669,7 +4669,7 @@ def _wheel_carried_check(window):
 
 
 add('wheel_carried', 'town', '拿在手里：抚摸、夸、骂，右键才放下', '拿在手里：抚摸、夸、骂，右键才放下',
-    '互动轮盘选「拿起来」，灵梦就在你手里，头两秒闪亮眼欢跳着喊“好像在天上飞”，之后才按跟你的关系反应；屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
+    '互动轮盘选「抱起」，灵梦就在你手里，头两秒闪亮眼欢跳着喊“好像在天上飞”，之后才按跟你的关系反应；屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
     '约 25 秒', [
         *_call_court,
         yk('reimu', 0, 3, 'wheel_pet', uuid=uid('wheel_carried', 'wheel_pet'), lead=True, boldness=60, attachment=80, extra=_CALM),
@@ -4805,7 +4805,7 @@ def _wheel_verdict_check(window):
 
 
 add('wheel_verdict', 'town', '轮盘：发落盘、对峙盘与切回完整盘', '轮盘：发落盘、对峙盘与切回完整盘',
-    '四只宠物都瞒着你偷偷唱过歌。对它们「严厉盘问」：胆小的认了，趴下等你发落，轮盘变成原谅、训斥、弹额头、罚它回窝；胆大的嘴硬，轮盘变成继续逼问、训斥、弹额头、算了放过。选「完整盘」就换回平常的轮盘。',
+    '四只宠物都瞒着你偷偷唱过歌。对它们「盘问」：胆小的认了，趴下等你发落，轮盘变成原谅、训斥、弹额、罚回窝；胆大的嘴硬，轮盘变成追问、训斥、弹额、放过。选「全部动作」就换回平常的轮盘。',
     '约 1 分钟', [
         *_rule_court,
         *(yk('reimu', dx, 1, n, label='胆小的', lead=n == 'timid_a', boldness=5, intelligence=15, self_control=20, attachment=90, extra=_CALM)
@@ -4885,7 +4885,7 @@ def _ladder_check(window):
 
 _LAD_CALM = 'YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:9000}'
 add('pet_ladder', 'house', '三问逐级施压：紧张累积', '三问逐级施压：紧张累积',
-    '四只灵梦都背着你偷偷唱过歌。「甲」只被「严厉盘问」一次：它硬撑着否认。「乙一」「乙二」和甲性格一样，依次被「问近况」「问它乖不乖」「严厉盘问」：前两问它发抖、冒汗，一问比一问紧张，到第三问多半扛不住认错。'
+    '四只灵梦都背着你偷偷唱过歌。「甲」只被「盘问」一次：它硬撑着否认。「乙一」「乙二」和甲性格一样，依次被「询问近况」「试探」「盘问」：前两问它发抖、冒汗，一问比一问紧张，到第三问多半扛不住认错。'
     '胆大机灵的「丁」走同样三问，从头到尾面不改色，还是编借口。',
     '约 1 分半', [
         *_rule_court,
@@ -4922,7 +4922,7 @@ def _ladder_innocent_check(window):
 
 
 add('pet_ladder_innocent', 'house', '三问清白：困惑到委屈', '三问清白：困惑到委屈',
-    '两只没犯错的灵梦，依次被「问近况」「问它乖不乖」「严厉盘问」「严厉盘问」。胆大的先得意邀功，被严厉盘问先困惑，再被盘问就委屈大哭，不会凭空认罪；胆小的只会越问越害怕。',
+    '两只没犯错的灵梦，依次被「询问近况」「试探」「盘问」「盘问」。胆大的先得意邀功，被严厉盘问先困惑，再被盘问就委屈大哭，不会凭空认罪；胆小的只会越问越害怕。',
     '约 1 分钟', [
         *_rule_court,
         yk('reimu', -2, 1, 'ladi_bold', label='胆大', uuid=uid('pet_ladder_innocent', 'bold'), yaw=0, lead=True, boldness=75, intelligence=70, attachment=50, extra=_LAD_CALM),
@@ -4958,7 +4958,7 @@ def _afar_check(window):
 
 
 add('wheel_afar', 'town', '轮盘：隔空喊话盘与只读档案', '轮盘：隔空喊话盘与只读档案',
-    '隔着十来格对准自家宠物按住 R，出来的是喊话用的轮盘。看得见它时「查看档案」能打开，但只能看，家规改不了；石屋里那只看不见，「查看档案」是灰的。',
+    '隔着十来格对准自家宠物按住 R，出来的是喊话用的轮盘。看得见它时「档案」能打开，但只能看，家规改不了；石屋里那只看不见，「档案」是灰的。',
     '约 10 秒', [
         *_call_court, *_CALL_HUT,
         yk('reimu', 0, 3, 'afar_open', uuid=uid('wheel_afar', 'open'), label='空地上的', lead=True, boldness=60, attachment=60, extra=_CALM),
@@ -5339,7 +5339,7 @@ def _hand_point_check(window):
 
 
 add('hand_point', 'meadow', '指路与手臂：停稳一秒才认、教看手势、单双手', '指路与玩家手臂',
-    '对一只宠物选「指挥」→「指那边」，手臂抬起，地上的黄圈就是你指的地方；停稳 1 秒、圈走满一圈才算数。'
+    '对一只宠物选「指挥」→「指引」，手臂抬起，地上的黄圈就是你指的地方；停稳 1 秒、圈走满一圈才算数。'
     '左边没学过的灵梦弄不懂你要什么，歪头看你；收手后夸它、喂甜食就能学会。右边熟练的魔理沙眼睛跟着你的手，看懂了点点头走过去，再回头看你；左键招手叫它回来，右键收手它就待在那儿。'
     '中间的小灵梦当手指是给它闻的。把小的（单手）和魔理沙（双手）拿起来，按住左键捏一捏。',
     '约 1 分半钟', [

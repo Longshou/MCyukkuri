@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * when the wheel closes without an action ({@link Close}) so a waiting yukkuri is released at once.
  */
 public final class WheelPayload {
-    private static final int KEY = 32;
+    private static final int KEY = 32, WORD = 64;
 
     private WheelPayload() {}
 
@@ -73,15 +73,23 @@ public final class WheelPayload {
                         buf.writeUtf(entry.reason(), KEY);
                         buf.writeUtf(entry.label(), KEY);
                         buf.writeBoolean(entry.running());
+                        buf.writeBoolean(entry.unlearned());
                     }
+                    var about = payload.snapshot().about();
+                    buf.writeUtf(about.whose(), WORD);
+                    buf.writeVarInt(about.state().size());
+                    for (var word : about.state()) buf.writeUtf(word, WORD);
                 },
                 buf -> {
                     int entity = buf.readVarInt();
                     var mode = buf.readEnum(CareWheel.Mode.class);
                     var entries = new ArrayList<WheelSnapshot.Entry>();
                     for (int count = buf.readVarInt(); count > 0; count--)
-                        entries.add(new WheelSnapshot.Entry(buf.readUtf(KEY), buf.readUtf(KEY), buf.readUtf(KEY), buf.readBoolean()));
-                    return new Sync(entity, new WheelSnapshot(mode, entries));
+                        entries.add(new WheelSnapshot.Entry(buf.readUtf(KEY), buf.readUtf(KEY), buf.readUtf(KEY), buf.readBoolean(), buf.readBoolean()));
+                    String whose = buf.readUtf(WORD);
+                    var state = new ArrayList<String>();
+                    for (int count = buf.readVarInt(); count > 0; count--) state.add(buf.readUtf(WORD));
+                    return new Sync(entity, new WheelSnapshot(mode, entries, new WheelSnapshot.About(whose, state)));
                 });
         private static Consumer<Sync> receiver;
 

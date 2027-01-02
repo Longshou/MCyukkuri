@@ -81,7 +81,7 @@ final class ShopInfoPanel {
         GuiKit.panel(g, x, y, w, h);
         GuiKit.statusCard(g, x + PAD, y + PAD, PORTRAIT, PORTRAIT);
         if (mc.level.getEntity(info.entityId()) instanceof YukkuriEntity animal && animal.isAlive())
-            CareInspection.drawModel(g, animal, x + PAD, y + PAD, PORTRAIT, PORTRAIT, 18, 12, 1);
+            ModelPreview.drawModel(g, animal, x + PAD, y + PAD, PORTRAIT, PORTRAIT, 18, 12, 1);
         g.drawString(font, GuiKit.ellipsize(font, heading, tw), tx, y + PAD + 10, GuiKit.SOFT, false);
         g.drawString(font, GuiKit.ellipsize(font, name, tw), tx, y + PAD + 27, GuiKit.INK, false);
         int lineY = y + PAD + PORTRAIT + LINE_GAP;

@@ -65,7 +65,7 @@ public final class FirstPersonDirector {
     /** Whether the current first-person script request deliberately keeps this screen open while lockstep continues. */
     public static boolean allowsScreen(Screen screen) {
         return screen instanceof CutterScreen && doing != null && doing.press() == Press.CUT
-                || screen instanceof CareScreen && doing != null && doing.press() == Press.PROFILE;
+                || screen instanceof PetScreen && doing != null && doing.press() == Press.PROFILE;
     }
 
     public static void tick() {
@@ -280,7 +280,7 @@ public final class FirstPersonDirector {
         return phaseAt++ >= 32;
     }
 
-    /** Open the archive card of {@code target} long enough to read its status strip, then close it. */
+    /** Open the window of {@code target} long enough to read its first page, then close it. */
     private static boolean profile(Minecraft mc, LocalPlayer self, Entity target) {
         if (sub == 0) {
             goalAt = standFront(target);
@@ -301,7 +301,7 @@ public final class FirstPersonDirector {
             return false;
         }
         if (sub == 1) {
-            if (mc.screen instanceof CareScreen) {
+            if (mc.screen instanceof PetScreen) {
                 sub = 2;
                 phaseAt = 0;
                 return false;
@@ -313,7 +313,7 @@ public final class FirstPersonDirector {
             return false;
         }
         if (phaseAt++ >= 55) {
-            if (mc.screen instanceof CareScreen) self.closeContainer();
+            if (mc.screen instanceof PetScreen) self.closeContainer();
             return true;
         }
         return false;

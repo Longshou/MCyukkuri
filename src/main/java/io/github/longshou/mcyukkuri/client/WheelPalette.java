@@ -7,15 +7,17 @@ import net.minecraft.network.chat.Component;
 
 /**
  * The care wheel's colours and flat widgets: the translucent dark green fills, the warm light text and the gold line. The wheel
- * ({@link CareWheelHud}) and the profile window ({@link CareScreen}) draw from here so the window reads as part of the same UI.
+ * ({@link CareWheelHud}), the pet window ({@link PetScreen}) and the exam sheet ({@link ExamScreen}) draw from here so they read as one UI.
  */
 final class WheelPalette {
-    static final int TEXT = 0xfff5f2e8, TEXT_GREY = 0xffa9b0aa, TEXT_HOVER = 0xff1c170f, CAPTION = 0xffdce3dc, NAME = 0xfff6e7c6;
-    static final int FILL = 0xa0181f1b, FILL_OPEN = 0xc03a483e, FILL_GREY = 0x78202422, FILL_HOVER = 0xe6f0b857, FILL_GHOST = 0x50202a24;
-    static final int FILL_DANGER = 0xa0682a26, FILL_DANGER_HOVER = 0xe6e06d62, FILL_ACCENT = 0xa0386644, FILL_RUNNING = 0xe03f8c56, FILL_DEAD = 0xa014241c;
-    static final int LINE = 0xe6ffe6aa;
+    static final int TEXT = 0xfff5f3e8, TEXT_GREY = 0xffa9b0aa, TEXT_HOVER = 0xff281e10, CAPTION = 0xffdce3dc, NAME = 0xffffe6aa, MARK = 0xffffd166;
+    static final int FILL = 0xcd141c18, FILL_OPEN = 0xeb36463e, FILL_GREY = 0x78202422, FILL_HOVER = 0xf0ffd166, FILL_GHOST = 0x50202a24;
+    static final int FILL_DANGER = 0xcd5c2826, FILL_DANGER_HOVER = 0xf0e06d62, FILL_ACCENT = 0xff365c46, FILL_RUNNING = 0xeb347a4c, FILL_DEAD = 0xa014241c;
+    static final int LINE = 0xffffd678, EDGE_DOT = 0xff1e1a14;
     /** The window's own backing: the wheel's fill, denser so a page of text stays readable over the world. */
-    static final int PANEL = 0xe0141a17, EDGE = 0x90ffe6aa, CARD_EDGE = 0x606b7f70, STRIP = 0xb0141a17, FILL_ACCENT_DIM = 0x7026422f;
+    static final int PANEL = 0xf0141a17, EDGE = 0x96ffe6aa, CARD = 0xeb1e2823, CARD_EDGE = 0x786b7f70, STRIP = 0xd20e1411, FILL_ACCENT_DIM = 0x9026422f;
+    /** Marks of the window: exam items met and missed (shaky ones are {@link #MARK}), and a skill step not yet reached. */
+    static final int GOOD = 0xff78c478, BAD = 0xffe26a60, PIP_OFF = 0xff46524b;
 
     private WheelPalette() {}
 
@@ -27,7 +29,7 @@ final class WheelPalette {
 
     /** An inset block inside the window (cards in observe, lineage and rules pages). */
     static void card(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, FILL);
+        g.fill(x, y, x + w, y + h, CARD);
         g.renderOutline(x, y, w, h, CARD_EDGE);
     }
 
@@ -36,28 +38,48 @@ final class WheelPalette {
         g.fill(x, y, x + w, y + 1, FILL_OPEN);
     }
 
+    /** Where a widget takes clicks, for one that scrolls inside a page. */
+    interface Clip { boolean holds(double x, double y); }
+
+    /** A label wrapped and centred on a widget; nothing is cut off. */
+    private static void label(GuiGraphics g, Component text, int x, int y, int w, int h, int color, boolean centred) {
+        var font = Minecraft.getInstance().font;
+        var lines = font.split(text, Math.max(16, w));
+        int top = y + (h - lines.size() * 10 + 2) / 2;
+        for (int i = 0; i < lines.size(); i++)
+            g.drawString(font, lines.get(i), centred ? x + (w - font.width(lines.get(i))) / 2 : x, top + i * 10, color, false);
+    }
+
     /** A flat button: the wheel's sector fill, gold when hovered, grey when it cannot be pressed. */
     static final class Flat extends Button {
+        Clip clip;
+
         Flat(Builder builder) { super(builder); }
+
+        @Override public boolean mouseClicked(double x, double y, int button) {
+            return (clip == null || clip.holds(x, y)) && super.mouseClicked(x, y, button);
+        }
 
         @Override protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
             boolean over = active && isHoveredOrFocused();
-            g.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), !active ? FILL_GREY : over ? FILL_HOVER : FILL_OPEN);
+            g.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), !active ? FILL_GREY : over ? FILL_HOVER : FILL_ACCENT);
             if (active) g.renderOutline(getX(), getY(), getWidth(), getHeight(), over ? EDGE : CARD_EDGE);
-            var font = Minecraft.getInstance().font;
-            Component label = GuiKit.ellipsize(font, getMessage(), getWidth() - 8);
-            g.drawString(font, label, getX() + (getWidth() - font.width(label)) / 2, getY() + (getHeight() - 8) / 2,
-                    !active ? TEXT_GREY : over ? TEXT_HOVER : TEXT, false);
+            label(g, getMessage(), getX() + 2, getY(), getWidth() - 4, getHeight(), !active ? TEXT_GREY : over ? TEXT_HOVER : TEXT, true);
         }
     }
 
     /** A flat house-rule toggle: green fill and gold left bar when on, dark translucent fill when off; read-only keeps state tint. */
     static final class RuleToggle extends Button {
         private final boolean on;
+        Clip clip;
 
         RuleToggle(int x, int y, int w, int h, Component title, boolean on, Button.OnPress press) {
             super(x, y, w, h, title, press, DEFAULT_NARRATION);
             this.on = on;
+        }
+
+        @Override public boolean mouseClicked(double x, double y, int button) {
+            return (clip == null || clip.holds(x, y)) && super.mouseClicked(x, y, button);
         }
 
         @Override protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
@@ -67,21 +89,14 @@ final class WheelPalette {
             g.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), bg);
             if (on) g.fill(getX(), getY(), getX() + 2, getY() + getHeight(), active ? LINE : EDGE);
             g.renderOutline(getX(), getY(), getWidth(), getHeight(), over ? EDGE : CARD_EDGE);
-            var font = Minecraft.getInstance().font;
-            int padLeft = on ? 6 : 5;
-            Component label = GuiKit.ellipsize(font, getMessage(), getWidth() - padLeft - 4);
-            int fg = !active ? TEXT_GREY : over ? TEXT_HOVER : on ? NAME : TEXT_GREY;
-            g.drawString(font, label, getX() + padLeft, getY() + (getHeight() - 8) / 2, fg, false);
+            label(g, getMessage(), getX() + 7, getY(), getWidth() - 11, getHeight(), over ? TEXT_HOVER : on ? NAME : TEXT_GREY, false);
         }
     }
 
-    /** A page tab: the open page is lit like the wheel's open category with a gold underline, the others are plain. */
+    /** A page tab: the open page is lit with a gold underline, the others are plain. */
     static final class Tab extends Button {
-        private final int icon;
-
-        Tab(int x, int y, int w, int h, Component title, int icon, Button.OnPress press) {
+        Tab(int x, int y, int w, int h, Component title, Button.OnPress press) {
             super(x, y, w, h, title, press, DEFAULT_NARRATION);
-            this.icon = icon;
         }
 
         @Override protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
@@ -90,18 +105,7 @@ final class WheelPalette {
             g.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), here ? FILL_OPEN : over ? FILL_ACCENT : FILL);
             g.renderOutline(getX(), getY(), getWidth(), getHeight(), here ? EDGE : CARD_EDGE);
             if (here) g.fill(getX(), getY() + getHeight() - 2, getX() + getWidth(), getY() + getHeight(), LINE);
-            var font = Minecraft.getInstance().font;
-            Component label = GuiKit.ellipsize(font, getMessage(), getWidth() - (getWidth() >= 64 ? 24 : 8));
-            int lw = font.width(label);
-            boolean showIcon = getWidth() >= 64;
-            if (showIcon) {
-                int groupW = 16 + 3 + lw;
-                int startX = getX() + (getWidth() - groupW) / 2;
-                GuiKit.icon(g, startX, getY() + (getHeight() - 16) / 2, icon);
-                g.drawString(font, label, startX + 19, getY() + (getHeight() - 8) / 2, here ? NAME : TEXT, false);
-            } else {
-                g.drawString(font, label, getX() + (getWidth() - lw) / 2, getY() + (getHeight() - 8) / 2, here ? NAME : TEXT, false);
-            }
+            label(g, getMessage(), getX() + 2, getY(), getWidth() - 4, getHeight(), here ? NAME : TEXT, true);
         }
     }
 }

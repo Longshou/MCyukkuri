@@ -118,7 +118,7 @@ public final class HumanRenderer extends HumanoidMobRenderer<HumanNpc, HumanRend
         }
         public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) { e.registerLayerDefinition(LAYER, Model::layer); }
         public static void screens(RegisterMenuScreensEvent e) {
-                e.register(HumanWorld.BADGE_MENU.get(), BadgeScreen::new); e.register(HumanWorld.SHOP_MENU.get(), ShopScreen::new);
+                e.register(HumanWorld.SHOP_MENU.get(), ShopScreen::new);
                 e.register(HumanWorld.KEEPER_MENU.get(), KeeperScreen::new); e.register(HumanWorld.EXAM_MENU.get(), ExamScreen::new); }
     }
 }

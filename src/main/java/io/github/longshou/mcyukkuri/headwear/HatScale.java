@@ -16,7 +16,7 @@ import java.util.Map;
 public final class HatScale {
     /** How much wider than its own collision box a worn hat's silhouette reaches (Marisa's broad witch-hat crown overhangs the
      *  body outline; a ribbon or any other accessory's rendered shape already fits inside the body's own width). The room camera
-     *  framing ({@code CareInspection}) already reserved for it; spacing that must not let two hats overlap reuses the same figure. */
+     *  framing ({@code ModelPreview}) already reserved for it; spacing that must not let two hats overlap reuses the same figure. */
     public static final float HAT_WIDTH_ROOM = 1.25f;
     private static final Map<SubspeciesLife.Kind, Float> FACTORS = read();
 

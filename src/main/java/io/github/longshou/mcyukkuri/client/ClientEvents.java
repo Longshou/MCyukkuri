@@ -126,6 +126,7 @@ public final class ClientEvents {
     public static void registerScreens(RegisterMenuScreensEvent event){
         event.<CareMenu,AbstractContainerScreen<CareMenu>>register(ModMenus.CARE.get(),(menu,inventory,title)->menu.cutter()
                 ?new CutterScreen(menu,inventory,title):new CareScreen(menu,inventory,title));
+        event.register(ModMenus.PET.get(),PetScreen::new);
     }
 
     private ClientEvents() {}

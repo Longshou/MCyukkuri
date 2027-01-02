@@ -539,6 +539,14 @@ public final class PetCare {
         if (animal.roaming() != null) animal.roaming().stop();
         SurfaceApproach.halt(animal);
     }
+    /** How it is in itself: "bad", "good" or "ok" — what it answers when asked and what the pet window reads. */
+    public String mood() {
+        var pet = animal.pet(); var life = animal.life(); var daily = animal.dailyLife();
+        if (pet.stress() >= BondLevels.UNEASE_DISTRESS || pet.neglect() >= 30 || life.hasUrgentNeed() || life.temperature().cold() || requests.sulking()) return "bad";
+        return pet.stress() <= BondLevels.UNEASE_LOW_LIMIT && pet.neglect() == 0 && daily.affectionNeed() < 50 && daily.boredom() < 50 && life.nutrition() >= 50
+                ? "good" : "ok";
+    }
+
     public boolean ask(Player player) {
         var pet = animal.pet(); var life = animal.life(); var daily = animal.dailyLife();
         var personality = life.personality(); var temperament = personality.temperament();
@@ -566,9 +574,8 @@ public final class PetCare {
                     round2(animal.mind().unease()), shown, owner);
             return true;
         }
-        boolean bad = pet.stress() >= BondLevels.UNEASE_DISTRESS || pet.neglect() >= 30 || life.hasUrgentNeed() || life.temperature().cold() || requests.sulking();
-        boolean good = !bad && pet.stress() <= BondLevels.UNEASE_LOW_LIMIT && pet.neglect() == 0 && daily.affectionNeed() < 50 && daily.boredom() < 50 && life.nutrition() >= 50;
-        String mood = bad ? "bad" : good ? "good" : "ok";
+        String mood = mood();
+        boolean bad = mood.equals("bad"), good = mood.equals("good");
         String face = bad ? "teary" : good ? "open_smile" : "neutral";
         // The answer clip lasts its own length, then the body is released (a looping clip is not left running).
         var clip = bad ? YukkuriAction.DROOP : good ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND;
