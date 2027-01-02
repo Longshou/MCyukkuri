@@ -323,8 +323,10 @@ SETUP_LOCK = POOL_ROOT / 'setup.lock'
 GL_INFO_FILE = POOL_ROOT / 'gl_info.json'
 VGL_DEB_URL = 'https://github.com/VirtualGL/virtualgl/releases/download/3.1.1/virtualgl_3.1.1_amd64.deb'
 VGLRUN = '/opt/VirtualGL/bin/vglrun'
-# The expression registry is read on importing the scene table (`museum_scenarios` → `hand_timeline`).
-SPARSE_DIRS = ('src', 'gradle', 'scripts', 'preview/review', 'standards/yukkuri-library/expressions')
+# The small library tables a film job reads: the expression registry on importing the scene table (`museum_scenarios` → `hand_timeline`), the
+# clip tiers and presentation tables when the recording is put together (`demo_digest`).
+SPARSE_DIRS = ('src', 'gradle', 'scripts', 'preview/review',
+               *('standards/yukkuri-library/' + part for part in ('expressions', 'motions', 'presentation', 'provenance', 'emotes')))
 DRIFT_PATHS = (
     'scripts',
     'src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json',
