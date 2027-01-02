@@ -657,7 +657,9 @@ public final class Hop implements Action {
             if (onEntryFloor(body)) {
                 var entry = seatHost.restEntry(body);
                 if (entry == null) return Outcome.of(Reason.NO_ROOM, 0, "entry_place_lost");
-                if (!Floor.advance(seatHost, body, entry.local())) return Outcome.of(Reason.NO_ROOM, 0, "entry_place_blocked");
+                // The entry is only the roomiest way to the turn: she is in already. Where it is taken (a captain's floor centre under a
+                // rider seated by her), she turns where she stands and moves straight to her rest place, under the same room checks.
+                if (!Floor.advance(seatHost, body, entry.local())) return seatFromEntry(body);
                 double left = seatHost.riders().local(body.getUUID()).subtract(entry.local()).horizontalDistance() * seatHost.frame().unit();
                 return left > SurfaceApproach.ARRIVAL ? new Running(left, TravelMode.CONSUMED) : seatFromEntry(body);
             }

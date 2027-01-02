@@ -44,6 +44,19 @@ class HullFloorTest {
     static List<Vec> brimStops(double size) {
         return HullBounds.brimStops().stream().map(p -> brim(size,Math.atan2(p.z(),p.x()))).toList();
     }
+    /** rescue_child: turned toward the water by the grab, the captain finds the middle of her floor taken by the child already
+     *  set down, but not her own seat, and she can turn there. So the way back through the middle is no condition for sitting
+     *  back down (Hop turns where she stands). */
+    @Test void aSeatedYoungTakesTheFloorMiddleButNotTheCaptainSeat() {
+        var captain = body(1,0,-70);
+        var young = body(.35,0,0);
+        var child = new Vec(-4.4225,-1.4365,-2.7623);
+        var seat = home(captain);
+        assertTrue(captain.overlaps(0,HULL.support(0,0,captain),0,young,child.x(),child.y(),child.z(),GAP));
+        assertFalse(captain.overlaps(seat.x(),seat.y(),seat.z(),young,child.x(),child.y(),child.z(),GAP));
+        assertTrue(HULL.turnable(seat.x(),seat.z(),captain,BodyFootprint.envelope("marisa",.8/UNIT,.6/UNIT,0),.02/UNIT));
+    }
+
     @Test void clearAnchorIsKeptBeforeSearchingRings() {
         var shape=body(.2,0,0); var anchor=new Vec(.1/UNIT,0,-.2/UNIT);
         var p=search(shape,anchor,List.of(),HullBounds.MOUTH/UNIT,true);
