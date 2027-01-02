@@ -29,6 +29,15 @@ public final class SeparationStep {
         return clear(x, dx, clearance) || clear(z, dz, clearance);
     }
 
+    /**
+     * Whether a walker's own stride (dx, dz) brings it no nearer the body it presses (x, z: the walker minus that body). Such a stride is
+     * its walk, not a push: what holds for where a neighbour would move it (stay on a full stand) does not hold it back, so it may step
+     * off a ledge it would have walked off alone.
+     */
+    public static boolean leaves(double x, double z, double dx, double dz) {
+        return dx * dx + dz * dz > 1.0E-6 && x * dx + z * dz >= 0;
+    }
+
     /** Start at the real body face. Once pressed, finish opening a little daylight even at rest. */
     public Vec crowd(double x, double z, double width, boolean pressed, int order, double yield,
                             Vec wanted, Predicate<Vec> walkable) {
