@@ -711,7 +711,7 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
 
     /** The newcomer answers once it has heard the greeting out, so that it reads as call and reply. */
     private Step tickGreet(ServerLevel level) {
-        if (ticks == clipLength * 3 / 4 && target != null && level.getEntity(target) instanceof YukkuriEntity orphan && orphan.isAlive()) {
+        if (ticks == clipLength * 3 / 4 && peerId != null && level.getEntity(peerId) instanceof YukkuriEntity orphan && orphan.isAlive()) {
             var o = orphan.component(YukkuriComponents.ORPHAN);
             if (!o.active() && orphan.life().personality().temperament().caring() >= Temperament.LOW35) {
                 o.pendingMode = Mode.ORPHAN_ANSWER_GREET;
