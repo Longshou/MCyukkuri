@@ -323,10 +323,11 @@ SETUP_LOCK = POOL_ROOT / 'setup.lock'
 GL_INFO_FILE = POOL_ROOT / 'gl_info.json'
 VGL_DEB_URL = 'https://github.com/VirtualGL/virtualgl/releases/download/3.1.1/virtualgl_3.1.1_amd64.deb'
 VGLRUN = '/opt/VirtualGL/bin/vglrun'
-# The small library tables a film job reads: the expression registry on importing the scene table (`museum_scenarios` → `hand_timeline`), the
-# clip tiers and presentation tables when the recording is put together (`demo_digest`).
-SPARSE_DIRS = ('src', 'gradle', 'scripts', 'preview/review',
-               *('standards/yukkuri-library/' + part for part in ('expressions', 'motions', 'presentation', 'provenance', 'emotes')))
+SPARSE_DIRS = ('src', 'gradle', 'scripts', 'preview/review')
+# The library files a film or a capture reads besides those directories: the set `pkg.py start --code` gives a code worktree.
+FILM_LIBRARY = tuple('standards/yukkuri-library/' + part for part in (
+    'presentation', 'expressions', 'motions', 'provenance', 'interactions/toilet-contact/recipe.json', 'components/common/face.json',
+    'body-standard/recipe.json', 'emotes/emotes.py', 'subspecies/predator/assembled/remilia/animation-rig.json'))
 DRIFT_PATHS = (
     'scripts',
     'src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json',
@@ -1258,6 +1259,8 @@ def checkout_job_tree(job, job_dir):
         else:
             run(['git', '-C', str(tree), 'sparse-checkout', 'set', '--cone', *SPARSE_DIRS])
         run(['git', '-C', str(tree), 'checkout', '--force', '--detach', commit])
+        if checkout_mode != 'full' and job['job_kind'] in ('capture', 'demo'):
+            run(['git', '-C', str(tree), 'checkout', '--ignore-skip-worktree-bits', commit, '--', *FILM_LIBRARY])
         actual = subprocess.check_output(['git', '-C', str(tree), 'rev-parse', 'HEAD'], text=True).strip()
         if actual != commit:
             raise RuntimeError(f'Checked out {actual}, expected {commit}')
