@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.PetLessons;
 import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.pet.exam.ExamItem;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
@@ -48,7 +49,12 @@ public final class PetMenu extends AbstractContainerMenu {
         NEEDS,
         /** The most pressing need as ordinal+1, plus {@link #BADLY} when beyond its first warning band; 0 when none. */
         STRONGEST,
-        INTELLIGENCE, STRESS, NEGLECT, LESSON_STATE, COOLDOWN, TODAY, LESSON_MASK, READY, READINESS, RULES, TOLD, SPOIL
+        INTELLIGENCE, STRESS, NEGLECT, LESSON_STATE, COOLDOWN, TODAY, LESSON_MASK,
+        /** 1 when a lesson button may be pressed. */
+        READY,
+        /** What keeps a lesson from starting, as {@link PetLessons.Obstacle} ordinal+1; 0 when nothing does. */
+        OBSTACLE,
+        READINESS, RULES, TOLD, SPOIL
     }
 
     public static final int BADLY = 16;
@@ -190,7 +196,9 @@ public final class PetMenu extends AbstractContainerMenu {
             for (var skill : LESSONS) if (lessons.preconditionOk(viewer, skill)) mask |= 1 << skill.ordinal();
         }
         set(Field.LESSON_MASK, near ? mask : 0);
-        set(Field.READY, near && pet.readyFor(viewer) && pet.cooldown() == 0 ? 1 : 0);
+        var obstacle = lessons.obstacle(viewer);
+        set(Field.OBSTACLE, obstacle == null ? 0 : obstacle.ordinal() + 1);
+        set(Field.READY, near && obstacle == null && pet.cooldown() == 0 ? 1 : 0);
         set(Field.READINESS, pet.isPet() && pet.grade().id() < BadgeGrade.GOLD.id() ? ExamItem.pack(pet.grade().higher(), ExamSession.pupil(subject)) : 0);
         boolean papers = pet.isPet();
         int obedience = pet.obedience();

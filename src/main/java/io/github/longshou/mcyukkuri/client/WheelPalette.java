@@ -11,8 +11,13 @@ import net.minecraft.network.chat.Component;
  */
 final class WheelPalette {
     static final int TEXT = 0xfff5f3e8, TEXT_GREY = 0xffa9b0aa, TEXT_HOVER = 0xff281e10, CAPTION = 0xffdce3dc, NAME = 0xffffe6aa, MARK = 0xffffd166;
-    static final int FILL = 0xcd141c18, FILL_OPEN = 0xeb36463e, FILL_GREY = 0x78202422, FILL_HOVER = 0xf0ffd166, FILL_GHOST = 0x50202a24;
-    static final int FILL_DANGER = 0xcd5c2826, FILL_DANGER_HOVER = 0xf0e06d62, FILL_ACCENT = 0xff365c46, FILL_RUNNING = 0xeb347a4c, FILL_DEAD = 0xa014241c;
+    // The ring's fills are nearly solid: a bright speech bubble behind it must not disturb a label.
+    static final int FILL = 0xf4141c18, FILL_OPEN = 0xf836463e, FILL_GREY = 0xea2a2e30, FILL_HOVER = 0xf8ffd166, FILL_GHOST = 0x50202a24;
+    static final int FILL_DANGER = 0xf45c2826, FILL_DANGER_HOVER = 0xf8e06d62, FILL_ACCENT = 0xff365c46, FILL_RUNNING = 0xf4347a4c, FILL_DEAD = 0xa014241c;
+    /** The dark round ground under the icon of the chosen sector: gold and red icons would be lost in the sector's own colour. */
+    static final int ICON_GROUND = 0xff1e2420;
+    /** A danger button under the mouse: still dark, so it does not pass for the armed one. */
+    static final int FILL_DANGER_BUTTON = 0xff86352f;
     static final int LINE = 0xffffd678, EDGE_DOT = 0xff1e1a14;
     /** The window's own backing: the wheel's fill, denser so a page of text stays readable over the world. */
     static final int PANEL = 0xf0141a17, EDGE = 0x96ffe6aa, CARD = 0xeb1e2823, CARD_EDGE = 0x786b7f70, STRIP = 0xd20e1411, FILL_ACCENT_DIM = 0x9026422f;
@@ -53,6 +58,8 @@ final class WheelPalette {
     /** A flat button: the wheel's sector fill, gold when hovered, grey when it cannot be pressed. */
     static final class Flat extends Button {
         Clip clip;
+        /** Undoes something for good: drawn in the danger colour, and {@link #armed} once the next click does it. */
+        boolean danger, armed;
 
         Flat(Builder builder) { super(builder); }
 
@@ -62,10 +69,13 @@ final class WheelPalette {
 
         @Override protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
             boolean over = active && isHoveredOrFocused();
-            g.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), !active ? FILL_GREY : over ? FILL_HOVER : FILL_ACCENT);
+            g.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), !active ? FILL_GREY
+                    : armed ? BAD : danger ? (over ? FILL_DANGER_BUTTON : FILL_DANGER) : over ? FILL_HOVER : FILL_ACCENT);
             // A disabled button keeps its edge, so it still reads as a button and not as a line of text.
-            g.renderOutline(getX(), getY(), getWidth(), getHeight(), over ? EDGE : CARD_EDGE);
-            label(g, getMessage(), getX() + 2, getY(), getWidth() - 4, getHeight(), !active ? TEXT_GREY : over ? TEXT_HOVER : TEXT, true);
+            g.renderOutline(getX(), getY(), getWidth(), getHeight(), armed ? NAME : danger ? BAD : over ? EDGE : CARD_EDGE);
+            if (armed) g.renderOutline(getX() + 1, getY() + 1, getWidth() - 2, getHeight() - 2, NAME);
+            label(g, getMessage(), getX() + 2, getY(), getWidth() - 4, getHeight(),
+                    !active ? TEXT_GREY : armed || over && !danger ? TEXT_HOVER : TEXT, true);
         }
     }
 

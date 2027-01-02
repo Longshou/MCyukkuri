@@ -345,7 +345,7 @@ final class CareWheelHud {
             if (sector.slots().stream().anyMatch(Slot::running))
                 sector(g, cx, cy, from, from + 3, mid - half, mid + half, WheelPalette.FILL_RUNNING);
             badge(g, font, sector.label(), sector.icon(), cx, cy, (from + to) / 2, mid, !empty,
-                    empty ? WheelPalette.TEXT_GREY : opened ? WheelPalette.NAME : WheelPalette.TEXT, true);
+                    empty ? WheelPalette.TEXT_GREY : opened ? WheelPalette.NAME : WheelPalette.TEXT, true, false);
             if (here && empty)
                 onCategory = Component.translatable(sector.key().equals("wear") ? "wheel.mcyukkuri.empty.wear" : "wheel.mcyukkuri.empty", sector.label());
             if (!opened) continue;
@@ -375,7 +375,7 @@ final class CareWheelHud {
         if (over && slot.leads()) sector(g, cx, cy, to - 3, to, mid - half, mid - half + 2 * half * Math.min(1, rested / (double) REST_TICKS), WheelPalette.NAME);
         double radius = (from + to) / 2;
         badge(g, font, slot.label(), slot.icon(), cx, cy, radius, mid, slot.enabled(),
-                !slot.enabled() ? WheelPalette.TEXT_GREY : over ? WheelPalette.TEXT_HOVER : WheelPalette.TEXT, !over);
+                !slot.enabled() ? WheelPalette.TEXT_GREY : over ? WheelPalette.TEXT_HOVER : WheelPalette.TEXT, !over, over && slot.enabled());
         if (slot.unlearned()) {
             double rad = Math.toRadians(mid), x = cx + radius * Math.cos(rad), y = cy + radius * Math.sin(rad);
             // Over the icon, or under the label in the lower half of the ring: either way towards the outer edge.
@@ -446,9 +446,10 @@ final class CareWheelHud {
 
     /** A 16x16 sprite over its label at the font's full size, centred on a point of the ring. */
     private static void badge(GuiGraphics g, Font font, Component label, String icon, double cx, double cy, double radius, double degrees,
-            boolean live, int color, boolean shadow) {
+            boolean live, int color, boolean shadow, boolean ground) {
         double rad = Math.toRadians(degrees);
         int x = (int) Math.round(cx + radius * Math.cos(rad)), y = (int) Math.round(cy + radius * Math.sin(rad));
+        if (ground) sector(g, x, y - 5, 0, 10, 0, 360, WheelPalette.ICON_GROUND);
         RenderSystem.enableBlend();
         if (!live) g.setColor(1, 1, 1, .4f);
         g.blit(MCYukkuri.id("textures/gui/wheel/" + (icon.equals("roll") ? "lay_down" : icon) + ".png"), x - 8, y - 13, 0, 0, 16, 16, 16, 16);

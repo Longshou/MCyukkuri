@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Feedback;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +34,12 @@ public final class PetLessons {
     public static final String LOCK = "lesson";
     public static final int FEEDBACK_WINDOW = 80, COOLDOWN = 200, DAY = 24000;
     public enum State { IDLE, RUNNING, AWAITING }
+    /** Why no lesson can start now, as the owner reads it; {@link #UNSETTLED} is the last resort. */
+    public enum Obstacle {
+        SCARED, YOUNG, ASLEEP, HUNGRY, TIRED, EATING, HELD, TOILET, DIRTY, COLD, BUSY, UNSETTLED;
+
+        public String key() { return name().toLowerCase(Locale.ROOT); }
+    }
 
     private final YukkuriEntity animal;
     private State state = State.IDLE;
@@ -121,6 +128,27 @@ public final class PetLessons {
         if (!animal.pet().isPet() || !animal.pet().settledFor(player)) return "not_ready";
         if (animal.pet().cooldown() > 0) return "cooldown";
         return null;
+    }
+
+    /** What the pet window names for a greyed lesson; null when the gate of {@link #refusal} lets the body through (the rest after a lesson
+     *  is its own line). Side-effect free. */
+    public Obstacle obstacle(Player player) {
+        var refusal = gestureRefusal(player);
+        if (animal.isCommandPlaying() && (refusal == null || refusal.equals("cooldown"))) return Obstacle.BUSY;
+        if (refusal == null || refusal.equals("cooldown")) return null;
+        var life = animal.life();
+        if (refusal.equals("scared") || animal.hurtTime > 0) return Obstacle.SCARED;
+        if (!animal.childhood().canLearn()) return Obstacle.YOUNG;
+        if (life.isSleeping()) return Obstacle.ASLEEP;
+        if (life.nutrition() < 30 || animal.family().stemFoodUrgent()) return Obstacle.HUNGRY;
+        if (life.energy() < 25) return Obstacle.TIRED;
+        if (life.mealTicks() > 0) return Obstacle.EATING;
+        if (animal.getVehicle() instanceof Player) return Obstacle.HELD;
+        if (life.toiletPressure() >= 80) return Obstacle.TOILET;
+        if (life.hygiene() < 30) return Obstacle.DIRTY;
+        if (animal.coldStiff()) return Obstacle.COLD;
+        if (animal.pet().busy() || animal.isPassenger() || animal.isCommandPlaying() || animal.operations().active()) return Obstacle.BUSY;
+        return Obstacle.UNSETTLED;
     }
 
     /** Preview stays side-effect free. */

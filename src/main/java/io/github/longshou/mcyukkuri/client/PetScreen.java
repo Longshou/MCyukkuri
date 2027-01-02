@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.interaction.PetMenu.Field;
 import io.github.longshou.mcyukkuri.interaction.PetMenu.Page;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.PetLessons;
 import io.github.longshou.mcyukkuri.pet.PetWords;
 import io.github.longshou.mcyukkuri.pet.SpoilSteps;
 import io.github.longshou.mcyukkuri.pet.exam.ExamItem;
@@ -163,22 +164,24 @@ public final class PetScreen extends AbstractContainerScreen<PetMenu> {
         footButton(Component.translatable("gui.done"), leftPos + (imageWidth - room) / 2, y, room, null, this::onClose);
         if (page == Page.STATUS && value(Field.OBEDIENCE) > 0 && !menu.readonly()) {
             // The first click only asks, the second gives the pet up.
-            footButton(Component.translatable(givingUp ? "care.mcyukkuri.abandon.sure" : "care.mcyukkuri.abandon"), right, y, room,
+            var give = footButton(Component.translatable(givingUp ? "care.mcyukkuri.abandon.sure" : "care.mcyukkuri.abandon"), right, y, room,
                     Component.translatable("operation.mcyukkuri.help.abandon"), () -> {
                         if (givingUp) click(PetMenu.ABANDON_BUTTON);
                         givingUp = !givingUp;
                         build();
                     });
+            give.danger = true;
+            give.armed = givingUp;
         }
         if (page == Page.RULES && !menu.readonly())
             footButton(Component.translatable("rules.mcyukkuri.sync_nearby"), right, y, room,
                     Component.translatable("rules.mcyukkuri.sync_nearby.help"), () -> click(PetMenu.RULE_SYNC_BUTTON));
     }
 
-    private void footButton(Component label, int x, int y, int w, Component tip, Runnable press) {
+    private WheelPalette.Flat footButton(Component label, int x, int y, int w, Component tip, Runnable press) {
         var button = Button.builder(label, b -> press.run()).bounds(x, y, w, FOOT_HEIGHT);
         if (tip != null) button.tooltip(Tooltip.create(tip));
-        addRenderableWidget(button.build(WheelPalette.Flat::new));
+        return addRenderableWidget((WheelPalette.Flat) button.build(WheelPalette.Flat::new));
     }
 
     private void click(int id) {
@@ -231,7 +234,9 @@ public final class PetScreen extends AbstractContainerScreen<PetMenu> {
         if (pet == null) return text(Component.translatable("care.mcyukkuri.unavailable"), 0, 0, viewWidth, WheelPalette.TEXT_GREY);
         var cells = new ArrayList<Cell>();
         if (own()) {
-            cells.add(new Cell("closeness", Component.translatable(PetWords.closeness(value(Field.CLOSENESS))), false));
+            var closeness = PetWords.closeness(value(Field.CLOSENESS));
+            // Under its field's name the middle step is just 一般; the lines where a band stands alone say of what.
+            cells.add(new Cell("closeness", closeness.endsWith(".plain") ? word("closeness.plain") : Component.translatable(closeness), false));
             cells.add(new Cell("fear", Component.translatable(PetWords.dread(value(Field.DREAD) / 100.0)), false));
             if (value(Field.OBEDIENCE) > 0) cells.add(new Cell("obedience", Component.translatable("rules.mcyukkuri.obedience." + value(Field.OBEDIENCE)), false));
             cells.add(new Cell("mood", word("mood." + value(Field.MOOD)), false));
@@ -366,12 +371,13 @@ public final class PetScreen extends AbstractContainerScreen<PetMenu> {
     }
 
     private Component lessonState() {
-        int state = value(Field.LESSON_STATE);
+        int state = value(Field.LESSON_STATE), obstacle = value(Field.OBSTACLE);
+        // Greyed lesson buttons need their reason in words: the same gate the server holds a lesson to.
+        String blocked = value(Field.BUSY) == 1 ? "busy" : value(Field.NEAR) == 0 ? "far"
+                : obstacle > 0 ? PetLessons.Obstacle.values()[obstacle - 1].key() : null;
         MutableComponent line = state == PetMenu.AWAITING_FEEDBACK ? Component.empty().append(word("state.awaiting"))
                 : state > 0 ? Component.empty().append(word("state.running", Component.translatable(Ability.values()[state - 1].translationKey())))
-                : Component.empty().append(word(value(Field.BUSY) == 1 ? "state.busy" : value(Field.NEAR) == 0 ? "state.far"
-                        // Greyed lesson buttons need their reason in words: the same gate the server holds a lesson to.
-                        : value(Field.READY) == 0 && value(Field.COOLDOWN) == 0 ? "state.unready" : "state.idle"));
+                : Component.empty().append(blocked == null ? word("state.idle") : word("state.unready", word("unready." + blocked)));
         if (value(Field.TODAY) > 0) line.append(" · ").append(word("today", value(Field.TODAY)));
         if (value(Field.COOLDOWN) > 0) line.append(" · ").append(word("rest", value(Field.COOLDOWN)));
         return line;
@@ -429,7 +435,8 @@ public final class PetScreen extends AbstractContainerScreen<PetMenu> {
 
     private int rules() {
         var head = Component.empty().append(Component.translatable(value(Field.TOLD) == 1 ? "rules.mcyukkuri.told" : "rules.mcyukkuri.untold"));
-        head.append(" · ").append(Component.translatable("rules.mcyukkuri.obedience." + value(Field.OBEDIENCE)));
+        int obedience = value(Field.OBEDIENCE);
+        head.append(" · ").append(obedience == 2 ? word("obedience.average") : Component.translatable("rules.mcyukkuri.obedience." + obedience));
         int spoil = value(Field.SPOIL);
         if (spoil > 0 && spoil < SpoilSteps.Step.values().length) {
             var key = SpoilSteps.statusKey(SpoilSteps.Step.values()[spoil]);

@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -80,7 +81,7 @@ final class CaptureScreen {
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
                     InteractionDispatch.openCutter(player, (YukkuriEntity) actor);
                 }
-                case "window_status", "window_inspect" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.STATUS, false);
+                case "window_status", "window_inspect", "window_give_up" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.STATUS, false);
                 case "window_skills" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.SKILLS, false);
                 case "window_rules" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.RULES, false);
                 case "window_family" -> PetMenu.open(player, (YukkuriEntity) actor, PetMenu.Page.FAMILY, false);
@@ -122,12 +123,23 @@ final class CaptureScreen {
             mc.getToasts().clear();
             int before = inspectionStep;
             if (kind.equals("window_inspect")) exerciseInspection(screen, tick);
+            if (kind.equals("window_give_up")) askToGiveUp(screen, tick);
             hover = kind.equals("care") && tick >= HOVER_TICK;
             // Input is dispatched after the frame rendered. The next frame shows its result.
             return inspectionStep == before;
         }
         if (tick > OPEN_TICK + 60) throw new IllegalStateException("Capture did not open " + kind + " on " + selector);
         return false;
+    }
+
+    /** The first of the two clicks that give a pet up: the button then asks to be sure. */
+    private void askToGiveUp(AbstractContainerScreen<?> screen, long tick) {
+        if (inspectionStep > 0 || tick < HOVER_TICK) return;
+        var label = Component.translatable("care.mcyukkuri.abandon");
+        var button = screen.children().stream().filter(c -> c instanceof AbstractWidget w && w.getMessage().equals(label))
+                .map(c -> (AbstractWidget) c).findFirst().orElseThrow(() -> new IllegalStateException("No give-up button in the pet window"));
+        screen.mouseClicked(button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0, 0);
+        inspectionStep++;
     }
 
     /** The pet window's model: turned and drawn closer, then put back by a double click. */
@@ -155,7 +167,7 @@ final class CaptureScreen {
             // The care opener gives a pet its window and a shop's stock its card.
             case "care", "care_busy" -> menu instanceof PetMenu || menu instanceof CareMenu care && !care.cutter();
             case "cutter" -> menu instanceof CareMenu care && care.cutter();
-            case "window_status", "window_inspect", "window_skills", "window_rules", "window_family" -> menu instanceof PetMenu;
+            case "window_status", "window_inspect", "window_skills", "window_rules", "window_family", "window_give_up" -> menu instanceof PetMenu;
             case "shop" -> menu instanceof ShopMenu;
             case "exam" -> menu instanceof ExamMenu;
             case "keeper" -> menu instanceof KeeperMenu;

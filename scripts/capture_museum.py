@@ -42,7 +42,7 @@ from capture_readout import postprocess, select_frames, geometry_report
 from PIL import Image, ImageDraw
 
 server = smoke.server
-SCREENS = ('care', 'care_busy', 'window_status', 'window_inspect', 'window_skills', 'window_rules', 'window_family', 'cutter',
+SCREENS = ('care', 'care_busy', 'window_status', 'window_inspect', 'window_skills', 'window_rules', 'window_family', 'window_give_up', 'cutter',
            'human', 'shop', 'exam', 'keeper', 'magnifier')
 # A lockstep capture is as slow as its scene is busy, so wall time alone never fails it: it fails when no file under the
 # capture output has changed for STALL_S (a hung client), or, as a safety net only, past a generous cap of CAP_TICK_S per tick.

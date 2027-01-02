@@ -1663,8 +1663,8 @@ add(_CONF, 'town', '没收自家宠物与流浪油的徽章', '没收自家宠�
     + [('读他人宠物', f'yukkuri status {sel("conf_other")} raw')])
 
 
-add('certify_bronze', 'town', '铜章考试：报名字、叫过来、待着', '铜章考试：报名字、叫过来、待着',
-    '右键考官选认证。灵梦先报名字、认主人；然后照考官说的，退开几步用轮盘叫它「召回」，再叫它「停留」、自己走开。全做到就免费领铜章，做错的可以再来一次。旁边的豆形不足油去报名会被拒绝。',
+add('certify_bronze', 'town', '铜章考试：报名、召回、停留', '铜章考试：报名、召回、停留',
+    '右键考官选认证。灵梦先报名、认主；然后照考官说的，退开几步用轮盘叫它「召回」，再叫它「停留」、自己走开。全做到就免费领铜章，做错的可以再来一次。旁边的豆形不足油去报名会被拒绝。',
     '约 1 分钟', [*exam_hall(), yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, boldness=25, self_control=80, skills={'wait': 9}), *own('pet'),
                  yk('marisa', 4, 4, 'bean', label='豆形不足油', congenital='BEAN_BODY'), *own('bean')],
     smoke=certify_smoke('BRONZE',
