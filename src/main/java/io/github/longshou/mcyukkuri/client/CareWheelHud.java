@@ -449,7 +449,8 @@ final class CareWheelHud {
             boolean live, int color, boolean shadow, boolean ground) {
         double rad = Math.toRadians(degrees);
         int x = (int) Math.round(cx + radius * Math.cos(rad)), y = (int) Math.round(cy + radius * Math.sin(rad));
-        if (ground) sector(g, x, y - 5, 0, 10, 0, 360, WheelPalette.ICON_GROUND);
+        // Ends where the label begins: dark text on the dark ground would be lost.
+        if (ground) sector(g, x, y - 5.5, 0, 9.5, 0, 360, WheelPalette.ICON_GROUND);
         RenderSystem.enableBlend();
         if (!live) g.setColor(1, 1, 1, .4f);
         g.blit(MCYukkuri.id("textures/gui/wheel/" + (icon.equals("roll") ? "lay_down" : icon) + ".png"), x - 8, y - 13, 0, 0, 16, 16, 16, 16);
