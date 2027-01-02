@@ -323,7 +323,8 @@ SETUP_LOCK = POOL_ROOT / 'setup.lock'
 GL_INFO_FILE = POOL_ROOT / 'gl_info.json'
 VGL_DEB_URL = 'https://github.com/VirtualGL/virtualgl/releases/download/3.1.1/virtualgl_3.1.1_amd64.deb'
 VGLRUN = '/opt/VirtualGL/bin/vglrun'
-SPARSE_DIRS = ('src', 'gradle', 'scripts', 'preview/review')
+# The expression registry is read on importing the scene table (`museum_scenarios` → `hand_timeline`).
+SPARSE_DIRS = ('src', 'gradle', 'scripts', 'preview/review', 'standards/yukkuri-library/expressions')
 DRIFT_PATHS = (
     'scripts',
     'src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json',
