@@ -34,6 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.Boat;
@@ -289,10 +290,10 @@ public final class HullAfloat implements PlacedHatBehavior {
         contactPositions.keySet().retainAll(nearby);
         for (var other : nearby) travel = contact(other, travel);
         var pushed = travel;
+        clearLilyPads(hat, travel.move);
         travel = ridersStop(travel);
         Motor.velocity(hat, travel.velocity, "hull_drift");
         var actual = Motor.move(hat, travel.move, "hull_drift");
-        clearLilyPad(hat);
         noticeDrift(actual);
         var blocked = pushed.move.subtract(actual).multiply(1, 0, 1);
         if (blocked.lengthSqr() > 0) impact = Math.max(impact, pushed.velocity.dot(blocked.normalize()));
@@ -316,16 +317,24 @@ public final class HullAfloat implements PlacedHatBehavior {
         }
     }
 
-    /** A hull that enters or floats beneath a lily pad breaks it like a vanilla boat, dropping the item and freeing the cell. */
-    private static void clearLilyPad(PlacedHatEntity hat) {
+    /**
+     * A hull breaks the lily pads it or a rider runs into, like a vanilla boat, dropping each item and freeing the cell. A pad lies
+     * over the hull's own box and meets a rider's first, which would stop the hull short of it: looked for over both, before the riders.
+     */
+    private static void clearLilyPads(PlacedHatEntity hat, Vec3 move) {
         var level = hat.level();
         if (level.isClientSide) return;
-        var cell = BlockPos.containing(hat.getX(), hat.getY() - .2, hat.getZ());
-        if (!level.hasChunkAt(cell) || !level.getFluidState(cell).is(FluidTags.WATER)) return;
-        var pad = cell.above();
-        if (!level.hasChunkAt(pad) || !level.getBlockState(pad).is(Blocks.LILY_PAD)) return;
-        level.destroyBlock(pad, true);
-        GameplayLog.limited(hat, "hat", "lily_pad_break", 200, "broke lily pad at={}", pad.toShortString());
+        int y = BlockPos.containing(hat.getX(), hat.getY() - .2, hat.getZ()).getY() + 1;
+        var area = hat.getBoundingBox();
+        for (var body : hat.getIndirectPassengers()) area = area.minmax(body.getBoundingBox());
+        area = area.expandTowards(move.x, 0, move.z).inflate(HullBounds.EPSILON);
+        for (var pad : BlockPos.betweenClosed(Mth.floor(area.minX), y, Mth.floor(area.minZ), Mth.floor(area.maxX), y, Mth.floor(area.maxZ))) {
+            if (!level.hasChunkAt(pad) || !level.getBlockState(pad).is(Blocks.LILY_PAD)) continue;
+            var leaf = level.getBlockState(pad).getShape(level, pad).bounds().move(pad);
+            if (leaf.maxX <= area.minX || leaf.minX >= area.maxX || leaf.maxZ <= area.minZ || leaf.minZ >= area.maxZ) continue;
+            level.destroyBlock(pad, true);
+            GameplayLog.limited(hat, "hat", "lily_pad_break", 200, "broke lily pad at={}", pad.toShortString());
+        }
     }
 
     /** The owner notices a real outward drift of the unattended hull once while it is afloat. */

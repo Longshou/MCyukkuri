@@ -29,6 +29,8 @@ public final class BodyContact {
     private final Predicate<Vec> groundFooting = step -> scan.test(step.x(), 0, step.z());
     private final FlightCourse.Shove shove = new FlightCourse.Shove(this::clearShove);
     private int pressed = -1;
+    /** This move is the body's own stride out of a press: the crowd keeps it off bodies and blocks, not off a brink. */
+    private boolean ownStride;
     private long lastRecoil = Long.MIN_VALUE;
     /** The gait's own stride, kept across a contact-clipped move so the body does not restart from a standstill at its neighbour's heels. */
     private Vec3 pressedStride;
@@ -93,6 +95,7 @@ public final class BodyContact {
 
     Vec3 groundStep(Vec3 motion, boolean departing, boolean driving) {
         boolean free = free();
+        ownStride = false;
         if (lastRecoil != Long.MIN_VALUE) {
             // Follow the coasting body until it stops, enters contact, or its own gait takes over.
             boolean walking = driving && body.onGround() && body.hurtTime == 0 && lastRecoil < body.level().getGameTime() - 1;
@@ -113,6 +116,7 @@ public final class BodyContact {
         Entity closest = null;
         Turn turn = Turn.ORDINARY;
         double deepest = Double.NEGATIVE_INFINITY;
+        boolean leaving = driving && !departing;
         for (int i = 0; i < scan.neighbours.size(); i++) {
             // Remains on the ground are a peer that never gives way: the body is eased out of its drawn box at the shove pace, never teleported.
             var peer = scan.neighbours.get(i);
@@ -126,6 +130,7 @@ public final class BodyContact {
             var order = other == null ? Turn.ORDINARY : body.bedTurn(bed, distance, other);
             double clearance = order.clearance(width, pressed == peer.getId());
             if (SeparationStep.clear(x, z, clearance, motion.x, motion.z)) continue;
+            leaving &= SeparationStep.leaves(x, z, motion.x, motion.z);
             double depth = clearance - Math.max(Math.abs(x), Math.abs(z));
             if (depth > deepest) {
                 deepest = depth;
@@ -136,6 +141,13 @@ public final class BodyContact {
         if (closest == null) {
             pressed = -1;
             separation.clearTick();
+            return motion;
+        }
+        if (leaving && turn == Turn.ORDINARY) {
+            pressed = -1;
+            separation.clearTick();
+            ownStride = true;
+            scan.guard();
             return motion;
         }
         double x = body.getX() - closest.getX(), z = body.getZ() - closest.getZ();
@@ -239,6 +251,7 @@ public final class BodyContact {
 
     public void finishMove() {
         scan.clear();
+        ownStride = false;
         if (pressedStride != null) {
             body.setDeltaMovement(pressedStride.x, body.getDeltaMovement().y, pressedStride.z);
             pressedStride = null;
@@ -276,7 +289,7 @@ public final class BodyContact {
             scan.neighbours.clear();
             collect(reach, lastHeight);
         }
-        return clearStep(dx, dy, dz) && (body.isInLiquid() || Motor.safeContactStep(body, new Vec3(dx, dy, dz)));
+        return clearStep(dx, dy, dz) && (ownStride || body.isInLiquid() || Motor.safeContactStep(body, new Vec3(dx, dy, dz)));
     }
 
     private boolean clearStep(double dx, double dy, double dz) {
