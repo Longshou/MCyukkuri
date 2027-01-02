@@ -369,7 +369,9 @@ public final class PetScreen extends AbstractContainerScreen<PetMenu> {
         int state = value(Field.LESSON_STATE);
         MutableComponent line = state == PetMenu.AWAITING_FEEDBACK ? Component.empty().append(word("state.awaiting"))
                 : state > 0 ? Component.empty().append(word("state.running", Component.translatable(Ability.values()[state - 1].translationKey())))
-                : Component.empty().append(word(value(Field.BUSY) == 1 ? "state.busy" : value(Field.NEAR) == 0 ? "state.far" : "state.idle"));
+                : Component.empty().append(word(value(Field.BUSY) == 1 ? "state.busy" : value(Field.NEAR) == 0 ? "state.far"
+                        // Greyed lesson buttons need their reason in words: the same gate the server holds a lesson to.
+                        : value(Field.READY) == 0 && value(Field.COOLDOWN) == 0 ? "state.unready" : "state.idle"));
         if (value(Field.TODAY) > 0) line.append(" · ").append(word("today", value(Field.TODAY)));
         if (value(Field.COOLDOWN) > 0) line.append(" · ").append(word("rest", value(Field.COOLDOWN)));
         return line;

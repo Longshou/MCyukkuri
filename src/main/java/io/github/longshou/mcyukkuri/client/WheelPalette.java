@@ -63,7 +63,8 @@ final class WheelPalette {
         @Override protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
             boolean over = active && isHoveredOrFocused();
             g.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), !active ? FILL_GREY : over ? FILL_HOVER : FILL_ACCENT);
-            if (active) g.renderOutline(getX(), getY(), getWidth(), getHeight(), over ? EDGE : CARD_EDGE);
+            // A disabled button keeps its edge, so it still reads as a button and not as a line of text.
+            g.renderOutline(getX(), getY(), getWidth(), getHeight(), over ? EDGE : CARD_EDGE);
             label(g, getMessage(), getX() + 2, getY(), getWidth() - 4, getHeight(), !active ? TEXT_GREY : over ? TEXT_HOVER : TEXT, true);
         }
     }

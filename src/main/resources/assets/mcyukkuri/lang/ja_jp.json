@@ -280,6 +280,7 @@
   "window.mcyukkuri.state.awaiting": "反応待ち",
   "window.mcyukkuri.state.busy": "取り込み中",
   "window.mcyukkuri.state.far": "遠すぎる",
+  "window.mcyukkuri.state.unready": "今は授業不可：取り込み中か急ぎの欲求あり",
   "window.mcyukkuri.state.running": "授業中：%s",
   "window.mcyukkuri.today": "今日%s回",
   "window.mcyukkuri.rest": "休憩%s秒",

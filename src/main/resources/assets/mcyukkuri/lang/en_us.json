@@ -280,6 +280,7 @@
   "window.mcyukkuri.state.awaiting": "Awaiting your word",
   "window.mcyukkuri.state.busy": "Busy",
   "window.mcyukkuri.state.far": "Too far to teach",
+  "window.mcyukkuri.state.unready": "No lesson now: unsettled or in need",
   "window.mcyukkuri.state.running": "Lesson: %s",
   "window.mcyukkuri.today": "Lessons today: %s",
   "window.mcyukkuri.rest": "Rests %s s",

@@ -280,6 +280,7 @@
   "window.mcyukkuri.state.awaiting": "等待回应",
   "window.mcyukkuri.state.busy": "忙碌中",
   "window.mcyukkuri.state.far": "距离过远",
+  "window.mcyukkuri.state.unready": "暂不能上课：未安顿或有急需",
   "window.mcyukkuri.state.running": "教学中：%s",
   "window.mcyukkuri.today": "今日 %s 课",
   "window.mcyukkuri.rest": "休息 %s 秒",
