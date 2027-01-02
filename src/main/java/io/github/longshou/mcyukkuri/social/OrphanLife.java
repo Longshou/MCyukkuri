@@ -428,13 +428,6 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
                 }
                 // Classic yukkuri greeting (ゆっくりしていってね), quiet: one greeting, not a chorus.
                 body.social().startGreeting(orphan, "welcome");
-                if (!orphan.component(YukkuriComponents.ORPHAN).active()
-                        && orphan.life().personality().temperament().caring() >= Temperament.LOW35) {
-                    var o = orphan.component(YukkuriComponents.ORPHAN);
-                    o.pendingMode = Mode.ORPHAN_ANSWER_GREET;
-                    o.pendingPeer = body.getUUID();
-                    orphan.drive().urgent();
-                }
                 clipId = "greet";
                 clipStart = now;
                 clipLength = Math.max(20, ClipMarkers.of(body.subspecies().assetId(), "greet").ceilTicks());
@@ -556,7 +549,8 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
             case TROT_AWAY, SIBLING_HIDE -> tickMoveAway();
             case NUZZLE -> tickNuzzle(level, now);
             case SNIFF -> tickSniff(level, now);
-            case SIBLING_GREET, ORPHAN_ANSWER_GREET, SIBLING_PUSH -> tickSimpleClip();
+            case SIBLING_GREET -> tickGreet(level);
+            case ORPHAN_ANSWER_GREET, SIBLING_PUSH -> tickSimpleClip();
             case NONE -> Step.DONE;
         };
     }
@@ -713,6 +707,19 @@ public final class OrphanLife extends DriveGoal implements MotorOwner {
             return Step.DONE;
         }
         return Step.RUNNING;
+    }
+
+    /** The newcomer answers once it has heard the greeting out, so that it reads as call and reply. */
+    private Step tickGreet(ServerLevel level) {
+        if (ticks == clipLength * 3 / 4 && target != null && level.getEntity(target) instanceof YukkuriEntity orphan && orphan.isAlive()) {
+            var o = orphan.component(YukkuriComponents.ORPHAN);
+            if (!o.active() && orphan.life().personality().temperament().caring() >= Temperament.LOW35) {
+                o.pendingMode = Mode.ORPHAN_ANSWER_GREET;
+                o.pendingPeer = body.getUUID();
+                orphan.drive().urgent();
+            }
+        }
+        return tickSimpleClip();
     }
 
     private Step tickSimpleClip() {
