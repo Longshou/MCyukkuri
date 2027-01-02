@@ -292,6 +292,7 @@
   "window.mcyukkuri.unready.held": "抱えられている",
   "window.mcyukkuri.unready.toilet": "トイレを我慢中",
   "window.mcyukkuri.unready.dirty": "体が汚れている",
+  "window.mcyukkuri.unready.wet": "ずぶ濡れ",
   "window.mcyukkuri.unready.cold": "凍えている",
   "window.mcyukkuri.unready.unsettled": "落ち着かない",
   "window.mcyukkuri.state.running": "授業中：%s",

@@ -292,6 +292,7 @@
   "window.mcyukkuri.unready.held": "being carried",
   "window.mcyukkuri.unready.toilet": "needs the toilet",
   "window.mcyukkuri.unready.dirty": "needs a wash",
+  "window.mcyukkuri.unready.wet": "soaked",
   "window.mcyukkuri.unready.cold": "stiff with cold",
   "window.mcyukkuri.unready.unsettled": "unsettled",
   "window.mcyukkuri.state.running": "Lesson: %s",

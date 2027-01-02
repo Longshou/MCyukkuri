@@ -36,7 +36,7 @@ public final class PetLessons {
     public enum State { IDLE, RUNNING, AWAITING }
     /** Why no lesson can start now, as the owner reads it; {@link #UNSETTLED} is the last resort. */
     public enum Obstacle {
-        SCARED, YOUNG, ASLEEP, HUNGRY, TIRED, EATING, HELD, TOILET, DIRTY, COLD, BUSY, UNSETTLED;
+        SCARED, YOUNG, ASLEEP, HUNGRY, TIRED, EATING, HELD, TOILET, DIRTY, WET, COLD, BUSY, UNSETTLED;
 
         public String key() { return name().toLowerCase(Locale.ROOT); }
     }
@@ -146,6 +146,8 @@ public final class PetLessons {
         if (animal.getVehicle() instanceof Player) return Obstacle.HELD;
         if (life.toiletPressure() >= 80) return Obstacle.TOILET;
         if (life.hygiene() < 30) return Obstacle.DIRTY;
+        // Wet past what an urgent need allows, or standing in water that harms it.
+        if (life.wetness() > 40 || animal.inHostileWater()) return Obstacle.WET;
         if (animal.coldStiff()) return Obstacle.COLD;
         if (animal.pet().busy() || animal.isPassenger() || animal.isCommandPlaying() || animal.operations().active()) return Obstacle.BUSY;
         return Obstacle.UNSETTLED;
