@@ -621,7 +621,8 @@ def load_scene_catalogue(root=ROOT):
     A scene may carry runner-only ``smoke['life']`` beside its strict ``expect``:
       - a string reason excludes it from natural log matching (e.g. client-only visual deformation)
       - a dict overrides ``steps`` (default: derived from ``expect``), ``scope`` (``'actor'``, ``'episode'``, or ``'run'``),
-        ``window``, ``radius``, and ``distinct_actors``.
+        ``window``, ``radius``, ``distinct_actors``, ``ordered`` (a step counts only once every earlier one has happened) and
+        ``bind`` (episodes are told apart by the value of the ``(?P<bind>...)`` group every step carries: one victim, one thing).
     """
     steps_path = root / 'scripts/museum_steps.json'
     steps_map = json.loads(steps_path.read_text(encoding='utf-8')) if steps_path.is_file() else {}
@@ -672,6 +673,8 @@ def load_scene_catalogue(root=ROOT):
             radius=radius,
             distinct_actors=bool(life.get('distinct_actors', False)),
             distinct_group=re.compile(life['distinct_group']) if life.get('distinct_group') else None,
+            ordered=bool(life.get('ordered', False)),
+            bind=bool(life.get('bind', False)),
             steps=tuple(steps),
             labels=tuple(raw_labels),
         ))
@@ -1092,9 +1095,10 @@ class Recorder:
                 if si in matched_line:
                     continue
                 for rx in rxs:
-                    if rx.search(line):
+                    m = rx.search(line)
+                    if m:
                         matched_line.add(si)
-                        self._scene_hit(si, st_i, uuid, refs, t, pos, label, species, age, line)
+                        self._scene_hit(si, st_i, uuid, refs, t, pos, label, species, age, line, m.groupdict().get('bind'))
                         break
         for kw, (si, st_i, rxs) in self._by_kw:
             if kw in line and si not in matched_line:
@@ -1129,6 +1133,10 @@ class Recorder:
             return None
         return st_i
 
+    def _out_of_order(self, sc, hits, slot, t):
+        """An ordered scene's step counts only with every earlier step already hit inside the window."""
+        return sc.get('ordered', False) and any(i not in hits or t - hits[i][0] > sc['window'] for i in range(slot))
+
     def _finish_scene_hits(self, si, sc, active, done_key, t, pos, label, species, age, win):
         if len(active) == len(sc['steps']):
             last_done = self._scene_last_done.get(done_key, -10**9)
@@ -1153,7 +1161,7 @@ class Recorder:
                 )
         return False
 
-    def _scene_hit(self, si, st_i, uuid, refs, t, pos, label, species, age, line=''):
+    def _scene_hit(self, si, st_i, uuid, refs, t, pos, label, species, age, line='', bound=None):
         sc = self._scenes[si]
         win = sc['window']
         scope = sc.get('scope', 'actor')
@@ -1172,7 +1180,7 @@ class Recorder:
             if hits is None:
                 hits = self._scene_hits[key] = {}
             slot = self._pick_step_slot(sc, hits, st_i, u_low, distinct, group_val)
-            if slot is None:
+            if slot is None or self._out_of_order(sc, hits, slot, t):
                 return
             hits[slot] = (t, pos, u_low, group_val)
             active = {idx: info for idx, info in hits.items() if t - info[0] <= win}
@@ -1196,7 +1204,9 @@ class Recorder:
         eps[:] = kept
 
         chosen = None
-        if scope == 'run':
+        if sc.get('bind'):
+            chosen = next((ep for ep in eps if ep['bind'] == bound), None)
+        elif scope == 'run':
             chosen = eps[0] if eps else None
         else:
             radius = sc.get('radius', EPISODE_RADIUS)
@@ -1224,11 +1234,12 @@ class Recorder:
             if len(eps) >= MAX_EPISODES:
                 eps.sort(key=lambda e: (len(e['hits']), e['last_t']))
                 eps.pop(0)
-            chosen = dict(actors=set(), pos=pos, hits={}, last_t=t, anchor=u_low or (sorted(ids)[0] if ids else 'world'))
+            chosen = dict(actors=set(), pos=pos, hits={}, last_t=t, bind=bound,
+                          anchor=bound or u_low or (sorted(ids)[0] if ids else 'world'))
             eps.append(chosen)
 
         slot = self._pick_step_slot(sc, chosen['hits'], st_i, u_low, distinct, group_val)
-        if slot is None:
+        if slot is None or self._out_of_order(sc, chosen['hits'], slot, t):
             return
         chosen['actors'].update(ids)
         if pos is not None:

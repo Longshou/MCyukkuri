@@ -1,7 +1,7 @@
 """An orphan and those who may take it in (user 2026-12-30): movement and face carry it, crying and words are few and far apart.
 
 As care_acts.py: every act is a handful of numbers here and becomes a lore row (height, pitch, yaw, roll, reach and sway keys, hops, faces), played by
-any body with its whole weight; hair and braid only follow. Two bodies in contact are a pair of rows on one clock; `near` is the share of the way to
+any body with its whole weight. Hair and braid only follow, except in the first nuzzle (`STRANDS`). Two bodies in contact are a pair of rows on one clock; `near` is the share of the way to
 the other's skin, measured in the game on the two as they stand (pose/SkinGap). Marks in a row are the moments the game acts on.
 
     <py> standards/yukkuri-library/motions/variants/lore/orphan_acts.py --write     # the rows into recipe.json
@@ -68,6 +68,33 @@ CLIPS['torn_look_left'] = dict(base='torn_look', label='同上，自己的孩子
 # ---- the first nuzzle, one clock -----------------------------------------------------------------------------------------------------
 D = 12.4
 TOUCH, LEAN, LET = 5.35, 7.7, 11.3
+# The strands that can act (Marisa's braid, Reimu's side locks, Patchouli's cheek locks) say the same as the body, from the tip, in acts the
+# library has (`curl_limb`): the feeling tip of a child in her arm (kin_nestle), the strand drawn up small (kin_hug `sink`), the lock laid behind the
+# head where two cheeks meet (snuggle), the limb laid round a young (kin_hug), here round one that stands before her and not at her side.
+CARE = json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))['clips']
+NESTLE, HUG, SNUGGLE = (CARE[n]['curl_limb']['poses'] for n in ('kin_nestle_left', 'kin_hug_right', 'snuggle_right'))
+STRANDS = {
+    'feel': dict(NESTLE['touch'], front=[70, 72, 74, 76, 78, 80, 80]), 'slack': NESTLE['loose'], 'rest_on': NESTLE['snug'],
+    'stretch': dict(curl=[2, 6, 14, 28, 46, 62, 72], front=[70, 72, 74, 76, 78, 80, 80]), 'drawn_in': HUG['sink'],
+    'behind': SNUGGLE['back'], 'aside': SNUGGLE['out'],
+}
+# The limb she lays round it, for a partner of her own size (wide of it) and for a tiny one (its tip right behind it): the game mixes the two by the
+# sizes of the two as they stand (pose/SkinGap.part: half and half for a child two thirds of her, three quarters for one of .45), so it lies along every child.
+WIDE = {
+    'open': dict(curl=[6, 20, 42, 66, 84, 92, 94], front=[42, 42, 42, 43, 44, 46, 48]),
+    'round': dict(curl=[9, 24, 47, 68, 80, 80, 74], front=[42, 37, 36, 36, 38, 46, 60]),
+    'stroke': dict(curl=[9, 24, 47, 68, 78, 72, 62], front=[42, 36, 34, 34, 35, 40, 50]),
+}
+TIGHT = {
+    'open': dict(curl=[6, 20, 42, 66, 84, 92, 94], front=[56, 58, 60, 62, 65, 67, 69]),
+    'round': dict(curl=[8, 21, 44, 65, 80, 83, 77], front=[81, 86, 88, 94, 106, 127, 142]),
+    'stroke': dict(curl=[8, 21, 44, 65, 75, 67, 53], front=[81, 86, 88, 94, 108, 133, 152]),
+}
+UNDER_CLOTH = dict(curl=[2, 8, 22, 42, 60, 70, 72], front=[72, 73, 74, 75, 76, 78, 80])
+limb = lambda *names, **own: dict(poses={**{n: STRANDS[n] for n in names}, **own})
+# Patchouli's cheek locks are thick and lie before her cheeks: they draw in half as far and a little outward, or they would hide her mouth.
+HEAVY = dict(feel=dict(curl=[0, 1, 4, 10, 20, 32, 42], front=[40, 44, 48, 52, 54, 56, 56]), stretch=dict(curl=[1, 4, 10, 20, 32, 42, 50], front=[40, 44, 48, 52, 54, 56, 56]),
+             drawn_in=dict(curl=[0, 2, 7, 16, 30, 46, 58], front=[40, 42, 44, 46, 46, 46, 46]))
 CLIPS['shy_lean'] = row('怯怯靠上去：挪一步停一停，缩回来，碰一下，再整个贴上', D, [[0, 3.35, 'confused_small'], [3.35, 7.45, 'holding_tears'], [7.45, 9.5, 'teary_smile'], [9.5, EASED, 'closed_smile']],
     dict(height_keys=[[.5, .95], [.9, .97], [1.5, .94], [2.0, 1.03], [2.6, .97], [3.1, 1.07], [3.5, .9], [4.3, .95], [4.8, 1.0], [TOUCH, 1.13], [5.6, 1.1], [5.9, .9], [6.7, .96], [7.1, 1.0], [LEAN, 1.1], [8.4, 1.03], [8.9, 1.13], [9.4, 1.03], [9.9, 1.12], [10.5, 1.05], [LET, 1.05], [11.9, 1.0]],
          pitch_keys=[[.5, -7], [1.1, -6], [2.0, 5], [2.4, 0], [3.1, 8], [3.5, -9], [4.4, -5], [4.9, 2], [TOUCH, 7], [5.6, 6], [5.9, -8], [6.8, 4], [LEAN, 6], [10.9, 4], [11.9, 0]],
@@ -78,12 +105,33 @@ CLIPS['shy_lean'] = row('怯怯靠上去：挪一步停一停，缩回来，碰�
     near=[[4.6, 0], [TOUCH, 1], [5.62, 1], [5.92, 0], [6.9, 0], [LEAN, 1], [LET, 1], [12.1, 0]], press=[[0, .02], [6.9, .02], [LEAN, .12]],
     requires=WILD, tilt_max=16, tilt_why='a child looks up into the face of one more than twice its size', markers={'step': 1.15, 'stepped': 1.4, 'step_again': 2.3, 'stepped_again': 2.52, 'touch': TOUCH, 'lean': LEAN, 'let': LET},
     travel=.5, game_parameters=['travel'],
+    # Its tip asks before each step and sinks again; stretched out on tiptoe, snatched in when the courage is gone; first at her cheek, a moment before the
+    # brow. Then the lock between the two cheeks goes behind, and the free one hangs loose and gives with every rub.
+    side=-1, curl_limb=limb('feel', 'slack', 'rest_on', 'stretch', 'drawn_in', 'behind', 'aside'),
+    variants={'patchouli': dict(match=['patchouli'], curl_limb=limb('slack', 'rest_on', 'behind', 'aside', **HEAVY))},
+    curl_keys=[[0, 'rest'], [.5, 'rest'], [1.0, 'feel', .2], [1.6, 'slack', -.1], [2.1, 'feel', .2], [2.65, 'slack', -.1], [3.15, 'feel', .2], [3.6, 'drawn_in', .1], [4.5, 'drawn_in', .1],
+               [5.2, 'stretch', .2], [5.55, 'feel', .1], [5.95, 'drawn_in', .1], [6.5, 'slack', -.1], [6.95, 'aside', .1], [7.5, 'behind', .15], [11.1, 'behind'], [11.75, 'aside'], [12.3, 'rest', -.1]],
+    curl_keys_far=[[0, 'rest'], [.35, 'rest'], [.85, 'feel', .25], [1.45, 'slack', -.1], [1.95, 'feel', .25], [2.5, 'slack', -.1], [3.05, 'stretch', .25], [3.5, 'drawn_in', .1], [4.0, 'rest_on', .1], [4.4, 'drawn_in', .1],
+                   [5.15, 'stretch', .25], [5.5, 'feel', .1], [5.9, 'drawn_in', .1], [6.45, 'slack', -.1], [7.0, 'feel', .2], [7.55, 'stretch', .2], [8.35, 'slack', -.15], [8.95, 'rest_on', .2], [9.45, 'slack', .1], [9.95, 'rest_on', .2],
+                   [10.6, 'feel', .2], [11.4, 'slack', -.1], [12.1, 'rest', -.2]],
     lore=USER+'Project design: two small steps, courage lost, one quick touch of the brow, back to see whether that was allowed, and only then its whole weight on her cheek. The body itself moves only between step and stepped and between step_again and stepped_again, by `travel` (its own heights) each time.', triggers=['orphan: the first nuzzle, the child'])
 CLIPS['shy_lean_met'] = row('等它靠过来：放低身子、侧过脸，贴上后轻轻回压', D, [[0, LEAN, 'quiet_content'], [LEAN, EASED, 'closed_smile']],
     dict(height_keys=[[.6, 1.03], [1.3, .99], [2.6, 1.02], [3.6, 1.0], [4.7, .9], [TOUCH, .905], [5.6, .89], [6.4, .905], [7.2, .9], [8.1, .885], [9.0, .91], [9.9, .89], [10.8, .915], [LET, .92], [12.0, 1.02]],
          pitch_keys=[[.6, -3], [3.6, -4], [4.7, -9], [LEAN, -9], [LET, -8], [12.0, 0]], yaw_keys=[[3.6, 0], [4.7, 24], [7.2, 24], [LEAN, 22], [8.9, 28], [9.9, 21], [10.8, 26], [LET, 24], [12.0, 0]],
          roll_keys=[[7.3, 0], [8.1, -5], [LET, -5], [12.0, 0]]),
-    requires=WILD, markers={'offer': 4.7}, lore=USER+'The grown one under shy_lean, on the same clock: she does nothing to it, only comes down, turns her cheek and keeps still, so that the step is its own.', triggers=['orphan: the first nuzzle, the grown one'])
+    # Her limb stays down until the child has come all the way by itself; then it opens, goes round it from the tip, strokes twice with its rubs and lets go first.
+    # The kotatsu's cloth hangs beside her braid, so that one goes round closer and lower; the bean's short braid does not reach and only follows.
+    side=1, curl_limb=limb('feel', 'slack', **WIDE),
+    variants={'kotatsu': dict(match=['marisa_kotatsu'], curl_limb=limb('feel', 'slack', open=UNDER_CLOTH, round=dict(UNDER_CLOTH, front=WIDE['round']['front']), stroke=dict(UNDER_CLOTH, front=WIDE['stroke']['front']))),
+              'bean': dict(match=['marisa_bean'], curl_keys=[], curl_keys_far=[])},
+    curl_keys=[[0, 'rest'], [4.3, 'rest'], [4.95, 'slack', .2], [7.3, 'slack'], [7.85, 'feel', .2], [8.3, 'open', .2], [8.8, 'round', .1], [9.25, 'stroke', .1], [9.7, 'round', .1], [10.15, 'stroke', .1], [10.65, 'round', .1],
+               [11.1, 'open', .15], [11.65, 'feel', -.1], [12.3, 'rest', -.2]],
+    curl_keys_far=[[0, 'rest'], [4.4, 'rest'], [5.1, 'slack', .2], [11.2, 'slack'], [12.0, 'rest', -.2]],
+    still='shy_lean_met_still', requires=WILD, markers={'offer': 4.7}, lore=USER+'The grown one under shy_lean, on the same clock: she does nothing to it, only comes down, turns her cheek and keeps still, so that the step is its own.', triggers=['orphan: the first nuzzle, the grown one'])
+
+CLIPS['shy_lean_met_still'] = dict(base='shy_lean_met', label='等它靠过来（对方小得多）', still=None, curl_limb=limb('feel', 'slack', **TIGHT),
+    variants={**CLIPS['shy_lean_met']['variants'], 'kotatsu': dict(match=['marisa_kotatsu'], curl_limb=limb('feel', 'slack', open=dict(UNDER_CLOTH, front=TIGHT['open']['front']), round=dict(UNDER_CLOTH, front=TIGHT['round']['front']), stroke=dict(UNDER_CLOTH, front=TIGHT['stroke']['front'])))},
+    lore='shy_lean_met for a child much smaller than her: only her limb goes closer round it.', triggers=['orphan: as shy_lean_met, mixed in by the sizes'])
 
 # ---- shown to the other children, one clock ------------------------------------------------------------------------------------------
 D = 7.8

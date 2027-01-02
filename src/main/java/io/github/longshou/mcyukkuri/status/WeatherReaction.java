@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SleepWakeMath;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.WinterPolicy;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -63,6 +64,8 @@ public final class WeatherReaction {
     static final float SHAKE_WETNESS = 10;
     /** A body shakes once per wetting, not every time it is still a little damp: ticks after a shake before the next. */
     static final int SHAKE_REST = 400;
+    /** For this long after its water incident closed a body still counts as just out of the water. */
+    static final int AFTER_WATER = 200;
     /** A sheltered huddle or cower lasts at most this long, then this long passes before the next (project design). */
     static final int HUDDLE_LIMIT = 1200, HUDDLE_REST = 600;
     /** How far a sheltered body looks for someone to press against, how long it tries to reach them, and the fear that
@@ -153,6 +156,15 @@ public final class WeatherReaction {
     public long huddleClock() { return stage == Stage.HUDDLE && pressedAt >= 0 && !startledNow() ? pressedAt : -1; }
     /** Pressed against its partner right now (the comfort of company, MindLife). */
     public boolean huddled() { return stage == Stage.HUDDLE && partner != null && pressedAt >= 0; }
+    /** A land body that has just come out of the water, its recovery included. */
+    private boolean freshFromWater() {
+        var water = y.waterDistress();
+        return !y.profile().aquatic() && (water.phase() == WaterDistress.Phase.RECOVER || water.closedWithin(AFTER_WATER));
+    }
+    private double shakeDesireNow() {
+        var p = y.life().personality();
+        return RainShelter.shakeDesire(y.life().wetness(), RainShelter.tolerance(p.boldness(), p.intelligence()));
+    }
     private boolean startledNow() { return y.level().getGameTime() - startled < STARTLE_TICKS; }
     String describe() { return "weather:" + stage.name().toLowerCase(Locale.ROOT) + " sky=" + sky.name().toLowerCase(Locale.ROOT)
             + " searchRadius=" + TravelRange.search(y, 16) + " keepDry=" + keepDry(y)
@@ -305,8 +317,13 @@ public final class WeatherReaction {
     }
     /** Pure: what it would do now (NONE when nothing; RUN stands for any shelter run, whether or not a cover is known yet). Commits nothing. */
     Stage wouldStart() {
+        if (y.isPanicking()) return Stage.NONE;
+        if (Reactions.freeForWeather(y)) return wouldStartFree();
+        // Still catching its breath on the bank, the one thing it may start is its own shake.
+        return Reactions.freeOnBreath(y) && wouldStartFree() == Stage.SHAKE ? Stage.SHAKE : Stage.NONE;
+    }
+    private Stage wouldStartFree() {
         long now = y.level().getGameTime();
-        if (!Reactions.freeForWeather(y) || y.isPanicking()) return Stage.NONE;
         // A swimmer wading in for her own hat is going to the water on purpose.
         var floodWater = y.social().ownsBodyInWater() ? null : approachingWater(3);
         if (floodWater != null && !floodRefused(floodWater, now))
@@ -356,7 +373,8 @@ public final class WeatherReaction {
         switch (stage) {
             case SHAKE -> {
                 y.cancelReaction();
-                shakeAfterWater = y.waterDistress().closedWithin(200);
+                y.waterDistress().endBreath();
+                shakeAfterWater = y.waterDistress().closedWithin(AFTER_WATER);
                 y.beat("rain_shake", "");
                 GameplayLog.limited(y, "weather", "shake.start", 600, "shaking water off wetness={} after={}", () -> new Object[]{
                         y.life().wetness(), shakeAfterWater ? "water" : y.level().isRaining() ? "rain" : "rain_stopped"});
@@ -1126,11 +1144,14 @@ public final class WeatherReaction {
             if (stage == Stage.NONE) return List.of();
             boolean urgent = stage == Stage.FLOOD || stage == Stage.RUN && weather().coverUrgentNow();
             boolean sought = stage == Stage.HUDDLE && weather().sought();
-            double strength = stage == Stage.FLOOD ? 95 : stage == Stage.RUN ? weather().coverDesireNow() : stage == Stage.SHAKE ? 30 : 35;
+            // Out of the water a shake is one of the first things wanted, and it is done right where the body stands.
+            boolean drench = stage == Stage.SHAKE && weather().freshFromWater();
+            double strength = stage == Stage.FLOOD ? 95 : stage == Stage.RUN ? weather().coverDesireNow()
+                    : drench ? weather().shakeDesireNow() : stage == Stage.SHAKE ? 30 : 35;
             var desire = Desire.offer("weather", stage == Stage.FLOOD ? "flood" : stage == Stage.RUN ? "shelter" : stage == Stage.SHAKE ? "shake" : "huddle",
                     null, strength, 0, urgent ? Tier.URGENT : Tier.ORDINARY,
                     () -> List.of(y.blockPosition(), stage), () -> "weather " + stage.name().toLowerCase(Locale.ROOT));
-            return List.of(sought ? desire.aside(0) : desire);
+            return List.of(sought || drench ? desire.aside(0) : desire);
         }
         // A body settled into its huddle is not drawn off by a calmer errand (a vagrant's house-hunting); it ends itself.
         @Override public Commitment commitment() {

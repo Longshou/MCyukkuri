@@ -221,6 +221,12 @@ public final class WaterDistress {
     /** Really worn now, from the body's own state: its energy is nearly spent, or its vanilla breath is gone (its head has been under
      *  the water long enough). Immersion time alone is not exhaustion. */
     private boolean worn(){return entity.life().energy()<SPENT_ENERGY||entity.getAirSupply()<=0;}
+    /** The body cuts its recovery short for something of its own on the bank (shaking the water off): the water no longer shows on it,
+     *  and the incident counts as closed now. */
+    public void endBreath(){
+        if(phase!=Phase.RECOVER)return;
+        set(Phase.IDLE);immersionTicks=0;
+    }
     /** A short recovery may interrupt leisure, but never an urgent need, threat escape, player command or a young of hers crying
      *  for help in the water. */
     public boolean restingBreath(){

@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.life.NeedWarnings.Need;
+import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -128,6 +129,12 @@ public final class Reactions {
         return weatherListener(y) && !y.predator().active() && freeToReact(y)
                 && (!y.mind().nonYukkuri() || y.status().reactions().weather().urgentShelterInFrenzy());
     }
+    /** Just ashore and still in the recovery after the water: not yet free for the weather, but its own shake may end the breath. A water
+     *  dweller minds no wetting and finishes its recovery. */
+    static boolean freeOnBreath(YukkuriEntity y) {
+        return weatherListener(y) && !y.predator().active() && y.life().mealTicks() == 0 && composed(y) && !y.mind().nonYukkuri()
+                && !y.profile().aquatic() && y.waterDistress().phase() == WaterDistress.Phase.RECOVER;
+    }
     /** Whether this individual may be steered right now (not mid-contact, birth, rescue, water). */
     public static boolean free(YukkuriEntity y) {
         // A broken mind no longer steers: no flight from sight, no weather huddle.
@@ -145,9 +152,10 @@ public final class Reactions {
     private static boolean awareOfItself(YukkuriEntity y) {
         return awareCore(y) && y.life().mealTicks() == 0;
     }
-    private static boolean awareCore(YukkuriEntity y) {
+    private static boolean awareCore(YukkuriEntity y) { return composed(y) && !y.waterDistress().active(); }
+    private static boolean composed(YukkuriEntity y) {
         return !y.inert() && !y.isCommandPlaying() && !y.operations().active() && !y.pet().busy()
-                && !y.isInWaterOrBubble() && !y.isOnFire() && !y.waterDistress().active()
+                && !y.isInWaterOrBubble() && !y.isOnFire()
                 && !y.family().laboring() && !y.family().birthDuty()
                 && !y.family().awaitingLanding();
     }

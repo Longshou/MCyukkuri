@@ -97,6 +97,14 @@ public final class RainShelter {
         return adult && intelligence >= CLEVER_PREPARE_INT && darkening && nutrition < 65f;
     }
 
+    /** How much a body just out of the water wants to shake it off (0..100): above its leisure and everyday errands, more the wetter
+     *  it is and the less wetness it bears (timid and clever bodies mind it most). An urgent offer still goes first by its tier. */
+    public static double shakeDesire(float wetness, float tolerance) {
+        double soaked = Math.clamp((wetness - WeatherReaction.SHAKE_WETNESS) / 40.0, 0.0, 1.0);
+        double fussy = Math.clamp((BOLD - tolerance) / (BOLD - TIMID), 0.0, 1.0);
+        return 64.0 + 20.0 * soaked + 10.0 * fussy;
+    }
+
     /**
      * The face of a body turning for cover: rain is deadly to a yukkuri, so none looks calm. It is the exposure face of the body's own
      * band: a bold adult tenses and bears it, an ordinary adult looks worried, the young and the timid are afraid; wetness alone
