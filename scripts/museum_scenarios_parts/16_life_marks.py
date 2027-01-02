@@ -426,4 +426,34 @@ _life('den_family', dict(
     ],
 ))
 
+# The scene's claim is a sleeping parent woken by its hungry child at night who then feeds it: a natural night's sleep
+# ends as source=life as often as an exhausted one ends as source=fatigue.
+_life('night_hungry_child', dict(
+    scope='actor', window=2400, ordered=True,
+    steps=[
+        r'\[sleep\][^\n]* end source=(?:life|fatigue)\b[^\n]*cause=child_hungry night=true\b',
+        r'\[family\][^\n]* feed started child=',
+    ],
+))
+
+# One young that fell in, fished out by the braid and saved: every step names the same victim. Only a parent rescues, and only
+# its own young (AquaticLife.splashing).
+_life('rescue_child', dict(
+    scope='episode', window=2400, ordered=True, bind=True,
+    steps=[
+        r'\[incident\][^\n]* open id=water#[^\n]*subject=(?P<bind>[0-9a-f-]{36})',
+        r'\[action\][^\n]* start id=grab [^\n]*reach=braid [^\n]*target=(?P<bind>[0-9a-f-]{36})',
+        r'\[aquatic\][^\n]* rescue end result=DONE outcome=(?:rescued|set_down) faller=(?P<bind>[0-9a-f-]{36})',
+    ],
+))
+
+# Either way out of the pit (the spring or the earth step), and the same body eats afterwards.
+_life('egress_over', dict(
+    scope='actor', window=2400, ordered=True,
+    steps=[
+        AnyOf(r'\[move\][^\n]* charged jump ', r'\[move\][^\n]* place earth '),
+        r'\[meal\][^\n]* swallowed item=',
+    ],
+))
+
 del _BY_ID, _life, _bed_dispute

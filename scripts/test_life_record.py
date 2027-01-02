@@ -432,6 +432,47 @@ class LifeRecordTest(unittest.TestCase):
         )
         self.assertEqual(len(mid), 2)
 
+    def test_scene_marks_accept_what_their_scene_claims(self):
+        """The real marks of three scenes: one way out of the pit and then a meal, a night wake and the same parent's feed,
+        one fallen young grabbed by the braid and saved."""
+        scenes = {s['id']: s for s in life_record.get_catalogues()['scenes']}
+
+        def happened(sid, *lines):
+            cats = _fake_catalogues()
+            cats['scenes'] = [scenes[sid]]
+            with tempfile.TemporaryDirectory() as td:
+                p = Path(td) / 'mark-1.log'
+                p.write_text(''.join(_ev('marisa', 10, u, 100 + 10 * i, 0, 64, 0, cat, msg)
+                                     for i, (u, cat, msg) in enumerate(lines)), encoding='utf-8')
+                return bool(life_record.record_of(p, catalogues=cats)[1]['scenes']['happened'])
+
+        jump = (U1, 'move', 'charged jump from=(0,62,0) to=(0,64,1)')
+        earth = (U1, 'move', 'place earth item=minecraft:dirt at=BlockPos{x=0, y=64, z=0}')
+        meal = (U1, 'meal', 'swallowed item=minecraft:bread')
+        self.assertTrue(happened('egress_over', jump, meal))
+        self.assertTrue(happened('egress_over', earth, meal))
+        self.assertFalse(happened('egress_over', meal, earth))
+        self.assertFalse(happened('egress_over', earth, (U2, 'meal', 'swallowed item=minecraft:bread')))
+        self.assertFalse(happened('egress_over', earth, (U1, 'meal', 'food approach refused')))
+
+        wake = (U1, 'sleep', 'end source=life cause=child_hungry night=true ticks=380')
+        tired = (U1, 'sleep', 'end source=fatigue full=true cause=child_hungry night=true ticks=380')
+        feed = (U1, 'family', f'feed started child={U2} carrying=0')
+        self.assertTrue(happened('night_hungry_child', wake, feed))
+        self.assertTrue(happened('night_hungry_child', tired, feed))
+        self.assertFalse(happened('night_hungry_child', feed, wake))
+        self.assertFalse(happened('night_hungry_child', wake, (U2, 'family', f'feed started child={U1}')))
+        self.assertFalse(happened('night_hungry_child', (U1, 'sleep', 'end source=life cause=rested night=true'), feed))
+
+        fell = (U2, 'incident', f'open id=water#2@100 cause=water subject={U2}')
+        grab = (U1, 'action', f'start id=grab owner=drive:aquatic reach=braid hold=braid target={U2}')
+        saved = (U1, 'aquatic', f'rescue end result=DONE outcome=set_down faller={U2} incident=water#2@100')
+        self.assertTrue(happened('rescue_child', fell, grab, saved))
+        self.assertFalse(happened('rescue_child', fell, (U1, 'action', f'start id=grab reach=mouth target={U2}'), saved))
+        self.assertFalse(happened('rescue_child', fell, (U1, 'action', f'start id=grab reach=braid target={UP}'), saved))
+        self.assertFalse(happened('rescue_child', fell, grab,
+                                  (U1, 'aquatic', f'rescue end result=EXHAUSTED outcome=EXHAUSTED faller={U2}')))
+
     def test_distinct_actors_and_run_scope(self):
         import re
         log = ''.join([
